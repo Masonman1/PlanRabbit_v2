@@ -14,7 +14,7 @@ PAINT-01,Paint,Stored sections are painted from the loaded Geometry rows,Editor/
 PAINT-02,Paint,The open draft and rubber-band are painted while recording,Editor/Paint/SheetView.PaintDraft.cs,GeometryDraft,,Done,33
 PAINT-03,Paint,Vertex marks are painted for every Geometry point,Editor/Paint/SheetView.PaintVertices.cs,GeometrySection,,Done,25
 LIST-01,List,Page list shows the instances that have a section on this page,Editor/List/MainWindow.PageList.cs,GeometrySection,,Done,30
-LIST-02,List,Summary list shows every instance in the job,Editor/List/MainWindow.SummaryList.cs,GeometryInstance,,Draft,
+LIST-02,List,Summary list shows every instance in the job,Editor/List/MainWindow.SummaryList.cs,GeometryInstance,,Done,20
 LIST-03,List,Clicking a page-list row selects every section of that instance on the open page,Editor/List/MainWindow.PageListSelect.cs,GeometrySection,,Draft,
 PROP-02,Properties,Instance sheet shows bag values as editable and definition formulas as display-only,Editor/Properties/InstanceSheet.cs,GeometryBag,,Draft,
 DATA-02,Data,Write one finished section and create the instance plus bag if this is the first section,Data/GeometryStore.WriteSection.cs,GeometrySection,Copy bag once,Done,123

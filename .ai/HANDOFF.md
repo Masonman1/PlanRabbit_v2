@@ -1,3 +1,3 @@
-- Last completed: Page-list length is the sum of that instance's sections on the open page. PageListLength, given an instance and the sections on the open page, returns the sum of those sections' stored lengths. Sections that do not belong to the instance are omitted. outline.csv Status set to Done for LIST-04.
-- Files touched in that change: src/Workbench.Editor/List/MainWindow.PageListLength.cs, outline.csv, .ai/HANDOFF.md, .ai/STATE.md.
+- Last completed: Summary list shows every instance in the job. SummaryList, given the instances from LoadJob, returns every instance that has at least one section. An instance with no sections is omitted. outline.csv Status set to Done for LIST-02.
+- Files touched in that change: src/Workbench.Editor/List/MainWindow.SummaryList.cs, outline.csv, .ai/HANDOFF.md, .ai/STATE.md.
 - Deviation: none.
