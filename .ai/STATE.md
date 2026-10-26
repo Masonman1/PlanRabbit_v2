@@ -1,6 +1,6 @@
 # State
 
-- Last completed: page list shows the instances that have a section on this page
+- Last completed: page-list length is the sum of that instance's sections on the open page
 - Next allowed change: wait for Jim
 
 - Solution, three projects, project references, and pinned packages: created

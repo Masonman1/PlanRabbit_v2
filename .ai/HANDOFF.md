@@ -1,3 +1,3 @@
-- Last completed: Page list shows the instances that have a section on this page. PageList, given the sections on the open page, returns the distinct instances that own those sections. An instance with no section on this page is omitted. An empty page returns an empty list. outline.csv Status set to Done for LIST-01.
-- Files touched in that change: src/Workbench.Editor/List/MainWindow.PageList.cs, outline.csv, .ai/HANDOFF.md, .ai/STATE.md.
+- Last completed: Page-list length is the sum of that instance's sections on the open page. PageListLength, given an instance and the sections on the open page, returns the sum of those sections' stored lengths. Sections that do not belong to the instance are omitted. outline.csv Status set to Done for LIST-04.
+- Files touched in that change: src/Workbench.Editor/List/MainWindow.PageListLength.cs, outline.csv, .ai/HANDOFF.md, .ai/STATE.md.
 - Deviation: none.
