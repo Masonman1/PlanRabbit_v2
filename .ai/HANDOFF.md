@@ -54,6 +54,12 @@ Geometry store methods added:
 - src/Workbench.Data/GeometryStore.DeleteSection.cs
 - src/Workbench.Data/GeometryStore.LoadJob.cs
 
+Commit e2a33662fefe54feee358a326f6dd048dda0d892 ("Add GeometryStore load, write, and delete methods.") is on origin main. The push succeeded.
+
+Geometry length added:
+
+- src/Workbench.Domain/GeometryLength.cs
+
 The installed SDK is 9.0.320, so `dotnet new` set TargetFramework to net9.0 (Editor: net9.0-windows). SUITE_CONTEXT.md still says .NET 8. No net8 targeting pack is installed, so the projects were left on the SDK default.
 
 Template sources from `dotnet new` (App.xaml, MainWindow, AssemblyInfo, Class1.cs) stay on disk so the solution builds. They are outside the allowed commit list.
