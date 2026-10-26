@@ -1,6 +1,6 @@
 # State
 
-- Last completed: record click adds draft point
+- Last completed: old-repo inventory
 - Next allowed change: wait for Jim
 
 - Solution, three projects, project references, and pinned packages: created
