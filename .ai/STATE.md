@@ -1,6 +1,6 @@
 # State
 
-- Last completed: summary-list length is the sum of that instance's sections on every page
+- Last completed: clicking a page-list row selects every section of that instance on the open page
 - Next allowed change: wait for Jim
 
 - Solution, three projects, project references, and pinned packages: created

@@ -1,3 +1,3 @@
-- Last completed: Summary-list length is the sum of that instance's sections on every page. SummaryListLength, given an instance, returns the sum of all its sections' stored lengths. An instance with no sections returns zero. outline.csv Status set to Done for LIST-05.
-- Files touched in that change: src/Workbench.Editor/List/MainWindow.SummaryListLength.cs, outline.csv, .ai/HANDOFF.md, .ai/STATE.md.
+- Last completed: Clicking a page-list row selects every section of that instance on the open page. PageListSelect, given an instance and the sections on the open page, selects every section that belongs to that instance. Any previous selection is replaced. Sections on other pages are not selected. outline.csv Status set to Done for LIST-03.
+- Files touched in that change: src/Workbench.Editor/List/MainWindow.PageListSelect.cs, outline.csv, .ai/HANDOFF.md, .ai/STATE.md.
 - Deviation: none.
