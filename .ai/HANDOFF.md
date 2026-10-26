@@ -1,3 +1,3 @@
-- Last completed: Esc disarms the tool and drops the open draft with no write. GeometryRecordCancel sets ArmedToolId to empty and replaces the draft with a new GeometryDraft. Nothing is written. outline.csv Status set to Done for REC-04.
-- Files touched in that change: src/Workbench.Editor/Record/SheetView.GeometryRecordCancel.cs, outline.csv, .ai/HANDOFF.md, .ai/STATE.md.
+- Last completed: Vertex marks are painted for every Geometry point. PaintVertices paints an 8-view-pixel white square with a black border for every point in every section in SheetView.Sections. A section with fewer than two points is skipped. outline.csv Status set to Done for PAINT-03.
+- Files touched in that change: src/Workbench.Editor/Paint/SheetView.PaintVertices.cs, outline.csv, .ai/HANDOFF.md, .ai/STATE.md.
 - Deviation: none.

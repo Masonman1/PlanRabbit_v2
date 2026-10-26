@@ -1,6 +1,6 @@
 # State
 
-- Last completed: esc disarms the tool and drops the open draft with no write
+- Last completed: vertex marks are painted for every Geometry point
 - Next allowed change: wait for Jim
 
 - Solution, three projects, project references, and pinned packages: created
