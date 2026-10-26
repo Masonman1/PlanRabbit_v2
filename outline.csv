@@ -43,7 +43,7 @@ REC-06,Record,Press A while freehand and at least one vertex is stored; the next
 REC-07,Record,An end on the start stores a full circle and finishes,Editor/Record/SheetView.GeometryRecordCircle.cs,GeometryDraft,,Draft,
 REC-08,Record,An arrow key opens Add Line; OK adds one point from the last point by the typed distance and angle,Editor/Record/SheetView.GeometryRecordTyped.cs,GeometryDraft,,Draft,
 REC-09,Record,Double-click drops one last point that sits within 5 view pixels of the point before it unless that point ends an arc,Editor/Record/SheetView.GeometryFinishLastPoint.cs,GeometryDraft,,Draft,
-SEL-06,Select,A click on empty sheet clears the selection; Control or Shift on empty sheet leaves the selection,Editor/Select/SheetView.GeometrySelectClear.cs,GeometrySection,,Draft,
+SEL-06,Select,A click on empty sheet clears the selection; Control or Shift on empty sheet leaves the selection,Editor/Select/SheetView.GeometrySelectClear.cs,GeometrySection,,Done,12
 SEL-07,Select,Drag a vertex past 5 view pixels and release to store the new point; release inside 5 view pixels writes nothing,Editor/Select/SheetView.GeometryVertexDrag.cs,GeometrySection,,Draft,
 SEL-08,Select,Alt and a left drag on a selected section move every selected section by the same page-pixel amount,Editor/Select/SheetView.GeometrySectionMove.cs,GeometrySection,,Draft,
 SEL-09,Select,Double-click a vertex deletes that point; a section left with fewer than two points is removed,Editor/Select/SheetView.GeometryPointEdit.cs,GeometrySection,,Draft,

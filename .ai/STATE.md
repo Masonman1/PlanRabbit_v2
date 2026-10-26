@@ -1,6 +1,6 @@
 # State
 
-- Last completed: delete key removes all selected sections
+- Last completed: a click on empty sheet clears the selection; Control or Shift on empty sheet leaves the selection
 - Next allowed change: wait for Jim
 
 - Solution, three projects, project references, and pinned packages: created

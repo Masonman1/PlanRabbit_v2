@@ -1,3 +1,3 @@
-- Last completed: Delete key removes all selected sections. GeometryDeleteKey calls GeometryStore.DeleteSection for every selected section. The selection is cleared after the deletes. An empty selection does nothing. outline.csv Status set to Done for SEL-05.
-- Files touched in that change: src/Workbench.Editor/Select/SheetView.GeometryDeleteKey.cs, outline.csv, .ai/HANDOFF.md, .ai/STATE.md.
+- Last completed: A click on empty sheet clears the selection; Control or Shift on empty sheet leaves the selection. GeometrySelectClear clears the selection when no modifier is held. When Control or Shift is held, the selection is left unchanged. outline.csv Status set to Done for SEL-06.
+- Files touched in that change: src/Workbench.Editor/Select/SheetView.GeometrySelectClear.cs, outline.csv, .ai/HANDOFF.md, .ai/STATE.md.
 - Deviation: none.
