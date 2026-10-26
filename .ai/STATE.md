@@ -1,5 +1,8 @@
 # State
 
+- Last completed: outline core rows
+- Next allowed change: wait for Jim
+
 - Solution, three projects, project references, and pinned packages: created
 - SUITE_CONTEXT.md: created
 - outline.csv: created with REC-01, SEL-01, SEL-02, PROP-01, DATA-01
