@@ -36,6 +36,15 @@ Paste, guidelines, and job-bag rows added. Every existing row was kept. Rows add
 - JOB-01, JOB-02
 - CAT-01
 
+Commit daddf7eba15141a27ef1ab7d1d0d7db69b899b01 ("Add paste, guidelines, and job-bag rows to outline.csv.") is on origin main. The push succeeded.
+
+Core Domain types added:
+
+- src/Workbench.Domain/GeometrySection.cs
+- src/Workbench.Domain/GeometryInstance.cs
+- src/Workbench.Domain/GeometryDraft.cs
+- src/Workbench.Domain/GeometryBag.cs
+
 The installed SDK is 9.0.320, so `dotnet new` set TargetFramework to net9.0 (Editor: net9.0-windows). SUITE_CONTEXT.md still says .NET 8. No net8 targeting pack is installed, so the projects were left on the SDK default.
 
 Template sources from `dotnet new` (App.xaml, MainWindow, AssemblyInfo, Class1.cs) stay on disk so the solution builds. They are outside the allowed commit list.

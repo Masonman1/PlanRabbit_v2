@@ -1,6 +1,6 @@
 # State
 
-- Last completed: outline paste/guide/job rows
+- Last completed: core Domain types
 - Next allowed change: wait for Jim
 
 - Solution, three projects, project references, and pinned packages: created
