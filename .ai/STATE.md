@@ -1,6 +1,6 @@
 # State
 
-- Last completed: paint stored sections from the loaded Geometry rows
+- Last completed: linear tool arm sets the armed tool and starts a new draft
 - Next allowed change: wait for Jim
 
 - Solution, three projects, project references, and pinned packages: created

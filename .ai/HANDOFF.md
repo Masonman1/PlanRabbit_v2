@@ -1,3 +1,3 @@
-- Last completed: Paint stored sections from the loaded Geometry rows. PaintSections paints every section in SheetView.Sections as lines between its points. A section with fewer than two points is not drawn. outline.csv Status set to Done for PAINT-01.
-- Files touched in that change: src/Workbench.Editor/Paint/SheetView.PaintSections.cs, outline.csv, .ai/HANDOFF.md, .ai/STATE.md.
+- Last completed: Linear tool arm sets the armed tool and starts a new draft. ToolArm sets ArmedToolId to Linear and replaces the draft with a new GeometryDraft. outline.csv Status set to Done for TOOL-01.
+- Files touched in that change: src/Workbench.Editor/Tool/MainWindow.ToolArm.cs, outline.csv, .ai/HANDOFF.md, .ai/STATE.md.
 - Deviation: none.

@@ -22,7 +22,7 @@ DATA-03,Data,Delete one section; delete the instance and bag if it was the last 
 DATA-04,Data,Load every instance and its sections for the job,Data/GeometryStore.LoadJob.cs,GeometryInstance,,Done,63
 PAGE-01,Page,Selecting a page loads its sections and shows the 200 DPI TIFF,Editor/Page/SheetView.PageOpen.cs,GeometryStore.LoadPage,,Done,21
 PAGE-02,Page,Zoom and pan are a transform of the pixels already in memory,Editor/Page/SheetView.PageTransform.cs,PageViewTransform,Wheel does not decode,Draft,
-TOOL-01,Tool,Linear tool arm sets the armed tool and starts a new draft,Editor/Tool/MainWindow.ToolArm.cs,GeometryDraft,,Draft,
+TOOL-01,Tool,Linear tool arm sets the armed tool and starts a new draft,Editor/Tool/MainWindow.ToolArm.cs,GeometryDraft,,Done,18
 TOOL-02,Tool,Esc while armed disarms the tool and drops the draft,Editor/Tool/MainWindow.ToolDisarm.cs,GeometryDraft,,Draft,
 SNAP-01,Snap,Vertex snap is on or off; when on a click near a vertex lands on that vertex,Editor/Snap/SheetView.Snap.cs,GeometrySection,Point snap only,Draft,
 ORTHO-01,Ortho,Ortho locks the rubber-band to 90 degrees and any checked extra angles,Editor/Ortho/SheetView.Ortho.cs,GeometryDraft,,Draft,
