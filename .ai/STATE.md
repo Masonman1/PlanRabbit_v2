@@ -1,6 +1,6 @@
 # State
 
-- Last completed: AGENTS.md session rules
+- Last completed: pointer move and AGENTS.md pushed
 - Next allowed change: wait for Jim
 
 - Solution, three projects, project references, and pinned packages: created

@@ -170,3 +170,16 @@ AGENTS.md session rules:
 - Standing rules: read SUITE_CONTEXT.md, outline.csv, SCHEMA.md, .ai/STATE.md, and .ai/HANDOFF.md before editing. Do not invent layout. Touch only files the packet lists. One change per packet. New sheet UI goes in its own partial. Do not grow SheetView.xaml.cs, EditorSession.cs, or MainWindow.xaml.cs. Leave unstaged edits alone. Do not copy any file from C:\PlanRabbit or Masonman1/PlanRabbit. Links to old types are forbidden. When finished, update .ai/HANDOFF.md and .ai/STATE.md.
 
 Deviation: none. AGENTS.md was missing at the start of this packet. The suggested rules were written as given.
+
+Commit 772b5148d7d3857d7fe9d803f28f70aa7d311bb9 ("Pointer move stores the rubber-band end.") is on origin main. The push succeeded.
+
+Commit 50d3fc473208e70f742ca71143a19c2b0b259771 ("Add AGENTS.md session rules.") is on origin main. The push succeeded.
+
+Both packets pushed. Files in those commits:
+
+- src/Workbench.Editor/Record/SheetView.GeometryRecordMove.cs
+- AGENTS.md
+- .ai/HANDOFF.md
+- .ai/STATE.md
+
+Deviation: the schema SHA sentence for cc7aade was already an unstaged line in .ai/HANDOFF.md and went out with the pointer-move commit. Scaffold leftovers stayed untracked. One commit per packet. Origin main moved from cc7aade to 50d3fc4.
