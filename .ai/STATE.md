@@ -1,6 +1,6 @@
 # State
 
-- Last completed: control-click on a section adds it to the selection
+- Last completed: shift-click on a section removes it from the selection
 - Next allowed change: wait for Jim
 
 - Solution, three projects, project references, and pinned packages: created

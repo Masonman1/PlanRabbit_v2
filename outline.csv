@@ -7,7 +7,7 @@ DATA-01,Data,Load all sections for one page id,Data/GeometryStore.LoadPage.cs,Ge
 REC-02,Record,Pointer move while recording draws the rubber-band from the last point,Editor/Record/SheetView.GeometryRecordMove.cs,GeometryDraft,,Done,14
 REC-03,Record,Double-click or Enter finishes the draft and writes one section,Editor/Record/SheetView.GeometryFinishClick.cs,GeometryStore.WriteSection,,Done,24
 REC-04,Record,Esc disarms the tool and drops the open draft with no write,Editor/Record/SheetView.GeometryRecordCancel.cs,GeometryDraft,,Done,12
-SEL-03,Select,Shift-click on a section removes it from the selection,Editor/Select/SheetView.GeometrySelectShiftClick.cs,GeometrySection,,Draft,
+SEL-03,Select,Shift-click on a section removes it from the selection,Editor/Select/SheetView.GeometrySelectShiftClick.cs,GeometrySection,,Done,58
 SEL-04,Select,Left-drag on empty glass adds the sections the window crosses; already-selected stay,Editor/Select/SheetView.GeometrySelectWindow.cs,GeometrySection,Window does not start while Linear is armed,Draft,
 SEL-05,Select,Delete key removes all selected sections,Editor/Select/SheetView.GeometryDeleteKey.cs,GeometryStore.DeleteSection,,Draft,
 PAINT-01,Paint,Stored sections are painted from the loaded Geometry rows,Editor/Paint/SheetView.PaintSections.cs,GeometrySection,,Done,26

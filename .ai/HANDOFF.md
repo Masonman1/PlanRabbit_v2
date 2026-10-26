@@ -1,3 +1,3 @@
-- Last completed: Control-click on a section adds it to the selection. GeometrySelectControlClick, given a point, adds the nearest section within 8 view pixels to the selection. An already-selected section is not repeated. A miss leaves the selection unchanged. outline.csv Status set to Done for SEL-02.
-- Files touched in that change: src/Workbench.Editor/Select/SheetView.GeometrySelectControlClick.cs, outline.csv, .ai/HANDOFF.md, .ai/STATE.md.
+- Last completed: Shift-click on a section removes it from the selection. GeometrySelectShiftClick, given a point, removes the nearest section within 8 view pixels from the selection. A section that is not selected is left alone. A miss leaves the selection unchanged. outline.csv Status set to Done for SEL-03.
+- Files touched in that change: src/Workbench.Editor/Select/SheetView.GeometrySelectShiftClick.cs, outline.csv, .ai/HANDOFF.md, .ai/STATE.md.
 - Deviation: none.
