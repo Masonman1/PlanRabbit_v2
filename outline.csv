@@ -36,3 +36,30 @@ GUIDE-02,Guide,A green line locks the pointer onto that line,Editor/Guide/SheetV
 JOB-01,Job,Job bag holds header values and the unit-price table,Domain/JobBag.cs,JobBag,,Draft
 JOB-02,Job,New Job copies the project template bag once,Data/JobStore.WriteBag.cs,JobBag,No live push,Draft
 CAT-01,Catalog,Property keys and shared definitions live in the app-level catalog,Domain/PropertyCatalog.cs,PropertyCatalog,Not in the job sqlite,Draft
+TOOL-03,Tool,The Linear button opens a pick of the default linear tool then custom linear tools by name; Cancel leaves the tool that was already armed and writes nothing,Editor/Tool/MainWindow.ToolPick.cs,GeometryDraft,,Draft
+TOOL-04,Tool,Freehand and Box set the draft kind and drop the open points; the tool stays armed,Editor/Tool/SheetView.GeometryDraftKind.cs,GeometryDraft,,Draft
+REC-05,Record,A box stores the first click as one corner; the next click stores the opposite corner and finishes; a flat box is refused,Editor/Record/SheetView.GeometryRecordBox.cs,GeometryDraft,,Draft
+REC-06,Record,Press A while freehand and at least one vertex is stored; the next click is an arc through-point and the click after that is the end,Editor/Record/SheetView.GeometryRecordArc.cs,GeometryDraft,,Draft
+REC-07,Record,An end on the start stores a full circle and finishes,Editor/Record/SheetView.GeometryRecordArc.cs,GeometryDraft,,Draft
+REC-08,Record,An arrow key opens Add Line; OK adds one point from the last point by the typed distance and angle,Editor/Record/SheetView.GeometryRecordTyped.cs,GeometryDraft,,Draft
+REC-09,Record,Double-click drops one last point that sits within 5 view pixels of the point before it unless that point ends an arc,Editor/Record/SheetView.GeometryFinishClick.cs,GeometryDraft,,Draft
+SEL-06,Select,A click on empty sheet clears the selection; Control or Shift on empty sheet leaves the selection,Editor/Select/SheetView.GeometrySelectClick.cs,GeometrySection,,Draft
+SEL-07,Select,Drag a vertex past 5 view pixels and release to store the new point; release inside 5 view pixels writes nothing,Editor/Select/SheetView.GeometryVertexDrag.cs,GeometrySection,,Draft
+SEL-08,Select,Alt and a left drag on a selected section move every selected section by the same page-pixel amount,Editor/Select/SheetView.GeometrySectionMove.cs,GeometrySection,,Draft
+SEL-09,Select,Double-click a vertex deletes that point; a section left with fewer than two points is removed,Editor/Select/SheetView.GeometryPointEdit.cs,GeometrySection,,Draft
+SEL-10,Select,Double-click an edge inserts a point,Editor/Select/SheetView.GeometryPointEdit.cs,GeometrySection,,Draft
+SEL-11,Select,Right-click a vertex and choose Delete point or Break; Break splits the section into two pieces that share that point,Editor/Select/SheetView.GeometryContext.cs,GeometrySection,,Draft
+SEL-12,Select,Right-click an edge and choose Add point or Add arc point,Editor/Select/SheetView.GeometryContext.cs,GeometrySection,,Draft
+SNAP-02,Snap,If no vertex is inside range two green guidelines that cross inside it store the crossing,Editor/Snap/SheetView.Snap.cs,GeometrySection,,Draft
+SNAP-03,Snap,A rubber-band or green guideline that meets a stored edge inside the range stores that meeting,Editor/Snap/SheetView.Snap.cs,GeometrySection,,Draft
+PAINT-04,Paint,While the linear tool is armed a measure card follows the pointer and shows the draft kind point count and length,Editor/Paint/SheetView.MeasureCard.cs,GeometryDraft,,Draft
+PAINT-05,Paint,Crosshairs follow the pointer while it is over the sheet and stay in view pixels,Editor/Paint/SheetView.Crosshair.cs,GeometryDraft,,Draft
+LIST-04,List,Page-list length is the sum of that instance's sections on the open page,Editor/List/MainWindow.PageList.cs,GeometrySection,,Draft
+LIST-05,List,Summary-list length is the sum of that instance's sections on every page,Editor/List/MainWindow.SummaryList.cs,GeometryInstance,,Draft
+PASTE-04,Paste,The ghost follows the pointer and is not stored,Editor/Paste/SheetView.GeometryPasteGhost.cs,GeometryPaste,,Draft
+PASTE-05,Paste,Ctrl+V writes one paste at the pointer and leaves the ghost armed,Editor/Paste/SheetView.GeometryPasteKey.cs,GeometryPaste,,Draft
+PASTE-06,Paste,Esc drops the ghost and writes nothing; sections already placed stay,Editor/Paste/SheetView.GeometryPasteCancel.cs,GeometryPaste,,Draft
+PASTE-07,Paste,Changing pages leaves the paste armed and the placed copy uses the open page,Editor/Paste/SheetView.GeometryPasteGhost.cs,GeometryPaste,,Draft
+PASTE-08,Paste,Duplicate makes an empty instance with the same name and color no sections and a length of zero,Editor/Paste/MainWindow.Duplicate.cs,GeometryStore.WriteInstance,,Draft
+PROP-03,Properties,The first row of the instance sheet is Length; its value and formula are blank and cannot be edited; its result is the stored length,Editor/Properties/InstanceSheet.cs,GeometryBag,,Draft
+PROP-04,Properties,Save writes the bag values only; it does not write the catalog and does not change the section points or edges,Editor/Properties/InstanceSheet.cs,GeometryBag,,Draft

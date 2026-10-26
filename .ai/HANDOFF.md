@@ -137,3 +137,14 @@ Each line is one behavior. The end of the line is the matching outline ID, or mi
 - Delete Page asks whether to remove the page, then whether to delete the TIFF. It removes the page, the sections on that page, and an instance whose last section was on that page, with that instance's bag. An instance that still has a section keeps its bag. It also removes that page's overlay marks and the other rows stored on that page. The TIFF is deleted only when the answer is Yes, and only when the file is under the job's pages folder. — missing
 - Add Pages imports more PDFs into the open job by file name, or adds a blank page when no PDF is listed. A blank page starts at 36 by 24 inches, as a white 200 DPI sheet, and a name already used gets a numeric suffix. — missing
 - Export writes a copy of the selected page. Overlay marks are burned only on that copy. The working TIFF is left as it is. — missing
+
+Linear-path gap rows added. Every existing row was kept. Rows added:
+
+- TOOL-03, TOOL-04
+- REC-05, REC-06, REC-07, REC-08, REC-09
+- SEL-06, SEL-07, SEL-08, SEL-09, SEL-10, SEL-11, SEL-12
+- SNAP-02, SNAP-03
+- PAINT-04, PAINT-05
+- LIST-04, LIST-05
+- PASTE-04, PASTE-05, PASTE-06, PASTE-07, PASTE-08
+- PROP-03, PROP-04

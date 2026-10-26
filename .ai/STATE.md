@@ -1,6 +1,6 @@
 # State
 
-- Last completed: old-repo inventory
+- Last completed: outline Linear-path gap rows
 - Next allowed change: wait for Jim
 
 - Solution, three projects, project references, and pinned packages: created
