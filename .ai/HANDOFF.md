@@ -163,3 +163,10 @@ Pointer move stores the rubber-band end:
 - Draft points are not added or removed. The band is not painted, and no pointer event is hooked.
 
 Deviation: outline REC-02 owns GeometryDraft. RubberBandEnd is a property on SheetView because GeometryDraft.cs is outside the allowed files. AGENTS.md is not in the repo. The end is the raw pointer, the same point GeometryRecordClick stores. Snap, ortho, and guidelines are not applied.
+
+AGENTS.md session rules:
+
+- AGENTS.md
+- Standing rules: read SUITE_CONTEXT.md, outline.csv, SCHEMA.md, .ai/STATE.md, and .ai/HANDOFF.md before editing. Do not invent layout. Touch only files the packet lists. One change per packet. New sheet UI goes in its own partial. Do not grow SheetView.xaml.cs, EditorSession.cs, or MainWindow.xaml.cs. Leave unstaged edits alone. Do not copy any file from C:\PlanRabbit or Masonman1/PlanRabbit. Links to old types are forbidden. When finished, update .ai/HANDOFF.md and .ai/STATE.md.
+
+Deviation: none. AGENTS.md was missing at the start of this packet. The suggested rules were written as given.
