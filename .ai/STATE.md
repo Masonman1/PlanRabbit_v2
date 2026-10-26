@@ -1,6 +1,6 @@
 # State
 
-- Last completed: job schema locked in SCHEMA.md
+- Last completed: pointer move stores the rubber-band end
 - Next allowed change: wait for Jim
 
 - Solution, three projects, project references, and pinned packages: created

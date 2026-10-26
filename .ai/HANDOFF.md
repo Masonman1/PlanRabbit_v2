@@ -152,3 +152,14 @@ Linear-path gap rows added. Every existing row was kept. Rows added:
 Commit 70ce0434b57d867bdaec19875bbf0e0f877933e8 ("Add missing Linear-path rows to outline.csv.") is on origin main. The push succeeded.
 
 Job schema locked in SCHEMA.md. Tables: Job, JobPrice, Page, PageScale, GeometryInstance, GeometrySection, GeometryPoint, GeometryEdgeFlag, and GeometryBag. SUITE_CONTEXT.md says the job schema is SCHEMA.md.
+
+Commit cc7aade0a584043ccc697ec99dbbde3f44d4e9a5 ("Lock job schema in SCHEMA.md.") is on origin main. The push succeeded.
+
+Pointer move stores the rubber-band end:
+
+- src/Workbench.Editor/Record/SheetView.GeometryRecordMove.cs
+- GeometryRecordMove, while Linear is armed and the draft has at least one point, stores RubberBandEnd as the GeometryPoint a click at that x, y would add. The band runs from the last draft point to that end.
+- With no draft point, or with the tool not armed, the move changes nothing. A no-op leaves a previously stored end in place.
+- Draft points are not added or removed. The band is not painted, and no pointer event is hooked.
+
+Deviation: outline REC-02 owns GeometryDraft. RubberBandEnd is a property on SheetView because GeometryDraft.cs is outside the allowed files. AGENTS.md is not in the repo. The end is the raw pointer, the same point GeometryRecordClick stores. Snap, ortho, and guidelines are not applied.
