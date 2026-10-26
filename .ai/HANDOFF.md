@@ -192,3 +192,17 @@ No-deviation and outline-status rules:
 - The When finished section now records files touched. The old "any deviation" wording is removed.
 
 Deviation: none.
+
+RubberBandEnd moved onto GeometryDraft so REC-02 matches its Owns column. Files touched:
+
+- src/Workbench.Domain/GeometryDraft.cs
+- src/Workbench.Editor/Record/SheetView.GeometryRecordMove.cs
+- outline.csv
+- .ai/HANDOFF.md
+- .ai/STATE.md
+
+GeometryDraft.RubberBandEnd is the GeometryPoint a click at that x, y would add. GeometryRecordMove writes Draft.RubberBandEnd while Linear is armed and the draft has at least one point. SheetView no longer has RubberBandEnd. A no-op leaves a previously stored end on the draft. Draft points are not added or removed. The band is not painted. Snap, ortho, and guidelines are not applied.
+
+outline.csv Status is Done for REC-01, REC-02, DATA-01, DATA-02, DATA-03, DATA-04, and PAGE-01. Every other row remains Draft.
+
+Deviation: none.

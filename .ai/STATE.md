@@ -1,6 +1,6 @@
 # State
 
-- Last completed: no-deviation and outline-status rules
+- Last completed: RubberBandEnd on GeometryDraft and outline status for completed rows
 - Next allowed change: wait for Jim
 
 - Solution, three projects, project references, and pinned packages: created
