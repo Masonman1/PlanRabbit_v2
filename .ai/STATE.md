@@ -1,6 +1,6 @@
 # State
 
-- Last completed: vertex marks are painted for every Geometry point
+- Last completed: left-click on a section selects only that section
 - Next allowed change: wait for Jim
 
 - Solution, three projects, project references, and pinned packages: created

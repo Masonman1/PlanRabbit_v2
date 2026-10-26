@@ -1,6 +1,6 @@
 ID,Area,Concern,ProposedFile,Owns,Notes,Status,Lines
 REC-01,Record,Left-click on the sheet adds one point to the open draft,Editor/Record/SheetView.GeometryRecordClick.cs,GeometryDraft,Must not start a window while Linear is armed,Done,20
-SEL-01,Select,Left-click on a section selects only that section,Editor/Select/SheetView.GeometrySelectClick.cs,GeometrySection,,Draft,
+SEL-01,Select,Left-click on a section selects only that section,Editor/Select/SheetView.GeometrySelectClick.cs,GeometrySection,,Done,59
 SEL-02,Select,Control-click on a section adds it to the selection,Editor/Select/SheetView.GeometrySelectControlClick.cs,GeometrySection,Already-selected sections stay,Draft,
 PROP-01,Properties,First finish of an instance copies the tool bag once into the instance bag,Domain/GeometryBagCopy.cs,GeometryBag,No live push from template,Draft,
 DATA-01,Data,Load all sections for one page id,Data/GeometryStore.LoadPage.cs,GeometrySection,,Done,28

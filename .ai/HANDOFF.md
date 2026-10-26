@@ -1,3 +1,3 @@
-- Last completed: Vertex marks are painted for every Geometry point. PaintVertices paints an 8-view-pixel white square with a black border for every point in every section in SheetView.Sections. A section with fewer than two points is skipped. outline.csv Status set to Done for PAINT-03.
-- Files touched in that change: src/Workbench.Editor/Paint/SheetView.PaintVertices.cs, outline.csv, .ai/HANDOFF.md, .ai/STATE.md.
+- Last completed: Left-click on a section selects only that section. GeometrySelectClick, given a point, selects the one section whose edge is nearest within 8 view pixels. Any previous selection is replaced. A miss clears the selection. outline.csv Status set to Done for SEL-01.
+- Files touched in that change: src/Workbench.Editor/Select/SheetView.GeometrySelectClick.cs, outline.csv, .ai/HANDOFF.md, .ai/STATE.md.
 - Deviation: none.
