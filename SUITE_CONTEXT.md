@@ -11,4 +11,6 @@ A Geometry section is the stored stroke. The instance owns the bag.
 Copy once at instance create. No live template push.
 100% offline. Stack: CommunityToolkit.Mvvm 8.4.2, Microsoft.Data.Sqlite 10.0.12, Dapper 2.1.86, SixLabors.ImageSharp 3.1.12.
 
+The job schema is SCHEMA.md.
+
 New sheet UI goes in its own file. One concern per file.

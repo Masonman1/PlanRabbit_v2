@@ -1,0 +1,84 @@
+# Job schema
+
+The job sqlite holds these tables. The app-level catalog is not in the job sqlite.
+
+## Job
+
+One row. Header values.
+
+- Number INTEGER NOT NULL PRIMARY KEY
+- Name TEXT NOT NULL
+- Description TEXT NOT NULL
+- CreatedUtc TEXT NOT NULL
+
+## JobPrice
+
+Unit-price rows. New Job copies them once, key and value only. No live push.
+
+- Key TEXT NOT NULL
+- Value TEXT NOT NULL
+- PRIMARY KEY (Key)
+
+## Page
+
+- Id TEXT NOT NULL PRIMARY KEY
+- SortOrder INTEGER NOT NULL
+- Title TEXT NOT NULL
+- FilePath TEXT NOT NULL
+- Dpi INTEGER NOT NULL
+
+Dpi is 200. FilePath is the working TIFF.
+
+## PageScale
+
+One row for that page. The stored rate is feet per paper inch. Zero is no scale.
+
+- PageId TEXT NOT NULL PRIMARY KEY
+- FeetPerPaperInch REAL NOT NULL
+- Caption TEXT NOT NULL
+- FOREIGN KEY (PageId) REFERENCES Page (Id)
+
+## GeometryInstance
+
+- Id TEXT NOT NULL PRIMARY KEY
+- ToolId TEXT NOT NULL
+- Name TEXT NOT NULL
+- Color TEXT NOT NULL
+- Type TEXT NOT NULL
+
+## GeometrySection
+
+PageId is Page.Id.
+
+- Id INTEGER PRIMARY KEY
+- InstanceId TEXT NOT NULL
+- PageId TEXT NOT NULL
+- Length REAL NOT NULL
+- FOREIGN KEY (InstanceId) REFERENCES GeometryInstance (Id) ON DELETE CASCADE
+
+## GeometryPoint
+
+- SectionId INTEGER NOT NULL
+- Ordinal INTEGER NOT NULL
+- X REAL NOT NULL
+- Y REAL NOT NULL
+- PRIMARY KEY (SectionId, Ordinal)
+- FOREIGN KEY (SectionId) REFERENCES GeometrySection (Id) ON DELETE CASCADE
+
+## GeometryEdgeFlag
+
+- SectionId INTEGER NOT NULL
+- Ordinal INTEGER NOT NULL
+- Flag INTEGER NOT NULL
+- PRIMARY KEY (SectionId, Ordinal)
+- FOREIGN KEY (SectionId) REFERENCES GeometrySection (Id) ON DELETE CASCADE
+
+## GeometryBag
+
+The instance owns the bag. Copy once at instance create. No live push.
+
+- InstanceId TEXT NOT NULL
+- PropertyKey TEXT NOT NULL
+- Value TEXT NOT NULL
+- PRIMARY KEY (InstanceId, PropertyKey)
+- FOREIGN KEY (InstanceId) REFERENCES GeometryInstance (Id) ON DELETE CASCADE

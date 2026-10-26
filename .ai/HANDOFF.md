@@ -148,3 +148,7 @@ Linear-path gap rows added. Every existing row was kept. Rows added:
 - LIST-04, LIST-05
 - PASTE-04, PASTE-05, PASTE-06, PASTE-07, PASTE-08
 - PROP-03, PROP-04
+
+Commit 70ce0434b57d867bdaec19875bbf0e0f877933e8 ("Add missing Linear-path rows to outline.csv.") is on origin main. The push succeeded.
+
+Job schema locked in SCHEMA.md. Tables: Job, JobPrice, Page, PageScale, GeometryInstance, GeometrySection, GeometryPoint, GeometryEdgeFlag, and GeometryBag. SUITE_CONTEXT.md says the job schema is SCHEMA.md.
