@@ -1,6 +1,6 @@
 # State
 
-- Last completed: every outline concern has its own file, with a Lines column, and old-repo reads are forbidden
+- Last completed: shared store helpers live in their own files
 - Next allowed change: wait for Jim
 
 - Solution, three projects, project references, and pinned packages: created

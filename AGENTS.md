@@ -4,6 +4,7 @@ Read SUITE_CONTEXT.md, outline.csv, SCHEMA.md, .ai/STATE.md, and .ai/HANDOFF.md 
 
 Do not invent layout. Touch only files the packet lists.
 New sheet UI goes in its own partial. Do not grow SheetView.xaml.cs, EditorSession.cs, or MainWindow.xaml.cs.
+Shared store helpers live in their own files. A concern file does not own helpers used by other concerns.
 Leave unstaged edits alone.
 Do not copy any file from C:\PlanRabbit or Masonman1/PlanRabbit. Links to old types are forbidden.
 Do not read C:\PlanRabbit or Masonman1/PlanRabbit for context.

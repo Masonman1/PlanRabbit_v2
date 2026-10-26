@@ -1,0 +1,48 @@
+using Dapper;
+using Microsoft.Data.Sqlite;
+using Workbench.Domain;
+
+namespace Workbench.Data;
+
+public partial class GeometryStore
+{
+    private static GeometrySection ReadSection(SqliteConnection connection, long id)
+    {
+        var row = connection.QuerySingle<SectionRow>(
+            "SELECT PageId, Length FROM GeometrySection WHERE Id = @id",
+            new { id });
+        var section = new GeometrySection
+        {
+            PageId = row.PageId,
+            Length = row.Length
+        };
+
+        var points = connection.Query<PointRow>(
+            "SELECT X, Y FROM GeometryPoint WHERE SectionId = @id ORDER BY Ordinal",
+            new { id });
+        foreach (var point in points)
+            section.Points.Add(new GeometryPoint(point.X, point.Y));
+
+        var flags = connection.Query<int>(
+            "SELECT Flag FROM GeometryEdgeFlag WHERE SectionId = @id ORDER BY Ordinal",
+            new { id });
+        foreach (var flag in flags)
+            section.EdgeFlags.Add(flag != 0);
+
+        return section;
+    }
+
+    private sealed class SectionRow
+    {
+        public string PageId { get; set; } = "";
+
+        public double Length { get; set; }
+    }
+
+    private sealed class PointRow
+    {
+        public double X { get; set; }
+
+        public double Y { get; set; }
+    }
+}

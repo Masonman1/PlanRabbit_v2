@@ -1,3 +1,3 @@
-- Last completed: Every outline concern has its own file. Lines column records the line count of each existing Done file. Do not read C:\PlanRabbit or Masonman1/PlanRabbit for context.
-- Files touched in that change: outline.csv, AGENTS.md, .ai/HANDOFF.md, .ai/STATE.md.
+- Last completed: Shared store helpers live in their own files. Open, EnsureSchema, and ReadSection are in their own files. A concern file does not own helpers used by other concerns.
+- Files touched in that change: GeometryStore.Open.cs, GeometryStore.EnsureSchema.cs, GeometryStore.ReadSection.cs, GeometryStore.LoadPage.cs, outline.csv, AGENTS.md, .ai/HANDOFF.md, .ai/STATE.md.
 - Deviation: none.

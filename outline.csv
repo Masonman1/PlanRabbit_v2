@@ -3,7 +3,7 @@ REC-01,Record,Left-click on the sheet adds one point to the open draft,Editor/Re
 SEL-01,Select,Left-click on a section selects only that section,Editor/Select/SheetView.GeometrySelectClick.cs,GeometrySection,,Draft,
 SEL-02,Select,Control-click on a section adds it to the selection,Editor/Select/SheetView.GeometrySelectControlClick.cs,GeometrySection,Already-selected sections stay,Draft,
 PROP-01,Properties,First finish of an instance copies the tool bag once into the instance bag,Domain/GeometryBagCopy.cs,GeometryBag,No live push from template,Draft,
-DATA-01,Data,Load all sections for one page id,Data/GeometryStore.LoadPage.cs,GeometrySection,,Done,138
+DATA-01,Data,Load all sections for one page id,Data/GeometryStore.LoadPage.cs,GeometrySection,,Done,28
 REC-02,Record,Pointer move while recording draws the rubber-band from the last point,Editor/Record/SheetView.GeometryRecordMove.cs,GeometryDraft,,Done,14
 REC-03,Record,Double-click or Enter finishes the draft and writes one section,Editor/Record/SheetView.GeometryFinishClick.cs,GeometryStore.WriteSection,,Draft,
 REC-04,Record,Esc disarms the tool and drops the open draft with no write,Editor/Record/SheetView.GeometryRecordCancel.cs,GeometryDraft,,Draft,
