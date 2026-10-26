@@ -1,6 +1,6 @@
 # State
 
-- Last completed: the first row of the instance sheet is Length; its value and formula are blank and cannot be edited; its result is the stored length
+- Last completed: save writes the bag values only; it does not write the catalog and does not change the section points or edges
 - Next allowed change: wait for Jim
 
 - Solution, three projects, project references, and pinned packages: created

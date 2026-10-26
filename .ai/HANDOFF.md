@@ -1,3 +1,3 @@
-- Last completed: The first row of the instance sheet is Length; its value and formula are blank and cannot be edited; its result is the stored length. InstanceSheet.Length exposes that row. Its result is the sum of the instance's stored section lengths. outline.csv Status set to Done for PROP-03.
-- Files touched in that change: src/Workbench.Editor/Properties/InstanceSheet.Length.cs, outline.csv, .ai/HANDOFF.md, .ai/STATE.md.
+- Last completed: Save writes the bag values only; it does not write the catalog and does not change the section points or edges. InstanceSheet.Save writes the edited bag values back to the instance bag. outline.csv Status set to Done for PROP-04.
+- Files touched in that change: src/Workbench.Editor/Properties/InstanceSheet.Save.cs, outline.csv, .ai/HANDOFF.md, .ai/STATE.md.
 - Deviation: none.
