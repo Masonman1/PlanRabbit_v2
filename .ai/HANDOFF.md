@@ -1,3 +1,3 @@
-- Last completed: Left-click on a section selects only that section. GeometrySelectClick, given a point, selects the one section whose edge is nearest within 8 view pixels. Any previous selection is replaced. A miss clears the selection. outline.csv Status set to Done for SEL-01.
-- Files touched in that change: src/Workbench.Editor/Select/SheetView.GeometrySelectClick.cs, outline.csv, .ai/HANDOFF.md, .ai/STATE.md.
+- Last completed: Control-click on a section adds it to the selection. GeometrySelectControlClick, given a point, adds the nearest section within 8 view pixels to the selection. An already-selected section is not repeated. A miss leaves the selection unchanged. outline.csv Status set to Done for SEL-02.
+- Files touched in that change: src/Workbench.Editor/Select/SheetView.GeometrySelectControlClick.cs, outline.csv, .ai/HANDOFF.md, .ai/STATE.md.
 - Deviation: none.
