@@ -1,6 +1,6 @@
 # State
 
-- Last completed: left-drag on empty glass adds the sections the window crosses; already-selected stay
+- Last completed: page list shows the instances that have a section on this page
 - Next allowed change: wait for Jim
 
 - Solution, three projects, project references, and pinned packages: created

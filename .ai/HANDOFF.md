@@ -1,3 +1,3 @@
-- Last completed: Left-drag on empty glass adds the sections the window crosses; already-selected stay. GeometrySelectWindow, given two corners, adds every section whose points fall inside the window. Sections already selected stay selected. The window does not start while Linear is armed. outline.csv Status set to Done for SEL-04.
-- Files touched in that change: src/Workbench.Editor/Select/SheetView.GeometrySelectWindow.cs, outline.csv, .ai/HANDOFF.md, .ai/STATE.md.
+- Last completed: Page list shows the instances that have a section on this page. PageList, given the sections on the open page, returns the distinct instances that own those sections. An instance with no section on this page is omitted. An empty page returns an empty list. outline.csv Status set to Done for LIST-01.
+- Files touched in that change: src/Workbench.Editor/List/MainWindow.PageList.cs, outline.csv, .ai/HANDOFF.md, .ai/STATE.md.
 - Deviation: none.
