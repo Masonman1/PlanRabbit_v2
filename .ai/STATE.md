@@ -1,6 +1,6 @@
 # State
 
-- Last completed: first finish of an instance copies the tool bag once into the instance bag
+- Last completed: instance sheet shows bag values as editable and definition formulas as display-only
 - Next allowed change: wait for Jim
 
 - Solution, three projects, project references, and pinned packages: created

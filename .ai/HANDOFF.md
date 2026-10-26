@@ -1,3 +1,3 @@
-- Last completed: First finish of an instance copies the tool bag once into the instance bag. GeometryBagCopy copies every key and value from a source bag into the instance bag. A later call with the same instance does not overwrite existing keys. outline.csv Status set to Done for PROP-01.
-- Files touched in that change: src/Workbench.Domain/GeometryBagCopy.cs, outline.csv, .ai/HANDOFF.md, .ai/STATE.md.
+- Last completed: Instance sheet shows bag values as editable and definition formulas as display-only. InstanceSheet exposes each bag key's value as editable and each key's formula as display-only. outline.csv Status set to Done for PROP-02.
+- Files touched in that change: src/Workbench.Editor/Properties/InstanceSheet.cs, outline.csv, .ai/HANDOFF.md, .ai/STATE.md.
 - Deviation: none.
