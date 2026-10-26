@@ -27,6 +27,15 @@ Page, tool, snap, ortho, and scale rows added. Every existing row was kept. Rows
 - ORTHO-01
 - SCALE-01, SCALE-02
 
+Commit 7de26d4bf02faf61717aec1b386104995bf588ef ("Add page, tool, snap, ortho, and scale rows to outline.csv.") is on origin main. The push succeeded.
+
+Paste, guidelines, and job-bag rows added. Every existing row was kept. Rows added:
+
+- PASTE-01, PASTE-02, PASTE-03
+- GUIDE-01, GUIDE-02
+- JOB-01, JOB-02
+- CAT-01
+
 The installed SDK is 9.0.320, so `dotnet new` set TargetFramework to net9.0 (Editor: net9.0-windows). SUITE_CONTEXT.md still says .NET 8. No net8 targeting pack is installed, so the projects were left on the SDK default.
 
 Template sources from `dotnet new` (App.xaml, MainWindow, AssemblyInfo, Class1.cs) stay on disk so the solution builds. They are outside the allowed commit list.
