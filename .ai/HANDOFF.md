@@ -183,3 +183,12 @@ Both packets pushed. Files in those commits:
 - .ai/STATE.md
 
 Deviation: the schema SHA sentence for cc7aade was already an unstaged line in .ai/HANDOFF.md and went out with the pointer-move commit. Scaffold leftovers stayed untracked. One commit per packet. Origin main moved from cc7aade to 50d3fc4.
+
+No-deviation and outline-status rules:
+
+- AGENTS.md
+- Build does not deviate. If a packet cannot be completed exactly as written without a file outside the allowed list or without inventing layout, Build stops and writes a report. The report contains only the exact instruction it cannot satisfy, the file or type it needs that is not allowed, and the one-sentence reason that file is required. No suggested fix, no alternative design.
+- When a packet completes the concern named in its Goal and lists outline.csv in the allowed files, Build sets that row's Status to Done. If the packet does not allow outline.csv, Build stops and reports under the no-deviation rule.
+- The When finished section now records files touched. The old "any deviation" wording is removed.
+
+Deviation: none.

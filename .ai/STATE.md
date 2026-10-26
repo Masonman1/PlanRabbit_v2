@@ -1,6 +1,6 @@
 # State
 
-- Last completed: pointer move and AGENTS.md pushed
+- Last completed: no-deviation and outline-status rules
 - Next allowed change: wait for Jim
 
 - Solution, three projects, project references, and pinned packages: created
