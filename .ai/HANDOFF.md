@@ -1,3 +1,3 @@
-- Last completed: Instance sheet shows bag values as editable and definition formulas as display-only. InstanceSheet exposes each bag key's value as editable and each key's formula as display-only. outline.csv Status set to Done for PROP-02.
-- Files touched in that change: src/Workbench.Editor/Properties/InstanceSheet.cs, outline.csv, .ai/HANDOFF.md, .ai/STATE.md.
+- Last completed: The first row of the instance sheet is Length; its value and formula are blank and cannot be edited; its result is the stored length. InstanceSheet.Length exposes that row. Its result is the sum of the instance's stored section lengths. outline.csv Status set to Done for PROP-03.
+- Files touched in that change: src/Workbench.Editor/Properties/InstanceSheet.Length.cs, outline.csv, .ai/HANDOFF.md, .ai/STATE.md.
 - Deviation: none.

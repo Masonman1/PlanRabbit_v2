@@ -1,6 +1,6 @@
 # State
 
-- Last completed: instance sheet shows bag values as editable and definition formulas as display-only
+- Last completed: the first row of the instance sheet is Length; its value and formula are blank and cannot be edited; its result is the stored length
 - Next allowed change: wait for Jim
 
 - Solution, three projects, project references, and pinned packages: created

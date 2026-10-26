@@ -61,5 +61,5 @@ PASTE-05,Paste,Ctrl+V writes one paste at the pointer and leaves the ghost armed
 PASTE-06,Paste,Esc drops the ghost and writes nothing; sections already placed stay,Editor/Paste/SheetView.GeometryPasteCancel.cs,GeometryPaste,,Draft,
 PASTE-07,Paste,Changing pages leaves the paste armed and the placed copy uses the open page,Editor/Paste/SheetView.GeometryPastePage.cs,GeometryPaste,,Draft,
 PASTE-08,Paste,Duplicate makes an empty instance with the same name and color no sections and a length of zero,Editor/Paste/MainWindow.Duplicate.cs,GeometryStore.WriteInstance,,Draft,
-PROP-03,Properties,The first row of the instance sheet is Length; its value and formula are blank and cannot be edited; its result is the stored length,Editor/Properties/InstanceSheet.Length.cs,GeometryBag,,Draft,
+PROP-03,Properties,The first row of the instance sheet is Length; its value and formula are blank and cannot be edited; its result is the stored length,Editor/Properties/InstanceSheet.Length.cs,GeometryBag,,Done,39
 PROP-04,Properties,Save writes the bag values only; it does not write the catalog and does not change the section points or edges,Editor/Properties/InstanceSheet.Save.cs,GeometryBag,,Draft,
