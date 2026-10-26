@@ -1,6 +1,6 @@
 # State
 
-- Last completed: RubberBandEnd on GeometryDraft and outline status for completed rows
+- Last completed: clean HANDOFF last-result; one-change-per-packet line removed
 - Next allowed change: wait for Jim
 
 - Solution, three projects, project references, and pinned packages: created
