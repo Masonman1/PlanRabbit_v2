@@ -1,6 +1,6 @@
 # State
 
-- Last completed: linear tool arm sets the armed tool and starts a new draft
+- Last completed: esc disarms the tool and drops the open draft with no write
 - Next allowed change: wait for Jim
 
 - Solution, three projects, project references, and pinned packages: created

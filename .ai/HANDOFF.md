@@ -1,3 +1,3 @@
-- Last completed: Linear tool arm sets the armed tool and starts a new draft. ToolArm sets ArmedToolId to Linear and replaces the draft with a new GeometryDraft. outline.csv Status set to Done for TOOL-01.
-- Files touched in that change: src/Workbench.Editor/Tool/MainWindow.ToolArm.cs, outline.csv, .ai/HANDOFF.md, .ai/STATE.md.
+- Last completed: Esc disarms the tool and drops the open draft with no write. GeometryRecordCancel sets ArmedToolId to empty and replaces the draft with a new GeometryDraft. Nothing is written. outline.csv Status set to Done for REC-04.
+- Files touched in that change: src/Workbench.Editor/Record/SheetView.GeometryRecordCancel.cs, outline.csv, .ai/HANDOFF.md, .ai/STATE.md.
 - Deviation: none.
