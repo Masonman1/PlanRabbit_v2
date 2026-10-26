@@ -1,6 +1,6 @@
 # State
 
-- Last completed: clean HANDOFF last-result; one-change-per-packet line removed
+- Last completed: paint the open draft and rubber-band while Linear is armed
 - Next allowed change: wait for Jim
 
 - Solution, three projects, project references, and pinned packages: created

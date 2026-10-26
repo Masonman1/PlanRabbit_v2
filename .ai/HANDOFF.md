@@ -1,3 +1,3 @@
-- Last completed: RubberBandEnd moved onto GeometryDraft; outline.csv Status set to Done for REC-01, REC-02, DATA-01, DATA-02, DATA-03, DATA-04, PAGE-01.
-- Files touched in that change: src/Workbench.Domain/GeometryDraft.cs, src/Workbench.Editor/Record/SheetView.GeometryRecordMove.cs, outline.csv, .ai/HANDOFF.md, .ai/STATE.md.
+- Last completed: Paint the open draft and rubber-band while Linear is armed. outline.csv Status set to Done for PAINT-02.
+- Files touched in that change: src/Workbench.Editor/Paint/SheetView.PaintDraft.cs, outline.csv, .ai/HANDOFF.md, .ai/STATE.md.
 - Deviation: none.
