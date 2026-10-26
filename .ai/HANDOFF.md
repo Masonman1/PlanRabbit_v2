@@ -60,6 +60,14 @@ Geometry length added:
 
 - src/Workbench.Domain/GeometryLength.cs
 
+Commit 19741e0a078da155a684a4c515583d3d9dd938be ("Add GeometryLength for section length from points.") is on origin main. The push succeeded.
+
+WriteSection stores length from GeometryLength:
+
+- src/Workbench.Data/GeometryStore.WriteSection.cs
+- WriteSection calls GeometryLength.Feet with the section and the page scale, then stores that length.
+- When the page scale is unset, the stored length is 0.
+
 The installed SDK is 9.0.320, so `dotnet new` set TargetFramework to net9.0 (Editor: net9.0-windows). SUITE_CONTEXT.md still says .NET 8. No net8 targeting pack is installed, so the projects were left on the SDK default.
 
 Template sources from `dotnet new` (App.xaml, MainWindow, AssemblyInfo, Class1.cs) stay on disk so the solution builds. They are outside the allowed commit list.

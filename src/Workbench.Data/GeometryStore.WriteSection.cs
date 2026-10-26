@@ -5,7 +5,7 @@ namespace Workbench.Data;
 
 public partial class GeometryStore
 {
-    public void WriteSection(GeometryInstance instance, GeometrySection section)
+    public void WriteSection(GeometryInstance instance, GeometrySection section, double? pageScale)
     {
         using var connection = Open();
         using var transaction = connection.BeginTransaction();
@@ -63,6 +63,10 @@ public partial class GeometryStore
             }
         }
 
+        var length = pageScale is double feetPerPaperInch
+            ? GeometryLength.Feet(section, feetPerPaperInch)
+            : 0;
+
         connection.Execute(
             """
             INSERT INTO GeometrySection (InstanceId, PageId, Length)
@@ -72,7 +76,7 @@ public partial class GeometryStore
             {
                 InstanceId = instance.Id,
                 section.PageId,
-                section.Length
+                Length = length
             },
             transaction);
         var sectionId = connection.ExecuteScalar<long>(
@@ -114,5 +118,6 @@ public partial class GeometryStore
         }
 
         transaction.Commit();
+        section.Length = length;
     }
 }

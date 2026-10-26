@@ -1,6 +1,6 @@
 # State
 
-- Last completed: Geometry length
+- Last completed: WriteSection stores length
 - Next allowed change: wait for Jim
 
 - Solution, three projects, project references, and pinned packages: created
