@@ -1,6 +1,6 @@
 # State
 
-- Last completed: page open loads sections
+- Last completed: record click adds draft point
 - Next allowed change: wait for Jim
 
 - Solution, three projects, project references, and pinned packages: created

@@ -76,6 +76,14 @@ Page open loads Geometry sections:
 - SheetView.PageOpen calls GeometryStore.LoadPage for the selected page and holds the returned sections.
 - The method does not reference any old Draw or payload type.
 
+Commit 05d4b66af50d4a190b66d5b92e1cd5adb8e66d0e ("Page open loads Geometry sections.") is on origin main. The push succeeded.
+
+Record click adds a point to the Geometry draft:
+
+- src/Workbench.Editor/Record/SheetView.GeometryRecordClick.cs
+- GeometryRecordClick, while Linear is armed, adds one GeometryPoint to the open GeometryDraft.
+- The method does not start a window and does not reference any old Draw or payload type.
+
 The installed SDK is 9.0.320, so `dotnet new` set TargetFramework to net9.0 (Editor: net9.0-windows). SUITE_CONTEXT.md still says .NET 8. No net8 targeting pack is installed, so the projects were left on the SDK default.
 
 Template sources from `dotnet new` (App.xaml, MainWindow, AssemblyInfo, Class1.cs) stay on disk so the solution builds. They are outside the allowed commit list.
