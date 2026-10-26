@@ -1,6 +1,6 @@
 # State
 
-- Last completed: page scale is set on the current page only
+- Last completed: calibrate is two clicks then an entered length; stored rate is entered feet divided by paper inches
 - Next allowed change: wait for Jim
 
 - Solution, three projects, project references, and pinned packages: created

@@ -1,3 +1,3 @@
-- Last completed: Page scale is set on the current page only. SheetView.Scale stores a feet-per-paper-inch rate for the current page and does not change any other page. outline.csv Status set to Done for SCALE-01.
-- Files touched in that change: src/Workbench.Editor/Scale/SheetView.Scale.cs, outline.csv, .ai/HANDOFF.md, .ai/STATE.md.
+- Last completed: Calibrate is two clicks then an entered length; stored rate is entered feet divided by paper inches. SheetView.ScaleCalibrate stores entered feet divided by the paper inches of that line. Paper inches are the pixel length divided by 200. Two clicks on the same point are refused. outline.csv Status set to Done for SCALE-02.
+- Files touched in that change: src/Workbench.Editor/Scale/SheetView.ScaleCalibrate.cs, outline.csv, .ai/HANDOFF.md, .ai/STATE.md.
 - Deviation: none.
