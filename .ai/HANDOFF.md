@@ -1,3 +1,3 @@
-- Last completed: Calibrate is two clicks then an entered length; stored rate is entered feet divided by paper inches. SheetView.ScaleCalibrate stores entered feet divided by the paper inches of that line. Paper inches are the pixel length divided by 200. Two clicks on the same point are refused. outline.csv Status set to Done for SCALE-02.
-- Files touched in that change: src/Workbench.Editor/Scale/SheetView.ScaleCalibrate.cs, outline.csv, .ai/HANDOFF.md, .ai/STATE.md.
+- Last completed: Vertex snap is on or off; when on a click near a vertex lands on that vertex. SheetView.Snap, when on, returns the nearest stored vertex within 10 view pixels. A miss returns the raw pointer. When off, the raw pointer is returned. outline.csv Status set to Done for SNAP-01.
+- Files touched in that change: src/Workbench.Editor/Snap/SheetView.Snap.cs, outline.csv, .ai/HANDOFF.md, .ai/STATE.md.
 - Deviation: none.

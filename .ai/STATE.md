@@ -1,6 +1,6 @@
 # State
 
-- Last completed: calibrate is two clicks then an entered length; stored rate is entered feet divided by paper inches
+- Last completed: vertex snap is on or off; when on a click near a vertex lands on that vertex
 - Next allowed change: wait for Jim
 
 - Solution, three projects, project references, and pinned packages: created
