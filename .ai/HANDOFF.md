@@ -1,3 +1,3 @@
-- Last completed: Shift-click on a section removes it from the selection. GeometrySelectShiftClick, given a point, removes the nearest section within 8 view pixels from the selection. A section that is not selected is left alone. A miss leaves the selection unchanged. outline.csv Status set to Done for SEL-03.
-- Files touched in that change: src/Workbench.Editor/Select/SheetView.GeometrySelectShiftClick.cs, outline.csv, .ai/HANDOFF.md, .ai/STATE.md.
+- Last completed: Delete key removes all selected sections. GeometryDeleteKey calls GeometryStore.DeleteSection for every selected section. The selection is cleared after the deletes. An empty selection does nothing. outline.csv Status set to Done for SEL-05.
+- Files touched in that change: src/Workbench.Editor/Select/SheetView.GeometryDeleteKey.cs, outline.csv, .ai/HANDOFF.md, .ai/STATE.md.
 - Deviation: none.

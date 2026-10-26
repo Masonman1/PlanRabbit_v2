@@ -9,7 +9,7 @@ REC-03,Record,Double-click or Enter finishes the draft and writes one section,Ed
 REC-04,Record,Esc disarms the tool and drops the open draft with no write,Editor/Record/SheetView.GeometryRecordCancel.cs,GeometryDraft,,Done,12
 SEL-03,Select,Shift-click on a section removes it from the selection,Editor/Select/SheetView.GeometrySelectShiftClick.cs,GeometrySection,,Done,58
 SEL-04,Select,Left-drag on empty glass adds the sections the window crosses; already-selected stay,Editor/Select/SheetView.GeometrySelectWindow.cs,GeometrySection,Window does not start while Linear is armed,Draft,
-SEL-05,Select,Delete key removes all selected sections,Editor/Select/SheetView.GeometryDeleteKey.cs,GeometryStore.DeleteSection,,Draft,
+SEL-05,Select,Delete key removes all selected sections,Editor/Select/SheetView.GeometryDeleteKey.cs,GeometryStore.DeleteSection,,Done,54
 PAINT-01,Paint,Stored sections are painted from the loaded Geometry rows,Editor/Paint/SheetView.PaintSections.cs,GeometrySection,,Done,26
 PAINT-02,Paint,The open draft and rubber-band are painted while recording,Editor/Paint/SheetView.PaintDraft.cs,GeometryDraft,,Done,33
 PAINT-03,Paint,Vertex marks are painted for every Geometry point,Editor/Paint/SheetView.PaintVertices.cs,GeometrySection,,Done,25

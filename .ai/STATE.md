@@ -1,6 +1,6 @@
 # State
 
-- Last completed: shift-click on a section removes it from the selection
+- Last completed: delete key removes all selected sections
 - Next allowed change: wait for Jim
 
 - Solution, three projects, project references, and pinned packages: created
