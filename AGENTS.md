@@ -6,6 +6,7 @@ Do not invent layout. Touch only files the packet lists.
 New sheet UI goes in its own partial. Do not grow SheetView.xaml.cs, EditorSession.cs, or MainWindow.xaml.cs.
 Leave unstaged edits alone.
 Do not copy any file from C:\PlanRabbit or Masonman1/PlanRabbit. Links to old types are forbidden.
+Do not read C:\PlanRabbit or Masonman1/PlanRabbit for context.
 
 Build does not deviate.
 If Build cannot complete the packet exactly as written without touching a file outside the allowed list or inventing layout, it stops and writes a report.
@@ -14,6 +15,7 @@ No suggested fix, no alternative design.
 
 When a packet completes the concern named in its Goal and lists outline.csv in the allowed files, Build sets that row's Status to Done.
 If the packet does not allow outline.csv, Build stops and reports under the no-deviation rule.
+When a packet touches a file listed in outline.csv, Build updates that row's Lines value.
 
 When finished:
 - Update .ai/HANDOFF.md with files touched.

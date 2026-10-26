@@ -1,6 +1,6 @@
 # State
 
-- Last completed: paint the open draft and rubber-band while Linear is armed
+- Last completed: every outline concern has its own file, with a Lines column, and old-repo reads are forbidden
 - Next allowed change: wait for Jim
 
 - Solution, three projects, project references, and pinned packages: created

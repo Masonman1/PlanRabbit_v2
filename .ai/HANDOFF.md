@@ -1,3 +1,3 @@
-- Last completed: Paint the open draft and rubber-band while Linear is armed. outline.csv Status set to Done for PAINT-02.
-- Files touched in that change: src/Workbench.Editor/Paint/SheetView.PaintDraft.cs, outline.csv, .ai/HANDOFF.md, .ai/STATE.md.
+- Last completed: Every outline concern has its own file. Lines column records the line count of each existing Done file. Do not read C:\PlanRabbit or Masonman1/PlanRabbit for context.
+- Files touched in that change: outline.csv, AGENTS.md, .ai/HANDOFF.md, .ai/STATE.md.
 - Deviation: none.
