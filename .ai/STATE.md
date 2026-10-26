@@ -1,6 +1,6 @@
 # State
 
-- Last completed: core Domain types
+- Last completed: Geometry store methods
 - Next allowed change: wait for Jim
 
 - Solution, three projects, project references, and pinned packages: created

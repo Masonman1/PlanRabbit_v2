@@ -45,6 +45,15 @@ Core Domain types added:
 - src/Workbench.Domain/GeometryDraft.cs
 - src/Workbench.Domain/GeometryBag.cs
 
+Commit 6c38773919518c0ca99320a36b79d8cc964c129b ("Add GeometrySection, GeometryInstance, GeometryDraft, and GeometryBag.") is on origin main. The push succeeded.
+
+Geometry store methods added:
+
+- src/Workbench.Data/GeometryStore.LoadPage.cs
+- src/Workbench.Data/GeometryStore.WriteSection.cs
+- src/Workbench.Data/GeometryStore.DeleteSection.cs
+- src/Workbench.Data/GeometryStore.LoadJob.cs
+
 The installed SDK is 9.0.320, so `dotnet new` set TargetFramework to net9.0 (Editor: net9.0-windows). SUITE_CONTEXT.md still says .NET 8. No net8 targeting pack is installed, so the projects were left on the SDK default.
 
 Template sources from `dotnet new` (App.xaml, MainWindow, AssemblyInfo, Class1.cs) stay on disk so the solution builds. They are outside the allowed commit list.

@@ -1,0 +1,128 @@
+using Dapper;
+using Microsoft.Data.Sqlite;
+using Workbench.Domain;
+
+namespace Workbench.Data;
+
+public partial class GeometryStore
+{
+    public void DeleteSection(string instanceId, GeometrySection section)
+    {
+        using var connection = Open();
+        using var transaction = connection.BeginTransaction();
+
+        var rows = connection.Query<StoredSectionRow>(
+            "SELECT Id, PageId, Length FROM GeometrySection WHERE InstanceId = @instanceId ORDER BY Id",
+            new { instanceId },
+            transaction);
+
+        long? match = null;
+        foreach (var row in rows)
+        {
+            if (row.PageId != section.PageId || row.Length != section.Length)
+                continue;
+            if (!SamePoints(connection, transaction, row.Id, section))
+                continue;
+            if (!SameFlags(connection, transaction, row.Id, section))
+                continue;
+
+            match = row.Id;
+            break;
+        }
+
+        if (match is null)
+            throw new InvalidOperationException("Section is not stored for this instance.");
+
+        var sectionId = match.Value;
+        connection.Execute(
+            "DELETE FROM GeometryPoint WHERE SectionId = @sectionId",
+            new { sectionId },
+            transaction);
+        connection.Execute(
+            "DELETE FROM GeometryEdgeFlag WHERE SectionId = @sectionId",
+            new { sectionId },
+            transaction);
+        connection.Execute(
+            "DELETE FROM GeometrySection WHERE Id = @sectionId",
+            new { sectionId },
+            transaction);
+
+        var remaining = connection.ExecuteScalar<long>(
+            "SELECT COUNT(*) FROM GeometrySection WHERE InstanceId = @instanceId",
+            new { instanceId },
+            transaction);
+        if (remaining == 0)
+        {
+            connection.Execute(
+                "DELETE FROM GeometryBag WHERE InstanceId = @instanceId",
+                new { instanceId },
+                transaction);
+            connection.Execute(
+                "DELETE FROM GeometryInstance WHERE Id = @instanceId",
+                new { instanceId },
+                transaction);
+        }
+
+        transaction.Commit();
+    }
+
+    private static bool SamePoints(
+        SqliteConnection connection,
+        SqliteTransaction transaction,
+        long sectionId,
+        GeometrySection section)
+    {
+        var stored = connection.Query<PointMatchRow>(
+            "SELECT X, Y FROM GeometryPoint WHERE SectionId = @sectionId ORDER BY Ordinal",
+            new { sectionId },
+            transaction).AsList();
+        if (stored.Count != section.Points.Count)
+            return false;
+
+        for (var i = 0; i < stored.Count; i++)
+        {
+            if (stored[i].X != section.Points[i].X || stored[i].Y != section.Points[i].Y)
+                return false;
+        }
+
+        return true;
+    }
+
+    private static bool SameFlags(
+        SqliteConnection connection,
+        SqliteTransaction transaction,
+        long sectionId,
+        GeometrySection section)
+    {
+        var stored = connection.Query<int>(
+            "SELECT Flag FROM GeometryEdgeFlag WHERE SectionId = @sectionId ORDER BY Ordinal",
+            new { sectionId },
+            transaction).AsList();
+        if (stored.Count != section.EdgeFlags.Count)
+            return false;
+
+        for (var i = 0; i < stored.Count; i++)
+        {
+            if ((stored[i] != 0) != section.EdgeFlags[i])
+                return false;
+        }
+
+        return true;
+    }
+
+    private sealed class StoredSectionRow
+    {
+        public long Id { get; set; }
+
+        public string PageId { get; set; } = "";
+
+        public double Length { get; set; }
+    }
+
+    private sealed class PointMatchRow
+    {
+        public double X { get; set; }
+
+        public double Y { get; set; }
+    }
+}
