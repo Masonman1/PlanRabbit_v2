@@ -1,3 +1,3 @@
-- Last completed: A click on empty sheet clears the selection; Control or Shift on empty sheet leaves the selection. GeometrySelectClear clears the selection when no modifier is held. When Control or Shift is held, the selection is left unchanged. outline.csv Status set to Done for SEL-06.
-- Files touched in that change: src/Workbench.Editor/Select/SheetView.GeometrySelectClear.cs, outline.csv, .ai/HANDOFF.md, .ai/STATE.md.
+- Last completed: Left-drag on empty glass adds the sections the window crosses; already-selected stay. GeometrySelectWindow, given two corners, adds every section whose points fall inside the window. Sections already selected stay selected. The window does not start while Linear is armed. outline.csv Status set to Done for SEL-04.
+- Files touched in that change: src/Workbench.Editor/Select/SheetView.GeometrySelectWindow.cs, outline.csv, .ai/HANDOFF.md, .ai/STATE.md.
 - Deviation: none.

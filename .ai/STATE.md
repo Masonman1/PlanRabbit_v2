@@ -1,6 +1,6 @@
 # State
 
-- Last completed: a click on empty sheet clears the selection; Control or Shift on empty sheet leaves the selection
+- Last completed: left-drag on empty glass adds the sections the window crosses; already-selected stay
 - Next allowed change: wait for Jim
 
 - Solution, three projects, project references, and pinned packages: created
