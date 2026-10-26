@@ -1,3 +1,3 @@
-- Last completed: Clicking a page-list row selects every section of that instance on the open page. PageListSelect, given an instance and the sections on the open page, selects every section that belongs to that instance. Any previous selection is replaced. Sections on other pages are not selected. outline.csv Status set to Done for LIST-03.
-- Files touched in that change: src/Workbench.Editor/List/MainWindow.PageListSelect.cs, outline.csv, .ai/HANDOFF.md, .ai/STATE.md.
+- Last completed: First finish of an instance copies the tool bag once into the instance bag. GeometryBagCopy copies every key and value from a source bag into the instance bag. A later call with the same instance does not overwrite existing keys. outline.csv Status set to Done for PROP-01.
+- Files touched in that change: src/Workbench.Domain/GeometryBagCopy.cs, outline.csv, .ai/HANDOFF.md, .ai/STATE.md.
 - Deviation: none.

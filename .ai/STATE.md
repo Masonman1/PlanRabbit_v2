@@ -1,6 +1,6 @@
 # State
 
-- Last completed: clicking a page-list row selects every section of that instance on the open page
+- Last completed: first finish of an instance copies the tool bag once into the instance bag
 - Next allowed change: wait for Jim
 
 - Solution, three projects, project references, and pinned packages: created
