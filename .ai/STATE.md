@@ -1,6 +1,6 @@
 # State
 
-- Last completed: outline core rows
+- Last completed: outline page/tool/snap/ortho/scale rows
 - Next allowed change: wait for Jim
 
 - Solution, three projects, project references, and pinned packages: created

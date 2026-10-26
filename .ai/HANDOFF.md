@@ -17,6 +17,16 @@ Outline expansion for one Linear section. Existing rows REC-01, SEL-01, SEL-02, 
 - PROP-02
 - DATA-02, DATA-03, DATA-04
 
+Commit 8e2ba8dbf92e661bedfc3a523c632d87dea2016b ("Expand outline.csv with core Linear rows.") is on origin main. The push succeeded. Origin HEAD is no longer b726c02.
+
+Page, tool, snap, ortho, and scale rows added. Every existing row was kept. Rows added:
+
+- PAGE-01, PAGE-02
+- TOOL-01, TOOL-02
+- SNAP-01
+- ORTHO-01
+- SCALE-01, SCALE-02
+
 The installed SDK is 9.0.320, so `dotnet new` set TargetFramework to net9.0 (Editor: net9.0-windows). SUITE_CONTEXT.md still says .NET 8. No net8 targeting pack is installed, so the projects were left on the SDK default.
 
 Template sources from `dotnet new` (App.xaml, MainWindow, AssemblyInfo, Class1.cs) stay on disk so the solution builds. They are outside the allowed commit list.
