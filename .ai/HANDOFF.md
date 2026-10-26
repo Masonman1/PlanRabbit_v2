@@ -1,3 +1,3 @@
-- Last completed: Shared store helpers live in their own files. Open, EnsureSchema, and ReadSection are in their own files. A concern file does not own helpers used by other concerns.
-- Files touched in that change: GeometryStore.Open.cs, GeometryStore.EnsureSchema.cs, GeometryStore.ReadSection.cs, GeometryStore.LoadPage.cs, outline.csv, AGENTS.md, .ai/HANDOFF.md, .ai/STATE.md.
+- Last completed: Double-click or Enter finishes the draft and writes one section. GeometryFinishClick builds a GeometrySection from the draft points, sets PageId, and calls GeometryStore.WriteSection. Fewer than two points writes nothing and leaves the draft open. After a successful write the draft points are cleared and RubberBandEnd is cleared. outline.csv Status set to Done for REC-03.
+- Files touched in that change: src/Workbench.Editor/Record/SheetView.GeometryFinishClick.cs, outline.csv, .ai/HANDOFF.md, .ai/STATE.md.
 - Deviation: none.

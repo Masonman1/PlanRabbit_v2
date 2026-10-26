@@ -1,6 +1,6 @@
 # State
 
-- Last completed: shared store helpers live in their own files
+- Last completed: double-click or Enter finishes the draft and writes one section
 - Next allowed change: wait for Jim
 
 - Solution, three projects, project references, and pinned packages: created

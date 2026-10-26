@@ -5,7 +5,7 @@ SEL-02,Select,Control-click on a section adds it to the selection,Editor/Select/
 PROP-01,Properties,First finish of an instance copies the tool bag once into the instance bag,Domain/GeometryBagCopy.cs,GeometryBag,No live push from template,Draft,
 DATA-01,Data,Load all sections for one page id,Data/GeometryStore.LoadPage.cs,GeometrySection,,Done,28
 REC-02,Record,Pointer move while recording draws the rubber-band from the last point,Editor/Record/SheetView.GeometryRecordMove.cs,GeometryDraft,,Done,14
-REC-03,Record,Double-click or Enter finishes the draft and writes one section,Editor/Record/SheetView.GeometryFinishClick.cs,GeometryStore.WriteSection,,Draft,
+REC-03,Record,Double-click or Enter finishes the draft and writes one section,Editor/Record/SheetView.GeometryFinishClick.cs,GeometryStore.WriteSection,,Done,24
 REC-04,Record,Esc disarms the tool and drops the open draft with no write,Editor/Record/SheetView.GeometryRecordCancel.cs,GeometryDraft,,Draft,
 SEL-03,Select,Shift-click on a section removes it from the selection,Editor/Select/SheetView.GeometrySelectShiftClick.cs,GeometrySection,,Draft,
 SEL-04,Select,Left-drag on empty glass adds the sections the window crosses; already-selected stay,Editor/Select/SheetView.GeometrySelectWindow.cs,GeometrySection,Window does not start while Linear is armed,Draft,
