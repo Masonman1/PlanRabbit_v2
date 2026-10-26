@@ -1,6 +1,6 @@
 # State
 
-- Last completed: summary list shows every instance in the job
+- Last completed: summary-list length is the sum of that instance's sections on every page
 - Next allowed change: wait for Jim
 
 - Solution, three projects, project references, and pinned packages: created

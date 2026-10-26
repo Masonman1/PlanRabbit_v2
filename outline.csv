@@ -55,7 +55,7 @@ SNAP-03,Snap,A rubber-band or green guideline that meets a stored edge inside th
 PAINT-04,Paint,While the linear tool is armed a measure card follows the pointer and shows the draft kind point count and length,Editor/Paint/SheetView.MeasureCard.cs,GeometryDraft,,Draft,
 PAINT-05,Paint,Crosshairs follow the pointer while it is over the sheet and stay in view pixels,Editor/Paint/SheetView.Crosshair.cs,GeometryDraft,,Draft,
 LIST-04,List,Page-list length is the sum of that instance's sections on the open page,Editor/List/MainWindow.PageListLength.cs,GeometrySection,,Done,20
-LIST-05,List,Summary-list length is the sum of that instance's sections on every page,Editor/List/MainWindow.SummaryListLength.cs,GeometryInstance,,Draft,
+LIST-05,List,Summary-list length is the sum of that instance's sections on every page,Editor/List/MainWindow.SummaryListLength.cs,GeometryInstance,,Done,18
 PASTE-04,Paste,The ghost follows the pointer and is not stored,Editor/Paste/SheetView.GeometryPasteGhost.cs,GeometryPaste,,Draft,
 PASTE-05,Paste,Ctrl+V writes one paste at the pointer and leaves the ghost armed,Editor/Paste/SheetView.GeometryPasteKey.cs,GeometryPaste,,Draft,
 PASTE-06,Paste,Esc drops the ghost and writes nothing; sections already placed stay,Editor/Paste/SheetView.GeometryPasteCancel.cs,GeometryPaste,,Draft,

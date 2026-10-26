@@ -1,3 +1,3 @@
-- Last completed: Summary list shows every instance in the job. SummaryList, given the instances from LoadJob, returns every instance that has at least one section. An instance with no sections is omitted. outline.csv Status set to Done for LIST-02.
-- Files touched in that change: src/Workbench.Editor/List/MainWindow.SummaryList.cs, outline.csv, .ai/HANDOFF.md, .ai/STATE.md.
+- Last completed: Summary-list length is the sum of that instance's sections on every page. SummaryListLength, given an instance, returns the sum of all its sections' stored lengths. An instance with no sections returns zero. outline.csv Status set to Done for LIST-05.
+- Files touched in that change: src/Workbench.Editor/List/MainWindow.SummaryListLength.cs, outline.csv, .ai/HANDOFF.md, .ai/STATE.md.
 - Deviation: none.
