@@ -1,3 +1,3 @@
-- Last completed: Double-click or Enter finishes the draft and writes one section. GeometryFinishClick builds a GeometrySection from the draft points, sets PageId, and calls GeometryStore.WriteSection. Fewer than two points writes nothing and leaves the draft open. After a successful write the draft points are cleared and RubberBandEnd is cleared. outline.csv Status set to Done for REC-03.
-- Files touched in that change: src/Workbench.Editor/Record/SheetView.GeometryFinishClick.cs, outline.csv, .ai/HANDOFF.md, .ai/STATE.md.
+- Last completed: Paint stored sections from the loaded Geometry rows. PaintSections paints every section in SheetView.Sections as lines between its points. A section with fewer than two points is not drawn. outline.csv Status set to Done for PAINT-01.
+- Files touched in that change: src/Workbench.Editor/Paint/SheetView.PaintSections.cs, outline.csv, .ai/HANDOFF.md, .ai/STATE.md.
 - Deviation: none.

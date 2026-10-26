@@ -1,6 +1,6 @@
 # State
 
-- Last completed: double-click or Enter finishes the draft and writes one section
+- Last completed: paint stored sections from the loaded Geometry rows
 - Next allowed change: wait for Jim
 
 - Solution, three projects, project references, and pinned packages: created
