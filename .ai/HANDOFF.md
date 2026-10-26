@@ -68,6 +68,14 @@ WriteSection stores length from GeometryLength:
 - WriteSection calls GeometryLength.Feet with the section and the page scale, then stores that length.
 - When the page scale is unset, the stored length is 0.
 
+Commit bcbee33d227cfb8f412d13dc403f9d21ad86465d ("WriteSection stores length from GeometryLength.") is on origin main. The push succeeded.
+
+Page open loads Geometry sections:
+
+- src/Workbench.Editor/Page/SheetView.PageOpen.cs
+- SheetView.PageOpen calls GeometryStore.LoadPage for the selected page and holds the returned sections.
+- The method does not reference any old Draw or payload type.
+
 The installed SDK is 9.0.320, so `dotnet new` set TargetFramework to net9.0 (Editor: net9.0-windows). SUITE_CONTEXT.md still says .NET 8. No net8 targeting pack is installed, so the projects were left on the SDK default.
 
 Template sources from `dotnet new` (App.xaml, MainWindow, AssemblyInfo, Class1.cs) stay on disk so the solution builds. They are outside the allowed commit list.

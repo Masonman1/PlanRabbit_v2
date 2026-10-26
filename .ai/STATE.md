@@ -1,6 +1,6 @@
 # State
 
-- Last completed: WriteSection stores length
+- Last completed: page open loads sections
 - Next allowed change: wait for Jim
 
 - Solution, three projects, project references, and pinned packages: created
