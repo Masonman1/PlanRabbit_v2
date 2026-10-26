@@ -1,3 +1,3 @@
-- Last completed: Save writes the bag values only; it does not write the catalog and does not change the section points or edges. InstanceSheet.Save writes the edited bag values back to the instance bag. outline.csv Status set to Done for PROP-04.
-- Files touched in that change: src/Workbench.Editor/Properties/InstanceSheet.Save.cs, outline.csv, .ai/HANDOFF.md, .ai/STATE.md.
+- Last completed: Page scale is set on the current page only. SheetView.Scale stores a feet-per-paper-inch rate for the current page and does not change any other page. outline.csv Status set to Done for SCALE-01.
+- Files touched in that change: src/Workbench.Editor/Scale/SheetView.Scale.cs, outline.csv, .ai/HANDOFF.md, .ai/STATE.md.
 - Deviation: none.

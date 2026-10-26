@@ -1,6 +1,6 @@
 # State
 
-- Last completed: save writes the bag values only; it does not write the catalog and does not change the section points or edges
+- Last completed: page scale is set on the current page only
 - Next allowed change: wait for Jim
 
 - Solution, three projects, project references, and pinned packages: created
