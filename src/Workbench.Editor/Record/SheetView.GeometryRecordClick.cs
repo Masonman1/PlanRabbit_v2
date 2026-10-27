@@ -15,6 +15,45 @@ public partial class SheetView
         if (ArmedToolId != LinearToolId)
             return;
 
-        Draft.Points.Add(new GeometryPoint(x, y));
+        if (TrySnapVertex(x, y, out var vertex))
+        {
+            Draft.Points.Add(vertex);
+            return;
+        }
+
+        if (SnapCrossing(x, y) is GeometryPoint crossing)
+        {
+            Draft.Points.Add(crossing);
+            return;
+        }
+
+        Draft.Points.Add(GeometryGuideLock(x, y));
+    }
+
+    private bool TrySnapVertex(double x, double y, out GeometryPoint vertex)
+    {
+        vertex = default;
+        if (!VertexSnap)
+            return false;
+
+        var snapped = Snap(x, y);
+        foreach (var section in Sections)
+        {
+            foreach (var point in section.Points)
+            {
+                if (point != snapped)
+                    continue;
+
+                var dx = point.X - x;
+                var dy = point.Y - y;
+                if (Math.Sqrt((dx * dx) + (dy * dy)) <= 10)
+                {
+                    vertex = snapped;
+                    return true;
+                }
+            }
+        }
+
+        return false;
     }
 }

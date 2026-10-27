@@ -1,4 +1,4 @@
-Last completed: process files collapsed to STATUS.md
+Last completed: SNAP-02 rubber-band end uses crossing
 Next allowed: wait for Jim
-Files: AGENTS.md, .ai/STATUS.md
+Files: SheetView.GeometryRecordMove.cs, SheetView.GeometryRecordClick.cs, .ai/STATUS.md
 Deviation: none
