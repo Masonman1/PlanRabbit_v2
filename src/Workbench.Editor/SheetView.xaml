@@ -1,8 +1,7 @@
 <UserControl x:Class="Workbench.Editor.SheetView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             Background="White"
-             Loaded="SheetView_Loaded">
+             Background="White">
     <Grid HorizontalAlignment="Stretch"
           VerticalAlignment="Stretch">
         <Canvas x:Name="SheetCanvas"
