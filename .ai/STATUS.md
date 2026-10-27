@@ -1,4 +1,4 @@
-Last completed: SNAP-02 rubber-band end uses crossing
+Last completed: blank test page and Linear/Snap controls
 Next allowed: wait for Jim
-Files: SheetView.GeometryRecordMove.cs, SheetView.GeometryRecordClick.cs, .ai/STATUS.md
+Files: SheetView.xaml, SheetView.TestPage.cs, MainWindow.xaml, MainWindow.TestControls.cs, .ai/STATUS.md
 Deviation: none

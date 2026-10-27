@@ -5,8 +5,25 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:Workbench.Editor"
         mc:Ignorable="d"
-        Title="MainWindow" Height="450" Width="800">
+        Title="MainWindow" Height="450" Width="800"
+        PreviewKeyDown="MainWindow_PreviewKeyDown">
     <Grid>
-        <local:SheetView HorizontalAlignment="Stretch" VerticalAlignment="Stretch" />
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+        <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="4">
+            <Button Content="Linear" Click="LinearButton_Click" />
+            <CheckBox x:Name="SnapCheckBox"
+                      Content="Snap"
+                      Margin="8,0,0,0"
+                      VerticalAlignment="Center"
+                      Checked="SnapCheckBox_Changed"
+                      Unchecked="SnapCheckBox_Changed" />
+        </StackPanel>
+        <local:SheetView x:Name="Sheet"
+                         Grid.Row="1"
+                         HorizontalAlignment="Stretch"
+                         VerticalAlignment="Stretch" />
     </Grid>
 </Window>
