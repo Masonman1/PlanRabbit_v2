@@ -1,7 +1,8 @@
 # State
 
-- Last completed: guidelines arm after a 400 ms dwell on a vertex while recording and Snap is on
+- Last completed: SNAP-02 file and outline row. GUIDE-02 was already on origin/main. Record click and move edits stayed unstaged.
 - Next allowed change: wait for Jim
+- Full audit was run
 
 - Solution, three projects, project references, and pinned packages: created
 - SUITE_CONTEXT.md: created
