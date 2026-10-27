@@ -31,7 +31,7 @@ SCALE-02,Scale,Calibrate is two clicks then an entered length; stored rate is en
 PASTE-01,Paste,Same-instance paste adds the copied sections under the source instance and does not copy the bag,Editor/Paste/SheetView.GeometryPasteSame.cs,GeometryStore.WriteSection,,Draft,
 PASTE-02,Paste,New-instance paste creates an instance, copies the bag once, and names it the source name plus " copy",Editor/Paste/SheetView.GeometryPasteNew.cs,GeometryStore.WriteInstance,,Draft,
 PASTE-03,Paste,Ctrl cycles the paste corner; a held Ctrl does not cycle,Editor/Paste/SheetView.GeometryPasteCorner.cs,GeometryPaste,,Draft,
-GUIDE-01,Guide,Guidelines arm after a 400 ms dwell on a vertex while recording and Snap is on,Editor/Guide/SheetView.GeometryGuide.cs,GeometrySection,Cap is two,Draft,
+GUIDE-01,Guide,Guidelines arm after a 400 ms dwell on a vertex while recording and Snap is on,Editor/Guide/SheetView.GeometryGuide.cs,GeometrySection,Cap is two,Done,86
 GUIDE-02,Guide,A green line locks the pointer onto that line,Editor/Guide/SheetView.GeometryGuideLock.cs,GeometryDraft,,Draft,
 JOB-01,Job,Job bag holds header values and the unit-price table,Domain/JobBag.cs,JobBag,,Draft,
 JOB-02,Job,New Job copies the project template bag once,Data/JobStore.WriteBag.cs,JobBag,No live push,Draft,

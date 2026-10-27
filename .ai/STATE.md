@@ -1,6 +1,6 @@
 # State
 
-- Last completed: ortho locks the rubber-band to 90 degrees and any checked extra angles
+- Last completed: guidelines arm after a 400 ms dwell on a vertex while recording and Snap is on
 - Next allowed change: wait for Jim
 
 - Solution, three projects, project references, and pinned packages: created
