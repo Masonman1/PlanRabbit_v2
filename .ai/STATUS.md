@@ -1,4 +1,4 @@
-Last completed: temporary test harness removed
+Last completed: old-repo inventory
 Next allowed: wait for Jim
-Files: SheetView.TestPage.cs, MainWindow.TestControls.cs, SheetView.xaml, MainWindow.xaml, MainWindow.xaml.cs, .ai/STATUS.md
+Files: .ai/HANDOFF.md, .ai/STATUS.md
 Deviation: none
