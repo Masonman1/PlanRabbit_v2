@@ -1,6 +1,6 @@
 # State
 
-- Last completed: vertex snap is on or off; when on a click near a vertex lands on that vertex
+- Last completed: ortho locks the rubber-band to 90 degrees and any checked extra angles
 - Next allowed change: wait for Jim
 
 - Solution, three projects, project references, and pinned packages: created

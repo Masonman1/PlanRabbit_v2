@@ -1,3 +1,3 @@
-- Last completed: Vertex snap is on or off; when on a click near a vertex lands on that vertex. SheetView.Snap, when on, returns the nearest stored vertex within 10 view pixels. A miss returns the raw pointer. When off, the raw pointer is returned. outline.csv Status set to Done for SNAP-01.
-- Files touched in that change: src/Workbench.Editor/Snap/SheetView.Snap.cs, outline.csv, .ai/HANDOFF.md, .ai/STATE.md.
+- Last completed: Ortho locks the rubber-band to 90 degrees and any checked extra angles. SheetView.Ortho, when on, returns the point on the nearest checked angle (90, and any of 45, 30, and 15 that are checked) within 5 degrees. A pointer farther than 5 degrees returns the raw pointer. When off, the raw pointer is returned. outline.csv Status set to Done for ORTHO-01.
+- Files touched in that change: src/Workbench.Editor/Ortho/SheetView.Ortho.cs, outline.csv, .ai/HANDOFF.md, .ai/STATE.md.
 - Deviation: none.
