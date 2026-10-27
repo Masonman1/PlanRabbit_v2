@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Read SUITE_CONTEXT.md, outline.csv, SCHEMA.md, .ai/STATE.md, and .ai/HANDOFF.md before editing.
+Read outline.csv, SCHEMA.md, and .ai/STATUS.md before editing.
 
 Do not invent layout. Touch only files the packet lists.
 New sheet UI goes in its own partial. Do not grow SheetView.xaml.cs, EditorSession.cs, or MainWindow.xaml.cs.
@@ -19,5 +19,10 @@ If the packet does not allow outline.csv, Build stops and reports under the no-d
 When a packet touches a file listed in outline.csv, Build updates that row's Lines value.
 
 When finished:
-- Update .ai/HANDOFF.md with files touched.
-- Update .ai/STATE.md: last completed + next allowed change.
+- Overwrite .ai/STATUS.md with exactly four lines:
+  Last completed: <one line>
+  Next allowed: <one line>
+  Files: <comma-separated list>
+  Deviation: none | <one sentence>
+- Stage every allowed file that was created or modified, including .ai/STATUS.md.
+- Commit them together and push.
