@@ -82,3 +82,34 @@ The instance owns the bag. Copy once at instance create. No live push.
 - Value TEXT NOT NULL
 - PRIMARY KEY (InstanceId, PropertyKey)
 - FOREIGN KEY (InstanceId) REFERENCES GeometryInstance (Id) ON DELETE CASCADE
+
+# App catalog
+
+The app catalog sqlite is catalog.sqlite under %LocalAppData%\CSI Suite\Plan Workbench. It is not the job sqlite.
+
+## PropertyKey
+
+- Key TEXT NOT NULL PRIMARY KEY
+- Label TEXT NOT NULL
+- ValueType TEXT NOT NULL
+- Unit TEXT NOT NULL
+
+## Definition
+
+Looked up, not copied.
+
+- Key TEXT NOT NULL
+- Kind TEXT NOT NULL
+- Expression TEXT NOT NULL
+- PRIMARY KEY (Key, Kind)
+
+Kind is linear, area, count, or all.
+
+## Preference
+
+A missing key uses the hard-coded default and does not insert a row.
+
+- Key TEXT NOT NULL PRIMARY KEY
+- Value TEXT NOT NULL
+
+Snap key is snap-points. Missing or any text other than 0 means on.
