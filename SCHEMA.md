@@ -85,7 +85,7 @@ The instance owns the bag. Copy once at instance create. No live push.
 
 # App catalog
 
-The app catalog sqlite is catalog.sqlite under %LocalAppData%\CSI Suite\Plan Workbench. It is not the job sqlite.
+The app catalog sqlite is catalog.sqlite under %LocalAppData%\PlanRabbit. It is not the job sqlite.
 
 ## PropertyKey
 

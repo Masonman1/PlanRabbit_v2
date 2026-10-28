@@ -20,7 +20,7 @@ public partial class AppCatalog
     public static string DefaultPath()
     {
         var root = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
-        return Path.Combine(root, "CSI Suite", "Plan Workbench", "catalog.sqlite");
+        return Path.Combine(root, "PlanRabbit", "catalog.sqlite");
     }
 
     internal SqliteConnection Open()
