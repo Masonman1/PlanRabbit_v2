@@ -4,7 +4,7 @@ The job sqlite holds these tables. The app-level catalog is not in the job sqlit
 
 ## Job
 
-One row. Header values.
+One row. Header values. Numbers are global across stores. The first is 1000. The next is one past the highest positive stored number. A number that is not positive is ignored. Gaps stay unused.
 
 - Number INTEGER NOT NULL PRIMARY KEY
 - Name TEXT NOT NULL
@@ -113,3 +113,12 @@ A missing key uses the hard-coded default and does not insert a row.
 - Value TEXT NOT NULL
 
 Snap key is snap-points. Missing or any text other than 0 means on.
+Last store key is last-store. A missing key means the Documents store at Documents\PlanRabbit\Jobs.
+
+## Store
+
+The store list. The Documents\PlanRabbit\Jobs row is inserted when it is missing. IsDefault is 1 only on that row. That row cannot be removed. A cloud-sync path is refused.
+
+- Path TEXT NOT NULL PRIMARY KEY
+- IsDefault INTEGER NOT NULL
+- SortOrder INTEGER NOT NULL
