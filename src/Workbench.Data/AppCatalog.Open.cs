@@ -70,6 +70,54 @@ public partial class AppCatalog
             )
             """);
         EnsureStore(connection);
+        EnsureTools(connection);
+    }
+
+    private static void EnsureTools(SqliteConnection connection)
+    {
+        connection.Execute(
+            """
+            CREATE TABLE IF NOT EXISTS ToolTemplate (
+                Id TEXT PRIMARY KEY NOT NULL,
+                Kind TEXT NOT NULL,
+                Name TEXT NOT NULL,
+                SourceId TEXT NOT NULL,
+                IsDefault INTEGER NOT NULL
+            )
+            """);
+        connection.Execute(
+            """
+            CREATE TABLE IF NOT EXISTS ToolBag (
+                ToolId TEXT NOT NULL,
+                PropertyKey TEXT NOT NULL,
+                Value TEXT NOT NULL,
+                PRIMARY KEY (ToolId, PropertyKey)
+            )
+            """);
+
+        var count = connection.ExecuteScalar<long>(
+            """
+            SELECT COUNT(*)
+            FROM ToolTemplate
+            WHERE Id = @Id OR (Kind = @Kind AND IsDefault <> 0)
+            """,
+            new { Id = ToolTemplate.LinearDefaultId, Kind = ToolTemplate.LinearKind });
+        if (count != 0)
+            return;
+
+        connection.Execute(
+            """
+            INSERT INTO ToolTemplate (Id, Kind, Name, SourceId, IsDefault)
+            VALUES (@Id, @Kind, @Name, @SourceId, @IsDefault)
+            """,
+            new ToolTemplate
+            {
+                Id = ToolTemplate.LinearDefaultId,
+                Kind = ToolTemplate.LinearKind,
+                Name = ToolTemplate.LinearName,
+                SourceId = "",
+                IsDefault = 1
+            });
     }
 
     private static void EnsureStore(SqliteConnection connection)

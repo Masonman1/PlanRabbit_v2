@@ -40,7 +40,7 @@ SNAP-04,Snap,Snap on/off is a Preference key; missing or non-zero means on,Data/
 CAT-01,Catalog,Property keys and shared definitions live in the app-level catalog,Domain/PropertyCatalog.cs,PropertyCatalog,Not in the job sqlite,Done,P-APP-01,1,
 JOB-04,Job,Store list and last store live in the app catalog; Documents store is default and cannot be removed; cloud-sync paths are refused,Data/AppStore.Registry.cs,Store,Preference holds last store path,Done,P-APP-05,2,204
 JOB-05,Job,Job numbers are global across stores; first is 1000; next is one past the highest positive; gaps stay unused,Data/JobNumber.Next.cs,Job,Uniqueness enforced on write,Done,P-APP-05,2,89
-APP-02,Catalog,ToolTemplate and ToolBag; one default per kind; custom is a named copy; first finish copies ToolBag once into GeometryBag,Data/AppCatalog.Tools.cs,ToolTemplate,No live push to instances,Draft,P-APP-02,3,
+APP-02,Catalog,ToolTemplate and ToolBag; one default per kind; custom is a named copy; first finish copies ToolBag once into GeometryBag,Data/AppCatalog.Tools.cs,ToolTemplate,No live push to instances,Done,P-APP-02,3,68
 APP-04,Catalog,ProjectTemplate and ProjectTemplatePrice; New Job copies once; save pushes missing keys only,Data/AppCatalog.Project.cs,ProjectTemplate,Existing job values not overwritten,Draft,P-APP-04,4,
 JOB-01,Job,Job bag holds header values and the unit-price table,Domain/JobBag.cs,JobBag,,Draft,P-APP-04,4,
 JOB-02,Job,New Job copies the project template bag once,Data/JobStore.WriteBag.cs,JobBag,No live push,Draft,P-APP-04,4,

@@ -122,3 +122,24 @@ The store list. The Documents\PlanRabbit\Jobs row is inserted when it is missing
 - Path TEXT NOT NULL PRIMARY KEY
 - IsDefault INTEGER NOT NULL
 - SortOrder INTEGER NOT NULL
+
+## ToolTemplate
+
+One default per kind. A custom tool is a named copy. Kind is fixed at copy. Area and count defaults stay later.
+
+- Id TEXT NOT NULL PRIMARY KEY
+- Kind TEXT NOT NULL
+- Name TEXT NOT NULL
+- SourceId TEXT NOT NULL
+- IsDefault INTEGER NOT NULL
+
+The linear default is inserted when none exists. Id is linear. Name is Linear. Kind is linear. SourceId is empty. IsDefault is 1.
+
+## ToolBag
+
+First finish copies these rows once into GeometryBag. No live push. A later edit of the default does not write the copy.
+
+- ToolId TEXT NOT NULL
+- PropertyKey TEXT NOT NULL
+- Value TEXT NOT NULL
+- PRIMARY KEY (ToolId, PropertyKey)
