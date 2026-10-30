@@ -27,6 +27,13 @@ Unit-price rows. New Job copies them once, key and value only. Save inserts a mi
 - Value TEXT NOT NULL
 - PRIMARY KEY (Key)
 
+## UiState
+
+One key and one value in the job sqlite. Writing a key replaces its value. Key last-page-id is the page to reopen. Showing a page does not write last-page-id.
+
+- Key TEXT NOT NULL PRIMARY KEY
+- Value TEXT NOT NULL
+
 ## Page
 
 - Id TEXT NOT NULL PRIMARY KEY

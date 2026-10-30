@@ -1,0 +1,55 @@
+<Window x:Class="Workbench.Editor.MoveJob"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Move Job"
+        Height="220"
+        Width="560"
+        WindowStartupLocation="CenterOwner">
+    <Grid Margin="12">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="72" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+
+        <TextBlock Grid.Row="0"
+                   Grid.Column="0"
+                   VerticalAlignment="Center"
+                   Text="Store" />
+        <ComboBox x:Name="StoreBox"
+                  Grid.Row="0"
+                  Grid.Column="1"
+                  Margin="0,4"
+                  DisplayMemberPath="Path"
+                  SelectionChanged="StoreChanged" />
+
+        <TextBlock x:Name="Refusal"
+                   Grid.Row="1"
+                   Grid.Column="0"
+                   Grid.ColumnSpan="2"
+                   Margin="0,4"
+                   TextWrapping="Wrap" />
+
+        <StackPanel Grid.Row="2"
+                    Grid.Column="0"
+                    Grid.ColumnSpan="2"
+                    HorizontalAlignment="Right"
+                    Orientation="Horizontal">
+            <Button x:Name="MoveButton"
+                    Width="80"
+                    Margin="0,8,8,0"
+                    Content="Move"
+                    IsDefault="True"
+                    IsEnabled="False"
+                    Click="MoveClick" />
+            <Button Width="80"
+                    Margin="0,8,0,0"
+                    Content="Cancel"
+                    IsCancel="True" />
+        </StackPanel>
+    </Grid>
+</Window>

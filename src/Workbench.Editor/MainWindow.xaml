@@ -5,10 +5,19 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:Workbench.Editor"
         mc:Ignorable="d"
-        Title="MainWindow" Height="450" Width="800">
+        Title="Plan Workbench Editor" Height="450" Width="800">
     <DockPanel>
         <Menu DockPanel.Dock="Top">
             <MenuItem Header="New Job" Click="NewJobClick" />
+            <MenuItem Header="Open Job" Click="OpenJobClick" />
+            <MenuItem x:Name="MoveJobItem"
+                      Header="Move Job"
+                      Click="MoveJobClick"
+                      IsEnabled="False" />
+            <MenuItem x:Name="JobPropertiesItem"
+                      Header="Job Properties"
+                      Click="JobPropertiesClick"
+                      IsEnabled="False" />
             <MenuItem x:Name="AddPagesItem"
                       Header="Add Pages"
                       Click="AddPagesClick"

@@ -19,18 +19,27 @@ public partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
-        RefreshAddPages();
+        OpenJob.ReopenLast(this);
+        RefreshCommands();
     }
 
     protected override void OnActivated(EventArgs e)
     {
-        RefreshAddPages();
+        RefreshCommands();
         base.OnActivated(e);
     }
 
-    private void RefreshAddPages()
+    protected override void OnClosed(EventArgs e)
+    {
+        OpenJob.Release();
+        base.OnClosed(e);
+    }
+
+    private void RefreshCommands()
     {
         AddPagesItem.IsEnabled = AddPages.JobReady();
+        JobPropertiesItem.IsEnabled = OpenJob.IsOpen;
+        MoveJobItem.IsEnabled = OpenJob.CanMove();
     }
 
     private void NewJobClick(object sender, RoutedEventArgs e)
@@ -43,7 +52,43 @@ public partial class MainWindow : Window
             Owner = this
         };
         dialog.ShowDialog();
-        RefreshAddPages();
+        RefreshCommands();
+    }
+
+    private void OpenJobClick(object sender, RoutedEventArgs e)
+    {
+        var dialog = new OpenJob
+        {
+            Owner = this
+        };
+        dialog.ShowDialog();
+        RefreshCommands();
+    }
+
+    private void MoveJobClick(object sender, RoutedEventArgs e)
+    {
+        if (!OpenJob.CanMove())
+            return;
+
+        var dialog = new MoveJob
+        {
+            Owner = this
+        };
+        dialog.ShowDialog();
+        RefreshCommands();
+    }
+
+    private void JobPropertiesClick(object sender, RoutedEventArgs e)
+    {
+        if (!OpenJob.IsOpen)
+            return;
+
+        var dialog = new JobProperties
+        {
+            Owner = this
+        };
+        dialog.ShowDialog();
+        RefreshCommands();
     }
 
     private void AddPagesClick(object sender, RoutedEventArgs e)
