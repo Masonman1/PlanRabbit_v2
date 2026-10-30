@@ -1,4 +1,4 @@
-Last completed: P-PAGE-02 rename pages
+Last completed: P-VIEW-01 frame cache, fit, pan, and zoom
 Next allowed: wait for Jim
-Files: src/Workbench.Editor/Page/RenamePages.cs, src/Workbench.Editor/Page/TitleBand.cs, src/Workbench.Data/PageStore.Rename.cs, src/Workbench.Editor/MainWindow.xaml, src/Workbench.Editor/MainWindow.xaml.cs, outline.csv, .ai/HANDOFF.md, .ai/STATUS.md
+Files: src/Workbench.Editor/Page/FrameCache.cs, src/Workbench.Editor/Page/PageFitPan.cs, src/Workbench.Editor/Page/SheetView.PageTransform.cs, outline.csv, .ai/HANDOFF.md, .ai/STATUS.md
 Deviation: none

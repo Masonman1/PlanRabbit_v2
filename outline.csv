@@ -60,9 +60,9 @@ PAGE-03,Page,Delete Page removes the page row its sections and a last-section in
 JOB-11,Job,Page groups are a ParentId tree; moving a page or deleting a group does not move or delete the TIFF,Data/PageGroup.Move.cs,PageGroup,Blank name refused; self-parent refused,Done,P-PAGE-03,12,356
 PAGE-04,Page,Rename Pages walks titles; Enter advances; blank refused; TIFF renamed when stem changes,Editor/Page/RenamePages.cs,Page,Title-block band framed while open,Done,P-PAGE-02,13,187
 VIEW-03,Viewer,While Rename is open the view frames the title-block band and prefetches neighbors,Editor/Page/TitleBand.cs,Page,Closing rename fits the whole sheet,Done,P-PAGE-02,13,222
-VIEW-01,Viewer,Decoded frames stay in an LRU of three full Bgra32 bitmaps keyed by page and TIFF path,Editor/Page/FrameCache.cs,Page,Oldest dropped beyond three,Draft,P-VIEW-01,14,
-VIEW-02,Viewer,Opening a page fits the raster; middle mouse pans; double-click fits only for pan or no session; left button does not scroll,Editor/Page/PageFitPan.cs,Page,Fit and wheel do not decode,Draft,P-VIEW-01,14,
-PAGE-02,Page,Zoom and pan are a transform of the pixels already in memory,Editor/Page/SheetView.PageTransform.cs,PageViewTransform,Wheel does not decode,Draft,P-VIEW-01,14,
+VIEW-01,Viewer,Decoded frames stay in an LRU of three full Bgra32 bitmaps keyed by page and TIFF path,Editor/Page/FrameCache.cs,Page,Oldest dropped beyond three,Done,P-VIEW-01,14,156
+VIEW-02,Viewer,Opening a page fits the raster; middle mouse pans; double-click fits only for pan or no session; left button does not scroll,Editor/Page/PageFitPan.cs,Page,Fit and wheel do not decode,Done,P-VIEW-01,14,246
+PAGE-02,Page,Zoom and pan are a transform of the pixels already in memory,Editor/Page/SheetView.PageTransform.cs,PageViewTransform,Wheel does not decode,Done,P-VIEW-01,14,163
 PAGE-05,Page,Scale menu lists Architectural Engineer and Ratio presets; calibrate dialog accepts digits and a fraction,Editor/Scale/ScalePresets.cs,PageScale,Ortho locks the calibrate line when on,Draft,P-PAGE-04,15,
 PAGE-06,Page,Legend lists linear rows on the page; drag saves box on the page; font clamped; not burned,Editor/Page/Legend.cs,Page,Default lower-left inset 2 percent,Draft,P-PAGE-04,15,
 TOOL-02,Tool,Esc while armed disarms the tool and drops the draft,Editor/Tool/MainWindow.ToolDisarm.cs,GeometryDraft,,Draft,P-GEO-01,16,
