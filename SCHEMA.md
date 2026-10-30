@@ -45,6 +45,8 @@ Unit-price rows. New Job copies them once, key and value only. Save inserts a mi
 
 Dpi is 200. FilePath is the working TIFF, relative to the job. SourcePath is the copied PDF, relative to the job. WidthInches and HeightInches are the pixel size divided by 200. Rotation is 0, 90, 180, or 270 and is stored without applying it to the TIFF buffer again. Scale is not written on the page.
 
+Exactly one multi-page PDF whose bookmarks yield at least one sheet is split into one PDF per sheet range under plans/sheets. Several PDFs, a one-page PDF, or a PDF with no usable bookmark keep file-name paging. Bookmarks are read with container nodes kept. A destination page is stored zero-based after subtracting one. No roots counts as no bookmarks. A missing destination, page 0, or a page outside the document is skipped. A container with no page of its own is not a sheet and its children are still walked. The first bookmark on a page, in depth-first order, wins. Kept bookmarks are ordered by page. A sheet runs from its bookmark page through the page before the next kept bookmark, or through the last page. Pages before the first kept bookmark are not copied. Every page rasterized from one sheet PDF uses that bookmark's sanitized title.
+
 ## PageScale
 
 One row for that page. The stored rate is feet per paper inch. Zero is no scale.

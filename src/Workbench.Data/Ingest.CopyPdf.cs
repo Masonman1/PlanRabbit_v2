@@ -4,7 +4,7 @@ namespace Workbench.Data;
 
 public static partial class Ingest
 {
-    internal readonly record struct CopiedPlan(string RelativePath, string FullPath, bool Created);
+    internal readonly record struct CopiedPlan(string RelativePath, string FullPath, bool Created, string? Title = null);
 
     public static void Import(string jobPath, IReadOnlyList<string> sources)
     {
@@ -23,7 +23,15 @@ public static partial class Ingest
         try
         {
             var copied = CopyPdf(jobPath, sources, createdPlans);
-            WriteTiff(jobPath, copied, createdTiffs);
+            var plans = copied;
+            if (sources.Count == 1)
+            {
+                var sheets = SplitBookmarks(jobPath, copied[0], createdPlans);
+                if (sheets is not null)
+                    plans = sheets;
+            }
+
+            WriteTiff(jobPath, plans, createdTiffs);
         }
         catch
         {

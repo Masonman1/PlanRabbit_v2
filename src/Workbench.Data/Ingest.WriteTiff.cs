@@ -31,9 +31,9 @@ public static partial class Ingest
             var stem = FileNameSanitizer.Sanitize(Path.GetFileNameWithoutExtension(plan.FullPath));
             foreach (var sourcePage in sourcePages)
             {
-                var title = sourcePages.Count == 1
+                var title = plan.Title ?? (sourcePages.Count == 1
                     ? stem
-                    : stem + "_p" + sourcePage.Number.ToString("000", CultureInfo.InvariantCulture);
+                    : stem + "_p" + sourcePage.Number.ToString("000", CultureInfo.InvariantCulture));
                 rows.Add(WritePage(jobPath, pagesDirectory, plan.RelativePath, sourcePage, title, createdTiffs));
             }
         }
