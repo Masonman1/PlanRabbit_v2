@@ -34,8 +34,16 @@ Unit-price rows. New Job copies them once, key and value only. Save inserts a mi
 - Title TEXT NOT NULL
 - FilePath TEXT NOT NULL
 - Dpi INTEGER NOT NULL
+- SourcePath TEXT NOT NULL
+- SourcePageIndex INTEGER NOT NULL
+- PixelWidth INTEGER NOT NULL
+- PixelHeight INTEGER NOT NULL
+- Photometric TEXT NOT NULL
+- Rotation INTEGER NOT NULL
+- WidthInches REAL NOT NULL
+- HeightInches REAL NOT NULL
 
-Dpi is 200. FilePath is the working TIFF.
+Dpi is 200. FilePath is the working TIFF, relative to the job. SourcePath is the copied PDF, relative to the job. WidthInches and HeightInches are the pixel size divided by 200. Rotation is 0, 90, 180, or 270 and is stored without applying it to the TIFF buffer again. Scale is not written on the page.
 
 ## PageScale
 

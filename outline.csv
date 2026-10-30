@@ -46,8 +46,8 @@ JOB-01,Job,Job bag holds header values and the unit-price table,Domain/JobBag.cs
 JOB-02,Job,New Job copies the project template bag once,Data/JobStore.WriteBag.cs,JobBag,No live push,Done,P-APP-04,4,143
 JOB-03,Job,A job is one folder with project.sqlite plus plans and pages; stamps and exports are created but not required to open,Data/JobFolder.Ensure.cs,Job,Open refuses incomplete folders,Done,P-JOB-01,5,67
 JOB-10,Job,Sanitized names drop illegal characters and reserved device names; folder leaf is number space sanitized name,Data/FileNameSanitizer.cs,Job,Used for folders TIFFs and stamps,Done,P-JOB-01,5,66
-ING-01,Ingest,Source PDFs are copied into plans; content duplicates skipped; name collisions get _2 _3,Data/Ingest.CopyPdf.cs,Page,Relative SourcePath stored,Draft,P-ING-01,6,
-ING-03,Ingest,Each page is written as one 200 DPI TIFF under pages; LZW; palette or RGB; white flatten; rotation stored not reapplied; scale unset,Data/Ingest.WriteTiff.cs,Page,Tile above 4000 device pixels,Draft,P-ING-01,6,
+ING-01,Ingest,Source PDFs are copied into plans; content duplicates skipped; name collisions get _2 _3,Data/Ingest.CopyPdf.cs,Page,Relative SourcePath stored,Done,P-ING-01,6,152
+ING-03,Ingest,Each page is written as one 200 DPI TIFF under pages; LZW; palette or RGB; white flatten; rotation stored not reapplied; scale unset,Data/Ingest.WriteTiff.cs,Page,Tile above 4000 device pixels,Done,P-ING-01,6,370
 ING-02,Ingest,Exactly one multi-page PDF with usable bookmarks is split into sheet-range PDFs under plans/sheets; otherwise file-name paging,Data/Ingest.SplitBookmarks.cs,Page,First bookmark on a page wins,Draft,P-ING-02,7,
 JOB-06,Job,New Job takes store number name and at least one PDF; copies project template once; runs ingest; writes last job preference,Editor/Job/NewJob.cs,Job,Calls Data ingest; zero number refused after form,Draft,P-JOB-02,8,
 ING-04,Ingest,Add Pages imports more PDFs or one blank sheet into the open job through the same ingest path,Editor/Job/AddPages.cs,Page,Empty list refused,Draft,P-ING-03,9,
