@@ -20,4 +20,16 @@ public partial class MainWindow : Window
     {
         InitializeComponent();
     }
+
+    private void NewJobClick(object sender, RoutedEventArgs e)
+    {
+        if (NewJob.ImportRunning)
+            return;
+
+        var dialog = new NewJob
+        {
+            Owner = this
+        };
+        dialog.ShowDialog();
+    }
 }

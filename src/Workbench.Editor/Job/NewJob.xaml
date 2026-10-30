@@ -1,0 +1,91 @@
+<Window x:Class="Workbench.Editor.NewJob"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="New Job"
+        Height="440"
+        Width="560"
+        WindowStartupLocation="CenterOwner">
+    <Grid Margin="12">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="72" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+
+        <TextBlock Grid.Row="0"
+                   Grid.Column="0"
+                   VerticalAlignment="Center"
+                   Text="Store" />
+        <ComboBox x:Name="StoreBox"
+                  Grid.Row="0"
+                  Grid.Column="1"
+                  Margin="0,4"
+                  DisplayMemberPath="Path" />
+
+        <TextBlock Grid.Row="1"
+                   Grid.Column="0"
+                   VerticalAlignment="Center"
+                   Text="Number" />
+        <TextBox x:Name="NumberBox"
+                 Grid.Row="1"
+                 Grid.Column="1"
+                 Margin="0,4" />
+
+        <TextBlock Grid.Row="2"
+                   Grid.Column="0"
+                   VerticalAlignment="Center"
+                   Text="Name" />
+        <TextBox x:Name="NameBox"
+                 Grid.Row="2"
+                 Grid.Column="1"
+                 Margin="0,4" />
+
+        <TextBlock Grid.Row="3"
+                   Grid.Column="0"
+                   VerticalAlignment="Center"
+                   Text="PDF" />
+        <Button Grid.Row="3"
+                Grid.Column="1"
+                HorizontalAlignment="Left"
+                Margin="0,4"
+                Content="Add PDF"
+                Click="AddPdfClick" />
+
+        <ListBox x:Name="PdfList"
+                 Grid.Row="4"
+                 Grid.Column="0"
+                 Grid.ColumnSpan="2"
+                 Margin="0,4" />
+
+        <TextBlock x:Name="Refusal"
+                   Grid.Row="5"
+                   Grid.Column="0"
+                   Grid.ColumnSpan="2"
+                   Margin="0,4"
+                   TextWrapping="Wrap" />
+
+        <StackPanel Grid.Row="6"
+                    Grid.Column="0"
+                    Grid.ColumnSpan="2"
+                    HorizontalAlignment="Right"
+                    Orientation="Horizontal">
+            <Button Width="80"
+                    Margin="0,8,8,0"
+                    Content="OK"
+                    IsDefault="True"
+                    Click="AcceptClick" />
+            <Button Width="80"
+                    Margin="0,8,0,0"
+                    Content="Cancel"
+                    IsCancel="True" />
+        </StackPanel>
+    </Grid>
+</Window>
