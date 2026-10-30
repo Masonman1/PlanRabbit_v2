@@ -4,12 +4,13 @@ The job sqlite holds these tables. The app-level catalog is not in the job sqlit
 
 ## Job
 
-One row. Header values. Numbers are global across stores. The first is 1000. The next is one past the highest positive stored number. A number that is not positive is ignored. Gaps stay unused.
+One row. Header values. Numbers are global across stores. The first is 1000. The next is one past the highest positive stored number. A number that is not positive is ignored. Gaps stay unused. A job is one folder with project.sqlite plus plans and pages. stamps and exports are created but not required to open. Open is complete only when project.sqlite, plans, and pages exist. A blank path, a missing folder, and a folder that has only some of those three are refused. The folder leaf is the number, a space, and the sanitized name. FolderPath is the absolute job folder.
 
 - Number INTEGER NOT NULL PRIMARY KEY
 - Name TEXT NOT NULL
 - Description TEXT NOT NULL
 - CreatedUtc TEXT NOT NULL
+- FolderPath TEXT NOT NULL
 
 ## JobBag
 

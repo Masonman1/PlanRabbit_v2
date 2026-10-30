@@ -67,7 +67,7 @@ public partial class JobStore
         }
     }
 
-    private static bool CanOpen(string jobPath)
+    internal static bool CanOpen(string jobPath)
     {
         return File.Exists(Path.Combine(jobPath, "project.sqlite"))
             && Directory.Exists(Path.Combine(jobPath, "plans"))
