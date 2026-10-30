@@ -19,6 +19,18 @@ public partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
+        RefreshAddPages();
+    }
+
+    protected override void OnActivated(EventArgs e)
+    {
+        RefreshAddPages();
+        base.OnActivated(e);
+    }
+
+    private void RefreshAddPages()
+    {
+        AddPagesItem.IsEnabled = AddPages.JobReady();
     }
 
     private void NewJobClick(object sender, RoutedEventArgs e)
@@ -27,6 +39,19 @@ public partial class MainWindow : Window
             return;
 
         var dialog = new NewJob
+        {
+            Owner = this
+        };
+        dialog.ShowDialog();
+        RefreshAddPages();
+    }
+
+    private void AddPagesClick(object sender, RoutedEventArgs e)
+    {
+        if (!AddPages.JobReady())
+            return;
+
+        var dialog = new AddPages
         {
             Owner = this
         };

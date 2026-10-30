@@ -50,8 +50,8 @@ ING-01,Ingest,Source PDFs are copied into plans; content duplicates skipped; nam
 ING-03,Ingest,Each page is written as one 200 DPI TIFF under pages; LZW; palette or RGB; white flatten; rotation stored not reapplied; scale unset,Data/Ingest.WriteTiff.cs,Page,Tile above 4000 device pixels,Done,P-ING-01,6,370
 ING-02,Ingest,Exactly one multi-page PDF with usable bookmarks is split into sheet-range PDFs under plans/sheets; otherwise file-name paging,Data/Ingest.SplitBookmarks.cs,Page,First bookmark on a page wins,Done,P-ING-02,7,436
 JOB-06,Job,New Job takes store number name and at least one PDF; copies project template once; runs ingest; writes last job preference,Editor/Job/NewJob.cs,Job,Calls Data ingest; zero number refused after form,Done,P-JOB-02,8,367
-ING-04,Ingest,Add Pages imports more PDFs or one blank sheet into the open job through the same ingest path,Editor/Job/AddPages.cs,Page,Empty list refused,Draft,P-ING-03,9,
-ING-05,Ingest,Blank page creates a white 200 DPI TIFF at the entered size; optional preset scale written after store,Editor/Job/BlankPage.cs,Page,Default 36 by 24; at least 1 pixel,Draft,P-ING-03,9,
+ING-04,Ingest,Add Pages imports more PDFs or one blank sheet into the open job through the same ingest path,Editor/Job/AddPages.cs,Page,Empty list refused,Done,P-ING-03,9,251
+ING-05,Ingest,Blank page creates a white 200 DPI TIFF at the entered size; optional preset scale written after store,Editor/Job/BlankPage.cs,Page,Default 36 by 24; at least 1 pixel,Done,P-ING-03,9,70
 JOB-07,Job,Open Job is a filterable grid; startup reopens last job preference when the folder is complete,Editor/Job/OpenJob.cs,Job,Hidden cloud stores absent; numbers still count,Draft,P-JOB-03,10,
 JOB-08,Job,Move Job moves the open job folder to another non-cloud store and updates FolderPath,Editor/Job/MoveJob.cs,Job,Refuses name collision,Draft,P-JOB-03,10,
 JOB-09,Job,Job Properties edits number name and description; number or name change renames the folder leaf,Editor/Job/JobProperties.cs,Job,Description-only does not rename,Draft,P-JOB-03,10,

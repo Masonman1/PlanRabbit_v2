@@ -9,6 +9,10 @@
     <DockPanel>
         <Menu DockPanel.Dock="Top">
             <MenuItem Header="New Job" Click="NewJobClick" />
+            <MenuItem x:Name="AddPagesItem"
+                      Header="Add Pages"
+                      Click="AddPagesClick"
+                      IsEnabled="False" />
         </Menu>
         <Grid>
             <local:SheetView x:Name="Sheet"

@@ -1,3 +1,3 @@
-- Last completed: P-JOB-02 New Job
-- Files touched in that change: src/Workbench.Editor/Job/NewJob.xaml, src/Workbench.Editor/Job/NewJob.xaml.cs, src/Workbench.Editor/MainWindow.xaml, src/Workbench.Editor/MainWindow.xaml.cs, outline.csv, .ai/HANDOFF.md, .ai/STATUS.md.
+- Last completed: P-ING-03 Add Pages and blank page
+- Files touched in that change: src/Workbench.Editor/Job/AddPages.xaml, src/Workbench.Editor/Job/AddPages.xaml.cs, src/Workbench.Editor/Job/BlankPage.xaml, src/Workbench.Editor/Job/BlankPage.xaml.cs, src/Workbench.Data/Ingest.BlankPage.cs, src/Workbench.Editor/MainWindow.xaml, src/Workbench.Editor/MainWindow.xaml.cs, outline.csv, .ai/HANDOFF.md, .ai/STATUS.md.
 - Deviation: none.
