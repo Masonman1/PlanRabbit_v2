@@ -65,9 +65,9 @@ VIEW-02,Viewer,Opening a page fits the raster; middle mouse pans; double-click f
 PAGE-02,Page,Zoom and pan are a transform of the pixels already in memory,Editor/Page/SheetView.PageTransform.cs,PageViewTransform,Wheel does not decode,Done,P-VIEW-01,14,163
 PAGE-05,Page,Scale menu lists Architectural Engineer and Ratio presets; calibrate dialog accepts digits and a fraction,Editor/Scale/ScalePresets.cs,PageScale,Ortho locks the calibrate line when on,Done,P-PAGE-04,15,528
 PAGE-06,Page,Legend lists linear rows on the page; drag saves box on the page; font clamped; not burned,Editor/Page/Legend.cs,Page,Default lower-left inset 2 percent,Done,P-PAGE-04,15,518
-TOOL-02,Tool,Esc while armed disarms the tool and drops the draft,Editor/Tool/MainWindow.ToolDisarm.cs,GeometryDraft,,Draft,P-GEO-01,16,
-TOOL-03,Tool,The Linear button opens a pick of the default linear tool then custom linear tools by name; Cancel leaves the tool that was already armed and writes nothing,Editor/Tool/MainWindow.ToolPick.cs,GeometryDraft,,Draft,P-GEO-01,16,
-TOOL-04,Tool,Freehand and Box set the draft kind and drop the open points; the tool stays armed,Editor/Tool/SheetView.GeometryDraftKind.cs,GeometryDraft,,Draft,P-GEO-01,16,
+TOOL-02,Tool,Esc while armed disarms the tool and drops the draft,Editor/Tool/MainWindow.ToolDisarm.cs,GeometryDraft,,Done,P-GEO-01,16,47
+TOOL-03,Tool,The Linear button opens a pick of the default linear tool then custom linear tools by name; Cancel leaves the tool that was already armed and writes nothing,Editor/Tool/MainWindow.ToolPick.cs,GeometryDraft,,Done,P-GEO-01,16,249
+TOOL-04,Tool,Freehand and Box set the draft kind and drop the open points; the tool stays armed,Editor/Tool/SheetView.GeometryDraftKind.cs,GeometryDraft,,Done,P-GEO-01,16,72
 REC-05,Record,A box stores the first click as one corner; the next click stores the opposite corner and finishes; a flat box is refused,Editor/Record/SheetView.GeometryRecordBox.cs,GeometryDraft,,Draft,P-GEO-02,17,
 REC-06,Record,Press A while freehand and at least one vertex is stored; the next click is an arc through-point and the click after that is the end,Editor/Record/SheetView.GeometryRecordArc.cs,GeometryDraft,,Draft,P-GEO-02,17,
 REC-07,Record,An end on the start stores a full circle and finishes,Editor/Record/SheetView.GeometryRecordCircle.cs,GeometryDraft,,Draft,P-GEO-02,17,
