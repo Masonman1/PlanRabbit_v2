@@ -57,7 +57,7 @@ JOB-08,Job,Move Job moves the open job folder to another non-cloud store and upd
 JOB-09,Job,Job Properties edits number name and description; number or name change renames the folder leaf,Editor/Job/JobProperties.cs,Job,Description-only does not rename,Done,P-JOB-03,10,91
 JOB-12,Job,UiState stores last-page-id; window title shows number and name,Editor/Job/LastPage.cs,UiState,Showing a page does not itself write the key,Done,P-JOB-03,10,64
 PAGE-03,Page,Delete Page removes the page row its sections and a last-section instance bag; TIFF deleted only on confirm and only under pages,Editor/Page/DeletePage.cs,Page,Rename must be closed,Done,P-PAGE-01,11,142
-JOB-11,Job,Page groups are a ParentId tree; moving a page or deleting a group does not move or delete the TIFF,Data/PageGroup.Move.cs,PageGroup,Blank name refused; self-parent refused,Draft,P-PAGE-03,12,
+JOB-11,Job,Page groups are a ParentId tree; moving a page or deleting a group does not move or delete the TIFF,Data/PageGroup.Move.cs,PageGroup,Blank name refused; self-parent refused,Done,P-PAGE-03,12,356
 PAGE-04,Page,Rename Pages walks titles; Enter advances; blank refused; TIFF renamed when stem changes,Editor/Page/RenamePages.cs,Page,Title-block band framed while open,Draft,P-PAGE-02,13,
 VIEW-03,Viewer,While Rename is open the view frames the title-block band and prefetches neighbors,Editor/Page/TitleBand.cs,Page,Closing rename fits the whole sheet,Draft,P-PAGE-02,13,
 VIEW-01,Viewer,Decoded frames stay in an LRU of three full Bgra32 bitmaps keyed by page and TIFF path,Editor/Page/FrameCache.cs,Page,Oldest dropped beyond three,Draft,P-VIEW-01,14,

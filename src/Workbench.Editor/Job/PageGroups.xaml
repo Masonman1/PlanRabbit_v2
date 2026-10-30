@@ -1,0 +1,115 @@
+<Window x:Class="Workbench.Editor.PageGroups"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:Workbench.Editor"
+        Title="Page Groups"
+        Height="560"
+        Width="640"
+        WindowStartupLocation="CenterOwner"
+        Loaded="OnLoaded">
+    <Grid Margin="12">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="96" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+
+        <TreeView x:Name="GroupTree"
+                  Grid.Row="0"
+                  Grid.Column="0"
+                  Grid.ColumnSpan="2"
+                  Margin="0,4"
+                  VirtualizingStackPanel.IsVirtualizing="False"
+                  SelectedItemChanged="GroupSelected">
+            <TreeView.ItemTemplate>
+                <HierarchicalDataTemplate DataType="{x:Type local:PageGroupNode}"
+                                          ItemsSource="{Binding Children}">
+                    <TextBlock Text="{Binding Name}" />
+                </HierarchicalDataTemplate>
+            </TreeView.ItemTemplate>
+        </TreeView>
+
+        <TextBlock Grid.Row="1"
+                   Grid.Column="0"
+                   VerticalAlignment="Center"
+                   Text="Name" />
+        <TextBox x:Name="NameBox"
+                 Grid.Row="1"
+                 Grid.Column="1"
+                 Margin="0,4" />
+
+        <TextBlock Grid.Row="2"
+                   Grid.Column="0"
+                   VerticalAlignment="Center"
+                   Text="Parent" />
+        <ComboBox x:Name="ParentBox"
+                  Grid.Row="2"
+                  Grid.Column="1"
+                  Margin="0,4"
+                  DisplayMemberPath="Name" />
+
+        <DataGrid x:Name="PageGrid"
+                  Grid.Row="3"
+                  Grid.Column="0"
+                  Grid.ColumnSpan="2"
+                  Margin="0,4"
+                  AutoGenerateColumns="False"
+                  IsReadOnly="True"
+                  CanUserAddRows="False"
+                  CanUserDeleteRows="False"
+                  CanUserSortColumns="False"
+                  SelectionMode="Single"
+                  SelectionUnit="FullRow"
+                  HeadersVisibility="Column">
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="Page"
+                                    Binding="{Binding Title}"
+                                    Width="*" />
+                <DataGridTextColumn Header="Group"
+                                    Binding="{Binding GroupName}"
+                                    Width="*" />
+            </DataGrid.Columns>
+        </DataGrid>
+
+        <TextBlock x:Name="Refusal"
+                   Grid.Row="4"
+                   Grid.Column="0"
+                   Grid.ColumnSpan="2"
+                   Margin="0,4"
+                   TextWrapping="Wrap" />
+
+        <StackPanel Grid.Row="5"
+                    Grid.Column="0"
+                    Grid.ColumnSpan="2"
+                    HorizontalAlignment="Right"
+                    Orientation="Horizontal">
+            <Button Width="80"
+                    Margin="0,8,8,0"
+                    Content="Add"
+                    Click="AddClick" />
+            <Button Width="80"
+                    Margin="0,8,8,0"
+                    Content="Save"
+                    Click="SaveClick" />
+            <Button Width="80"
+                    Margin="0,8,8,0"
+                    Content="Move"
+                    Click="MoveClick" />
+            <Button Width="80"
+                    Margin="0,8,8,0"
+                    Content="Delete"
+                    Click="DeleteClick" />
+            <Button Width="80"
+                    Margin="0,8,0,0"
+                    Content="Close"
+                    IsCancel="True" />
+        </StackPanel>
+    </Grid>
+</Window>

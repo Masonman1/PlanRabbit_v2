@@ -1,3 +1,3 @@
-- Last completed: P-PAGE-01 delete page
-- Files touched in that change: src/Workbench.Editor/Page/DeletePage.cs, src/Workbench.Editor/MainWindow.xaml, src/Workbench.Editor/MainWindow.xaml.cs, src/Workbench.Data/PageStore.Delete.cs, outline.csv, .ai/HANDOFF.md, .ai/STATUS.md.
+- Last completed: P-PAGE-03 page groups
+- Files touched in that change: src/Workbench.Data/PageGroup.Move.cs, src/Workbench.Editor/Job/PageGroups.xaml, src/Workbench.Editor/Job/PageGroups.xaml.cs, src/Workbench.Editor/MainWindow.xaml, src/Workbench.Editor/MainWindow.xaml.cs, SCHEMA.md, outline.csv, .ai/HANDOFF.md, .ai/STATUS.md.
 - Deviation: none.

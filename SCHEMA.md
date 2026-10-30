@@ -54,6 +54,26 @@ Dpi is 200. FilePath is the working TIFF, relative to the job. SourcePath is the
 
 Exactly one multi-page PDF whose bookmarks yield at least one sheet is split into one PDF per sheet range under plans/sheets. Several PDFs, a one-page PDF, or a PDF with no usable bookmark keep file-name paging. Bookmarks are read with container nodes kept. A destination page is stored zero-based after subtracting one. No roots counts as no bookmarks. A missing destination, page 0, or a page outside the document is skipped. A container with no page of its own is not a sheet and its children are still walked. The first bookmark on a page, in depth-first order, wins. Kept bookmarks are ordered by page. A sheet runs from its bookmark page through the page before the next kept bookmark, or through the last page. Pages before the first kept bookmark are not copied. Every page rasterized from one sheet PDF uses that bookmark's sanitized title.
 
+## PageGroup
+
+Groups form a ParentId tree. A blank name is refused. A group cannot be its own parent. A parent that is already under the group is refused. ParentId null is a root.
+
+- Id TEXT NOT NULL PRIMARY KEY
+- Name TEXT NOT NULL
+- ParentId TEXT
+- CHECK (length(trim(Name)) > 0)
+- CHECK (ParentId IS NULL OR ParentId <> Id)
+- FOREIGN KEY (ParentId) REFERENCES PageGroup (Id)
+
+## PageGroupPage
+
+One row places one page in one group. Moving a page writes this row only. Page.FilePath is not written. Deleting a group deletes these rows for that group and sets each child group's ParentId to the deleted group's ParentId. The TIFF under pages/ is not moved or deleted.
+
+- PageId TEXT NOT NULL PRIMARY KEY
+- GroupId TEXT NOT NULL
+- FOREIGN KEY (PageId) REFERENCES Page (Id)
+- FOREIGN KEY (GroupId) REFERENCES PageGroup (Id)
+
 ## PageScale
 
 One row for that page. The stored rate is feet per paper inch. Zero is no scale.

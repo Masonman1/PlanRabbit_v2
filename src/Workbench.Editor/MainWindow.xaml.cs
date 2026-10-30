@@ -41,6 +41,7 @@ public partial class MainWindow : Window
         JobPropertiesItem.IsEnabled = OpenJob.IsOpen;
         MoveJobItem.IsEnabled = OpenJob.CanMove();
         DeletePageItem.IsEnabled = DeletePage.CanDelete();
+        PageGroupsItem.IsEnabled = OpenJob.IsOpen;
     }
 
     private void NewJobClick(object sender, RoutedEventArgs e)
@@ -110,6 +111,19 @@ public partial class MainWindow : Window
             return;
 
         DeletePage.Run(this);
+        RefreshCommands();
+    }
+
+    private void PageGroupsClick(object sender, RoutedEventArgs e)
+    {
+        if (!OpenJob.IsOpen)
+            return;
+
+        var dialog = new PageGroups
+        {
+            Owner = this
+        };
+        dialog.ShowDialog();
         RefreshCommands();
     }
 }
