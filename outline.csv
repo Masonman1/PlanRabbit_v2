@@ -68,11 +68,11 @@ PAGE-06,Page,Legend lists linear rows on the page; drag saves box on the page; f
 TOOL-02,Tool,Esc while armed disarms the tool and drops the draft,Editor/Tool/MainWindow.ToolDisarm.cs,GeometryDraft,,Done,P-GEO-01,16,47
 TOOL-03,Tool,The Linear button opens a pick of the default linear tool then custom linear tools by name; Cancel leaves the tool that was already armed and writes nothing,Editor/Tool/MainWindow.ToolPick.cs,GeometryDraft,,Done,P-GEO-01,16,249
 TOOL-04,Tool,Freehand and Box set the draft kind and drop the open points; the tool stays armed,Editor/Tool/SheetView.GeometryDraftKind.cs,GeometryDraft,,Done,P-GEO-01,16,72
-REC-05,Record,A box stores the first click as one corner; the next click stores the opposite corner and finishes; a flat box is refused,Editor/Record/SheetView.GeometryRecordBox.cs,GeometryDraft,,Draft,P-GEO-02,17,
-REC-06,Record,Press A while freehand and at least one vertex is stored; the next click is an arc through-point and the click after that is the end,Editor/Record/SheetView.GeometryRecordArc.cs,GeometryDraft,,Draft,P-GEO-02,17,
-REC-07,Record,An end on the start stores a full circle and finishes,Editor/Record/SheetView.GeometryRecordCircle.cs,GeometryDraft,,Draft,P-GEO-02,17,
-REC-08,Record,An arrow key opens Add Line; OK adds one point from the last point by the typed distance and angle,Editor/Record/SheetView.GeometryRecordTyped.cs,GeometryDraft,,Draft,P-GEO-02,17,
-REC-09,Record,Double-click drops one last point that sits within 5 view pixels of the point before it unless that point ends an arc,Editor/Record/SheetView.GeometryFinishLastPoint.cs,GeometryDraft,,Draft,P-GEO-02,17,
+REC-05,Record,A box stores the first click as one corner; the next click stores the opposite corner and finishes; a flat box is refused,Editor/Record/SheetView.GeometryRecordBox.cs,GeometryDraft,,Done,P-GEO-02,17,61
+REC-06,Record,Press A while freehand and at least one vertex is stored; the next click is an arc through-point and the click after that is the end,Editor/Record/SheetView.GeometryRecordArc.cs,GeometryDraft,,Done,P-GEO-02,17,140
+REC-07,Record,An end on the start stores a full circle and finishes,Editor/Record/SheetView.GeometryRecordCircle.cs,GeometryDraft,,Done,P-GEO-02,17,27
+REC-08,Record,An arrow key opens Add Line; OK adds one point from the last point by the typed distance and angle,Editor/Record/SheetView.GeometryRecordTyped.cs,GeometryDraft,,Done,P-GEO-02,17,211
+REC-09,Record,Double-click drops one last point that sits within 5 view pixels of the point before it unless that point ends an arc,Editor/Record/SheetView.GeometryFinishLastPoint.cs,GeometryDraft,,Done,P-GEO-02,17,59
 SEL-07,Select,Drag a vertex past 5 view pixels and release to store the new point; release inside 5 view pixels writes nothing,Editor/Select/SheetView.GeometryVertexDrag.cs,GeometrySection,,Draft,P-GEO-03,18,
 SEL-08,Select,Alt and a left drag on a selected section move every selected section by the same page-pixel amount,Editor/Select/SheetView.GeometrySectionMove.cs,GeometrySection,,Draft,P-GEO-03,18,
 SEL-09,Select,Double-click a vertex deletes that point; a section left with fewer than two points is removed,Editor/Select/SheetView.GeometryPointEdit.cs,GeometrySection,,Draft,P-GEO-03,18,
