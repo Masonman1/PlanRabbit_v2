@@ -22,6 +22,10 @@
                       Header="Add Pages"
                       Click="AddPagesClick"
                       IsEnabled="False" />
+            <MenuItem x:Name="DeletePageItem"
+                      Header="Delete Page"
+                      Click="DeletePageClick"
+                      IsEnabled="False" />
         </Menu>
         <Grid>
             <local:SheetView x:Name="Sheet"

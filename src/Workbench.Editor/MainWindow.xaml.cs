@@ -40,6 +40,7 @@ public partial class MainWindow : Window
         AddPagesItem.IsEnabled = AddPages.JobReady();
         JobPropertiesItem.IsEnabled = OpenJob.IsOpen;
         MoveJobItem.IsEnabled = OpenJob.CanMove();
+        DeletePageItem.IsEnabled = DeletePage.CanDelete();
     }
 
     private void NewJobClick(object sender, RoutedEventArgs e)
@@ -101,5 +102,14 @@ public partial class MainWindow : Window
             Owner = this
         };
         dialog.ShowDialog();
+    }
+
+    private void DeletePageClick(object sender, RoutedEventArgs e)
+    {
+        if (!DeletePage.CanDelete())
+            return;
+
+        DeletePage.Run(this);
+        RefreshCommands();
     }
 }
