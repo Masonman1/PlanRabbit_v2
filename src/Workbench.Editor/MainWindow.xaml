@@ -26,6 +26,10 @@
                       Header="Delete Page"
                       Click="DeletePageClick"
                       IsEnabled="False" />
+            <MenuItem x:Name="RenamePagesItem"
+                      Header="Rename Pages"
+                      Click="RenamePagesClick"
+                      IsEnabled="False" />
             <MenuItem x:Name="PageGroupsItem"
                       Header="Page Groups"
                       Click="PageGroupsClick"

@@ -1,4 +1,4 @@
-Last completed: P-PAGE-03 page groups
+Last completed: P-PAGE-02 rename pages
 Next allowed: wait for Jim
-Files: src/Workbench.Data/PageGroup.Move.cs, src/Workbench.Editor/Job/PageGroups.xaml, src/Workbench.Editor/Job/PageGroups.xaml.cs, src/Workbench.Editor/MainWindow.xaml, src/Workbench.Editor/MainWindow.xaml.cs, SCHEMA.md, outline.csv, .ai/HANDOFF.md, .ai/STATUS.md
+Files: src/Workbench.Editor/Page/RenamePages.cs, src/Workbench.Editor/Page/TitleBand.cs, src/Workbench.Data/PageStore.Rename.cs, src/Workbench.Editor/MainWindow.xaml, src/Workbench.Editor/MainWindow.xaml.cs, outline.csv, .ai/HANDOFF.md, .ai/STATUS.md
 Deviation: none

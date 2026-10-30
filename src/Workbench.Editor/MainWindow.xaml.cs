@@ -41,6 +41,7 @@ public partial class MainWindow : Window
         JobPropertiesItem.IsEnabled = OpenJob.IsOpen;
         MoveJobItem.IsEnabled = OpenJob.CanMove();
         DeletePageItem.IsEnabled = DeletePage.CanDelete();
+        RenamePagesItem.IsEnabled = OpenJob.IsOpen;
         PageGroupsItem.IsEnabled = OpenJob.IsOpen;
     }
 
@@ -111,6 +112,15 @@ public partial class MainWindow : Window
             return;
 
         DeletePage.Run(this);
+        RefreshCommands();
+    }
+
+    private void RenamePagesClick(object sender, RoutedEventArgs e)
+    {
+        if (!OpenJob.IsOpen)
+            return;
+
+        RenamePages.Run(this, Sheet);
         RefreshCommands();
     }
 
