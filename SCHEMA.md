@@ -11,9 +11,16 @@ One row. Header values. Numbers are global across stores. The first is 1000. The
 - Description TEXT NOT NULL
 - CreatedUtc TEXT NOT NULL
 
+## JobBag
+
+Header values. Key and value. New Job copies ProjectTemplate once into these rows. Save inserts a missing key only. A stored value is not overwritten. No key is deleted. No live push.
+
+- Key TEXT NOT NULL PRIMARY KEY
+- Value TEXT NOT NULL
+
 ## JobPrice
 
-Unit-price rows. New Job copies them once, key and value only. No live push.
+Unit-price rows. New Job copies them once, key and value only. Save inserts a missing key only. A stored value is not overwritten. No key is deleted. No live push.
 
 - Key TEXT NOT NULL
 - Value TEXT NOT NULL
@@ -143,3 +150,17 @@ First finish copies these rows once into GeometryBag. No live push. A later edit
 - PropertyKey TEXT NOT NULL
 - Value TEXT NOT NULL
 - PRIMARY KEY (ToolId, PropertyKey)
+
+## ProjectTemplate
+
+Header values. New Job copies them once into the job. Save pushes missing keys only. Existing job values are not overwritten. No key is deleted. No live push. An empty template is allowed.
+
+- Key TEXT NOT NULL PRIMARY KEY
+- Value TEXT NOT NULL
+
+## ProjectTemplatePrice
+
+Unit prices. New Job copies them once into JobPrice. Save pushes missing keys only. Existing job values are not overwritten. No key is deleted. No live push.
+
+- Key TEXT NOT NULL PRIMARY KEY
+- Value TEXT NOT NULL

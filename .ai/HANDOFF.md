@@ -1,3 +1,3 @@
-- Last completed: P-APP-02 tool templates
-- Files touched in that change: src/Workbench.Domain/ToolTemplate.cs, src/Workbench.Data/AppCatalog.Open.cs, src/Workbench.Data/AppCatalog.Tools.cs, SCHEMA.md, outline.csv, .ai/HANDOFF.md, .ai/STATUS.md.
+- Last completed: P-APP-04 project template
+- Files touched in that change: src/Workbench.Domain/JobBag.cs, src/Workbench.Data/AppCatalog.Open.cs, src/Workbench.Data/AppCatalog.Project.cs, src/Workbench.Data/JobStore.WriteBag.cs, SCHEMA.md, outline.csv, .ai/HANDOFF.md, .ai/STATUS.md.
 - Deviation: none.
