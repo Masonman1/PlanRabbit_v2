@@ -27,9 +27,32 @@ public partial class MainWindow
 
     private PageTreeDragAdorner? _pageTreeMark;
 
+    private PageTreeNode? _pageTreeAnchor;
+
+    private bool _pageTreePressControl;
+
+    private bool _pageTreePressShift;
+
+    private bool _pageTreePressSelected;
+
+    private bool _pageTreeDragged;
+
+    private bool _pageTreeHoldOpen;
+
+    private bool _pageTreeDragInside;
+
+    private Point _pageTreeDragPoint;
+
+    private int _pageTreeScrollTick;
+
+    private DispatcherTimer? _pageTreeScrollTimer;
+
     public void LoadPagePane()
     {
         _pageTreeEdit = null;
+        _pageTreeAnchor = null;
+        _pageTreePress = null;
+        _pageTreePressNode = null;
         var roots = BuildPageTree();
         PageTreeNode? shown = null;
         if (!string.IsNullOrEmpty(LastPage.ShownPageId))
@@ -57,6 +80,9 @@ public partial class MainWindow
     {
         _pageTreeFilling = true;
         _pageTreeEdit = null;
+        _pageTreeAnchor = null;
+        _pageTreePress = null;
+        _pageTreePressNode = null;
         PageTree.ItemsSource = null;
         _pageTreeFilling = false;
         _pageTreePlace = "";
@@ -106,13 +132,19 @@ public partial class MainWindow
 
     private void PageTreeSelected(object sender, RoutedPropertyChangedEventArgs<object> e)
     {
-        if (_pageTreeFilling)
+        if (_pageTreeFilling || _pageTreeHoldOpen)
             return;
 
-        if (e.NewValue is not PageTreeNode node || node.IsFolder || node.IsPending)
+        if (e.NewValue is PageTreeNode node)
+            OpenClicked(node);
+    }
+
+    private void OpenClicked(PageTreeNode node)
+    {
+        if (node.IsFolder || node.IsPending || string.IsNullOrEmpty(node.Id))
             return;
 
-        if (string.IsNullOrEmpty(node.Id))
+        if (node.Id == LastPage.ShownPageId && _pageTreePlace.Length > 0)
             return;
 
         LastPage.SetShown(node.Id);
@@ -351,6 +383,7 @@ public partial class MainWindow
 
     private void SelectPageNode(PageTreeNode node)
     {
+        SelectOnly(node);
         Reveal(node);
         var item = ContainerOf(PageTree, node);
         if (item is not null)
@@ -587,6 +620,7 @@ public partial class MainWindow
     {
         _pageTreePress = null;
         _pageTreePressNode = null;
+        _pageTreeDragged = false;
         if (e.ChangedButton != MouseButton.Left || _pageTreeEdit is not null)
             return;
 
@@ -600,8 +634,50 @@ public partial class MainWindow
         if (node.IsFolder && node.Name.Trim().Length == 0)
             return;
 
+        var modifiers = Keyboard.Modifiers;
+        _pageTreePressControl = (modifiers & ModifierKeys.Control) != 0;
+        _pageTreePressShift = (modifiers & ModifierKeys.Shift) != 0;
+        _pageTreePressSelected = node.IsSelected;
         _pageTreePress = e.GetPosition(PageTree);
         _pageTreePressNode = node;
+        if (_pageTreePressControl || _pageTreePressShift)
+        {
+            e.Handled = true;
+            return;
+        }
+
+        if (!_pageTreePressSelected)
+            SelectOnly(node);
+    }
+
+    private void PageTreeClick(object sender, MouseButtonEventArgs e)
+    {
+        if (e.ChangedButton != MouseButton.Left)
+            return;
+
+        var node = _pageTreePressNode;
+        var control = _pageTreePressControl;
+        var shift = _pageTreePressShift;
+        var dragged = _pageTreeDragged;
+        _pageTreePress = null;
+        _pageTreePressNode = null;
+        _pageTreeDragged = false;
+        if (dragged || node is null || _pageTreeEdit is not null)
+            return;
+
+        if (shift)
+            SelectRange(node);
+        else if (control)
+            ToggleMarked(node);
+        else
+        {
+            SelectOnly(node);
+            OpenClicked(node);
+            return;
+        }
+
+        ChooseTreeItem(node);
+        e.Handled = true;
     }
 
     private void PageTreeDragStart(object sender, MouseEventArgs e)
@@ -615,27 +691,39 @@ public partial class MainWindow
             && Math.Abs(point.Y - start.Y) < SystemParameters.MinimumVerticalDragDistance)
             return;
 
-        var nodes = DragNodes(_pageTreePressNode);
+        var node = _pageTreePressNode;
+        var wasSelected = _pageTreePressSelected;
         _pageTreePress = null;
         _pageTreePressNode = null;
+        var nodes = DragNodes(node, wasSelected);
         if (nodes.Count == 0)
             return;
 
+        _pageTreeDragged = true;
+        _pageTreeDragInside = true;
+        _pageTreeDragPoint = point;
         _pageTreeDrag = new PageTreeDrag(nodes);
+        StartDragScroll();
         try
         {
             DragDrop.DoDragDrop(PageTree, nodes[0].Id, DragDropEffects.Move);
         }
         finally
         {
+            StopDragScroll();
             _pageTreeDrag = null;
+            _pageTreeDragInside = false;
             ClearDragMark();
         }
     }
 
     private void PageTreeDragOver(object sender, DragEventArgs e)
     {
-        var drop = _pageTreeDrag is null ? null : DropAt(e.GetPosition(PageTree));
+        var point = e.GetPosition(PageTree);
+        _pageTreeDragPoint = point;
+        _pageTreeDragInside = true;
+        ScrollNearEdge(point);
+        var drop = _pageTreeDrag is null ? null : DropAt(point);
         var allowed = _pageTreeDrag is not null
             && drop is not null
             && CanDrop(_pageTreeDrag, drop)
@@ -648,6 +736,11 @@ public partial class MainWindow
             ClearDragMark();
     }
 
+    private void PageTreeDragScroll(object sender, GiveFeedbackEventArgs e)
+    {
+        KeepDragInView();
+    }
+
     private void PageTreeDragLeave(object sender, DragEventArgs e)
     {
         var point = e.GetPosition(PageTree);
@@ -657,6 +750,7 @@ public partial class MainWindow
             && point.Y <= PageTree.ActualHeight)
             return;
 
+        _pageTreeDragInside = false;
         ClearDragMark();
     }
 
@@ -673,9 +767,242 @@ public partial class MainWindow
             MoveDragged(node, drop.Parent);
     }
 
-    private static List<PageTreeNode> DragNodes(PageTreeNode node)
+    private List<PageTreeNode> DragNodes(PageTreeNode node, bool wasSelected)
     {
-        return new List<PageTreeNode> { node };
+        if (!wasSelected || !node.IsSelected)
+        {
+            SelectOnly(node);
+            return new List<PageTreeNode> { node };
+        }
+
+        var chosen = new List<PageTreeNode>();
+        if (PageTree.ItemsSource is IEnumerable<PageTreeNode> roots)
+            CollectMarked(roots, chosen);
+
+        if (!chosen.Contains(node))
+            chosen.Insert(0, node);
+
+        return chosen;
+    }
+
+    private void SelectOnly(PageTreeNode node)
+    {
+        if (PageTree.ItemsSource is IEnumerable<PageTreeNode> roots)
+            ClearMarked(roots, node);
+
+        node.IsSelected = true;
+        _pageTreeAnchor = node;
+    }
+
+    private void ToggleMarked(PageTreeNode node)
+    {
+        node.IsSelected = !node.IsSelected;
+        _pageTreeAnchor = node;
+    }
+
+    private void SelectRange(PageTreeNode node)
+    {
+        var visible = VisibleNodes();
+        var end = visible.IndexOf(node);
+        var start = _pageTreeAnchor is null ? -1 : visible.IndexOf(_pageTreeAnchor);
+        if (end < 0 || start < 0)
+        {
+            SelectOnly(node);
+            return;
+        }
+
+        if (start > end)
+            (start, end) = (end, start);
+
+        if (PageTree.ItemsSource is IEnumerable<PageTreeNode> roots)
+            ClearMarked(roots, null);
+
+        for (var i = start; i <= end; i++)
+            visible[i].IsSelected = true;
+    }
+
+    private void ChooseTreeItem(PageTreeNode node)
+    {
+        PageTree.UpdateLayout();
+        var item = ContainerOf(PageTree, node);
+        if (item is null || item.IsSelected)
+            return;
+
+        _pageTreeHoldOpen = true;
+        try
+        {
+            item.IsSelected = true;
+        }
+        finally
+        {
+            _pageTreeHoldOpen = false;
+        }
+    }
+
+    private List<PageTreeNode> VisibleNodes()
+    {
+        var list = new List<PageTreeNode>();
+        if (PageTree.ItemsSource is not IEnumerable<PageTreeNode> roots)
+            return list;
+
+        PageTree.UpdateLayout();
+        foreach (var node in roots)
+            AddVisible(node, list);
+
+        return list;
+    }
+
+    private void AddVisible(PageTreeNode node, List<PageTreeNode> list)
+    {
+        list.Add(node);
+        if (!node.IsFolder || node.Children.Count == 0)
+            return;
+
+        var item = ContainerOf(PageTree, node);
+        if (item is null || !item.IsExpanded)
+            return;
+
+        foreach (var child in node.Children)
+            AddVisible(child, list);
+    }
+
+    private static void ClearMarked(IEnumerable<PageTreeNode> nodes, PageTreeNode? keep)
+    {
+        foreach (var node in nodes)
+        {
+            if (!ReferenceEquals(node, keep))
+                node.IsSelected = false;
+
+            if (node.Children.Count > 0)
+                ClearMarked(node.Children, keep);
+        }
+    }
+
+    private static void CollectMarked(IEnumerable<PageTreeNode> nodes, List<PageTreeNode> chosen)
+    {
+        foreach (var node in nodes)
+        {
+            if (node.IsSelected && CanDrag(node))
+                chosen.Add(node);
+
+            if (node.Children.Count > 0)
+                CollectMarked(node.Children, chosen);
+        }
+    }
+
+    private static bool CanDrag(PageTreeNode node)
+    {
+        if (node.IsPending || node.Id.Length == 0)
+            return false;
+
+        return !node.IsFolder || node.Name.Trim().Length > 0;
+    }
+
+    private bool ScrollNearEdge(Point point)
+    {
+        if (point.Y < 0 || point.Y > PageTree.ActualHeight || PageTree.ActualHeight <= 0)
+            return false;
+
+        var viewer = PageTreeScroll();
+        if (viewer is null || viewer.ScrollableHeight <= 0)
+            return false;
+
+        var band = 24.0;
+        if (PageTree.ActualHeight < 48)
+            band = PageTree.ActualHeight / 4;
+
+        if (band < 4)
+            return false;
+
+        var now = Environment.TickCount;
+        if (unchecked(now - _pageTreeScrollTick) < 40)
+            return false;
+
+        if (point.Y < band)
+        {
+            if (viewer.VerticalOffset <= 0)
+                return false;
+
+            _pageTreeScrollTick = now;
+            viewer.LineUp();
+            PageTree.UpdateLayout();
+            return true;
+        }
+
+        if (point.Y > PageTree.ActualHeight - band)
+        {
+            if (viewer.VerticalOffset >= viewer.ScrollableHeight)
+                return false;
+
+            _pageTreeScrollTick = now;
+            viewer.LineDown();
+            PageTree.UpdateLayout();
+            return true;
+        }
+
+        return false;
+    }
+
+    private void StartDragScroll()
+    {
+        if (_pageTreeScrollTimer is null)
+        {
+            _pageTreeScrollTimer = new DispatcherTimer(DispatcherPriority.Input)
+            {
+                Interval = TimeSpan.FromMilliseconds(50)
+            };
+            _pageTreeScrollTimer.Tick += PageTreeScrollTick;
+        }
+
+        _pageTreeScrollTimer.Start();
+    }
+
+    private void StopDragScroll()
+    {
+        _pageTreeScrollTimer?.Stop();
+    }
+
+    private void PageTreeScrollTick(object? sender, EventArgs e)
+    {
+        KeepDragInView();
+    }
+
+    private void KeepDragInView()
+    {
+        var drag = _pageTreeDrag;
+        if (drag is null || !_pageTreeDragInside)
+            return;
+
+        if (!ScrollNearEdge(_pageTreeDragPoint))
+            return;
+
+        var drop = DropAt(_pageTreeDragPoint);
+        if (CanDrop(drag, drop))
+            ShowDragMark(drop);
+        else
+            ClearDragMark();
+    }
+
+    private ScrollViewer? PageTreeScroll()
+    {
+        return FindScroll(PageTree);
+    }
+
+    private static ScrollViewer? FindScroll(DependencyObject parent)
+    {
+        var count = VisualTreeHelper.GetChildrenCount(parent);
+        for (var i = 0; i < count; i++)
+        {
+            var child = VisualTreeHelper.GetChild(parent, i);
+            if (child is ScrollViewer viewer)
+                return viewer;
+
+            var nested = FindScroll(child);
+            if (nested is not null)
+                return nested;
+        }
+
+        return null;
     }
 
     private void MoveDragged(PageTreeNode node, PageTreeNode? parent)
@@ -1085,6 +1412,8 @@ public sealed class PageTreeNode : INotifyPropertyChanged
 
     private bool _isEditing;
 
+    private bool _isSelected;
+
     public event PropertyChangedEventHandler? PropertyChanged;
 
     public bool IsFolder { get; init; }
@@ -1137,6 +1466,19 @@ public sealed class PageTreeNode : INotifyPropertyChanged
 
             _isEditing = value;
             OnChanged(nameof(IsEditing));
+        }
+    }
+
+    public bool IsSelected
+    {
+        get => _isSelected;
+        set
+        {
+            if (_isSelected == value)
+                return;
+
+            _isSelected = value;
+            OnChanged(nameof(IsSelected));
         }
     }
 

@@ -81,28 +81,43 @@
                               ScrollViewer.HorizontalScrollBarVisibility="Auto"
                               VirtualizingStackPanel.IsVirtualizing="False"
                               PreviewMouseLeftButtonDown="PageTreeDragArm"
+                              PreviewMouseLeftButtonUp="PageTreeClick"
                               PreviewMouseMove="PageTreeDragStart"
                               DragOver="PageTreeDragOver"
                               DragLeave="PageTreeDragLeave"
                               Drop="PageTreeDrop"
+                              GiveFeedback="PageTreeDragScroll"
                               PreviewMouseRightButtonUp="PageTreeRightClick"
                               SelectedItemChanged="PageTreeSelected">
+                        <TreeView.Resources>
+                            <SolidColorBrush x:Key="{x:Static SystemColors.HighlightBrushKey}" Color="Transparent" />
+                            <SolidColorBrush x:Key="{x:Static SystemColors.InactiveSelectionHighlightBrushKey}" Color="Transparent" />
+                            <SolidColorBrush x:Key="{x:Static SystemColors.HighlightTextBrushKey}" Color="{x:Static SystemColors.ControlTextColor}" />
+                            <SolidColorBrush x:Key="{x:Static SystemColors.InactiveSelectionHighlightTextBrushKey}" Color="{x:Static SystemColors.ControlTextColor}" />
+                        </TreeView.Resources>
                         <TreeView.ItemTemplate>
                             <HierarchicalDataTemplate ItemsSource="{Binding Children}">
-                                <Grid>
-                                    <TextBlock x:Name="NodeLabel"
-                                               Text="{Binding Name}" />
-                                    <TextBox x:Name="NodeEdit"
-                                             MinWidth="80"
-                                             Text="{Binding EditText, UpdateSourceTrigger=PropertyChanged}"
-                                             Visibility="Collapsed"
-                                             IsVisibleChanged="PageTreeEditVisible"
-                                             PreviewKeyDown="PageTreeEditKeyDown" />
-                                </Grid>
+                                <Border x:Name="NodeRow"
+                                        Background="Transparent">
+                                    <Grid>
+                                        <TextBlock x:Name="NodeLabel"
+                                                   Text="{Binding Name}" />
+                                        <TextBox x:Name="NodeEdit"
+                                                 MinWidth="80"
+                                                 Text="{Binding EditText, UpdateSourceTrigger=PropertyChanged}"
+                                                 Visibility="Collapsed"
+                                                 IsVisibleChanged="PageTreeEditVisible"
+                                                 PreviewKeyDown="PageTreeEditKeyDown" />
+                                    </Grid>
+                                </Border>
                                 <HierarchicalDataTemplate.Triggers>
                                     <DataTrigger Binding="{Binding IsEditing}" Value="True">
                                         <Setter TargetName="NodeLabel" Property="Visibility" Value="Collapsed" />
                                         <Setter TargetName="NodeEdit" Property="Visibility" Value="Visible" />
+                                    </DataTrigger>
+                                    <DataTrigger Binding="{Binding IsSelected}" Value="True">
+                                        <Setter TargetName="NodeRow" Property="Background" Value="{x:Static SystemColors.HighlightBrush}" />
+                                        <Setter TargetName="NodeLabel" Property="Foreground" Value="{x:Static SystemColors.HighlightTextBrush}" />
                                     </DataTrigger>
                                 </HierarchicalDataTemplate.Triggers>
                             </HierarchicalDataTemplate>
