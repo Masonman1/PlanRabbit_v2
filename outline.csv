@@ -106,4 +106,5 @@ JOB-15,Job,OK closes New Job after the folder is created. Ingest runs on the mai
 STATUS-01,Status,A status bar under the main window shows the current page being processed and a busy indicator while work is running. The status bar clears when ingest finishes or fails,Editor/MainWindow.xaml,Page,Docked under the main window,Done,,27,64
 PAGE-07,Page,Right-click in empty space shows a Legend item that turns the legend on or off. The legend is still not burned,Editor/Page/SheetView.LegendToggle.cs,Page,Starts on,Done,,28,72
 PAGE-08,Page,After a job is loaded the left pane lists the pages. Clicking a page opens it on the sheet,Editor/MainWindow.PagePane.cs,Page,Closing the job clears the pane,Done,,29,107
+PAGE-09,Page,The legend starts off,Editor/Page/SheetView.LegendToggle.cs,Page,Starts off,Done,,30,72
 LATER-01,Later,Page tabs area count paste-as-sub-item tool chest tables TIFF-to-PDF and FastReport stay deferred,Domain/Later.cs,Later,Not built,Draft,P-LATER,99,

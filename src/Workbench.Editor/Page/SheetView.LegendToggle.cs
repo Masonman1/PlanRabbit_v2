@@ -8,7 +8,7 @@ namespace Workbench.Editor;
 
 public partial class SheetView
 {
-    private bool _legendOn = true;
+    private bool _legendOn = false;
 
     private bool _legendToggleHooked;
 
