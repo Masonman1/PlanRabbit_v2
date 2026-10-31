@@ -1,4 +1,4 @@
-Last completed: P-GEO-02 box, arc, circle, Add Line, and last point
+Last completed: P-GEO-03 vertex drag, section move, point delete, insert, break, and arc point
 Next allowed: wait for Jim
-Files: src/Workbench.Editor/Record/SheetView.GeometryRecordBox.cs, src/Workbench.Editor/Record/SheetView.GeometryRecordArc.cs, src/Workbench.Editor/Record/SheetView.GeometryRecordCircle.cs, src/Workbench.Editor/Record/SheetView.GeometryRecordTyped.cs, src/Workbench.Editor/Record/SheetView.GeometryFinishLastPoint.cs, outline.csv, .ai/HANDOFF.md, .ai/STATUS.md
+Files: src/Workbench.Editor/Select/SheetView.GeometryVertexDrag.cs, src/Workbench.Editor/Select/SheetView.GeometrySectionMove.cs, src/Workbench.Editor/Select/SheetView.GeometryPointEdit.cs, src/Workbench.Editor/Select/SheetView.GeometryPointInsert.cs, src/Workbench.Editor/Select/SheetView.GeometryContext.cs, src/Workbench.Editor/Select/SheetView.GeometryEdgeContext.cs, outline.csv, .ai/HANDOFF.md, .ai/STATUS.md
 Deviation: none

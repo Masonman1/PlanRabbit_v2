@@ -73,12 +73,12 @@ REC-06,Record,Press A while freehand and at least one vertex is stored; the next
 REC-07,Record,An end on the start stores a full circle and finishes,Editor/Record/SheetView.GeometryRecordCircle.cs,GeometryDraft,,Done,P-GEO-02,17,27
 REC-08,Record,An arrow key opens Add Line; OK adds one point from the last point by the typed distance and angle,Editor/Record/SheetView.GeometryRecordTyped.cs,GeometryDraft,,Done,P-GEO-02,17,211
 REC-09,Record,Double-click drops one last point that sits within 5 view pixels of the point before it unless that point ends an arc,Editor/Record/SheetView.GeometryFinishLastPoint.cs,GeometryDraft,,Done,P-GEO-02,17,59
-SEL-07,Select,Drag a vertex past 5 view pixels and release to store the new point; release inside 5 view pixels writes nothing,Editor/Select/SheetView.GeometryVertexDrag.cs,GeometrySection,,Draft,P-GEO-03,18,
-SEL-08,Select,Alt and a left drag on a selected section move every selected section by the same page-pixel amount,Editor/Select/SheetView.GeometrySectionMove.cs,GeometrySection,,Draft,P-GEO-03,18,
-SEL-09,Select,Double-click a vertex deletes that point; a section left with fewer than two points is removed,Editor/Select/SheetView.GeometryPointEdit.cs,GeometrySection,,Draft,P-GEO-03,18,
-SEL-10,Select,Double-click an edge inserts a point,Editor/Select/SheetView.GeometryPointInsert.cs,GeometrySection,,Draft,P-GEO-03,18,
-SEL-11,Select,Right-click a vertex and choose Delete point or Break; Break splits the section into two pieces that share that point,Editor/Select/SheetView.GeometryContext.cs,GeometrySection,,Draft,P-GEO-03,18,
-SEL-12,Select,Right-click an edge and choose Add point or Add arc point,Editor/Select/SheetView.GeometryEdgeContext.cs,GeometrySection,,Draft,P-GEO-03,18,
+SEL-07,Select,Drag a vertex past 5 view pixels and release to store the new point; release inside 5 view pixels writes nothing,Editor/Select/SheetView.GeometryVertexDrag.cs,GeometrySection,,Done,P-GEO-03,18,226
+SEL-08,Select,Alt and a left drag on a selected section move every selected section by the same page-pixel amount,Editor/Select/SheetView.GeometrySectionMove.cs,GeometrySection,,Done,P-GEO-03,18,229
+SEL-09,Select,Double-click a vertex deletes that point; a section left with fewer than two points is removed,Editor/Select/SheetView.GeometryPointEdit.cs,GeometrySection,,Done,P-GEO-03,18,213
+SEL-10,Select,Double-click an edge inserts a point,Editor/Select/SheetView.GeometryPointInsert.cs,GeometrySection,,Done,P-GEO-03,18,239
+SEL-11,Select,Right-click a vertex and choose Delete point or Break; Break splits the section into two pieces that share that point,Editor/Select/SheetView.GeometryContext.cs,GeometrySection,,Done,P-GEO-03,18,191
+SEL-12,Select,Right-click an edge and choose Add point or Add arc point,Editor/Select/SheetView.GeometryEdgeContext.cs,GeometrySection,,Done,P-GEO-03,18,242
 SNAP-03,Snap,A rubber-band or green guideline that meets a stored edge inside the range stores that meeting,Editor/Snap/SheetView.SnapEdge.cs,GeometrySection,,Draft,P-GEO-04,19,
 PAINT-04,Paint,While the linear tool is armed a measure card follows the pointer and shows the draft kind point count and length,Editor/Paint/SheetView.MeasureCard.cs,GeometryDraft,,Draft,P-GEO-05,20,
 PAINT-05,Paint,Crosshairs follow the pointer while it is over the sheet and stay in view pixels,Editor/Paint/SheetView.Crosshair.cs,GeometryDraft,,Draft,P-GEO-05,20,

@@ -1,0 +1,226 @@
+using System.Windows;
+using System.Windows.Input;
+using Workbench.Domain;
+
+namespace Workbench.Editor;
+
+public partial class SheetView
+{
+    private const double VertexDragSlop = 5;
+
+    private const double VertexDragHit = 10;
+
+    private bool _vertexDragHooked;
+
+    static SheetView()
+    {
+        EventManager.RegisterClassHandler(
+            typeof(SheetView),
+            FrameworkElement.LoadedEvent,
+            new RoutedEventHandler(OnSelectLoaded));
+    }
+
+    private static void OnSelectLoaded(object sender, RoutedEventArgs e)
+    {
+        if (sender is not SheetView view)
+            return;
+
+        view.ArmVertexDrag();
+        view.ArmSectionMove();
+        view.ArmPointEdit();
+        view.ArmVertexContext();
+        view.ArmEdgeContext();
+    }
+
+    private bool _vertexDragActive;
+
+    private bool _vertexDragCaptured;
+
+    private GeometryPoint _vertexDragStart;
+
+    public bool GeometryVertexDrag(double startX, double startY, double endX, double endY)
+    {
+        if (!Finite(startX, startY) || !Finite(endX, endY))
+            return false;
+
+        if (DragViewPixels(startX, startY, endX, endY) <= VertexDragSlop)
+            return false;
+
+        if (!HitDragVertex(startX, startY, out var section, out var index) || section is null)
+            return false;
+
+        var snapshot = CopyDragSection(section);
+        section.Points[index] = new GeometryPoint(endX, endY);
+        if (!CommitDragSection(section, snapshot))
+        {
+            CopyDragOnto(section, snapshot);
+            return false;
+        }
+
+        return true;
+    }
+
+    private void ArmVertexDrag()
+    {
+        if (_vertexDragHooked)
+            return;
+
+        _vertexDragHooked = true;
+        PreviewMouseLeftButtonDown += OnVertexDragDown;
+        PreviewMouseLeftButtonUp += OnVertexDragUp;
+        LostMouseCapture += OnVertexDragLost;
+    }
+
+    private void OnVertexDragDown(object sender, MouseButtonEventArgs e)
+    {
+        if (e.Handled || e.ChangedButton != MouseButton.Left || e.ClickCount > 1)
+            return;
+
+        if ((Keyboard.Modifiers & ModifierKeys.Alt) == ModifierKeys.Alt)
+            return;
+
+        var page = ViewToPage(e.GetPosition(this));
+        if (!HitDragVertex(page.X, page.Y, out _, out _))
+            return;
+
+        _vertexDragActive = true;
+        _vertexDragStart = page;
+        _vertexDragCaptured = CaptureMouse();
+    }
+
+    private void OnVertexDragUp(object sender, MouseButtonEventArgs e)
+    {
+        if (!_vertexDragActive || e.ChangedButton != MouseButton.Left)
+            return;
+
+        var start = _vertexDragStart;
+        var captured = _vertexDragCaptured;
+        _vertexDragActive = false;
+        _vertexDragCaptured = false;
+        var page = ViewToPage(e.GetPosition(this));
+        if (captured && IsMouseCaptured)
+            ReleaseMouseCapture();
+
+        if (GeometryVertexDrag(start.X, start.Y, page.X, page.Y))
+            e.Handled = true;
+    }
+
+    private void OnVertexDragLost(object sender, MouseEventArgs e)
+    {
+        _vertexDragActive = false;
+        _vertexDragCaptured = false;
+    }
+
+    private bool HitDragVertex(double x, double y, out GeometrySection? section, out int index)
+    {
+        section = null;
+        index = -1;
+        if (!Finite(x, y))
+            return false;
+
+        var best = double.PositiveInfinity;
+        GeometrySection? found = null;
+        var foundIndex = -1;
+        foreach (var candidate in Sections)
+        {
+            for (var i = 0; i < candidate.Points.Count; i++)
+            {
+                var distance = DragViewPixels(x, y, candidate.Points[i].X, candidate.Points[i].Y);
+                if (distance >= best)
+                    continue;
+
+                best = distance;
+                found = candidate;
+                foundIndex = i;
+            }
+        }
+
+        if (found is null || best > VertexDragHit)
+            return false;
+
+        section = found;
+        index = foundIndex;
+        return true;
+    }
+
+    private double DragViewPixels(double x0, double y0, double x1, double y1)
+    {
+        var dx = x1 - x0;
+        var dy = y1 - y0;
+        var distance = Math.Sqrt((dx * dx) + (dy * dy)) * DragViewScale();
+        if (!double.IsFinite(distance))
+            return double.PositiveInfinity;
+
+        return distance;
+    }
+
+    private double DragViewScale()
+    {
+        ReadCalibrateView(out var scale, out _, out _);
+        if (scale <= 0 || !double.IsFinite(scale))
+            return 1;
+
+        return scale;
+    }
+
+    private bool CommitDragSection(GeometrySection section, GeometrySection snapshot)
+    {
+        var instance = InstanceForDrag(snapshot);
+        if (instance is null)
+            return false;
+
+        var rate = FeetPerPaperInch(section.PageId);
+        // Write the replacement before deleting the old row so the last section keeps its instance.
+        _geometryStore.WriteSection(instance, section, rate == 0 ? null : rate);
+        _geometryStore.DeleteSection(instance.Id, snapshot);
+        return true;
+    }
+
+    private GeometryInstance? InstanceForDrag(GeometrySection section)
+    {
+        if (_geometryStore is null)
+            return null;
+
+        foreach (var instance in _geometryStore.LoadJob())
+        {
+            foreach (var stored in instance.Sections)
+            {
+                if (SameStoredSection(stored, section))
+                    return instance;
+            }
+        }
+
+        return null;
+    }
+
+    private static GeometrySection CopyDragSection(GeometrySection section)
+    {
+        var copy = new GeometrySection
+        {
+            PageId = section.PageId,
+            Length = section.Length
+        };
+        foreach (var point in section.Points)
+            copy.Points.Add(point);
+        foreach (var flag in section.EdgeFlags)
+            copy.EdgeFlags.Add(flag);
+        return copy;
+    }
+
+    private static void CopyDragOnto(GeometrySection target, GeometrySection source)
+    {
+        target.PageId = source.PageId;
+        target.Length = source.Length;
+        target.Points.Clear();
+        foreach (var point in source.Points)
+            target.Points.Add(point);
+        target.EdgeFlags.Clear();
+        foreach (var flag in source.EdgeFlags)
+            target.EdgeFlags.Add(flag);
+    }
+
+    private static bool Finite(double x, double y)
+    {
+        return double.IsFinite(x) && double.IsFinite(y);
+    }
+}
