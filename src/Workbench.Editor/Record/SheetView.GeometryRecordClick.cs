@@ -27,6 +27,12 @@ public partial class SheetView
             return;
         }
 
+        if (SnapEdge(x, y) is GeometryPoint meeting)
+        {
+            Draft.Points.Add(meeting);
+            return;
+        }
+
         Draft.Points.Add(GeometryGuideLock(x, y));
     }
 

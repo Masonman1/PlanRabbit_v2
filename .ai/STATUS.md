@@ -1,4 +1,4 @@
-Last completed: P-GEO-03 vertex drag, section move, point delete, insert, break, and arc point
+Last completed: SNAP-03 a rubber-band or green guideline that meets a stored edge stores that meeting
 Next allowed: wait for Jim
-Files: src/Workbench.Editor/Select/SheetView.GeometryVertexDrag.cs, src/Workbench.Editor/Select/SheetView.GeometrySectionMove.cs, src/Workbench.Editor/Select/SheetView.GeometryPointEdit.cs, src/Workbench.Editor/Select/SheetView.GeometryPointInsert.cs, src/Workbench.Editor/Select/SheetView.GeometryContext.cs, src/Workbench.Editor/Select/SheetView.GeometryEdgeContext.cs, outline.csv, .ai/HANDOFF.md, .ai/STATUS.md
+Files: src/Workbench.Editor/Snap/SheetView.SnapEdge.cs, src/Workbench.Editor/Record/SheetView.GeometryRecordClick.cs, src/Workbench.Editor/Record/SheetView.GeometryRecordMove.cs, outline.csv, .ai/HANDOFF.md, .ai/STATUS.md
 Deviation: none

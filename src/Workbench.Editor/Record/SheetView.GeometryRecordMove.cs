@@ -9,6 +9,11 @@ public partial class SheetView
         if (ArmedToolId != LinearToolId || Draft.Points.Count < 1)
             return;
 
-        Draft.RubberBandEnd = SnapCrossing(x, y) is GeometryPoint crossing ? crossing : GeometryGuideLock(x, y);
+        if (SnapCrossing(x, y) is GeometryPoint crossing)
+            Draft.RubberBandEnd = crossing;
+        else if (SnapEdge(x, y) is GeometryPoint meeting)
+            Draft.RubberBandEnd = meeting;
+        else
+            Draft.RubberBandEnd = GeometryGuideLock(x, y);
     }
 }
