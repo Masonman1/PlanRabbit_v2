@@ -88,6 +88,27 @@ public partial class PageGroup
         transaction.Commit();
     }
 
+    // Removes the membership row only. Page.FilePath and the TIFF under pages/ stay.
+    public void ClearPage(string? pageId)
+    {
+        var page = RequiredId(pageId, "A page is required.");
+        using var connection = Open();
+        using var transaction = connection.BeginTransaction();
+        Ensure(connection, transaction);
+        if (!PageExists(connection, transaction, page))
+            throw new InvalidOperationException("Page is not stored.");
+
+        if (TableExists(connection, transaction, "PageGroupPage"))
+        {
+            connection.Execute(
+                "DELETE FROM PageGroupPage WHERE PageId = @page",
+                new { page },
+                transaction);
+        }
+
+        transaction.Commit();
+    }
+
     // Removes the group row and its membership. Each child ParentId becomes this group's ParentId. The TIFF stays.
     public void Delete(string? id)
     {

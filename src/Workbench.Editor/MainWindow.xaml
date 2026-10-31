@@ -77,8 +77,14 @@
                     </StackPanel>
                     <TreeView x:Name="PageTree"
                               Grid.Row="1"
+                              AllowDrop="True"
                               ScrollViewer.HorizontalScrollBarVisibility="Auto"
                               VirtualizingStackPanel.IsVirtualizing="False"
+                              PreviewMouseLeftButtonDown="PageTreeDragArm"
+                              PreviewMouseMove="PageTreeDragStart"
+                              DragOver="PageTreeDragOver"
+                              DragLeave="PageTreeDragLeave"
+                              Drop="PageTreeDrop"
                               PreviewMouseRightButtonUp="PageTreeRightClick"
                               SelectedItemChanged="PageTreeSelected">
                         <TreeView.ItemTemplate>

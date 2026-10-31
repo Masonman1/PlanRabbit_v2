@@ -1,3 +1,3 @@
-- Last completed: PAGE-15 The upper left panel is a tree with New Folder, Expand, and Collapse. New Folder and Rename are inline. The flat page list is removed.
-- Files touched in that change: src/Workbench.Editor/MainWindow.xaml, src/Workbench.Editor/MainWindow.PageTree.cs, src/Workbench.Editor/MainWindow.PagePane.cs, outline.csv, .ai/HANDOFF.md, .ai/STATUS.md.
+- Last completed: PAGE-16 Drag a page onto a folder to assign it. Drag a folder onto a folder to reparent it. Drag a page or a folder to the root to ungroup it. An insertion mark shows the level. A folder cannot land on itself or on a descendant. The TIFF does not move.
+- Files touched in that change: src/Workbench.Editor/MainWindow.PageTree.cs, src/Workbench.Editor/MainWindow.xaml, src/Workbench.Data/PageGroup.Move.cs, outline.csv, .ai/HANDOFF.md, .ai/STATUS.md.
 - Deviation: none.
