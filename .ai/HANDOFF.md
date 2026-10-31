@@ -1,3 +1,3 @@
-- Last completed: PAGE-18 Right-click a folder and choose Delete. Right-click a page and choose Ungroup.
-- Files touched in that change: src/Workbench.Editor/MainWindow.PageTree.cs, outline.csv, .ai/HANDOFF.md, .ai/STATUS.md.
+- Last completed: PAGE-19 Split MainWindow.PageTree.cs by concern. No behavior changes.
+- Files touched in that change: src/Workbench.Editor/MainWindow.PageTree.cs, src/Workbench.Editor/MainWindow.PageTree.Edit.cs, src/Workbench.Editor/MainWindow.PageTree.Select.cs, src/Workbench.Editor/MainWindow.PageTree.Drag.cs, src/Workbench.Editor/MainWindow.PageTree.Menu.cs, outline.csv, .ai/HANDOFF.md, .ai/STATUS.md.
 - Deviation: none.
