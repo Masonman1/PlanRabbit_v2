@@ -80,8 +80,8 @@ SEL-10,Select,Double-click an edge inserts a point,Editor/Select/SheetView.Geome
 SEL-11,Select,Right-click a vertex and choose Delete point or Break; Break splits the section into two pieces that share that point,Editor/Select/SheetView.GeometryContext.cs,GeometrySection,,Done,P-GEO-03,18,191
 SEL-12,Select,Right-click an edge and choose Add point or Add arc point,Editor/Select/SheetView.GeometryEdgeContext.cs,GeometrySection,,Done,P-GEO-03,18,242
 SNAP-03,Snap,A rubber-band or green guideline that meets a stored edge inside the range stores that meeting,Editor/Snap/SheetView.SnapEdge.cs,GeometrySection,,Done,P-GEO-04,19,251
-PAINT-04,Paint,While the linear tool is armed a measure card follows the pointer and shows the draft kind point count and length,Editor/Paint/SheetView.MeasureCard.cs,GeometryDraft,,Draft,P-GEO-05,20,
-PAINT-05,Paint,Crosshairs follow the pointer while it is over the sheet and stay in view pixels,Editor/Paint/SheetView.Crosshair.cs,GeometryDraft,,Draft,P-GEO-05,20,
+PAINT-04,Paint,While the linear tool is armed a measure card follows the pointer and shows the draft kind point count and length,Editor/Paint/SheetView.MeasureCard.cs,GeometryDraft,,Done,P-GEO-05,20,255
+PAINT-05,Paint,Crosshairs follow the pointer while it is over the sheet and stay in view pixels,Editor/Paint/SheetView.Crosshair.cs,GeometryDraft,,Done,P-GEO-05,20,132
 LIST-06,List,Each list row is a color swatch the name and a formatted length; zero is 0.0 FT; missing color is orange,Editor/List/ListRowFormat.cs,GeometryInstance,No column headings,Draft,P-LIST-01,21,
 LIST-07,List,Double-click a list row opens the instance sheet; right-click summary offers Properties and Go To Page,Editor/List/ListOpenSheet.cs,GeometryInstance,Page does not change,Draft,P-LIST-01,21,
 LIST-08,List,While Linear is armed a list-row click sets the next finish to that instance,Editor/List/ListArmInstance.cs,GeometryDraft,Does not change the page,Draft,P-LIST-01,21,

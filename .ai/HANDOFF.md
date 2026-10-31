@@ -1,3 +1,3 @@
-- Last completed: SNAP-03 a rubber-band or green guideline that meets a stored edge inside the range stores that meeting
-- Files touched in that change: src/Workbench.Editor/Snap/SheetView.SnapEdge.cs, src/Workbench.Editor/Record/SheetView.GeometryRecordClick.cs, src/Workbench.Editor/Record/SheetView.GeometryRecordMove.cs, outline.csv, .ai/HANDOFF.md, .ai/STATUS.md.
+- Last completed: PAINT-04 measure card follows the pointer and shows the draft kind point count and length; PAINT-05 crosshairs follow the pointer and stay in view pixels
+- Files touched in that change: src/Workbench.Editor/Paint/SheetView.MeasureCard.cs, src/Workbench.Editor/Paint/SheetView.Crosshair.cs, outline.csv, .ai/HANDOFF.md, .ai/STATUS.md.
 - Deviation: none.
