@@ -1,4 +1,4 @@
-Last completed: JOB-15 OK closes New Job after the folder is created and ingest runs on the main window, and STATUS-01 a status bar under the main window shows the current page being processed and a busy indicator while work is running and clears when ingest finishes or fails
+Last completed: PAGE-07 right-click in empty space shows a Legend item that turns the legend on or off. The legend is still not burned
 Next allowed: wait for Jim
-Files: src/Workbench.Editor/Job/NewJob.xaml.cs, src/Workbench.Editor/MainWindow.xaml, src/Workbench.Editor/MainWindow.xaml.cs, src/Workbench.Editor/MainWindow.StatusBar.cs, src/Workbench.Data/Ingest.CopyPdf.cs, src/Workbench.Data/Ingest.WriteTiff.cs, outline.csv, .ai/HANDOFF.md, .ai/STATUS.md
+Files: src/Workbench.Editor/Page/Legend.cs, src/Workbench.Editor/Page/SheetView.LegendToggle.cs, outline.csv, .ai/HANDOFF.md, .ai/STATUS.md
 Deviation: none

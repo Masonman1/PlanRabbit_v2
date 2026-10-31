@@ -64,7 +64,7 @@ VIEW-01,Viewer,Decoded frames stay in an LRU of three full Bgra32 bitmaps keyed 
 VIEW-02,Viewer,Opening a page fits the raster; middle mouse pans; double-click fits only for pan or no session; left button does not scroll,Editor/Page/PageFitPan.cs,Page,Fit and wheel do not decode,Done,P-VIEW-01,14,246
 PAGE-02,Page,Zoom and pan are a transform of the pixels already in memory,Editor/Page/SheetView.PageTransform.cs,PageViewTransform,Wheel does not decode,Done,P-VIEW-01,14,163
 PAGE-05,Page,Scale menu lists Architectural Engineer and Ratio presets; calibrate dialog accepts digits and a fraction,Editor/Scale/ScalePresets.cs,PageScale,Ortho locks the calibrate line when on,Done,P-PAGE-04,15,528
-PAGE-06,Page,Legend lists linear rows on the page; drag saves box on the page; font clamped; not burned,Editor/Page/Legend.cs,Page,Default lower-left inset 2 percent,Done,P-PAGE-04,15,518
+PAGE-06,Page,Legend lists linear rows on the page; drag saves box on the page; font clamped; not burned,Editor/Page/Legend.cs,Page,Default lower-left inset 2 percent,Done,P-PAGE-04,15,527
 TOOL-02,Tool,Esc while armed disarms the tool and drops the draft,Editor/Tool/MainWindow.ToolDisarm.cs,GeometryDraft,,Done,P-GEO-01,16,47
 TOOL-03,Tool,The Linear button opens a pick of the default linear tool then custom linear tools by name; Cancel leaves the tool that was already armed and writes nothing,Editor/Tool/MainWindow.ToolPick.cs,GeometryDraft,,Done,P-GEO-01,16,249
 TOOL-04,Tool,Freehand and Box set the draft kind and drop the open points; the tool stays armed,Editor/Tool/SheetView.GeometryDraftKind.cs,GeometryDraft,,Done,P-GEO-01,16,72
@@ -104,4 +104,5 @@ JOB-13,Job,Default store is %LocalAppData%\PlanRabbit\Jobs; created on catalog o
 JOB-14,Job,New Job Add Store button registers a non-cloud folder and refreshes the list,Editor/Job/NewJob.AddStore.cs,Job,Cloud-sync path is refused,Done,,26,40
 JOB-15,Job,OK closes New Job after the folder is created. Ingest runs on the main window,Editor/MainWindow.StatusBar.cs,Job,Dialog does not run ingest,Done,,27,121
 STATUS-01,Status,A status bar under the main window shows the current page being processed and a busy indicator while work is running. The status bar clears when ingest finishes or fails,Editor/MainWindow.xaml,Page,Docked under the main window,Done,,27,58
+PAGE-07,Page,Right-click in empty space shows a Legend item that turns the legend on or off. The legend is still not burned,Editor/Page/SheetView.LegendToggle.cs,Page,Starts on,Done,,28,72
 LATER-01,Later,Page tabs area count paste-as-sub-item tool chest tables TIFF-to-PDF and FastReport stay deferred,Domain/Later.cs,Later,Not built,Draft,P-LATER,99,

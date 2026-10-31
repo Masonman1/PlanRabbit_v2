@@ -170,6 +170,7 @@ public partial class SheetView
         _legendListening = true;
         LayoutUpdated += OnLegendLayout;
         PreviewMouseLeftButtonUp += OnLegendMouseUp;
+        ArmLegendToggle();
         ShowLegend();
     }
 
@@ -198,6 +199,14 @@ public partial class SheetView
 
     private void ShowLegend()
     {
+        if (!_legendOn)
+        {
+            if (_legend is not null)
+                _legend.Visibility = Visibility.Collapsed;
+
+            return;
+        }
+
         if (Content is not Grid grid)
             return;
 
