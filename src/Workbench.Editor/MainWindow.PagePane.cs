@@ -29,6 +29,8 @@ public partial class MainWindow
         _pagePaneFilling = false;
         if (selected >= 0)
             OpenListed(pages[selected]);
+
+        ReloadInstanceLists();
     }
 
     public void ClearPagePane()
@@ -38,6 +40,7 @@ public partial class MainWindow
         PagePane.SelectedIndex = -1;
         _pagePaneFilling = false;
         _pagePanePlace = "";
+        ReloadInstanceLists();
     }
 
     private void PagePaneSelectionChanged(object sender, SelectionChangedEventArgs e)
@@ -50,6 +53,7 @@ public partial class MainWindow
 
         LastPage.SetShown(page.Id);
         OpenListed(page);
+        ReloadInstanceLists();
     }
 
     private void OpenListed(PageRenameRow page)

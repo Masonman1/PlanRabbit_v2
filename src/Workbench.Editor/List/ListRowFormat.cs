@@ -120,56 +120,27 @@ public static class ListRowFormat
 
 public partial class MainWindow
 {
-    private bool _instanceListsReady;
-
-    private ListBox? _pageList;
-
-    private ListBox? _summaryList;
+    private bool _pageItemsArmed;
 
     protected override void OnContentRendered(EventArgs e)
     {
         base.OnContentRendered(e);
-        EnsureInstanceLists();
-    }
-
-    private void EnsureInstanceLists()
-    {
-        if (_instanceListsReady || Content is not DockPanel dock)
+        if (_pageItemsArmed)
             return;
 
-        _instanceListsReady = true;
-        var host = new Grid { Width = 240 };
-        host.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
-        host.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
-        _pageList = new ListBox { HorizontalContentAlignment = HorizontalAlignment.Stretch };
-        _summaryList = new ListBox { HorizontalContentAlignment = HorizontalAlignment.Stretch };
-        Grid.SetRow(_summaryList, 1);
-        host.Children.Add(_pageList);
-        host.Children.Add(_summaryList);
-        DockPanel.SetDock(host, Dock.Left);
-        if (dock.Children.Count == 0)
-            dock.Children.Add(host);
-        else
-            dock.Children.Insert(dock.Children.Count - 1, host);
-
-        ListOpenSheet.Attach(_pageList, this, summary: false);
-        ListOpenSheet.Attach(_summaryList, this, summary: true);
-        AttachListArm(_pageList);
-        AttachListArm(_summaryList);
+        _pageItemsArmed = true;
+        ListOpenSheet.Attach(PageItems, this, summary: false);
+        AttachListArm(PageItems);
         Activated += (_, _) => ReloadInstanceLists();
         ReloadInstanceLists();
     }
 
     private void ReloadInstanceLists()
     {
-        if (_pageList is null || _summaryList is null)
-            return;
-
         var instances = LoadListedInstances();
         var sections = SectionsOnPage(instances, LastPage.ShownPageId);
         var pageRows = PageList(sections, instances);
-        ListRowFormat.Fill(_pageList, pageRows, instance => PageListLength(instance, sections));
-        ListRowFormat.Fill(_summaryList, SummaryList(instances), SummaryListLength);
+        ListRowFormat.Fill(PageItems, pageRows, instance => PageListLength(instance, sections));
     }
 
     private static IReadOnlyList<GeometryInstance> LoadListedInstances()

@@ -82,7 +82,7 @@ SEL-12,Select,Right-click an edge and choose Add point or Add arc point,Editor/S
 SNAP-03,Snap,A rubber-band or green guideline that meets a stored edge inside the range stores that meeting,Editor/Snap/SheetView.SnapEdge.cs,GeometrySection,,Done,P-GEO-04,19,251
 PAINT-04,Paint,While the linear tool is armed a measure card follows the pointer and shows the draft kind point count and length,Editor/Paint/SheetView.MeasureCard.cs,GeometryDraft,,Done,P-GEO-05,20,255
 PAINT-05,Paint,Crosshairs follow the pointer while it is over the sheet and stay in view pixels,Editor/Paint/SheetView.Crosshair.cs,GeometryDraft,,Done,P-GEO-05,20,132
-LIST-06,List,Each list row is a color swatch the name and a formatted length; zero is 0.0 FT; missing color is orange,Editor/List/ListRowFormat.cs,GeometryInstance,No column headings,Done,P-LIST-01,21,211
+LIST-06,List,Each list row is a color swatch the name and a formatted length; zero is 0.0 FT; missing color is orange,Editor/List/ListRowFormat.cs,GeometryInstance,No column headings,Done,P-LIST-01,21,182
 LIST-07,List,Double-click a list row opens the instance sheet; right-click summary offers Properties and Go To Page,Editor/List/ListOpenSheet.cs,GeometryInstance,Page does not change,Done,P-LIST-01,21,217
 LIST-08,List,While Linear is armed a list-row click sets the next finish to that instance,Editor/List/ListArmInstance.cs,GeometryDraft,Does not change the page,Done,P-LIST-01,21,37
 PASTE-01,Paste,Same-instance paste adds the copied sections under the source instance and does not copy the bag,Editor/Paste/SheetView.GeometryPasteSame.cs,GeometryStore.WriteSection,,Done,P-PASTE-01,22,68
@@ -103,10 +103,11 @@ ASM-02,Item,Item is a child of Assembly; TemplateId points at ItemTemplate; Item
 JOB-13,Job,Default store is %LocalAppData%\PlanRabbit\Jobs; created on catalog open; cannot be removed,Data/AppCatalog.Open.cs,Store,IsDefault is 1 only on that row,Done,,26,159
 JOB-14,Job,New Job Add Store button registers a non-cloud folder and refreshes the list,Editor/Job/NewJob.AddStore.cs,Job,Cloud-sync path is refused,Done,,26,40
 JOB-15,Job,OK closes New Job after the folder is created. Ingest runs on the main window,Editor/MainWindow.StatusBar.cs,Job,Dialog does not run ingest,Done,,27,121
-STATUS-01,Status,A status bar under the main window shows the current page being processed and a busy indicator while work is running. The status bar clears when ingest finishes or fails,Editor/MainWindow.xaml,Page,Docked under the main window,Done,,27,89
+STATUS-01,Status,A status bar under the main window shows the current page being processed and a busy indicator while work is running. The status bar clears when ingest finishes or fails,Editor/MainWindow.xaml,Page,Docked under the main window,Done,,27,92
 PAGE-07,Page,Right-click in empty space shows a Legend item that turns the legend on or off. The legend is still not burned,Editor/Page/SheetView.LegendToggle.cs,Page,Starts on,Done,,28,72
-PAGE-08,Page,After a job is loaded the left pane lists the pages. Clicking a page opens it on the sheet,Editor/MainWindow.PagePane.cs,Page,Closing the job clears the pane,Done,,29,107
+PAGE-08,Page,After a job is loaded the left pane lists the pages. Clicking a page opens it on the sheet,Editor/MainWindow.PagePane.cs,Page,Closing the job clears the pane,Done,,29,111
 PAGE-09,Page,The legend starts off,Editor/Page/SheetView.LegendToggle.cs,Page,Starts off,Done,,30,72
-VIEW-05,Viewer,The editor window opens maximized,Editor/MainWindow.xaml,MainWindow,Fills the screen,Done,,31,89
-PAGE-10,Page,The page list sits in the upper left panel. A vertical splitter divides that column from the sheet. A horizontal splitter divides the upper left panel from the lower left panel,Editor/MainWindow.xaml,Page,Docked list is gone,Done,,32,89
+VIEW-05,Viewer,The editor window opens maximized,Editor/MainWindow.xaml,MainWindow,Fills the screen,Done,,31,92
+PAGE-10,Page,The page list sits in the upper left panel. A vertical splitter divides that column from the sheet. A horizontal splitter divides the upper left panel from the lower left panel,Editor/MainWindow.xaml,Page,Docked list is gone,Done,,32,92
+PAGE-11,Page,Remove the runtime left-docked host. The page list stays in the upper left panel. The on-page item list fills the lower left panel. The vertical splitter divides the left column from the sheet. The horizontal splitter divides the two left panels,Editor/List/ListRowFormat.cs,Page,Dock host is gone,Done,,33,182
 LATER-01,Later,Page tabs area count paste-as-sub-item tool chest tables TIFF-to-PDF and FastReport stay deferred,Domain/Later.cs,Later,Not built,Draft,P-LATER,99,

@@ -72,6 +72,9 @@
                               VerticalAlignment="Stretch"
                               ResizeDirection="Rows"
                               ResizeBehavior="PreviousAndNext" />
+                <ListBox x:Name="PageItems"
+                         Grid.Row="2"
+                         HorizontalContentAlignment="Stretch" />
             </Grid>
             <GridSplitter Grid.Column="1"
                           Width="5"
