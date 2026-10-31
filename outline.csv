@@ -55,7 +55,7 @@ ING-05,Ingest,Blank page creates a white 200 DPI TIFF at the entered size; optio
 JOB-07,Job,Open Job is a filterable grid; startup reopens last job preference when the folder is complete,Editor/Job/OpenJob.cs,Job,Hidden cloud stores absent; numbers still count,Done,P-JOB-03,10,142
 JOB-08,Job,Move Job moves the open job folder to another non-cloud store and updates FolderPath,Editor/Job/MoveJob.cs,Job,Refuses name collision,Done,P-JOB-03,10,79
 JOB-09,Job,Job Properties edits number name and description; number or name change renames the folder leaf,Editor/Job/JobProperties.cs,Job,Description-only does not rename,Done,P-JOB-03,10,91
-JOB-12,Job,UiState stores last-page-id; window title shows number and name,Editor/Job/LastPage.cs,UiState,Showing a page does not itself write the key,Done,P-JOB-03,10,64
+JOB-12,Job,UiState stores last-page-id; window title shows number and name,Editor/Job/LastPage.cs,UiState,Showing a page does not itself write the key,Done,P-JOB-03,10,75
 PAGE-03,Page,Delete Page removes the page row its sections and a last-section instance bag; TIFF deleted only on confirm and only under pages,Editor/Page/DeletePage.cs,Page,Rename must be closed,Done,P-PAGE-01,11,142
 JOB-11,Job,Page groups are a ParentId tree; moving a page or deleting a group does not move or delete the TIFF,Data/PageGroup.Move.cs,PageGroup,Blank name refused; self-parent refused,Done,P-PAGE-03,12,356
 PAGE-04,Page,Rename Pages walks titles; Enter advances; blank refused; TIFF renamed when stem changes,Editor/Page/RenamePages.cs,Page,Title-block band framed while open,Done,P-PAGE-02,13,187
@@ -103,6 +103,7 @@ ASM-02,Item,Item is a child of Assembly; TemplateId points at ItemTemplate; Item
 JOB-13,Job,Default store is %LocalAppData%\PlanRabbit\Jobs; created on catalog open; cannot be removed,Data/AppCatalog.Open.cs,Store,IsDefault is 1 only on that row,Done,,26,159
 JOB-14,Job,New Job Add Store button registers a non-cloud folder and refreshes the list,Editor/Job/NewJob.AddStore.cs,Job,Cloud-sync path is refused,Done,,26,40
 JOB-15,Job,OK closes New Job after the folder is created. Ingest runs on the main window,Editor/MainWindow.StatusBar.cs,Job,Dialog does not run ingest,Done,,27,121
-STATUS-01,Status,A status bar under the main window shows the current page being processed and a busy indicator while work is running. The status bar clears when ingest finishes or fails,Editor/MainWindow.xaml,Page,Docked under the main window,Done,,27,58
+STATUS-01,Status,A status bar under the main window shows the current page being processed and a busy indicator while work is running. The status bar clears when ingest finishes or fails,Editor/MainWindow.xaml,Page,Docked under the main window,Done,,27,64
 PAGE-07,Page,Right-click in empty space shows a Legend item that turns the legend on or off. The legend is still not burned,Editor/Page/SheetView.LegendToggle.cs,Page,Starts on,Done,,28,72
+PAGE-08,Page,After a job is loaded the left pane lists the pages. Clicking a page opens it on the sheet,Editor/MainWindow.PagePane.cs,Page,Closing the job clears the pane,Done,,29,107
 LATER-01,Later,Page tabs area count paste-as-sub-item tool chest tables TIFF-to-PDF and FastReport stay deferred,Domain/Later.cs,Later,Not built,Draft,P-LATER,99,

@@ -10,6 +10,8 @@ public static class LastPage
 
     public static string ShownPageId { get; private set; } = "";
 
+    private static MainWindow? _host;
+
     public static void Write(string key, string value)
     {
         new JobStore().WriteState(key, value);
@@ -23,6 +25,7 @@ public static class LastPage
     public static void Show(Window window, long number, string name)
     {
         window.Title = Title(number, name);
+        _host = window as MainWindow;
         var store = new JobStore();
         var pages = store.PageIds();
         string? stored = null;
@@ -30,6 +33,12 @@ public static class LastPage
             stored = store.ReadState(Key);
 
         ShownPageId = Choose(pages, stored);
+        _host?.LoadPagePane();
+    }
+
+    public static void SetShown(string? pageId)
+    {
+        ShownPageId = pageId ?? "";
     }
 
     public static string Choose(IReadOnlyList<string> pageIds, string? stored)
@@ -60,5 +69,7 @@ public static class LastPage
     public static void ClearShown()
     {
         ShownPageId = "";
+        _host?.ClearPagePane();
+        _host = null;
     }
 }

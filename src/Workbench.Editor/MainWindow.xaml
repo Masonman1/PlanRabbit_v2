@@ -49,6 +49,12 @@
                              Visibility="Collapsed" />
             </StatusBarItem>
         </StatusBar>
+        <ListBox x:Name="PagePane"
+                 DockPanel.Dock="Left"
+                 Width="200"
+                 DisplayMemberPath="Title"
+                 ScrollViewer.HorizontalScrollBarVisibility="Auto"
+                 SelectionChanged="PagePaneSelectionChanged" />
         <Grid>
             <local:SheetView x:Name="Sheet"
                              HorizontalAlignment="Stretch"
