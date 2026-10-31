@@ -10,24 +10,33 @@ public readonly record struct TitleNeighbor(string PageId, string FullPath);
 
 public static class TitleBand
 {
-    public const double Inches = 2;
+    public const double WidthInches = 6;
+
+    public const double HeightInches = 2;
 
     public const double Dpi = 200;
 
-    // Title block is the bottom band of the sheet, two paper inches at 200 DPI.
+    // Bottom-right corner: 6 inches wide and 2 inches high at 200 DPI, clamped to the page.
     public static Rect Rectangle(int pixelWidth, int pixelHeight)
     {
         if (pixelWidth <= 0 || pixelHeight <= 0)
             return Rect.Empty;
 
-        var bandHeight = Math.Round(Inches * Dpi, MidpointRounding.AwayFromZero);
+        var bandWidth = Math.Round(WidthInches * Dpi, MidpointRounding.AwayFromZero);
+        var bandHeight = Math.Round(HeightInches * Dpi, MidpointRounding.AwayFromZero);
+        if (bandWidth < 1)
+            bandWidth = 1;
+
         if (bandHeight < 1)
             bandHeight = 1;
+
+        if (bandWidth > pixelWidth)
+            bandWidth = pixelWidth;
 
         if (bandHeight > pixelHeight)
             bandHeight = pixelHeight;
 
-        return new Rect(0, pixelHeight - bandHeight, pixelWidth, bandHeight);
+        return new Rect(pixelWidth - bandWidth, pixelHeight - bandHeight, bandWidth, bandHeight);
     }
 
     public static bool TryPlace(

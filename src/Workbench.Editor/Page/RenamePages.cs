@@ -1,7 +1,10 @@
 using System.IO;
+using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
+using System.Windows.Interop;
+using System.Windows.Media;
 using Workbench.Data;
 
 namespace Workbench.Editor;
@@ -79,10 +82,26 @@ public static class RenamePages
         {
             var panel = new StackPanel();
             _title.Margin = new Thickness(12, 12, 12, 4);
-            _refusal.Margin = new Thickness(12, 0, 12, 12);
+            _refusal.Margin = new Thickness(12, 0, 12, 4);
             _refusal.TextWrapping = TextWrapping.Wrap;
+            var buttons = new StackPanel
+            {
+                Orientation = Orientation.Horizontal,
+                Margin = new Thickness(12, 0, 12, 12)
+            };
+            var prev = new Button
+            {
+                Content = "Save and Prev",
+                Margin = new Thickness(0, 0, 8, 0)
+            };
+            prev.Click += (_, _) => SaveAndPrev();
+            var next = new Button { Content = "Save and Next" };
+            next.Click += (_, _) => SaveAndNext();
+            buttons.Children.Add(prev);
+            buttons.Children.Add(next);
             panel.Children.Add(_title);
             panel.Children.Add(_refusal);
+            panel.Children.Add(buttons);
             return panel;
         }
 
@@ -91,9 +110,65 @@ public static class RenamePages
             if (Owner is null)
                 return;
 
-            var width = ActualWidth > 0 ? ActualWidth : Width;
-            Left = Owner.Left + Math.Max(0, (Owner.ActualWidth - width) / 2);
-            Top = Owner.Top + SystemParameters.WindowCaptionHeight + 8;
+            if (Owner.WindowState == WindowState.Maximized && TryWorkTopLeft(Owner, out var left, out var top))
+            {
+                Left = left;
+                Top = top;
+                return;
+            }
+
+            Left = Owner.Left;
+            Top = Owner.Top;
+        }
+
+        private static bool TryWorkTopLeft(Window window, out double left, out double top)
+        {
+            left = 0;
+            top = 0;
+            var handle = new WindowInteropHelper(window).Handle;
+            if (handle == IntPtr.Zero)
+                return false;
+
+            var monitor = MonitorFromWindow(handle, MonitorDefaultToNearest);
+            var info = new MonitorInfo { cbSize = Marshal.SizeOf<MonitorInfo>() };
+            if (monitor == IntPtr.Zero || !GetMonitorInfo(monitor, ref info))
+                return false;
+
+            var source = PresentationSource.FromVisual(window);
+            if (source?.CompositionTarget is null)
+                return false;
+
+            var corner = source.CompositionTarget.TransformFromDevice.Transform(
+                new Point(info.rcWork.Left, info.rcWork.Top));
+            left = corner.X;
+            top = corner.Y;
+            return true;
+        }
+
+        private const uint MonitorDefaultToNearest = 2;
+
+        [DllImport("user32.dll")]
+        private static extern IntPtr MonitorFromWindow(IntPtr hwnd, uint flags);
+
+        [DllImport("user32.dll", CharSet = CharSet.Auto)]
+        private static extern bool GetMonitorInfo(IntPtr monitor, ref MonitorInfo info);
+
+        [StructLayout(LayoutKind.Sequential)]
+        private struct MonitorRect
+        {
+            public int Left;
+            public int Top;
+            public int Right;
+            public int Bottom;
+        }
+
+        [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Auto)]
+        private struct MonitorInfo
+        {
+            public int cbSize;
+            public MonitorRect rcMonitor;
+            public MonitorRect rcWork;
+            public uint dwFlags;
         }
 
         private void OnPreviewKeyDown(object sender, KeyEventArgs e)
@@ -102,27 +177,13 @@ public static class RenamePages
                 return;
 
             e.Handled = true;
-            Advance();
+            SaveAndNext();
         }
 
-        private void Advance()
+        private void SaveAndNext()
         {
-            var text = _title.Text ?? "";
-            if (string.IsNullOrWhiteSpace(text))
-            {
-                _refusal.Text = "Blank title is refused.";
+            if (!SaveTitle())
                 return;
-            }
-
-            try
-            {
-                _pages[_index] = new PageStore().Rename(_pages[_index].Id, text);
-            }
-            catch (Exception error)
-            {
-                _refusal.Text = error.Message;
-                return;
-            }
 
             if (_index + 1 >= _pages.Count)
             {
@@ -132,6 +193,39 @@ public static class RenamePages
 
             _index++;
             ShowPage();
+        }
+
+        private void SaveAndPrev()
+        {
+            if (!SaveTitle())
+                return;
+
+            if (_index > 0)
+                _index--;
+
+            ShowPage();
+        }
+
+        private bool SaveTitle()
+        {
+            var text = _title.Text ?? "";
+            if (string.IsNullOrWhiteSpace(text))
+            {
+                _refusal.Text = "Blank title is refused.";
+                return false;
+            }
+
+            try
+            {
+                _pages[_index] = new PageStore().Rename(_pages[_index].Id, text);
+            }
+            catch (Exception error)
+            {
+                _refusal.Text = error.Message;
+                return false;
+            }
+
+            return true;
         }
 
         private void ShowPage()
