@@ -128,6 +128,43 @@ The instance owns the bag. Copy once at instance create. No live push.
 - PRIMARY KEY (InstanceId, PropertyKey)
 - FOREIGN KEY (InstanceId) REFERENCES GeometryInstance (Id) ON DELETE CASCADE
 
+## Assembly
+
+Child of GeometryInstance. The assembly owns AssemblyBag.
+
+- Id TEXT NOT NULL PRIMARY KEY
+- InstanceId TEXT NOT NULL
+- FOREIGN KEY (InstanceId) REFERENCES GeometryInstance (Id) ON DELETE CASCADE
+
+## AssemblyBag
+
+The assembly owns the bag. Copy once at assembly create. No live push.
+
+- AssemblyId TEXT NOT NULL
+- PropertyKey TEXT NOT NULL
+- Value TEXT NOT NULL
+- PRIMARY KEY (AssemblyId, PropertyKey)
+- FOREIGN KEY (AssemblyId) REFERENCES Assembly (Id) ON DELETE CASCADE
+
+## Item
+
+Child of Assembly. TemplateId points at ItemTemplate in the app catalog.
+
+- Id TEXT NOT NULL PRIMARY KEY
+- AssemblyId TEXT NOT NULL
+- TemplateId TEXT NOT NULL
+- FOREIGN KEY (AssemblyId) REFERENCES Assembly (Id) ON DELETE CASCADE
+
+## ItemBag
+
+Live values. A template change overwrites each of these values on every Item with that TemplateId. No key is deleted.
+
+- ItemId TEXT NOT NULL
+- PropertyKey TEXT NOT NULL
+- Value TEXT NOT NULL
+- PRIMARY KEY (ItemId, PropertyKey)
+- FOREIGN KEY (ItemId) REFERENCES Item (Id) ON DELETE CASCADE
+
 # App catalog
 
 The app catalog sqlite is catalog.sqlite under %LocalAppData%\PlanRabbit. It is not the job sqlite.

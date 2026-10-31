@@ -98,6 +98,6 @@ CAT-02,Catalog,Add property asks for key label type and unit; writes PropertyKey
 CAT-03,Catalog,Save on a default tool pushes only missing keys to custom tools of the same kind; formula save writes Definition and does not push to instances,Editor/Catalog/SaveDefaultTool.cs,ToolTemplate,Nothing deleted,Done,P-CAT-01,23,94
 CAT-04,Catalog,Copy on a default tool asks for a name and copies kind and ToolBag; kind is fixed,Editor/Catalog/CopyTool.cs,ToolTemplate,Blank name does nothing,Done,P-CAT-01,23,197
 APP-03,Catalog,ItemTemplate and ItemTemplateBag; a change pushes to every live Item with that TemplateId,Data/AppCatalog.Items.cs,ItemTemplate,Only live-push path,Done,P-APP-03,24,149
-ASM-01,Assembly,Assembly is a child of GeometryInstance and owns AssemblyBag; bag is copied once,Data/Assembly.Write.cs,Assembly,No live push,Draft,P-ASM-01,25,
-ASM-02,Item,Item is a child of Assembly; TemplateId points at ItemTemplate; ItemBag holds live values,Data/Item.Write.cs,Item,Template change pushes to matching Items,Draft,P-ASM-01,25,
+ASM-01,Assembly,Assembly is a child of GeometryInstance and owns AssemblyBag; bag is copied once,Data/Assembly.Write.cs,Assembly,No live push,Done,P-ASM-01,25,105
+ASM-02,Item,Item is a child of Assembly; TemplateId points at ItemTemplate; ItemBag holds live values,Data/Item.Write.cs,Item,Template change pushes to matching Items,Done,P-ASM-01,25,101
 LATER-01,Later,Page tabs area count paste-as-sub-item tool chest tables TIFF-to-PDF and FastReport stay deferred,Domain/Later.cs,Later,Not built,Draft,P-LATER,99,
