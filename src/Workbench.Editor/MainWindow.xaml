@@ -61,11 +61,48 @@
                     <RowDefinition Height="Auto" />
                     <RowDefinition Height="*" />
                 </Grid.RowDefinitions>
-                <ListBox x:Name="PagePane"
-                         Grid.Row="0"
-                         DisplayMemberPath="Title"
-                         ScrollViewer.HorizontalScrollBarVisibility="Auto"
-                         SelectionChanged="PagePaneSelectionChanged" />
+                <Grid Grid.Row="0">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+                    <StackPanel Grid.Row="0"
+                                Orientation="Horizontal">
+                        <Button Content="New Folder"
+                                Click="NewFolderClick" />
+                        <Button Content="Expand"
+                                Click="ExpandFoldersClick" />
+                        <Button Content="Collapse"
+                                Click="CollapseFoldersClick" />
+                    </StackPanel>
+                    <TreeView x:Name="PageTree"
+                              Grid.Row="1"
+                              ScrollViewer.HorizontalScrollBarVisibility="Auto"
+                              VirtualizingStackPanel.IsVirtualizing="False"
+                              PreviewMouseRightButtonUp="PageTreeRightClick"
+                              SelectedItemChanged="PageTreeSelected">
+                        <TreeView.ItemTemplate>
+                            <HierarchicalDataTemplate ItemsSource="{Binding Children}">
+                                <Grid>
+                                    <TextBlock x:Name="NodeLabel"
+                                               Text="{Binding Name}" />
+                                    <TextBox x:Name="NodeEdit"
+                                             MinWidth="80"
+                                             Text="{Binding EditText, UpdateSourceTrigger=PropertyChanged}"
+                                             Visibility="Collapsed"
+                                             IsVisibleChanged="PageTreeEditVisible"
+                                             PreviewKeyDown="PageTreeEditKeyDown" />
+                                </Grid>
+                                <HierarchicalDataTemplate.Triggers>
+                                    <DataTrigger Binding="{Binding IsEditing}" Value="True">
+                                        <Setter TargetName="NodeLabel" Property="Visibility" Value="Collapsed" />
+                                        <Setter TargetName="NodeEdit" Property="Visibility" Value="Visible" />
+                                    </DataTrigger>
+                                </HierarchicalDataTemplate.Triggers>
+                            </HierarchicalDataTemplate>
+                        </TreeView.ItemTemplate>
+                    </TreeView>
+                </Grid>
                 <GridSplitter Grid.Row="1"
                               Height="5"
                               HorizontalAlignment="Stretch"

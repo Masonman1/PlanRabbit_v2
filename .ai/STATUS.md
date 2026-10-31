@@ -1,4 +1,4 @@
-Last completed: PAGE-14 While Rename is open the view frames the lower-right quadrant of the page. The page is divided into four equal quadrants. The framed region is the lower right: half the page width and half the page height
+Last completed: PAGE-15 The upper left panel is a tree with New Folder, Expand, and Collapse. New Folder and Rename are inline. The flat page list is removed.
 Next allowed: wait for Jim
-Files: src/Workbench.Editor/Page/TitleBand.cs, outline.csv, .ai/HANDOFF.md, .ai/STATUS.md
+Files: src/Workbench.Editor/MainWindow.xaml, src/Workbench.Editor/MainWindow.PageTree.cs, src/Workbench.Editor/MainWindow.PagePane.cs, outline.csv, .ai/HANDOFF.md, .ai/STATUS.md
 Deviation: none
