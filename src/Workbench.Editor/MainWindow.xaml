@@ -32,10 +32,6 @@
                       Header="Rename Pages"
                       Click="RenamePagesClick"
                       IsEnabled="False" />
-            <MenuItem x:Name="PageGroupsItem"
-                      Header="Page Groups"
-                      Click="PageGroupsClick"
-                      IsEnabled="False" />
         </Menu>
         <StatusBar DockPanel.Dock="Bottom">
             <StatusBarItem>
