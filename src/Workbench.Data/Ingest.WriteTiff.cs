@@ -21,7 +21,11 @@ public static partial class Ingest
     private const int PaletteColors = 256;
     private const double PointsPerInch = 72;
 
-    internal static void WriteTiff(string jobPath, IReadOnlyList<CopiedPlan> plans, List<string> createdTiffs)
+    internal static void WriteTiff(
+        string jobPath,
+        IReadOnlyList<CopiedPlan> plans,
+        List<string> createdTiffs,
+        Action<string>? onPage)
     {
         var pagesDirectory = Path.Combine(jobPath, "pages");
         var rows = new List<PageRow>();
@@ -34,6 +38,7 @@ public static partial class Ingest
                 var title = plan.Title ?? (sourcePages.Count == 1
                     ? stem
                     : stem + "_p" + sourcePage.Number.ToString("000", CultureInfo.InvariantCulture));
+                onPage?.Invoke(title);
                 rows.Add(WritePage(jobPath, pagesDirectory, plan.RelativePath, sourcePage, title, createdTiffs));
             }
         }

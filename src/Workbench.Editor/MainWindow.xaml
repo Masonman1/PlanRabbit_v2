@@ -8,7 +8,9 @@
         Title="Plan Workbench Editor" Height="450" Width="800">
     <DockPanel>
         <Menu DockPanel.Dock="Top">
-            <MenuItem Header="New Job" Click="NewJobClick" />
+            <MenuItem x:Name="NewJobItem"
+                      Header="New Job"
+                      Click="NewJobClick" />
             <MenuItem Header="Open Job" Click="OpenJobClick" />
             <MenuItem x:Name="MoveJobItem"
                       Header="Move Job"
@@ -35,6 +37,18 @@
                       Click="PageGroupsClick"
                       IsEnabled="False" />
         </Menu>
+        <StatusBar DockPanel.Dock="Bottom">
+            <StatusBarItem>
+                <TextBlock x:Name="StatusPage" />
+            </StatusBarItem>
+            <StatusBarItem>
+                <ProgressBar x:Name="StatusBusy"
+                             Width="80"
+                             Height="14"
+                             IsIndeterminate="False"
+                             Visibility="Collapsed" />
+            </StatusBarItem>
+        </StatusBar>
         <Grid>
             <local:SheetView x:Name="Sheet"
                              HorizontalAlignment="Stretch"

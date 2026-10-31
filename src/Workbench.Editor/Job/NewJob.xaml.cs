@@ -1,5 +1,4 @@
 using System.Collections.ObjectModel;
-using System.ComponentModel;
 using System.Globalization;
 using System.IO;
 using System.Windows;
@@ -41,17 +40,11 @@ public partial class NewJob : Window
         }
     }
 
-    public static bool ImportRunning { get; private set; }
-
     public string Folder { get; private set; } = "";
 
-    protected override void OnClosing(CancelEventArgs e)
-    {
-        if (ImportRunning)
-            e.Cancel = true;
+    public string StorePath { get; private set; } = "";
 
-        base.OnClosing(e);
-    }
+    public IReadOnlyList<string> Pdfs { get; private set; } = Array.Empty<string>();
 
     private void LoadStores()
     {
@@ -120,9 +113,6 @@ public partial class NewJob : Window
 
     private void AcceptClick(object sender, RoutedEventArgs e)
     {
-        if (ImportRunning)
-            return;
-
         if (!TryReadForm(out var store, out var number, out var name) || store is null)
             return;
 
@@ -144,19 +134,10 @@ public partial class NewJob : Window
             return;
         }
 
-        var storePath = store.Path;
-        var pdfs = _pdfs.ToList();
-        ImportRunning = true;
-        Refusal.Text = "";
-        try
-        {
-            Task.Run(() => Import(folder, storePath, pdfs));
-        }
-        catch (Exception error)
-        {
-            ImportRunning = false;
-            Refusal.Text = error.Message;
-        }
+        Folder = folder;
+        StorePath = store.Path;
+        Pdfs = _pdfs.ToList();
+        DialogResult = true;
     }
 
     private bool TryReadForm(out Store? store, out int number, out string name)
@@ -191,92 +172,6 @@ public partial class NewJob : Window
         store = selected;
         Refusal.Text = "";
         return true;
-    }
-
-    private void Import(string folder, string storePath, List<string> pdfs)
-    {
-        try
-        {
-            Ingest.Import(folder, pdfs);
-        }
-        catch (Exception error)
-        {
-            DeleteNewFolder(folder);
-            Report(error.Message);
-            return;
-        }
-
-        try
-        {
-            new AppPreference().Write(new Preference
-            {
-                Key = AppPreference.LastJobKey,
-                Value = folder
-            });
-            new AppStore().WriteLastStore(storePath);
-        }
-        catch (Exception error)
-        {
-            Report(error.Message);
-            return;
-        }
-
-        CloseWith(folder);
-    }
-
-    private void Report(string message)
-    {
-        try
-        {
-            Dispatcher.Invoke(() =>
-            {
-                ImportRunning = false;
-                Refusal.Text = message;
-            });
-        }
-        catch (InvalidOperationException)
-        {
-            ImportRunning = false;
-        }
-    }
-
-    private void CloseWith(string folder)
-    {
-        try
-        {
-            Dispatcher.Invoke(() =>
-            {
-                Folder = folder;
-                ImportRunning = false;
-                DialogResult = true;
-            });
-        }
-        catch (InvalidOperationException)
-        {
-            ImportRunning = false;
-        }
-    }
-
-    private static void DeleteNewFolder(string folder)
-    {
-        for (var attempt = 0; attempt < 5; attempt++)
-        {
-            try
-            {
-                if (Directory.Exists(folder))
-                    Directory.Delete(folder, recursive: true);
-            }
-            catch (Exception error) when (error is IOException or UnauthorizedAccessException)
-            {
-            }
-
-            if (!Directory.Exists(folder))
-                return;
-
-            GC.Collect();
-            GC.WaitForPendingFinalizers();
-            Thread.Sleep(100);
-        }
     }
 
     private static bool SamePath(string left, string right)

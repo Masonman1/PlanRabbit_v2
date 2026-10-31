@@ -1,3 +1,3 @@
-- Last completed: JOB-13 default store is %LocalAppData%\PlanRabbit\Jobs, created on catalog open, and cannot be removed, and JOB-14 New Job Add Store registers a non-cloud folder and refreshes the list.
-- Files touched in that change: src/Workbench.Data/AppStore.Registry.cs, src/Workbench.Data/AppCatalog.Open.cs, src/Workbench.Editor/Job/NewJob.xaml, src/Workbench.Editor/Job/NewJob.AddStore.cs, outline.csv, .ai/HANDOFF.md, .ai/STATUS.md.
+- Last completed: JOB-15 OK closes New Job after the folder is created. Ingest runs on the main window, and STATUS-01 a status bar under the main window shows the current page being processed and a busy indicator while work is running. The status bar clears when ingest finishes or fails.
+- Files touched in that change: src/Workbench.Editor/Job/NewJob.xaml.cs, src/Workbench.Editor/MainWindow.xaml, src/Workbench.Editor/MainWindow.xaml.cs, src/Workbench.Editor/MainWindow.StatusBar.cs, src/Workbench.Data/Ingest.CopyPdf.cs, src/Workbench.Data/Ingest.WriteTiff.cs, outline.csv, .ai/HANDOFF.md, .ai/STATUS.md.
 - Deviation: none.

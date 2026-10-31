@@ -6,7 +6,7 @@ public static partial class Ingest
 {
     internal readonly record struct CopiedPlan(string RelativePath, string FullPath, bool Created, string? Title = null);
 
-    public static void Import(string jobPath, IReadOnlyList<string> sources)
+    public static void Import(string jobPath, IReadOnlyList<string> sources, Action<string>? onPage = null)
     {
         if (sources is null)
             throw new ArgumentNullException(nameof(sources));
@@ -31,7 +31,7 @@ public static partial class Ingest
                     plans = sheets;
             }
 
-            WriteTiff(jobPath, plans, createdTiffs);
+            WriteTiff(jobPath, plans, createdTiffs, onPage);
         }
         catch
         {
