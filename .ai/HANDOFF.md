@@ -1,3 +1,3 @@
-- Last completed: ASM-01 Assembly is a child of GeometryInstance and owns AssemblyBag copied once with no live push, and ASM-02 Item is a child of Assembly whose TemplateId points at ItemTemplate and whose ItemBag holds live values.
-- Files touched in that change: src/Workbench.Data/Assembly.Write.cs, src/Workbench.Data/Item.Write.cs, SCHEMA.md, outline.csv, .ai/HANDOFF.md, .ai/STATUS.md.
+- Last completed: JOB-13 default store is %LocalAppData%\PlanRabbit\Jobs, created on catalog open, and cannot be removed, and JOB-14 New Job Add Store registers a non-cloud folder and refreshes the list.
+- Files touched in that change: src/Workbench.Data/AppStore.Registry.cs, src/Workbench.Data/AppCatalog.Open.cs, src/Workbench.Editor/Job/NewJob.xaml, src/Workbench.Editor/Job/NewJob.AddStore.cs, outline.csv, .ai/HANDOFF.md, .ai/STATUS.md.
 - Deviation: none.

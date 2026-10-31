@@ -30,10 +30,10 @@ public partial class AppStore
     {
     }
 
-    public static string DocumentsPath()
+    public static string DefaultPath()
     {
         return Canonical(Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments),
+            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
             "PlanRabbit",
             "Jobs"));
     }
@@ -74,8 +74,8 @@ public partial class AppStore
             return;
 
         using var connection = _catalog.Open();
-        if (SamePath(path, DocumentsPath()))
-            throw new ArgumentException("Documents store cannot be removed.");
+        if (SamePath(path, DefaultPath()))
+            throw new ArgumentException("Default store cannot be removed.");
 
         var rows = connection.Query<Store>(
             "SELECT Path, IsDefault, SortOrder FROM Store").ToList();
@@ -84,7 +84,7 @@ public partial class AppStore
             return;
 
         if (match.IsDefault != 0)
-            throw new ArgumentException("Documents store cannot be removed.");
+            throw new ArgumentException("Default store cannot be removed.");
 
         connection.Execute(
             "DELETE FROM Store WHERE Path = @Path",
@@ -95,7 +95,7 @@ public partial class AppStore
     {
         var value = new AppPreference(_catalog).Read(AppPreference.LastStoreKey).Value;
         if (string.IsNullOrEmpty(value))
-            return DocumentsPath();
+            return DefaultPath();
 
         return value;
     }

@@ -24,11 +24,21 @@
                    Grid.Column="0"
                    VerticalAlignment="Center"
                    Text="Store" />
-        <ComboBox x:Name="StoreBox"
-                  Grid.Row="0"
-                  Grid.Column="1"
-                  Margin="0,4"
-                  DisplayMemberPath="Path" />
+        <Grid Grid.Row="0"
+              Grid.Column="1"
+              Margin="0,4">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <ComboBox x:Name="StoreBox"
+                      Grid.Column="0"
+                      DisplayMemberPath="Path" />
+            <Button Grid.Column="1"
+                    Margin="8,0,0,0"
+                    Content="Add Store"
+                    Click="AddStoreClick" />
+        </Grid>
 
         <TextBlock Grid.Row="1"
                    Grid.Column="0"

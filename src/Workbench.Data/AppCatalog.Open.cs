@@ -133,12 +133,12 @@ public partial class AppCatalog
             )
             """);
 
-        var documents = AppStore.DocumentsPath();
-        Directory.CreateDirectory(documents);
+        var defaultStore = AppStore.DefaultPath();
+        Directory.CreateDirectory(defaultStore);
         var rows = connection.Query<Store>(
             "SELECT Path, IsDefault, SortOrder FROM Store").ToList();
-        var existing = rows.FirstOrDefault(row => AppStore.SamePath(row.Path, documents));
-        var path = existing is null ? documents : existing.Path;
+        var existing = rows.FirstOrDefault(row => AppStore.SamePath(row.Path, defaultStore));
+        var path = existing is null ? defaultStore : existing.Path;
         if (existing is null)
         {
             connection.Execute(
@@ -146,7 +146,7 @@ public partial class AppCatalog
                 INSERT INTO Store (Path, IsDefault, SortOrder)
                 VALUES (@Path, 1, 0)
                 """,
-                new { Path = documents });
+                new { Path = defaultStore });
         }
 
         connection.Execute(

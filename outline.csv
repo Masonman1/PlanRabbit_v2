@@ -100,4 +100,6 @@ CAT-04,Catalog,Copy on a default tool asks for a name and copies kind and ToolBa
 APP-03,Catalog,ItemTemplate and ItemTemplateBag; a change pushes to every live Item with that TemplateId,Data/AppCatalog.Items.cs,ItemTemplate,Only live-push path,Done,P-APP-03,24,149
 ASM-01,Assembly,Assembly is a child of GeometryInstance and owns AssemblyBag; bag is copied once,Data/Assembly.Write.cs,Assembly,No live push,Done,P-ASM-01,25,105
 ASM-02,Item,Item is a child of Assembly; TemplateId points at ItemTemplate; ItemBag holds live values,Data/Item.Write.cs,Item,Template change pushes to matching Items,Done,P-ASM-01,25,101
+JOB-13,Job,Default store is %LocalAppData%\PlanRabbit\Jobs; created on catalog open; cannot be removed,Data/AppCatalog.Open.cs,Store,IsDefault is 1 only on that row,Done,,26,159
+JOB-14,Job,New Job Add Store button registers a non-cloud folder and refreshes the list,Editor/Job/NewJob.AddStore.cs,Job,Cloud-sync path is refused,Done,,26,40
 LATER-01,Later,Page tabs area count paste-as-sub-item tool chest tables TIFF-to-PDF and FastReport stay deferred,Domain/Later.cs,Later,Not built,Draft,P-LATER,99,
