@@ -1,3 +1,3 @@
-- Last completed: PAGE-17 The page tree supports multi-select and auto-scroll while dragging.
-- Files touched in that change: src/Workbench.Editor/MainWindow.PageTree.cs, src/Workbench.Editor/MainWindow.xaml, outline.csv, .ai/HANDOFF.md, .ai/STATUS.md.
+- Last completed: PAGE-18 Right-click a folder and choose Delete. Right-click a page and choose Ungroup.
+- Files touched in that change: src/Workbench.Editor/MainWindow.PageTree.cs, outline.csv, .ai/HANDOFF.md, .ai/STATUS.md.
 - Deviation: none.

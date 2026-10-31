@@ -155,19 +155,115 @@ public partial class MainWindow
     private void PageTreeRightClick(object sender, MouseButtonEventArgs e)
     {
         var item = HitFolder(e.OriginalSource as DependencyObject);
-        if (item?.DataContext is not PageTreeNode node || !node.IsFolder)
+        if (item?.DataContext is not PageTreeNode node)
             return;
 
         item.IsSelected = true;
-        var add = new MenuItem { Header = "New Folder" };
-        add.Click += (_, _) => BeginNewFolder(node);
-        var rename = new MenuItem { Header = "Rename" };
-        rename.Click += (_, _) => BeginRename(node);
         var menu = new ContextMenu { PlacementTarget = item };
-        menu.Items.Add(add);
-        menu.Items.Add(rename);
+        if (node.IsFolder)
+        {
+            var add = new MenuItem { Header = "New Folder" };
+            add.Click += (_, _) => BeginNewFolder(node);
+            var rename = new MenuItem { Header = "Rename" };
+            rename.Click += (_, _) => BeginRename(node);
+            var delete = new MenuItem { Header = "Delete" };
+            delete.Click += (_, _) => DeleteFolder(node);
+            menu.Items.Add(add);
+            menu.Items.Add(rename);
+            menu.Items.Add(delete);
+        }
+        else
+        {
+            var ungroup = new MenuItem { Header = "Ungroup" };
+            ungroup.Click += (_, _) => UngroupPage(node);
+            menu.Items.Add(ungroup);
+        }
+
         menu.IsOpen = true;
         e.Handled = true;
+    }
+
+    private void DeleteFolder(PageTreeNode node)
+    {
+        if (!node.IsFolder)
+            return;
+
+        if (!node.IsPending && node.Id.Length > 0)
+        {
+            try
+            {
+                new PageGroup().Delete(node.Id);
+            }
+            catch (Exception)
+            {
+                return;
+            }
+        }
+
+        var parent = node.Parent;
+        var children = node.Children.ToList();
+        _pageTreeFilling = true;
+        try
+        {
+            foreach (var child in children)
+            {
+                if (child.IsFolder)
+                    PlaceMoved(child, parent);
+                else
+                    PlaceMoved(child, null);
+            }
+
+            RemoveFolder(node);
+        }
+        finally
+        {
+            _pageTreeFilling = false;
+        }
+    }
+
+    private void UngroupPage(PageTreeNode node)
+    {
+        if (node.IsFolder || node.IsPending || node.Id.Length == 0)
+            return;
+
+        try
+        {
+            new PageGroup().ClearPage(node.Id);
+        }
+        catch (Exception)
+        {
+            return;
+        }
+
+        if (node.Parent is null)
+            return;
+
+        _pageTreeFilling = true;
+        try
+        {
+            PlaceMoved(node, null);
+        }
+        finally
+        {
+            _pageTreeFilling = false;
+        }
+    }
+
+    private void RemoveFolder(PageTreeNode node)
+    {
+        if (ReferenceEquals(_pageTreeEdit, node))
+            _pageTreeEdit = null;
+
+        if (ReferenceEquals(_pageTreeAnchor, node))
+            _pageTreeAnchor = null;
+
+        if (ReferenceEquals(_pageTreePressNode, node))
+        {
+            _pageTreePressNode = null;
+            _pageTreePress = null;
+        }
+
+        RemoveNode(node);
     }
 
     private void PageTreeEditVisible(object sender, DependencyPropertyChangedEventArgs e)
