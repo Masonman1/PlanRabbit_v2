@@ -94,9 +94,9 @@ PASTE-06,Paste,Esc drops the ghost and writes nothing; sections already placed s
 PASTE-07,Paste,Changing pages leaves the paste armed and the placed copy uses the open page,Editor/Paste/SheetView.GeometryPastePage.cs,GeometryPaste,,Done,P-PASTE-01,22,45
 PASTE-08,Paste,Duplicate makes an empty instance with the same name and color no sections and a length of zero,Editor/Paste/MainWindow.Duplicate.cs,GeometryStore.WriteInstance,,Done,P-PASTE-01,22,126
 PASTE-09,Paste,Copy or Ctrl+C with sections selected opens same-instance or new-instance; Cancel writes nothing,Editor/Paste/CopyDialog.cs,GeometryInstance,Recording or empty selection copies nothing,Done,P-PASTE-01,22,225
-CAT-02,Catalog,Add property asks for key label type and unit; writes PropertyKey and that tool bag only,Editor/Catalog/AddProperty.cs,PropertyKey,Duplicate key on that tool refused,Draft,P-CAT-01,23,
-CAT-03,Catalog,Save on a default tool pushes only missing keys to custom tools of the same kind; formula save writes Definition and does not push to instances,Editor/Catalog/SaveDefaultTool.cs,ToolTemplate,Nothing deleted,Draft,P-CAT-01,23,
-CAT-04,Catalog,Copy on a default tool asks for a name and copies kind and ToolBag; kind is fixed,Editor/Catalog/CopyTool.cs,ToolTemplate,Blank name does nothing,Draft,P-CAT-01,23,
+CAT-02,Catalog,Add property asks for key label type and unit; writes PropertyKey and that tool bag only,Editor/Catalog/AddProperty.cs,PropertyKey,Duplicate key on that tool refused,Done,P-CAT-01,23,228
+CAT-03,Catalog,Save on a default tool pushes only missing keys to custom tools of the same kind; formula save writes Definition and does not push to instances,Editor/Catalog/SaveDefaultTool.cs,ToolTemplate,Nothing deleted,Done,P-CAT-01,23,94
+CAT-04,Catalog,Copy on a default tool asks for a name and copies kind and ToolBag; kind is fixed,Editor/Catalog/CopyTool.cs,ToolTemplate,Blank name does nothing,Done,P-CAT-01,23,197
 APP-03,Catalog,ItemTemplate and ItemTemplateBag; a change pushes to every live Item with that TemplateId,Data/AppCatalog.Items.cs,ItemTemplate,Only live-push path,Draft,P-APP-03,24,
 ASM-01,Assembly,Assembly is a child of GeometryInstance and owns AssemblyBag; bag is copied once,Data/Assembly.Write.cs,Assembly,No live push,Draft,P-ASM-01,25,
 ASM-02,Item,Item is a child of Assembly; TemplateId points at ItemTemplate; ItemBag holds live values,Data/Item.Write.cs,Item,Template change pushes to matching Items,Draft,P-ASM-01,25,

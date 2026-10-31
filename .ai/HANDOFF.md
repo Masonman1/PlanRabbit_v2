@@ -1,3 +1,3 @@
-- Last completed: PASTE-01 through PASTE-09 same-instance paste, new-instance paste, corner, ghost, Ctrl+V, Esc, page, duplicate, and copy.
-- Files touched in that change: src/Workbench.Editor/Paste/SheetView.GeometryPasteSame.cs, src/Workbench.Editor/Paste/SheetView.GeometryPasteNew.cs, src/Workbench.Editor/Paste/SheetView.GeometryPasteCorner.cs, src/Workbench.Editor/Paste/SheetView.GeometryPasteGhost.cs, src/Workbench.Editor/Paste/SheetView.GeometryPasteKey.cs, src/Workbench.Editor/Paste/SheetView.GeometryPasteCancel.cs, src/Workbench.Editor/Paste/SheetView.GeometryPastePage.cs, src/Workbench.Editor/Paste/MainWindow.Duplicate.cs, src/Workbench.Editor/Paste/CopyDialog.cs, src/Workbench.Data/GeometryStore.WriteInstance.cs, outline.csv, .ai/HANDOFF.md, .ai/STATUS.md.
+- Last completed: CAT-02 add property, CAT-03 save on a default tool, and CAT-04 copy a default tool.
+- Files touched in that change: src/Workbench.Editor/Catalog/AddProperty.cs, src/Workbench.Editor/Catalog/SaveDefaultTool.cs, src/Workbench.Editor/Catalog/CopyTool.cs, outline.csv, .ai/HANDOFF.md, .ai/STATUS.md.
 - Deviation: none.
