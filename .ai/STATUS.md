@@ -1,4 +1,4 @@
-Last completed: PAINT-04 measure card follows the pointer and shows the draft kind point count and length; PAINT-05 crosshairs follow the pointer and stay in view pixels
+Last completed: LIST-06 each list row is a color swatch the name and a formatted length; LIST-07 double-click a list row opens the instance sheet; LIST-08 while Linear is armed a list-row click sets the next finish to that instance
 Next allowed: wait for Jim
-Files: src/Workbench.Editor/Paint/SheetView.MeasureCard.cs, src/Workbench.Editor/Paint/SheetView.Crosshair.cs, outline.csv, .ai/HANDOFF.md, .ai/STATUS.md
+Files: src/Workbench.Editor/List/ListRowFormat.cs, src/Workbench.Editor/List/ListOpenSheet.cs, src/Workbench.Editor/List/ListArmInstance.cs, outline.csv, .ai/HANDOFF.md, .ai/STATUS.md
 Deviation: none

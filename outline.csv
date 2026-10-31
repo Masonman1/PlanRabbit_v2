@@ -82,9 +82,9 @@ SEL-12,Select,Right-click an edge and choose Add point or Add arc point,Editor/S
 SNAP-03,Snap,A rubber-band or green guideline that meets a stored edge inside the range stores that meeting,Editor/Snap/SheetView.SnapEdge.cs,GeometrySection,,Done,P-GEO-04,19,251
 PAINT-04,Paint,While the linear tool is armed a measure card follows the pointer and shows the draft kind point count and length,Editor/Paint/SheetView.MeasureCard.cs,GeometryDraft,,Done,P-GEO-05,20,255
 PAINT-05,Paint,Crosshairs follow the pointer while it is over the sheet and stay in view pixels,Editor/Paint/SheetView.Crosshair.cs,GeometryDraft,,Done,P-GEO-05,20,132
-LIST-06,List,Each list row is a color swatch the name and a formatted length; zero is 0.0 FT; missing color is orange,Editor/List/ListRowFormat.cs,GeometryInstance,No column headings,Draft,P-LIST-01,21,
-LIST-07,List,Double-click a list row opens the instance sheet; right-click summary offers Properties and Go To Page,Editor/List/ListOpenSheet.cs,GeometryInstance,Page does not change,Draft,P-LIST-01,21,
-LIST-08,List,While Linear is armed a list-row click sets the next finish to that instance,Editor/List/ListArmInstance.cs,GeometryDraft,Does not change the page,Draft,P-LIST-01,21,
+LIST-06,List,Each list row is a color swatch the name and a formatted length; zero is 0.0 FT; missing color is orange,Editor/List/ListRowFormat.cs,GeometryInstance,No column headings,Done,P-LIST-01,21,211
+LIST-07,List,Double-click a list row opens the instance sheet; right-click summary offers Properties and Go To Page,Editor/List/ListOpenSheet.cs,GeometryInstance,Page does not change,Done,P-LIST-01,21,217
+LIST-08,List,While Linear is armed a list-row click sets the next finish to that instance,Editor/List/ListArmInstance.cs,GeometryDraft,Does not change the page,Done,P-LIST-01,21,37
 PASTE-01,Paste,Same-instance paste adds the copied sections under the source instance and does not copy the bag,Editor/Paste/SheetView.GeometryPasteSame.cs,GeometryStore.WriteSection,,Draft,P-PASTE-01,22,
 PASTE-02,Paste,"New-instance paste creates an instance copies the bag once and names it the source name plus "" copy""",Editor/Paste/SheetView.GeometryPasteNew.cs,GeometryStore.WriteInstance,,Draft,P-PASTE-01,22,
 PASTE-03,Paste,Ctrl cycles the paste corner; a held Ctrl does not cycle,Editor/Paste/SheetView.GeometryPasteCorner.cs,GeometryPaste,,Draft,P-PASTE-01,22,
