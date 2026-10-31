@@ -202,3 +202,20 @@ Unit prices. New Job copies them once into JobPrice. Save pushes missing keys on
 
 - Key TEXT NOT NULL PRIMARY KEY
 - Value TEXT NOT NULL
+
+## ItemTemplate
+
+A change pushes to every live Item with that TemplateId. This is the only live push.
+
+- Id TEXT NOT NULL PRIMARY KEY
+
+## ItemTemplateBag
+
+The change writes each of these values onto every live Item with that TemplateId. An existing live value is overwritten. No key is deleted.
+
+- TemplateId TEXT NOT NULL
+- PropertyKey TEXT NOT NULL
+- Value TEXT NOT NULL
+- PRIMARY KEY (TemplateId, PropertyKey)
+
+The push reads Item.Id and Item.TemplateId. It writes ItemBag.ItemId, ItemBag.PropertyKey, and ItemBag.Value.

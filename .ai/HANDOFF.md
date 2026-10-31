@@ -1,3 +1,3 @@
-- Last completed: CAT-02 add property, CAT-03 save on a default tool, and CAT-04 copy a default tool.
-- Files touched in that change: src/Workbench.Editor/Catalog/AddProperty.cs, src/Workbench.Editor/Catalog/SaveDefaultTool.cs, src/Workbench.Editor/Catalog/CopyTool.cs, outline.csv, .ai/HANDOFF.md, .ai/STATUS.md.
+- Last completed: APP-03 ItemTemplate and ItemTemplateBag, and a change pushes to every live Item with that TemplateId.
+- Files touched in that change: src/Workbench.Data/AppCatalog.Items.cs, src/Workbench.Data/AppCatalog.Open.cs, SCHEMA.md, outline.csv, .ai/HANDOFF.md, .ai/STATUS.md.
 - Deviation: none.

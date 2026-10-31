@@ -72,6 +72,7 @@ public partial class AppCatalog
         EnsureStore(connection);
         EnsureTools(connection);
         EnsureProject(connection);
+        EnsureItems(connection);
     }
 
     private static void EnsureTools(SqliteConnection connection)
