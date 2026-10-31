@@ -62,6 +62,9 @@ public static class TitleBand
             return false;
 
         scale = Math.Min(viewWidth / band.Width, viewHeight / band.Height);
+        if (titleBand)
+            scale /= 2;
+
         if (!double.IsFinite(scale) || scale <= 0)
             return false;
 

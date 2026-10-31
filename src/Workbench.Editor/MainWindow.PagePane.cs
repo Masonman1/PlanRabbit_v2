@@ -43,6 +43,36 @@ public partial class MainWindow
         ReloadInstanceLists();
     }
 
+    public void ShowRenamedTitle(PageRenameRow renamed)
+    {
+        if (renamed is null || string.IsNullOrEmpty(renamed.Id))
+            return;
+
+        if (PagePane.ItemsSource is not IEnumerable<PageRenameRow> pages)
+            return;
+
+        var found = false;
+        foreach (var page in pages)
+        {
+            if (page.Id != renamed.Id)
+                continue;
+
+            page.Title = renamed.Title ?? "";
+            page.FilePath = renamed.FilePath ?? "";
+            found = true;
+            break;
+        }
+
+        if (!found)
+            return;
+
+        var selected = PagePane.SelectedItem;
+        _pagePaneFilling = true;
+        PagePane.ItemsSource = pages.ToList();
+        PagePane.SelectedItem = selected;
+        _pagePaneFilling = false;
+    }
+
     private void PagePaneSelectionChanged(object sender, SelectionChangedEventArgs e)
     {
         if (_pagePaneFilling)

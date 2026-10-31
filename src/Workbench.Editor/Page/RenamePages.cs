@@ -1,9 +1,7 @@
 using System.IO;
-using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
-using System.Windows.Interop;
 using System.Windows.Media;
 using Workbench.Data;
 
@@ -107,68 +105,14 @@ public static class RenamePages
 
         private void Place()
         {
-            if (Owner is null)
-                return;
-
-            if (Owner.WindowState == WindowState.Maximized && TryWorkTopLeft(Owner, out var left, out var top))
-            {
-                Left = left;
-                Top = top;
-                return;
-            }
-
-            Left = Owner.Left;
-            Top = Owner.Top;
-        }
-
-        private static bool TryWorkTopLeft(Window window, out double left, out double top)
-        {
-            left = 0;
-            top = 0;
-            var handle = new WindowInteropHelper(window).Handle;
-            if (handle == IntPtr.Zero)
-                return false;
-
-            var monitor = MonitorFromWindow(handle, MonitorDefaultToNearest);
-            var info = new MonitorInfo { cbSize = Marshal.SizeOf<MonitorInfo>() };
-            if (monitor == IntPtr.Zero || !GetMonitorInfo(monitor, ref info))
-                return false;
-
-            var source = PresentationSource.FromVisual(window);
+            var source = PresentationSource.FromVisual(_sheet);
             if (source?.CompositionTarget is null)
-                return false;
+                return;
 
             var corner = source.CompositionTarget.TransformFromDevice.Transform(
-                new Point(info.rcWork.Left, info.rcWork.Top));
-            left = corner.X;
-            top = corner.Y;
-            return true;
-        }
-
-        private const uint MonitorDefaultToNearest = 2;
-
-        [DllImport("user32.dll")]
-        private static extern IntPtr MonitorFromWindow(IntPtr hwnd, uint flags);
-
-        [DllImport("user32.dll", CharSet = CharSet.Auto)]
-        private static extern bool GetMonitorInfo(IntPtr monitor, ref MonitorInfo info);
-
-        [StructLayout(LayoutKind.Sequential)]
-        private struct MonitorRect
-        {
-            public int Left;
-            public int Top;
-            public int Right;
-            public int Bottom;
-        }
-
-        [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Auto)]
-        private struct MonitorInfo
-        {
-            public int cbSize;
-            public MonitorRect rcMonitor;
-            public MonitorRect rcWork;
-            public uint dwFlags;
+                _sheet.PointToScreen(new Point(0, 0)));
+            Left = corner.X;
+            Top = corner.Y;
         }
 
         private void OnPreviewKeyDown(object sender, KeyEventArgs e)
@@ -224,6 +168,9 @@ public static class RenamePages
                 _refusal.Text = error.Message;
                 return false;
             }
+
+            if (Owner is MainWindow window)
+                window.ShowRenamedTitle(_pages[_index]);
 
             return true;
         }
