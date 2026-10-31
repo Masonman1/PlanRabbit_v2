@@ -85,15 +85,15 @@ PAINT-05,Paint,Crosshairs follow the pointer while it is over the sheet and stay
 LIST-06,List,Each list row is a color swatch the name and a formatted length; zero is 0.0 FT; missing color is orange,Editor/List/ListRowFormat.cs,GeometryInstance,No column headings,Done,P-LIST-01,21,211
 LIST-07,List,Double-click a list row opens the instance sheet; right-click summary offers Properties and Go To Page,Editor/List/ListOpenSheet.cs,GeometryInstance,Page does not change,Done,P-LIST-01,21,217
 LIST-08,List,While Linear is armed a list-row click sets the next finish to that instance,Editor/List/ListArmInstance.cs,GeometryDraft,Does not change the page,Done,P-LIST-01,21,37
-PASTE-01,Paste,Same-instance paste adds the copied sections under the source instance and does not copy the bag,Editor/Paste/SheetView.GeometryPasteSame.cs,GeometryStore.WriteSection,,Draft,P-PASTE-01,22,
-PASTE-02,Paste,"New-instance paste creates an instance copies the bag once and names it the source name plus "" copy""",Editor/Paste/SheetView.GeometryPasteNew.cs,GeometryStore.WriteInstance,,Draft,P-PASTE-01,22,
-PASTE-03,Paste,Ctrl cycles the paste corner; a held Ctrl does not cycle,Editor/Paste/SheetView.GeometryPasteCorner.cs,GeometryPaste,,Draft,P-PASTE-01,22,
-PASTE-04,Paste,The ghost follows the pointer and is not stored,Editor/Paste/SheetView.GeometryPasteGhost.cs,GeometryPaste,,Draft,P-PASTE-01,22,
-PASTE-05,Paste,Ctrl+V writes one paste at the pointer and leaves the ghost armed,Editor/Paste/SheetView.GeometryPasteKey.cs,GeometryPaste,,Draft,P-PASTE-01,22,
-PASTE-06,Paste,Esc drops the ghost and writes nothing; sections already placed stay,Editor/Paste/SheetView.GeometryPasteCancel.cs,GeometryPaste,,Draft,P-PASTE-01,22,
-PASTE-07,Paste,Changing pages leaves the paste armed and the placed copy uses the open page,Editor/Paste/SheetView.GeometryPastePage.cs,GeometryPaste,,Draft,P-PASTE-01,22,
-PASTE-08,Paste,Duplicate makes an empty instance with the same name and color no sections and a length of zero,Editor/Paste/MainWindow.Duplicate.cs,GeometryStore.WriteInstance,,Draft,P-PASTE-01,22,
-PASTE-09,Paste,Copy or Ctrl+C with sections selected opens same-instance or new-instance; Cancel writes nothing,Editor/Paste/CopyDialog.cs,GeometryInstance,Recording or empty selection copies nothing,Draft,P-PASTE-01,22,
+PASTE-01,Paste,Same-instance paste adds the copied sections under the source instance and does not copy the bag,Editor/Paste/SheetView.GeometryPasteSame.cs,GeometryStore.WriteSection,,Done,P-PASTE-01,22,68
+PASTE-02,Paste,"New-instance paste creates an instance copies the bag once and names it the source name plus "" copy""",Editor/Paste/SheetView.GeometryPasteNew.cs,GeometryStore.WriteInstance,,Done,P-PASTE-01,22,72
+PASTE-03,Paste,Ctrl cycles the paste corner; a held Ctrl does not cycle,Editor/Paste/SheetView.GeometryPasteCorner.cs,GeometryPaste,,Done,P-PASTE-01,22,55
+PASTE-04,Paste,The ghost follows the pointer and is not stored,Editor/Paste/SheetView.GeometryPasteGhost.cs,GeometryPaste,,Done,P-PASTE-01,22,274
+PASTE-05,Paste,Ctrl+V writes one paste at the pointer and leaves the ghost armed,Editor/Paste/SheetView.GeometryPasteKey.cs,GeometryPaste,,Done,P-PASTE-01,22,82
+PASTE-06,Paste,Esc drops the ghost and writes nothing; sections already placed stay,Editor/Paste/SheetView.GeometryPasteCancel.cs,GeometryPaste,,Done,P-PASTE-01,22,23
+PASTE-07,Paste,Changing pages leaves the paste armed and the placed copy uses the open page,Editor/Paste/SheetView.GeometryPastePage.cs,GeometryPaste,,Done,P-PASTE-01,22,45
+PASTE-08,Paste,Duplicate makes an empty instance with the same name and color no sections and a length of zero,Editor/Paste/MainWindow.Duplicate.cs,GeometryStore.WriteInstance,,Done,P-PASTE-01,22,126
+PASTE-09,Paste,Copy or Ctrl+C with sections selected opens same-instance or new-instance; Cancel writes nothing,Editor/Paste/CopyDialog.cs,GeometryInstance,Recording or empty selection copies nothing,Done,P-PASTE-01,22,225
 CAT-02,Catalog,Add property asks for key label type and unit; writes PropertyKey and that tool bag only,Editor/Catalog/AddProperty.cs,PropertyKey,Duplicate key on that tool refused,Draft,P-CAT-01,23,
 CAT-03,Catalog,Save on a default tool pushes only missing keys to custom tools of the same kind; formula save writes Definition and does not push to instances,Editor/Catalog/SaveDefaultTool.cs,ToolTemplate,Nothing deleted,Draft,P-CAT-01,23,
 CAT-04,Catalog,Copy on a default tool asks for a name and copies kind and ToolBag; kind is fixed,Editor/Catalog/CopyTool.cs,ToolTemplate,Blank name does nothing,Draft,P-CAT-01,23,
