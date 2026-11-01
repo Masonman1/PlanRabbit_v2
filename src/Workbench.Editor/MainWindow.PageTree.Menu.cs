@@ -13,10 +13,10 @@ public partial class MainWindow
         if (item?.DataContext is not PageTreeNode node)
             return;
 
-        item.IsSelected = true;
         var menu = new ContextMenu { PlacementTarget = item };
         if (node.IsFolder)
         {
+            item.IsSelected = true;
             var add = new MenuItem { Header = "New Folder" };
             add.Click += (_, _) => BeginNewFolder(node);
             var rename = new MenuItem { Header = "Rename" };
@@ -29,6 +29,7 @@ public partial class MainWindow
         }
         else
         {
+            // Selecting the row raises SelectedItemChanged, which loads the page into the active tab.
             var open = new MenuItem { Header = "Open in new tab" };
             open.Click += (_, _) => OpenPageInNewTab(node);
             var ungroup = new MenuItem { Header = "Ungroup" };

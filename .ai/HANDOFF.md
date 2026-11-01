@@ -1,3 +1,3 @@
-- Last completed: Sheet tabs. The right pane hosts independent SheetView tabs.
-- Files touched in that change: src/Workbench.Editor/MainWindow.Tabs.cs, src/Workbench.Editor/MainWindow.Tabs.Load.cs, src/Workbench.Editor/MainWindow.Tabs.New.cs, src/Workbench.Editor/MainWindow.xaml, src/Workbench.Editor/MainWindow.PageTree.cs, src/Workbench.Editor/MainWindow.PageTree.Select.cs, src/Workbench.Editor/MainWindow.PageTree.Menu.cs, src/Workbench.Editor/SheetView.TabMenu.cs, files.csv, .ai/HANDOFF.md, .ai/STATUS.md.
+- Last completed: Right-click Open in new tab leaves the previously active tab on its current page. It creates a new tab, loads the right-clicked page into that tab, and activates it. The tree selection does not change.
+- Files touched in that change: src/Workbench.Editor/MainWindow.PageTree.Menu.cs, files.csv, .ai/HANDOFF.md, .ai/STATUS.md.
 - Deviation: none.

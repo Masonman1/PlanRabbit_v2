@@ -79,7 +79,7 @@ src/Workbench.Editor/List/MainWindow.SummaryList.cs,20,446,GeometryInstance,Summ
 src/Workbench.Editor/List/MainWindow.SummaryListLength.cs,18,360,GeometryInstance,Summary-list length is the sum of that instance's sections on every page
 src/Workbench.Editor/MainWindow.PageTree.Drag.cs,718,19888,,
 src/Workbench.Editor/MainWindow.PageTree.Edit.cs,196,4957,,
-src/Workbench.Editor/MainWindow.PageTree.Menu.cs,126,3182,,
+src/Workbench.Editor/MainWindow.PageTree.Menu.cs,127,3289,,
 src/Workbench.Editor/MainWindow.PageTree.Select.cs,179,4531,,
 src/Workbench.Editor/MainWindow.PageTree.cs,459,11961,Page,Split MainWindow.PageTree.cs by concern. No behavior changes.
 src/Workbench.Editor/MainWindow.StatusBar.cs,132,3113,Job,OK closes New Job after the folder is created. Ingest runs on the main window
