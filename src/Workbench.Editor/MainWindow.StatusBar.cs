@@ -11,6 +11,17 @@ public partial class MainWindow
 
     private bool IngestRunning => _ingestRunning;
 
+    private void OpenNewJob(string folder, string storePath)
+    {
+        new AppPreference().Write(new Preference
+        {
+            Key = AppPreference.LastJobKey,
+            Value = folder
+        });
+        new AppStore().WriteLastStore(storePath);
+        OpenJob.OpenFolder(this, folder);
+    }
+
     private void StartJobIngest(string folder, string storePath, IReadOnlyList<string> pdfs)
     {
         if (_ingestRunning)
@@ -97,7 +108,7 @@ public partial class MainWindow
         }
     }
 
-    private static void DeleteNewFolder(string folder)
+    internal static void DeleteNewFolder(string folder)
     {
         for (var attempt = 0; attempt < 5; attempt++)
         {

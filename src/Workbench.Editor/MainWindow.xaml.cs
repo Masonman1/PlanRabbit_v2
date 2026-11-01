@@ -57,7 +57,10 @@ public partial class MainWindow : Window
         if (dialog.ShowDialog() != true)
             return;
 
-        StartJobIngest(dialog.Folder, dialog.StorePath, dialog.Pdfs);
+        if (dialog.Pdfs.Count == 0)
+            OpenNewJob(dialog.Folder, dialog.StorePath);
+        else
+            StartJobIngest(dialog.Folder, dialog.StorePath, dialog.Pdfs);
         RefreshCommands();
     }
 

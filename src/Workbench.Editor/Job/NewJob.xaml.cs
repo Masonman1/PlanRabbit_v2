@@ -122,22 +122,47 @@ public partial class NewJob : Window
             return;
         }
 
-        string folder;
+        var blank = _pdfs.Count == 0;
+        var blankName = "";
+        var blankWidth = 0d;
+        var blankHeight = 0d;
+        Ingest.BlankScale? blankScale = null;
+        if (blank)
+        {
+            var blankDialog = new BlankPage
+            {
+                Owner = this
+            };
+            if (blankDialog.ShowDialog() != true)
+                return;
+
+            blankName = blankDialog.PageName;
+            blankWidth = blankDialog.WidthInches;
+            blankHeight = blankDialog.HeightInches;
+            blankScale = blankDialog.Scale;
+        }
+
+        string? created = null;
         try
         {
-            folder = JobFolder.Ensure(store.Path, number, name);
+            var folder = JobFolder.Ensure(store.Path, number, name);
+            created = folder;
             new JobStore().CopyOnce(folder);
+            if (blank)
+                Ingest.BlankPage(folder, blankName, blankWidth, blankHeight, blankScale);
+
+            Folder = folder;
+            StorePath = store.Path;
+            Pdfs = _pdfs.ToList();
+            DialogResult = true;
         }
         catch (Exception error)
         {
-            Refusal.Text = error.Message;
-            return;
-        }
+            if (blank && created is not null)
+                MainWindow.DeleteNewFolder(created);
 
-        Folder = folder;
-        StorePath = store.Path;
-        Pdfs = _pdfs.ToList();
-        DialogResult = true;
+            Refusal.Text = error.Message;
+        }
     }
 
     private bool TryReadForm(out Store? store, out int number, out string name)
@@ -163,7 +188,7 @@ public partial class NewJob : Window
             return false;
         }
 
-        if (_pdfs.Count == 0)
+        if (_pdfs.Count == 0 && BlankPageBox.IsChecked != true)
         {
             Refusal.Text = "At least one PDF is required.";
             return false;
