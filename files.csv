@@ -61,8 +61,9 @@ src/Workbench.Editor/Job/BlankPage.xaml.cs,70,2008,,
 src/Workbench.Editor/Job/JobProperties.xaml,77,2630,,
 src/Workbench.Editor/Job/JobProperties.xaml.cs,91,2346,,
 src/Workbench.Editor/Job/LastPage.cs,75,1749,UiState,UiState stores last-page-id; window title shows number and name
-src/Workbench.Editor/Job/MoveJob.xaml,55,1906,,
-src/Workbench.Editor/Job/MoveJob.xaml.cs,79,1989,,
+src/Workbench.Editor/Job/MoveJob.AddStore.cs,73,2047,,
+src/Workbench.Editor/Job/MoveJob.xaml,65,2291,,
+src/Workbench.Editor/Job/MoveJob.xaml.cs,84,2066,,
 src/Workbench.Editor/Job/NewJob.AddStore.cs,40,911,Job,New Job Add Store button registers a non-cloud folder and refreshes the list
 src/Workbench.Editor/Job/NewJob.xaml,110,3717,,
 src/Workbench.Editor/Job/NewJob.xaml.cs,287,8036,,

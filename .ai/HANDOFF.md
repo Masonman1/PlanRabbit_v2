@@ -1,3 +1,3 @@
-- Last completed: JOB-16 New Job can start from one blank page. A checkbox opens the existing Blank Page dialog. No PDF is required when that page is set.
-- Files touched in that change: src/Workbench.Editor/Job/NewJob.xaml, src/Workbench.Editor/Job/NewJob.xaml.cs, src/Workbench.Editor/MainWindow.xaml.cs, src/Workbench.Editor/MainWindow.StatusBar.cs, files.csv, .ai/HANDOFF.md, .ai/STATUS.md.
+- Last completed: JOB-17 Move Job has an Add Store button. Adding a store refreshes the list and selects it.
+- Files touched in that change: src/Workbench.Editor/Job/MoveJob.xaml, src/Workbench.Editor/Job/MoveJob.xaml.cs, src/Workbench.Editor/Job/MoveJob.AddStore.cs, files.csv, .ai/HANDOFF.md, .ai/STATUS.md.
 - Deviation: none.

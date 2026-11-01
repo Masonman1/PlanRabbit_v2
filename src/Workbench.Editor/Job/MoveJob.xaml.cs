@@ -10,6 +10,11 @@ public partial class MoveJob : Window
     public MoveJob()
     {
         InitializeComponent();
+        LoadDestinations();
+    }
+
+    private void LoadDestinations()
+    {
         try
         {
             var destinations = new JobStore().MoveDestinations();
