@@ -15,6 +15,12 @@ public sealed class FrameCache
 
     public int Count => _nodes.Count;
 
+    public void Clear()
+    {
+        _newestFirst.Clear();
+        _nodes.Clear();
+    }
+
     public static string? Place(string? pageId, string? tiffPath)
     {
         if (string.IsNullOrEmpty(pageId) || string.IsNullOrWhiteSpace(tiffPath))

@@ -30,7 +30,7 @@ public partial class JobStore
         return offered;
     }
 
-    public string MoveTo(string destinationStore)
+    public string MoveTo(string destinationStore, Action releaseFolder)
     {
         if (!IsOpen || _openFolder.Length == 0)
             throw new InvalidOperationException("A job is not open.");
@@ -61,9 +61,11 @@ public partial class JobStore
         if (Directory.Exists(destination) || File.Exists(destination))
             throw new ArgumentException("Destination already has that folder.");
 
+        releaseFolder();
         Release();
         try
         {
+            SqliteConnection.ClearAllPools();
             MoveFolder(source, destination);
         }
         catch

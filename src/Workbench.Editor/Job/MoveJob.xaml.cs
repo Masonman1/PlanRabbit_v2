@@ -47,7 +47,7 @@ public partial class MoveJob : Window
         string folder;
         try
         {
-            folder = new JobStore().MoveTo(store.Path);
+            folder = new JobStore().MoveTo(store.Path, () => DropPageFiles(window));
         }
         catch (Exception error)
         {
@@ -80,5 +80,11 @@ public partial class MoveJob : Window
                 }
             }
         }
+    }
+
+    private static void DropPageFiles(Window window)
+    {
+        if (window is MainWindow main)
+            main.Sheet.DropPageFiles();
     }
 }

@@ -1,4 +1,4 @@
-Last completed: JOB-17 Move Job has an Add Store button. Adding a store refreshes the list and selects it.
+Last completed: JOB-18 Move Job releases every lock on the open job folder before the folder moves.
 Next allowed: wait for Jim
-Files: src/Workbench.Editor/Job/MoveJob.xaml, src/Workbench.Editor/Job/MoveJob.xaml.cs, src/Workbench.Editor/Job/MoveJob.AddStore.cs, files.csv, .ai/HANDOFF.md, .ai/STATUS.md
+Files: src/Workbench.Data/JobStore.Move.cs, src/Workbench.Editor/Job/MoveJob.xaml.cs, src/Workbench.Editor/Page/TitleBand.cs, src/Workbench.Editor/Page/FrameCache.cs, files.csv, .ai/HANDOFF.md, .ai/STATUS.md
 Deviation: none
