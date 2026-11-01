@@ -106,7 +106,11 @@ public partial class MainWindow : Window
         {
             Owner = this
         };
-        dialog.ShowDialog();
+        if (dialog.ShowDialog() != true)
+            return;
+
+        LoadPagePane();
+        RefreshCommands();
     }
 
     private void DeletePageClick(object sender, RoutedEventArgs e)

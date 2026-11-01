@@ -1,3 +1,3 @@
-- Last completed: FILE-02 files.csv lists only the files we write. bin and obj are excluded.
-- Files touched in that change: files.csv, AGENTS.md, .ai/HANDOFF.md, .ai/STATUS.md.
+- Last completed: PAGE-21 The page-tree strip has Add Page and Delete Page. Both call the existing paths.
+- Files touched in that change: src/Workbench.Editor/MainWindow.xaml, src/Workbench.Editor/MainWindow.xaml.cs, files.csv, .ai/HANDOFF.md, .ai/STATUS.md.
 - Deviation: none.

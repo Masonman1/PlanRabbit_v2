@@ -66,6 +66,10 @@
                                 Orientation="Horizontal">
                         <Button Content="New Folder"
                                 Click="NewFolderClick" />
+                        <Button Content="Add Page"
+                                Click="AddPagesClick" />
+                        <Button Content="Delete Page"
+                                Click="DeletePageClick" />
                         <Button Content="Expand"
                                 Click="ExpandFoldersClick" />
                         <Button Content="Collapse"

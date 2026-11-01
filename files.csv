@@ -82,8 +82,8 @@ src/Workbench.Editor/MainWindow.PageTree.Menu.cs,123,3020,,
 src/Workbench.Editor/MainWindow.PageTree.Select.cs,133,3356,,
 src/Workbench.Editor/MainWindow.PageTree.cs,452,11745,Page,Split MainWindow.PageTree.cs by concern. No behavior changes.
 src/Workbench.Editor/MainWindow.StatusBar.cs,121,2804,Job,OK closes New Job after the folder is created. Ingest runs on the main window
-src/Workbench.Editor/MainWindow.xaml,146,8197,Page,Remove the Page Groups dialog and its menu item. The tree is the only tool.
-src/Workbench.Editor/MainWindow.xaml.cs,129,3039,,
+src/Workbench.Editor/MainWindow.xaml,150,8422,Page,Remove the Page Groups dialog and its menu item. The tree is the only tool.
+src/Workbench.Editor/MainWindow.xaml.cs,133,3127,,
 src/Workbench.Editor/Ortho/SheetView.Ortho.cs,74,2069,GeometryDraft,Ortho locks the rubber-band to 90 degrees and any checked extra angles
 src/Workbench.Editor/Page/DeletePage.cs,142,3912,Page,Delete Page removes the page row its sections and a last-section instance bag; TIFF deleted only on confirm and only under pages
 src/Workbench.Editor/Page/FrameCache.cs,156,4550,Page,Decoded frames stay in an LRU of three full Bgra32 bitmaps keyed by page and TIFF path
