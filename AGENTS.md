@@ -15,10 +15,10 @@ The report contains only: the exact instruction it cannot satisfy, the file or t
 No suggested fix, no alternative design.
 
 A packet no longer needs an outline row. The Goal line is the concern.
-At the end of every packet, refresh files.csv from src/. The header stays Path,Lines,Size,Owns,Job. One row per file under src/. Each file is listed once. Lines is the line count of that file. Size is the file size in bytes. A deleted file is absent. Rows are sorted by path. Owns and Job stay on a path that remains. A new file has empty Owns and Job.
+At the end of every packet, refresh files.csv from src/ and skip bin/ and obj/. The header stays Path,Lines,Size,Owns,Job. One row per file under src/ outside bin/ and obj/. Each file is listed once. Lines is the line count of that file. Size is the file size in bytes. A deleted file is absent. Rows are sorted by path. Owns and Job stay on a path that remains. A new file has empty Owns and Job. A future packet cannot put build output back in the inventory.
 
 When finished:
-- Refresh files.csv from src/.
+- Refresh files.csv from src/ and skip bin/ and obj/.
 - Overwrite .ai/STATUS.md with exactly four lines:
   Last completed: <one line>
   Next allowed: <one line>
