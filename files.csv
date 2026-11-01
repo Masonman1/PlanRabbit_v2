@@ -25,7 +25,7 @@ src/Workbench.Data/Ingest.WriteTiff.cs,375,12735,Page,Each page is written as on
 src/Workbench.Data/Item.Write.cs,101,3026,Item,Item is a child of Assembly; TemplateId points at ItemTemplate; ItemBag holds live values
 src/Workbench.Data/JobFolder.Ensure.cs,67,2316,Job,A job is one folder with project.sqlite plus plans and pages; stamps and exports are created but not required to open
 src/Workbench.Data/JobNumber.Next.cs,89,2325,Job,Job numbers are global across stores; first is 1000; next is one past the highest positive; gaps stay unused
-src/Workbench.Data/JobStore.Move.cs,306,9309,,
+src/Workbench.Data/JobStore.Move.cs,370,10993,,
 src/Workbench.Data/JobStore.Open.cs,551,15989,,
 src/Workbench.Data/JobStore.WriteBag.cs,143,4087,JobBag,New Job copies the project template bag once
 src/Workbench.Data/PageGroup.Move.cs,377,12094,PageGroup,Page groups are a ParentId tree; moving a page or deleting a group does not move or delete the TIFF
@@ -61,9 +61,9 @@ src/Workbench.Editor/Job/BlankPage.xaml.cs,70,2008,,
 src/Workbench.Editor/Job/JobProperties.xaml,77,2630,,
 src/Workbench.Editor/Job/JobProperties.xaml.cs,91,2346,,
 src/Workbench.Editor/Job/LastPage.cs,75,1749,UiState,UiState stores last-page-id; window title shows number and name
-src/Workbench.Editor/Job/MoveJob.AddStore.cs,73,2047,,
-src/Workbench.Editor/Job/MoveJob.xaml,65,2291,,
-src/Workbench.Editor/Job/MoveJob.xaml.cs,90,2240,,
+src/Workbench.Editor/Job/MoveJob.AddStore.cs,73,2059,,
+src/Workbench.Editor/Job/MoveJob.xaml,84,2943,,
+src/Workbench.Editor/Job/MoveJob.xaml.cs,403,10743,,
 src/Workbench.Editor/Job/NewJob.AddStore.cs,40,911,Job,New Job Add Store button registers a non-cloud folder and refreshes the list
 src/Workbench.Editor/Job/NewJob.xaml,110,3717,,
 src/Workbench.Editor/Job/NewJob.xaml.cs,287,8036,,

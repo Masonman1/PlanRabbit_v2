@@ -2,49 +2,68 @@
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="Move Job"
-        Height="220"
-        Width="560"
+        Height="480"
+        Width="640"
         WindowStartupLocation="CenterOwner">
     <Grid Margin="12">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
         <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="72" />
+            <ColumnDefinition Width="110" />
             <ColumnDefinition Width="*" />
         </Grid.ColumnDefinitions>
 
         <TextBlock Grid.Row="0"
                    Grid.Column="0"
                    VerticalAlignment="Center"
-                   Text="Store" />
-        <Grid Grid.Row="0"
+                   Text="Source" />
+        <ComboBox x:Name="SourceBox"
+                  Grid.Row="0"
+                  Grid.Column="1"
+                  Margin="0,4"
+                  DisplayMemberPath="Path"
+                  SelectionChanged="SourceChanged" />
+
+        <TextBlock Grid.Row="1"
+                   Grid.Column="0"
+                   VerticalAlignment="Center"
+                   Text="Destination" />
+        <Grid Grid.Row="1"
               Grid.Column="1"
               Margin="0,4">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*" />
                 <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
-            <ComboBox x:Name="StoreBox"
+            <ComboBox x:Name="DestinationBox"
                       Grid.Column="0"
                       DisplayMemberPath="Path"
-                      SelectionChanged="StoreChanged" />
+                      SelectionChanged="DestinationChanged" />
             <Button Grid.Column="1"
                     Margin="8,0,0,0"
                     Content="Add Store"
                     Click="AddStoreClick" />
         </Grid>
 
+        <ListBox x:Name="JobList"
+                 Grid.Row="2"
+                 Grid.Column="0"
+                 Grid.ColumnSpan="2"
+                 Margin="0,4" />
+
         <TextBlock x:Name="Refusal"
-                   Grid.Row="1"
+                   Grid.Row="3"
                    Grid.Column="0"
                    Grid.ColumnSpan="2"
                    Margin="0,4"
                    TextWrapping="Wrap" />
 
-        <StackPanel Grid.Row="2"
+        <StackPanel Grid.Row="4"
                     Grid.Column="0"
                     Grid.ColumnSpan="2"
                     HorizontalAlignment="Right"

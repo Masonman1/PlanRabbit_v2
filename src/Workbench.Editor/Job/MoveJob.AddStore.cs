@@ -17,9 +17,9 @@ public partial class MoveJob
         try
         {
             new AppStore().Add(dialog.FolderName);
-            LoadDestinations();
+            LoadStores();
             SelectAddedStore(dialog.FolderName);
-            if (StoreBox.SelectedItem is Store)
+            if (DestinationBox.SelectedItem is Store)
                 Refusal.Text = "";
         }
         catch (Exception error)
@@ -30,7 +30,7 @@ public partial class MoveJob
 
     private void SelectAddedStore(string path)
     {
-        foreach (var item in StoreBox.Items)
+        foreach (var item in DestinationBox.Items)
         {
             if (item is not Store store || string.IsNullOrWhiteSpace(store.Path))
                 continue;
@@ -38,7 +38,7 @@ public partial class MoveJob
             if (!SamePath(store.Path, path))
                 continue;
 
-            StoreBox.SelectedItem = store;
+            DestinationBox.SelectedItem = store;
             return;
         }
     }

@@ -6,19 +6,12 @@ namespace Workbench.Data;
 
 public partial class JobStore
 {
-    public IReadOnlyList<Store> MoveDestinations()
+    public IReadOnlyList<Store> MoveStores()
     {
-        if (!IsOpen || _openFolder.Length == 0)
-            throw new InvalidOperationException("A job is not open.");
-
-        var parent = Path.GetDirectoryName(_openFolder) ?? "";
         var offered = new List<Store>();
         foreach (var store in Stores())
         {
             if (string.IsNullOrWhiteSpace(store.Path) || IsHiddenCloud(store.Path))
-                continue;
-
-            if (parent.Length > 0 && PathsEqual(store.Path, parent))
                 continue;
 
             if (offered.Any(item => PathsEqual(item.Path, store.Path)))
@@ -30,62 +23,133 @@ public partial class JobStore
         return offered;
     }
 
-    public string MoveTo(string destinationStore, Action releaseFolder)
+    public IReadOnlyList<JobRecord> MoveJobs(string sourceStore, string destinationStore)
     {
-        if (!IsOpen || _openFolder.Length == 0)
-            throw new InvalidOperationException("A job is not open.");
-
+        var source = VisibleStore(sourceStore);
+        var jobs = ReadStore(source.Path);
         if (string.IsNullOrWhiteSpace(destinationStore))
+        {
+            jobs.Sort(CompareRows);
+            return jobs;
+        }
+
+        var destination = VisibleStore(destinationStore);
+        if (PathsEqual(source.Path, destination.Path))
+            throw new ArgumentException("The destination cannot be the source.");
+
+        var there = ReadStore(destination.Path);
+        var listed = new List<JobRecord>();
+        foreach (var job in jobs)
+        {
+            if (AlreadyThere(job, there))
+                continue;
+
+            listed.Add(job);
+        }
+
+        listed.Sort(CompareRows);
+        return listed;
+    }
+
+    public string MoveTo(string jobFolder, string destinationStore, Action releaseOpen)
+    {
+        if (string.IsNullOrWhiteSpace(jobFolder))
+            throw new ArgumentException("Job folder leaf is missing.");
+
+        var destination = VisibleStore(destinationStore);
+        if (!Directory.Exists(destination.Path))
+            throw new ArgumentException("Path does not exist.");
+
+        var source = Path.GetFullPath(jobFolder);
+        if (!CanOpen(source))
+            throw new ArgumentException("Incomplete job folder is refused.");
+
+        var parent = Path.GetDirectoryName(source) ?? "";
+        if (parent.Length > 0 && PathsEqual(destination.Path, parent))
+            throw new ArgumentException("The destination cannot be the source.");
+
+        var leaf = Leaf(source);
+        if (leaf.Length == 0)
+            throw new ArgumentException("Job folder leaf is missing.");
+
+        var target = Path.GetFullPath(Path.Combine(destination.Path, leaf));
+        if (Directory.Exists(target) || File.Exists(target))
+            throw new ArgumentException("Destination already has that folder.");
+
+        var movingOpen = OpenFolder.Length > 0 && PathsEqual(source, OpenFolder);
+        if (movingOpen)
+        {
+            releaseOpen();
+            Release();
+        }
+
+        try
+        {
+            if (movingOpen)
+                SqliteConnection.ClearAllPools();
+
+            MoveFolder(source, target);
+        }
+        catch
+        {
+            if (movingOpen)
+                Restore(source);
+
+            throw;
+        }
+
+        try
+        {
+            WriteFolderPath(target);
+        }
+        catch
+        {
+            TryMoveBack(target, source);
+            if (movingOpen)
+                Restore(source);
+
+            throw;
+        }
+
+        return target;
+    }
+
+    private Store VisibleStore(string path)
+    {
+        if (string.IsNullOrWhiteSpace(path))
             throw new ArgumentException("A store is required.");
 
-        var match = Stores().FirstOrDefault(store => PathsEqual(store.Path, destinationStore));
+        var match = Stores().FirstOrDefault(store =>
+            !string.IsNullOrWhiteSpace(store.Path) && PathsEqual(store.Path, path));
         if (match is null || string.IsNullOrWhiteSpace(match.Path))
             throw new ArgumentException("Path is not in the store list.");
 
         if (IsHiddenCloud(match.Path))
             throw new ArgumentException("Cloud-sync path is refused.");
 
-        var source = _openFolder;
-        var parent = Path.GetDirectoryName(source) ?? "";
-        if (parent.Length > 0 && PathsEqual(match.Path, parent))
-            throw new ArgumentException("The job is already in that store.");
+        return match;
+    }
 
-        if (!Directory.Exists(match.Path))
-            throw new ArgumentException("Path does not exist.");
-
-        var leaf = Leaf(source);
-        if (leaf.Length == 0)
-            throw new ArgumentException("Job folder leaf is missing.");
-
-        var destination = Path.GetFullPath(Path.Combine(match.Path, leaf));
-        if (Directory.Exists(destination) || File.Exists(destination))
-            throw new ArgumentException("Destination already has that folder.");
-
-        releaseFolder();
-        Release();
-        try
+    private static bool AlreadyThere(JobRecord job, List<JobRecord> destinationJobs)
+    {
+        var leaf = Leaf(job.FolderPath ?? "");
+        foreach (var other in destinationJobs)
         {
-            SqliteConnection.ClearAllPools();
-            MoveFolder(source, destination);
-        }
-        catch
-        {
-            Restore(source);
-            throw;
+            if (other.Number == job.Number)
+                return true;
+
+            if (leaf.Length == 0)
+                continue;
+
+            var otherLeaf = Leaf(other.FolderPath ?? "");
+            if (otherLeaf.Length == 0)
+                continue;
+
+            if (string.Equals(leaf, otherLeaf, StringComparison.OrdinalIgnoreCase))
+                return true;
         }
 
-        try
-        {
-            WriteFolderPath(destination);
-        }
-        catch
-        {
-            TryMoveBack(destination, source);
-            Restore(source);
-            throw;
-        }
-
-        return destination;
+        return false;
     }
 
     public string SaveProperties(long number, string name, string description)
