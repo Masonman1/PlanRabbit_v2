@@ -195,11 +195,11 @@ A missing key uses the hard-coded default and does not insert a row.
 - Value TEXT NOT NULL
 
 Snap key is snap-points. Missing or any text other than 0 means on.
-Last store key is last-store. A missing key means the Documents store at Documents\PlanRabbit\Jobs.
+Last store key is last-store. A missing key means %LocalAppData%\PlanRabbit\Jobs.
 
 ## Store
 
-The store list. The Documents\PlanRabbit\Jobs row is inserted when it is missing. IsDefault is 1 only on that row. That row cannot be removed. A cloud-sync path is refused.
+The store list. The %LocalAppData%\PlanRabbit\Jobs row is inserted when it is missing. IsDefault is 1 only on that row. That row cannot be removed. A cloud-sync path is refused.
 
 - Path TEXT NOT NULL PRIMARY KEY
 - IsDefault INTEGER NOT NULL

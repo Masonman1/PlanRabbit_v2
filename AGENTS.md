@@ -1,7 +1,6 @@
 # AGENTS.md
 
-Read files.csv, SCHEMA.md, and .ai/STATUS.md before editing.
-Prefer agent-cli.ps1 for status, handoff, and schema over re-reading the full files.
+Prefer agent-cli.ps1 for status, handoff, and schema. Read the full files only when the CLI is not enough.
 
 Do not invent layout. Touch only files the packet lists.
 New sheet UI goes in its own partial. Do not grow SheetView.xaml.cs, EditorSession.cs, or MainWindow.xaml.cs.

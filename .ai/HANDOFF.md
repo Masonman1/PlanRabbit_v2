@@ -1,3 +1,3 @@
-- Last completed: agent-cli orientation script
-- Files touched in that change: agent-cli.ps1, AGENTS.md, .ai/STATUS.md, .ai/HANDOFF.md, files.csv.
+- Last completed: Fix the two stale Documents-store claims in SCHEMA.md and make AGENTS.md prefer the CLI.
+- Files touched in that change: SCHEMA.md, AGENTS.md, .ai/STATUS.md, .ai/HANDOFF.md, files.csv.
 - Deviation: none.
