@@ -1,4 +1,4 @@
-Last completed: JOB-19 Move Job picks a source store, a destination store, and checked jobs. The open job starts checked when it is in the source store.
+Last completed: PAGE-22 Delete Page removes every selected page. One confirm covers the batch.
 Next allowed: wait for Jim
-Files: src/Workbench.Editor/Job/MoveJob.xaml, src/Workbench.Editor/Job/MoveJob.xaml.cs, src/Workbench.Editor/Job/MoveJob.AddStore.cs, src/Workbench.Data/JobStore.Move.cs, files.csv, .ai/HANDOFF.md, .ai/STATUS.md
+Files: src/Workbench.Editor/Page/DeletePage.cs, src/Workbench.Editor/MainWindow.PageTree.Select.cs, files.csv, .ai/HANDOFF.md, .ai/STATUS.md
 Deviation: none

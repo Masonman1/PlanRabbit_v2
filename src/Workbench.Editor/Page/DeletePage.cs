@@ -8,47 +8,124 @@ public static class DeletePage
 {
     public static bool CanDelete()
     {
-        return OpenJob.IsOpen && PageSelected() && RenameIsClosed();
+        if (!OpenJob.IsOpen)
+            return false;
+
+        var window = Host();
+        if (!RenameIsClosed(window))
+            return false;
+
+        if (window is MainWindow main && main.MarkedPages().Count > 0)
+            return true;
+
+        return !string.IsNullOrEmpty(LastPage.ShownPageId);
     }
 
     public static void Run(Window window)
     {
-        if (!CanDelete() || window is null)
+        if (window is null || !OpenJob.IsOpen || !RenameIsClosed(window))
             return;
 
-        var pageId = LastPage.ShownPageId;
+        var pages = Targets(window);
+        if (pages.Count == 0)
+            return;
+
         var deleteTiff = ConfirmTiff(window);
         if (deleteTiff is null)
             return;
 
-        try
-        {
-            var folder = JobStore.OpenFolder;
-            var filePath = new PageStore().Delete(pageId);
-            if (deleteTiff.Value)
-                RemoveTiffUnderPages(folder, filePath);
-        }
-        catch (Exception error)
+        var kept = LastPage.ShownPageId;
+        var failed = DeleteEach(pages, deleteTiff.Value);
+        if (failed is not null)
         {
             MessageBox.Show(
                 window,
-                error.Message,
+                failed,
                 "Delete Page",
                 MessageBoxButton.OK,
                 MessageBoxImage.Warning);
         }
 
-        ShowCurrent(window);
+        ShowCurrent(window, kept);
     }
 
-    private static bool PageSelected()
+    private static MainWindow? Host()
     {
-        return !string.IsNullOrEmpty(LastPage.ShownPageId);
+        var application = Application.Current;
+        if (application is null)
+            return null;
+
+        if (application.MainWindow is MainWindow main)
+            return main;
+
+        foreach (Window open in application.Windows)
+        {
+            if (open is MainWindow found)
+                return found;
+        }
+
+        return null;
     }
 
-    private static bool RenameIsClosed()
+    private static bool RenameIsClosed(Window? window)
     {
+        if (RenamePages.IsOpen)
+            return false;
+
+        if (window is MainWindow main)
+            return main.PageRenameIsClosed();
+
         return true;
+    }
+
+    private static List<ChosenPage> Targets(Window window)
+    {
+        var pages = new List<ChosenPage>();
+        if (window is MainWindow main)
+        {
+            foreach (var node in main.MarkedPages())
+                pages.Add(new ChosenPage(node.Id, node.Name ?? ""));
+        }
+
+        if (pages.Count > 0)
+            return pages;
+
+        var shown = LastPage.ShownPageId;
+        if (string.IsNullOrEmpty(shown))
+            return pages;
+
+        var name = window is MainWindow host ? host.PageTitle(shown) : "";
+        pages.Add(new ChosenPage(shown, name));
+        return pages;
+    }
+
+    private static string? DeleteEach(List<ChosenPage> pages, bool deleteTiff)
+    {
+        var folder = JobStore.OpenFolder;
+        foreach (var page in pages)
+        {
+            try
+            {
+                var filePath = new PageStore().Delete(page.Id);
+                if (deleteTiff)
+                    RemoveTiffUnderPages(folder, filePath);
+            }
+            catch (Exception error)
+            {
+                return Failed(page, error);
+            }
+        }
+
+        return null;
+    }
+
+    private static string Failed(ChosenPage page, Exception error)
+    {
+        var who = (page.Name ?? "").Trim();
+        if (who.Length == 0)
+            who = page.Id;
+
+        return who + " was not deleted. " + error.Message;
     }
 
     private static bool? ConfirmTiff(Window window)
@@ -57,7 +134,7 @@ public static class DeletePage
             window,
             "Delete the TIFF under pages?",
             "Delete Page",
-            MessageBoxButton.YesNo,
+            MessageBoxButton.YesNoCancel,
             MessageBoxImage.Question);
         if (answer == MessageBoxResult.Yes)
             return true;
@@ -68,7 +145,7 @@ public static class DeletePage
         return null;
     }
 
-    private static void ShowCurrent(Window window)
+    private static void ShowCurrent(Window window, string keptPageId)
     {
         if (!OpenJob.IsOpen)
         {
@@ -79,7 +156,17 @@ public static class DeletePage
         try
         {
             var header = new JobStore().ReadHeader();
+            if (PageRemains(keptPageId) && window is MainWindow main)
+            {
+                window.Title = LastPage.Title(header.Number, header.Name);
+                LastPage.SetShown(keptPageId);
+                main.LoadPagePane();
+                return;
+            }
+
             LastPage.Show(window, header.Number, header.Name);
+            if (string.IsNullOrEmpty(LastPage.ShownPageId) && window is MainWindow host)
+                host.ClearShownPage();
         }
         catch (Exception error)
         {
@@ -90,6 +177,20 @@ public static class DeletePage
                 MessageBoxButton.OK,
                 MessageBoxImage.Warning);
         }
+    }
+
+    private static bool PageRemains(string pageId)
+    {
+        if (string.IsNullOrEmpty(pageId))
+            return false;
+
+        foreach (var id in new JobStore().PageIds())
+        {
+            if (id == pageId)
+                return true;
+        }
+
+        return false;
     }
 
     private static void RemoveTiffUnderPages(string jobFolder, string filePath)
@@ -139,4 +240,6 @@ public static class DeletePage
             + Path.DirectorySeparatorChar;
         return candidate.StartsWith(prefix, StringComparison.OrdinalIgnoreCase);
     }
+
+    private readonly record struct ChosenPage(string Id, string Name);
 }

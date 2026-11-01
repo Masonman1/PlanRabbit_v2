@@ -130,4 +130,49 @@ public partial class MainWindow
                 ClearMarked(node.Children, keep);
         }
     }
+
+    internal bool PageRenameIsClosed()
+    {
+        return _pageTreeEdit is null;
+    }
+
+    internal List<PageTreeNode> MarkedPages()
+    {
+        var pages = new List<PageTreeNode>();
+        if (PageTree.ItemsSource is not IEnumerable<PageTreeNode> roots)
+            return pages;
+
+        CollectMarkedPages(roots, pages);
+        return pages;
+    }
+
+    internal string PageTitle(string pageId)
+    {
+        if (string.IsNullOrEmpty(pageId))
+            return "";
+
+        if (PageTree.ItemsSource is not IEnumerable<PageTreeNode> roots)
+            return "";
+
+        var node = FindPage(roots, pageId);
+        return node?.Name ?? "";
+    }
+
+    internal void ClearShownPage()
+    {
+        _pageTreePlace = "";
+        Sheet.DropPageFiles();
+    }
+
+    private static void CollectMarkedPages(IEnumerable<PageTreeNode> nodes, List<PageTreeNode> pages)
+    {
+        foreach (var node in nodes)
+        {
+            if (!node.IsFolder && node.IsSelected && node.Id.Length > 0)
+                pages.Add(node);
+
+            if (node.Children.Count > 0)
+                CollectMarkedPages(node.Children, pages);
+        }
+    }
 }
