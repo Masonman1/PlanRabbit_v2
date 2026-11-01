@@ -1,3 +1,3 @@
-- Last completed: Fix the two stale Documents-store claims in SCHEMA.md and make AGENTS.md prefer the CLI.
-- Files touched in that change: SCHEMA.md, AGENTS.md, .ai/STATUS.md, .ai/HANDOFF.md, files.csv.
+- Last completed: Drag a tab header to reorder sheet tabs.
+- Files touched in that change: src/Workbench.Editor/MainWindow.Tabs.cs, files.csv, .ai/STATUS.md, .ai/HANDOFF.md.
 - Deviation: none.
