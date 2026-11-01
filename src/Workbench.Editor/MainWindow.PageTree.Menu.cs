@@ -29,8 +29,11 @@ public partial class MainWindow
         }
         else
         {
+            var open = new MenuItem { Header = "Open in new tab" };
+            open.Click += (_, _) => OpenPageInNewTab(node);
             var ungroup = new MenuItem { Header = "Ungroup" };
             ungroup.Click += (_, _) => UngroupPage(node);
+            menu.Items.Add(open);
             menu.Items.Add(ungroup);
         }
 

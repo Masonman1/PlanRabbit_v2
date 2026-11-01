@@ -16,6 +16,7 @@ public partial class MainWindow
 
     public void LoadPagePane()
     {
+        SyncSheetJob();
         _pageTreeEdit = null;
         _pageTreeAnchor = null;
         _pageTreePress = null;
@@ -45,6 +46,7 @@ public partial class MainWindow
 
     public void ClearPagePane()
     {
+        SyncSheetJob();
         _pageTreeFilling = true;
         _pageTreeEdit = null;
         _pageTreeAnchor = null;
@@ -70,6 +72,7 @@ public partial class MainWindow
 
         node.Name = renamed.Title ?? "";
         node.FilePath = renamed.FilePath ?? "";
+        RenameSheetTab(renamed.Id, renamed.Title, renamed.FilePath);
     }
 
     private void ExpandFoldersClick(object sender, RoutedEventArgs e)
@@ -98,8 +101,12 @@ public partial class MainWindow
         if (node.IsFolder || node.IsPending || string.IsNullOrEmpty(node.Id))
             return;
 
-        if (node.Id == LastPage.ShownPageId && _pageTreePlace.Length > 0)
+        var tab = SelectedSheetTab();
+        if (tab is not null && tab.PageId == node.Id && tab.Frame is not null)
+        {
+            LastPage.SetShown(node.Id);
             return;
+        }
 
         LastPage.SetShown(node.Id);
         OpenListed(node);
@@ -127,11 +134,11 @@ public partial class MainWindow
     {
         var fullPath = TiffPath(page.FilePath);
         var place = FrameCache.Place(page.Id, fullPath);
-        if (place is null || place == _pageTreePlace)
+        if (place is null)
             return;
 
         _pageTreePlace = place;
-        Sheet.OpenPage(page.Id, fullPath);
+        ShowPageOnActiveTab(page.Id, page.Name, fullPath, place);
     }
 
     private void Reveal(PageTreeNode node)

@@ -3,7 +3,6 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-        xmlns:local="clr-namespace:Workbench.Editor"
         mc:Ignorable="d"
         Title="Plan Workbench Editor" Height="450" Width="800" WindowState="Maximized">
     <DockPanel>
@@ -74,6 +73,8 @@
                                 Click="ExpandFoldersClick" />
                         <Button Content="Collapse"
                                 Click="CollapseFoldersClick" />
+                        <Button Content="New Tab"
+                                Click="NewTabClick" />
                     </StackPanel>
                     <TreeView x:Name="PageTree"
                               Grid.Row="1"
@@ -140,11 +141,10 @@
                           VerticalAlignment="Stretch"
                           ResizeDirection="Columns"
                           ResizeBehavior="PreviousAndNext" />
-            <Grid Grid.Column="2">
-                <local:SheetView x:Name="Sheet"
-                                 HorizontalAlignment="Stretch"
-                                 VerticalAlignment="Stretch" />
-            </Grid>
+            <ContentControl x:Name="SheetHost"
+                            Grid.Column="2"
+                            HorizontalContentAlignment="Stretch"
+                            VerticalContentAlignment="Stretch" />
         </Grid>
     </DockPanel>
 </Window>

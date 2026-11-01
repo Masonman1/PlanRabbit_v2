@@ -1,0 +1,38 @@
+using System.Windows;
+
+namespace Workbench.Editor;
+
+public partial class MainWindow
+{
+    private void NewTabClick(object sender, RoutedEventArgs e)
+    {
+        NewEmptyTab();
+    }
+
+    internal void NewEmptyTab()
+    {
+        var tab = AddEmptyTab();
+        tab.Title.Text = "empty";
+        tab.PageId = "";
+        tab.Place = "";
+        tab.Frame = null;
+        LastPage.SetShown("");
+        _pageTreePlace = "";
+        StampSheetPlaces();
+        ReloadInstanceLists();
+    }
+
+    internal void OpenPageInNewTab(PageTreeNode node)
+    {
+        if (node is null || node.IsFolder || node.IsPending || string.IsNullOrEmpty(node.Id))
+            return;
+
+        var fullPath = TiffPath(node.FilePath);
+        var place = FrameCache.Place(node.Id, fullPath);
+        if (place is null)
+            return;
+
+        var tab = AddEmptyTab();
+        LoadSheetFrame(tab, node.Id, node.Name, fullPath, place);
+    }
+}
