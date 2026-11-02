@@ -25,7 +25,7 @@ public partial class PageStore
     {
         using var connection = OpenRename();
         using var transaction = connection.BeginTransaction();
-        if (!TableExists(connection, transaction, "Page"))
+        if (!JobSqlite.TableExists(connection, transaction, "Page"))
         {
             transaction.Commit();
             return new List<PageRenameRow>();
@@ -55,7 +55,7 @@ public partial class PageStore
         var folder = JobStore.OpenFolder;
         using var connection = OpenRename();
         using var transaction = connection.BeginTransaction();
-        if (!TableExists(connection, transaction, "Page"))
+        if (!JobSqlite.TableExists(connection, transaction, "Page"))
             throw new InvalidOperationException("Page is not stored.");
 
         var row = connection.QuerySingleOrDefault<PageRenameRow>(

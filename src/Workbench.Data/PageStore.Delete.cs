@@ -19,7 +19,7 @@ public partial class PageStore
 
         using var connection = Connect(folder);
         using var transaction = connection.BeginTransaction();
-        if (!TableExists(connection, transaction, "Page"))
+        if (!JobSqlite.TableExists(connection, transaction, "Page"))
             throw new InvalidOperationException("Page is not stored.");
 
         var count = connection.ExecuteScalar<long>(
@@ -52,7 +52,7 @@ public partial class PageStore
         SqliteTransaction transaction,
         string pageId)
     {
-        if (!TableExists(connection, transaction, "GeometrySection"))
+        if (!JobSqlite.TableExists(connection, transaction, "GeometrySection"))
             return;
 
         var sections = connection.Query<SectionDeleteRow>(
@@ -60,8 +60,8 @@ public partial class PageStore
             new { pageId },
             transaction).AsList();
 
-        var points = TableExists(connection, transaction, "GeometryPoint");
-        var flags = TableExists(connection, transaction, "GeometryEdgeFlag");
+        var points = JobSqlite.TableExists(connection, transaction, "GeometryPoint");
+        var flags = JobSqlite.TableExists(connection, transaction, "GeometryEdgeFlag");
         foreach (var section in sections)
         {
             if (points)
@@ -86,8 +86,8 @@ public partial class PageStore
             new { pageId },
             transaction);
 
-        var bags = TableExists(connection, transaction, "GeometryBag");
-        var instances = TableExists(connection, transaction, "GeometryInstance");
+        var bags = JobSqlite.TableExists(connection, transaction, "GeometryBag");
+        var instances = JobSqlite.TableExists(connection, transaction, "GeometryInstance");
         foreach (var instanceId in InstanceIds(sections))
         {
             var remaining = connection.ExecuteScalar<long>(
@@ -128,15 +128,6 @@ public partial class PageStore
         }
 
         return ids;
-    }
-
-    private static bool TableExists(SqliteConnection connection, SqliteTransaction transaction, string name)
-    {
-        var count = connection.ExecuteScalar<long>(
-            "SELECT COUNT(*) FROM sqlite_master WHERE type = 'table' AND name = @Name",
-            new { Name = name },
-            transaction);
-        return count != 0;
     }
 
     private static SqliteConnection Connect(string jobFolder)

@@ -20,12 +20,12 @@ public sealed class OpenTab
             return Array.Empty<OpenTabRow>();
 
         using var connection = Open();
-        if (!TableExists(connection, "OpenTab"))
+        if (!JobSqlite.TableExists(connection, "OpenTab"))
             return Array.Empty<OpenTabRow>();
 
         var tabs = connection.Query<TabRecord>(
             "SELECT Ordinal, PageId, Active FROM OpenTab ORDER BY Ordinal").ToList();
-        var folders = TableExists(connection, "OpenTabExpand")
+        var folders = JobSqlite.TableExists(connection, "OpenTabExpand")
             ? connection.Query<ExpandRecord>("SELECT Ordinal, FolderId FROM OpenTabExpand").ToList()
             : new List<ExpandRecord>();
         var byOrdinal = new Dictionary<long, List<string>>();
@@ -144,14 +144,6 @@ public sealed class OpenTab
         var connection = new SqliteConnection(builder.ConnectionString);
         connection.Open();
         return connection;
-    }
-
-    private static bool TableExists(SqliteConnection connection, string name)
-    {
-        var count = connection.ExecuteScalar<long>(
-            "SELECT COUNT(*) FROM sqlite_master WHERE type = 'table' AND name = @Name",
-            new { Name = name });
-        return count != 0;
     }
 
     private sealed class TabRecord

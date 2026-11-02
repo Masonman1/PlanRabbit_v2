@@ -59,7 +59,7 @@ public partial class JobStore
         var connection = Connect(full);
         try
         {
-            if (!TableExists(connection, "Job"))
+            if (!JobSqlite.TableExists(connection, "Job"))
                 throw new ArgumentException("Job header is missing.");
 
             var count = connection.ExecuteScalar<long>("SELECT COUNT(*) FROM Job");
@@ -244,7 +244,7 @@ public partial class JobStore
         if (_held is null)
             throw new InvalidOperationException("A job is not open.");
 
-        if (!TableExists(_held, "UiState"))
+        if (!JobSqlite.TableExists(_held, "UiState"))
             return null;
 
         return _held.QuerySingleOrDefault<string>(
@@ -257,7 +257,7 @@ public partial class JobStore
         if (_held is null)
             throw new InvalidOperationException("A job is not open.");
 
-        if (!TableExists(_held, "Page"))
+        if (!JobSqlite.TableExists(_held, "Page"))
             return new List<string>();
 
         return _held.Query<string>("SELECT Id FROM Page ORDER BY SortOrder, Id").ToList();
@@ -375,7 +375,7 @@ public partial class JobStore
         try
         {
             using var connection = Connect(jobPath, write: false);
-            if (!TableExists(connection, "Job"))
+            if (!JobSqlite.TableExists(connection, "Job"))
                 return rows;
 
             foreach (var row in connection.Query<JobRecord>(
@@ -460,14 +460,6 @@ public partial class JobStore
                 Value TEXT NOT NULL
             )
             """);
-    }
-
-    private static bool TableExists(SqliteConnection connection, string name)
-    {
-        var count = connection.ExecuteScalar<long>(
-            "SELECT COUNT(*) FROM sqlite_master WHERE type = 'table' AND name = @Name",
-            new { Name = name });
-        return count != 0;
     }
 
     private static SqliteConnection Connect(string jobFolder, bool write = true)

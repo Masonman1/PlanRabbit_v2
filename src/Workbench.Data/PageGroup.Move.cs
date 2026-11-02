@@ -98,7 +98,7 @@ public partial class PageGroup
         if (!PageExists(connection, transaction, page))
             throw new InvalidOperationException("Page is not stored.");
 
-        if (TableExists(connection, transaction, "PageGroupPage"))
+        if (JobSqlite.TableExists(connection, transaction, "PageGroupPage"))
         {
             connection.Execute(
                 "DELETE FROM PageGroupPage WHERE PageId = @page",
@@ -127,7 +127,7 @@ public partial class PageGroup
             "UPDATE PageGroup SET ParentId = @parent WHERE ParentId = @groupId",
             new { parent, groupId },
             transaction);
-        if (TableExists(connection, transaction, "PageGroupPage"))
+        if (JobSqlite.TableExists(connection, transaction, "PageGroupPage"))
         {
             connection.Execute(
                 "DELETE FROM PageGroupPage WHERE GroupId = @groupId",
@@ -168,7 +168,7 @@ public partial class PageGroup
         using var connection = Open();
         using var transaction = connection.BeginTransaction();
         Ensure(connection, transaction);
-        if (!TableExists(connection, transaction, "Page"))
+        if (!JobSqlite.TableExists(connection, transaction, "Page"))
         {
             transaction.Commit();
             return new List<PageGroupPageRow>();
@@ -269,7 +269,7 @@ public partial class PageGroup
         SqliteTransaction transaction,
         string pageId)
     {
-        if (!TableExists(connection, transaction, "Page"))
+        if (!JobSqlite.TableExists(connection, transaction, "Page"))
             return false;
 
         var count = connection.ExecuteScalar<long>(
@@ -293,7 +293,7 @@ public partial class PageGroup
             )
             """,
             transaction: transaction);
-        if (!TableExists(connection, transaction, "Page"))
+        if (!JobSqlite.TableExists(connection, transaction, "Page"))
             return;
 
         connection.Execute(
@@ -346,18 +346,6 @@ public partial class PageGroup
             throw new ArgumentException("Incomplete job folder is refused.");
 
         return Connect(folder);
-    }
-
-    private static bool TableExists(
-        SqliteConnection connection,
-        SqliteTransaction transaction,
-        string name)
-    {
-        var count = connection.ExecuteScalar<long>(
-            "SELECT COUNT(*) FROM sqlite_master WHERE type = 'table' AND name = @name",
-            new { name },
-            transaction);
-        return count != 0;
     }
 
     private static SqliteConnection Connect(string jobFolder)

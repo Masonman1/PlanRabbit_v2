@@ -26,15 +26,16 @@ src/Workbench.Data/Ingest.WriteTiff.cs,376,12789,Page,Each page is written as on
 src/Workbench.Data/Item.Write.cs,101,3026,Item,Item is a child of Assembly; TemplateId points at ItemTemplate; ItemBag holds live values
 src/Workbench.Data/JobFolder.Ensure.cs,67,2316,Job,A job is one folder with project.sqlite plus plans and pages; stamps and exports are created but not required to open
 src/Workbench.Data/JobNumber.Next.cs,89,2325,Job,Job numbers are global across stores; first is 1000; next is one past the highest positive; gaps stay unused
+src/Workbench.Data/JobSqlite.cs,21,594,,
 src/Workbench.Data/JobStore.Move.cs,370,10993,,
-src/Workbench.Data/JobStore.Open.cs,551,15989,,
+src/Workbench.Data/JobStore.Open.cs,543,15737,,
 src/Workbench.Data/JobStore.WriteBag.cs,143,4087,JobBag,New Job copies the project template bag once
-src/Workbench.Data/OpenTab.cs,172,5407,OpenTab and OpenTabExpand,
-src/Workbench.Data/PageGroup.Move.cs,377,12094,PageGroup,Page groups are a ParentId tree; moving a page or deleting a group does not move or delete the TIFF
-src/Workbench.Data/PageStore.Delete.cs,164,5432,,
-src/Workbench.Data/PageStore.Level.cs,101,3371,Page.LevelDegrees,
-src/Workbench.Data/PageStore.Rename.cs,369,11501,,
-src/Workbench.Data/PageStore.Rotate.cs,96,2960,,
+src/Workbench.Data/OpenTab.cs,164,5135,OpenTab and OpenTabExpand,
+src/Workbench.Data/PageGroup.Move.cs,365,11778,PageGroup,Page groups are a ParentId tree; moving a page or deleting a group does not move or delete the TIFF
+src/Workbench.Data/PageStore.Delete.cs,155,5144,,
+src/Workbench.Data/PageStore.Level.cs,101,3391,Page.LevelDegrees,
+src/Workbench.Data/PageStore.Rename.cs,369,11521,,
+src/Workbench.Data/PageStore.Rotate.cs,96,2980,,
 src/Workbench.Data/Workbench.Data.csproj,21,696,,
 src/Workbench.Domain/Class1.cs,6,63,,
 src/Workbench.Domain/Definition.cs,10,193,,
