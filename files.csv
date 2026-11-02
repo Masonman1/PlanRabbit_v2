@@ -9,7 +9,6 @@ src/Workbench.Data/AppPreference.Snap.cs,11,210,Preference,Snap on/off is a Pref
 src/Workbench.Data/AppPreference.cs,79,1803,Preference,Preference holds snap slop dwell last store and last job; missing key uses the hard-coded default
 src/Workbench.Data/AppStore.Registry.cs,204,6225,Store,Store list and last store live in the app catalog; Documents store is default and cannot be removed; cloud-sync paths are refused
 src/Workbench.Data/Assembly.Write.cs,105,3165,Assembly,Assembly is a child of GeometryInstance and owns AssemblyBag; bag is copied once
-src/Workbench.Data/Class1.cs,6,61,,
 src/Workbench.Data/FileNameSanitizer.cs,66,1824,Job,Sanitized names drop illegal characters and reserved device names; folder leaf is number space sanitized name
 src/Workbench.Data/GeometryStore.DeleteSection.cs,128,3847,GeometrySection,Delete one section; delete the instance and bag if it was the last section
 src/Workbench.Data/GeometryStore.EnsureSchema.cs,62,2113,,
@@ -29,14 +28,13 @@ src/Workbench.Data/JobNumber.Next.cs,89,2325,Job,Job numbers are global across s
 src/Workbench.Data/JobStore.Move.cs,370,10993,,
 src/Workbench.Data/JobStore.Open.cs,551,15989,,
 src/Workbench.Data/JobStore.WriteBag.cs,143,4087,JobBag,New Job copies the project template bag once
-src/Workbench.Data/OpenTab.cs,172,5407,,
+src/Workbench.Data/OpenTab.cs,172,5407,OpenTab and OpenTabExpand,
 src/Workbench.Data/PageGroup.Move.cs,377,12094,PageGroup,Page groups are a ParentId tree; moving a page or deleting a group does not move or delete the TIFF
 src/Workbench.Data/PageStore.Delete.cs,164,5432,,
-src/Workbench.Data/PageStore.Level.cs,101,3371,,
+src/Workbench.Data/PageStore.Level.cs,101,3371,Page.LevelDegrees,
 src/Workbench.Data/PageStore.Rename.cs,369,11501,,
 src/Workbench.Data/PageStore.Rotate.cs,96,2960,,
 src/Workbench.Data/Workbench.Data.csproj,21,696,,
-src/Workbench.Domain/Class1.cs,6,63,,
 src/Workbench.Domain/Definition.cs,10,193,,
 src/Workbench.Domain/GeometryBag.cs,6,121,,
 src/Workbench.Domain/GeometryBagCopy.cs,13,323,GeometryBag,First finish of an instance copies the tool bag once into the instance bag
@@ -100,8 +98,8 @@ src/Workbench.Editor/Page/Legend.cs,527,14331,Page,Legend lists linear rows on t
 src/Workbench.Editor/Page/LevelPage.cs,274,7003,,
 src/Workbench.Editor/Page/PageFitPan.cs,246,6014,Page,Opening a page fits the raster; middle mouse pans; double-click fits only for pan or no session; left button does not scroll
 src/Workbench.Editor/Page/RenamePages.cs,228,6410,Page,"After a rename the page list shows the new title. The bottom-right frame is zoomed out by half. The dialog opens at the top left of the sheet, not the main window."
-src/Workbench.Editor/Page/RotatePage.cs,178,4684,,
-src/Workbench.Editor/Page/SheetView.Invert.cs,143,3688,,
+src/Workbench.Editor/Page/RotatePage.cs,178,4684,Rotate and Batch Rotate,
+src/Workbench.Editor/Page/SheetView.Invert.cs,143,3688,Invert on the page image,
 src/Workbench.Editor/Page/SheetView.LegendToggle.cs,72,1825,Page,The legend starts off
 src/Workbench.Editor/Page/SheetView.PageOpen.cs,21,475,GeometryStore.LoadPage,Selecting a page loads its sections and shows the 200 DPI TIFF
 src/Workbench.Editor/Page/SheetView.PageTransform.cs,409,11788,PageViewTransform,Zoom and pan are a transform of the pixels already in memory
@@ -157,5 +155,5 @@ src/Workbench.Editor/Tool/MainWindow.ToolArm.cs,18,366,GeometryDraft,Linear tool
 src/Workbench.Editor/Tool/MainWindow.ToolDisarm.cs,46,959,GeometryDraft,Esc while armed disarms the tool and drops the draft
 src/Workbench.Editor/Tool/MainWindow.ToolPick.cs,223,6141,GeometryDraft,The Linear button opens a pick of the default linear tool then custom linear tools by name; Cancel leaves the tool that was already armed and writes nothing
 src/Workbench.Editor/Tool/SheetView.GeometryDraftKind.cs,24,482,GeometryDraft,Freehand and Box set the draft kind and drop the open points; the tool stays armed
-src/Workbench.Editor/View/InvertPage.cs,105,2878,,
+src/Workbench.Editor/View/InvertPage.cs,105,2878,Invert toggle,
 src/Workbench.Editor/Workbench.Editor.csproj,20,586,,

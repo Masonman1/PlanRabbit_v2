@@ -1,4 +1,4 @@
-Last completed: Add an Invert toggle on the View tab. It flips near-gray page pixels and leaves saturated pixels and all markups alone. It is a global app preference.
+Last completed: Clean files.csv. Drop rows for files that are not in src/. Fill the blank Owns cells on the page and view files.
 Next allowed: wait for Jim
-Files: SCHEMA.md, src/Workbench.Editor/MainWindow.xaml, src/Workbench.Editor/View/InvertPage.cs, src/Workbench.Editor/Page/SheetView.Invert.cs, src/Workbench.Data/AppPreference.Invert.cs, files.csv, .ai/HANDOFF.md, .ai/STATUS.md
+Files: files.csv, .ai/HANDOFF.md, .ai/STATUS.md
 Deviation: none
