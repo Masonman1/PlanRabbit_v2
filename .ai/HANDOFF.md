@@ -1,3 +1,3 @@
-- Last completed: Split the Home ribbon tab into Job, Tools, and Scale, and remove the floating Linear button.
-- Files touched in that change: src/Workbench.Editor/MainWindow.xaml, src/Workbench.Editor/Tool/MainWindow.ToolPick.cs, src/Workbench.Editor/Tool/MainWindow.ToolDisarm.cs, files.csv, .ai/STATUS.md, .ai/HANDOFF.md.
+- Last completed: Add a Rotate group on the Page tab with Rotate Left, Rotate Right, and Rotate 180.
+- Files touched in that change: src/Workbench.Editor/MainWindow.xaml, src/Workbench.Editor/Page/RotatePage.cs, src/Workbench.Data/PageStore.Rotate.cs, src/Workbench.Editor/Page/SheetView.PageTransform.cs, files.csv, .ai/STATUS.md, .ai/HANDOFF.md.
 - Deviation: none.

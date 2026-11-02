@@ -51,6 +51,20 @@
                                   Click="RenamePagesClick"
                                   IsEnabled="False" />
                 </RibbonGroup>
+                <RibbonGroup Header="Rotate" Loaded="RotateButtonsLoaded">
+                    <RibbonButton x:Name="RotateLeftItem"
+                                  Label="Rotate Left"
+                                  Click="RotateLeftClick"
+                                  IsEnabled="False" />
+                    <RibbonButton x:Name="RotateRightItem"
+                                  Label="Rotate Right"
+                                  Click="RotateRightClick"
+                                  IsEnabled="False" />
+                    <RibbonButton x:Name="Rotate180Item"
+                                  Label="Rotate 180"
+                                  Click="Rotate180Click"
+                                  IsEnabled="False" />
+                </RibbonGroup>
             </RibbonTab>
             <RibbonTab Header="Tools" />
             <RibbonTab Header="View" />

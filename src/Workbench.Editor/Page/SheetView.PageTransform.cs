@@ -1,7 +1,9 @@
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
+using Workbench.Data;
 
 namespace Workbench.Editor;
 
@@ -41,11 +43,18 @@ public readonly record struct PageViewTransform(double Scale, double OffsetX, do
         return Math.Pow(WheelStep, delta / 120.0);
     }
 
-    public TransformGroup ToTransform()
+    public TransformGroup ToTransform(int rotation, double pixelWidth, double pixelHeight)
     {
         var group = new TransformGroup();
         group.Children.Add(new ScaleTransform(Scale, Scale));
         group.Children.Add(new TranslateTransform(OffsetX, OffsetY));
+        if (rotation != 0 && pixelWidth > 0 && pixelHeight > 0 && Scale > 0)
+        {
+            var centerX = OffsetX + (pixelWidth * Scale / 2);
+            var centerY = OffsetY + (pixelHeight * Scale / 2);
+            group.Children.Add(new RotateTransform(rotation, centerX, centerY));
+        }
+
         return group;
     }
 }
@@ -54,7 +63,25 @@ public partial class SheetView
 {
     private PageViewTransform _view;
 
+    private int _rotation;
+
+    private string _rotationPageId = "";
+
+    private PageStroke? _pageStroke;
+
+    private bool _pageStrokeHooked;
+
     public PageViewTransform ViewTransform => _view;
+
+    public void ShowPageRotation(int rotation)
+    {
+        _rotation = Quarter(rotation);
+        var pageId = PageIdOfThisSheet();
+        if (pageId.Length > 0)
+            _rotationPageId = pageId;
+
+        FitRaster();
+    }
 
     public void ShowPageBitmap(BitmapSource? source)
     {
@@ -80,6 +107,9 @@ public partial class SheetView
         {
             _shown = null;
             _pageImage.Visibility = Visibility.Collapsed;
+            if (_pageStroke is not null)
+                _pageStroke.Visibility = Visibility.Collapsed;
+
             return;
         }
 
@@ -89,6 +119,9 @@ public partial class SheetView
         _frameHeight = source.PixelHeight;
         _pageImage.Width = _frameWidth;
         _pageImage.Height = _frameHeight;
+        ReadStoredRotation();
+        if (_view.Scale > 0)
+            ApplyPageTransform();
     }
 
     public void FitRaster()
@@ -96,13 +129,27 @@ public partial class SheetView
         if (_framingBand || _shown is null)
             return;
 
-        if (!PageFitPan.TryFit(ActualWidth, ActualHeight, _shown.PixelWidth, _shown.PixelHeight, out var transform))
+        ReadStoredRotation();
+        var pixelsWide = _shown.PixelWidth;
+        var pixelsHigh = _shown.PixelHeight;
+        var turned = _rotation is 90 or 270;
+        var boxWide = turned ? pixelsHigh : pixelsWide;
+        var boxHigh = turned ? pixelsWide : pixelsHigh;
+        if (!PageFitPan.TryFit(ActualWidth, ActualHeight, boxWide, boxHigh, out var transform))
         {
             _fitWhenSized = true;
             return;
         }
 
         _fitWhenSized = false;
+        if (turned)
+        {
+            transform = new PageViewTransform(
+                transform.Scale,
+                (ActualWidth - (pixelsWide * transform.Scale)) / 2,
+                (ActualHeight - (pixelsHigh * transform.Scale)) / 2);
+        }
+
         _view = transform;
         ApplyPageTransform();
     }
@@ -156,8 +203,138 @@ public partial class SheetView
             SheetCanvas.Clip = new RectangleGeometry(new Rect(0, 0, viewWidth, viewHeight));
 
         if (_pageImage is null || _shown is null || _framingBand || _view.Scale <= 0)
+        {
+            if (_pageStroke is not null)
+                _pageStroke.Visibility = Visibility.Collapsed;
+
+            return;
+        }
+
+        _pageImage.RenderTransform = _view.ToTransform(_rotation, _frameWidth, _frameHeight);
+        ShowPageStroke();
+        if (_calibrateLine is not null)
+            _calibrateLine.RenderTransform = _pageImage.RenderTransform;
+
+        ShowPasteGhost();
+    }
+
+    private void ReadStoredRotation()
+    {
+        var pageId = PageIdOfThisSheet();
+        if (pageId.Length == 0 || pageId == _rotationPageId)
             return;
 
-        _pageImage.RenderTransform = _view.ToTransform();
+        _rotationPageId = pageId;
+        try
+        {
+            _rotation = new PageStore().RotationOf(pageId);
+        }
+        catch (Exception)
+        {
+            _rotation = 0;
+        }
+    }
+
+    private string PageIdOfThisSheet()
+    {
+        var main = HostWindow();
+        if (main is null)
+            return "";
+
+        return main.PageIdOfSheet(this);
+    }
+
+    private MainWindow? HostWindow()
+    {
+        DependencyObject? node = this;
+        while (node is not null)
+        {
+            if (node is MainWindow main)
+                return main;
+
+            DependencyObject? next = null;
+            if (node is Visual)
+                next = VisualTreeHelper.GetParent(node);
+
+            if (next is null)
+                next = LogicalTreeHelper.GetParent(node);
+
+            node = next;
+        }
+
+        var application = Application.Current;
+        if (application is null)
+            return null;
+
+        if (application.MainWindow is MainWindow current)
+            return current;
+
+        foreach (Window open in application.Windows)
+        {
+            if (open is MainWindow found)
+                return found;
+        }
+
+        return null;
+    }
+
+    private void ShowPageStroke()
+    {
+        if (SheetCanvas is null || _pageImage is null)
+            return;
+
+        if (_pageStroke is null)
+        {
+            _pageStroke = new PageStroke(this);
+            Canvas.SetLeft(_pageStroke, 0);
+            Canvas.SetTop(_pageStroke, 0);
+            Panel.SetZIndex(_pageStroke, 1);
+            SheetCanvas.Children.Add(_pageStroke);
+        }
+
+        if (!_pageStrokeHooked)
+        {
+            _pageStrokeHooked = true;
+            AddHandler(PreviewMouseMoveEvent, new MouseEventHandler((_, _) => _pageStroke?.InvalidateVisual()), true);
+            AddHandler(PreviewMouseDownEvent, new MouseButtonEventHandler((_, _) => _pageStroke?.InvalidateVisual()), true);
+            AddHandler(PreviewMouseUpEvent, new MouseButtonEventHandler((_, _) => _pageStroke?.InvalidateVisual()), true);
+        }
+
+        _pageStroke.Width = _frameWidth;
+        _pageStroke.Height = _frameHeight;
+        _pageStroke.RenderTransform = _pageImage.RenderTransform;
+        _pageStroke.Visibility = Visibility.Visible;
+        _pageStroke.InvalidateVisual();
+    }
+
+    private static int Quarter(int degrees)
+    {
+        var rotation = degrees % 360;
+        if (rotation < 0)
+            rotation += 360;
+
+        if (rotation == 90 || rotation == 180 || rotation == 270)
+            return rotation;
+
+        return 0;
+    }
+
+    private sealed class PageStroke : FrameworkElement
+    {
+        private readonly SheetView _sheet;
+
+        public PageStroke(SheetView sheet)
+        {
+            _sheet = sheet;
+            IsHitTestVisible = false;
+            SnapsToDevicePixels = true;
+        }
+
+        protected override void OnRender(DrawingContext drawingContext)
+        {
+            _sheet.PaintSections(drawingContext);
+            _sheet.PaintVertices(drawingContext);
+            _sheet.PaintDraft(drawingContext);
+        }
     }
 }
