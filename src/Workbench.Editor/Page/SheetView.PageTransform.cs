@@ -131,6 +131,7 @@ public partial class SheetView
             if (_pageStroke is not null)
                 _pageStroke.Visibility = Visibility.Collapsed;
 
+            ApplyPageInvert();
             return;
         }
 
@@ -143,6 +144,8 @@ public partial class SheetView
         ReadStoredView();
         if (_view.Scale > 0)
             ApplyPageTransform();
+
+        ApplyPageInvert();
     }
 
     public void FitRaster()
