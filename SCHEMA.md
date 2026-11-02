@@ -212,6 +212,7 @@ A missing key uses the hard-coded default and does not insert a row.
 - Value TEXT NOT NULL
 
 Snap key is snap-points. Missing or any text other than 0 means on.
+Invert key is invert. Missing or any text other than 1 means off.
 Last store key is last-store. A missing key means %LocalAppData%\PlanRabbit\Jobs.
 
 ## Store

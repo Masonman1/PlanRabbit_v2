@@ -78,7 +78,13 @@
                 </RibbonGroup>
             </RibbonTab>
             <RibbonTab Header="Tools" />
-            <RibbonTab Header="View" />
+            <RibbonTab Header="View">
+                <RibbonGroup Loaded="InvertLoaded">
+                    <RibbonToggleButton x:Name="InvertItem"
+                                        Label="Invert"
+                                        Click="InvertClick" />
+                </RibbonGroup>
+            </RibbonTab>
             <RibbonTab Header="Catalog" />
         </Ribbon>
         <StatusBar DockPanel.Dock="Bottom" Loaded="StatusToolsLoaded">

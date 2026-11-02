@@ -1,3 +1,3 @@
-- Last completed: On job open, the active tab's stored expanded folders are applied. Reveal must not replace that set with only the path to the shown page.
-- Files touched in that change: src/Workbench.Editor/MainWindow.PageTree.TabView.cs, src/Workbench.Editor/MainWindow.PageTree.cs, files.csv, .ai/STATUS.md, .ai/HANDOFF.md.
+- Last completed: Add an Invert toggle on the View tab. It flips near-gray page pixels and leaves saturated pixels and all markups alone. It is a global app preference.
+- Files touched in that change: SCHEMA.md, src/Workbench.Editor/MainWindow.xaml, src/Workbench.Editor/View/InvertPage.cs, src/Workbench.Editor/Page/SheetView.Invert.cs, src/Workbench.Data/AppPreference.Invert.cs, files.csv, .ai/STATUS.md, .ai/HANDOFF.md.
 - Deviation: none.
