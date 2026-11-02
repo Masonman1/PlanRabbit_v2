@@ -8,7 +8,7 @@
     <DockPanel>
         <Ribbon DockPanel.Dock="Top">
             <RibbonTab Header="Home">
-                <RibbonGroup>
+                <RibbonGroup Header="Job">
                     <RibbonButton x:Name="NewJobItem"
                                   Label="New Job"
                                   Click="NewJobClick" />
@@ -22,6 +22,12 @@
                                   Label="Job Properties"
                                   Click="JobPropertiesClick"
                                   IsEnabled="False" />
+                </RibbonGroup>
+                <RibbonGroup Header="Tools">
+                    <RibbonButton Label="Linear"
+                                  Click="ToolPick" />
+                </RibbonGroup>
+                <RibbonGroup Header="Scale">
                     <RibbonMenuButton Label="Scale">
                         <RibbonMenuItem x:Name="ScaleArchitectural" Header="Architectural" />
                         <RibbonMenuItem x:Name="ScaleEngineer" Header="Engineer" />

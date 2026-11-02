@@ -10,9 +10,7 @@ namespace Workbench.Editor;
 
 public partial class MainWindow
 {
-    private Button? _linearButton;
-
-    public void ToolPick()
+    private void ToolPick(object sender, RoutedEventArgs e)
     {
         var chosen = LinearToolPick.Show(this, LinearToolList.Load());
         if (chosen is null)
@@ -28,30 +26,6 @@ public partial class MainWindow
 
         // Record, snap, and guide treat the sheet tool as armed only when its id is Linear.
         Sheet.ArmLinearDraft();
-    }
-
-    private void EnsureLinearButton()
-    {
-        if (_linearButton is not null || Content is not DockPanel dock)
-            return;
-
-        var bar = new StackPanel
-        {
-            Orientation = Orientation.Horizontal
-        };
-        DockPanel.SetDock(bar, Dock.Top);
-        _linearButton = new Button
-        {
-            Content = "Linear",
-            Margin = new Thickness(4),
-            HorizontalAlignment = HorizontalAlignment.Left
-        };
-        _linearButton.Click += (_, _) => ToolPick();
-        bar.Children.Add(_linearButton);
-        if (dock.Children.Count == 0)
-            dock.Children.Add(bar);
-        else
-            dock.Children.Insert(dock.Children.Count - 1, bar);
     }
 }
 

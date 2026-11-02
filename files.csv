@@ -86,7 +86,7 @@ src/Workbench.Editor/MainWindow.StatusBar.cs,265,7419,Job,OK closes New Job afte
 src/Workbench.Editor/MainWindow.Tabs.Load.cs,120,3759,,
 src/Workbench.Editor/MainWindow.Tabs.New.cs,38,926,,
 src/Workbench.Editor/MainWindow.Tabs.cs,605,16629,,
-src/Workbench.Editor/MainWindow.xaml,195,10840,Page,Remove the Page Groups dialog and its menu item. The tree is the only tool.
+src/Workbench.Editor/MainWindow.xaml,201,11114,Page,Remove the Page Groups dialog and its menu item. The tree is the only tool.
 src/Workbench.Editor/MainWindow.xaml.cs,136,3240,,
 src/Workbench.Editor/Ortho/SheetView.Ortho.cs,74,2069,GeometryDraft,Ortho locks the rubber-band to 90 degrees and any checked extra angles
 src/Workbench.Editor/Page/DeletePage.cs,245,6711,Page,Delete Page removes the page row its sections and a last-section instance bag; TIFF deleted only on confirm and only under pages
@@ -146,7 +146,7 @@ src/Workbench.Editor/Snap/SheetView.Snap.cs,37,947,GeometrySection,Vertex snap i
 src/Workbench.Editor/Snap/SheetView.SnapCrossing.cs,59,1630,GeometrySection,If no vertex is inside range two green guidelines that cross inside it store the crossing
 src/Workbench.Editor/Snap/SheetView.SnapEdge.cs,251,6783,GeometrySection,A rubber-band or green guideline that meets a stored edge inside the range stores that meeting
 src/Workbench.Editor/Tool/MainWindow.ToolArm.cs,18,366,GeometryDraft,Linear tool arm sets the armed tool and starts a new draft
-src/Workbench.Editor/Tool/MainWindow.ToolDisarm.cs,47,989,GeometryDraft,Esc while armed disarms the tool and drops the draft
-src/Workbench.Editor/Tool/MainWindow.ToolPick.cs,249,6864,GeometryDraft,The Linear button opens a pick of the default linear tool then custom linear tools by name; Cancel leaves the tool that was already armed and writes nothing
+src/Workbench.Editor/Tool/MainWindow.ToolDisarm.cs,46,959,GeometryDraft,Esc while armed disarms the tool and drops the draft
+src/Workbench.Editor/Tool/MainWindow.ToolPick.cs,223,6141,GeometryDraft,The Linear button opens a pick of the default linear tool then custom linear tools by name; Cancel leaves the tool that was already armed and writes nothing
 src/Workbench.Editor/Tool/SheetView.GeometryDraftKind.cs,24,482,GeometryDraft,Freehand and Box set the draft kind and drop the open points; the tool stays armed
 src/Workbench.Editor/Workbench.Editor.csproj,20,586,,

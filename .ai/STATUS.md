@@ -1,4 +1,4 @@
-Last completed: Rename the Job ribbon tab to Home, move the Scale menu onto Home, and move Freehand, Box, Snap, and Ortho onto the status bar.
+Last completed: Split the Home ribbon tab into Job, Tools, and Scale, and remove the floating Linear button.
 Next allowed: wait for Jim
-Files: src/Workbench.Editor/MainWindow.xaml, src/Workbench.Editor/MainWindow.StatusBar.cs, src/Workbench.Editor/Scale/ScalePresets.cs, src/Workbench.Editor/Tool/SheetView.GeometryDraftKind.cs, files.csv, .ai/HANDOFF.md, .ai/STATUS.md
+Files: src/Workbench.Editor/MainWindow.xaml, src/Workbench.Editor/Tool/MainWindow.ToolPick.cs, src/Workbench.Editor/Tool/MainWindow.ToolDisarm.cs, files.csv, .ai/HANDOFF.md, .ai/STATUS.md
 Deviation: none

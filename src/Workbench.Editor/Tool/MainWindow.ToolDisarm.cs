@@ -25,7 +25,6 @@ public partial class MainWindow
 
         _disarmHooked = true;
         PreviewKeyDown += OnToolDisarmKey;
-        EnsureLinearButton();
     }
 
     private void OnToolDisarmKey(object sender, KeyEventArgs e)
