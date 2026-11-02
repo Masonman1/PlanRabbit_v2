@@ -6,32 +6,44 @@
         mc:Ignorable="d"
         Title="Plan Workbench Editor" Height="450" Width="800" WindowState="Maximized">
     <DockPanel>
-        <Menu DockPanel.Dock="Top">
-            <MenuItem x:Name="NewJobItem"
-                      Header="New Job"
-                      Click="NewJobClick" />
-            <MenuItem Header="Open Job" Click="OpenJobClick" />
-            <MenuItem x:Name="MoveJobItem"
-                      Header="Move Job"
-                      Click="MoveJobClick"
-                      IsEnabled="False" />
-            <MenuItem x:Name="JobPropertiesItem"
-                      Header="Job Properties"
-                      Click="JobPropertiesClick"
-                      IsEnabled="False" />
-            <MenuItem x:Name="AddPagesItem"
-                      Header="Add Pages"
-                      Click="AddPagesClick"
-                      IsEnabled="False" />
-            <MenuItem x:Name="DeletePageItem"
-                      Header="Delete Page"
-                      Click="DeletePageClick"
-                      IsEnabled="False" />
-            <MenuItem x:Name="RenamePagesItem"
-                      Header="Rename Pages"
-                      Click="RenamePagesClick"
-                      IsEnabled="False" />
-        </Menu>
+        <Ribbon DockPanel.Dock="Top">
+            <RibbonTab Header="Job">
+                <RibbonGroup>
+                    <RibbonButton x:Name="NewJobItem"
+                                  Label="New Job"
+                                  Click="NewJobClick" />
+                    <RibbonButton Label="Open Job"
+                                  Click="OpenJobClick" />
+                    <RibbonButton x:Name="MoveJobItem"
+                                  Label="Move Job"
+                                  Click="MoveJobClick"
+                                  IsEnabled="False" />
+                    <RibbonButton x:Name="JobPropertiesItem"
+                                  Label="Job Properties"
+                                  Click="JobPropertiesClick"
+                                  IsEnabled="False" />
+                </RibbonGroup>
+            </RibbonTab>
+            <RibbonTab Header="Page">
+                <RibbonGroup>
+                    <RibbonButton x:Name="AddPagesItem"
+                                  Label="Add Pages"
+                                  Click="AddPagesClick"
+                                  IsEnabled="False" />
+                    <RibbonButton x:Name="DeletePageItem"
+                                  Label="Delete Page"
+                                  Click="DeletePageClick"
+                                  IsEnabled="False" />
+                    <RibbonButton x:Name="RenamePagesItem"
+                                  Label="Rename Pages"
+                                  Click="RenamePagesClick"
+                                  IsEnabled="False" />
+                </RibbonGroup>
+            </RibbonTab>
+            <RibbonTab Header="Tools" />
+            <RibbonTab Header="View" />
+            <RibbonTab Header="Catalog" />
+        </Ribbon>
         <StatusBar DockPanel.Dock="Bottom">
             <StatusBarItem>
                 <TextBlock x:Name="StatusPage" />

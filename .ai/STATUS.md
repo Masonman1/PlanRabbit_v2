@@ -1,4 +1,4 @@
-Last completed: Drag a tab header to reorder sheet tabs.
+Last completed: Replace the top Menu with the built-in WPF Ribbon.
 Next allowed: wait for Jim
-Files: src/Workbench.Editor/MainWindow.Tabs.cs, files.csv, .ai/HANDOFF.md, .ai/STATUS.md
+Files: src/Workbench.Editor/MainWindow.xaml, files.csv, .ai/HANDOFF.md, .ai/STATUS.md
 Deviation: none
