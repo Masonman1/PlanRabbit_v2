@@ -82,7 +82,8 @@ src/Workbench.Editor/List/MainWindow.PageListLength.cs,20,425,GeometrySection,Pa
 src/Workbench.Editor/List/MainWindow.PageListSelect.cs,20,469,GeometrySection,Clicking a page-list row selects every section of that instance on the open page
 src/Workbench.Editor/List/MainWindow.SummaryList.cs,20,446,GeometryInstance,Summary list shows every instance in the job
 src/Workbench.Editor/List/MainWindow.SummaryListLength.cs,18,360,GeometryInstance,Summary-list length is the sum of that instance's sections on every page
-src/Workbench.Editor/MainWindow.PageTree.Drag.cs,718,19888,,
+src/Workbench.Editor/MainWindow.PageTree.Drag.cs,606,17090,,
+src/Workbench.Editor/MainWindow.PageTree.DragScroll.cs,120,2944,,
 src/Workbench.Editor/MainWindow.PageTree.Edit.cs,196,4957,,
 src/Workbench.Editor/MainWindow.PageTree.Menu.cs,127,3289,,
 src/Workbench.Editor/MainWindow.PageTree.Select.cs,229,5849,,
