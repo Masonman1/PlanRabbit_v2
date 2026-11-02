@@ -24,19 +24,21 @@ public partial class MainWindow
 
     private void ApplyRotateEnabled()
     {
-        if (_rotateApplying || RotateLeftItem is null || RotateRightItem is null || Rotate180Item is null)
+        if (_rotateApplying || RotateLeftItem is null || RotateRightItem is null || Rotate180Item is null || LevelItem is null)
             return;
 
         var enabled = RotateReady();
         if (RotateLeftItem.IsEnabled == enabled
             && RotateRightItem.IsEnabled == enabled
-            && Rotate180Item.IsEnabled == enabled)
+            && Rotate180Item.IsEnabled == enabled
+            && LevelItem.IsEnabled == enabled)
             return;
 
         _rotateApplying = true;
         RotateLeftItem.IsEnabled = enabled;
         RotateRightItem.IsEnabled = enabled;
         Rotate180Item.IsEnabled = enabled;
+        LevelItem.IsEnabled = enabled;
         _rotateApplying = false;
     }
 

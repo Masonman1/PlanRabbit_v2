@@ -274,7 +274,8 @@ public static partial class Ingest
                 Photometric TEXT NOT NULL,
                 Rotation INTEGER NOT NULL,
                 WidthInches REAL NOT NULL,
-                HeightInches REAL NOT NULL
+                HeightInches REAL NOT NULL,
+                LevelDegrees REAL NOT NULL DEFAULT 0
             )
             """);
 

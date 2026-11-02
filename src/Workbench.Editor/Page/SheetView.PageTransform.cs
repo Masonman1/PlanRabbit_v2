@@ -43,17 +43,26 @@ public readonly record struct PageViewTransform(double Scale, double OffsetX, do
         return Math.Pow(WheelStep, delta / 120.0);
     }
 
-    public TransformGroup ToTransform(int rotation, double pixelWidth, double pixelHeight)
+    public TransformGroup ToTransform(int rotation, double levelDegrees, double pixelWidth, double pixelHeight)
     {
         var group = new TransformGroup();
         group.Children.Add(new ScaleTransform(Scale, Scale));
         group.Children.Add(new TranslateTransform(OffsetX, OffsetY));
-        if (rotation != 0 && pixelWidth > 0 && pixelHeight > 0 && Scale > 0)
-        {
-            var centerX = OffsetX + (pixelWidth * Scale / 2);
-            var centerY = OffsetY + (pixelHeight * Scale / 2);
+        if (pixelWidth <= 0 || pixelHeight <= 0 || Scale <= 0)
+            return group;
+
+        var quarter = rotation != 0;
+        var level = levelDegrees != 0 && double.IsFinite(levelDegrees);
+        if (!quarter && !level)
+            return group;
+
+        var centerX = OffsetX + (pixelWidth * Scale / 2);
+        var centerY = OffsetY + (pixelHeight * Scale / 2);
+        if (quarter)
             group.Children.Add(new RotateTransform(rotation, centerX, centerY));
-        }
+
+        if (level)
+            group.Children.Add(new RotateTransform(levelDegrees, centerX, centerY));
 
         return group;
     }
@@ -64,6 +73,8 @@ public partial class SheetView
     private PageViewTransform _view;
 
     private int _rotation;
+
+    private double _levelDegrees;
 
     private string _rotationPageId = "";
 
@@ -76,6 +87,16 @@ public partial class SheetView
     public void ShowPageRotation(int rotation)
     {
         _rotation = Quarter(rotation);
+        var pageId = PageIdOfThisSheet();
+        if (pageId.Length > 0)
+            _rotationPageId = pageId;
+
+        FitRaster();
+    }
+
+    public void ShowPageLevel(double levelDegrees)
+    {
+        _levelDegrees = double.IsFinite(levelDegrees) ? levelDegrees : 0;
         var pageId = PageIdOfThisSheet();
         if (pageId.Length > 0)
             _rotationPageId = pageId;
@@ -119,7 +140,7 @@ public partial class SheetView
         _frameHeight = source.PixelHeight;
         _pageImage.Width = _frameWidth;
         _pageImage.Height = _frameHeight;
-        ReadStoredRotation();
+        ReadStoredView();
         if (_view.Scale > 0)
             ApplyPageTransform();
     }
@@ -129,9 +150,15 @@ public partial class SheetView
         if (_framingBand || _shown is null)
             return;
 
-        ReadStoredRotation();
+        ReadStoredView();
         var pixelsWide = _shown.PixelWidth;
         var pixelsHigh = _shown.PixelHeight;
+        if (_levelDegrees != 0)
+        {
+            FitLevel(pixelsWide, pixelsHigh);
+            return;
+        }
+
         var turned = _rotation is 90 or 270;
         var boxWide = turned ? pixelsHigh : pixelsWide;
         var boxHigh = turned ? pixelsWide : pixelsHigh;
@@ -151,6 +178,35 @@ public partial class SheetView
         }
 
         _view = transform;
+        ApplyPageTransform();
+    }
+
+    private void FitLevel(int pixelsWide, int pixelsHigh)
+    {
+        var radians = (_rotation + _levelDegrees) * Math.PI / 180.0;
+        var cos = Math.Abs(Math.Cos(radians));
+        var sin = Math.Abs(Math.Sin(radians));
+        var boxWide = (pixelsWide * cos) + (pixelsHigh * sin);
+        var boxHigh = (pixelsWide * sin) + (pixelsHigh * cos);
+        if (ActualWidth <= 0 || ActualHeight <= 0 || boxWide <= 0 || boxHigh <= 0
+            || !double.IsFinite(boxWide) || !double.IsFinite(boxHigh))
+        {
+            _fitWhenSized = true;
+            return;
+        }
+
+        var scale = Math.Min(ActualWidth / boxWide, ActualHeight / boxHigh);
+        if (!double.IsFinite(scale) || scale <= 0)
+        {
+            _fitWhenSized = true;
+            return;
+        }
+
+        _fitWhenSized = false;
+        _view = new PageViewTransform(
+            scale,
+            (ActualWidth - (pixelsWide * scale)) / 2,
+            (ActualHeight - (pixelsHigh * scale)) / 2);
         ApplyPageTransform();
     }
 
@@ -210,19 +266,23 @@ public partial class SheetView
             return;
         }
 
-        _pageImage.RenderTransform = _view.ToTransform(_rotation, _frameWidth, _frameHeight);
+        _pageImage.RenderTransform = _view.ToTransform(_rotation, _levelDegrees, _frameWidth, _frameHeight);
         ShowPageStroke();
         if (_calibrateLine is not null)
             _calibrateLine.RenderTransform = _pageImage.RenderTransform;
 
+        StickLevelLine();
         ShowPasteGhost();
     }
 
-    private void ReadStoredRotation()
+    private void ReadStoredView()
     {
         var pageId = PageIdOfThisSheet();
         if (pageId.Length == 0 || pageId == _rotationPageId)
             return;
+
+        if (_leveling && _levelPageId.Length > 0 && _levelPageId != pageId)
+            CancelLevel();
 
         _rotationPageId = pageId;
         try
@@ -232,6 +292,15 @@ public partial class SheetView
         catch (Exception)
         {
             _rotation = 0;
+        }
+
+        try
+        {
+            _levelDegrees = new PageStore().LevelOf(pageId);
+        }
+        catch (Exception)
+        {
+            _levelDegrees = 0;
         }
     }
 

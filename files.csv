@@ -21,7 +21,7 @@ src/Workbench.Data/GeometryStore.WriteSection.cs,123,3963,GeometrySection,Write 
 src/Workbench.Data/Ingest.BlankPage.cs,152,5121,,
 src/Workbench.Data/Ingest.CopyPdf.cs,160,5272,Page,Source PDFs are copied into plans; content duplicates skipped; name collisions get _2 _3
 src/Workbench.Data/Ingest.SplitBookmarks.cs,436,14207,Page,Exactly one multi-page PDF with usable bookmarks is split into sheet-range PDFs under plans/sheets; otherwise file-name paging
-src/Workbench.Data/Ingest.WriteTiff.cs,375,12735,Page,Each page is written as one 200 DPI TIFF under pages; LZW; palette or RGB; white flatten; rotation stored not reapplied; scale unset
+src/Workbench.Data/Ingest.WriteTiff.cs,376,12789,Page,Each page is written as one 200 DPI TIFF under pages; LZW; palette or RGB; white flatten; rotation stored not reapplied; scale unset
 src/Workbench.Data/Item.Write.cs,101,3026,Item,Item is a child of Assembly; TemplateId points at ItemTemplate; ItemBag holds live values
 src/Workbench.Data/JobFolder.Ensure.cs,67,2316,Job,A job is one folder with project.sqlite plus plans and pages; stamps and exports are created but not required to open
 src/Workbench.Data/JobNumber.Next.cs,89,2325,Job,Job numbers are global across stores; first is 1000; next is one past the highest positive; gaps stay unused
@@ -30,6 +30,7 @@ src/Workbench.Data/JobStore.Open.cs,551,15989,,
 src/Workbench.Data/JobStore.WriteBag.cs,143,4087,JobBag,New Job copies the project template bag once
 src/Workbench.Data/PageGroup.Move.cs,377,12094,PageGroup,Page groups are a ParentId tree; moving a page or deleting a group does not move or delete the TIFF
 src/Workbench.Data/PageStore.Delete.cs,164,5432,,
+src/Workbench.Data/PageStore.Level.cs,101,3371,,
 src/Workbench.Data/PageStore.Rename.cs,369,11501,,
 src/Workbench.Data/PageStore.Rotate.cs,96,2960,,
 src/Workbench.Data/Workbench.Data.csproj,21,696,,
@@ -87,18 +88,19 @@ src/Workbench.Editor/MainWindow.StatusBar.cs,265,7419,Job,OK closes New Job afte
 src/Workbench.Editor/MainWindow.Tabs.Load.cs,120,3759,,
 src/Workbench.Editor/MainWindow.Tabs.New.cs,38,926,,
 src/Workbench.Editor/MainWindow.Tabs.cs,605,16629,,
-src/Workbench.Editor/MainWindow.xaml,215,11909,Page,Remove the Page Groups dialog and its menu item. The tree is the only tool.
+src/Workbench.Editor/MainWindow.xaml,219,12122,Page,Remove the Page Groups dialog and its menu item. The tree is the only tool.
 src/Workbench.Editor/MainWindow.xaml.cs,136,3240,,
 src/Workbench.Editor/Ortho/SheetView.Ortho.cs,74,2069,GeometryDraft,Ortho locks the rubber-band to 90 degrees and any checked extra angles
 src/Workbench.Editor/Page/DeletePage.cs,245,6711,Page,Delete Page removes the page row its sections and a last-section instance bag; TIFF deleted only on confirm and only under pages
 src/Workbench.Editor/Page/FrameCache.cs,162,4641,Page,Decoded frames stay in an LRU of three full Bgra32 bitmaps keyed by page and TIFF path
 src/Workbench.Editor/Page/Legend.cs,527,14331,Page,Legend lists linear rows on the page; drag saves box on the page; font clamped; not burned
+src/Workbench.Editor/Page/LevelPage.cs,274,7003,,
 src/Workbench.Editor/Page/PageFitPan.cs,246,6014,Page,Opening a page fits the raster; middle mouse pans; double-click fits only for pan or no session; left button does not scroll
 src/Workbench.Editor/Page/RenamePages.cs,228,6410,Page,"After a rename the page list shows the new title. The bottom-right frame is zoomed out by half. The dialog opens at the top left of the sheet, not the main window."
-src/Workbench.Editor/Page/RotatePage.cs,107,2719,,
+src/Workbench.Editor/Page/RotatePage.cs,109,2825,,
 src/Workbench.Editor/Page/SheetView.LegendToggle.cs,72,1825,Page,The legend starts off
 src/Workbench.Editor/Page/SheetView.PageOpen.cs,21,475,GeometryStore.LoadPage,Selecting a page loads its sections and shows the 200 DPI TIFF
-src/Workbench.Editor/Page/SheetView.PageTransform.cs,340,9739,PageViewTransform,Zoom and pan are a transform of the pixels already in memory
+src/Workbench.Editor/Page/SheetView.PageTransform.cs,409,11788,PageViewTransform,Zoom and pan are a transform of the pixels already in memory
 src/Workbench.Editor/Page/TitleBand.cs,231,6646,Page,While Rename is open the view frames the lower-right quadrant of the page. The page is divided into four equal quadrants. The framed region is the lower right: half the page width and half the page height
 src/Workbench.Editor/Paint/SheetView.Crosshair.cs,132,3292,GeometryDraft,Crosshairs follow the pointer while it is over the sheet and stay in view pixels
 src/Workbench.Editor/Paint/SheetView.MeasureCard.cs,255,7125,GeometryDraft,While the linear tool is armed a measure card follows the pointer and shows the draft kind point count and length
