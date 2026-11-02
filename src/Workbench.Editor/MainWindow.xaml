@@ -68,6 +68,13 @@
                                   Label="Level"
                                   Click="LevelClick"
                                   IsEnabled="False" />
+                    <RibbonMenuButton x:Name="BatchRotateItem"
+                                      Label="Batch Rotate"
+                                      IsEnabled="False">
+                        <RibbonMenuItem Header="Rotate Left" Click="BatchRotateLeftClick" />
+                        <RibbonMenuItem Header="Rotate Right" Click="BatchRotateRightClick" />
+                        <RibbonMenuItem Header="Rotate 180" Click="BatchRotate180Click" />
+                    </RibbonMenuButton>
                 </RibbonGroup>
             </RibbonTab>
             <RibbonTab Header="Tools" />

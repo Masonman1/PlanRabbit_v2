@@ -24,14 +24,16 @@ public partial class MainWindow
 
     private void ApplyRotateEnabled()
     {
-        if (_rotateApplying || RotateLeftItem is null || RotateRightItem is null || Rotate180Item is null || LevelItem is null)
+        if (_rotateApplying || RotateLeftItem is null || RotateRightItem is null || Rotate180Item is null || LevelItem is null || BatchRotateItem is null)
             return;
 
         var enabled = RotateReady();
+        var batch = BatchRotateReady();
         if (RotateLeftItem.IsEnabled == enabled
             && RotateRightItem.IsEnabled == enabled
             && Rotate180Item.IsEnabled == enabled
-            && LevelItem.IsEnabled == enabled)
+            && LevelItem.IsEnabled == enabled
+            && BatchRotateItem.IsEnabled == batch)
             return;
 
         _rotateApplying = true;
@@ -39,6 +41,7 @@ public partial class MainWindow
         RotateRightItem.IsEnabled = enabled;
         Rotate180Item.IsEnabled = enabled;
         LevelItem.IsEnabled = enabled;
+        BatchRotateItem.IsEnabled = batch;
         _rotateApplying = false;
     }
 
@@ -49,6 +52,11 @@ public partial class MainWindow
 
         var tab = SelectedSheetTab();
         return tab is not null && !string.IsNullOrEmpty(tab.PageId);
+    }
+
+    private bool BatchRotateReady()
+    {
+        return OpenJob.IsOpen && MarkedPages().Count > 0;
     }
 
     private void RotateLeftClick(object sender, RoutedEventArgs e)
@@ -64,6 +72,21 @@ public partial class MainWindow
     private void Rotate180Click(object sender, RoutedEventArgs e)
     {
         TurnActivePage(180);
+    }
+
+    private void BatchRotateLeftClick(object sender, RoutedEventArgs e)
+    {
+        TurnMarkedPages(-90);
+    }
+
+    private void BatchRotateRightClick(object sender, RoutedEventArgs e)
+    {
+        TurnMarkedPages(90);
+    }
+
+    private void BatchRotate180Click(object sender, RoutedEventArgs e)
+    {
+        TurnMarkedPages(180);
     }
 
     private void TurnActivePage(int deltaDegrees)
@@ -91,6 +114,44 @@ public partial class MainWindow
             if (open.PageId == tab.PageId)
                 open.View.ShowPageRotation(rotation);
         }
+    }
+
+    private void TurnMarkedPages(int deltaDegrees)
+    {
+        if (!BatchRotateReady())
+            return;
+
+        foreach (var page in MarkedPages())
+        {
+            if (page.IsFolder || page.Id.Length == 0)
+                continue;
+
+            int rotation;
+            try
+            {
+                rotation = new PageStore().Rotate(page.Id, deltaDegrees);
+            }
+            catch (Exception error)
+            {
+                MessageBox.Show(this, FailedRotate(page, error), "Rotate", MessageBoxButton.OK, MessageBoxImage.Warning);
+                return;
+            }
+
+            foreach (var open in _sheetTabsOpen)
+            {
+                if (open.PageId == page.Id)
+                    open.View.ShowPageRotation(rotation);
+            }
+        }
+    }
+
+    private static string FailedRotate(PageTreeNode page, Exception error)
+    {
+        var who = page.Name.Trim();
+        if (who.Length == 0)
+            who = page.Id;
+
+        return who + " was not rotated. " + error.Message;
     }
 
     internal string PageIdOfSheet(SheetView view)
