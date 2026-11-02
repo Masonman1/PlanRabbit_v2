@@ -23,9 +23,17 @@ public partial class MainWindow
         _pageTreePress = null;
         _pageTreePressNode = null;
         var roots = BuildPageTree();
+        EnsurePageTreeToggleHook();
+        IReadOnlyList<OpenTabRow>? stored = null;
+        if (_sheetTabsOpen.Count == 0 && JobStore.IsOpen)
+            stored = new OpenTab().Read();
+
         PageTreeNode? shown = null;
-        if (!string.IsNullOrEmpty(LastPage.ShownPageId))
-            shown = FindPage(roots, LastPage.ShownPageId);
+        if (stored is null || stored.Count == 0)
+        {
+            if (!string.IsNullOrEmpty(LastPage.ShownPageId))
+                shown = FindPage(roots, LastPage.ShownPageId);
+        }
 
         _pageTreeFilling = true;
         PageTree.ItemsSource = roots;
@@ -33,7 +41,9 @@ public partial class MainWindow
             SelectPageNode(shown);
 
         _pageTreeFilling = false;
-        if (shown is not null)
+        if (stored is not null && stored.Count > 0)
+            ReopenStoredTabs(stored);
+        else if (shown is not null)
         {
             OpenListed(shown);
             var shownId = shown.Id;
@@ -79,14 +89,34 @@ public partial class MainWindow
 
     private void ExpandFoldersClick(object sender, RoutedEventArgs e)
     {
-        PageTree.UpdateLayout();
-        ExpandAll(PageTree);
+        _openTabWriteLock++;
+        try
+        {
+            PageTree.UpdateLayout();
+            ExpandAll(PageTree);
+        }
+        finally
+        {
+            _openTabWriteLock--;
+        }
+
+        SaveOpenTabs();
     }
 
     private void CollapseFoldersClick(object sender, RoutedEventArgs e)
     {
-        PageTree.UpdateLayout();
-        CollapseAll(PageTree);
+        _openTabWriteLock++;
+        try
+        {
+            PageTree.UpdateLayout();
+            CollapseAll(PageTree);
+        }
+        finally
+        {
+            _openTabWriteLock--;
+        }
+
+        SaveOpenTabs();
     }
 
     private void PageTreeSelected(object sender, RoutedPropertyChangedEventArgs<object> e)
@@ -147,7 +177,15 @@ public partial class MainWindow
 
     private void Reveal(PageTreeNode node)
     {
-        Reveal(node, new HashSet<PageTreeNode>());
+        _openTabWriteLock++;
+        try
+        {
+            Reveal(node, new HashSet<PageTreeNode>());
+        }
+        finally
+        {
+            _openTabWriteLock--;
+        }
     }
 
     private void Reveal(PageTreeNode node, HashSet<PageTreeNode> guard)

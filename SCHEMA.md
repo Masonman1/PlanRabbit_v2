@@ -29,10 +29,26 @@ Unit-price rows. New Job copies them once, key and value only. Save inserts a mi
 
 ## UiState
 
-One key and one value in the job sqlite. Writing a key replaces its value. Key last-page-id is the page to reopen. Showing a page does not write last-page-id.
+One key and one value in the job sqlite. Writing a key replaces its value. Key last-page-id is the page to reopen. Showing a page does not write last-page-id. It is used when no OpenTab rows exist.
 
 - Key TEXT NOT NULL PRIMARY KEY
 - Value TEXT NOT NULL
+
+## OpenTab
+
+Open sheet tabs, replaced on tab switch, expand, collapse, and close. Ordinal is the tab order. PageId blank is an empty tab. Active is 1 for the selected tab and 0 for the others. No JSON.
+
+- Ordinal INTEGER PRIMARY KEY
+- PageId TEXT NOT NULL
+- Active INTEGER NOT NULL
+
+## OpenTabExpand
+
+Expanded page-tree folders for the OpenTab row with the same Ordinal. A tab with no expanded folders has no rows. A PageId or FolderId that no longer exists is skipped when the job opens.
+
+- Ordinal INTEGER NOT NULL
+- FolderId TEXT NOT NULL
+- PRIMARY KEY (Ordinal, FolderId)
 
 ## Page
 

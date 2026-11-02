@@ -1,9 +1,167 @@
+using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Threading;
+using Workbench.Data;
 
 namespace Workbench.Editor;
 
 public partial class MainWindow
 {
+    private int _openTabWriteLock;
+
+    private bool _openTabsRestoring;
+
+    private bool _pageTreeToggleHooked;
+
+    private void EnsurePageTreeToggleHook()
+    {
+        if (_pageTreeToggleHooked)
+            return;
+
+        _pageTreeToggleHooked = true;
+        PageTree.AddHandler(TreeViewItem.ExpandedEvent, new RoutedEventHandler(PageTreeFolderToggled), true);
+        PageTree.AddHandler(TreeViewItem.CollapsedEvent, new RoutedEventHandler(PageTreeFolderToggled), true);
+    }
+
+    private void PageTreeFolderToggled(object sender, RoutedEventArgs e)
+    {
+        if (_openTabWriteLock > 0 || _openTabsRestoring || _pageTreeFilling)
+            return;
+
+        if (e.OriginalSource is not TreeViewItem)
+            return;
+
+        SaveOpenTabs();
+    }
+
+    private void ScheduleOpenTabSave()
+    {
+        if (_openTabsRestoring || _sheetJobChanging)
+            return;
+
+        Dispatcher.BeginInvoke(new Action(SaveOpenTabs), DispatcherPriority.Normal);
+    }
+
+    private void SaveOpenTabs()
+    {
+        if (_openTabsRestoring || _sheetJobChanging || !JobStore.IsOpen)
+            return;
+
+        var selected = SelectedSheetTab();
+        var live = PageTree.ItemsSource is IEnumerable<PageTreeNode>;
+        var tabs = new List<OpenTabRow>(_sheetTabsOpen.Count);
+        for (var i = 0; i < _sheetTabsOpen.Count; i++)
+        {
+            var tab = _sheetTabsOpen[i];
+            IEnumerable<string>? folders = ReferenceEquals(tab, selected) && live
+                ? ExpandedFolderIds()
+                : tab.ExpandedFolders;
+            tabs.Add(new OpenTabRow
+            {
+                PageId = tab.PageId ?? "",
+                Active = ReferenceEquals(tab, selected),
+                Folders = folders is null ? Array.Empty<string>() : folders.ToArray()
+            });
+        }
+
+        new OpenTab().Replace(tabs);
+        LastPage.Write(LastPage.Key, selected?.PageId ?? "");
+    }
+
+    private void ReopenStoredTabs(IReadOnlyList<OpenTabRow> rows)
+    {
+        if (PageTree.ItemsSource is not IEnumerable<PageTreeNode> roots)
+            return;
+
+        _openTabsRestoring = true;
+        _openTabWriteLock++;
+        try
+        {
+            SheetTab? active = null;
+            foreach (var row in rows)
+            {
+                var pageId = (row.PageId ?? "").Trim();
+                PageTreeNode? page = null;
+                if (pageId.Length > 0)
+                {
+                    page = FindPage(roots, pageId);
+                    if (page is null)
+                        continue;
+                }
+
+                var tab = AddEmptyTab();
+                if (page is not null)
+                    OpenListed(page);
+
+                tab.ExpandedFolders = KeptFolders(roots, row.Folders);
+                if (row.Active)
+                    active = tab;
+            }
+
+            if (active is not null && _sheetTabs is not null)
+            {
+                _sheetTabsAdjusting = true;
+                _sheetTabs.SelectedItem = active.Item;
+                _sheetTabsAdjusting = false;
+            }
+
+            _highlightOpenedTab = false;
+            var shown = SelectedSheetTab();
+            if (shown is null)
+            {
+                LastPage.SetShown("");
+                _pageTreePlace = "";
+                return;
+            }
+
+            LastPage.SetShown(shown.PageId ?? "");
+            _pageTreePlace = shown.Place ?? "";
+            if (shown.ExpandedFolders is not null)
+            {
+                SetExpandedFolders(shown.ExpandedFolders);
+                CollapseToActivePage();
+            }
+        }
+        finally
+        {
+            _openTabWriteLock--;
+            _openTabsRestoring = false;
+        }
+    }
+
+    private static HashSet<string> KeptFolders(IEnumerable<PageTreeNode> roots, IReadOnlyList<string>? folders)
+    {
+        var kept = new HashSet<string>(StringComparer.Ordinal);
+        if (folders is null)
+            return kept;
+
+        foreach (var id in folders)
+        {
+            if (!string.IsNullOrEmpty(id) && FindFolder(roots, id) is not null)
+                kept.Add(id);
+        }
+
+        return kept;
+    }
+
+    private static PageTreeNode? FindFolder(IEnumerable<PageTreeNode> nodes, string id)
+    {
+        foreach (var node in nodes)
+        {
+            if (node.IsFolder && node.Id == id)
+                return node;
+
+            if (node.Children.Count == 0)
+                continue;
+
+            var found = FindFolder(node.Children, id);
+            if (found is not null)
+                return found;
+        }
+
+        return null;
+    }
+
     private void RememberPageTree(SheetTab? tab)
     {
         if (tab is null)
@@ -117,8 +275,16 @@ public partial class MainWindow
         if (PageTree.ItemsSource is not IEnumerable<PageTreeNode>)
             return;
 
-        PageTree.UpdateLayout();
-        ApplyExpandedFolders(PageTree, expanded);
+        _openTabWriteLock++;
+        try
+        {
+            PageTree.UpdateLayout();
+            ApplyExpandedFolders(PageTree, expanded);
+        }
+        finally
+        {
+            _openTabWriteLock--;
+        }
     }
 
     private static void ApplyExpandedFolders(ItemsControl parent, HashSet<string> expanded)

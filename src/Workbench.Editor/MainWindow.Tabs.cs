@@ -35,6 +35,8 @@ public partial class MainWindow
 
     private bool _sheetTabHold;
 
+    private bool _sheetJobChanging;
+
     internal SheetView Sheet => SelectedSheetTab()?.View ?? SheetStandby();
 
     private void EnsureSheetTabHook()
@@ -44,6 +46,7 @@ public partial class MainWindow
 
         _sheetTabHooked = true;
         Activated += (_, _) => StampSheetPlaces();
+        Closing += (_, _) => SaveOpenTabs();
     }
 
     private void SyncSheetJob()
@@ -53,7 +56,15 @@ public partial class MainWindow
             return;
 
         _sheetJobFolder = folder;
-        CloseAllSheetTabs(false);
+        _sheetJobChanging = true;
+        try
+        {
+            CloseAllSheetTabs(false);
+        }
+        finally
+        {
+            _sheetJobChanging = false;
+        }
     }
 
     private TabControl SheetTabs()
@@ -156,7 +167,8 @@ public partial class MainWindow
     {
         EnsureSheetTabHook();
         // SelectionChanged is suppressed while the new tab is selected.
-        RememberPageTree(SelectedSheetTab());
+        if (!_openTabsRestoring)
+            RememberPageTree(SelectedSheetTab());
         var leaving = SelectedSheetTab()?.View ?? _sheetStandby;
         DisarmSheets();
         var tab = CreateSheetTab();
@@ -169,12 +181,15 @@ public partial class MainWindow
         _sheetTabsAdjusting = false;
         MovePaste(leaving, tab.View);
         _highlightOpenedTab = true;
+        if (!_openTabsRestoring)
+            ScheduleOpenTabSave();
+
         return tab;
     }
 
     private void OnSheetTabsChanged(object sender, SelectionChangedEventArgs e)
     {
-        if (_sheetTabsAdjusting || !ReferenceEquals(e.Source, _sheetTabs))
+        if (_sheetTabsAdjusting || _openTabsRestoring || !ReferenceEquals(e.Source, _sheetTabs))
             return;
 
         RememberPageTree(SheetTabFrom(e.RemovedItems));
@@ -188,6 +203,7 @@ public partial class MainWindow
         ApplyArrivingPageTree(SheetTabFrom(e.AddedItems) ?? tab);
         StampSheetPlaces();
         ReloadInstanceLists();
+        SaveOpenTabs();
     }
 
     private void OnSheetTabPress(object sender, MouseButtonEventArgs e)
@@ -438,6 +454,7 @@ public partial class MainWindow
 
         StampSheetPlaces();
         ReloadInstanceLists();
+        SaveOpenTabs();
     }
 
     private void CloseAllSheetTabs(bool clearShown)
@@ -450,6 +467,7 @@ public partial class MainWindow
                 LastPage.SetShown("");
                 _pageTreePlace = "";
                 StampSheetPlaces();
+                SaveOpenTabs();
             }
 
             return;
@@ -479,6 +497,7 @@ public partial class MainWindow
         _pageTreePlace = "";
         StampSheetPlaces();
         ReloadInstanceLists();
+        SaveOpenTabs();
     }
 
     private void DisarmSheets()
