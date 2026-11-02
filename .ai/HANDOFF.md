@@ -1,3 +1,3 @@
-- Last completed: Add Batch Rotate to the Rotate group. A menu picks Left, Right, or 180 and applies that turn to every currently marked page.
-- Files touched in that change: src/Workbench.Editor/MainWindow.xaml, src/Workbench.Editor/Page/RotatePage.cs, files.csv, .ai/STATUS.md, .ai/HANDOFF.md.
+- Last completed: The highlighted page in the tree is always the page in the active sheet tab. Multi-select stays for the operation. When the shown page changes, or a multi-page operation finishes, the highlight collapses to that page.
+- Files touched in that change: src/Workbench.Editor/MainWindow.PageTree.Select.cs, src/Workbench.Editor/MainWindow.PageTree.cs, src/Workbench.Editor/MainWindow.Tabs.cs, src/Workbench.Editor/Page/RotatePage.cs, files.csv, .ai/STATUS.md, .ai/HANDOFF.md.
 - Deviation: none.

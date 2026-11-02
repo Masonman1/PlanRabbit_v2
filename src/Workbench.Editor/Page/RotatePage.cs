@@ -121,27 +121,35 @@ public partial class MainWindow
         if (!BatchRotateReady())
             return;
 
-        foreach (var page in MarkedPages())
+        var pages = MarkedPages();
+        try
         {
-            if (page.IsFolder || page.Id.Length == 0)
-                continue;
+            foreach (var page in pages)
+            {
+                if (page.IsFolder || page.Id.Length == 0)
+                    continue;
 
-            int rotation;
-            try
-            {
-                rotation = new PageStore().Rotate(page.Id, deltaDegrees);
-            }
-            catch (Exception error)
-            {
-                MessageBox.Show(this, FailedRotate(page, error), "Rotate", MessageBoxButton.OK, MessageBoxImage.Warning);
-                return;
-            }
+                int rotation;
+                try
+                {
+                    rotation = new PageStore().Rotate(page.Id, deltaDegrees);
+                }
+                catch (Exception error)
+                {
+                    MessageBox.Show(this, FailedRotate(page, error), "Rotate", MessageBoxButton.OK, MessageBoxImage.Warning);
+                    return;
+                }
 
-            foreach (var open in _sheetTabsOpen)
-            {
-                if (open.PageId == page.Id)
-                    open.View.ShowPageRotation(rotation);
+                foreach (var open in _sheetTabsOpen)
+                {
+                    if (open.PageId == page.Id)
+                        open.View.ShowPageRotation(rotation);
+                }
             }
+        }
+        finally
+        {
+            CollapseToActivePage();
         }
     }
 

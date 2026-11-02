@@ -21,6 +21,8 @@ public partial class MainWindow
 
     private bool _sheetTabsAdjusting;
 
+    private bool _highlightOpenedTab;
+
     private bool _sheetTabHooked;
 
     private Point? _sheetTabPress;
@@ -164,6 +166,7 @@ public partial class MainWindow
         EnterSheetMode();
         _sheetTabsAdjusting = false;
         MovePaste(leaving, tab.View);
+        _highlightOpenedTab = true;
         return tab;
     }
 
@@ -180,6 +183,7 @@ public partial class MainWindow
         LastPage.SetShown(tab?.PageId ?? "");
         _pageTreePlace = tab?.Place ?? "";
         StampSheetPlaces();
+        CollapseToActivePage();
         ReloadInstanceLists();
     }
 
@@ -515,6 +519,25 @@ public partial class MainWindow
 
         if (_sheetStandby is not null)
             StampSheet(_sheetStandby, place);
+
+        if (_highlightOpenedTab)
+        {
+            _highlightOpenedTab = false;
+            var opened = SelectedSheetTab();
+            if (opened is not null && opened.PageId.Length > 0)
+            {
+                CollapseToActivePage();
+                return;
+            }
+
+            if (LastPage.ShownPageId.Length == 0)
+            {
+                CollapseToActivePage();
+                return;
+            }
+        }
+
+        SyncShownHighlight();
     }
 
     private void StampSheet(SheetView view)

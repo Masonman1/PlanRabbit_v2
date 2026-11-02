@@ -6,6 +6,8 @@ public partial class MainWindow
 {
     private PageTreeNode? _pageTreeAnchor;
 
+    private string _shownHighlightPage = "";
+
     private bool _pageTreeHoldOpen;
 
     private void PageTreeClick(object sender, MouseButtonEventArgs e)
@@ -174,6 +176,54 @@ public partial class MainWindow
 
             if (node.Children.Count > 0)
                 CollectMarkedPages(node.Children, pages);
+        }
+    }
+
+    private void SyncShownHighlight()
+    {
+        var pageId = LastPage.ShownPageId;
+        if (string.Equals(pageId, _shownHighlightPage, StringComparison.Ordinal))
+            return;
+
+        if (PageTree.ItemsSource is not IEnumerable<PageTreeNode>)
+            return;
+
+        _shownHighlightPage = pageId;
+        ApplyTreeHighlight(pageId);
+    }
+
+    private void CollapseToActivePage()
+    {
+        var tab = SelectedSheetTab();
+        var pageId = tab is null ? LastPage.ShownPageId : tab.PageId ?? "";
+        if (PageTree.ItemsSource is not IEnumerable<PageTreeNode>)
+            return;
+
+        _shownHighlightPage = LastPage.ShownPageId;
+        ApplyTreeHighlight(pageId);
+    }
+
+    private void ApplyTreeHighlight(string pageId)
+    {
+        if (PageTree.ItemsSource is not IEnumerable<PageTreeNode> roots)
+            return;
+
+        var node = pageId.Length == 0 ? null : FindPage(roots, pageId);
+        _pageTreeHoldOpen = true;
+        try
+        {
+            if (node is null)
+            {
+                ClearMarked(roots, null);
+                _pageTreeAnchor = null;
+                return;
+            }
+
+            SelectPageNode(node);
+        }
+        finally
+        {
+            _pageTreeHoldOpen = false;
         }
     }
 }

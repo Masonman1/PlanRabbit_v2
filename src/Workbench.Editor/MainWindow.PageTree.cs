@@ -19,6 +19,7 @@ public partial class MainWindow
         SyncSheetJob();
         _pageTreeEdit = null;
         _pageTreeAnchor = null;
+        _shownHighlightPage = "";
         _pageTreePress = null;
         _pageTreePressNode = null;
         var roots = BuildPageTree();
@@ -50,6 +51,7 @@ public partial class MainWindow
         _pageTreeFilling = true;
         _pageTreeEdit = null;
         _pageTreeAnchor = null;
+        _shownHighlightPage = "";
         _pageTreePress = null;
         _pageTreePressNode = null;
         PageTree.ItemsSource = null;
@@ -105,10 +107,12 @@ public partial class MainWindow
         if (tab is not null && tab.PageId == node.Id && tab.Frame is not null)
         {
             LastPage.SetShown(node.Id);
+            SyncShownHighlight();
             return;
         }
 
         LastPage.SetShown(node.Id);
+        SyncShownHighlight();
         OpenListed(node);
         ReloadInstanceLists();
     }
