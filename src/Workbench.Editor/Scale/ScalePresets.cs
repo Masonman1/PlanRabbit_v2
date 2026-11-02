@@ -198,10 +198,6 @@ public partial class SheetView
 {
     private readonly Dictionary<string, string> _scaleCaption = new();
 
-    private bool _scaleHooked;
-
-    private Menu? _scaleMenu;
-
     private bool _calibrating;
 
     private string _calibratePageId = "";
@@ -231,24 +227,6 @@ public partial class SheetView
 
         _scaleCaption[pageId] = preset.Caption;
         Scale(pageId, preset.FeetPerPaperInch);
-    }
-
-    public Menu ScaleMenu()
-    {
-        var menu = new Menu
-        {
-            HorizontalAlignment = HorizontalAlignment.Left,
-            VerticalAlignment = VerticalAlignment.Top
-        };
-        var scale = new MenuItem { Header = "Scale" };
-        scale.Items.Add(FamilyMenu("Architectural", ScalePresets.Architectural));
-        scale.Items.Add(FamilyMenu("Engineer", ScalePresets.Engineer));
-        scale.Items.Add(FamilyMenu("Ratio", ScalePresets.Ratio));
-        var calibrate = new MenuItem { Header = "Calibrate" };
-        calibrate.Click += (_, _) => BeginCalibrate();
-        scale.Items.Add(calibrate);
-        menu.Items.Add(scale);
-        return menu;
     }
 
     public void BeginCalibrate()
@@ -312,45 +290,6 @@ public partial class SheetView
         var sin = Math.Sin(radians);
         var along = (dx * cos) + (dy * sin);
         return new GeometryPoint(start.X + (along * cos), start.Y + (along * sin));
-    }
-
-    protected override void OnVisualParentChanged(DependencyObject oldParent)
-    {
-        base.OnVisualParentChanged(oldParent);
-        if (_scaleHooked)
-            return;
-
-        _scaleHooked = true;
-        Loaded += (_, _) => EnsureScaleMenu();
-        if (IsLoaded)
-            EnsureScaleMenu();
-    }
-
-    private void EnsureScaleMenu()
-    {
-        if (_scaleMenu is not null || Content is not Grid grid)
-            return;
-
-        _scaleMenu = ScaleMenu();
-        Panel.SetZIndex(_scaleMenu, 2);
-        grid.Children.Add(_scaleMenu);
-    }
-
-    private MenuItem FamilyMenu(string family, IReadOnlyList<ScalePreset> presets)
-    {
-        var menu = new MenuItem { Header = family };
-        foreach (var preset in presets)
-        {
-            if (!string.Equals(preset.Family, family, StringComparison.Ordinal))
-                continue;
-
-            var item = new MenuItem { Header = preset.Label };
-            var chosen = preset;
-            item.Click += (_, _) => ApplyScalePreset(null, chosen);
-            menu.Items.Add(item);
-        }
-
-        return menu;
     }
 
     private void OnCalibrateDown(object sender, MouseButtonEventArgs e)
@@ -493,7 +432,7 @@ public partial class SheetView
         }
     }
 
-    private string ScalePageId()
+    public string ScalePageId()
     {
         if (!string.IsNullOrEmpty(LastPage.ShownPageId))
             return LastPage.ShownPageId;

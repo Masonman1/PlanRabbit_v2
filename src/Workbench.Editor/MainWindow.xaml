@@ -7,7 +7,7 @@
         Title="Plan Workbench Editor" Height="450" Width="800" WindowState="Maximized">
     <DockPanel>
         <Ribbon DockPanel.Dock="Top">
-            <RibbonTab Header="Job">
+            <RibbonTab Header="Home">
                 <RibbonGroup>
                     <RibbonButton x:Name="NewJobItem"
                                   Label="New Job"
@@ -22,6 +22,12 @@
                                   Label="Job Properties"
                                   Click="JobPropertiesClick"
                                   IsEnabled="False" />
+                    <RibbonMenuButton Label="Scale">
+                        <RibbonMenuItem x:Name="ScaleArchitectural" Header="Architectural" />
+                        <RibbonMenuItem x:Name="ScaleEngineer" Header="Engineer" />
+                        <RibbonMenuItem x:Name="ScaleRatio" Header="Ratio" />
+                        <RibbonMenuItem Header="Calibrate" Click="ScaleCalibrateClick" />
+                    </RibbonMenuButton>
                 </RibbonGroup>
             </RibbonTab>
             <RibbonTab Header="Page">
@@ -44,7 +50,7 @@
             <RibbonTab Header="View" />
             <RibbonTab Header="Catalog" />
         </Ribbon>
-        <StatusBar DockPanel.Dock="Bottom">
+        <StatusBar DockPanel.Dock="Bottom" Loaded="StatusToolsLoaded">
             <StatusBarItem>
                 <TextBlock x:Name="StatusPage" />
             </StatusBarItem>
@@ -54,6 +60,33 @@
                              Height="14"
                              IsIndeterminate="False"
                              Visibility="Collapsed" />
+            </StatusBarItem>
+            <StatusBarItem>
+                <TextBlock x:Name="StatusScale" Text="Not to Scale" />
+            </StatusBarItem>
+            <StatusBarItem>
+                <ToggleButton x:Name="FreehandItem"
+                              Content="Freehand"
+                              HorizontalAlignment="Left"
+                              Click="FreehandClick" />
+            </StatusBarItem>
+            <StatusBarItem>
+                <ToggleButton x:Name="BoxItem"
+                              Content="Box"
+                              HorizontalAlignment="Left"
+                              Click="BoxClick" />
+            </StatusBarItem>
+            <StatusBarItem>
+                <ToggleButton x:Name="SnapItem"
+                              Content="Snap"
+                              HorizontalAlignment="Left"
+                              Click="SnapClick" />
+            </StatusBarItem>
+            <StatusBarItem>
+                <ToggleButton x:Name="OrthoItem"
+                              Content="Ortho"
+                              HorizontalAlignment="Left"
+                              Click="OrthoClick" />
             </StatusBarItem>
         </StatusBar>
         <Grid>

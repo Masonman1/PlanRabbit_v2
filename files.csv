@@ -82,11 +82,11 @@ src/Workbench.Editor/MainWindow.PageTree.Edit.cs,196,4957,,
 src/Workbench.Editor/MainWindow.PageTree.Menu.cs,127,3289,,
 src/Workbench.Editor/MainWindow.PageTree.Select.cs,179,4531,,
 src/Workbench.Editor/MainWindow.PageTree.cs,459,11961,Page,Split MainWindow.PageTree.cs by concern. No behavior changes.
-src/Workbench.Editor/MainWindow.StatusBar.cs,132,3113,Job,OK closes New Job after the folder is created. Ingest runs on the main window
+src/Workbench.Editor/MainWindow.StatusBar.cs,265,7419,Job,OK closes New Job after the folder is created. Ingest runs on the main window
 src/Workbench.Editor/MainWindow.Tabs.Load.cs,120,3759,,
 src/Workbench.Editor/MainWindow.Tabs.New.cs,38,926,,
 src/Workbench.Editor/MainWindow.Tabs.cs,605,16629,,
-src/Workbench.Editor/MainWindow.xaml,162,9168,Page,Remove the Page Groups dialog and its menu item. The tree is the only tool.
+src/Workbench.Editor/MainWindow.xaml,195,10840,Page,Remove the Page Groups dialog and its menu item. The tree is the only tool.
 src/Workbench.Editor/MainWindow.xaml.cs,136,3240,,
 src/Workbench.Editor/Ortho/SheetView.Ortho.cs,74,2069,GeometryDraft,Ortho locks the rubber-band to 90 degrees and any checked extra angles
 src/Workbench.Editor/Page/DeletePage.cs,245,6711,Page,Delete Page removes the page row its sections and a last-section instance bag; TIFF deleted only on confirm and only under pages
@@ -124,7 +124,7 @@ src/Workbench.Editor/Record/SheetView.GeometryRecordCircle.cs,27,684,GeometryDra
 src/Workbench.Editor/Record/SheetView.GeometryRecordClick.cs,65,1512,GeometryDraft,Left-click on the sheet adds one point to the open draft
 src/Workbench.Editor/Record/SheetView.GeometryRecordMove.cs,19,519,GeometryDraft,Pointer move while recording draws the rubber-band from the last point
 src/Workbench.Editor/Record/SheetView.GeometryRecordTyped.cs,211,5926,GeometryDraft,An arrow key opens Add Line; OK adds one point from the last point by the typed distance and angle
-src/Workbench.Editor/Scale/ScalePresets.cs,528,16089,PageScale,Scale menu lists Architectural Engineer and Ratio presets; calibrate dialog accepts digits and a fraction
+src/Workbench.Editor/Scale/ScalePresets.cs,467,14243,PageScale,Scale menu lists Architectural Engineer and Ratio presets; calibrate dialog accepts digits and a fraction
 src/Workbench.Editor/Scale/SheetView.Scale.cs,19,472,PageScale,Page scale is set on the current page only
 src/Workbench.Editor/Scale/SheetView.ScaleCalibrate.cs,17,452,PageScale,Calibrate is two clicks then an entered length; stored rate is entered feet divided by paper inches
 src/Workbench.Editor/Select/SheetView.GeometryContext.cs,191,5778,GeometrySection,Right-click a vertex and choose Delete point or Break; Break splits the section into two pieces that share that point
@@ -148,5 +148,5 @@ src/Workbench.Editor/Snap/SheetView.SnapEdge.cs,251,6783,GeometrySection,A rubbe
 src/Workbench.Editor/Tool/MainWindow.ToolArm.cs,18,366,GeometryDraft,Linear tool arm sets the armed tool and starts a new draft
 src/Workbench.Editor/Tool/MainWindow.ToolDisarm.cs,47,989,GeometryDraft,Esc while armed disarms the tool and drops the draft
 src/Workbench.Editor/Tool/MainWindow.ToolPick.cs,249,6864,GeometryDraft,The Linear button opens a pick of the default linear tool then custom linear tools by name; Cancel leaves the tool that was already armed and writes nothing
-src/Workbench.Editor/Tool/SheetView.GeometryDraftKind.cs,72,1866,GeometryDraft,Freehand and Box set the draft kind and drop the open points; the tool stays armed
+src/Workbench.Editor/Tool/SheetView.GeometryDraftKind.cs,24,482,GeometryDraft,Freehand and Box set the draft kind and drop the open points; the tool stays armed
 src/Workbench.Editor/Workbench.Editor.csproj,20,586,,
