@@ -193,18 +193,17 @@ public partial class MainWindow
         if (!guard.Add(node))
             return;
 
-        if (node.Parent is not null)
-        {
-            Reveal(node.Parent, guard);
-            var parentItem = ContainerOf(PageTree, node.Parent);
-            if (parentItem is not null && !parentItem.IsExpanded)
-            {
-                parentItem.IsExpanded = true;
-                parentItem.UpdateLayout();
-            }
-        }
+        if (node.Parent is null)
+            return;
 
-        PageTree.UpdateLayout();
+        Reveal(node.Parent, guard);
+        var parentItem = ContainerOf(PageTree, node.Parent);
+        if (parentItem is null || parentItem.IsExpanded)
+            return;
+
+        // A layout of the whole tree drops IsExpanded on the other folders.
+        parentItem.IsExpanded = true;
+        parentItem.UpdateLayout();
     }
 
     private void RemoveNode(PageTreeNode node)

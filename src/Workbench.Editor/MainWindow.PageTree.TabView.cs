@@ -116,17 +116,24 @@ public partial class MainWindow
 
             LastPage.SetShown(shown.PageId ?? "");
             _pageTreePlace = shown.Place ?? "";
-            if (shown.ExpandedFolders is not null)
-            {
-                SetExpandedFolders(shown.ExpandedFolders);
-                CollapseToActivePage();
-            }
+            var folders = shown.ExpandedFolders;
+            Dispatcher.BeginInvoke(
+                new Action(() => ApplyActiveFolders(folders)),
+                DispatcherPriority.Loaded);
         }
         finally
         {
             _openTabWriteLock--;
             _openTabsRestoring = false;
         }
+    }
+
+    private void ApplyActiveFolders(HashSet<string>? folders)
+    {
+        if (folders is not null)
+            SetExpandedFolders(folders);
+
+        CollapseToActivePage();
     }
 
     private static HashSet<string> KeptFolders(IEnumerable<PageTreeNode> roots, IReadOnlyList<string>? folders)

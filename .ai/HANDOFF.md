@@ -1,3 +1,3 @@
-- Last completed: Persist open sheet tabs and each tab's expanded folders across app close and restart. No JSON blob.
-- Files touched in that change: SCHEMA.md, src/Workbench.Data/OpenTab.cs, src/Workbench.Editor/MainWindow.Tabs.cs, src/Workbench.Editor/MainWindow.PageTree.TabView.cs, src/Workbench.Editor/MainWindow.PageTree.cs, files.csv, .ai/STATUS.md, .ai/HANDOFF.md.
+- Last completed: On job open, the active tab's stored expanded folders are applied. Reveal must not replace that set with only the path to the shown page.
+- Files touched in that change: src/Workbench.Editor/MainWindow.PageTree.TabView.cs, src/Workbench.Editor/MainWindow.PageTree.cs, files.csv, .ai/STATUS.md, .ai/HANDOFF.md.
 - Deviation: none.
