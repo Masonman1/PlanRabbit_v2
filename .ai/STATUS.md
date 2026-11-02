@@ -1,4 +1,4 @@
-Last completed: The highlighted page in the tree is always the page in the active sheet tab. Multi-select stays for the operation. When the shown page changes, or a multi-page operation finishes, the highlight collapses to that page.
+Last completed: Each sheet tab remembers the page-tree folders that are expanded when you leave it, and restores that set when you return. The code does not collapse to a minimal path.
 Next allowed: wait for Jim
-Files: src/Workbench.Editor/MainWindow.PageTree.Select.cs, src/Workbench.Editor/MainWindow.PageTree.cs, src/Workbench.Editor/MainWindow.Tabs.cs, src/Workbench.Editor/Page/RotatePage.cs, files.csv, .ai/HANDOFF.md, .ai/STATUS.md
+Files: src/Workbench.Editor/MainWindow.Tabs.cs, src/Workbench.Editor/MainWindow.PageTree.TabView.cs, files.csv, .ai/HANDOFF.md, .ai/STATUS.md
 Deviation: none

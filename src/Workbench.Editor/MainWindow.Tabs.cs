@@ -155,6 +155,8 @@ public partial class MainWindow
     private SheetTab AddEmptyTab()
     {
         EnsureSheetTabHook();
+        // SelectionChanged is suppressed while the new tab is selected.
+        RememberPageTree(SelectedSheetTab());
         var leaving = SelectedSheetTab()?.View ?? _sheetStandby;
         DisarmSheets();
         var tab = CreateSheetTab();
@@ -175,6 +177,7 @@ public partial class MainWindow
         if (_sheetTabsAdjusting || !ReferenceEquals(e.Source, _sheetTabs))
             return;
 
+        RememberPageTree(SheetTabFrom(e.RemovedItems));
         DisarmSheets();
         var leaving = SheetFrom(e.RemovedItems);
         var arriving = SheetFrom(e.AddedItems) ?? SelectedSheetTab()?.View;
@@ -182,8 +185,8 @@ public partial class MainWindow
         var tab = SelectedSheetTab();
         LastPage.SetShown(tab?.PageId ?? "");
         _pageTreePlace = tab?.Place ?? "";
+        ApplyArrivingPageTree(SheetTabFrom(e.AddedItems) ?? tab);
         StampSheetPlaces();
-        CollapseToActivePage();
         ReloadInstanceLists();
     }
 
@@ -391,6 +394,14 @@ public partial class MainWindow
         return item.Tag is SheetTab tab ? tab.View : item.Content as SheetView;
     }
 
+    private static SheetTab? SheetTabFrom(IList items)
+    {
+        if (items.Count == 0 || items[0] is not TabItem item)
+            return null;
+
+        return item.Tag as SheetTab;
+    }
+
     private void CloseSheetTab(SheetTab tab)
     {
         if (!_sheetTabsOpen.Contains(tab))
@@ -417,6 +428,8 @@ public partial class MainWindow
             MovePaste(tab.View, next?.View ?? SheetStandby());
             LastPage.SetShown(next?.PageId ?? "");
             _pageTreePlace = next?.Place ?? "";
+            // Remove suppresses SelectionChanged, so the tab that remains restores itself.
+            ApplyArrivingPageTree(next);
         }
         else
         {
@@ -523,18 +536,8 @@ public partial class MainWindow
         if (_highlightOpenedTab)
         {
             _highlightOpenedTab = false;
-            var opened = SelectedSheetTab();
-            if (opened is not null && opened.PageId.Length > 0)
-            {
-                CollapseToActivePage();
-                return;
-            }
-
-            if (LastPage.ShownPageId.Length == 0)
-            {
-                CollapseToActivePage();
-                return;
-            }
+            MarkShownPage();
+            return;
         }
 
         SyncShownHighlight();
@@ -604,7 +607,7 @@ public partial class MainWindow
         typeof(SheetView).GetField(name, BindingFlags.Instance | BindingFlags.NonPublic)?.SetValue(view, value);
     }
 
-    private sealed class SheetTab
+    private sealed partial class SheetTab
     {
         public SheetTab(SheetView view, TabItem item, TextBlock title)
         {
