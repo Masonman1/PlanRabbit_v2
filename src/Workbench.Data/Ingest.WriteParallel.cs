@@ -225,7 +225,7 @@ public static partial class Ingest
         if (string.IsNullOrEmpty(directory))
             throw new FileNotFoundException("Raster executable was not found.");
 
-        var executable = Path.Combine(directory, "Workbench.Editor.exe");
+        var executable = Path.Combine(directory, "Workbench.Raster.exe");
         if (!File.Exists(executable))
             throw new FileNotFoundException("Raster executable was not found.", executable);
 

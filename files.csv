@@ -56,7 +56,7 @@ src/Workbench.Domain/Store.cs,10,177,,
 src/Workbench.Domain/ToolTemplate.cs,20,426,,
 src/Workbench.Domain/Workbench.Domain.csproj,13,325,,
 src/Workbench.Editor/App.xaml,8,343,,
-src/Workbench.Editor/App.xaml.cs,25,543,,
+src/Workbench.Editor/App.xaml.cs,19,416,,
 src/Workbench.Editor/AssemblyInfo.cs,10,643,,
 src/Workbench.Editor/Catalog/AddProperty.cs,228,6807,PropertyKey,Add property asks for key label type and unit; writes PropertyKey and that tool bag only
 src/Workbench.Editor/Catalog/CopyTool.cs,197,5727,ToolTemplate,Copy on a default tool asks for a name and copies kind and ToolBag; kind is fixed
@@ -137,7 +137,6 @@ src/Workbench.Editor/Paste/SheetView.GeometryPasteSame.cs,68,1810,GeometryStore.
 src/Workbench.Editor/Properties/InstanceSheet.Length.cs,39,780,GeometryBag,The first row of the instance sheet is Length; its value and formula are blank and cannot be edited; its result is the stored length
 src/Workbench.Editor/Properties/InstanceSheet.Save.cs,12,241,GeometryBag,Save writes the bag values only; it does not write the catalog and does not change the section points or edges
 src/Workbench.Editor/Properties/InstanceSheet.cs,45,1018,GeometryBag,Instance sheet shows bag values as editable and definition formulas as display-only
-src/Workbench.Editor/RasterWorker.cs,16,291,Raster process,
 src/Workbench.Editor/Record/SheetView.GeometryFinishClick.cs,24,564,GeometryStore.WriteSection,Double-click or Enter finishes the draft and writes one section
 src/Workbench.Editor/Record/SheetView.GeometryFinishLastPoint.cs,59,1849,GeometryDraft,Double-click drops one last point that sits within 5 view pixels of the point before it unless that point ends an arc
 src/Workbench.Editor/Record/SheetView.GeometryRecordArc.cs,140,3382,GeometryDraft,Press A while freehand and at least one vertex is stored; the next click is an arc through-point and the click after that is the end
@@ -175,3 +174,5 @@ src/Workbench.Editor/Tool/MainWindow.ToolPick.cs,223,6141,GeometryDraft,The Line
 src/Workbench.Editor/Tool/SheetView.GeometryDraftKind.cs,24,482,GeometryDraft,Freehand and Box set the draft kind and drop the open points; the tool stays armed
 src/Workbench.Editor/View/InvertPage.cs,105,2878,Invert toggle,
 src/Workbench.Editor/Workbench.Editor.csproj,20,586,,
+src/Workbench.Raster/Program.cs,11,181,Raster process,
+src/Workbench.Raster/Workbench.Raster.csproj,28,1088,Raster console exe,
