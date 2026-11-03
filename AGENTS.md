@@ -15,7 +15,7 @@ The report contains only: the exact instruction it cannot satisfy, the file or t
 No suggested fix, no alternative design.
 
 A packet no longer needs an outline row. The Goal line is the concern.
-At the end of every packet, refresh files.csv from src/ and skip bin/ and obj/. The header stays Path,Lines,Size,Owns,Job. One row per file under src/ outside bin/ and obj/. Each file is listed once. Lines is the line count of that file. Size is the file size in bytes. A deleted file is absent. Rows are sorted by path. Owns and Job stay on a path that remains. A new file has empty Owns and Job. A future packet cannot put build output back in the inventory.
+At the end of every packet, refresh files.csv from src/ and skip bin/ and obj/. The header stays Path,Lines,Size,Owns,Job. One row per file under src/ outside bin/ and obj/. Each file is listed once. Lines is the line count of that file. Size is the file size in bytes. A deleted file is absent. Rows are sorted by path. Owns and Job stay on a path that remains. A new file's Owns cell is filled in the packet that creates it. Job may stay empty. A future packet cannot put build output back in the inventory.
 
 When finished:
 - Refresh files.csv from src/ and skip bin/ and obj/.
@@ -35,3 +35,6 @@ When finished:
 - One owner, one place. The Owns column stays the contract. A concern does not grow a helper that another concern needs. Shared helpers still live in their own files. New sheet UI still goes in its own partial. SheetView.xaml.cs, EditorSession.cs, and MainWindow.xaml.cs stay wiring only.
 - Bugs are not outline rows.
 - What is not allowed: keeping an old method and adding a new one beside it; adding a boolean that switches between old and new; copying a block and leaving both; adding a migration path unless the schema change itself is the packet and the old column is removed in that same packet.
+- One concern per file. A second concern is a new file in that packet. There is no line-count cap.
+- No copied helper. If an owner exists, the packet calls it and lists that file. If none exists, the packet creates it and lists every caller.
+- One named apply point. A view effect names the single place that applies it. A second hook is a second path.
