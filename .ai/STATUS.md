@@ -1,4 +1,4 @@
-Last completed: A new page inserts Rotation 0. The TIFF is upright. The PDF /Rotate is applied to the pixels at ingest, not stored as a view rotation.
+Last completed: Raster pages in parallel. Cap is the smallest of ProcessorCount - 1, 1.5 GB divided by the largest page in the set, and 4.
 Next allowed: wait for Jim
-Files: src/Workbench.Data/Ingest.WriteTiff.cs, SCHEMA.md, files.csv, .ai/HANDOFF.md, .ai/STATUS.md
+Files: src/Workbench.Data/Ingest.WriteTiff.cs, src/Workbench.Data/Ingest.WriteParallel.cs, files.csv, .ai/HANDOFF.md, .ai/STATUS.md
 Deviation: none

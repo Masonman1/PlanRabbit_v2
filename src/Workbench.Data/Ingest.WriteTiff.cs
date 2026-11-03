@@ -20,6 +20,7 @@ public static partial class Ingest
     private const int PaletteBucketLimit = 400;
     private const int PaletteColors = 256;
     private const double PointsPerInch = 72;
+    private static readonly object TiffNames = new();
 
     internal static void WriteTiff(
         string jobPath,
@@ -33,14 +34,15 @@ public static partial class Ingest
         {
             var sourcePages = ReadPages(plan.FullPath);
             var stem = FileNameSanitizer.Sanitize(Path.GetFileNameWithoutExtension(plan.FullPath));
-            foreach (var sourcePage in sourcePages)
-            {
-                var title = plan.Title ?? (sourcePages.Count == 1
-                    ? stem
-                    : stem + "_p" + sourcePage.Number.ToString("000", CultureInfo.InvariantCulture));
-                onPage?.Invoke(title);
-                rows.Add(WritePage(jobPath, pagesDirectory, plan.RelativePath, sourcePage, title, createdTiffs));
-            }
+            rows.AddRange(WriteParallel(
+                jobPath,
+                pagesDirectory,
+                plan.RelativePath,
+                plan.Title,
+                stem,
+                sourcePages,
+                createdTiffs,
+                onPage));
         }
 
         if (rows.Count == 0)
@@ -75,8 +77,14 @@ public static partial class Ingest
     {
         var pixelWidth = DevicePixels(sourcePage.WidthPoints);
         var pixelHeight = DevicePixels(sourcePage.HeightPoints);
-        var tiffPath = TiffPath(pagesDirectory, FileNameSanitizer.Sanitize(title));
-        createdTiffs.Add(tiffPath);
+        string tiffPath;
+        lock (TiffNames)
+        {
+            tiffPath = TiffPath(pagesDirectory, FileNameSanitizer.Sanitize(title));
+            createdTiffs.Add(tiffPath);
+            // The file exists before the lock drops so the next page cannot take this name.
+            File.WriteAllBytes(tiffPath, Array.Empty<byte>());
+        }
 
         var options = new RenderOptions(
             Dpi: Dpi,
