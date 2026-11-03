@@ -32,10 +32,15 @@ public static partial class Ingest
             while ((failure is null && next < sourcePages.Count) || live.Count > 0)
             {
                 var slot = FinishedSlot(live);
+                ReportStarter(onPage, "FinishedSlot " + slot.ToString(CultureInfo.InvariantCulture), live.Count);
                 if (slot < 0
                     && live.Count > 0
                     && (failure is not null || live.Count >= cap || next >= sourcePages.Count))
+                {
+                    ReportStarter(onPage, "entered WaitForAnyExit", live.Count);
                     slot = WaitForAnyExit(live);
+                    ReportStarter(onPage, "left WaitForAnyExit " + slot.ToString(CultureInfo.InvariantCulture), live.Count);
+                }
 
                 if (slot >= 0)
                 {
@@ -59,6 +64,7 @@ public static partial class Ingest
 
                 try
                 {
+                    ReportStarter(onPage, "about to start", live.Count);
                     live.Add(StartRaster(
                         executable,
                         jobPath,
@@ -71,6 +77,7 @@ public static partial class Ingest
                         createdTiffs,
                         onPage));
                     next++;
+                    ReportStarter(onPage, "StartRaster returned", live.Count);
                     ReportFlight(onPage, cap, live.Count);
                 }
                 catch (Exception error)
@@ -96,6 +103,45 @@ public static partial class Ingest
             cap.ToString(CultureInfo.InvariantCulture)
             + " live "
             + live.ToString(CultureInfo.InvariantCulture));
+    }
+
+    private static void ReportStarter(Action<string>? onPage, string point, int live)
+    {
+        onPage?.Invoke(
+            DateTime.Now.ToString("HH:mm:ss.fff", CultureInfo.InvariantCulture)
+            + " "
+            + point
+            + " live "
+            + live.ToString(CultureInfo.InvariantCulture));
+    }
+
+    private static void ReportPageEnd(Action<string>? onPage, string title, Process? process)
+    {
+        var ended = DateTime.Now;
+        onPage?.Invoke(
+            title
+            + " end "
+            + ended.ToString("HH:mm:ss.fff", CultureInfo.InvariantCulture)
+            + " exit "
+            + RasterExitCode(process));
+    }
+
+    private static string RasterExitCode(Process? process)
+    {
+        if (process is null)
+            return "none";
+
+        try
+        {
+            if (!process.HasExited)
+                return "none";
+
+            return process.ExitCode.ToString(CultureInfo.InvariantCulture);
+        }
+        catch (Exception error) when (error is InvalidOperationException or ObjectDisposedException)
+        {
+            return "none";
+        }
     }
 
     private static int FinishedSlot(List<RunningRaster> live)
@@ -149,11 +195,16 @@ public static partial class Ingest
             }
             finally
             {
-                DeleteCreated(new List<string> { running.Request.ResultPath });
-                running.Process.Dispose();
-                running.Done.Dispose();
-                var ended = DateTime.Now;
-                onPage?.Invoke(running.Title + " end " + ended.ToString("HH:mm:ss.fff", CultureInfo.InvariantCulture));
+                try
+                {
+                    DeleteCreated(new List<string> { running.Request.ResultPath });
+                    ReportPageEnd(onPage, running.Title, running.Process);
+                }
+                finally
+                {
+                    running.Process.Dispose();
+                    running.Done.Dispose();
+                }
             }
         }
 
@@ -368,14 +419,19 @@ public static partial class Ingest
                 catch (Exception error) when (error is InvalidOperationException or System.ComponentModel.Win32Exception)
                 {
                 }
-
-                owned.Dispose();
             }
 
-            running?.Done.Dispose();
-            DeleteCreated(new List<string> { resultPath });
-            var ended = DateTime.Now;
-            onPage?.Invoke(title + " end " + ended.ToString("HH:mm:ss.fff", CultureInfo.InvariantCulture));
+            try
+            {
+                ReportPageEnd(onPage, title, owned);
+            }
+            finally
+            {
+                owned?.Dispose();
+                running?.Done.Dispose();
+                DeleteCreated(new List<string> { resultPath });
+            }
+
             throw;
         }
     }
@@ -410,8 +466,7 @@ public static partial class Ingest
             DeleteCreated(new List<string> { running.Request.ResultPath });
             try
             {
-                var ended = DateTime.Now;
-                onPage?.Invoke(running.Title + " end " + ended.ToString("HH:mm:ss.fff", CultureInfo.InvariantCulture));
+                ReportPageEnd(onPage, running.Title, running.Process);
             }
             finally
             {

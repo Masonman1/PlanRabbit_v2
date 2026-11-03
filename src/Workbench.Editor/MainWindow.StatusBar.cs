@@ -1,4 +1,6 @@
 using System.ComponentModel;
+using System.Diagnostics;
+using System.Globalization;
 using System.IO;
 using System.Windows;
 using System.Windows.Controls;
@@ -206,7 +208,16 @@ public partial class MainWindow
     {
         try
         {
+            var started = Stopwatch.StartNew();
             Dispatcher.Invoke(() => ShowStatus(page));
+            var blocked = started.ElapsedMilliseconds.ToString(CultureInfo.InvariantCulture);
+            Dispatcher.Invoke(() =>
+            {
+                if (string.IsNullOrEmpty(StatusPage.Text))
+                    StatusPage.Text = blocked + " ms";
+                else
+                    StatusPage.Text += " " + blocked + " ms";
+            });
         }
         catch (InvalidOperationException)
         {
