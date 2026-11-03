@@ -55,51 +55,57 @@ public partial class IngestProgress : Window
     private void Import()
     {
         var failed = false;
+        Ingest.RasterProgress = ReceiveRaster;
         try
         {
-            Ingest.Import(_folder, _pdfs, OnPage);
-        }
-        catch (Exception)
-        {
-            failed = true;
-            MainWindow.DeleteNewFolder(_folder);
-        }
+            try
+            {
+                Ingest.Import(_folder, _pdfs);
+            }
+            catch (Exception)
+            {
+                failed = true;
+                MainWindow.DeleteNewFolder(_folder);
+            }
 
+            try
+            {
+                Dispatcher.Invoke(() => Finish(failed));
+            }
+            catch (InvalidOperationException)
+            {
+            }
+        }
+        finally
+        {
+            Ingest.RasterProgress = null;
+        }
+    }
+
+    private void ReceiveRaster(Ingest.RasterPage page)
+    {
+        var time = DateTime.Now.ToString("HH:mm:ss.fff", CultureInfo.InvariantCulture);
         try
         {
-            Dispatcher.Invoke(() => Finish(failed));
+            Dispatcher.Invoke(() => ApplyRaster(page, time));
         }
         catch (InvalidOperationException)
         {
         }
     }
 
-    private void OnPage(string message)
+    private void ApplyRaster(Ingest.RasterPage page, string time)
     {
-        try
+        if (!page.Ended)
         {
-            Dispatcher.Invoke(() => ApplyMessage(message));
-        }
-        catch (InvalidOperationException)
-        {
-        }
-    }
-
-    private void ApplyMessage(string message)
-    {
-        if (TryPageStart(message, out var name, out var time))
-        {
-            _rows.Add(new PageLine(name, time));
+            _rows.Add(new PageLine(page.Title, time));
             return;
         }
-
-        if (!TryPageEnd(message, out name, out time, out var status))
-            return;
 
         PageLine? row = null;
         foreach (var candidate in _rows)
         {
-            if (!string.Equals(candidate.Name, name, StringComparison.Ordinal) || candidate.End.Length != 0)
+            if (!string.Equals(candidate.Name, page.Title, StringComparison.Ordinal) || candidate.End.Length != 0)
                 continue;
 
             row = candidate;
@@ -108,12 +114,12 @@ public partial class IngestProgress : Window
 
         if (row is null)
         {
-            row = new PageLine(name, "");
+            row = new PageLine(page.Title, "");
             _rows.Add(row);
         }
 
         row.End = time;
-        row.Status = status;
+        row.Status = page.ExitCode?.ToString(CultureInfo.InvariantCulture) ?? "none";
     }
 
     private void Finish(bool importFailed)
@@ -200,58 +206,6 @@ public partial class IngestProgress : Window
         }
 
         return text.ToString();
-    }
-
-    private static bool TryPageStart(string message, out string name, out string time)
-    {
-        name = "";
-        time = "";
-        const string marker = " start ";
-        var split = message.LastIndexOf(marker, StringComparison.Ordinal);
-        if (split < 0)
-            return false;
-
-        time = message[(split + marker.Length)..];
-        if (!IsClock(time))
-            return false;
-
-        name = message[..split];
-        return true;
-    }
-
-    private static bool TryPageEnd(string message, out string name, out string time, out string status)
-    {
-        name = "";
-        time = "";
-        status = "";
-        const string exitMarker = " exit ";
-        var exitAt = message.LastIndexOf(exitMarker, StringComparison.Ordinal);
-        if (exitAt < 0)
-            return false;
-
-        status = message[(exitAt + exitMarker.Length)..];
-        var head = message[..exitAt];
-        const string endMarker = " end ";
-        var endAt = head.LastIndexOf(endMarker, StringComparison.Ordinal);
-        if (endAt < 0)
-            return false;
-
-        time = head[(endAt + endMarker.Length)..];
-        if (!IsClock(time))
-            return false;
-
-        name = head[..endAt];
-        return true;
-    }
-
-    private static bool IsClock(string value)
-    {
-        return DateTime.TryParseExact(
-            value,
-            "HH:mm:ss.fff",
-            CultureInfo.InvariantCulture,
-            DateTimeStyles.None,
-            out _);
     }
 
     private sealed class PageLine : INotifyPropertyChanged

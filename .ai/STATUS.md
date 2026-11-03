@@ -1,4 +1,4 @@
-Last completed: After New Job OK with PDFs, a progress dialog shows a table of pages and requires OK. Status bar gets no job-creation lines.
+Last completed: Clean up the multi-core raster feature. Remove temporary instrumentation, drop the string protocol, and put each concern in one owner.
 Next allowed: wait for Jim
-Files: src/Workbench.Editor/Job/IngestProgress.xaml, src/Workbench.Editor/Job/IngestProgress.xaml.cs, src/Workbench.Editor/MainWindow.xaml.cs, src/Workbench.Editor/MainWindow.StatusBar.cs, files.csv, .ai/HANDOFF.md, .ai/STATUS.md
+Files: src/Workbench.Data/Ingest.WriteParallel.cs, src/Workbench.Data/Ingest.RasterChild.cs, src/Workbench.Data/Ingest.WriteTiff.cs, src/Workbench.Editor/Job/IngestProgress.xaml.cs, src/Workbench.Editor/Job/JobFolder.Ops.cs, src/Workbench.Editor/MainWindow.StatusBar.cs, files.csv, .ai/HANDOFF.md, .ai/STATUS.md
 Deviation: none

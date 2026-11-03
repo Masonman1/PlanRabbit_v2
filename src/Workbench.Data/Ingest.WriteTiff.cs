@@ -53,7 +53,7 @@ public static partial class Ingest
             pagesDirectory,
             pages,
             createdTiffs,
-            onPage);
+            RasterProgress);
         if (rows.Count == 0)
             return;
 

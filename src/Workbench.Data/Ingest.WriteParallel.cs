@@ -8,8 +8,10 @@ public static partial class Ingest
     private const long ParallelByteBudget = (long)(1.5 * 1024 * 1024 * 1024);
     private const int ParallelWorkerLimit = 4;
     private const int RasterBytesPerPixel = 4;
-    private const string RasterArgument = "raster";
-    private const int RasterArgCount = 8;
+
+    public readonly record struct RasterPage(string Title, bool Ended, int? ExitCode);
+
+    public static Action<RasterPage>? RasterProgress { get; set; }
 
     private readonly record struct ParallelPage(
         string SourcePath,
@@ -23,7 +25,7 @@ public static partial class Ingest
         string pagesDirectory,
         IReadOnlyList<ParallelPage> pages,
         List<string> createdTiffs,
-        Action<string>? onPage)
+        Action<RasterPage>? progress)
     {
         var rows = new PageRow[pages.Count];
         var cap = ParallelCap(pages);
@@ -36,15 +38,10 @@ public static partial class Ingest
             while ((failure is null && next < pages.Count) || live.Count > 0)
             {
                 var slot = FinishedSlot(live);
-                ReportStarter(onPage, "FinishedSlot " + slot.ToString(CultureInfo.InvariantCulture), live.Count);
                 if (slot < 0
                     && live.Count > 0
                     && (failure is not null || live.Count >= cap || next >= pages.Count))
-                {
-                    ReportStarter(onPage, "entered WaitForAnyExit", live.Count);
                     slot = WaitForAnyExit(live);
-                    ReportStarter(onPage, "left WaitForAnyExit " + slot.ToString(CultureInfo.InvariantCulture), live.Count);
-                }
 
                 if (slot >= 0)
                 {
@@ -52,14 +49,13 @@ public static partial class Ingest
                     live.RemoveAt(slot);
                     try
                     {
-                        rows[finished.Index] = FinishRaster(finished, jobPath, onPage);
+                        rows[finished.Index] = FinishRaster(finished, jobPath, progress);
                     }
                     catch (Exception error)
                     {
                         failure ??= error;
                     }
 
-                    ReportFlight(onPage, cap, live.Count);
                     continue;
                 }
 
@@ -68,7 +64,6 @@ public static partial class Ingest
 
                 try
                 {
-                    ReportStarter(onPage, "about to start", live.Count);
                     live.Add(StartRaster(
                         executable,
                         jobPath,
@@ -76,10 +71,8 @@ public static partial class Ingest
                         pages[next],
                         next,
                         createdTiffs,
-                        onPage));
+                        progress));
                     next++;
-                    ReportStarter(onPage, "StartRaster returned", live.Count);
-                    ReportFlight(onPage, cap, live.Count);
                 }
                 catch (Exception error)
                 {
@@ -89,7 +82,7 @@ public static partial class Ingest
         }
         finally
         {
-            StopRemaining(live, onPage);
+            StopRemaining(live, progress);
         }
 
         if (failure is not null)
@@ -98,50 +91,30 @@ public static partial class Ingest
         return new List<PageRow>(rows);
     }
 
-    private static void ReportFlight(Action<string>? onPage, int cap, int live)
+    private static void ReportRasterPage(Action<RasterPage>? progress, string title, bool ended, Process? process)
     {
-        onPage?.Invoke(
-            cap.ToString(CultureInfo.InvariantCulture)
-            + " live "
-            + live.ToString(CultureInfo.InvariantCulture));
+        int? exitCode = null;
+        if (ended)
+            exitCode = RasterExitCode(process);
+
+        progress?.Invoke(new RasterPage(title, ended, exitCode));
     }
 
-    private static void ReportStarter(Action<string>? onPage, string point, int live)
-    {
-        onPage?.Invoke(
-            DateTime.Now.ToString("HH:mm:ss.fff", CultureInfo.InvariantCulture)
-            + " "
-            + point
-            + " live "
-            + live.ToString(CultureInfo.InvariantCulture));
-    }
-
-    private static void ReportPageEnd(Action<string>? onPage, string title, Process? process)
-    {
-        var ended = DateTime.Now;
-        onPage?.Invoke(
-            title
-            + " end "
-            + ended.ToString("HH:mm:ss.fff", CultureInfo.InvariantCulture)
-            + " exit "
-            + RasterExitCode(process));
-    }
-
-    private static string RasterExitCode(Process? process)
+    private static int? RasterExitCode(Process? process)
     {
         if (process is null)
-            return "none";
+            return null;
 
         try
         {
             if (!process.HasExited)
-                return "none";
+                return null;
 
-            return process.ExitCode.ToString(CultureInfo.InvariantCulture);
+            return process.ExitCode;
         }
         catch (Exception error) when (error is InvalidOperationException or ObjectDisposedException)
         {
-            return "none";
+            return null;
         }
     }
 
@@ -179,7 +152,7 @@ public static partial class Ingest
         }
     }
 
-    private static void StopRemaining(List<RunningRaster> live, Action<string>? onPage)
+    private static void StopRemaining(List<RunningRaster> live, Action<RasterPage>? progress)
     {
         for (var index = live.Count - 1; index >= 0; index--)
         {
@@ -199,7 +172,7 @@ public static partial class Ingest
                 try
                 {
                     DeleteCreated(new List<string> { running.Request.ResultPath });
-                    ReportPageEnd(onPage, running.Title, running.Process);
+                    ReportRasterPage(progress, running.Title, true, running.Process);
                 }
                 finally
                 {
@@ -237,91 +210,6 @@ public static partial class Ingest
         return (int)cap;
     }
 
-    public static bool IsRasterArgument(IReadOnlyList<string> args)
-    {
-        return args.Count > 0 && string.Equals(args[0], RasterArgument, StringComparison.Ordinal);
-    }
-
-    public static int ExecuteRaster(string[] args)
-    {
-        string? resultPath = null;
-        try
-        {
-            var request = ParseRaster(args);
-            resultPath = request.ResultPath;
-            var photometric = WritePage(request.JobPath, request.SourcePath, request.Page, request.TiffPath);
-            File.WriteAllText(resultPath, photometric);
-            return 0;
-        }
-        catch (Exception error)
-        {
-            if (!string.IsNullOrEmpty(resultPath))
-            {
-                try
-                {
-                    File.WriteAllText(resultPath, error.Message);
-                }
-                catch (Exception writeError) when (writeError is IOException or UnauthorizedAccessException)
-                {
-                }
-            }
-
-            return 1;
-        }
-    }
-
-    private static string RasterExecutable()
-    {
-        var location = typeof(Ingest).Assembly.Location;
-        var directory = Path.GetDirectoryName(location);
-        if (string.IsNullOrEmpty(directory))
-            throw new FileNotFoundException("Raster executable was not found.");
-
-        var executable = Path.Combine(directory, "Workbench.Raster.exe");
-        if (!File.Exists(executable))
-            throw new FileNotFoundException("Raster executable was not found.", executable);
-
-        return executable;
-    }
-
-    private readonly record struct RasterRequest(
-        string JobPath,
-        string SourcePath,
-        SourcePage Page,
-        string TiffPath,
-        string ResultPath);
-
-    private static string[] ArgumentsFor(RasterRequest request)
-    {
-        return new[]
-        {
-            RasterArgument,
-            request.JobPath,
-            request.SourcePath,
-            request.Page.Number.ToString(CultureInfo.InvariantCulture),
-            request.Page.WidthPoints.ToString("R", CultureInfo.InvariantCulture),
-            request.Page.HeightPoints.ToString("R", CultureInfo.InvariantCulture),
-            request.TiffPath,
-            request.ResultPath
-        };
-    }
-
-    private static RasterRequest ParseRaster(string[] args)
-    {
-        if (args.Length != RasterArgCount || !IsRasterArgument(args))
-            throw new InvalidOperationException("Raster arguments are incomplete.");
-
-        return new RasterRequest(
-            args[1],
-            args[2],
-            new SourcePage(
-                int.Parse(args[3], NumberStyles.Integer, CultureInfo.InvariantCulture),
-                double.Parse(args[4], NumberStyles.Float, CultureInfo.InvariantCulture),
-                double.Parse(args[5], NumberStyles.Float, CultureInfo.InvariantCulture)),
-            args[6],
-            args[7]);
-    }
-
     private sealed class RunningRaster
     {
         public RunningRaster(int index, string title, RasterRequest request, Process process)
@@ -350,14 +238,13 @@ public static partial class Ingest
         ParallelPage page,
         int index,
         List<string> createdTiffs,
-        Action<string>? onPage)
+        Action<RasterPage>? progress)
     {
         var sourcePage = page.Page;
         var title = page.Title ?? (page.PlanPageCount == 1
             ? page.Stem
             : page.Stem + "_p" + sourcePage.Number.ToString("000", CultureInfo.InvariantCulture));
-        var started = DateTime.Now;
-        onPage?.Invoke(title + " start " + started.ToString("HH:mm:ss.fff", CultureInfo.InvariantCulture));
+        ReportRasterPage(progress, title, false, null);
         var resultPath = Path.GetTempFileName();
         Process? process = null;
         RunningRaster? running = null;
@@ -421,7 +308,7 @@ public static partial class Ingest
 
             try
             {
-                ReportPageEnd(onPage, title, owned);
+                ReportRasterPage(progress, title, true, owned);
             }
             finally
             {
@@ -437,7 +324,7 @@ public static partial class Ingest
     private static PageRow FinishRaster(
         RunningRaster running,
         string jobPath,
-        Action<string>? onPage)
+        Action<RasterPage>? progress)
     {
         try
         {
@@ -463,7 +350,7 @@ public static partial class Ingest
             DeleteCreated(new List<string> { running.Request.ResultPath });
             try
             {
-                ReportPageEnd(onPage, running.Title, running.Process);
+                ReportRasterPage(progress, running.Title, true, running.Process);
             }
             finally
             {
