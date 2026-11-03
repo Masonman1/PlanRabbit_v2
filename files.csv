@@ -88,10 +88,11 @@ src/Workbench.Editor/MainWindow.PageTree.Drag.cs,499,13898,,
 src/Workbench.Editor/MainWindow.PageTree.DragMark.cs,115,3338,,
 src/Workbench.Editor/MainWindow.PageTree.DragScroll.cs,120,2944,,
 src/Workbench.Editor/MainWindow.PageTree.Edit.cs,196,4957,,
+src/Workbench.Editor/MainWindow.PageTree.Expand.cs,74,1738,,
 src/Workbench.Editor/MainWindow.PageTree.Menu.cs,127,3289,,
 src/Workbench.Editor/MainWindow.PageTree.Select.cs,229,5849,,
 src/Workbench.Editor/MainWindow.PageTree.TabView.cs,326,9189,,
-src/Workbench.Editor/MainWindow.PageTree.cs,500,12913,Page,Split MainWindow.PageTree.cs by concern. No behavior changes.
+src/Workbench.Editor/MainWindow.PageTree.cs,433,11293,Page,Split MainWindow.PageTree.cs by concern. No behavior changes.
 src/Workbench.Editor/MainWindow.StatusBar.cs,265,7419,Job,OK closes New Job after the folder is created. Ingest runs on the main window
 src/Workbench.Editor/MainWindow.Tabs.Drag.cs,215,5975,,
 src/Workbench.Editor/MainWindow.Tabs.Load.cs,120,3759,,

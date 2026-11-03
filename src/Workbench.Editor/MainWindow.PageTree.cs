@@ -87,38 +87,6 @@ public partial class MainWindow
         RenameSheetTab(renamed.Id, renamed.Title, renamed.FilePath);
     }
 
-    private void ExpandFoldersClick(object sender, RoutedEventArgs e)
-    {
-        _openTabWriteLock++;
-        try
-        {
-            PageTree.UpdateLayout();
-            ExpandAll(PageTree);
-        }
-        finally
-        {
-            _openTabWriteLock--;
-        }
-
-        SaveOpenTabs();
-    }
-
-    private void CollapseFoldersClick(object sender, RoutedEventArgs e)
-    {
-        _openTabWriteLock++;
-        try
-        {
-            PageTree.UpdateLayout();
-            CollapseAll(PageTree);
-        }
-        finally
-        {
-            _openTabWriteLock--;
-        }
-
-        SaveOpenTabs();
-    }
-
     private void PageTreeSelected(object sender, RoutedPropertyChangedEventArgs<object> e)
     {
         if (_pageTreeFilling || _pageTreeHoldOpen)
@@ -223,41 +191,6 @@ public partial class MainWindow
         var item = ContainerOf(PageTree, node);
         if (item is not null)
             item.IsSelected = true;
-    }
-
-    private static void ExpandAll(ItemsControl parent)
-    {
-        parent.UpdateLayout();
-        foreach (var item in parent.Items)
-        {
-            if (item is not PageTreeNode node || !node.IsFolder)
-                continue;
-
-            if (parent.ItemContainerGenerator.ContainerFromItem(item) is not TreeViewItem container)
-                continue;
-
-            container.IsExpanded = true;
-            container.UpdateLayout();
-            ExpandAll(container);
-        }
-    }
-
-    private static void CollapseAll(ItemsControl parent)
-    {
-        parent.UpdateLayout();
-        foreach (var item in parent.Items)
-        {
-            if (item is not PageTreeNode node || !node.IsFolder)
-                continue;
-
-            if (parent.ItemContainerGenerator.ContainerFromItem(item) is not TreeViewItem container)
-                continue;
-
-            if (container.IsExpanded)
-                CollapseAll(container);
-
-            container.IsExpanded = false;
-        }
     }
 
     private static int FolderInsertIndex(ObservableCollection<PageTreeNode> siblings)

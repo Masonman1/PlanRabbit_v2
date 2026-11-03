@@ -1,3 +1,3 @@
-- Last completed: Move legend row-building out of Legend.cs into its own partial. No behavior change.
-- Files touched in that change: src/Workbench.Editor/Page/Legend.cs, src/Workbench.Editor/Page/Legend.Rows.cs, files.csv, .ai/HANDOFF.md, .ai/STATUS.md.
+- Last completed: Move page-tree expand and collapse out of MainWindow.PageTree.cs into its own partial. No behavior change.
+- Files touched in that change: src/Workbench.Editor/MainWindow.PageTree.cs, src/Workbench.Editor/MainWindow.PageTree.Expand.cs, files.csv, .ai/HANDOFF.md, .ai/STATUS.md.
 - Deviation: none.
