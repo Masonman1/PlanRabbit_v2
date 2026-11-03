@@ -266,63 +266,6 @@ public partial class MoveJob : Window
             && CheckedJobs().Count > 0;
     }
 
-    private List<Choice> CheckedJobs()
-    {
-        var chosen = new List<Choice>();
-        foreach (var item in JobList.Items)
-        {
-            if (item is not CheckBox box || box.Tag is not Choice choice || box.IsChecked != true)
-                continue;
-
-            choice.Checked = true;
-            chosen.Add(choice);
-        }
-
-        return chosen;
-    }
-
-    private void CaptureChecks()
-    {
-        foreach (var item in JobList.Items)
-        {
-            if (item is not CheckBox box || box.Tag is not Choice choice)
-                continue;
-
-            choice.Checked = box.IsChecked == true;
-            Remember(choice);
-        }
-    }
-
-    private Choice ToChoice(JobRecord job)
-    {
-        var folder = job.FolderPath ?? "";
-        var choice = new Choice
-        {
-            Number = job.Number,
-            Name = job.Name ?? "",
-            FolderPath = folder,
-            Checked = StartsChecked(folder)
-        };
-        Remember(choice);
-        return choice;
-    }
-
-    private bool StartsChecked(string folder)
-    {
-        if (JobStore.TryCanonical(folder, out var key) && _checked.TryGetValue(key, out var stored))
-            return stored;
-
-        return JobStore.PathsEqual(folder, JobStore.OpenFolder);
-    }
-
-    private void Remember(Choice choice)
-    {
-        if (!JobStore.TryCanonical(choice.FolderPath, out var key))
-            return;
-
-        _checked[key] = choice.Checked;
-    }
-
     private static string OpenJobStore(IReadOnlyList<Store> stores)
     {
         var open = JobStore.OpenFolder;
@@ -388,16 +331,5 @@ public partial class MoveJob : Window
     {
         if (window is MainWindow main)
             main.Sheet.DropPageFiles();
-    }
-
-    private sealed class Choice
-    {
-        public bool Checked { get; set; }
-
-        public long Number { get; set; }
-
-        public string Name { get; set; } = "";
-
-        public string FolderPath { get; set; } = "";
     }
 }
