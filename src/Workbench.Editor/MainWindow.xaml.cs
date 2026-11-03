@@ -37,7 +37,6 @@ public partial class MainWindow : Window
 
     private void RefreshCommands()
     {
-        NewJobItem.IsEnabled = !IngestRunning;
         AddPagesItem.IsEnabled = AddPages.JobReady();
         JobPropertiesItem.IsEnabled = OpenJob.IsOpen;
         MoveJobItem.IsEnabled = OpenJob.CanMove();
@@ -47,9 +46,6 @@ public partial class MainWindow : Window
 
     private void NewJobClick(object sender, RoutedEventArgs e)
     {
-        if (IngestRunning)
-            return;
-
         var dialog = new NewJob
         {
             Owner = this
@@ -60,7 +56,15 @@ public partial class MainWindow : Window
         if (dialog.Pdfs.Count == 0)
             OpenNewJob(dialog.Folder, dialog.StorePath);
         else
-            StartJobIngest(dialog.Folder, dialog.StorePath, dialog.Pdfs);
+        {
+            var progress = new IngestProgress(dialog.Folder, dialog.Pdfs)
+            {
+                Owner = this
+            };
+            if (progress.ShowDialog() == true)
+                OpenNewJob(dialog.Folder, dialog.StorePath);
+        }
+
         RefreshCommands();
     }
 
