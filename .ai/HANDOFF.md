@@ -1,3 +1,3 @@
-- Last completed: Add the three cleanup rules to AGENTS.md. A new file fills Owns in the packet that creates it.
-- Files touched in that change: AGENTS.md, files.csv, .ai/HANDOFF.md, .ai/STATUS.md.
+- Last completed: Remove two uncalled leftovers. TryLegendBox and PageOpen. Keep the SheetView constructor.
+- Files touched in that change: src/Workbench.Editor/Page/Legend.cs, src/Workbench.Editor/Page/SheetView.PageOpen.cs, files.csv, .ai/HANDOFF.md, .ai/STATUS.md.
 - Deviation: none.

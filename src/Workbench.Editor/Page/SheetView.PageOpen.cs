@@ -13,9 +13,4 @@ public partial class SheetView
     }
 
     public IReadOnlyList<GeometrySection> Sections { get; private set; } = new List<GeometrySection>();
-
-    public void PageOpen(string pageId)
-    {
-        Sections = _geometryStore.LoadPage(pageId);
-    }
 }

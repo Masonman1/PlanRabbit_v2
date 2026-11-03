@@ -95,15 +95,6 @@ public partial class SheetView
         }
     }
 
-    public bool TryLegendBox(string? pageId, out Rect box)
-    {
-        if (pageId is not null && _legendBox.TryGetValue(pageId, out box))
-            return true;
-
-        box = Rect.Empty;
-        return false;
-    }
-
     public IReadOnlyList<LegendRow> LegendRows(string? pageId)
     {
         var rows = new List<LegendRow>();
