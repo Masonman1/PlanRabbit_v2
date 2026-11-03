@@ -142,7 +142,8 @@ src/Workbench.Editor/Record/SheetView.GeometryRecordCircle.cs,27,684,GeometryDra
 src/Workbench.Editor/Record/SheetView.GeometryRecordClick.cs,65,1512,GeometryDraft,Left-click on the sheet adds one point to the open draft
 src/Workbench.Editor/Record/SheetView.GeometryRecordMove.cs,19,519,GeometryDraft,Pointer move while recording draws the rubber-band from the last point
 src/Workbench.Editor/Record/SheetView.GeometryRecordTyped.cs,211,5926,GeometryDraft,An arrow key opens Add Line; OK adds one point from the last point by the typed distance and angle
-src/Workbench.Editor/Scale/ScalePresets.cs,467,14243,PageScale,Scale menu lists Architectural Engineer and Ratio presets; calibrate dialog accepts digits and a fraction
+src/Workbench.Editor/Scale/CalibrateDialog.cs,85,2276,,
+src/Workbench.Editor/Scale/ScalePresets.cs,386,12049,PageScale,Scale menu lists Architectural Engineer and Ratio presets; calibrate dialog accepts digits and a fraction
 src/Workbench.Editor/Scale/SheetView.Scale.cs,19,472,PageScale,Page scale is set on the current page only
 src/Workbench.Editor/Scale/SheetView.ScaleCalibrate.cs,17,452,PageScale,Calibrate is two clicks then an entered length; stored rate is entered feet divided by paper inches
 src/Workbench.Editor/Select/SheetView.GeometryContext.cs,191,5778,GeometrySection,Right-click a vertex and choose Delete point or Break; Break splits the section into two pieces that share that point
