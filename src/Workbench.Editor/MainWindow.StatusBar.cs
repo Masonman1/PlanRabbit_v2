@@ -28,6 +28,7 @@ public partial class MainWindow
             return;
 
         _statusToolsReady = true;
+        SheetView.VertexSnap = new AppPreference().ReadSnap();
         FillScaleFamily(ScaleArchitectural, ScalePresets.Architectural);
         FillScaleFamily(ScaleEngineer, ScalePresets.Engineer);
         FillScaleFamily(ScaleRatio, ScalePresets.Ratio);
@@ -89,7 +90,9 @@ public partial class MainWindow
 
     private void SnapClick(object sender, RoutedEventArgs e)
     {
-        Sheet.VertexSnap = SnapItem.IsChecked == true;
+        var on = SnapItem.IsChecked == true;
+        new AppPreference().WriteSnap(on);
+        SheetView.VertexSnap = on;
     }
 
     private void OrthoClick(object sender, RoutedEventArgs e)
@@ -134,7 +137,7 @@ public partial class MainWindow
 
         SetToggle(FreehandItem, sheet is not null && sheet.DraftKind == SheetView.FreehandKind);
         SetToggle(BoxItem, sheet is not null && sheet.DraftKind == SheetView.BoxKind);
-        SetToggle(SnapItem, sheet is not null && sheet.VertexSnap);
+        SetToggle(SnapItem, SheetView.VertexSnap);
         SetToggle(OrthoItem, sheet is not null && sheet.OrthoOn);
     }
 

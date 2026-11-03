@@ -4,7 +4,7 @@ namespace Workbench.Editor;
 
 public partial class SheetView
 {
-    public bool VertexSnap { get; set; }
+    public static bool VertexSnap { get; set; }
 
     public GeometryPoint Snap(double x, double y)
     {

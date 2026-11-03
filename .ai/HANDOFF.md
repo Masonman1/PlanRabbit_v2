@@ -1,3 +1,3 @@
-- Last completed: Note in SCHEMA.md that LevelDegrees is added for a job that predates the column.
-- Files touched in that change: SCHEMA.md, files.csv, .ai/HANDOFF.md, .ai/STATUS.md.
+- Last completed: Snap loads from the snap-points preference on startup and writes it when the toggle changes.
+- Files touched in that change: src/Workbench.Data/AppPreference.Snap.cs, src/Workbench.Editor/MainWindow.StatusBar.cs, src/Workbench.Editor/Snap/SheetView.Snap.cs, files.csv, .ai/HANDOFF.md, .ai/STATUS.md.
 - Deviation: none.

@@ -5,7 +5,7 @@ src/Workbench.Data/AppCatalog.Open.cs,159,4782,Store,Default store is %LocalAppD
 src/Workbench.Data/AppCatalog.Project.cs,98,2767,ProjectTemplate,ProjectTemplate and ProjectTemplatePrice; New Job copies once; save pushes missing keys only
 src/Workbench.Data/AppCatalog.Tools.cs,68,1893,ToolTemplate,ToolTemplate and ToolBag; one default per kind; custom is a named copy; first finish copies ToolBag once into GeometryBag
 src/Workbench.Data/AppPreference.Invert.cs,22,389,Invert preference,
-src/Workbench.Data/AppPreference.Snap.cs,11,210,Preference,Snap on/off is a Preference key; missing or non-zero means on
+src/Workbench.Data/AppPreference.Snap.cs,22,402,Preference,Snap on/off is a Preference key; missing or non-zero means on
 src/Workbench.Data/AppPreference.cs,79,1803,Preference,Preference holds snap slop dwell last store and last job; missing key uses the hard-coded default
 src/Workbench.Data/AppStore.Registry.cs,123,3909,Store,Store list and last store live in the app catalog; Documents store is default and cannot be removed; cloud-sync paths are refused
 src/Workbench.Data/Assembly.Write.cs,105,3165,Assembly,Assembly is a child of GeometryInstance and owns AssemblyBag; bag is copied once
@@ -95,7 +95,7 @@ src/Workbench.Editor/MainWindow.PageTree.Menu.cs,127,3289,,
 src/Workbench.Editor/MainWindow.PageTree.Select.cs,229,5849,,
 src/Workbench.Editor/MainWindow.PageTree.TabView.cs,326,9189,,
 src/Workbench.Editor/MainWindow.PageTree.cs,433,11293,Page,Split MainWindow.PageTree.cs by concern. No behavior changes.
-src/Workbench.Editor/MainWindow.StatusBar.cs,265,7419,Job,OK closes New Job after the folder is created. Ingest runs on the main window
+src/Workbench.Editor/MainWindow.StatusBar.cs,268,7533,Job,OK closes New Job after the folder is created. Ingest runs on the main window
 src/Workbench.Editor/MainWindow.Tabs.Drag.cs,215,5975,sheet-tab reorder,
 src/Workbench.Editor/MainWindow.Tabs.Load.cs,120,3759,,
 src/Workbench.Editor/MainWindow.Tabs.New.cs,38,926,,
@@ -164,7 +164,7 @@ src/Workbench.Editor/Select/SheetView.GeometryVertexDrag.cs,226,6415,GeometrySec
 src/Workbench.Editor/SheetView.TabMenu.cs,87,2553,,
 src/Workbench.Editor/SheetView.xaml,12,505,,
 src/Workbench.Editor/SheetView.xaml.cs,11,176,,
-src/Workbench.Editor/Snap/SheetView.Snap.cs,37,947,GeometrySection,Vertex snap is on or off; when on a click near a vertex lands on that vertex
+src/Workbench.Editor/Snap/SheetView.Snap.cs,37,954,GeometrySection,Vertex snap is on or off; when on a click near a vertex lands on that vertex
 src/Workbench.Editor/Snap/SheetView.SnapCrossing.cs,59,1630,GeometrySection,If no vertex is inside range two green guidelines that cross inside it store the crossing
 src/Workbench.Editor/Snap/SheetView.SnapEdge.cs,251,6783,GeometrySection,A rubber-band or green guideline that meets a stored edge inside the range stores that meeting
 src/Workbench.Editor/Tool/MainWindow.ToolArm.cs,18,366,GeometryDraft,Linear tool arm sets the armed tool and starts a new draft
