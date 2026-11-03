@@ -20,6 +20,7 @@ public static partial class Ingest
     {
         var rows = new PageRow[sourcePages.Count];
         var degree = ParallelCap(sourcePages);
+        onPage?.Invoke(degree.ToString(CultureInfo.InvariantCulture));
         Parallel.For(
             0,
             sourcePages.Count,
@@ -30,8 +31,17 @@ public static partial class Ingest
                 var title = planTitle ?? (sourcePages.Count == 1
                     ? stem
                     : stem + "_p" + sourcePage.Number.ToString("000", CultureInfo.InvariantCulture));
-                onPage?.Invoke(title);
-                rows[index] = WritePage(jobPath, pagesDirectory, sourcePath, sourcePage, title, createdTiffs);
+                var started = DateTime.Now;
+                onPage?.Invoke(title + " start " + started.ToString("HH:mm:ss.fff", CultureInfo.InvariantCulture));
+                try
+                {
+                    rows[index] = WritePage(jobPath, pagesDirectory, sourcePath, sourcePage, title, createdTiffs);
+                }
+                finally
+                {
+                    var ended = DateTime.Now;
+                    onPage?.Invoke(title + " end " + ended.ToString("HH:mm:ss.fff", CultureInfo.InvariantCulture));
+                }
             });
 
         return new List<PageRow>(rows);

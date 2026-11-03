@@ -215,14 +215,19 @@ public partial class MainWindow
 
     private void ShowStatus(string page)
     {
-        StatusPage.Text = page;
+        if (page.Length == 0)
+            StatusPage.Text = "";
+        else if (string.IsNullOrEmpty(StatusPage.Text))
+            StatusPage.Text = page;
+        else
+            StatusPage.Text = StatusPage.Text + "\n" + page;
+
         StatusBusy.IsIndeterminate = true;
         StatusBusy.Visibility = Visibility.Visible;
     }
 
     private void ClearStatus()
     {
-        StatusPage.Text = "";
         StatusBusy.IsIndeterminate = false;
         StatusBusy.Visibility = Visibility.Collapsed;
     }

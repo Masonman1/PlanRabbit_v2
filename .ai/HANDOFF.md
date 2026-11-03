@@ -1,3 +1,3 @@
-- Last completed: Raster pages in parallel. Cap is the smallest of ProcessorCount - 1, 1.5 GB divided by the largest page in the set, and 4.
-- Files touched in that change: src/Workbench.Data/Ingest.WriteTiff.cs, src/Workbench.Data/Ingest.WriteParallel.cs, files.csv, .ai/HANDOFF.md, .ai/STATUS.md.
+- Last completed: Show the parallel cap and each page's start and end, so we can see if rasters overlap.
+- Files touched in that change: src/Workbench.Data/Ingest.WriteParallel.cs, src/Workbench.Editor/MainWindow.StatusBar.cs, files.csv, .ai/HANDOFF.md, .ai/STATUS.md.
 - Deviation: none.
