@@ -1,3 +1,3 @@
-- Last completed: Remove two uncalled leftovers. TryLegendBox and PageOpen. Keep the SheetView constructor.
-- Files touched in that change: src/Workbench.Editor/Page/Legend.cs, src/Workbench.Editor/Page/SheetView.PageOpen.cs, files.csv, .ai/HANDOFF.md, .ai/STATUS.md.
+- Last completed: Drop stale files.csv rows and fill Owns on the files this pass created.
+- Files touched in that change: files.csv, .ai/HANDOFF.md, .ai/STATUS.md.
 - Deviation: none.
