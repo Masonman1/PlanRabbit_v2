@@ -59,11 +59,7 @@ public static partial class Ingest
         for (var number = 1; number <= document.NumberOfPages; number++)
         {
             var page = document.GetPage(number);
-            pages.Add(new SourcePage(
-                number,
-                page.Width,
-                page.Height,
-                StoredRotation(page.Rotation.Value)));
+            pages.Add(new SourcePage(number, page.Width, page.Height));
         }
 
         return pages;
@@ -111,7 +107,7 @@ public static partial class Ingest
                 pixelWidth,
                 pixelHeight,
                 photometric,
-                sourcePage.Rotation,
+                0,
                 pixelWidth / (double)Dpi,
                 pixelHeight / (double)Dpi);
         }
@@ -309,7 +305,7 @@ public static partial class Ingest
                     row.PixelWidth,
                     row.PixelHeight,
                     row.Photometric,
-                    row.Rotation,
+                    Rotation = 0,
                     row.WidthInches,
                     row.HeightInches
                 },
@@ -344,22 +340,7 @@ public static partial class Ingest
         return Math.Max(1, pixels);
     }
 
-    private static int StoredRotation(int degrees)
-    {
-        var rotation = degrees % 360;
-        if (rotation < 0)
-            rotation += 360;
-
-        return rotation switch
-        {
-            90 => 90,
-            180 => 180,
-            270 => 270,
-            _ => 0
-        };
-    }
-
-    private readonly record struct SourcePage(int Number, double WidthPoints, double HeightPoints, int Rotation);
+    private readonly record struct SourcePage(int Number, double WidthPoints, double HeightPoints);
 
     private readonly record struct PageRow(
         string Id,
