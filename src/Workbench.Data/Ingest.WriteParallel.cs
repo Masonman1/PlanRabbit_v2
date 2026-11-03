@@ -11,31 +11,35 @@ public static partial class Ingest
     private const string RasterArgument = "raster";
     private const int RasterArgCount = 8;
 
+    private readonly record struct ParallelPage(
+        string SourcePath,
+        string? Title,
+        string Stem,
+        int PlanPageCount,
+        SourcePage Page);
+
     private static List<PageRow> WriteParallel(
         string jobPath,
         string pagesDirectory,
-        string sourcePath,
-        string? planTitle,
-        string stem,
-        IReadOnlyList<SourcePage> sourcePages,
+        IReadOnlyList<ParallelPage> pages,
         List<string> createdTiffs,
         Action<string>? onPage)
     {
-        var rows = new PageRow[sourcePages.Count];
-        var cap = ParallelCap(sourcePages);
-        var executable = sourcePages.Count == 0 ? "" : RasterExecutable();
+        var rows = new PageRow[pages.Count];
+        var cap = ParallelCap(pages);
+        var executable = pages.Count == 0 ? "" : RasterExecutable();
         var live = new List<RunningRaster>();
         var next = 0;
         Exception? failure = null;
         try
         {
-            while ((failure is null && next < sourcePages.Count) || live.Count > 0)
+            while ((failure is null && next < pages.Count) || live.Count > 0)
             {
                 var slot = FinishedSlot(live);
                 ReportStarter(onPage, "FinishedSlot " + slot.ToString(CultureInfo.InvariantCulture), live.Count);
                 if (slot < 0
                     && live.Count > 0
-                    && (failure is not null || live.Count >= cap || next >= sourcePages.Count))
+                    && (failure is not null || live.Count >= cap || next >= pages.Count))
                 {
                     ReportStarter(onPage, "entered WaitForAnyExit", live.Count);
                     slot = WaitForAnyExit(live);
@@ -48,7 +52,7 @@ public static partial class Ingest
                     live.RemoveAt(slot);
                     try
                     {
-                        rows[finished.Index] = FinishRaster(finished, jobPath, sourcePath, onPage);
+                        rows[finished.Index] = FinishRaster(finished, jobPath, onPage);
                     }
                     catch (Exception error)
                     {
@@ -59,7 +63,7 @@ public static partial class Ingest
                     continue;
                 }
 
-                if (failure is not null || next >= sourcePages.Count)
+                if (failure is not null || next >= pages.Count)
                     break;
 
                 try
@@ -69,10 +73,7 @@ public static partial class Ingest
                         executable,
                         jobPath,
                         pagesDirectory,
-                        sourcePath,
-                        planTitle,
-                        stem,
-                        sourcePages,
+                        pages[next],
                         next,
                         createdTiffs,
                         onPage));
@@ -211,13 +212,13 @@ public static partial class Ingest
         live.Clear();
     }
 
-    private static int ParallelCap(IReadOnlyList<SourcePage> sourcePages)
+    private static int ParallelCap(IReadOnlyList<ParallelPage> pages)
     {
         long largest = 0;
-        foreach (var sourcePage in sourcePages)
+        foreach (var page in pages)
         {
-            var width = (long)DevicePixels(sourcePage.WidthPoints);
-            var height = (long)DevicePixels(sourcePage.HeightPoints);
+            var width = (long)DevicePixels(page.Page.WidthPoints);
+            var height = (long)DevicePixels(page.Page.HeightPoints);
             var bytes = width * height * RasterBytesPerPixel;
             if (bytes > largest)
                 largest = bytes;
@@ -346,18 +347,15 @@ public static partial class Ingest
         string executable,
         string jobPath,
         string pagesDirectory,
-        string sourcePath,
-        string? planTitle,
-        string stem,
-        IReadOnlyList<SourcePage> sourcePages,
+        ParallelPage page,
         int index,
         List<string> createdTiffs,
         Action<string>? onPage)
     {
-        var sourcePage = sourcePages[index];
-        var title = planTitle ?? (sourcePages.Count == 1
-            ? stem
-            : stem + "_p" + sourcePage.Number.ToString("000", CultureInfo.InvariantCulture));
+        var sourcePage = page.Page;
+        var title = page.Title ?? (page.PlanPageCount == 1
+            ? page.Stem
+            : page.Stem + "_p" + sourcePage.Number.ToString("000", CultureInfo.InvariantCulture));
         var started = DateTime.Now;
         onPage?.Invoke(title + " start " + started.ToString("HH:mm:ss.fff", CultureInfo.InvariantCulture));
         var resultPath = Path.GetTempFileName();
@@ -374,7 +372,7 @@ public static partial class Ingest
                 File.WriteAllBytes(tiffPath, Array.Empty<byte>());
             }
 
-            var request = new RasterRequest(jobPath, sourcePath, sourcePage, tiffPath, resultPath);
+            var request = new RasterRequest(jobPath, page.SourcePath, sourcePage, tiffPath, resultPath);
             var start = new ProcessStartInfo(executable)
             {
                 UseShellExecute = false,
@@ -439,7 +437,6 @@ public static partial class Ingest
     private static PageRow FinishRaster(
         RunningRaster running,
         string jobPath,
-        string sourcePath,
         Action<string>? onPage)
     {
         try
@@ -455,7 +452,7 @@ public static partial class Ingest
             var photometric = File.Exists(resultPath) ? File.ReadAllText(resultPath).Trim() : "";
             return PageRowFor(
                 jobPath,
-                sourcePath,
+                running.Request.SourcePath,
                 running.Request.Page,
                 running.Title,
                 running.Request.TiffPath,

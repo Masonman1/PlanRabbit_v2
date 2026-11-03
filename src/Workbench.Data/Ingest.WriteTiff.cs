@@ -29,22 +29,31 @@ public static partial class Ingest
         Action<string>? onPage)
     {
         var pagesDirectory = Path.Combine(jobPath, "pages");
-        var rows = new List<PageRow>();
+        var pages = new List<ParallelPage>();
         foreach (var plan in plans)
         {
             var sourcePages = ReadPages(plan.FullPath);
             var stem = FileNameSanitizer.Sanitize(Path.GetFileNameWithoutExtension(plan.FullPath));
-            rows.AddRange(WriteParallel(
-                jobPath,
-                pagesDirectory,
-                plan.RelativePath,
-                plan.Title,
-                stem,
-                sourcePages,
-                createdTiffs,
-                onPage));
+            foreach (var sourcePage in sourcePages)
+            {
+                pages.Add(new ParallelPage(
+                    plan.RelativePath,
+                    plan.Title,
+                    stem,
+                    sourcePages.Count,
+                    sourcePage));
+            }
         }
 
+        if (pages.Count == 0)
+            return;
+
+        var rows = WriteParallel(
+            jobPath,
+            pagesDirectory,
+            pages,
+            createdTiffs,
+            onPage);
         if (rows.Count == 0)
             return;
 
