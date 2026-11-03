@@ -7,7 +7,7 @@ src/Workbench.Data/AppCatalog.Tools.cs,68,1893,ToolTemplate,ToolTemplate and Too
 src/Workbench.Data/AppPreference.Invert.cs,22,389,,
 src/Workbench.Data/AppPreference.Snap.cs,11,210,Preference,Snap on/off is a Preference key; missing or non-zero means on
 src/Workbench.Data/AppPreference.cs,79,1803,Preference,Preference holds snap slop dwell last store and last job; missing key uses the hard-coded default
-src/Workbench.Data/AppStore.Registry.cs,204,6225,Store,Store list and last store live in the app catalog; Documents store is default and cannot be removed; cloud-sync paths are refused
+src/Workbench.Data/AppStore.Registry.cs,123,3909,Store,Store list and last store live in the app catalog; Documents store is default and cannot be removed; cloud-sync paths are refused
 src/Workbench.Data/Assembly.Write.cs,105,3165,Assembly,Assembly is a child of GeometryInstance and owns AssemblyBag; bag is copied once
 src/Workbench.Data/Class1.cs,6,61,,
 src/Workbench.Data/FileNameSanitizer.cs,66,1824,Job,Sanitized names drop illegal characters and reserved device names; folder leaf is number space sanitized name
@@ -27,8 +27,9 @@ src/Workbench.Data/Item.Write.cs,101,3026,Item,Item is a child of Assembly; Temp
 src/Workbench.Data/JobFolder.Ensure.cs,67,2316,Job,A job is one folder with project.sqlite plus plans and pages; stamps and exports are created but not required to open
 src/Workbench.Data/JobNumber.Next.cs,89,2325,Job,Job numbers are global across stores; first is 1000; next is one past the highest positive; gaps stay unused
 src/Workbench.Data/JobSqlite.cs,21,594,,
+src/Workbench.Data/JobStore.Cloud.cs,106,3147,,
 src/Workbench.Data/JobStore.Move.cs,370,10993,,
-src/Workbench.Data/JobStore.Open.cs,501,14525,,
+src/Workbench.Data/JobStore.Open.cs,399,11435,,
 src/Workbench.Data/JobStore.State.cs,49,1316,,
 src/Workbench.Data/JobStore.WriteBag.cs,143,4087,JobBag,New Job copies the project template bag once
 src/Workbench.Data/OpenTab.cs,164,5135,OpenTab and OpenTabExpand,
@@ -67,12 +68,12 @@ src/Workbench.Editor/Job/BlankPage.xaml.cs,70,2008,,
 src/Workbench.Editor/Job/JobProperties.xaml,77,2630,,
 src/Workbench.Editor/Job/JobProperties.xaml.cs,91,2346,,
 src/Workbench.Editor/Job/LastPage.cs,75,1749,UiState,UiState stores last-page-id; window title shows number and name
-src/Workbench.Editor/Job/MoveJob.AddStore.cs,73,2059,,
+src/Workbench.Editor/Job/MoveJob.AddStore.cs,44,1075,,
 src/Workbench.Editor/Job/MoveJob.xaml,84,2943,,
-src/Workbench.Editor/Job/MoveJob.xaml.cs,403,10743,,
+src/Workbench.Editor/Job/MoveJob.xaml.cs,403,10838,,
 src/Workbench.Editor/Job/NewJob.AddStore.cs,40,911,Job,New Job Add Store button registers a non-cloud folder and refreshes the list
 src/Workbench.Editor/Job/NewJob.xaml,110,3717,,
-src/Workbench.Editor/Job/NewJob.xaml.cs,287,8036,,
+src/Workbench.Editor/Job/NewJob.xaml.cs,193,5173,,
 src/Workbench.Editor/Job/OpenJob.xaml,118,4396,,
 src/Workbench.Editor/Job/OpenJob.xaml.cs,142,3454,,
 src/Workbench.Editor/List/ListArmInstance.cs,37,901,GeometryDraft,While Linear is armed a list-row click sets the next finish to that instance
@@ -100,7 +101,7 @@ src/Workbench.Editor/MainWindow.Tabs.cs,414,11024,,
 src/Workbench.Editor/MainWindow.xaml,232,12917,Page,Remove the Page Groups dialog and its menu item. The tree is the only tool.
 src/Workbench.Editor/MainWindow.xaml.cs,136,3240,,
 src/Workbench.Editor/Ortho/SheetView.Ortho.cs,74,2069,GeometryDraft,Ortho locks the rubber-band to 90 degrees and any checked extra angles
-src/Workbench.Editor/Page/DeletePage.cs,245,6711,Page,Delete Page removes the page row its sections and a last-section instance bag; TIFF deleted only on confirm and only under pages
+src/Workbench.Editor/Page/DeletePage.cs,238,6425,Page,Delete Page removes the page row its sections and a last-section instance bag; TIFF deleted only on confirm and only under pages
 src/Workbench.Editor/Page/FrameCache.cs,162,4641,Page,Decoded frames stay in an LRU of three full Bgra32 bitmaps keyed by page and TIFF path
 src/Workbench.Editor/Page/Legend.cs,527,14331,Page,Legend lists linear rows on the page; drag saves box on the page; font clamped; not burned
 src/Workbench.Editor/Page/LevelPage.cs,274,7003,,

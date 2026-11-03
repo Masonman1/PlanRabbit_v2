@@ -214,7 +214,7 @@ public static class DeletePage
             var candidate = Path.IsPathRooted(filePath)
                 ? Path.GetFullPath(filePath)
                 : Path.GetFullPath(Path.Combine(jobFolder, filePath));
-            if (!IsUnder(pagesRoot, candidate))
+            if (!JobStore.IsUnder(candidate, pagesRoot))
                 return false;
 
             var extension = Path.GetExtension(candidate);
@@ -232,13 +232,6 @@ public static class DeletePage
         {
             return false;
         }
-    }
-
-    private static bool IsUnder(string root, string candidate)
-    {
-        var prefix = root.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar)
-            + Path.DirectorySeparatorChar;
-        return candidate.StartsWith(prefix, StringComparison.OrdinalIgnoreCase);
     }
 
     private readonly record struct ChosenPage(string Id, string Name);

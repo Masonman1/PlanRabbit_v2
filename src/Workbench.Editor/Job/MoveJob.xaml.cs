@@ -53,7 +53,7 @@ public partial class MoveJob : Window
         var offered = new List<Store>();
         foreach (var store in stores)
         {
-            if (source is not null && SamePath(store.Path, source.Path))
+            if (source is not null && JobStore.PathsEqual(store.Path, source.Path))
                 continue;
 
             offered.Add(store);
@@ -157,7 +157,7 @@ public partial class MoveJob : Window
         if (DestinationBox.SelectedItem is not Store destination || string.IsNullOrWhiteSpace(destination.Path))
             return;
 
-        if (SamePath(source.Path, destination.Path))
+        if (JobStore.PathsEqual(source.Path, destination.Path))
         {
             Refusal.Text = "The destination cannot be the source.";
             return;
@@ -178,7 +178,7 @@ public partial class MoveJob : Window
         string? opened = null;
         foreach (var job in chosen)
         {
-            var wasOpen = openFolder.Length > 0 && SamePath(job.FolderPath, openFolder);
+            var wasOpen = openFolder.Length > 0 && JobStore.PathsEqual(job.FolderPath, openFolder);
             var dropped = false;
             string folder;
             try
@@ -262,7 +262,7 @@ public partial class MoveJob : Window
             && DestinationBox.SelectedItem is Store destination
             && !string.IsNullOrWhiteSpace(source.Path)
             && !string.IsNullOrWhiteSpace(destination.Path)
-            && !SamePath(source.Path, destination.Path)
+            && !JobStore.PathsEqual(source.Path, destination.Path)
             && CheckedJobs().Count > 0;
     }
 
@@ -309,15 +309,15 @@ public partial class MoveJob : Window
 
     private bool StartsChecked(string folder)
     {
-        if (TryCanonical(folder, out var key) && _checked.TryGetValue(key, out var stored))
+        if (JobStore.TryCanonical(folder, out var key) && _checked.TryGetValue(key, out var stored))
             return stored;
 
-        return SamePath(folder, JobStore.OpenFolder);
+        return JobStore.PathsEqual(folder, JobStore.OpenFolder);
     }
 
     private void Remember(Choice choice)
     {
-        if (!TryCanonical(choice.FolderPath, out var key))
+        if (!JobStore.TryCanonical(choice.FolderPath, out var key))
             return;
 
         _checked[key] = choice.Checked;
@@ -335,7 +335,7 @@ public partial class MoveJob : Window
 
         foreach (var store in stores)
         {
-            if (SamePath(store.Path, parent))
+            if (JobStore.PathsEqual(store.Path, parent))
                 return store.Path;
         }
 
@@ -349,7 +349,7 @@ public partial class MoveJob : Window
 
         foreach (var store in stores)
         {
-            if (SamePath(store.Path, path))
+            if (JobStore.PathsEqual(store.Path, path))
                 return store;
         }
 

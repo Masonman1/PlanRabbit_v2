@@ -5,19 +5,6 @@ namespace Workbench.Data;
 
 public partial class AppStore
 {
-    private static readonly string[] CloudSegmentNames =
-    {
-        "Dropbox",
-        "iCloudDrive",
-        "iCloud",
-        "Google Drive",
-        "Creative Cloud Files",
-        "Box Sync",
-        "Box",
-        "pCloud Drive",
-        "MEGA"
-    };
-
     private readonly AppCatalog _catalog;
 
     public AppStore(AppCatalog catalog)
@@ -47,7 +34,7 @@ public partial class AppStore
 
     public void Add(string path)
     {
-        if (string.IsNullOrWhiteSpace(path) || !TryCanonical(path, out var canonical) || !Directory.Exists(canonical))
+        if (string.IsNullOrWhiteSpace(path) || !JobStore.TryCanonical(path, out var canonical) || !Directory.Exists(canonical))
             throw new ArgumentException("Path does not exist.");
 
         using var connection = _catalog.Open();
@@ -56,7 +43,7 @@ public partial class AppStore
         if (rows.Any(row => SamePath(row.Path, canonical)))
             throw new ArgumentException("Store is already registered.");
 
-        if (IsCloudSync(canonical))
+        if (JobStore.IsHiddenCloud(canonical))
             throw new ArgumentException("Cloud-sync path is refused.");
 
         var sortOrder = rows.Count == 0 ? 0 : rows.Max(row => row.SortOrder) + 1;
@@ -132,73 +119,5 @@ public partial class AppStore
             return full;
 
         return full.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
-    }
-
-    private static bool TryCanonical(string path, out string canonical)
-    {
-        try
-        {
-            canonical = Canonical(path);
-            return true;
-        }
-        catch (Exception error) when (error is ArgumentException or NotSupportedException or PathTooLongException or IOException)
-        {
-            canonical = "";
-            return false;
-        }
-    }
-
-    private static bool IsCloudSync(string canonical)
-    {
-        if (IsUnderOneDriveEnvironment(canonical))
-            return true;
-
-        foreach (var segment in canonical.Split(
-            [Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar],
-            StringSplitOptions.RemoveEmptyEntries))
-        {
-            if (segment.StartsWith("OneDrive", StringComparison.OrdinalIgnoreCase))
-                return true;
-
-            foreach (var name in CloudSegmentNames)
-            {
-                if (segment.Equals(name, StringComparison.OrdinalIgnoreCase))
-                    return true;
-            }
-        }
-
-        return false;
-    }
-
-    private static bool IsUnderOneDriveEnvironment(string canonical)
-    {
-        var variables = Environment.GetEnvironmentVariables();
-        foreach (var key in variables.Keys)
-        {
-            if (key is not string name || !name.StartsWith("OneDrive", StringComparison.OrdinalIgnoreCase))
-                continue;
-
-            if (variables[key] is not string value || string.IsNullOrWhiteSpace(value))
-                continue;
-
-            if (!TryCanonical(value, out var root))
-                continue;
-
-            if (IsUnder(canonical, root))
-                return true;
-        }
-
-        return false;
-    }
-
-    private static bool IsUnder(string candidate, string root)
-    {
-        if (candidate.Equals(root, StringComparison.OrdinalIgnoreCase))
-            return true;
-
-        var prefix = root.EndsWith(Path.DirectorySeparatorChar)
-            ? root
-            : root + Path.DirectorySeparatorChar;
-        return candidate.StartsWith(prefix, StringComparison.OrdinalIgnoreCase);
     }
 }

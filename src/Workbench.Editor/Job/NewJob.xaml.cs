@@ -10,19 +10,6 @@ namespace Workbench.Editor;
 
 public partial class NewJob : Window
 {
-    private static readonly string[] CloudSegmentNames =
-    {
-        "Dropbox",
-        "iCloudDrive",
-        "iCloud",
-        "Google Drive",
-        "Creative Cloud Files",
-        "Box Sync",
-        "Box",
-        "pCloud Drive",
-        "MEGA"
-    };
-
     private readonly ObservableCollection<string> _pdfs = new();
 
     public NewJob()
@@ -51,10 +38,10 @@ public partial class NewJob : Window
         var offered = new List<Store>();
         foreach (var store in new AppStore().List())
         {
-            if (string.IsNullOrWhiteSpace(store.Path) || !TryCanonical(store.Path, out var canonical))
+            if (string.IsNullOrWhiteSpace(store.Path) || !JobStore.TryCanonical(store.Path, out var canonical))
                 continue;
 
-            if (IsCloudSync(canonical))
+            if (JobStore.IsHiddenCloud(canonical))
                 continue;
 
             offered.Add(store);
@@ -201,87 +188,6 @@ public partial class NewJob : Window
 
     private static bool SamePath(string left, string right)
     {
-        if (!TryCanonical(left, out var leftFull) || !TryCanonical(right, out var rightFull))
-            return false;
-
-        return string.Equals(leftFull, rightFull, StringComparison.OrdinalIgnoreCase);
-    }
-
-    private static string Canonical(string path)
-    {
-        var full = Path.GetFullPath(path);
-        var root = Path.GetPathRoot(full);
-        if (!string.IsNullOrEmpty(root) && full.Equals(root, StringComparison.OrdinalIgnoreCase))
-            return full;
-
-        return full.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
-    }
-
-    private static bool TryCanonical(string path, out string canonical)
-    {
-        try
-        {
-            canonical = Canonical(path);
-            return true;
-        }
-        catch (Exception error) when (error is ArgumentException or NotSupportedException or PathTooLongException or IOException)
-        {
-            canonical = "";
-            return false;
-        }
-    }
-
-    private static bool IsCloudSync(string canonical)
-    {
-        if (IsUnderOneDriveEnvironment(canonical))
-            return true;
-
-        foreach (var segment in canonical.Split(
-            [Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar],
-            StringSplitOptions.RemoveEmptyEntries))
-        {
-            if (segment.StartsWith("OneDrive", StringComparison.OrdinalIgnoreCase))
-                return true;
-
-            foreach (var cloudName in CloudSegmentNames)
-            {
-                if (segment.Equals(cloudName, StringComparison.OrdinalIgnoreCase))
-                    return true;
-            }
-        }
-
-        return false;
-    }
-
-    private static bool IsUnderOneDriveEnvironment(string canonical)
-    {
-        var variables = Environment.GetEnvironmentVariables();
-        foreach (var key in variables.Keys)
-        {
-            if (key is not string variableName || !variableName.StartsWith("OneDrive", StringComparison.OrdinalIgnoreCase))
-                continue;
-
-            if (variables[key] is not string value || string.IsNullOrWhiteSpace(value))
-                continue;
-
-            if (!TryCanonical(value, out var root))
-                continue;
-
-            if (IsUnder(canonical, root))
-                return true;
-        }
-
-        return false;
-    }
-
-    private static bool IsUnder(string candidate, string root)
-    {
-        if (candidate.Equals(root, StringComparison.OrdinalIgnoreCase))
-            return true;
-
-        var prefix = root.EndsWith(Path.DirectorySeparatorChar)
-            ? root
-            : root + Path.DirectorySeparatorChar;
-        return candidate.StartsWith(prefix, StringComparison.OrdinalIgnoreCase);
+        return JobStore.PathsEqual(left, right);
     }
 }
