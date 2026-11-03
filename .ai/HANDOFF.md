@@ -1,3 +1,3 @@
-- Last completed: Move the PDF token helpers out of Ingest.SplitBookmarks.cs into their own file. No behavior change.
-- Files touched in that change: src/Workbench.Data/Ingest.SplitBookmarks.cs, src/Workbench.Data/Ingest.PdfTokens.cs, files.csv, .ai/HANDOFF.md, .ai/STATUS.md.
+- Last completed: Move the page outline out of SheetView.PageTransform.cs into its own partial. No behavior change.
+- Files touched in that change: src/Workbench.Editor/Page/SheetView.PageTransform.cs, src/Workbench.Editor/Page/SheetView.PageStroke.cs, files.csv, .ai/HANDOFF.md, .ai/STATUS.md.
 - Deviation: none.

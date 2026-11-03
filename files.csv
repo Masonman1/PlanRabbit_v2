@@ -115,7 +115,8 @@ src/Workbench.Editor/Page/RotatePage.cs,178,4684,Rotate and Batch Rotate,
 src/Workbench.Editor/Page/SheetView.Invert.cs,62,1496,Invert on the page image,
 src/Workbench.Editor/Page/SheetView.LegendToggle.cs,72,1825,Page,The legend starts off
 src/Workbench.Editor/Page/SheetView.PageOpen.cs,21,475,GeometryStore.LoadPage,Selecting a page loads its sections and shows the 200 DPI TIFF
-src/Workbench.Editor/Page/SheetView.PageTransform.cs,412,11847,PageViewTransform,Zoom and pan are a transform of the pixels already in memory
+src/Workbench.Editor/Page/SheetView.PageStroke.cs,69,2068,,
+src/Workbench.Editor/Page/SheetView.PageTransform.cs,351,9924,PageViewTransform,Zoom and pan are a transform of the pixels already in memory
 src/Workbench.Editor/Page/TitleBand.cs,231,6646,Page,While Rename is open the view frames the lower-right quadrant of the page. The page is divided into four equal quadrants. The framed region is the lower right: half the page width and half the page height
 src/Workbench.Editor/Paint/SheetView.Crosshair.cs,132,3292,GeometryDraft,Crosshairs follow the pointer while it is over the sheet and stay in view pixels
 src/Workbench.Editor/Paint/SheetView.MeasureCard.cs,255,7125,GeometryDraft,While the linear tool is armed a measure card follows the pointer and shows the draft kind point count and length
