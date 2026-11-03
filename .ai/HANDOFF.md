@@ -1,3 +1,3 @@
-- Last completed: Drop stale files.csv rows and fill Owns on the files this pass created.
-- Files touched in that change: files.csv, .ai/HANDOFF.md, .ai/STATUS.md.
+- Last completed: Note in SCHEMA.md that LevelDegrees is added for a job that predates the column.
+- Files touched in that change: SCHEMA.md, files.csv, .ai/HANDOFF.md, .ai/STATUS.md.
 - Deviation: none.

@@ -9,6 +9,7 @@ src/Workbench.Data/AppPreference.Snap.cs,11,210,Preference,Snap on/off is a Pref
 src/Workbench.Data/AppPreference.cs,79,1803,Preference,Preference holds snap slop dwell last store and last job; missing key uses the hard-coded default
 src/Workbench.Data/AppStore.Registry.cs,123,3909,Store,Store list and last store live in the app catalog; Documents store is default and cannot be removed; cloud-sync paths are refused
 src/Workbench.Data/Assembly.Write.cs,105,3165,Assembly,Assembly is a child of GeometryInstance and owns AssemblyBag; bag is copied once
+src/Workbench.Data/Class1.cs,6,61,,
 src/Workbench.Data/FileNameSanitizer.cs,66,1824,Job,Sanitized names drop illegal characters and reserved device names; folder leaf is number space sanitized name
 src/Workbench.Data/GeometryStore.DeleteSection.cs,128,3847,GeometrySection,Delete one section; delete the instance and bag if it was the last section
 src/Workbench.Data/GeometryStore.EnsureSchema.cs,62,2113,,
@@ -39,6 +40,7 @@ src/Workbench.Data/PageStore.Level.cs,101,3391,Page.LevelDegrees,
 src/Workbench.Data/PageStore.Rename.cs,369,11521,,
 src/Workbench.Data/PageStore.Rotate.cs,96,2980,,
 src/Workbench.Data/Workbench.Data.csproj,21,696,,
+src/Workbench.Domain/Class1.cs,6,63,,
 src/Workbench.Domain/Definition.cs,10,193,,
 src/Workbench.Domain/GeometryBag.cs,6,121,,
 src/Workbench.Domain/GeometryBagCopy.cs,13,323,GeometryBag,First finish of an instance copies the tool bag once into the instance bag
@@ -54,6 +56,7 @@ src/Workbench.Domain/ToolTemplate.cs,20,426,,
 src/Workbench.Domain/Workbench.Domain.csproj,13,325,,
 src/Workbench.Editor/App.xaml,9,386,,
 src/Workbench.Editor/App.xaml.cs,13,223,,
+src/Workbench.Editor/AssemblyInfo.cs,10,643,,
 src/Workbench.Editor/Catalog/AddProperty.cs,228,6807,PropertyKey,Add property asks for key label type and unit; writes PropertyKey and that tool bag only
 src/Workbench.Editor/Catalog/CopyTool.cs,197,5727,ToolTemplate,Copy on a default tool asks for a name and copies kind and ToolBag; kind is fixed
 src/Workbench.Editor/Catalog/SaveDefaultTool.cs,94,2950,ToolTemplate,Save on a default tool pushes only missing keys to custom tools of the same kind; formula save writes Definition and does not push to instances

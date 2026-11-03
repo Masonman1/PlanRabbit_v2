@@ -1,4 +1,4 @@
-Last completed: Drop stale files.csv rows and fill Owns on the files this pass created.
+Last completed: Note in SCHEMA.md that LevelDegrees is added for a job that predates the column.
 Next allowed: wait for Jim
-Files: files.csv, .ai/HANDOFF.md, .ai/STATUS.md
+Files: SCHEMA.md, files.csv, .ai/HANDOFF.md, .ai/STATUS.md
 Deviation: none
