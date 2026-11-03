@@ -22,51 +22,142 @@ public static partial class Ingest
         Action<string>? onPage)
     {
         var rows = new PageRow[sourcePages.Count];
-        var degree = ParallelCap(sourcePages);
-        onPage?.Invoke(degree.ToString(CultureInfo.InvariantCulture));
+        var cap = ParallelCap(sourcePages);
         var executable = sourcePages.Count == 0 ? "" : RasterExecutable();
-        Parallel.For(
-            0,
-            sourcePages.Count,
-            new ParallelOptions { MaxDegreeOfParallelism = degree },
-            index =>
+        var live = new List<RunningRaster>();
+        var next = 0;
+        Exception? failure = null;
+        try
+        {
+            while ((failure is null && next < sourcePages.Count) || live.Count > 0)
             {
-                var sourcePage = sourcePages[index];
-                var title = planTitle ?? (sourcePages.Count == 1
-                    ? stem
-                    : stem + "_p" + sourcePage.Number.ToString("000", CultureInfo.InvariantCulture));
-                var started = DateTime.Now;
-                onPage?.Invoke(title + " start " + started.ToString("HH:mm:ss.fff", CultureInfo.InvariantCulture));
-                var resultPath = Path.GetTempFileName();
-                try
+                var slot = FinishedSlot(live);
+                if (slot < 0
+                    && live.Count > 0
+                    && (failure is not null || live.Count >= cap || next >= sourcePages.Count))
+                    slot = WaitForAnyExit(live);
+
+                if (slot >= 0)
                 {
-                    string tiffPath;
-                    lock (TiffNames)
+                    var finished = live[slot];
+                    live.RemoveAt(slot);
+                    try
                     {
-                        tiffPath = TiffPath(pagesDirectory, FileNameSanitizer.Sanitize(title));
-                        createdTiffs.Add(tiffPath);
-                        // The file exists before the lock drops so the next page cannot take this name.
-                        File.WriteAllBytes(tiffPath, Array.Empty<byte>());
+                        rows[finished.Index] = FinishRaster(finished, jobPath, sourcePath, onPage);
+                    }
+                    catch (Exception error)
+                    {
+                        failure ??= error;
                     }
 
-                    rows[index] = RunRaster(
+                    ReportFlight(onPage, cap, live.Count);
+                    continue;
+                }
+
+                if (failure is not null || next >= sourcePages.Count)
+                    break;
+
+                try
+                {
+                    live.Add(StartRaster(
                         executable,
                         jobPath,
+                        pagesDirectory,
                         sourcePath,
-                        sourcePage,
-                        title,
-                        tiffPath,
-                        resultPath);
+                        planTitle,
+                        stem,
+                        sourcePages,
+                        next,
+                        createdTiffs,
+                        onPage));
+                    next++;
+                    ReportFlight(onPage, cap, live.Count);
                 }
-                finally
+                catch (Exception error)
                 {
-                    DeleteCreated(new List<string> { resultPath });
-                    var ended = DateTime.Now;
-                    onPage?.Invoke(title + " end " + ended.ToString("HH:mm:ss.fff", CultureInfo.InvariantCulture));
+                    failure = error;
                 }
-            });
+            }
+        }
+        finally
+        {
+            StopRemaining(live, onPage);
+        }
+
+        if (failure is not null)
+            throw failure;
 
         return new List<PageRow>(rows);
+    }
+
+    private static void ReportFlight(Action<string>? onPage, int cap, int live)
+    {
+        onPage?.Invoke(
+            cap.ToString(CultureInfo.InvariantCulture)
+            + " live "
+            + live.ToString(CultureInfo.InvariantCulture));
+    }
+
+    private static int FinishedSlot(List<RunningRaster> live)
+    {
+        for (var index = 0; index < live.Count; index++)
+        {
+            if (live[index].Done.IsSet)
+                return index;
+        }
+
+        return -1;
+    }
+
+    private static int WaitForAnyExit(List<RunningRaster> live)
+    {
+        var handles = new WaitHandle[live.Count];
+        for (var index = 0; index < live.Count; index++)
+            handles[index] = live[index].Done.WaitHandle;
+
+        while (true)
+        {
+            var slot = WaitHandle.WaitAny(handles, 200);
+            if (slot != WaitHandle.WaitTimeout)
+                return slot;
+
+            for (var index = 0; index < live.Count; index++)
+            {
+                if (!live[index].Process.HasExited)
+                    continue;
+
+                live[index].Done.Set();
+                return index;
+            }
+        }
+    }
+
+    private static void StopRemaining(List<RunningRaster> live, Action<string>? onPage)
+    {
+        for (var index = live.Count - 1; index >= 0; index--)
+        {
+            var running = live[index];
+            try
+            {
+                if (!running.Process.HasExited)
+                    running.Process.Kill(entireProcessTree: true);
+
+                running.Process.WaitForExit();
+            }
+            catch (Exception error) when (error is InvalidOperationException or System.ComponentModel.Win32Exception)
+            {
+            }
+            finally
+            {
+                DeleteCreated(new List<string> { running.Request.ResultPath });
+                running.Process.Dispose();
+                running.Done.Dispose();
+                var ended = DateTime.Now;
+                onPage?.Invoke(running.Title + " end " + ended.ToString("HH:mm:ss.fff", CultureInfo.InvariantCulture));
+            }
+        }
+
+        live.Clear();
     }
 
     private static int ParallelCap(IReadOnlyList<SourcePage> sourcePages)
@@ -179,33 +270,154 @@ public static partial class Ingest
             args[7]);
     }
 
-    private static PageRow RunRaster(
-        string executable,
-        string jobPath,
-        string sourcePath,
-        SourcePage sourcePage,
-        string title,
-        string tiffPath,
-        string resultPath)
+    private sealed class RunningRaster
     {
-        var start = new ProcessStartInfo(executable)
+        public RunningRaster(int index, string title, RasterRequest request, Process process)
         {
-            UseShellExecute = false,
-            CreateNoWindow = true
-        };
-        foreach (var argument in ArgumentsFor(new RasterRequest(jobPath, sourcePath, sourcePage, tiffPath, resultPath)))
-            start.ArgumentList.Add(argument);
-
-        using var process = Process.Start(start)
-            ?? throw new InvalidOperationException("Raster process did not start.");
-        process.WaitForExit();
-        if (process.ExitCode != 0)
-        {
-            var detail = File.Exists(resultPath) ? File.ReadAllText(resultPath).Trim() : "";
-            throw new InvalidOperationException(detail.Length == 0 ? "Raster process failed." : detail);
+            Index = index;
+            Title = title;
+            Request = request;
+            Process = process;
         }
 
-        var photometric = File.Exists(resultPath) ? File.ReadAllText(resultPath).Trim() : "";
-        return PageRowFor(jobPath, sourcePath, sourcePage, title, tiffPath, photometric);
+        public int Index { get; }
+
+        public string Title { get; }
+
+        public RasterRequest Request { get; }
+
+        public Process Process { get; }
+
+        public ManualResetEventSlim Done { get; } = new ManualResetEventSlim(false);
+    }
+
+    private static RunningRaster StartRaster(
+        string executable,
+        string jobPath,
+        string pagesDirectory,
+        string sourcePath,
+        string? planTitle,
+        string stem,
+        IReadOnlyList<SourcePage> sourcePages,
+        int index,
+        List<string> createdTiffs,
+        Action<string>? onPage)
+    {
+        var sourcePage = sourcePages[index];
+        var title = planTitle ?? (sourcePages.Count == 1
+            ? stem
+            : stem + "_p" + sourcePage.Number.ToString("000", CultureInfo.InvariantCulture));
+        var started = DateTime.Now;
+        onPage?.Invoke(title + " start " + started.ToString("HH:mm:ss.fff", CultureInfo.InvariantCulture));
+        var resultPath = Path.GetTempFileName();
+        Process? process = null;
+        RunningRaster? running = null;
+        try
+        {
+            string tiffPath;
+            lock (TiffNames)
+            {
+                tiffPath = TiffPath(pagesDirectory, FileNameSanitizer.Sanitize(title));
+                createdTiffs.Add(tiffPath);
+                // The file exists before the lock drops so the next page cannot take this name.
+                File.WriteAllBytes(tiffPath, Array.Empty<byte>());
+            }
+
+            var request = new RasterRequest(jobPath, sourcePath, sourcePage, tiffPath, resultPath);
+            var start = new ProcessStartInfo(executable)
+            {
+                UseShellExecute = false,
+                CreateNoWindow = true
+            };
+            foreach (var argument in ArgumentsFor(request))
+                start.ArgumentList.Add(argument);
+
+            process = Process.Start(start)
+                ?? throw new InvalidOperationException("Raster process did not start.");
+            running = new RunningRaster(index, title, request, process);
+            process = null;
+            running.Process.EnableRaisingEvents = true;
+            var startedRunning = running;
+            running.Process.Exited += (_, _) =>
+            {
+                try
+                {
+                    startedRunning.Done.Set();
+                }
+                catch (ObjectDisposedException)
+                {
+                }
+            };
+            if (running.Process.HasExited)
+                running.Done.Set();
+
+            running = null;
+            return startedRunning;
+        }
+        catch
+        {
+            var owned = process ?? running?.Process;
+            if (owned is not null)
+            {
+                try
+                {
+                    if (!owned.HasExited)
+                        owned.Kill(entireProcessTree: true);
+                    owned.WaitForExit();
+                }
+                catch (Exception error) when (error is InvalidOperationException or System.ComponentModel.Win32Exception)
+                {
+                }
+
+                owned.Dispose();
+            }
+
+            running?.Done.Dispose();
+            DeleteCreated(new List<string> { resultPath });
+            var ended = DateTime.Now;
+            onPage?.Invoke(title + " end " + ended.ToString("HH:mm:ss.fff", CultureInfo.InvariantCulture));
+            throw;
+        }
+    }
+
+    private static PageRow FinishRaster(
+        RunningRaster running,
+        string jobPath,
+        string sourcePath,
+        Action<string>? onPage)
+    {
+        try
+        {
+            running.Process.WaitForExit();
+            var resultPath = running.Request.ResultPath;
+            if (running.Process.ExitCode != 0)
+            {
+                var detail = File.Exists(resultPath) ? File.ReadAllText(resultPath).Trim() : "";
+                throw new InvalidOperationException(detail.Length == 0 ? "Raster process failed." : detail);
+            }
+
+            var photometric = File.Exists(resultPath) ? File.ReadAllText(resultPath).Trim() : "";
+            return PageRowFor(
+                jobPath,
+                sourcePath,
+                running.Request.Page,
+                running.Title,
+                running.Request.TiffPath,
+                photometric);
+        }
+        finally
+        {
+            DeleteCreated(new List<string> { running.Request.ResultPath });
+            try
+            {
+                var ended = DateTime.Now;
+                onPage?.Invoke(running.Title + " end " + ended.ToString("HH:mm:ss.fff", CultureInfo.InvariantCulture));
+            }
+            finally
+            {
+                running.Process.Dispose();
+                running.Done.Dispose();
+            }
+        }
     }
 }

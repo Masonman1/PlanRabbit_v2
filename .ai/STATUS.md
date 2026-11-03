@@ -1,4 +1,4 @@
-Last completed: Raster pages in separate processes. Same cap. PDFium is not shared.
+Last completed: Keep the cap's worth of raster processes in flight. Do not use Parallel.For.
 Next allowed: wait for Jim
-Files: src/Workbench.Editor/App.xaml, src/Workbench.Editor/App.xaml.cs, src/Workbench.Editor/RasterWorker.cs, src/Workbench.Data/Ingest.WriteTiff.cs, src/Workbench.Data/Ingest.WriteParallel.cs, files.csv, .ai/HANDOFF.md, .ai/STATUS.md
+Files: src/Workbench.Data/Ingest.WriteParallel.cs, files.csv, .ai/HANDOFF.md, .ai/STATUS.md
 Deviation: none
