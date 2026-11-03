@@ -103,7 +103,8 @@ src/Workbench.Editor/MainWindow.xaml.cs,136,3240,,
 src/Workbench.Editor/Ortho/SheetView.Ortho.cs,74,2069,GeometryDraft,Ortho locks the rubber-band to 90 degrees and any checked extra angles
 src/Workbench.Editor/Page/DeletePage.cs,238,6425,Page,Delete Page removes the page row its sections and a last-section instance bag; TIFF deleted only on confirm and only under pages
 src/Workbench.Editor/Page/FrameCache.cs,162,4641,Page,Decoded frames stay in an LRU of three full Bgra32 bitmaps keyed by page and TIFF path
-src/Workbench.Editor/Page/Legend.cs,527,14331,Page,Legend lists linear rows on the page; drag saves box on the page; font clamped; not burned
+src/Workbench.Editor/Page/Legend.Drag.cs,66,1776,,
+src/Workbench.Editor/Page/Legend.cs,468,12669,Page,Legend lists linear rows on the page; drag saves box on the page; font clamped; not burned
 src/Workbench.Editor/Page/LevelPage.cs,274,7003,,
 src/Workbench.Editor/Page/PageFitPan.cs,246,6014,Page,Opening a page fits the raster; middle mouse pans; double-click fits only for pan or no session; left button does not scroll
 src/Workbench.Editor/Page/RenamePages.cs,228,6410,Page,"After a rename the page list shows the new title. The bottom-right frame is zoomed out by half. The dialog opens at the top left of the sheet, not the main window."
