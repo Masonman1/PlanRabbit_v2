@@ -67,25 +67,14 @@ public static partial class Ingest
         return pages;
     }
 
-    private static PageRow WritePage(
+    private static string WritePage(
         string jobPath,
-        string pagesDirectory,
         string sourcePath,
         SourcePage sourcePage,
-        string title,
-        List<string> createdTiffs)
+        string tiffPath)
     {
         var pixelWidth = DevicePixels(sourcePage.WidthPoints);
         var pixelHeight = DevicePixels(sourcePage.HeightPoints);
-        string tiffPath;
-        lock (TiffNames)
-        {
-            tiffPath = TiffPath(pagesDirectory, FileNameSanitizer.Sanitize(title));
-            createdTiffs.Add(tiffPath);
-            // The file exists before the lock drops so the next page cannot take this name.
-            File.WriteAllBytes(tiffPath, Array.Empty<byte>());
-        }
-
         var options = new RenderOptions(
             Dpi: Dpi,
             Width: pixelWidth,
@@ -106,19 +95,36 @@ public static partial class Ingest
             using var image = FlattenOnWhite(bitmap);
             var photometric = ChoosePhotometric(image, out var quantizer);
             SaveTiff(image, tiffPath, photometric, quantizer);
-            return new PageRow(
-                Guid.NewGuid().ToString("D"),
-                title,
-                RelativeToJob(jobPath, tiffPath),
-                sourcePath,
-                sourcePage.Number,
-                pixelWidth,
-                pixelHeight,
-                photometric,
-                0,
-                pixelWidth / (double)Dpi,
-                pixelHeight / (double)Dpi);
+            return photometric;
         }
+    }
+
+    private static PageRow PageRowFor(
+        string jobPath,
+        string sourcePath,
+        SourcePage sourcePage,
+        string title,
+        string tiffPath,
+        string photometric)
+    {
+        if (!string.Equals(photometric, "RGB", StringComparison.Ordinal)
+            && !string.Equals(photometric, "Palette", StringComparison.Ordinal))
+            throw new InvalidOperationException("Raster process returned no photometric.");
+
+        var pixelWidth = DevicePixels(sourcePage.WidthPoints);
+        var pixelHeight = DevicePixels(sourcePage.HeightPoints);
+        return new PageRow(
+            Guid.NewGuid().ToString("D"),
+            title,
+            RelativeToJob(jobPath, tiffPath),
+            sourcePath,
+            sourcePage.Number,
+            pixelWidth,
+            pixelHeight,
+            photometric,
+            0,
+            pixelWidth / (double)Dpi,
+            pixelHeight / (double)Dpi);
     }
 
     private static Image<Rgba32> FlattenOnWhite(SKBitmap bitmap)

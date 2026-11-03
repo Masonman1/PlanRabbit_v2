@@ -23,8 +23,8 @@ src/Workbench.Data/Ingest.BlankPage.cs,152,5121,,
 src/Workbench.Data/Ingest.CopyPdf.cs,160,5272,Page,Source PDFs are copied into plans; content duplicates skipped; name collisions get _2 _3
 src/Workbench.Data/Ingest.PdfTokens.cs,104,2926,PDF token helpers,
 src/Workbench.Data/Ingest.SplitBookmarks.cs,340,11428,Page,Exactly one multi-page PDF with usable bookmarks is split into sheet-range PDFs under plans/sheets; otherwise file-name paging
-src/Workbench.Data/Ingest.WriteParallel.cs,74,2587,Parallel page raster,
-src/Workbench.Data/Ingest.WriteTiff.cs,365,12480,Page,Each page is written as one 200 DPI TIFF under pages; LZW; palette or RGB; white flatten; rotation stored not reapplied; scale unset
+src/Workbench.Data/Ingest.WriteParallel.cs,211,7548,Parallel page raster,
+src/Workbench.Data/Ingest.WriteTiff.cs,371,12633,Page,Each page is written as one 200 DPI TIFF under pages; LZW; palette or RGB; white flatten; rotation stored not reapplied; scale unset
 src/Workbench.Data/Item.Write.cs,101,3026,Item,Item is a child of Assembly; TemplateId points at ItemTemplate; ItemBag holds live values
 src/Workbench.Data/JobFolder.Ensure.cs,67,2316,Job,A job is one folder with project.sqlite plus plans and pages; stamps and exports are created but not required to open
 src/Workbench.Data/JobNumber.Next.cs,89,2325,Job,Job numbers are global across stores; first is 1000; next is one past the highest positive; gaps stay unused
@@ -55,8 +55,8 @@ src/Workbench.Domain/PropertyKey.cs,12,238,,
 src/Workbench.Domain/Store.cs,10,177,,
 src/Workbench.Domain/ToolTemplate.cs,20,426,,
 src/Workbench.Domain/Workbench.Domain.csproj,13,325,,
-src/Workbench.Editor/App.xaml,9,386,,
-src/Workbench.Editor/App.xaml.cs,13,223,,
+src/Workbench.Editor/App.xaml,8,343,,
+src/Workbench.Editor/App.xaml.cs,25,543,,
 src/Workbench.Editor/AssemblyInfo.cs,10,643,,
 src/Workbench.Editor/Catalog/AddProperty.cs,228,6807,PropertyKey,Add property asks for key label type and unit; writes PropertyKey and that tool bag only
 src/Workbench.Editor/Catalog/CopyTool.cs,197,5727,ToolTemplate,Copy on a default tool asks for a name and copies kind and ToolBag; kind is fixed
@@ -137,6 +137,7 @@ src/Workbench.Editor/Paste/SheetView.GeometryPasteSame.cs,68,1810,GeometryStore.
 src/Workbench.Editor/Properties/InstanceSheet.Length.cs,39,780,GeometryBag,The first row of the instance sheet is Length; its value and formula are blank and cannot be edited; its result is the stored length
 src/Workbench.Editor/Properties/InstanceSheet.Save.cs,12,241,GeometryBag,Save writes the bag values only; it does not write the catalog and does not change the section points or edges
 src/Workbench.Editor/Properties/InstanceSheet.cs,45,1018,GeometryBag,Instance sheet shows bag values as editable and definition formulas as display-only
+src/Workbench.Editor/RasterWorker.cs,16,291,Raster process,
 src/Workbench.Editor/Record/SheetView.GeometryFinishClick.cs,24,564,GeometryStore.WriteSection,Double-click or Enter finishes the draft and writes one section
 src/Workbench.Editor/Record/SheetView.GeometryFinishLastPoint.cs,59,1849,GeometryDraft,Double-click drops one last point that sits within 5 view pixels of the point before it unless that point ends an arc
 src/Workbench.Editor/Record/SheetView.GeometryRecordArc.cs,140,3382,GeometryDraft,Press A while freehand and at least one vertex is stored; the next click is an arc through-point and the click after that is the end
