@@ -21,7 +21,8 @@ src/Workbench.Data/GeometryStore.WriteInstance.cs,63,1922,,
 src/Workbench.Data/GeometryStore.WriteSection.cs,123,3963,GeometrySection,Write one finished section and create the instance plus bag if this is the first section
 src/Workbench.Data/Ingest.BlankPage.cs,152,5121,,
 src/Workbench.Data/Ingest.CopyPdf.cs,160,5272,Page,Source PDFs are copied into plans; content duplicates skipped; name collisions get _2 _3
-src/Workbench.Data/Ingest.SplitBookmarks.cs,436,14207,Page,Exactly one multi-page PDF with usable bookmarks is split into sheet-range PDFs under plans/sheets; otherwise file-name paging
+src/Workbench.Data/Ingest.PdfTokens.cs,104,2926,,
+src/Workbench.Data/Ingest.SplitBookmarks.cs,340,11428,Page,Exactly one multi-page PDF with usable bookmarks is split into sheet-range PDFs under plans/sheets; otherwise file-name paging
 src/Workbench.Data/Ingest.WriteTiff.cs,376,12789,Page,Each page is written as one 200 DPI TIFF under pages; LZW; palette or RGB; white flatten; rotation stored not reapplied; scale unset
 src/Workbench.Data/Item.Write.cs,101,3026,Item,Item is a child of Assembly; TemplateId points at ItemTemplate; ItemBag holds live values
 src/Workbench.Data/JobFolder.Ensure.cs,67,2316,Job,A job is one folder with project.sqlite plus plans and pages; stamps and exports are created but not required to open

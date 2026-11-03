@@ -1,4 +1,4 @@
-Last completed: Move the calibrate session and input out of ScalePresets.cs into the existing calibrate partial. No behavior change.
+Last completed: Move the PDF token helpers out of Ingest.SplitBookmarks.cs into their own file. No behavior change.
 Next allowed: wait for Jim
-Files: src/Workbench.Editor/Scale/ScalePresets.cs, src/Workbench.Editor/Scale/SheetView.ScaleCalibrate.cs, files.csv, .ai/HANDOFF.md, .ai/STATUS.md
+Files: src/Workbench.Data/Ingest.SplitBookmarks.cs, src/Workbench.Data/Ingest.PdfTokens.cs, files.csv, .ai/HANDOFF.md, .ai/STATUS.md
 Deviation: none
