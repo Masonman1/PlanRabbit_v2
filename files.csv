@@ -28,7 +28,8 @@ src/Workbench.Data/JobFolder.Ensure.cs,67,2316,Job,A job is one folder with proj
 src/Workbench.Data/JobNumber.Next.cs,89,2325,Job,Job numbers are global across stores; first is 1000; next is one past the highest positive; gaps stay unused
 src/Workbench.Data/JobSqlite.cs,21,594,,
 src/Workbench.Data/JobStore.Move.cs,370,10993,,
-src/Workbench.Data/JobStore.Open.cs,543,15737,,
+src/Workbench.Data/JobStore.Open.cs,501,14525,,
+src/Workbench.Data/JobStore.State.cs,49,1316,,
 src/Workbench.Data/JobStore.WriteBag.cs,143,4087,JobBag,New Job copies the project template bag once
 src/Workbench.Data/OpenTab.cs,164,5135,OpenTab and OpenTabExpand,
 src/Workbench.Data/PageGroup.Move.cs,365,11778,PageGroup,Page groups are a ParentId tree; moving a page or deleting a group does not move or delete the TIFF

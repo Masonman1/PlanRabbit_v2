@@ -1,3 +1,3 @@
-- Last completed: Move paste-between-sheets out of MainWindow.Tabs.cs into its own partial. No behavior change.
-- Files touched in that change: src/Workbench.Editor/MainWindow.Tabs.cs, src/Workbench.Editor/MainWindow.Tabs.Paste.cs, files.csv, .ai/HANDOFF.md, .ai/STATUS.md.
+- Last completed: Move UiState read and write out of JobStore.Open.cs into its own partial. No behavior change.
+- Files touched in that change: src/Workbench.Data/JobStore.Open.cs, src/Workbench.Data/JobStore.State.cs, files.csv, .ai/HANDOFF.md, .ai/STATUS.md.
 - Deviation: none.

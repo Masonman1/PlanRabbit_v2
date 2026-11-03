@@ -221,37 +221,6 @@ public partial class JobStore
         return matched;
     }
 
-    public void WriteState(string key, string value)
-    {
-        if (_held is null)
-            throw new InvalidOperationException("A job is not open.");
-
-        if (string.IsNullOrEmpty(key))
-            throw new ArgumentException("Key is required.");
-
-        EnsureUiState(_held);
-        _held.Execute(
-            """
-            INSERT INTO UiState (Key, Value)
-            VALUES (@Key, @Value)
-            ON CONFLICT(Key) DO UPDATE SET Value = excluded.Value
-            """,
-            new { Key = key, Value = value ?? "" });
-    }
-
-    public string? ReadState(string key)
-    {
-        if (_held is null)
-            throw new InvalidOperationException("A job is not open.");
-
-        if (!JobSqlite.TableExists(_held, "UiState"))
-            return null;
-
-        return _held.QuerySingleOrDefault<string>(
-            "SELECT Value FROM UiState WHERE Key = @Key",
-            new { Key = key });
-    }
-
     public IReadOnlyList<string> PageIds()
     {
         if (_held is null)
@@ -449,17 +418,6 @@ public partial class JobStore
             return byNumber;
 
         return string.Compare(left.Name ?? "", right.Name ?? "", StringComparison.Ordinal);
-    }
-
-    private static void EnsureUiState(SqliteConnection connection)
-    {
-        connection.Execute(
-            """
-            CREATE TABLE IF NOT EXISTS UiState (
-                Key TEXT NOT NULL PRIMARY KEY,
-                Value TEXT NOT NULL
-            )
-            """);
     }
 
     private static SqliteConnection Connect(string jobFolder, bool write = true)
