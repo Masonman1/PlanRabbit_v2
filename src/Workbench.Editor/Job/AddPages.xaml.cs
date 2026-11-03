@@ -40,6 +40,10 @@ public partial class AddPages : Window
         }
     }
 
+    public string Folder { get; private set; } = "";
+
+    public IReadOnlyList<string> Pdfs { get; private set; } = Array.Empty<string>();
+
     public static bool JobReady()
     {
         try
@@ -159,10 +163,16 @@ public partial class AddPages : Window
             return;
         }
 
+        if (!_blankChosen)
+        {
+            Folder = _jobPath;
+            Pdfs = _pdfs.ToList();
+            DialogResult = true;
+            return;
+        }
+
         _running = true;
         Refusal.Text = "";
-        var pdfs = _pdfs.ToList();
-        var blankChosen = _blankChosen;
         var blankName = _blankName;
         var blankWidth = _blankWidth;
         var blankHeight = _blankHeight;
@@ -170,7 +180,7 @@ public partial class AddPages : Window
         var jobPath = _jobPath;
         try
         {
-            Task.Run(() => Write(jobPath, blankChosen, blankName, blankWidth, blankHeight, blankScale, pdfs));
+            Task.Run(() => Write(jobPath, blankName, blankWidth, blankHeight, blankScale));
         }
         catch (Exception error)
         {
@@ -181,19 +191,14 @@ public partial class AddPages : Window
 
     private void Write(
         string jobPath,
-        bool blankChosen,
         string blankName,
         double blankWidth,
         double blankHeight,
-        Ingest.BlankScale? blankScale,
-        List<string> pdfs)
+        Ingest.BlankScale? blankScale)
     {
         try
         {
-            if (blankChosen)
-                Ingest.BlankPage(jobPath, blankName, blankWidth, blankHeight, blankScale);
-            else
-                Ingest.Import(jobPath, pdfs);
+            Ingest.BlankPage(jobPath, blankName, blankWidth, blankHeight, blankScale);
         }
         catch (Exception error)
         {

@@ -65,11 +65,11 @@ src/Workbench.Editor/Catalog/SaveDefaultTool.cs,94,2950,ToolTemplate,Save on a d
 src/Workbench.Editor/Guide/SheetView.GeometryGuide.cs,86,2206,GeometrySection,Guidelines arm after a 400 ms dwell on a vertex while recording and Snap is on
 src/Workbench.Editor/Guide/SheetView.GeometryGuideLock.cs,47,1466,GeometryDraft,A green line locks the pointer onto that line
 src/Workbench.Editor/Job/AddPages.xaml,64,2180,,
-src/Workbench.Editor/Job/AddPages.xaml.cs,251,5707,,
+src/Workbench.Editor/Job/AddPages.xaml.cs,256,5771,,
 src/Workbench.Editor/Job/BlankPage.xaml,85,2856,,
 src/Workbench.Editor/Job/BlankPage.xaml.cs,70,2008,,
 src/Workbench.Editor/Job/IngestProgress.xaml,60,2283,Ingest progress,
-src/Workbench.Editor/Job/IngestProgress.xaml.cs,257,6089,Ingest progress,
+src/Workbench.Editor/Job/IngestProgress.xaml.cs,263,6281,Ingest progress,
 src/Workbench.Editor/Job/JobFolder.Ops.cs,41,1024,Job,A failed new folder is deleted.
 src/Workbench.Editor/Job/JobProperties.xaml,77,2630,,
 src/Workbench.Editor/Job/JobProperties.xaml.cs,91,2346,,
@@ -107,7 +107,7 @@ src/Workbench.Editor/MainWindow.Tabs.New.cs,38,926,,
 src/Workbench.Editor/MainWindow.Tabs.Paste.cs,33,1097,paste between sheets,
 src/Workbench.Editor/MainWindow.Tabs.cs,414,11024,,
 src/Workbench.Editor/MainWindow.xaml,232,12917,Page,Remove the Page Groups dialog and its menu item. The tree is the only tool.
-src/Workbench.Editor/MainWindow.xaml.cs,140,3336,,
+src/Workbench.Editor/MainWindow.xaml.cs,151,3645,,
 src/Workbench.Editor/Ortho/SheetView.Ortho.cs,74,2069,GeometryDraft,Ortho locks the rubber-band to 90 degrees and any checked extra angles
 src/Workbench.Editor/Page/DeletePage.cs,238,6425,Page,Delete Page removes the page row its sections and a last-section instance bag; TIFF deleted only on confirm and only under pages
 src/Workbench.Editor/Page/FrameCache.cs,162,4641,Page,Decoded frames stay in an LRU of three full Bgra32 bitmaps keyed by page and TIFF path

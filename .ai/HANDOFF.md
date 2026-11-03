@@ -1,3 +1,3 @@
-- Last completed: Clean up the multi-core raster feature. Remove temporary instrumentation, drop the string protocol, and put each concern in one owner.
-- Files touched in that change: src/Workbench.Data/Ingest.WriteParallel.cs, src/Workbench.Data/Ingest.RasterChild.cs, src/Workbench.Data/Ingest.WriteTiff.cs, src/Workbench.Editor/Job/IngestProgress.xaml.cs, src/Workbench.Editor/Job/JobFolder.Ops.cs, src/Workbench.Editor/MainWindow.StatusBar.cs, files.csv, .ai/HANDOFF.md, .ai/STATUS.md.
+- Last completed: Add Pages with PDFs uses IngestProgress. That dialog must not delete an existing job folder.
+- Files touched in that change: src/Workbench.Editor/Job/IngestProgress.xaml.cs, src/Workbench.Editor/Job/AddPages.xaml.cs, src/Workbench.Editor/MainWindow.xaml.cs, files.csv, .ai/HANDOFF.md, .ai/STATUS.md.
 - Deviation: none.

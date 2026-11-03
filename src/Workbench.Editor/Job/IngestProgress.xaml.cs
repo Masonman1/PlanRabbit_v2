@@ -16,6 +16,8 @@ public partial class IngestProgress : Window
 
     private readonly List<string> _pdfs;
 
+    private readonly bool _deleteNewFolder;
+
     private readonly ObservableCollection<PageLine> _rows = new();
 
     private bool _started;
@@ -26,11 +28,12 @@ public partial class IngestProgress : Window
 
     private bool _accepted;
 
-    public IngestProgress(string folder, IReadOnlyList<string> pdfs)
+    public IngestProgress(string folder, IReadOnlyList<string> pdfs, bool deleteNewFolder)
     {
         InitializeComponent();
         _folder = folder;
         _pdfs = pdfs.ToList();
+        _deleteNewFolder = deleteNewFolder;
         PageGrid.ItemsSource = _rows;
         Loaded += (_, _) => BeginImport();
     }
@@ -47,7 +50,9 @@ public partial class IngestProgress : Window
         }
         catch (Exception)
         {
-            MainWindow.DeleteNewFolder(_folder);
+            if (_deleteNewFolder)
+                MainWindow.DeleteNewFolder(_folder);
+
             Finish(true);
         }
     }
@@ -65,7 +70,8 @@ public partial class IngestProgress : Window
             catch (Exception)
             {
                 failed = true;
-                MainWindow.DeleteNewFolder(_folder);
+                if (_deleteNewFolder)
+                    MainWindow.DeleteNewFolder(_folder);
             }
 
             try

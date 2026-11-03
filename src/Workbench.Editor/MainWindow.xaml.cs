@@ -57,7 +57,7 @@ public partial class MainWindow : Window
             OpenNewJob(dialog.Folder, dialog.StorePath);
         else
         {
-            var progress = new IngestProgress(dialog.Folder, dialog.Pdfs)
+            var progress = new IngestProgress(dialog.Folder, dialog.Pdfs, true)
             {
                 Owner = this
             };
@@ -116,7 +116,18 @@ public partial class MainWindow : Window
         if (dialog.ShowDialog() != true)
             return;
 
-        LoadPagePane();
+        if (dialog.Pdfs.Count == 0)
+            LoadPagePane();
+        else
+        {
+            var progress = new IngestProgress(dialog.Folder, dialog.Pdfs, false)
+            {
+                Owner = this
+            };
+            if (progress.ShowDialog() == true)
+                LoadPagePane();
+        }
+
         RefreshCommands();
     }
 
