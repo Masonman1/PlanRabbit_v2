@@ -1,3 +1,3 @@
-- Last completed: Add Stretch. A line match rotates the overlay, then four clicks do independent X/Y.
-- Files touched in that change: src/Workbench.Editor/Paint/SheetView.OverlayStretch.cs, src/Workbench.Editor/Paint/SheetView.OverlayScale.cs, src/Workbench.Editor/Paint/SheetView.Overlay.cs, src/Workbench.Data/PageOverlay.cs, SCHEMA.md, files.csv, .ai/HANDOFF.md, .ai/STATUS.md.
+- Last completed: Pick the overlay scale gesture from the Scale button. The card only shows the step.
+- Files touched in that change: src/Workbench.Editor/MainWindow.xaml, src/Workbench.Editor/MainWindow.Overlay.cs, src/Workbench.Editor/Paint/SheetView.OverlayScale.cs, files.csv, .ai/HANDOFF.md, .ai/STATUS.md.
 - Deviation: none.

@@ -89,10 +89,14 @@
                                   Label="Overlay"
                                   Click="OverlayClick"
                                   IsEnabled="False" />
-                    <RibbonButton x:Name="ScaleItem"
-                                  Label="Scale"
-                                  Click="OverlayScaleClick"
-                                  IsEnabled="False" />
+                    <RibbonMenuButton x:Name="ScaleItem"
+                                      Label="Scale"
+                                      IsEnabled="False">
+                        <RibbonMenuItem Header="Move" Click="OverlayScaleClick" />
+                        <RibbonMenuItem Header="Uniform" Click="OverlayScaleClick" />
+                        <RibbonMenuItem Header="Align" Click="OverlayScaleClick" />
+                        <RibbonMenuItem Header="Stretch" Click="OverlayScaleClick" />
+                    </RibbonMenuButton>
                 </RibbonGroup>
             </RibbonTab>
             <RibbonTab Header="Catalog" />

@@ -1,4 +1,5 @@
 using System.Windows;
+using System.Windows.Controls.Ribbon;
 using System.Windows.Input;
 using Workbench.Data;
 
@@ -63,7 +64,10 @@ public partial class MainWindow
 
     private void OverlayScaleClick(object sender, RoutedEventArgs e)
     {
-        LiveOverlaySheet()?.BeginOverlayScale();
+        if (sender is not RibbonMenuItem item || item.Header is not string mode)
+            return;
+
+        LiveOverlaySheet()?.BeginOverlayScale(mode);
     }
 
     private void OnOverlayKey(object sender, KeyEventArgs e)

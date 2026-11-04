@@ -33,14 +33,6 @@ public partial class SheetView
 
     private TextBlock? _overlayText;
 
-    private TextBlock? _overlayMoveText;
-
-    private TextBlock? _overlayUniformText;
-
-    private TextBlock? _overlayAlignText;
-
-    private TextBlock? _overlayStretchText;
-
     private string _overlayMode = PageOverlay.MoveMode;
 
     private bool _overlayModeChosen;
@@ -51,21 +43,28 @@ public partial class SheetView
 
     public bool OverlayScaling => _overlayScaling;
 
-    public void BeginOverlayScale()
+    public void BeginOverlayScale(string mode)
     {
         if (OverlayHostPageId().Length == 0)
             return;
 
-        if (_overlayScaling)
-            CancelOverlayScale();
+        if (_overlayTarget is not null)
+        {
+            _overlayTarget.Placement = _overlayRevert;
+            ApplyOverlayView();
+        }
 
-        _overlaySession = Session;
-        Session = "overlay";
-        _overlayScaling = true;
+        if (!_overlayScaling)
+        {
+            _overlaySession = Session;
+            Session = "overlay";
+            _overlayScaling = true;
+        }
+
+        _overlayMode = PageOverlay.NormalizeMode(mode);
+        _overlayModeChosen = true;
         _overlayStep = 0;
         _overlayTarget = null;
-        _overlayMode = OverlayStartMode();
-        _overlayModeChosen = false;
         HookOverlayKeys();
         ShowOverlayCard(new Point(OverlayCardGap, OverlayCardGap));
     }
@@ -116,12 +115,6 @@ public partial class SheetView
 
     private void AcceptOverlayPoint(Point view)
     {
-        if (TryChooseOverlayMode(view))
-        {
-            ShowOverlayCard(view);
-            return;
-        }
-
         if (OverlayStretchArmed(view))
         {
             AcceptOverlayStretch(view);
@@ -136,9 +129,6 @@ public partial class SheetView
             var hit = HitOverlay(page, null);
             if (hit is null)
                 return;
-
-            if (!_overlayModeChosen)
-                _overlayMode = PageOverlay.NormalizeMode(hit.Row.Mode);
 
             _overlayTarget = hit;
             _overlayRevert = hit.Placement;
@@ -231,9 +221,6 @@ public partial class SheetView
 
     private void TrackOverlay(Point view)
     {
-        if (_overlayStep == 0 && !_overlayModeChosen)
-            _overlayMode = OverlayModeUnder(view);
-
         if (string.Equals(_overlayMode, PageOverlay.StretchMode, StringComparison.Ordinal))
         {
             TrackOverlayStretch(view);
@@ -314,86 +301,6 @@ public partial class SheetView
 
         CancelOverlayScale();
         e.Handled = true;
-    }
-
-    private string OverlayStartMode()
-    {
-        string? mode = null;
-        foreach (var item in _overlayViews)
-        {
-            var stored = PageOverlay.NormalizeMode(item.Row.Mode);
-            if (mode is null)
-                mode = stored;
-            else if (!string.Equals(mode, stored, StringComparison.Ordinal))
-                return PageOverlay.MoveMode;
-        }
-
-        return mode ?? PageOverlay.MoveMode;
-    }
-
-    private string OverlayModeUnder(Point view)
-    {
-        if (!TryOverlayPage(view, out var page))
-            return OverlayStartMode();
-
-        var hit = HitOverlay(page, null);
-        if (hit is null)
-            return OverlayStartMode();
-
-        return PageOverlay.NormalizeMode(hit.Row.Mode);
-    }
-
-    private bool TryChooseOverlayMode(Point view)
-    {
-        var hit = InputHitTest(view) as DependencyObject;
-        while (hit is not null)
-        {
-            if (ReferenceEquals(hit, _overlayMoveText))
-            {
-                ChooseOverlayMode(PageOverlay.MoveMode);
-                return true;
-            }
-
-            if (ReferenceEquals(hit, _overlayUniformText))
-            {
-                ChooseOverlayMode(PageOverlay.UniformMode);
-                return true;
-            }
-
-            if (ReferenceEquals(hit, _overlayAlignText))
-            {
-                ChooseOverlayMode(PageOverlay.AlignMode);
-                return true;
-            }
-
-            if (ReferenceEquals(hit, _overlayStretchText))
-            {
-                ChooseOverlayMode(PageOverlay.StretchMode);
-                return true;
-            }
-
-            hit = hit is Visual visual ? VisualTreeHelper.GetParent(visual) : null;
-        }
-
-        return false;
-    }
-
-    private void ChooseOverlayMode(string mode)
-    {
-        var same = string.Equals(_overlayMode, mode, StringComparison.Ordinal);
-        _overlayModeChosen = true;
-        if (same)
-            return;
-
-        if (_overlayTarget is not null)
-        {
-            _overlayTarget.Placement = _overlayRevert;
-            ApplyOverlayView();
-        }
-
-        _overlayMode = mode;
-        _overlayStep = 0;
-        _overlayTarget = null;
     }
 
     private void LockOverlayMove(OverlayPlacement locked)
@@ -610,36 +517,12 @@ public partial class SheetView
 
         if (_overlayCard is null)
         {
-            _overlayMoveText = OverlayModeLabel();
-            _overlayMoveText.Text = PageOverlay.MoveMode;
-            _overlayMoveText.Margin = new Thickness(0, 0, 12, 4);
-            _overlayUniformText = OverlayModeLabel();
-            _overlayUniformText.Text = PageOverlay.UniformMode;
-            _overlayUniformText.Margin = new Thickness(0, 0, 12, 4);
-            _overlayAlignText = OverlayModeLabel();
-            _overlayAlignText.Text = PageOverlay.AlignMode;
-            _overlayAlignText.Margin = new Thickness(0, 0, 12, 4);
-            _overlayStretchText = OverlayModeLabel();
-            _overlayStretchText.Text = PageOverlay.StretchMode;
-            _overlayStretchText.Margin = new Thickness(0, 0, 0, 4);
-            var modes = new StackPanel
-            {
-                Orientation = Orientation.Horizontal,
-                IsHitTestVisible = true
-            };
-            modes.Children.Add(_overlayMoveText);
-            modes.Children.Add(_overlayUniformText);
-            modes.Children.Add(_overlayAlignText);
-            modes.Children.Add(_overlayStretchText);
             _overlayText = new TextBlock
             {
                 Foreground = Brushes.Black,
                 VerticalAlignment = VerticalAlignment.Top,
                 IsHitTestVisible = false
             };
-            var stack = new StackPanel { IsHitTestVisible = true };
-            stack.Children.Add(modes);
-            stack.Children.Add(_overlayText);
             _overlayCard = new Border
             {
                 Background = Brushes.White,
@@ -648,9 +531,9 @@ public partial class SheetView
                 Padding = new Thickness(4),
                 HorizontalAlignment = HorizontalAlignment.Left,
                 VerticalAlignment = VerticalAlignment.Top,
-                IsHitTestVisible = true,
+                IsHitTestVisible = false,
                 Visibility = Visibility.Collapsed,
-                Child = stack
+                Child = _overlayText
             };
             Panel.SetZIndex(_overlayCard, 5);
             grid.Children.Add(_overlayCard);
@@ -660,15 +543,13 @@ public partial class SheetView
             return;
 
         var text = OverlayCardText();
-        var mark = _overlayMode + "\n" + text;
         var size = _overlayCard.DesiredSize;
-        if (_overlayCardMark != mark || size.Width <= 0 || size.Height <= 0)
+        if (_overlayCardMark != text || size.Width <= 0 || size.Height <= 0)
         {
-            ShowOverlayMode();
             _overlayText.Text = text;
             _overlayCard.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
             size = _overlayCard.DesiredSize;
-            _overlayCardMark = mark;
+            _overlayCardMark = text;
         }
 
         _overlayText.Text = text;
@@ -695,36 +576,6 @@ public partial class SheetView
             y = 0;
 
         return new Thickness(x, y, 0, 0);
-    }
-
-    private static TextBlock OverlayModeLabel()
-    {
-        return new TextBlock
-        {
-            Foreground = Brushes.Black,
-            Background = Brushes.Transparent,
-            Padding = new Thickness(2, 1, 2, 1),
-            IsHitTestVisible = true,
-            VerticalAlignment = VerticalAlignment.Top
-        };
-    }
-
-    private void ShowOverlayMode()
-    {
-        ShowOverlayChoice(_overlayMoveText, PageOverlay.MoveMode);
-        ShowOverlayChoice(_overlayUniformText, PageOverlay.UniformMode);
-        ShowOverlayChoice(_overlayAlignText, PageOverlay.AlignMode);
-        ShowOverlayChoice(_overlayStretchText, PageOverlay.StretchMode);
-    }
-
-    private void ShowOverlayChoice(TextBlock? label, string mode)
-    {
-        if (label is null)
-            return;
-
-        var chosen = string.Equals(_overlayMode, mode, StringComparison.Ordinal);
-        label.FontWeight = chosen ? FontWeights.Bold : FontWeights.Normal;
-        label.TextDecorations = chosen ? TextDecorations.Underline : null;
     }
 
     private string OverlayCardText()
