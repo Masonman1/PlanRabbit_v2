@@ -32,6 +32,8 @@ public sealed class PageOverlayRow
 
     public double? SheetY2 { get; init; }
 
+    public string Mode { get; init; } = PageOverlay.MoveMode;
+
     public bool Locked =>
         OverlayX1 is not null
         && OverlayY1 is not null
@@ -45,6 +47,10 @@ public sealed class PageOverlayRow
 
 public sealed class PageOverlay
 {
+    public const string MoveMode = "Move";
+
+    public const string UniformMode = "Uniform";
+
     private static readonly Regex ColorText = new("^#[0-9A-Fa-f]{6}$", RegexOptions.CultureInvariant);
 
     public IReadOnlyList<PageOverlayRow> ForHost(string? hostPageId)
@@ -60,6 +66,8 @@ public sealed class PageOverlay
         if (!JobSqlite.TableExists(connection, "PageOverlay"))
             return Array.Empty<PageOverlayRow>();
 
+        using var transaction = connection.BeginTransaction();
+        EnsureModeColumn(connection, transaction);
         var records = connection.Query<OverlayRecord>(
             """
             SELECT o.Id,
@@ -74,13 +82,16 @@ public sealed class PageOverlay
                    o.OverlayX2,
                    o.OverlayY2,
                    o.SheetX2,
-                   o.SheetY2
+                   o.SheetY2,
+                   o.Mode
             FROM PageOverlay o
             LEFT JOIN Page p ON p.Id = o.SourcePageId
             WHERE o.HostPageId = @hostPageId
             ORDER BY o.rowid
             """,
-            new { hostPageId }).AsList();
+            new { hostPageId },
+            transaction).AsList();
+        transaction.Commit();
         var rows = new List<PageOverlayRow>(records.Count);
         foreach (var record in records)
             rows.Add(ToRow(record));
@@ -107,18 +118,21 @@ public sealed class PageOverlay
             INSERT INTO PageOverlay (
                 Id, HostPageId, SourcePageId, Color,
                 OverlayX1, OverlayY1, SheetX1, SheetY1,
-                OverlayX2, OverlayY2, SheetX2, SheetY2)
+                OverlayX2, OverlayY2, SheetX2, SheetY2,
+                Mode)
             VALUES (
                 @Id, @HostPageId, @SourcePageId, @Color,
                 NULL, NULL, NULL, NULL,
-                NULL, NULL, NULL, NULL)
+                NULL, NULL, NULL, NULL,
+                @Mode)
             """,
             new
             {
                 Id = Guid.NewGuid().ToString("D"),
                 HostPageId = host,
                 SourcePageId = source,
-                Color = storedColor
+                Color = storedColor,
+                Mode = MoveMode
             },
             transaction);
         transaction.Commit();
@@ -133,9 +147,11 @@ public sealed class PageOverlay
         double overlayX2,
         double overlayY2,
         double sheetX2,
-        double sheetY2)
+        double sheetY2,
+        string? mode)
     {
         var overlayId = RequiredPage(id);
+        var storedMode = RequiredMode(mode);
         RequireFinite(overlayX1, overlayY1, sheetX1, sheetY1, overlayX2, overlayY2, sheetX2, sheetY2);
         using var connection = OpenJob();
         using var transaction = connection.BeginTransaction();
@@ -150,7 +166,8 @@ public sealed class PageOverlay
                 OverlayX2 = @overlayX2,
                 OverlayY2 = @overlayY2,
                 SheetX2 = @sheetX2,
-                SheetY2 = @sheetY2
+                SheetY2 = @sheetY2,
+                Mode = @storedMode
             WHERE Id = @overlayId
             """,
             new
@@ -163,7 +180,8 @@ public sealed class PageOverlay
                 overlayX2,
                 overlayY2,
                 sheetX2,
-                sheetY2
+                sheetY2,
+                storedMode
             },
             transaction);
         if (updated != 1)
@@ -201,11 +219,31 @@ public sealed class PageOverlay
                 OverlayY2 REAL,
                 SheetX2 REAL,
                 SheetY2 REAL,
+                Mode TEXT NOT NULL DEFAULT 'Move',
                 FOREIGN KEY (HostPageId) REFERENCES Page (Id),
                 FOREIGN KEY (SourcePageId) REFERENCES Page (Id)
             )
             """,
             transaction: transaction);
+        EnsureModeColumn(connection, transaction);
+    }
+
+    private static void EnsureModeColumn(SqliteConnection connection, SqliteTransaction transaction)
+    {
+        if (ModeColumnExists(connection, transaction))
+            return;
+
+        connection.Execute(
+            "ALTER TABLE PageOverlay ADD COLUMN Mode TEXT NOT NULL DEFAULT 'Move'",
+            transaction: transaction);
+    }
+
+    private static bool ModeColumnExists(SqliteConnection connection, SqliteTransaction transaction)
+    {
+        var count = connection.ExecuteScalar<long>(
+            "SELECT COUNT(*) FROM pragma_table_info('PageOverlay') WHERE name = 'Mode'",
+            transaction: transaction);
+        return count != 0;
     }
 
     private static PageOverlayRow ToRow(OverlayRecord record)
@@ -224,8 +262,14 @@ public sealed class PageOverlay
             OverlayX2 = record.OverlayX2,
             OverlayY2 = record.OverlayY2,
             SheetX2 = record.SheetX2,
-            SheetY2 = record.SheetY2
+            SheetY2 = record.SheetY2,
+            Mode = NormalizeMode(record.Mode)
         };
+    }
+
+    public static string NormalizeMode(string? mode)
+    {
+        return string.Equals(mode, UniformMode, StringComparison.Ordinal) ? UniformMode : MoveMode;
     }
 
     private static string Absolute(string? filePath)
@@ -266,6 +310,17 @@ public sealed class PageOverlay
             throw new ArgumentException("Color is not stored.");
 
         return color.ToUpperInvariant();
+    }
+
+    private static string RequiredMode(string? mode)
+    {
+        if (string.Equals(mode, UniformMode, StringComparison.Ordinal))
+            return UniformMode;
+
+        if (string.Equals(mode, MoveMode, StringComparison.Ordinal))
+            return MoveMode;
+
+        throw new ArgumentException("Overlay mode is not stored.");
     }
 
     private static void RequireFinite(params double[] values)
@@ -331,5 +386,7 @@ public sealed class PageOverlay
         public double? SheetX2 { get; set; }
 
         public double? SheetY2 { get; set; }
+
+        public string Mode { get; set; } = "";
     }
 }

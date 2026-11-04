@@ -1,4 +1,4 @@
-Last completed: Move the overlay gesture into its own file. No behavior change.
+Last completed: Add Move to overlay scale. Two clicks, no scale change. Clicks pass through to the tools.
 Next allowed: wait for Jim
-Files: src/Workbench.Editor/Paint/SheetView.Overlay.cs, src/Workbench.Editor/Paint/SheetView.OverlayScale.cs, files.csv, .ai/HANDOFF.md, .ai/STATUS.md
+Files: src/Workbench.Editor/Paint/SheetView.OverlayScale.cs, src/Workbench.Data/PageOverlay.cs, files.csv, .ai/HANDOFF.md, .ai/STATUS.md
 Deviation: none
