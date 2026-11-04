@@ -1,4 +1,4 @@
-Last completed: Add Pages with PDFs uses IngestProgress. That dialog must not delete an existing job folder.
+Last completed: Soft-delete a job from the Open Job list. Move it under the store. Do not erase it.
 Next allowed: wait for Jim
-Files: src/Workbench.Editor/Job/IngestProgress.xaml.cs, src/Workbench.Editor/Job/AddPages.xaml.cs, src/Workbench.Editor/MainWindow.xaml.cs, files.csv, .ai/HANDOFF.md, .ai/STATUS.md
+Files: src/Workbench.Editor/Job/OpenJob.xaml, src/Workbench.Editor/Job/OpenJob.xaml.cs, src/Workbench.Data/JobStore.Open.cs, src/Workbench.Data/JobStore.SoftDelete.cs, files.csv, .ai/HANDOFF.md, .ai/STATUS.md
 Deviation: none

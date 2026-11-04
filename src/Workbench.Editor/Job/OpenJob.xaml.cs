@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.IO;
 using System.Windows;
 using System.Windows.Controls;
@@ -96,7 +97,9 @@ public partial class OpenJob : Window
 
     private void JobGridSelectionChanged(object sender, SelectionChangedEventArgs e)
     {
-        OpenButton.IsEnabled = JobGrid.SelectedItem is JobRecord;
+        var selected = JobGrid.SelectedItem is JobRecord;
+        OpenButton.IsEnabled = selected;
+        DeleteButton.IsEnabled = selected;
     }
 
     private void ApplyFilter()
@@ -108,7 +111,9 @@ public partial class OpenJob : Window
             CreatedFrom.SelectedDate,
             CreatedTo.SelectedDate,
             TextFind.Text);
-        OpenButton.IsEnabled = JobGrid.SelectedItem is JobRecord;
+        var selected = JobGrid.SelectedItem is JobRecord;
+        OpenButton.IsEnabled = selected;
+        DeleteButton.IsEnabled = selected;
     }
 
     private void OpenClick(object sender, RoutedEventArgs e)
@@ -138,5 +143,101 @@ public partial class OpenJob : Window
         {
             Refusal.Text = error.Message;
         }
+    }
+
+    private void DeleteClick(object sender, RoutedEventArgs e)
+    {
+        if (JobGrid.SelectedItem is not JobRecord row || string.IsNullOrWhiteSpace(row.FolderPath))
+            return;
+
+        var who = JobLabel(row);
+        var answer = MessageBox.Show(
+            this,
+            "Delete " + who + "? It can be restored.",
+            "Delete Job",
+            MessageBoxButton.OKCancel,
+            MessageBoxImage.Question);
+        if (answer != MessageBoxResult.OK)
+            return;
+
+        var folder = Path.GetFullPath(row.FolderPath);
+        var wasOpen = JobStore.OpenFolder.Length > 0 && JobStore.PathsEqual(folder, JobStore.OpenFolder);
+        var window = Owner as Window;
+        if (wasOpen && window is null)
+        {
+            Refusal.Text = "Open Job needs its owner window.";
+            return;
+        }
+
+        var dropped = false;
+        try
+        {
+            new JobStore().SoftDelete(folder, () =>
+            {
+                dropped = true;
+                if (window is MainWindow main)
+                    main.Sheet.DropPageFiles();
+            });
+        }
+        catch (Exception error)
+        {
+            if (dropped && window is not null)
+            {
+                try
+                {
+                    OpenFolder(window, folder);
+                }
+                catch (Exception openError)
+                {
+                    Refusal.Text = error.Message + " " + openError.Message;
+                    return;
+                }
+            }
+
+            Refusal.Text = error.Message;
+            return;
+        }
+
+        var note = "";
+        if (wasOpen)
+        {
+            try
+            {
+                LastPage.ClearShown();
+                ClearLastJob(folder);
+            }
+            catch (Exception error)
+            {
+                note = error.Message;
+            }
+        }
+
+        _jobs.RemoveAll(job => JobStore.PathsEqual(job.FolderPath, folder));
+        ApplyFilter();
+        Refusal.Text = note;
+    }
+
+    private static void ClearLastJob(string folder)
+    {
+        var preference = new AppPreference();
+        var current = preference.Read(AppPreference.LastJobKey).Value ?? "";
+        if (current.Length == 0 || !JobStore.PathsEqual(current, folder))
+            return;
+
+        preference.Write(new Preference
+        {
+            Key = AppPreference.LastJobKey,
+            Value = ""
+        });
+    }
+
+    private static string JobLabel(JobRecord row)
+    {
+        var number = row.Number.ToString(CultureInfo.InvariantCulture);
+        var name = row.Name ?? "";
+        if (name.Length == 0)
+            return number;
+
+        return number + " " + name;
     }
 }

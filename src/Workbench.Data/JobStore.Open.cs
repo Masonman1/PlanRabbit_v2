@@ -279,6 +279,9 @@ public partial class JobStore
 
         foreach (var jobPath in children)
         {
+            if (string.Equals(Leaf(jobPath), "_deleted", StringComparison.OrdinalIgnoreCase))
+                continue;
+
             if (!CanOpen(jobPath))
                 continue;
 
