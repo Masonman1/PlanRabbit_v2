@@ -27,13 +27,17 @@ public partial class SheetView
 
     private string _overlayMode = PageOverlay.MoveMode;
 
+    private string _overlayScaleId = "";
+
+    private readonly List<OverlayView> _overlayHeld = new();
+
     private Window? _overlayWindow;
 
     public bool OverlayScaling => _overlayScaling;
 
-    public void BeginOverlayScale(string mode)
+    public void BeginOverlayScale(string mode, string overlayId)
     {
-        if (OverlayHostPageId().Length == 0)
+        if (OverlayHostPageId().Length == 0 || string.IsNullOrEmpty(overlayId))
             return;
 
         if (_overlayTarget is not null)
@@ -52,6 +56,8 @@ public partial class SheetView
         _overlayMode = PageOverlay.NormalizeMode(mode);
         _overlayStep = 0;
         _overlayTarget = null;
+        _overlayScaleId = overlayId;
+        HoldOtherOverlays(overlayId);
         HookOverlayKeys();
         ShowOverlayCard(new Point(OverlayCardGap, OverlayCardGap));
     }
@@ -99,10 +105,12 @@ public partial class SheetView
         var view = e.GetPosition(sheet);
         sheet.TrackOverlay(view);
         sheet.ShowOverlayCard(view);
+        sheet.ApplyHeldOverlayView();
     }
 
     private void AcceptOverlayPoint(Point view)
     {
+        EnsureScaleTarget();
         if (string.Equals(_overlayMode, PageOverlay.StretchMode, StringComparison.Ordinal))
         {
             AcceptOverlayStretch(view);
@@ -115,7 +123,7 @@ public partial class SheetView
         if (_overlayStep == 0)
         {
             var hit = HitOverlay(page, null);
-            if (hit is null)
+            if (hit is null || !string.Equals(hit.Row.Id, _overlayScaleId, StringComparison.Ordinal))
                 return;
 
             _overlayTarget = hit;
@@ -245,6 +253,8 @@ public partial class SheetView
         _overlayScaling = false;
         _overlayStep = 0;
         _overlayTarget = null;
+        _overlayScaleId = "";
+        RestoreHeldOverlays();
         if (_overlayCard is not null)
             _overlayCard.Visibility = Visibility.Collapsed;
 
@@ -422,5 +432,55 @@ public partial class SheetView
             main.ShowStoredOverlays(host);
         else
             ReloadOverlays();
+    }
+
+    private void EnsureScaleTarget()
+    {
+        if (_overlayScaleId.Length == 0)
+            return;
+
+        foreach (var item in _overlayViews)
+        {
+            if (string.Equals(item.Row.Id, _overlayScaleId, StringComparison.Ordinal))
+                continue;
+
+            HoldOtherOverlays(_overlayScaleId);
+            return;
+        }
+    }
+
+    private void HoldOtherOverlays(string overlayId)
+    {
+        RestoreHeldOverlays();
+        for (var i = _overlayViews.Count - 1; i >= 0; i--)
+        {
+            var item = _overlayViews[i];
+            if (string.Equals(item.Row.Id, overlayId, StringComparison.Ordinal))
+                continue;
+
+            _overlayViews.RemoveAt(i);
+            _overlayHeld.Add(item);
+        }
+    }
+
+    private void RestoreHeldOverlays()
+    {
+        foreach (var item in _overlayHeld)
+            _overlayViews.Add(item);
+
+        _overlayHeld.Clear();
+    }
+
+    private void ApplyHeldOverlayView()
+    {
+        if (_overlayHeld.Count == 0)
+            return;
+
+        foreach (var item in _overlayHeld)
+            _overlayViews.Add(item);
+
+        ApplyOverlayView();
+        foreach (var item in _overlayHeld)
+            _overlayViews.Remove(item);
     }
 }

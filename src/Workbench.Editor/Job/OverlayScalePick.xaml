@@ -1,0 +1,25 @@
+<Window x:Class="Workbench.Editor.OverlayScalePick"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Scale"
+        SizeToContent="WidthAndHeight"
+        WindowStartupLocation="CenterOwner"
+        ResizeMode="NoResize">
+    <StackPanel Margin="12">
+        <Button Width="120"
+                Margin="0,0,0,4"
+                Content="Move"
+                Click="Pick" />
+        <Button Width="120"
+                Margin="0,0,0,4"
+                Content="Uniform"
+                Click="Pick" />
+        <Button Width="120"
+                Margin="0,0,0,4"
+                Content="Align"
+                Click="Pick" />
+        <Button Width="120"
+                Content="Stretch"
+                Click="Pick" />
+    </StackPanel>
+</Window>

@@ -1,5 +1,4 @@
 using System.Windows;
-using System.Windows.Controls.Ribbon;
 using System.Windows.Input;
 using Workbench.Data;
 
@@ -26,16 +25,15 @@ public partial class MainWindow
 
     private void ApplyOverlayEnabled()
     {
-        if (_overlayApplying || OverlayItem is null || ScaleItem is null)
+        if (_overlayApplying || OverlayItem is null)
             return;
 
         var enabled = LiveOverlaySheet() is not null;
-        if (OverlayItem.IsEnabled == enabled && ScaleItem.IsEnabled == enabled)
+        if (OverlayItem.IsEnabled == enabled)
             return;
 
         _overlayApplying = true;
         OverlayItem.IsEnabled = enabled;
-        ScaleItem.IsEnabled = enabled;
         _overlayApplying = false;
     }
 
@@ -60,14 +58,7 @@ public partial class MainWindow
         }
 
         ShowStoredOverlays(host);
-    }
-
-    private void OverlayScaleClick(object sender, RoutedEventArgs e)
-    {
-        if (sender is not RibbonMenuItem item || item.Header is not string mode)
-            return;
-
-        LiveOverlaySheet()?.BeginOverlayScale(mode);
+        ShowOverlayChild(host);
     }
 
     private void OnOverlayKey(object sender, KeyEventArgs e)

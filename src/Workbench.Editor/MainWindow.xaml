@@ -89,14 +89,6 @@
                                   Label="Overlay"
                                   Click="OverlayClick"
                                   IsEnabled="False" />
-                    <RibbonMenuButton x:Name="ScaleItem"
-                                      Label="Scale"
-                                      IsEnabled="False">
-                        <RibbonMenuItem Header="Move" Click="OverlayScaleClick" />
-                        <RibbonMenuItem Header="Uniform" Click="OverlayScaleClick" />
-                        <RibbonMenuItem Header="Align" Click="OverlayScaleClick" />
-                        <RibbonMenuItem Header="Stretch" Click="OverlayScaleClick" />
-                    </RibbonMenuButton>
                 </RibbonGroup>
             </RibbonTab>
             <RibbonTab Header="Catalog" />
@@ -196,7 +188,8 @@
                               Drop="PageTreeDrop"
                               GiveFeedback="PageTreeDragScroll"
                               PreviewMouseRightButtonUp="PageTreeRightClick"
-                              SelectedItemChanged="PageTreeSelected">
+                              SelectedItemChanged="PageTreeSelected"
+                              Loaded="OverlayTreeLoaded">
                         <TreeView.Resources>
                             <SolidColorBrush x:Key="{x:Static SystemColors.HighlightBrushKey}" Color="Transparent" />
                             <SolidColorBrush x:Key="{x:Static SystemColors.InactiveSelectionHighlightBrushKey}" Color="Transparent" />
@@ -206,16 +199,35 @@
                         <TreeView.ItemTemplate>
                             <HierarchicalDataTemplate ItemsSource="{Binding Children}">
                                 <Border x:Name="NodeRow"
-                                        Background="Transparent">
+                                        Background="Transparent"
+                                        HorizontalAlignment="Stretch"
+                                        Loaded="OverlayRowLoaded">
                                     <Grid>
-                                        <TextBlock x:Name="NodeLabel"
-                                                   Text="{Binding Name}" />
-                                        <TextBox x:Name="NodeEdit"
-                                                 MinWidth="80"
-                                                 Text="{Binding EditText, UpdateSourceTrigger=PropertyChanged}"
-                                                 Visibility="Collapsed"
-                                                 IsVisibleChanged="PageTreeEditVisible"
-                                                 PreviewKeyDown="PageTreeEditKeyDown" />
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel x:Name="NodeLeft"
+                                                    Grid.Column="0"
+                                                    Orientation="Horizontal"
+                                                    VerticalAlignment="Center" />
+                                        <Grid Grid.Column="1"
+                                              VerticalAlignment="Center">
+                                            <TextBlock x:Name="NodeLabel"
+                                                       Text="{Binding Name}"
+                                                       VerticalAlignment="Center" />
+                                            <TextBox x:Name="NodeEdit"
+                                                     MinWidth="80"
+                                                     Text="{Binding EditText, UpdateSourceTrigger=PropertyChanged}"
+                                                     Visibility="Collapsed"
+                                                     IsVisibleChanged="PageTreeEditVisible"
+                                                     PreviewKeyDown="PageTreeEditKeyDown" />
+                                        </Grid>
+                                        <StackPanel x:Name="NodeRight"
+                                                    Grid.Column="2"
+                                                    Orientation="Horizontal"
+                                                    VerticalAlignment="Center" />
                                     </Grid>
                                 </Border>
                                 <HierarchicalDataTemplate.Triggers>

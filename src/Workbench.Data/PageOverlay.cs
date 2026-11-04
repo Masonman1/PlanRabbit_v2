@@ -36,6 +36,10 @@ public sealed class PageOverlayRow
 
     public double Angle { get; init; }
 
+    public bool Visible { get; init; } = true;
+
+    public string SourceTitle { get; init; } = "";
+
     public bool Locked =>
         OverlayX1 is not null
         && OverlayY1 is not null
@@ -61,7 +65,20 @@ public sealed class PageOverlay
 
     public IReadOnlyList<PageOverlayRow> ForHost(string? hostPageId)
     {
-        if (string.IsNullOrEmpty(hostPageId) || !JobStore.IsOpen || string.IsNullOrEmpty(JobStore.OpenFolder))
+        if (string.IsNullOrEmpty(hostPageId))
+            return Array.Empty<PageOverlayRow>();
+
+        return Read(hostPageId, true);
+    }
+
+    public IReadOnlyList<PageOverlayRow> Listed()
+    {
+        return Read("", false);
+    }
+
+    private IReadOnlyList<PageOverlayRow> Read(string hostPageId, bool visibleOnly)
+    {
+        if (!JobStore.IsOpen || string.IsNullOrEmpty(JobStore.OpenFolder))
             return Array.Empty<PageOverlayRow>();
 
         var folder = JobStore.OpenFolder;
@@ -75,6 +92,7 @@ public sealed class PageOverlay
         using var transaction = connection.BeginTransaction();
         EnsureModeColumn(connection, transaction);
         EnsureAngleColumn(connection, transaction);
+        EnsureVisibleColumn(connection, transaction);
         var records = connection.Query<OverlayRecord>(
             """
             SELECT o.Id,
@@ -82,6 +100,7 @@ public sealed class PageOverlay
                    o.SourcePageId,
                    o.Color,
                    IFNULL(p.FilePath, '') AS FilePath,
+                   IFNULL(p.Title, '') AS Title,
                    o.OverlayX1,
                    o.OverlayY1,
                    o.SheetX1,
@@ -91,13 +110,19 @@ public sealed class PageOverlay
                    o.SheetX2,
                    o.SheetY2,
                    o.Mode,
-                   o.Angle
+                   o.Angle,
+                   IFNULL(o.Visible, 1) AS Visible
             FROM PageOverlay o
             LEFT JOIN Page p ON p.Id = o.SourcePageId
-            WHERE o.HostPageId = @hostPageId
+            WHERE (@HostPageId = '' OR o.HostPageId = @HostPageId)
+              AND (@VisibleOnly = 0 OR IFNULL(o.Visible, 1) <> 0)
             ORDER BY o.rowid
             """,
-            new { hostPageId },
+            new
+            {
+                HostPageId = hostPageId,
+                VisibleOnly = visibleOnly ? 1 : 0
+            },
             transaction).AsList();
         transaction.Commit();
         var rows = new List<PageOverlayRow>(records.Count);
@@ -127,12 +152,12 @@ public sealed class PageOverlay
                 Id, HostPageId, SourcePageId, Color,
                 OverlayX1, OverlayY1, SheetX1, SheetY1,
                 OverlayX2, OverlayY2, SheetX2, SheetY2,
-                Mode, Angle)
+                Mode, Angle, Visible)
             VALUES (
                 @Id, @HostPageId, @SourcePageId, @Color,
                 NULL, NULL, NULL, NULL,
                 NULL, NULL, NULL, NULL,
-                @Mode, @Angle)
+                @Mode, @Angle, @Visible)
             """,
             new
             {
@@ -141,7 +166,8 @@ public sealed class PageOverlay
                 SourcePageId = source,
                 Color = storedColor,
                 Mode = MoveMode,
-                Angle = 0
+                Angle = 0,
+                Visible = 1
             },
             transaction);
         transaction.Commit();
@@ -203,6 +229,47 @@ public sealed class PageOverlay
         transaction.Commit();
     }
 
+    public void SetColor(string? id, string? color)
+    {
+        var overlayId = RequiredPage(id);
+        var storedColor = RequiredColor(color);
+        using var connection = OpenJob();
+        using var transaction = connection.BeginTransaction();
+        Ensure(connection, transaction);
+        var updated = connection.Execute(
+            """
+            UPDATE PageOverlay
+            SET Color = @storedColor
+            WHERE Id = @overlayId
+            """,
+            new { overlayId, storedColor },
+            transaction);
+        if (updated != 1)
+            throw new InvalidOperationException("Overlay is not stored.");
+
+        transaction.Commit();
+    }
+
+    public void SetVisible(string? id, bool visible)
+    {
+        var overlayId = RequiredPage(id);
+        using var connection = OpenJob();
+        using var transaction = connection.BeginTransaction();
+        Ensure(connection, transaction);
+        var updated = connection.Execute(
+            """
+            UPDATE PageOverlay
+            SET Visible = @storedVisible
+            WHERE Id = @overlayId
+            """,
+            new { overlayId, storedVisible = visible ? 1 : 0 },
+            transaction);
+        if (updated != 1)
+            throw new InvalidOperationException("Overlay is not stored.");
+
+        transaction.Commit();
+    }
+
     private static bool PagesStored(SqliteConnection connection, SqliteTransaction transaction, string host, string source)
     {
         if (!JobSqlite.TableExists(connection, transaction, "Page"))
@@ -234,6 +301,7 @@ public sealed class PageOverlay
                 SheetY2 REAL,
                 Mode TEXT NOT NULL DEFAULT 'Move',
                 Angle REAL NOT NULL DEFAULT 0,
+                Visible INTEGER NOT NULL DEFAULT 1,
                 FOREIGN KEY (HostPageId) REFERENCES Page (Id),
                 FOREIGN KEY (SourcePageId) REFERENCES Page (Id)
             )
@@ -241,6 +309,25 @@ public sealed class PageOverlay
             transaction: transaction);
         EnsureModeColumn(connection, transaction);
         EnsureAngleColumn(connection, transaction);
+        EnsureVisibleColumn(connection, transaction);
+    }
+
+    private static void EnsureVisibleColumn(SqliteConnection connection, SqliteTransaction transaction)
+    {
+        if (VisibleColumnExists(connection, transaction))
+            return;
+
+        connection.Execute(
+            "ALTER TABLE PageOverlay ADD COLUMN Visible INTEGER NOT NULL DEFAULT 1",
+            transaction: transaction);
+    }
+
+    private static bool VisibleColumnExists(SqliteConnection connection, SqliteTransaction transaction)
+    {
+        var count = connection.ExecuteScalar<long>(
+            "SELECT COUNT(*) FROM pragma_table_info('PageOverlay') WHERE name = 'Visible'",
+            transaction: transaction);
+        return count != 0;
     }
 
     private static void EnsureAngleColumn(SqliteConnection connection, SqliteTransaction transaction)
@@ -297,7 +384,9 @@ public sealed class PageOverlay
             SheetX2 = record.SheetX2,
             SheetY2 = record.SheetY2,
             Mode = NormalizeMode(record.Mode),
-            Angle = NormalizeAngle(record.Angle)
+            Angle = NormalizeAngle(record.Angle),
+            Visible = record.Visible != 0,
+            SourceTitle = record.Title ?? ""
         };
     }
 
@@ -457,5 +546,9 @@ public sealed class PageOverlay
         public string Mode { get; set; } = "";
 
         public double Angle { get; set; }
+
+        public string Title { get; set; } = "";
+
+        public long Visible { get; set; } = 1;
     }
 }
