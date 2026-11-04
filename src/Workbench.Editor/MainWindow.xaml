@@ -84,6 +84,16 @@
                                         Label="Invert"
                                         Click="InvertClick" />
                 </RibbonGroup>
+                <RibbonGroup Header="Overlay" Loaded="OverlayLoaded">
+                    <RibbonButton x:Name="OverlayItem"
+                                  Label="Overlay"
+                                  Click="OverlayClick"
+                                  IsEnabled="False" />
+                    <RibbonButton x:Name="ScaleItem"
+                                  Label="Scale"
+                                  Click="OverlayScaleClick"
+                                  IsEnabled="False" />
+                </RibbonGroup>
             </RibbonTab>
             <RibbonTab Header="Catalog" />
         </Ribbon>

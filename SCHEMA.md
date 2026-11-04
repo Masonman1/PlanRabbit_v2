@@ -100,6 +100,25 @@ One row for that page. The stored rate is feet per paper inch. Zero is no scale.
 - Caption TEXT NOT NULL
 - FOREIGN KEY (PageId) REFERENCES Page (Id)
 
+## PageOverlay
+
+One row is one page drawn on a host sheet. The TIFF files are not rewritten. Color is #RRGGBB. The eight point columns are page pixels. Null point columns mean the overlay is placed and not scaled. The first pair is the anchor. The distance between the sheet points divided by the distance between the overlay points is the uniform scale. Scale is not a column. No rotation is stored.
+
+- Id TEXT NOT NULL PRIMARY KEY
+- HostPageId TEXT NOT NULL
+- SourcePageId TEXT NOT NULL
+- Color TEXT NOT NULL
+- OverlayX1 REAL
+- OverlayY1 REAL
+- SheetX1 REAL
+- SheetY1 REAL
+- OverlayX2 REAL
+- OverlayY2 REAL
+- SheetX2 REAL
+- SheetY2 REAL
+- FOREIGN KEY (HostPageId) REFERENCES Page (Id)
+- FOREIGN KEY (SourcePageId) REFERENCES Page (Id)
+
 ## GeometryInstance
 
 - Id TEXT NOT NULL PRIMARY KEY

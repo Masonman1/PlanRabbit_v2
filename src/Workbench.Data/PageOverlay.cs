@@ -1,0 +1,335 @@
+using System.Text.RegularExpressions;
+using Dapper;
+using Microsoft.Data.Sqlite;
+
+namespace Workbench.Data;
+
+public sealed class PageOverlayRow
+{
+    public string Id { get; init; } = "";
+
+    public string HostPageId { get; init; } = "";
+
+    public string SourcePageId { get; init; } = "";
+
+    public string Color { get; init; } = "";
+
+    public string SourcePath { get; init; } = "";
+
+    public double? OverlayX1 { get; init; }
+
+    public double? OverlayY1 { get; init; }
+
+    public double? SheetX1 { get; init; }
+
+    public double? SheetY1 { get; init; }
+
+    public double? OverlayX2 { get; init; }
+
+    public double? OverlayY2 { get; init; }
+
+    public double? SheetX2 { get; init; }
+
+    public double? SheetY2 { get; init; }
+
+    public bool Locked =>
+        OverlayX1 is not null
+        && OverlayY1 is not null
+        && SheetX1 is not null
+        && SheetY1 is not null
+        && OverlayX2 is not null
+        && OverlayY2 is not null
+        && SheetX2 is not null
+        && SheetY2 is not null;
+}
+
+public sealed class PageOverlay
+{
+    private static readonly Regex ColorText = new("^#[0-9A-Fa-f]{6}$", RegexOptions.CultureInvariant);
+
+    public IReadOnlyList<PageOverlayRow> ForHost(string? hostPageId)
+    {
+        if (string.IsNullOrEmpty(hostPageId) || !JobStore.IsOpen || string.IsNullOrEmpty(JobStore.OpenFolder))
+            return Array.Empty<PageOverlayRow>();
+
+        var folder = JobStore.OpenFolder;
+        if (!JobStore.IsComplete(folder))
+            return Array.Empty<PageOverlayRow>();
+
+        using var connection = Open(folder);
+        if (!JobSqlite.TableExists(connection, "PageOverlay"))
+            return Array.Empty<PageOverlayRow>();
+
+        var records = connection.Query<OverlayRecord>(
+            """
+            SELECT o.Id,
+                   o.HostPageId,
+                   o.SourcePageId,
+                   o.Color,
+                   IFNULL(p.FilePath, '') AS FilePath,
+                   o.OverlayX1,
+                   o.OverlayY1,
+                   o.SheetX1,
+                   o.SheetY1,
+                   o.OverlayX2,
+                   o.OverlayY2,
+                   o.SheetX2,
+                   o.SheetY2
+            FROM PageOverlay o
+            LEFT JOIN Page p ON p.Id = o.SourcePageId
+            WHERE o.HostPageId = @hostPageId
+            ORDER BY o.rowid
+            """,
+            new { hostPageId }).AsList();
+        var rows = new List<PageOverlayRow>(records.Count);
+        foreach (var record in records)
+            rows.Add(ToRow(record));
+
+        return rows;
+    }
+
+    public void Place(string? hostPageId, string? sourcePageId, string? color)
+    {
+        var host = RequiredPage(hostPageId);
+        var source = RequiredPage(sourcePageId);
+        if (string.Equals(host, source, StringComparison.Ordinal))
+            throw new ArgumentException("The overlay page is the sheet being overlaid.");
+
+        var storedColor = RequiredColor(color);
+        using var connection = OpenJob();
+        using var transaction = connection.BeginTransaction();
+        Ensure(connection, transaction);
+        if (!PagesStored(connection, transaction, host, source))
+            throw new InvalidOperationException("Page is not stored.");
+
+        connection.Execute(
+            """
+            INSERT INTO PageOverlay (
+                Id, HostPageId, SourcePageId, Color,
+                OverlayX1, OverlayY1, SheetX1, SheetY1,
+                OverlayX2, OverlayY2, SheetX2, SheetY2)
+            VALUES (
+                @Id, @HostPageId, @SourcePageId, @Color,
+                NULL, NULL, NULL, NULL,
+                NULL, NULL, NULL, NULL)
+            """,
+            new
+            {
+                Id = Guid.NewGuid().ToString("D"),
+                HostPageId = host,
+                SourcePageId = source,
+                Color = storedColor
+            },
+            transaction);
+        transaction.Commit();
+    }
+
+    public void Lock(
+        string? id,
+        double overlayX1,
+        double overlayY1,
+        double sheetX1,
+        double sheetY1,
+        double overlayX2,
+        double overlayY2,
+        double sheetX2,
+        double sheetY2)
+    {
+        var overlayId = RequiredPage(id);
+        RequireFinite(overlayX1, overlayY1, sheetX1, sheetY1, overlayX2, overlayY2, sheetX2, sheetY2);
+        using var connection = OpenJob();
+        using var transaction = connection.BeginTransaction();
+        Ensure(connection, transaction);
+        var updated = connection.Execute(
+            """
+            UPDATE PageOverlay
+            SET OverlayX1 = @overlayX1,
+                OverlayY1 = @overlayY1,
+                SheetX1 = @sheetX1,
+                SheetY1 = @sheetY1,
+                OverlayX2 = @overlayX2,
+                OverlayY2 = @overlayY2,
+                SheetX2 = @sheetX2,
+                SheetY2 = @sheetY2
+            WHERE Id = @overlayId
+            """,
+            new
+            {
+                overlayId,
+                overlayX1,
+                overlayY1,
+                sheetX1,
+                sheetY1,
+                overlayX2,
+                overlayY2,
+                sheetX2,
+                sheetY2
+            },
+            transaction);
+        if (updated != 1)
+            throw new InvalidOperationException("Overlay is not stored.");
+
+        transaction.Commit();
+    }
+
+    private static bool PagesStored(SqliteConnection connection, SqliteTransaction transaction, string host, string source)
+    {
+        if (!JobSqlite.TableExists(connection, transaction, "Page"))
+            return false;
+
+        var count = connection.ExecuteScalar<long>(
+            "SELECT COUNT(*) FROM Page WHERE Id = @host OR Id = @source",
+            new { host, source },
+            transaction);
+        return count == 2;
+    }
+
+    private static void Ensure(SqliteConnection connection, SqliteTransaction transaction)
+    {
+        connection.Execute(
+            """
+            CREATE TABLE IF NOT EXISTS PageOverlay (
+                Id TEXT NOT NULL PRIMARY KEY,
+                HostPageId TEXT NOT NULL,
+                SourcePageId TEXT NOT NULL,
+                Color TEXT NOT NULL,
+                OverlayX1 REAL,
+                OverlayY1 REAL,
+                SheetX1 REAL,
+                SheetY1 REAL,
+                OverlayX2 REAL,
+                OverlayY2 REAL,
+                SheetX2 REAL,
+                SheetY2 REAL,
+                FOREIGN KEY (HostPageId) REFERENCES Page (Id),
+                FOREIGN KEY (SourcePageId) REFERENCES Page (Id)
+            )
+            """,
+            transaction: transaction);
+    }
+
+    private static PageOverlayRow ToRow(OverlayRecord record)
+    {
+        return new PageOverlayRow
+        {
+            Id = record.Id ?? "",
+            HostPageId = record.HostPageId ?? "",
+            SourcePageId = record.SourcePageId ?? "",
+            Color = record.Color ?? "",
+            SourcePath = Absolute(record.FilePath),
+            OverlayX1 = record.OverlayX1,
+            OverlayY1 = record.OverlayY1,
+            SheetX1 = record.SheetX1,
+            SheetY1 = record.SheetY1,
+            OverlayX2 = record.OverlayX2,
+            OverlayY2 = record.OverlayY2,
+            SheetX2 = record.SheetX2,
+            SheetY2 = record.SheetY2
+        };
+    }
+
+    private static string Absolute(string? filePath)
+    {
+        if (string.IsNullOrWhiteSpace(filePath))
+            return "";
+
+        var folder = JobStore.OpenFolder;
+        if (string.IsNullOrWhiteSpace(folder))
+            return "";
+
+        try
+        {
+            return Path.IsPathRooted(filePath)
+                ? Path.GetFullPath(filePath)
+                : Path.GetFullPath(Path.Combine(folder, filePath));
+        }
+        catch (Exception error) when (error is ArgumentException
+            or NotSupportedException
+            or PathTooLongException
+            or IOException)
+        {
+            return "";
+        }
+    }
+
+    private static string RequiredPage(string? pageId)
+    {
+        if (string.IsNullOrEmpty(pageId))
+            throw new ArgumentException("A page is required.");
+
+        return pageId;
+    }
+
+    private static string RequiredColor(string? color)
+    {
+        if (string.IsNullOrWhiteSpace(color) || !ColorText.IsMatch(color))
+            throw new ArgumentException("Color is not stored.");
+
+        return color.ToUpperInvariant();
+    }
+
+    private static void RequireFinite(params double[] values)
+    {
+        foreach (var value in values)
+        {
+            if (!double.IsFinite(value))
+                throw new ArgumentException("Overlay point is not finite.");
+        }
+    }
+
+    private static SqliteConnection OpenJob()
+    {
+        if (!JobStore.IsOpen || string.IsNullOrEmpty(JobStore.OpenFolder))
+            throw new InvalidOperationException("A job is not open.");
+
+        var folder = JobStore.OpenFolder;
+        if (!JobStore.IsComplete(folder))
+            throw new ArgumentException("Incomplete job folder is refused.");
+
+        return Open(folder);
+    }
+
+    private static SqliteConnection Open(string folder)
+    {
+        var builder = new SqliteConnectionStringBuilder
+        {
+            DataSource = Path.Combine(folder, "project.sqlite"),
+            Mode = SqliteOpenMode.ReadWrite,
+            ForeignKeys = true,
+            Pooling = false,
+            DefaultTimeout = 1
+        };
+        var connection = new SqliteConnection(builder.ConnectionString);
+        connection.Open();
+        return connection;
+    }
+
+    private sealed class OverlayRecord
+    {
+        public string Id { get; set; } = "";
+
+        public string HostPageId { get; set; } = "";
+
+        public string SourcePageId { get; set; } = "";
+
+        public string Color { get; set; } = "";
+
+        public string FilePath { get; set; } = "";
+
+        public double? OverlayX1 { get; set; }
+
+        public double? OverlayY1 { get; set; }
+
+        public double? SheetX1 { get; set; }
+
+        public double? SheetY1 { get; set; }
+
+        public double? OverlayX2 { get; set; }
+
+        public double? OverlayY2 { get; set; }
+
+        public double? SheetX2 { get; set; }
+
+        public double? SheetY2 { get; set; }
+    }
+}

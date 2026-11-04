@@ -1,3 +1,3 @@
-- Last completed: Show who owns the tools while a page window is open, and let either side claim them.
-- Files touched in that change: src/Workbench.Editor/MainWindow.xaml, src/Workbench.Editor/MainWindow.PageBanner.cs, src/Workbench.Editor/Job/PageWindow.xaml, src/Workbench.Editor/Job/PageWindow.xaml.cs, src/Workbench.Editor/MainWindow.Tabs.cs, files.csv, .ai/HANDOFF.md, .ai/STATUS.md.
+- Last completed: Place a tinted page overlay on the live sheet and lock it with a four-click scale.
+- Files touched in that change: SCHEMA.md, src/Workbench.Data/PageOverlay.cs, src/Workbench.Editor/Job/OverlayPick.xaml, src/Workbench.Editor/Job/OverlayPick.xaml.cs, src/Workbench.Editor/Paint/SheetView.Overlay.cs, src/Workbench.Editor/MainWindow.Overlay.cs, src/Workbench.Editor/MainWindow.xaml, files.csv, .ai/HANDOFF.md, .ai/STATUS.md.
 - Deviation: none.
