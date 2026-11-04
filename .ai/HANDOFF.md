@@ -1,3 +1,3 @@
-- Last completed: Restore a soft-deleted job from Open Job. Move it back to the store root.
-- Files touched in that change: src/Workbench.Editor/Job/OpenJob.xaml, src/Workbench.Editor/Job/OpenJob.xaml.cs, src/Workbench.Data/JobStore.Restore.cs, files.csv, .ai/HANDOFF.md, .ai/STATUS.md.
+- Last completed: Open a page in a second window. Viewer only. No banner, no claim.
+- Files touched in that change: src/Workbench.Editor/Job/PageWindow.xaml, src/Workbench.Editor/Job/PageWindow.xaml.cs, src/Workbench.Editor/MainWindow.PageTree.Menu.cs, files.csv, .ai/HANDOFF.md, .ai/STATUS.md.
 - Deviation: none.

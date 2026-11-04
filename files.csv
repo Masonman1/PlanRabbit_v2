@@ -85,6 +85,8 @@ src/Workbench.Editor/Job/NewJob.xaml,110,3717,,
 src/Workbench.Editor/Job/NewJob.xaml.cs,193,5173,,
 src/Workbench.Editor/Job/OpenJob.xaml,142,5294,,
 src/Workbench.Editor/Job/OpenJob.xaml.cs,370,9474,,
+src/Workbench.Editor/Job/PageWindow.xaml,12,488,Open page in window,
+src/Workbench.Editor/Job/PageWindow.xaml.cs,146,3465,Open page in window,
 src/Workbench.Editor/List/ListArmInstance.cs,37,901,GeometryDraft,While Linear is armed a list-row click sets the next finish to that instance
 src/Workbench.Editor/List/ListOpenSheet.cs,217,6661,GeometryInstance,Double-click a list row opens the instance sheet; right-click summary offers Properties and Go To Page
 src/Workbench.Editor/List/ListRowFormat.cs,182,5276,Page,Remove the runtime left-docked host. The page list stays in the upper left panel. The on-page item list fills the lower left panel. The vertical splitter divides the left column from the sheet. The horizontal splitter divides the two left panels
@@ -98,7 +100,7 @@ src/Workbench.Editor/MainWindow.PageTree.DragMark.cs,115,3338,page-tree drop mar
 src/Workbench.Editor/MainWindow.PageTree.DragScroll.cs,120,2944,page-tree drag edge-scroll,
 src/Workbench.Editor/MainWindow.PageTree.Edit.cs,196,4957,,
 src/Workbench.Editor/MainWindow.PageTree.Expand.cs,74,1738,expand and collapse,
-src/Workbench.Editor/MainWindow.PageTree.Menu.cs,127,3289,,
+src/Workbench.Editor/MainWindow.PageTree.Menu.cs,142,3790,,
 src/Workbench.Editor/MainWindow.PageTree.Select.cs,229,5849,,
 src/Workbench.Editor/MainWindow.PageTree.TabView.cs,326,9189,,
 src/Workbench.Editor/MainWindow.PageTree.cs,433,11293,Page,Split MainWindow.PageTree.cs by concern. No behavior changes.

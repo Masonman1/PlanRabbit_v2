@@ -1,4 +1,4 @@
-Last completed: Restore a soft-deleted job from Open Job. Move it back to the store root.
+Last completed: Open a page in a second window. Viewer only. No banner, no claim.
 Next allowed: wait for Jim
-Files: src/Workbench.Editor/Job/OpenJob.xaml, src/Workbench.Editor/Job/OpenJob.xaml.cs, src/Workbench.Data/JobStore.Restore.cs, files.csv, .ai/HANDOFF.md, .ai/STATUS.md
+Files: src/Workbench.Editor/Job/PageWindow.xaml, src/Workbench.Editor/Job/PageWindow.xaml.cs, src/Workbench.Editor/MainWindow.PageTree.Menu.cs, files.csv, .ai/HANDOFF.md, .ai/STATUS.md
 Deviation: none

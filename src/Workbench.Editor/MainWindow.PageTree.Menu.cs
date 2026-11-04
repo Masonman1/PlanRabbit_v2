@@ -32,14 +32,29 @@ public partial class MainWindow
             // Selecting the row raises SelectedItemChanged, which loads the page into the active tab.
             var open = new MenuItem { Header = "Open in new tab" };
             open.Click += (_, _) => OpenPageInNewTab(node);
+            var inWindow = new MenuItem { Header = "Open in window" };
+            inWindow.Click += (_, _) => OpenPageInWindow(node);
             var ungroup = new MenuItem { Header = "Ungroup" };
             ungroup.Click += (_, _) => UngroupPage(node);
             menu.Items.Add(open);
+            menu.Items.Add(inWindow);
             menu.Items.Add(ungroup);
         }
 
         menu.IsOpen = true;
         e.Handled = true;
+    }
+
+    private void OpenPageInWindow(PageTreeNode node)
+    {
+        if (node.IsFolder || node.IsPending || string.IsNullOrEmpty(node.Id))
+            return;
+
+        var frame = DecodeSheetFrame(TiffPath(node.FilePath));
+        if (frame is null)
+            return;
+
+        PageWindow.Open(node.Id, node.Name, frame);
     }
 
     private void DeleteFolder(PageTreeNode node)
