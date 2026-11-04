@@ -11,18 +11,6 @@ public partial class SheetView
 
     private Point _overlayStretchSheetA;
 
-    private bool OverlayStretchArmed(Point view)
-    {
-        if (_overlayStep == 0 && !_overlayModeChosen && TryOverlayPage(view, out var page))
-        {
-            var hit = HitOverlay(page, null);
-            if (hit is not null)
-                _overlayMode = PageOverlay.NormalizeMode(hit.Row.Mode);
-        }
-
-        return string.Equals(_overlayMode, PageOverlay.StretchMode, StringComparison.Ordinal);
-    }
-
     private void AcceptOverlayStretch(Point view)
     {
         if (!TryOverlayPage(view, out var page))
@@ -174,21 +162,6 @@ public partial class SheetView
         }
     }
 
-    private string OverlayStretchCardText()
-    {
-        return _overlayStep switch
-        {
-            0 => "Line on the overlay. First point.",
-            1 => "Line on the overlay. Second point.",
-            2 => "Matching line on the sheet. First point.",
-            3 => "Matching line on the sheet. Second point.",
-            4 => "Point on the overlay to pin.",
-            5 => "Where that point belongs.",
-            6 => "Second point on the overlay.",
-            _ => "Where that point belongs."
-        };
-    }
-
     private bool TryStretchAngle(Point sheetEnd, out double angle)
     {
         angle = 0;
@@ -266,31 +239,6 @@ public partial class SheetView
             angle)
         {
             ScaleY = placement.ScaleY
-        };
-    }
-
-    private static OverlayPlacement StretchPlacement(PageOverlayRow row)
-    {
-        var overlayX1 = row.OverlayX1 ?? 0;
-        var overlayY1 = row.OverlayY1 ?? 0;
-        var sheetX1 = row.SheetX1 ?? 0;
-        var sheetY1 = row.SheetY1 ?? 0;
-        var overlayX2 = row.OverlayX2 ?? 0;
-        var overlayY2 = row.OverlayY2 ?? 0;
-        var sheetX2 = row.SheetX2 ?? 0;
-        var sheetY2 = row.SheetY2 ?? 0;
-        var rotated = OverlayPlacement.Rotate(overlayX2 - overlayX1, overlayY2 - overlayY1, row.Angle);
-        if (rotated.X == 0 || rotated.Y == 0 || !double.IsFinite(rotated.X) || !double.IsFinite(rotated.Y))
-            return OverlayPlacement.Identity;
-
-        var scaleX = (sheetX2 - sheetX1) / rotated.X;
-        var scaleY = (sheetY2 - sheetY1) / rotated.Y;
-        if (!double.IsFinite(scaleX) || !double.IsFinite(scaleY) || scaleX == 0 || scaleY == 0)
-            return OverlayPlacement.Identity;
-
-        return new OverlayPlacement(overlayX1, overlayY1, sheetX1, sheetY1, scaleX, row.Angle)
-        {
-            ScaleY = scaleY
         };
     }
 }

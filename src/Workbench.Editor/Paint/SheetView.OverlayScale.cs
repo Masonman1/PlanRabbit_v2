@@ -1,7 +1,5 @@
 using System.Windows;
-using System.Windows.Controls;
 using System.Windows.Input;
-using System.Windows.Media;
 using System.Windows.Threading;
 using Workbench.Data;
 
@@ -9,8 +7,6 @@ namespace Workbench.Editor;
 
 public partial class SheetView
 {
-    private const double OverlayCardGap = 16;
-
     private static readonly int OverlayScaleHook = HookOverlayScale();
 
     private bool _overlayScaling;
@@ -29,13 +25,7 @@ public partial class SheetView
 
     private Point _overlaySecond;
 
-    private Border? _overlayCard;
-
-    private TextBlock? _overlayText;
-
     private string _overlayMode = PageOverlay.MoveMode;
-
-    private bool _overlayModeChosen;
 
     private Window? _overlayWindow;
 
@@ -60,7 +50,6 @@ public partial class SheetView
         }
 
         _overlayMode = PageOverlay.NormalizeMode(mode);
-        _overlayModeChosen = true;
         _overlayStep = 0;
         _overlayTarget = null;
         HookOverlayKeys();
@@ -114,7 +103,7 @@ public partial class SheetView
 
     private void AcceptOverlayPoint(Point view)
     {
-        if (OverlayStretchArmed(view))
+        if (string.Equals(_overlayMode, PageOverlay.StretchMode, StringComparison.Ordinal))
         {
             AcceptOverlayStretch(view);
             return;
@@ -296,15 +285,8 @@ public partial class SheetView
     {
         if (!TryShiftedOverlay(locked, out var overlayX1, out var overlayY1, out var sheetX1, out var sheetY1, out var overlayX2, out var overlayY2, out var sheetX2, out var sheetY2))
         {
-            var scale = locked.Scale <= 0 || !double.IsFinite(locked.Scale) ? 1 : locked.Scale;
-            overlayX1 = locked.AnchorX;
-            overlayY1 = locked.AnchorY;
-            sheetX1 = locked.SheetX;
-            sheetY1 = locked.SheetY;
-            overlayX2 = locked.AnchorX + 1;
-            overlayY2 = locked.AnchorY;
-            sheetX2 = locked.SheetX + scale;
-            sheetY2 = locked.SheetY;
+            CancelOverlayScale();
+            return;
         }
 
         LockOverlayPoints(
@@ -440,208 +422,5 @@ public partial class SheetView
             main.ShowStoredOverlays(host);
         else
             ReloadOverlays();
-    }
-
-    private void ShowOverlayCard(Point view)
-    {
-        if (Content is not Grid grid)
-            return;
-
-        if (_overlayCard is null)
-        {
-            _overlayText = new TextBlock
-            {
-                Foreground = Brushes.Black,
-                VerticalAlignment = VerticalAlignment.Top,
-                IsHitTestVisible = false
-            };
-            _overlayCard = new Border
-            {
-                Background = Brushes.White,
-                BorderBrush = Brushes.Black,
-                BorderThickness = new Thickness(1),
-                Padding = new Thickness(4),
-                HorizontalAlignment = HorizontalAlignment.Left,
-                VerticalAlignment = VerticalAlignment.Top,
-                IsHitTestVisible = false,
-                Visibility = Visibility.Collapsed,
-                Child = _overlayText
-            };
-            Panel.SetZIndex(_overlayCard, 5);
-            grid.Children.Add(_overlayCard);
-        }
-
-        if (_overlayText is null)
-            return;
-
-        _overlayText.Text = OverlayCardText();
-        _overlayCard.Visibility = Visibility.Visible;
-        _overlayCard.Margin = OverlayCardOffset(view);
-    }
-
-    private static Thickness OverlayCardOffset(Point view)
-    {
-        return new Thickness(view.X + OverlayCardGap, view.Y + OverlayCardGap, 0, 0);
-    }
-
-    private string OverlayCardText()
-    {
-        if (string.Equals(_overlayMode, PageOverlay.StretchMode, StringComparison.Ordinal))
-            return OverlayStretchCardText();
-
-        if (string.Equals(_overlayMode, PageOverlay.MoveMode, StringComparison.Ordinal))
-        {
-            return _overlayStep == 0
-                ? "Click a point on the overlay"
-                : "Click again to lock";
-        }
-
-        if (string.Equals(_overlayMode, PageOverlay.AlignMode, StringComparison.Ordinal))
-        {
-            return _overlayStep switch
-            {
-                0 => "Click a point on the overlay",
-                1 => "Click where that point belongs",
-                2 => "Click a second point on the overlay",
-                _ => "Click to lock"
-            };
-        }
-
-        return _overlayStep switch
-        {
-            0 => "Click a point on the overlay",
-            1 => "Click the sheet where that point belongs",
-            2 => "Click a second point on the overlay",
-            _ => "Click where that second point belongs"
-        };
-    }
-
-    private readonly record struct OverlayPlacement(double AnchorX, double AnchorY, double SheetX, double SheetY, double Scale, double Angle)
-    {
-        public double ScaleX => Scale;
-
-        public double ScaleY { get; init; } = Scale;
-
-        public static OverlayPlacement Identity => new(0, 0, 0, 0, 1, 0);
-
-        public static OverlayPlacement FromRow(PageOverlayRow row)
-        {
-            if (!row.Locked)
-                return Identity;
-
-            if (string.Equals(PageOverlay.NormalizeMode(row.Mode), PageOverlay.StretchMode, StringComparison.Ordinal))
-                return StretchPlacement(row);
-
-            var overlayX1 = row.OverlayX1 ?? 0;
-            var overlayY1 = row.OverlayY1 ?? 0;
-            var sheetX1 = row.SheetX1 ?? 0;
-            var sheetY1 = row.SheetY1 ?? 0;
-            var overlayX2 = row.OverlayX2 ?? 0;
-            var overlayY2 = row.OverlayY2 ?? 0;
-            var sheetX2 = row.SheetX2 ?? 0;
-            var sheetY2 = row.SheetY2 ?? 0;
-            var source = Distance(overlayX1, overlayY1, overlayX2, overlayY2);
-            var sheet = Distance(sheetX1, sheetY1, sheetX2, sheetY2);
-            if (source <= 0 || sheet <= 0 || !double.IsFinite(source) || !double.IsFinite(sheet))
-                return Identity;
-
-            return new OverlayPlacement(overlayX1, overlayY1, sheetX1, sheetY1, sheet / source, row.Angle);
-        }
-
-        public Point ToSource(Point host)
-        {
-            var scaleX = AxisScale(Scale);
-            var scaleY = AxisScale(ScaleY);
-            var back = Rotate((host.X - SheetX) / scaleX, (host.Y - SheetY) / scaleY, -Angle);
-            return new Point(AnchorX + back.X, AnchorY + back.Y);
-        }
-
-        public Point Map(Point source)
-        {
-            var scaleX = AxisScale(Scale);
-            var scaleY = AxisScale(ScaleY);
-            var rotated = Rotate(source.X - AnchorX, source.Y - AnchorY, Angle);
-            return new Point(SheetX + (scaleX * rotated.X), SheetY + (scaleY * rotated.Y));
-        }
-
-        public OverlayPlacement WithGrab(Point grab, Point mouseHost)
-        {
-            var scaleX = AxisScale(Scale);
-            var scaleY = AxisScale(ScaleY);
-            var rotated = Rotate(grab.X - AnchorX, grab.Y - AnchorY, Angle);
-            return new OverlayPlacement(
-                AnchorX,
-                AnchorY,
-                mouseHost.X - (scaleX * rotated.X),
-                mouseHost.Y - (scaleY * rotated.Y),
-                scaleX,
-                Angle)
-            {
-                ScaleY = scaleY
-            };
-        }
-
-        public OverlayPlacement Rebase(Point grab, Point sheetPoint)
-        {
-            var scaleX = AxisScale(Scale);
-            var scaleY = AxisScale(ScaleY);
-            return new OverlayPlacement(grab.X, grab.Y, sheetPoint.X, sheetPoint.Y, scaleX, Angle)
-            {
-                ScaleY = scaleY
-            };
-        }
-
-        public bool TryScale(Point secondSource, Point mouseHost, out OverlayPlacement scaled)
-        {
-            scaled = this;
-            var source = Distance(AnchorX, AnchorY, secondSource.X, secondSource.Y);
-            var sheet = Distance(SheetX, SheetY, mouseHost.X, mouseHost.Y);
-            if (source <= 0 || sheet <= 0 || !double.IsFinite(source) || !double.IsFinite(sheet))
-                return false;
-
-            scaled = new OverlayPlacement(AnchorX, AnchorY, SheetX, SheetY, sheet / source, Angle);
-            return true;
-        }
-
-        public bool TryAlign(Point secondSource, Point mouseHost, out OverlayPlacement aligned)
-        {
-            aligned = this;
-            var sourceX = secondSource.X - AnchorX;
-            var sourceY = secondSource.Y - AnchorY;
-            var sheetX = mouseHost.X - SheetX;
-            var sheetY = mouseHost.Y - SheetY;
-            var source = Distance(0, 0, sourceX, sourceY);
-            var sheet = Distance(0, 0, sheetX, sheetY);
-            if (source <= 0 || sheet <= 0 || !double.IsFinite(source) || !double.IsFinite(sheet))
-                return false;
-
-            var degrees = (Math.Atan2(sheetY, sheetX) - Math.Atan2(sourceY, sourceX)) * 180.0 / Math.PI;
-            if (!double.IsFinite(degrees))
-                return false;
-
-            aligned = new OverlayPlacement(AnchorX, AnchorY, SheetX, SheetY, sheet / source, degrees);
-            return true;
-        }
-
-        public static Point Rotate(double x, double y, double degrees)
-        {
-            var radians = degrees * Math.PI / 180.0;
-            var cos = Math.Cos(radians);
-            var sin = Math.Sin(radians);
-            return new Point((x * cos) - (y * sin), (x * sin) + (y * cos));
-        }
-
-        public static double Distance(double x1, double y1, double x2, double y2)
-        {
-            var dx = x2 - x1;
-            var dy = y2 - y1;
-            var distance = Math.Sqrt((dx * dx) + (dy * dy));
-            return double.IsFinite(distance) ? distance : 0;
-        }
-
-        public static double AxisScale(double scale)
-        {
-            return double.IsFinite(scale) && scale != 0 ? scale : 1;
-        }
     }
 }

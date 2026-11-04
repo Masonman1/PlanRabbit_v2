@@ -303,6 +303,14 @@ public sealed class PageOverlay
 
     public static string NormalizeMode(string? mode)
     {
+        return StoredMode(mode) ?? MoveMode;
+    }
+
+    private static string? StoredMode(string? mode)
+    {
+        if (string.Equals(mode, MoveMode, StringComparison.Ordinal))
+            return MoveMode;
+
         if (string.Equals(mode, UniformMode, StringComparison.Ordinal))
             return UniformMode;
 
@@ -312,7 +320,7 @@ public sealed class PageOverlay
         if (string.Equals(mode, StretchMode, StringComparison.Ordinal))
             return StretchMode;
 
-        return MoveMode;
+        return null;
     }
 
     public static double NormalizeAngle(double degrees)
@@ -371,19 +379,7 @@ public sealed class PageOverlay
 
     private static string RequiredMode(string? mode)
     {
-        if (string.Equals(mode, UniformMode, StringComparison.Ordinal))
-            return UniformMode;
-
-        if (string.Equals(mode, MoveMode, StringComparison.Ordinal))
-            return MoveMode;
-
-        if (string.Equals(mode, AlignMode, StringComparison.Ordinal))
-            return AlignMode;
-
-        if (string.Equals(mode, StretchMode, StringComparison.Ordinal))
-            return StretchMode;
-
-        throw new ArgumentException("Overlay mode is not stored.");
+        return StoredMode(mode) ?? throw new ArgumentException("Overlay mode is not stored.");
     }
 
     private static double RequiredAngle(double angle)
