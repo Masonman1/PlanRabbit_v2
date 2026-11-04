@@ -37,8 +37,6 @@ public partial class SheetView
 
     private bool _overlayModeChosen;
 
-    private string _overlayCardMark = "";
-
     private Window? _overlayWindow;
 
     public bool OverlayScaling => _overlayScaling;
@@ -90,7 +88,8 @@ public partial class SheetView
         EventManager.RegisterClassHandler(
             typeof(SheetView),
             UIElement.PreviewMouseMoveEvent,
-            new MouseEventHandler(OnOverlayMove));
+            new MouseEventHandler(OnOverlayMove),
+            true);
         return 0;
     }
 
@@ -134,18 +133,7 @@ public partial class SheetView
             _overlayRevert = hit.Placement;
             _overlayGrab = hit.Placement.ToSource(page);
             _overlayStep = 1;
-            if (string.Equals(_overlayMode, PageOverlay.AlignMode, StringComparison.Ordinal))
-            {
-                var pinned = _overlayRevert.Rebase(_overlayGrab, page);
-                _overlaySecond = SecondOverlayPoint(hit, _overlayGrab);
-                _overlayLocked = pinned;
-                hit.Placement = pinned;
-            }
-            else
-            {
-                hit.Placement = _overlayRevert.WithGrab(_overlayGrab, page);
-            }
-
+            hit.Placement = _overlayRevert.WithGrab(_overlayGrab, page);
             ApplyOverlayView();
             ShowOverlayCard(view);
             return;
@@ -156,18 +144,6 @@ public partial class SheetView
 
         if (_overlayStep == 1)
         {
-            if (string.Equals(_overlayMode, PageOverlay.AlignMode, StringComparison.Ordinal))
-            {
-                if (_overlayLocked.TryAlign(_overlaySecond, page, out var aligned))
-                    _overlayTarget.Placement = aligned;
-                else
-                    _overlayTarget.Placement = _overlayLocked;
-
-                ApplyOverlayView();
-                LockOverlayAlign(_overlayTarget.Placement);
-                return;
-            }
-
             var locked = _overlayRevert.Rebase(_overlayGrab, page);
             _overlayTarget.Placement = locked;
             ApplyOverlayView();
@@ -201,6 +177,17 @@ public partial class SheetView
         if (_overlayStep != 3)
             return;
 
+        if (string.Equals(_overlayMode, PageOverlay.AlignMode, StringComparison.Ordinal))
+        {
+            if (!_overlayLocked.TryAlign(_overlaySecond, page, out var aligned))
+                return;
+
+            _overlayTarget.Placement = aligned;
+            ApplyOverlayView();
+            LockOverlayAlign(aligned);
+            return;
+        }
+
         if (!_overlayLocked.TryScale(_overlaySecond, page, out var scaled))
             return;
 
@@ -232,23 +219,25 @@ public partial class SheetView
 
         if (_overlayStep == 1)
         {
-            if (string.Equals(_overlayMode, PageOverlay.AlignMode, StringComparison.Ordinal))
-            {
-                if (_overlayLocked.TryAlign(_overlaySecond, page, out var aligned))
-                    _overlayTarget.Placement = aligned;
-                else
-                    _overlayTarget.Placement = _overlayLocked;
-
-                ApplyOverlayView();
-                return;
-            }
-
             _overlayTarget.Placement = _overlayRevert.WithGrab(_overlayGrab, page);
             ApplyOverlayView();
             return;
         }
 
-        if (_overlayStep == 3 && _overlayLocked.TryScale(_overlaySecond, page, out var scaled))
+        if (_overlayStep != 3)
+            return;
+
+        if (string.Equals(_overlayMode, PageOverlay.AlignMode, StringComparison.Ordinal))
+        {
+            if (!_overlayLocked.TryAlign(_overlaySecond, page, out var aligned))
+                return;
+
+            _overlayTarget.Placement = aligned;
+            ApplyOverlayView();
+            return;
+        }
+
+        if (_overlayLocked.TryScale(_overlaySecond, page, out var scaled))
         {
             _overlayTarget.Placement = scaled;
             ApplyOverlayView();
@@ -394,15 +383,6 @@ public partial class SheetView
     {
         var second = _overlaySecond;
         var sheet = placed.Map(second);
-        if (OverlayPlacement.Distance(placed.AnchorX, placed.AnchorY, second.X, second.Y) <= 0
-            || OverlayPlacement.Distance(placed.SheetX, placed.SheetY, sheet.X, sheet.Y) <= 0)
-        {
-            var scale = placed.Scale <= 0 || !double.IsFinite(placed.Scale) ? 1 : placed.Scale;
-            var step = OverlayPlacement.Rotate(1, 0, placed.Angle);
-            second = new Point(placed.AnchorX + 1, placed.AnchorY);
-            sheet = new Point(placed.SheetX + (scale * step.X), placed.SheetY + (scale * step.Y));
-        }
-
         LockOverlayPoints(
             placed.AnchorX,
             placed.AnchorY,
@@ -414,54 +394,6 @@ public partial class SheetView
             sheet.Y,
             PageOverlay.AlignMode,
             placed.Angle);
-    }
-
-    private static Point SecondOverlayPoint(OverlayView hit, Point grab)
-    {
-        var row = hit.Row;
-        if (DistinctOverlayPoint(grab, row.OverlayX2, row.OverlayY2, out var second))
-            return second;
-
-        if (DistinctOverlayPoint(grab, row.OverlayX1, row.OverlayY1, out second))
-            return second;
-
-        var center = new Point(hit.PixelWidth / 2.0, hit.PixelHeight / 2.0);
-        if (OverlayPlacement.Distance(grab.X, grab.Y, center.X, center.Y) > 0)
-            return center;
-
-        var best = new Point(grab.X + 1, grab.Y);
-        var bestDistance = 0.0;
-        var corners = new[]
-        {
-            new Point(0, 0),
-            new Point(hit.PixelWidth, 0),
-            new Point(0, hit.PixelHeight),
-            new Point(hit.PixelWidth, hit.PixelHeight)
-        };
-        foreach (var corner in corners)
-        {
-            var distance = OverlayPlacement.Distance(grab.X, grab.Y, corner.X, corner.Y);
-            if (distance <= bestDistance)
-                continue;
-
-            bestDistance = distance;
-            best = corner;
-        }
-
-        return best;
-    }
-
-    private static bool DistinctOverlayPoint(Point grab, double? x, double? y, out Point point)
-    {
-        point = default;
-        if (x is not double px || y is not double py)
-            return false;
-
-        if (OverlayPlacement.Distance(grab.X, grab.Y, px, py) <= 0)
-            return false;
-
-        point = new Point(px, py);
-        return true;
     }
 
     private void LockOverlayPoints(
@@ -542,40 +474,14 @@ public partial class SheetView
         if (_overlayText is null)
             return;
 
-        var text = OverlayCardText();
-        var size = _overlayCard.DesiredSize;
-        if (_overlayCardMark != text || size.Width <= 0 || size.Height <= 0)
-        {
-            _overlayText.Text = text;
-            _overlayCard.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
-            size = _overlayCard.DesiredSize;
-            _overlayCardMark = text;
-        }
-
-        _overlayText.Text = text;
+        _overlayText.Text = OverlayCardText();
         _overlayCard.Visibility = Visibility.Visible;
-        _overlayCard.Margin = OverlayCardOffset(view, size);
+        _overlayCard.Margin = OverlayCardOffset(view);
     }
 
-    private Thickness OverlayCardOffset(Point view, Size size)
+    private static Thickness OverlayCardOffset(Point view)
     {
-        var x = view.X + OverlayCardGap;
-        var y = view.Y + OverlayCardGap;
-        var width = ActualWidth;
-        var height = ActualHeight;
-        if (width > 0 && x + size.Width > width)
-            x = view.X - OverlayCardGap - size.Width;
-
-        if (height > 0 && y + size.Height > height)
-            y = view.Y - OverlayCardGap - size.Height;
-
-        if (x < 0)
-            x = 0;
-
-        if (y < 0)
-            y = 0;
-
-        return new Thickness(x, y, 0, 0);
+        return new Thickness(view.X + OverlayCardGap, view.Y + OverlayCardGap, 0, 0);
     }
 
     private string OverlayCardText()
@@ -592,9 +498,13 @@ public partial class SheetView
 
         if (string.Equals(_overlayMode, PageOverlay.AlignMode, StringComparison.Ordinal))
         {
-            return _overlayStep == 0
-                ? "Click a point on the overlay"
-                : "Click where the second point belongs";
+            return _overlayStep switch
+            {
+                0 => "Click a point on the overlay",
+                1 => "Click where that point belongs",
+                2 => "Click a second point on the overlay",
+                _ => "Click to lock"
+            };
         }
 
         return _overlayStep switch

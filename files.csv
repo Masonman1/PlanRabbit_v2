@@ -136,7 +136,7 @@ src/Workbench.Editor/Page/TitleBand.cs,231,6646,Page,While Rename is open the vi
 src/Workbench.Editor/Paint/SheetView.Crosshair.cs,132,3292,GeometryDraft,Crosshairs follow the pointer while it is over the sheet and stay in view pixels
 src/Workbench.Editor/Paint/SheetView.MeasureCard.cs,255,7125,GeometryDraft,While the linear tool is armed a measure card follows the pointer and shows the draft kind point count and length
 src/Workbench.Editor/Paint/SheetView.Overlay.cs,407,12584,Page overlay,
-src/Workbench.Editor/Paint/SheetView.OverlayScale.cs,737,23233,Overlay scale,
+src/Workbench.Editor/Paint/SheetView.OverlayScale.cs,647,19946,Overlay scale,
 src/Workbench.Editor/Paint/SheetView.OverlayStretch.cs,296,9519,Overlay stretch,
 src/Workbench.Editor/Paint/SheetView.PaintDraft.cs,33,908,GeometryDraft,The open draft and rubber-band are painted while recording
 src/Workbench.Editor/Paint/SheetView.PaintSections.cs,26,670,GeometrySection,Stored sections are painted from the loaded Geometry rows
