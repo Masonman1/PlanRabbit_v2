@@ -6,7 +6,16 @@
         Height="450"
         Width="800"
         WindowStartupLocation="CenterScreen">
-    <local:SheetView x:Name="View"
-                     HorizontalAlignment="Stretch"
-                     VerticalAlignment="Stretch" />
+    <DockPanel>
+        <StackPanel DockPanel.Dock="Top"
+                    Orientation="Horizontal">
+            <Button Content="Claim"
+                    Click="ClaimClick" />
+            <Button Content="Relinquish"
+                    Click="RelinquishClick" />
+        </StackPanel>
+        <local:SheetView x:Name="View"
+                         HorizontalAlignment="Stretch"
+                         VerticalAlignment="Stretch" />
+    </DockPanel>
 </Window>

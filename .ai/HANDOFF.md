@@ -1,3 +1,3 @@
-- Last completed: Open a page in a second window. Viewer only. No banner, no claim.
-- Files touched in that change: src/Workbench.Editor/Job/PageWindow.xaml, src/Workbench.Editor/Job/PageWindow.xaml.cs, src/Workbench.Editor/MainWindow.PageTree.Menu.cs, files.csv, .ai/HANDOFF.md, .ai/STATUS.md.
+- Last completed: Show who owns the tools while a page window is open, and let either side claim them.
+- Files touched in that change: src/Workbench.Editor/MainWindow.xaml, src/Workbench.Editor/MainWindow.PageBanner.cs, src/Workbench.Editor/Job/PageWindow.xaml, src/Workbench.Editor/Job/PageWindow.xaml.cs, src/Workbench.Editor/MainWindow.Tabs.cs, files.csv, .ai/HANDOFF.md, .ai/STATUS.md.
 - Deviation: none.

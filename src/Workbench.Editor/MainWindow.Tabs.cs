@@ -24,7 +24,7 @@ public partial class MainWindow
 
     private bool _sheetJobChanging;
 
-    internal SheetView Sheet => SelectedSheetTab()?.View ?? SheetStandby();
+    internal SheetView Sheet => PageBannerSheet() ?? SelectedSheetTab()?.View ?? SheetStandby();
 
     private void EnsureSheetTabHook()
     {
@@ -171,6 +171,7 @@ public partial class MainWindow
         if (!_openTabsRestoring)
             ScheduleOpenTabSave();
 
+        ApplyPageBanner();
         return tab;
     }
 
@@ -282,7 +283,10 @@ public partial class MainWindow
             MovePaste(tab.View, standby);
 
         if (!clearShown)
+        {
+            ApplyPageBanner();
             return;
+        }
 
         LastPage.SetShown("");
         _pageTreePlace = "";
@@ -343,6 +347,7 @@ public partial class MainWindow
         if (_sheetStandby is not null)
             StampSheet(_sheetStandby, place);
 
+        ApplyPageBanner();
         if (_highlightOpenedTab)
         {
             _highlightOpenedTab = false;

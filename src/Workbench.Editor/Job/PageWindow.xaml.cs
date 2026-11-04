@@ -12,6 +12,10 @@ public partial class PageWindow : Window
 
     private string _pageId = "";
 
+    private string _pageName = "";
+
+    internal string PageName => _pageName;
+
     public PageWindow()
     {
         InitializeComponent();
@@ -46,13 +50,34 @@ public partial class PageWindow : Window
 
     private static void OnClosed(object? sender, EventArgs e)
     {
+        if (sender is PageWindow window)
+            MainWindow.PageBannerClosed(window);
+
         if (ReferenceEquals(_open, sender))
             _open = null;
     }
 
+    private void ClaimClick(object sender, RoutedEventArgs e)
+    {
+        MainWindow.PageBannerClaim(this);
+    }
+
+    private void RelinquishClick(object sender, RoutedEventArgs e)
+    {
+        MainWindow.PageBannerRelinquish(this);
+    }
+
+    internal void ShowToolRole(bool live)
+    {
+        var role = live ? "Live" : "Viewing";
+        var title = _pageName.Length == 0 ? role : role + " \u2014 " + _pageName;
+        if (!string.Equals(Title, title, StringComparison.Ordinal))
+            Title = title;
+    }
+
     private void ShowPage(string pageId, string? name, BitmapSource frame)
     {
-        Title = name ?? "";
+        _pageName = name ?? "";
         _pageId = pageId;
         HoldShownPlace();
         View.ApplyTemplate();
@@ -60,6 +85,8 @@ public partial class PageWindow : Window
         ShowStoredView();
         UpdateLayout();
         View.FitRaster();
+        if (!MainWindow.PageBannerOpened(this))
+            ShowToolRole(false);
     }
 
     private void ShowStoredView()

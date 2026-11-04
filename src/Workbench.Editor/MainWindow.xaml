@@ -87,6 +87,17 @@
             </RibbonTab>
             <RibbonTab Header="Catalog" />
         </Ribbon>
+        <StackPanel x:Name="PageBanner"
+                    DockPanel.Dock="Top"
+                    Orientation="Horizontal"
+                    Visibility="Collapsed"
+                    Loaded="PageBannerLoaded">
+            <TextBlock x:Name="PageBannerText"
+                       VerticalAlignment="Center" />
+            <Button Content="Claim back"
+                    Margin="8,0,0,0"
+                    Click="ClaimBackClick" />
+        </StackPanel>
         <StatusBar DockPanel.Dock="Bottom" Loaded="StatusToolsLoaded">
             <StatusBarItem>
                 <TextBlock x:Name="StatusPage" />
