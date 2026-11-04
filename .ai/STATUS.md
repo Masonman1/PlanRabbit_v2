@@ -1,4 +1,4 @@
-Last completed: Add Align. Two clicks. Uniform scale and rotate so the second point follows the mouse.
+Last completed: Add Stretch. A line match rotates the overlay, then four clicks do independent X/Y.
 Next allowed: wait for Jim
-Files: src/Workbench.Editor/Paint/SheetView.OverlayScale.cs, src/Workbench.Editor/Paint/SheetView.Overlay.cs, src/Workbench.Data/PageOverlay.cs, SCHEMA.md, files.csv, .ai/HANDOFF.md, .ai/STATUS.md
+Files: src/Workbench.Editor/Paint/SheetView.OverlayStretch.cs, src/Workbench.Editor/Paint/SheetView.OverlayScale.cs, src/Workbench.Editor/Paint/SheetView.Overlay.cs, src/Workbench.Data/PageOverlay.cs, SCHEMA.md, files.csv, .ai/HANDOFF.md, .ai/STATUS.md
 Deviation: none

@@ -39,7 +39,7 @@ src/Workbench.Data/JobStore.State.cs,49,1316,UiState,
 src/Workbench.Data/JobStore.WriteBag.cs,143,4087,JobBag,New Job copies the project template bag once
 src/Workbench.Data/OpenTab.cs,164,5135,OpenTab and OpenTabExpand,
 src/Workbench.Data/PageGroup.Move.cs,365,11778,PageGroup,Page groups are a ParentId tree; moving a page or deleting a group does not move or delete the TIFF
-src/Workbench.Data/PageOverlay.cs,457,14088,PageOverlay,
+src/Workbench.Data/PageOverlay.cs,465,14348,PageOverlay,
 src/Workbench.Data/PageStore.Delete.cs,155,5144,,
 src/Workbench.Data/PageStore.Level.cs,101,3391,Page.LevelDegrees,
 src/Workbench.Data/PageStore.Rename.cs,369,11521,,
@@ -135,8 +135,9 @@ src/Workbench.Editor/Page/SheetView.PageTransform.cs,351,9924,PageViewTransform,
 src/Workbench.Editor/Page/TitleBand.cs,231,6646,Page,While Rename is open the view frames the lower-right quadrant of the page. The page is divided into four equal quadrants. The framed region is the lower right: half the page width and half the page height
 src/Workbench.Editor/Paint/SheetView.Crosshair.cs,132,3292,GeometryDraft,Crosshairs follow the pointer while it is over the sheet and stay in view pixels
 src/Workbench.Editor/Paint/SheetView.MeasureCard.cs,255,7125,GeometryDraft,While the linear tool is armed a measure card follows the pointer and shows the draft kind point count and length
-src/Workbench.Editor/Paint/SheetView.Overlay.cs,407,12582,Page overlay,
-src/Workbench.Editor/Paint/SheetView.OverlayScale.cs,835,26514,Overlay scale,
+src/Workbench.Editor/Paint/SheetView.Overlay.cs,407,12584,Page overlay,
+src/Workbench.Editor/Paint/SheetView.OverlayScale.cs,886,28095,Overlay scale,
+src/Workbench.Editor/Paint/SheetView.OverlayStretch.cs,296,9519,Overlay stretch,
 src/Workbench.Editor/Paint/SheetView.PaintDraft.cs,33,908,GeometryDraft,The open draft and rubber-band are painted while recording
 src/Workbench.Editor/Paint/SheetView.PaintSections.cs,26,670,GeometrySection,Stored sections are painted from the loaded Geometry rows
 src/Workbench.Editor/Paint/SheetView.PaintVertices.cs,25,606,GeometrySection,Vertex marks are painted for every Geometry point

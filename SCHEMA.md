@@ -102,7 +102,7 @@ One row for that page. The stored rate is feet per paper inch. Zero is no scale.
 
 ## PageOverlay
 
-One row is one page drawn on a host sheet. The TIFF files are not rewritten. Color is #RRGGBB. The eight point columns are page pixels. Null point columns mean the overlay is placed and not scaled. The first pair is the anchor. The distance between the sheet points divided by the distance between the overlay points is the uniform scale. Scale is not a column. Angle is degrees. It is in the CREATE. EnsureAngleColumn adds it with ALTER TABLE for a job that does not have the column. Angle defaults to 0. It is applied when the overlay is drawn. It does not write PageScale and it does not change Page.LevelDegrees.
+One row is one page drawn on a host sheet. The TIFF files are not rewritten. Color is #RRGGBB. The eight point columns are page pixels. Null point columns mean the overlay is placed and not scaled. The first pair is the anchor. For Move, Uniform, and Align, the distance between the sheet points divided by the distance between the overlay points is the uniform scale. Scale is not a column. Mode is Move, Uniform, Align, or Stretch. It is in the CREATE. EnsureModeColumn adds it with ALTER TABLE for a job that does not have the column. Mode defaults to Move. The next Scale starts in the mode that last locked that overlay. Angle is degrees. It is in the CREATE. EnsureAngleColumn adds it with ALTER TABLE for a job that does not have the column. Angle defaults to 0. It is applied when the overlay is drawn. It does not write PageScale and it does not change Page.LevelDegrees. Stretch stores the line-match angle in Angle and draws it. That match does not move or scale the overlay. The pin is the first pair. The second pair locks ScaleX and ScaleY and does not change Angle. ScaleX is the sheet X delta divided by the rotated overlay X delta. ScaleY is the sheet Y delta divided by the rotated overlay Y delta. Those scales are not columns. They do not write PageScale and they do not change Page.LevelDegrees.
 
 - Id TEXT NOT NULL PRIMARY KEY
 - HostPageId TEXT NOT NULL
@@ -116,6 +116,7 @@ One row is one page drawn on a host sheet. The TIFF files are not rewritten. Col
 - OverlayY2 REAL
 - SheetX2 REAL
 - SheetY2 REAL
+- Mode TEXT NOT NULL DEFAULT 'Move'
 - Angle REAL NOT NULL DEFAULT 0
 - FOREIGN KEY (HostPageId) REFERENCES Page (Id)
 - FOREIGN KEY (SourcePageId) REFERENCES Page (Id)

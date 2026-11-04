@@ -55,6 +55,8 @@ public sealed class PageOverlay
 
     public const string AlignMode = "Align";
 
+    public const string StretchMode = "Stretch";
+
     private static readonly Regex ColorText = new("^#[0-9A-Fa-f]{6}$", RegexOptions.CultureInvariant);
 
     public IReadOnlyList<PageOverlayRow> ForHost(string? hostPageId)
@@ -307,6 +309,9 @@ public sealed class PageOverlay
         if (string.Equals(mode, AlignMode, StringComparison.Ordinal))
             return AlignMode;
 
+        if (string.Equals(mode, StretchMode, StringComparison.Ordinal))
+            return StretchMode;
+
         return MoveMode;
     }
 
@@ -374,6 +379,9 @@ public sealed class PageOverlay
 
         if (string.Equals(mode, AlignMode, StringComparison.Ordinal))
             return AlignMode;
+
+        if (string.Equals(mode, StretchMode, StringComparison.Ordinal))
+            return StretchMode;
 
         throw new ArgumentException("Overlay mode is not stored.");
     }

@@ -243,8 +243,8 @@ public partial class SheetView
             item.RotateTransform.Angle = angle;
             item.RotateTransform.CenterX = placement.AnchorX;
             item.RotateTransform.CenterY = placement.AnchorY;
-            item.ScaleTransform.ScaleX = placement.Scale;
-            item.ScaleTransform.ScaleY = placement.Scale;
+            item.ScaleTransform.ScaleX = placement.ScaleX;
+            item.ScaleTransform.ScaleY = placement.ScaleY;
             item.ScaleTransform.CenterX = placement.AnchorX;
             item.ScaleTransform.CenterY = placement.AnchorY;
             item.MoveTransform.X = placement.SheetX - placement.AnchorX;

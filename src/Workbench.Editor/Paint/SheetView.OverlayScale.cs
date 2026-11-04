@@ -39,6 +39,8 @@ public partial class SheetView
 
     private TextBlock? _overlayAlignText;
 
+    private TextBlock? _overlayStretchText;
+
     private string _overlayMode = PageOverlay.MoveMode;
 
     private bool _overlayModeChosen;
@@ -117,6 +119,12 @@ public partial class SheetView
         if (TryChooseOverlayMode(view))
         {
             ShowOverlayCard(view);
+            return;
+        }
+
+        if (OverlayStretchArmed(view))
+        {
+            AcceptOverlayStretch(view);
             return;
         }
 
@@ -225,6 +233,12 @@ public partial class SheetView
     {
         if (_overlayStep == 0 && !_overlayModeChosen)
             _overlayMode = OverlayModeUnder(view);
+
+        if (string.Equals(_overlayMode, PageOverlay.StretchMode, StringComparison.Ordinal))
+        {
+            TrackOverlayStretch(view);
+            return;
+        }
 
         if (_overlayTarget is null || !TryOverlayPage(view, out var page))
             return;
@@ -352,6 +366,12 @@ public partial class SheetView
                 return true;
             }
 
+            if (ReferenceEquals(hit, _overlayStretchText))
+            {
+                ChooseOverlayMode(PageOverlay.StretchMode);
+                return true;
+            }
+
             hit = hit is Visual visual ? VisualTreeHelper.GetParent(visual) : null;
         }
 
@@ -441,13 +461,14 @@ public partial class SheetView
             || OverlayPlacement.Distance(sx1, sy1, sx2, sy2) <= 0)
             return false;
 
-        var scale = locked.Scale <= 0 || !double.IsFinite(locked.Scale) ? 1 : locked.Scale;
+        var scaleX = OverlayPlacement.AxisScale(locked.Scale);
+        var scaleY = OverlayPlacement.AxisScale(locked.ScaleY);
         var rotated = OverlayPlacement.Rotate(
             locked.AnchorX - _overlayRevert.AnchorX,
             locked.AnchorY - _overlayRevert.AnchorY,
             locked.Angle);
-        var dx = locked.SheetX - _overlayRevert.SheetX - (scale * rotated.X);
-        var dy = locked.SheetY - _overlayRevert.SheetY - (scale * rotated.Y);
+        var dx = locked.SheetX - _overlayRevert.SheetX - (scaleX * rotated.X);
+        var dy = locked.SheetY - _overlayRevert.SheetY - (scaleY * rotated.Y);
         if (!double.IsFinite(dx) || !double.IsFinite(dy))
             return false;
 
@@ -597,7 +618,10 @@ public partial class SheetView
             _overlayUniformText.Margin = new Thickness(0, 0, 12, 4);
             _overlayAlignText = OverlayModeLabel();
             _overlayAlignText.Text = PageOverlay.AlignMode;
-            _overlayAlignText.Margin = new Thickness(0, 0, 0, 4);
+            _overlayAlignText.Margin = new Thickness(0, 0, 12, 4);
+            _overlayStretchText = OverlayModeLabel();
+            _overlayStretchText.Text = PageOverlay.StretchMode;
+            _overlayStretchText.Margin = new Thickness(0, 0, 0, 4);
             var modes = new StackPanel
             {
                 Orientation = Orientation.Horizontal,
@@ -606,6 +630,7 @@ public partial class SheetView
             modes.Children.Add(_overlayMoveText);
             modes.Children.Add(_overlayUniformText);
             modes.Children.Add(_overlayAlignText);
+            modes.Children.Add(_overlayStretchText);
             _overlayText = new TextBlock
             {
                 Foreground = Brushes.Black,
@@ -689,6 +714,7 @@ public partial class SheetView
         ShowOverlayChoice(_overlayMoveText, PageOverlay.MoveMode);
         ShowOverlayChoice(_overlayUniformText, PageOverlay.UniformMode);
         ShowOverlayChoice(_overlayAlignText, PageOverlay.AlignMode);
+        ShowOverlayChoice(_overlayStretchText, PageOverlay.StretchMode);
     }
 
     private void ShowOverlayChoice(TextBlock? label, string mode)
@@ -703,6 +729,9 @@ public partial class SheetView
 
     private string OverlayCardText()
     {
+        if (string.Equals(_overlayMode, PageOverlay.StretchMode, StringComparison.Ordinal))
+            return OverlayStretchCardText();
+
         if (string.Equals(_overlayMode, PageOverlay.MoveMode, StringComparison.Ordinal))
         {
             return _overlayStep == 0
@@ -728,12 +757,19 @@ public partial class SheetView
 
     private readonly record struct OverlayPlacement(double AnchorX, double AnchorY, double SheetX, double SheetY, double Scale, double Angle)
     {
+        public double ScaleX => Scale;
+
+        public double ScaleY { get; init; } = Scale;
+
         public static OverlayPlacement Identity => new(0, 0, 0, 0, 1, 0);
 
         public static OverlayPlacement FromRow(PageOverlayRow row)
         {
             if (!row.Locked)
                 return Identity;
+
+            if (string.Equals(PageOverlay.NormalizeMode(row.Mode), PageOverlay.StretchMode, StringComparison.Ordinal))
+                return StretchPlacement(row);
 
             var overlayX1 = row.OverlayX1 ?? 0;
             var overlayY1 = row.OverlayY1 ?? 0;
@@ -753,35 +789,45 @@ public partial class SheetView
 
         public Point ToSource(Point host)
         {
-            var scale = Scale <= 0 || !double.IsFinite(Scale) ? 1 : Scale;
-            var back = Rotate((host.X - SheetX) / scale, (host.Y - SheetY) / scale, -Angle);
+            var scaleX = AxisScale(Scale);
+            var scaleY = AxisScale(ScaleY);
+            var back = Rotate((host.X - SheetX) / scaleX, (host.Y - SheetY) / scaleY, -Angle);
             return new Point(AnchorX + back.X, AnchorY + back.Y);
         }
 
         public Point Map(Point source)
         {
-            var scale = Scale <= 0 || !double.IsFinite(Scale) ? 1 : Scale;
+            var scaleX = AxisScale(Scale);
+            var scaleY = AxisScale(ScaleY);
             var rotated = Rotate(source.X - AnchorX, source.Y - AnchorY, Angle);
-            return new Point(SheetX + (scale * rotated.X), SheetY + (scale * rotated.Y));
+            return new Point(SheetX + (scaleX * rotated.X), SheetY + (scaleY * rotated.Y));
         }
 
         public OverlayPlacement WithGrab(Point grab, Point mouseHost)
         {
-            var scale = Scale <= 0 || !double.IsFinite(Scale) ? 1 : Scale;
+            var scaleX = AxisScale(Scale);
+            var scaleY = AxisScale(ScaleY);
             var rotated = Rotate(grab.X - AnchorX, grab.Y - AnchorY, Angle);
             return new OverlayPlacement(
                 AnchorX,
                 AnchorY,
-                mouseHost.X - (scale * rotated.X),
-                mouseHost.Y - (scale * rotated.Y),
-                scale,
-                Angle);
+                mouseHost.X - (scaleX * rotated.X),
+                mouseHost.Y - (scaleY * rotated.Y),
+                scaleX,
+                Angle)
+            {
+                ScaleY = scaleY
+            };
         }
 
         public OverlayPlacement Rebase(Point grab, Point sheetPoint)
         {
-            var scale = Scale <= 0 || !double.IsFinite(Scale) ? 1 : Scale;
-            return new OverlayPlacement(grab.X, grab.Y, sheetPoint.X, sheetPoint.Y, scale, Angle);
+            var scaleX = AxisScale(Scale);
+            var scaleY = AxisScale(ScaleY);
+            return new OverlayPlacement(grab.X, grab.Y, sheetPoint.X, sheetPoint.Y, scaleX, Angle)
+            {
+                ScaleY = scaleY
+            };
         }
 
         public bool TryScale(Point secondSource, Point mouseHost, out OverlayPlacement scaled)
@@ -830,6 +876,11 @@ public partial class SheetView
             var dy = y2 - y1;
             var distance = Math.Sqrt((dx * dx) + (dy * dy));
             return double.IsFinite(distance) ? distance : 0;
+        }
+
+        public static double AxisScale(double scale)
+        {
+            return double.IsFinite(scale) && scale != 0 ? scale : 1;
         }
     }
 }
