@@ -34,6 +34,8 @@ public sealed class PageOverlayRow
 
     public string Mode { get; init; } = PageOverlay.MoveMode;
 
+    public double Angle { get; init; }
+
     public bool Locked =>
         OverlayX1 is not null
         && OverlayY1 is not null
@@ -50,6 +52,8 @@ public sealed class PageOverlay
     public const string MoveMode = "Move";
 
     public const string UniformMode = "Uniform";
+
+    public const string AlignMode = "Align";
 
     private static readonly Regex ColorText = new("^#[0-9A-Fa-f]{6}$", RegexOptions.CultureInvariant);
 
@@ -68,6 +72,7 @@ public sealed class PageOverlay
 
         using var transaction = connection.BeginTransaction();
         EnsureModeColumn(connection, transaction);
+        EnsureAngleColumn(connection, transaction);
         var records = connection.Query<OverlayRecord>(
             """
             SELECT o.Id,
@@ -83,7 +88,8 @@ public sealed class PageOverlay
                    o.OverlayY2,
                    o.SheetX2,
                    o.SheetY2,
-                   o.Mode
+                   o.Mode,
+                   o.Angle
             FROM PageOverlay o
             LEFT JOIN Page p ON p.Id = o.SourcePageId
             WHERE o.HostPageId = @hostPageId
@@ -119,12 +125,12 @@ public sealed class PageOverlay
                 Id, HostPageId, SourcePageId, Color,
                 OverlayX1, OverlayY1, SheetX1, SheetY1,
                 OverlayX2, OverlayY2, SheetX2, SheetY2,
-                Mode)
+                Mode, Angle)
             VALUES (
                 @Id, @HostPageId, @SourcePageId, @Color,
                 NULL, NULL, NULL, NULL,
                 NULL, NULL, NULL, NULL,
-                @Mode)
+                @Mode, @Angle)
             """,
             new
             {
@@ -132,7 +138,8 @@ public sealed class PageOverlay
                 HostPageId = host,
                 SourcePageId = source,
                 Color = storedColor,
-                Mode = MoveMode
+                Mode = MoveMode,
+                Angle = 0
             },
             transaction);
         transaction.Commit();
@@ -148,10 +155,12 @@ public sealed class PageOverlay
         double overlayY2,
         double sheetX2,
         double sheetY2,
-        string? mode)
+        string? mode,
+        double angle)
     {
         var overlayId = RequiredPage(id);
         var storedMode = RequiredMode(mode);
+        var storedAngle = RequiredAngle(angle);
         RequireFinite(overlayX1, overlayY1, sheetX1, sheetY1, overlayX2, overlayY2, sheetX2, sheetY2);
         using var connection = OpenJob();
         using var transaction = connection.BeginTransaction();
@@ -167,7 +176,8 @@ public sealed class PageOverlay
                 OverlayY2 = @overlayY2,
                 SheetX2 = @sheetX2,
                 SheetY2 = @sheetY2,
-                Mode = @storedMode
+                Mode = @storedMode,
+                Angle = @storedAngle
             WHERE Id = @overlayId
             """,
             new
@@ -181,7 +191,8 @@ public sealed class PageOverlay
                 overlayY2,
                 sheetX2,
                 sheetY2,
-                storedMode
+                storedMode,
+                storedAngle
             },
             transaction);
         if (updated != 1)
@@ -220,12 +231,32 @@ public sealed class PageOverlay
                 SheetX2 REAL,
                 SheetY2 REAL,
                 Mode TEXT NOT NULL DEFAULT 'Move',
+                Angle REAL NOT NULL DEFAULT 0,
                 FOREIGN KEY (HostPageId) REFERENCES Page (Id),
                 FOREIGN KEY (SourcePageId) REFERENCES Page (Id)
             )
             """,
             transaction: transaction);
         EnsureModeColumn(connection, transaction);
+        EnsureAngleColumn(connection, transaction);
+    }
+
+    private static void EnsureAngleColumn(SqliteConnection connection, SqliteTransaction transaction)
+    {
+        if (AngleColumnExists(connection, transaction))
+            return;
+
+        connection.Execute(
+            "ALTER TABLE PageOverlay ADD COLUMN Angle REAL NOT NULL DEFAULT 0",
+            transaction: transaction);
+    }
+
+    private static bool AngleColumnExists(SqliteConnection connection, SqliteTransaction transaction)
+    {
+        var count = connection.ExecuteScalar<long>(
+            "SELECT COUNT(*) FROM pragma_table_info('PageOverlay') WHERE name = 'Angle'",
+            transaction: transaction);
+        return count != 0;
     }
 
     private static void EnsureModeColumn(SqliteConnection connection, SqliteTransaction transaction)
@@ -263,13 +294,34 @@ public sealed class PageOverlay
             OverlayY2 = record.OverlayY2,
             SheetX2 = record.SheetX2,
             SheetY2 = record.SheetY2,
-            Mode = NormalizeMode(record.Mode)
+            Mode = NormalizeMode(record.Mode),
+            Angle = NormalizeAngle(record.Angle)
         };
     }
 
     public static string NormalizeMode(string? mode)
     {
-        return string.Equals(mode, UniformMode, StringComparison.Ordinal) ? UniformMode : MoveMode;
+        if (string.Equals(mode, UniformMode, StringComparison.Ordinal))
+            return UniformMode;
+
+        if (string.Equals(mode, AlignMode, StringComparison.Ordinal))
+            return AlignMode;
+
+        return MoveMode;
+    }
+
+    public static double NormalizeAngle(double degrees)
+    {
+        if (!double.IsFinite(degrees))
+            return 0;
+
+        var turns = degrees % 360.0;
+        if (turns > 180.0)
+            turns -= 360.0;
+        else if (turns <= -180.0)
+            turns += 360.0;
+
+        return turns;
     }
 
     private static string Absolute(string? filePath)
@@ -320,7 +372,18 @@ public sealed class PageOverlay
         if (string.Equals(mode, MoveMode, StringComparison.Ordinal))
             return MoveMode;
 
+        if (string.Equals(mode, AlignMode, StringComparison.Ordinal))
+            return AlignMode;
+
         throw new ArgumentException("Overlay mode is not stored.");
+    }
+
+    private static double RequiredAngle(double angle)
+    {
+        if (!double.IsFinite(angle))
+            throw new ArgumentException("Overlay angle is not finite.");
+
+        return NormalizeAngle(angle);
     }
 
     private static void RequireFinite(params double[] values)
@@ -388,5 +451,7 @@ public sealed class PageOverlay
         public double? SheetY2 { get; set; }
 
         public string Mode { get; set; } = "";
+
+        public double Angle { get; set; }
     }
 }

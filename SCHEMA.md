@@ -102,7 +102,7 @@ One row for that page. The stored rate is feet per paper inch. Zero is no scale.
 
 ## PageOverlay
 
-One row is one page drawn on a host sheet. The TIFF files are not rewritten. Color is #RRGGBB. The eight point columns are page pixels. Null point columns mean the overlay is placed and not scaled. The first pair is the anchor. The distance between the sheet points divided by the distance between the overlay points is the uniform scale. Scale is not a column. No rotation is stored.
+One row is one page drawn on a host sheet. The TIFF files are not rewritten. Color is #RRGGBB. The eight point columns are page pixels. Null point columns mean the overlay is placed and not scaled. The first pair is the anchor. The distance between the sheet points divided by the distance between the overlay points is the uniform scale. Scale is not a column. Angle is degrees. It is in the CREATE. EnsureAngleColumn adds it with ALTER TABLE for a job that does not have the column. Angle defaults to 0. It is applied when the overlay is drawn. It does not write PageScale and it does not change Page.LevelDegrees.
 
 - Id TEXT NOT NULL PRIMARY KEY
 - HostPageId TEXT NOT NULL
@@ -116,6 +116,7 @@ One row is one page drawn on a host sheet. The TIFF files are not rewritten. Col
 - OverlayY2 REAL
 - SheetX2 REAL
 - SheetY2 REAL
+- Angle REAL NOT NULL DEFAULT 0
 - FOREIGN KEY (HostPageId) REFERENCES Page (Id)
 - FOREIGN KEY (SourcePageId) REFERENCES Page (Id)
 

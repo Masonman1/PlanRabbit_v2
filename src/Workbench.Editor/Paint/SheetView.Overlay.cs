@@ -226,16 +226,23 @@ public partial class SheetView
         var view = _pageImage?.RenderTransform;
         foreach (var item in _overlayViews)
         {
-            if (item.ScaleTransform is null || item.MoveTransform is null || item.PageSpace is null)
+            if (item.RotateTransform is null || item.ScaleTransform is null || item.MoveTransform is null || item.PageSpace is null)
             {
+                item.RotateTransform = new RotateTransform();
                 item.ScaleTransform = new ScaleTransform();
                 item.MoveTransform = new TranslateTransform();
                 item.PageSpace = new TransformGroup();
+                item.PageSpace.Children.Add(item.RotateTransform);
                 item.PageSpace.Children.Add(item.ScaleTransform);
                 item.PageSpace.Children.Add(item.MoveTransform);
+                item.ViewTransform = null;
             }
 
             var placement = item.Placement;
+            var angle = double.IsFinite(placement.Angle) ? placement.Angle : 0;
+            item.RotateTransform.Angle = angle;
+            item.RotateTransform.CenterX = placement.AnchorX;
+            item.RotateTransform.CenterY = placement.AnchorY;
             item.ScaleTransform.ScaleX = placement.Scale;
             item.ScaleTransform.ScaleY = placement.Scale;
             item.ScaleTransform.CenterX = placement.AnchorX;
@@ -386,6 +393,8 @@ public partial class SheetView
         public int PixelHeight { get; init; }
 
         public OverlayPlacement Placement { get; set; }
+
+        public RotateTransform? RotateTransform { get; set; }
 
         public ScaleTransform? ScaleTransform { get; set; }
 
