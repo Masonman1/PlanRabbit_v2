@@ -11,6 +11,7 @@
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
@@ -62,8 +63,19 @@
                  Margin="0,4"
                  TextChanged="TextFindChanged" />
 
-        <DataGrid x:Name="JobGrid"
+        <CheckBox x:Name="ShowDeleted"
                   Grid.Row="4"
+                  Grid.Column="0"
+                  Grid.ColumnSpan="2"
+                  Margin="0,4"
+                  VerticalAlignment="Center"
+                  Content="Show deleted"
+                  IsChecked="False"
+                  Checked="ShowDeletedChanged"
+                  Unchecked="ShowDeletedChanged" />
+
+        <DataGrid x:Name="JobGrid"
+                  Grid.Row="5"
                   Grid.Column="0"
                   Grid.ColumnSpan="2"
                   Margin="0,4"
@@ -91,13 +103,13 @@
         </DataGrid>
 
         <TextBlock x:Name="Refusal"
-                   Grid.Row="5"
+                   Grid.Row="6"
                    Grid.Column="0"
                    Grid.ColumnSpan="2"
                    Margin="0,4"
                    TextWrapping="Wrap" />
 
-        <StackPanel Grid.Row="6"
+        <StackPanel Grid.Row="7"
                     Grid.Column="0"
                     Grid.ColumnSpan="2"
                     HorizontalAlignment="Right"
@@ -115,6 +127,12 @@
                     Content="Delete"
                     IsEnabled="False"
                     Click="DeleteClick" />
+            <Button x:Name="RestoreButton"
+                    Width="80"
+                    Margin="0,8,8,0"
+                    Content="Restore"
+                    IsEnabled="False"
+                    Click="RestoreClick" />
             <Button Width="80"
                     Margin="0,8,0,0"
                     Content="Cancel"

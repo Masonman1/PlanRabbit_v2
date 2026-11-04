@@ -33,6 +33,7 @@ src/Workbench.Data/JobSqlite.cs,21,594,TableExists,
 src/Workbench.Data/JobStore.Cloud.cs,106,3147,cloud-path checks,
 src/Workbench.Data/JobStore.Move.cs,370,10993,,
 src/Workbench.Data/JobStore.Open.cs,402,11556,,
+src/Workbench.Data/JobStore.Restore.cs,249,7163,restore,
 src/Workbench.Data/JobStore.SoftDelete.cs,77,2233,soft-delete,
 src/Workbench.Data/JobStore.State.cs,49,1316,UiState,
 src/Workbench.Data/JobStore.WriteBag.cs,143,4087,JobBag,New Job copies the project template bag once
@@ -82,8 +83,8 @@ src/Workbench.Editor/Job/MoveJob.xaml.cs,335,9158,,
 src/Workbench.Editor/Job/NewJob.AddStore.cs,40,911,Job,New Job Add Store button registers a non-cloud folder and refreshes the list
 src/Workbench.Editor/Job/NewJob.xaml,110,3717,,
 src/Workbench.Editor/Job/NewJob.xaml.cs,193,5173,,
-src/Workbench.Editor/Job/OpenJob.xaml,124,4624,,
-src/Workbench.Editor/Job/OpenJob.xaml.cs,243,6327,,
+src/Workbench.Editor/Job/OpenJob.xaml,142,5294,,
+src/Workbench.Editor/Job/OpenJob.xaml.cs,370,9474,,
 src/Workbench.Editor/List/ListArmInstance.cs,37,901,GeometryDraft,While Linear is armed a list-row click sets the next finish to that instance
 src/Workbench.Editor/List/ListOpenSheet.cs,217,6661,GeometryInstance,Double-click a list row opens the instance sheet; right-click summary offers Properties and Go To Page
 src/Workbench.Editor/List/ListRowFormat.cs,182,5276,Page,Remove the runtime left-docked host. The page list stays in the upper left panel. The on-page item list fills the lower left panel. The vertical splitter divides the left column from the sheet. The horizontal splitter divides the two left panels

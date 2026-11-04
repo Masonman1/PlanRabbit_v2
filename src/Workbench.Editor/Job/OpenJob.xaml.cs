@@ -11,6 +11,8 @@ public partial class OpenJob : Window
 {
     private readonly List<JobRecord> _jobs = new();
 
+    private readonly List<JobRecord> _deleted = new();
+
     private bool _ready;
 
     public OpenJob()
@@ -22,7 +24,7 @@ public partial class OpenJob : Window
             stores.AddRange(new JobStore().VisibleStorePaths());
             StoreBox.ItemsSource = stores;
             StoreBox.SelectedIndex = 0;
-            _jobs.AddRange(new JobStore().ListVisible());
+            LoadLists();
         }
         catch (Exception error)
         {
@@ -95,25 +97,39 @@ public partial class OpenJob : Window
         ApplyFilter();
     }
 
+    private void ShowDeletedChanged(object sender, RoutedEventArgs e)
+    {
+        if (!_ready)
+            return;
+
+        ApplyFilter();
+    }
+
     private void JobGridSelectionChanged(object sender, SelectionChangedEventArgs e)
     {
-        var selected = JobGrid.SelectedItem is JobRecord;
-        OpenButton.IsEnabled = selected;
-        DeleteButton.IsEnabled = selected;
+        ApplyButtons();
     }
 
     private void ApplyFilter()
     {
         var store = StoreBox.SelectedItem as string;
+        var rows = ShowDeleted.IsChecked == true ? _deleted : _jobs;
         JobGrid.ItemsSource = JobStore.ApplyFilter(
-            _jobs,
+            rows,
             string.IsNullOrWhiteSpace(store) ? null : store,
             CreatedFrom.SelectedDate,
             CreatedTo.SelectedDate,
             TextFind.Text);
+        ApplyButtons();
+    }
+
+    private void ApplyButtons()
+    {
+        var deleted = ShowDeleted.IsChecked == true;
         var selected = JobGrid.SelectedItem is JobRecord;
         OpenButton.IsEnabled = selected;
-        DeleteButton.IsEnabled = selected;
+        DeleteButton.IsEnabled = selected && !deleted;
+        RestoreButton.IsEnabled = selected && deleted;
     }
 
     private void OpenClick(object sender, RoutedEventArgs e)
@@ -147,6 +163,9 @@ public partial class OpenJob : Window
 
     private void DeleteClick(object sender, RoutedEventArgs e)
     {
+        if (ShowDeleted.IsChecked == true)
+            return;
+
         if (JobGrid.SelectedItem is not JobRecord row || string.IsNullOrWhiteSpace(row.FolderPath))
             return;
 
@@ -213,8 +232,116 @@ public partial class OpenJob : Window
         }
 
         _jobs.RemoveAll(job => JobStore.PathsEqual(job.FolderPath, folder));
+        try
+        {
+            var deleted = new JobStore().ListDeleted();
+            _deleted.Clear();
+            _deleted.AddRange(deleted);
+        }
+        catch (Exception error)
+        {
+            note = note.Length == 0 ? error.Message : note + " " + error.Message;
+        }
+
         ApplyFilter();
         Refusal.Text = note;
+    }
+
+    private void RestoreClick(object sender, RoutedEventArgs e)
+    {
+        if (ShowDeleted.IsChecked != true)
+            return;
+
+        if (JobGrid.SelectedItem is not JobRecord row || string.IsNullOrWhiteSpace(row.FolderPath))
+            return;
+
+        var who = JobLabel(row);
+        var answer = MessageBox.Show(
+            this,
+            "Restore " + who + "?",
+            "Restore Job",
+            MessageBoxButton.OKCancel,
+            MessageBoxImage.Question);
+        if (answer != MessageBoxResult.OK)
+            return;
+
+        var folder = Path.GetFullPath(row.FolderPath);
+        var wasOpen = JobStore.OpenFolder.Length > 0 && JobStore.PathsEqual(folder, JobStore.OpenFolder);
+        var window = Owner as Window;
+        if (wasOpen && window is null)
+        {
+            Refusal.Text = "Open Job needs its owner window.";
+            return;
+        }
+
+        var dropped = false;
+        try
+        {
+            new JobStore().Restore(folder, () =>
+            {
+                dropped = true;
+                if (window is MainWindow main)
+                    main.Sheet.DropPageFiles();
+            });
+        }
+        catch (Exception error)
+        {
+            if (dropped && window is not null)
+            {
+                try
+                {
+                    OpenFolder(window, folder);
+                }
+                catch (Exception openError)
+                {
+                    Refusal.Text = error.Message + " " + openError.Message;
+                    return;
+                }
+            }
+
+            Refusal.Text = error.Message;
+            return;
+        }
+
+        var note = "";
+        if (wasOpen)
+        {
+            try
+            {
+                LastPage.ClearShown();
+                ClearLastJob(folder);
+            }
+            catch (Exception error)
+            {
+                note = error.Message;
+            }
+        }
+
+        try
+        {
+            LoadLists();
+        }
+        catch (Exception error)
+        {
+            Refusal.Text = error.Message;
+            return;
+        }
+
+        if (ShowDeleted.IsChecked == true)
+            ShowDeleted.IsChecked = false;
+        else
+            ApplyFilter();
+
+        Refusal.Text = note;
+    }
+
+    private void LoadLists()
+    {
+        _jobs.Clear();
+        _deleted.Clear();
+        var store = new JobStore();
+        _jobs.AddRange(store.ListVisible());
+        _deleted.AddRange(store.ListDeleted());
     }
 
     private static void ClearLastJob(string folder)
