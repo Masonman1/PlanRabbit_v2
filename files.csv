@@ -76,7 +76,7 @@ src/Workbench.Editor/Job/IngestProgress.xaml.cs,263,6281,Ingest progress,
 src/Workbench.Editor/Job/JobFolder.Ops.cs,41,1024,Job,A failed new folder is deleted.
 src/Workbench.Editor/Job/JobProperties.xaml,77,2630,,
 src/Workbench.Editor/Job/JobProperties.xaml.cs,91,2346,,
-src/Workbench.Editor/Job/LastPage.cs,80,1829,UiState,UiState stores last-page-id; window title shows number and name
+src/Workbench.Editor/Job/LastPage.cs,80,1829,ShownPage,Owns ShownPage
 src/Workbench.Editor/Job/MoveJob.AddStore.cs,44,1075,,
 src/Workbench.Editor/Job/MoveJob.Checks.cs,75,1795,checked jobs,
 src/Workbench.Editor/Job/MoveJob.xaml,84,2943,,
@@ -100,7 +100,7 @@ src/Workbench.Editor/List/MainWindow.PageListLength.cs,20,425,GeometrySection,Pa
 src/Workbench.Editor/List/MainWindow.PageListSelect.cs,20,469,GeometrySection,Clicking a page-list row selects every section of that instance on the open page
 src/Workbench.Editor/List/MainWindow.SummaryList.cs,20,446,GeometryInstance,Summary list shows every instance in the job
 src/Workbench.Editor/List/MainWindow.SummaryListLength.cs,18,360,GeometryInstance,Summary-list length is the sum of that instance's sections on every page
-src/Workbench.Editor/MainWindow.Overlay.cs,104,2742,Overlay and Scale,
+src/Workbench.Editor/MainWindow.Overlay.cs,104,2742,Overlay,
 src/Workbench.Editor/MainWindow.PageBanner.cs,151,4121,Tool owner banner,
 src/Workbench.Editor/MainWindow.PageTree.Drag.cs,499,13898,,
 src/Workbench.Editor/MainWindow.PageTree.DragMark.cs,115,3338,page-tree drop marker,

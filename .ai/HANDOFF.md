@@ -1,3 +1,3 @@
-- Last completed: Split MainWindow.PageTree.Overlay.cs. No behavior change.
-- Files touched in that change: src/Workbench.Editor/MainWindow.PageTree.Overlay.cs, src/Workbench.Editor/MainWindow.PageTree.OverlaySlot.cs, src/Workbench.Editor/MainWindow.PageTree.OverlayHover.cs, files.csv, .ai/HANDOFF.md, .ai/STATUS.md.
+- Last completed: Refresh two stale files.csv Job lines. MainWindow.Overlay.cs owns Overlay only. LastPage.cs owns ShownPage.
+- Files touched in that change: files.csv, .ai/HANDOFF.md, .ai/STATUS.md.
 - Deviation: none.
