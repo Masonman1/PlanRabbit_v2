@@ -40,16 +40,20 @@ public partial class SheetView
 
     public string OverlayHostPageId()
     {
-        var id = PageIdOfThisSheet();
-        if (id.Length > 0)
-            return id;
-
         var window = Window.GetWindow(this);
-        if (window is null || window is MainWindow)
-            return "";
+        if (window is not null && window is not MainWindow)
+        {
+            var field = window.GetType().GetField("_pageId", BindingFlags.Instance | BindingFlags.NonPublic);
+            var pageId = field?.GetValue(window) as string ?? "";
+            if (pageId.Length > 0)
+                return pageId;
+        }
 
-        var field = window.GetType().GetField("_pageId", BindingFlags.Instance | BindingFlags.NonPublic);
-        return field?.GetValue(window) as string ?? "";
+        var shown = LastPage.ShownPage();
+        if (shown.Length > 0)
+            return shown;
+
+        return PageIdOfThisSheet();
     }
 
     public void ReloadOverlays()

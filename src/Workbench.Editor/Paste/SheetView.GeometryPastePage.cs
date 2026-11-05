@@ -31,7 +31,7 @@ public partial class SheetView
 
     public string PasteTargetPage()
     {
-        var pageId = LastPage.ShownPageId;
+        var pageId = LastPage.ShownPage();
         if (string.IsNullOrEmpty(pageId))
             pageId = ScalePageId();
 

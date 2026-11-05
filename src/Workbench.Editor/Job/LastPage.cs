@@ -10,6 +10,11 @@ public static class LastPage
 
     public static string ShownPageId { get; private set; } = "";
 
+    public static string ShownPage()
+    {
+        return ShownPageId;
+    }
+
     private static MainWindow? _host;
 
     public static void Write(string key, string value)

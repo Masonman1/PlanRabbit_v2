@@ -1,3 +1,3 @@
-- Last completed: A child click selects the child and shows its parent page, then the button runs.
-- Files touched in that change: src/Workbench.Editor/MainWindow.PageTree.Overlay.cs, src/Workbench.Editor/Paint/SheetView.Overlay.cs, files.csv, .ai/HANDOFF.md, .ai/STATUS.md.
+- Last completed: One method answers what page is open. The tree highlight stays a separate fact.
+- Files touched in that change: src/Workbench.Editor/Job/LastPage.cs, src/Workbench.Editor/Paint/SheetView.Overlay.cs, src/Workbench.Editor/Paste/SheetView.GeometryPastePage.cs, files.csv, .ai/HANDOFF.md, .ai/STATUS.md.
 - Deviation: none.
