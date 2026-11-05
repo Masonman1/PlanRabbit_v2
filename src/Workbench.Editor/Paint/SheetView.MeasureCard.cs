@@ -202,7 +202,7 @@ public partial class SheetView
 
     private double MeasureRate()
     {
-        var pageId = LastPage.ShownPageId;
+        var pageId = LastPage.ShownPage();
         if (string.IsNullOrEmpty(pageId))
             pageId = MeasurePageId(_openPlace);
 

@@ -138,7 +138,7 @@ public partial class MainWindow
     private void ReloadInstanceLists()
     {
         var instances = LoadListedInstances();
-        var sections = SectionsOnPage(instances, LastPage.ShownPageId);
+        var sections = SectionsOnPage(instances, LastPage.ShownPage());
         var pageRows = PageList(sections, instances);
         ListRowFormat.Fill(PageItems, pageRows, instance => PageListLength(instance, sections));
     }

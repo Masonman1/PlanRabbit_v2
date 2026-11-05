@@ -181,7 +181,7 @@ public partial class MainWindow
 
     private void SyncShownHighlight()
     {
-        var pageId = LastPage.ShownPageId;
+        var pageId = LastPage.ShownPage();
         if (string.Equals(pageId, _shownHighlightPage, StringComparison.Ordinal))
             return;
 
@@ -195,11 +195,11 @@ public partial class MainWindow
     private void CollapseToActivePage()
     {
         var tab = SelectedSheetTab();
-        var pageId = tab is null ? LastPage.ShownPageId : tab.PageId ?? "";
+        var pageId = tab is null ? LastPage.ShownPage() : tab.PageId ?? "";
         if (PageTree.ItemsSource is not IEnumerable<PageTreeNode>)
             return;
 
-        _shownHighlightPage = LastPage.ShownPageId;
+        _shownHighlightPage = LastPage.ShownPage();
         ApplyTreeHighlight(pageId);
     }
 

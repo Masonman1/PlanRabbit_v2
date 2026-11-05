@@ -201,11 +201,11 @@ public partial class MainWindow
     private void MarkShownPage()
     {
         var tab = SelectedSheetTab();
-        var pageId = tab is null ? LastPage.ShownPageId : tab.PageId ?? "";
+        var pageId = tab is null ? LastPage.ShownPage() : tab.PageId ?? "";
         if (PageTree.ItemsSource is not IEnumerable<PageTreeNode> roots)
             return;
 
-        _shownHighlightPage = LastPage.ShownPageId;
+        _shownHighlightPage = LastPage.ShownPage();
         var node = pageId.Length == 0 ? null : FindPage(roots, pageId);
         _pageTreeHoldOpen = true;
         try

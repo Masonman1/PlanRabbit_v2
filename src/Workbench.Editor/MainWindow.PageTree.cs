@@ -31,8 +31,8 @@ public partial class MainWindow
         PageTreeNode? shown = null;
         if (stored is null || stored.Count == 0)
         {
-            if (!string.IsNullOrEmpty(LastPage.ShownPageId))
-                shown = FindPage(roots, LastPage.ShownPageId);
+            if (!string.IsNullOrEmpty(LastPage.ShownPage()))
+                shown = FindPage(roots, LastPage.ShownPage());
         }
 
         _pageTreeFilling = true;
@@ -92,8 +92,10 @@ public partial class MainWindow
         if (_pageTreeFilling || _pageTreeHoldOpen)
             return;
 
-        if (e.NewValue is PageTreeNode node)
-            OpenClicked(node);
+        if (e.NewValue is not PageTreeNode node || _overlayNodes.ContainsKey(node))
+            return;
+
+        OpenClicked(node);
     }
 
     private void OpenClicked(PageTreeNode node)

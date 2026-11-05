@@ -261,8 +261,8 @@ public partial class SheetView
 
     public string ScalePageId()
     {
-        if (!string.IsNullOrEmpty(LastPage.ShownPageId))
-            return LastPage.ShownPageId;
+        if (!string.IsNullOrEmpty(LastPage.ShownPage()))
+            return LastPage.ShownPage();
 
         return ScalePageIdFromPlace(_openPlace);
     }

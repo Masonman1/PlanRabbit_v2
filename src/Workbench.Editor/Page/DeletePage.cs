@@ -18,7 +18,7 @@ public static class DeletePage
         if (window is MainWindow main && main.MarkedPages().Count > 0)
             return true;
 
-        return !string.IsNullOrEmpty(LastPage.ShownPageId);
+        return !string.IsNullOrEmpty(LastPage.ShownPage());
     }
 
     public static void Run(Window window)
@@ -34,7 +34,7 @@ public static class DeletePage
         if (deleteTiff is null)
             return;
 
-        var kept = LastPage.ShownPageId;
+        var kept = LastPage.ShownPage();
         var failed = DeleteEach(pages, deleteTiff.Value);
         if (failed is not null)
         {
@@ -90,7 +90,7 @@ public static class DeletePage
         if (pages.Count > 0)
             return pages;
 
-        var shown = LastPage.ShownPageId;
+        var shown = LastPage.ShownPage();
         if (string.IsNullOrEmpty(shown))
             return pages;
 
@@ -165,7 +165,7 @@ public static class DeletePage
             }
 
             LastPage.Show(window, header.Number, header.Name);
-            if (string.IsNullOrEmpty(LastPage.ShownPageId) && window is MainWindow host)
+            if (string.IsNullOrEmpty(LastPage.ShownPage()) && window is MainWindow host)
                 host.ClearShownPage();
         }
         catch (Exception error)

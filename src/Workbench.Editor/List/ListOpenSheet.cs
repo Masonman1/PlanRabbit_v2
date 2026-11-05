@@ -78,7 +78,7 @@ public sealed class ListOpenSheet : Window
     public static void GoToPage(GeometryInstance instance)
     {
         // Page does not change.
-        var shown = LastPage.ShownPageId;
+        var shown = LastPage.ShownPage();
         foreach (var section in instance.Sections)
         {
             if (string.IsNullOrEmpty(section.PageId) || section.PageId == shown)

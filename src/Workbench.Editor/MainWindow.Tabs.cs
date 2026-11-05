@@ -371,7 +371,7 @@ public partial class MainWindow
 
     private string? ShownPlace()
     {
-        var pageId = LastPage.ShownPageId;
+        var pageId = LastPage.ShownPage();
         if (string.IsNullOrEmpty(pageId) || !JobStore.IsOpen)
             return null;
 

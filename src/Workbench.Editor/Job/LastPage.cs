@@ -8,7 +8,7 @@ public static class LastPage
 {
     public const string Key = "last-page-id";
 
-    public static string ShownPageId { get; private set; } = "";
+    internal static string ShownPageId { get; private set; } = "";
 
     public static string ShownPage()
     {

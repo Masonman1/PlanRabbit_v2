@@ -191,7 +191,7 @@ public partial class SheetView
 
     private void OpenShownPage()
     {
-        var pageId = LastPage.ShownPageId;
+        var pageId = LastPage.ShownPage();
         if (string.IsNullOrEmpty(pageId) || !JobStore.IsOpen)
             return;
 

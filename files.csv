@@ -76,7 +76,7 @@ src/Workbench.Editor/Job/IngestProgress.xaml.cs,263,6281,Ingest progress,
 src/Workbench.Editor/Job/JobFolder.Ops.cs,41,1024,Job,A failed new folder is deleted.
 src/Workbench.Editor/Job/JobProperties.xaml,77,2630,,
 src/Workbench.Editor/Job/JobProperties.xaml.cs,91,2346,,
-src/Workbench.Editor/Job/LastPage.cs,80,1827,UiState,UiState stores last-page-id; window title shows number and name
+src/Workbench.Editor/Job/LastPage.cs,80,1829,UiState,UiState stores last-page-id; window title shows number and name
 src/Workbench.Editor/Job/MoveJob.AddStore.cs,44,1075,,
 src/Workbench.Editor/Job/MoveJob.Checks.cs,75,1795,checked jobs,
 src/Workbench.Editor/Job/MoveJob.xaml,84,2943,,
@@ -111,7 +111,7 @@ src/Workbench.Editor/MainWindow.PageTree.Menu.cs,142,3790,,
 src/Workbench.Editor/MainWindow.PageTree.Overlay.cs,775,23165,Page overlay child,
 src/Workbench.Editor/MainWindow.PageTree.Select.cs,229,5849,,
 src/Workbench.Editor/MainWindow.PageTree.TabView.cs,326,9189,,
-src/Workbench.Editor/MainWindow.PageTree.cs,433,11293,Page,Split MainWindow.PageTree.cs by concern. No behavior changes.
+src/Workbench.Editor/MainWindow.PageTree.cs,435,11349,Page,Split MainWindow.PageTree.cs by concern. No behavior changes.
 src/Workbench.Editor/MainWindow.StatusBar.cs,143,4529,Job,OK closes New Job after the folder is created.
 src/Workbench.Editor/MainWindow.Tabs.Drag.cs,215,5975,sheet-tab reorder,
 src/Workbench.Editor/MainWindow.Tabs.Load.cs,120,3759,,

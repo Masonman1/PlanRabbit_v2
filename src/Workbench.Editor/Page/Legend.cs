@@ -340,8 +340,8 @@ public partial class SheetView
 
     private string LegendPageId()
     {
-        if (!string.IsNullOrEmpty(LastPage.ShownPageId))
-            return LastPage.ShownPageId;
+        if (!string.IsNullOrEmpty(LastPage.ShownPage()))
+            return LastPage.ShownPage();
 
         return LegendPageIdFromPlace(_openPlace);
     }
