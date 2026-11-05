@@ -511,10 +511,42 @@ public partial class MainWindow
         if (sender is not Border row || row.DataContext is not PageTreeNode node)
             return;
 
-        if (!_overlayNodes.ContainsKey(node) || _pageTreeEdit is not null)
+        if (!_overlayNodes.ContainsKey(node))
             return;
 
-        SelectOnly(node);
+        if (e.OriginalSource is DependencyObject source
+            && (source is ButtonBase || FindAncestor<ButtonBase>(source) is not null))
+            return;
+
+        ShowParentPage(node);
+    }
+
+    private void ShowParentPage(PageTreeNode child)
+    {
+        if (_pageTreeEdit is not null)
+            return;
+
+        SelectOnly(child);
+        if (child.Parent is not PageTreeNode parent || parent.IsFolder || parent.Id.Length == 0)
+            return;
+
+        var fullPath = TiffPath(parent.FilePath);
+        var place = FrameCache.Place(parent.Id, fullPath);
+        if (place is null)
+            return;
+
+        var previousHighlight = _shownHighlightPage;
+        _shownHighlightPage = parent.Id;
+        OpenListed(parent);
+        var tab = SelectedSheetTab();
+        var shown = tab is not null
+            && string.Equals(tab.PageId, parent.Id, StringComparison.Ordinal)
+            && tab.Frame is not null;
+        if (!shown)
+            _shownHighlightPage = previousHighlight;
+
+        SelectOnly(child);
+        ChooseTreeItem(child);
     }
 
     private void OverlayScaleRowClick(object sender, RoutedEventArgs e)
@@ -525,6 +557,7 @@ public partial class MainWindow
         if (!_overlayNodes.TryGetValue(node, out var info) || node.Parent is not PageTreeNode host)
             return;
 
+        ShowParentPage(node);
         if (!OverlayScalePick.TryShow(this, out var mode))
             return;
 
@@ -538,26 +571,10 @@ public partial class MainWindow
             return;
 
         var sheet = ShownHostSheet(host.Id);
-        if (!HostIsShown(host.Id))
-        {
-            OpenClicked(host);
-            sheet = ShownHostSheet(host.Id);
-        }
-
         if (sheet is null)
             return;
 
         sheet.BeginOverlayScale(mode, overlayId);
-    }
-
-    private bool HostIsShown(string pageId)
-    {
-        var live = LiveOverlaySheet();
-        if (live is not null && string.Equals(live.OverlayHostPageId(), pageId, StringComparison.Ordinal))
-            return true;
-
-        var selected = SelectedSheetTab();
-        return selected is not null && string.Equals(selected.PageId, pageId, StringComparison.Ordinal);
     }
 
     private SheetView? ShownHostSheet(string pageId)
@@ -591,6 +608,7 @@ public partial class MainWindow
         if (!_overlayNodes.ContainsKey(node))
             return;
 
+        ShowParentPage(node);
         var menu = new ContextMenu
         {
             PlacementTarget = button,
@@ -641,6 +659,7 @@ public partial class MainWindow
         if (!_overlayNodes.TryGetValue(node, out var info))
             return;
 
+        ShowParentPage(node);
         var visible = toggle.IsChecked == true;
         try
         {

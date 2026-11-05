@@ -32,6 +32,8 @@ public partial class SheetView
 
     private ImageSource? _overlaySeenSource;
 
+    private static readonly Dictionary<string, BitmapSource> _overlayDecoded = new(StringComparer.Ordinal);
+
     private DependencyPropertyDescriptor? _overlaySourceWatch;
 
     private DependencyPropertyDescriptor? _overlayTransformWatch;
@@ -154,18 +156,23 @@ public partial class SheetView
             var key = row.SourcePageId + "\n" + row.Color;
             if (!tinted.TryGetValue(key, out var bitmap))
             {
-                BitmapSource? source;
-                try
+                var sourceKey = JobStore.OpenFolder + "\n" + row.SourcePageId + "\n" + row.SourcePath;
+                if (!_overlayDecoded.TryGetValue(sourceKey, out var source))
                 {
-                    source = frames.Open(row.SourcePageId, row.SourcePath);
-                }
-                catch (Exception)
-                {
-                    continue;
-                }
+                    try
+                    {
+                        source = frames.Open(row.SourcePageId, row.SourcePath);
+                    }
+                    catch (Exception)
+                    {
+                        continue;
+                    }
 
-                if (source is null)
-                    continue;
+                    if (source is null)
+                        continue;
+
+                    _overlayDecoded[sourceKey] = source;
+                }
 
                 try
                 {

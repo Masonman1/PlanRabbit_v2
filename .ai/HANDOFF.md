@@ -1,3 +1,3 @@
-- Last completed: Hover highlights the row without selecting it. The Scale button stays up while the pointer moves onto it.
-- Files touched in that change: src/Workbench.Editor/MainWindow.xaml, src/Workbench.Editor/MainWindow.PageTree.Overlay.cs, files.csv, .ai/HANDOFF.md, .ai/STATUS.md.
+- Last completed: A child click selects the child and shows its parent page, then the button runs.
+- Files touched in that change: src/Workbench.Editor/MainWindow.PageTree.Overlay.cs, src/Workbench.Editor/Paint/SheetView.Overlay.cs, files.csv, .ai/HANDOFF.md, .ai/STATUS.md.
 - Deviation: none.
