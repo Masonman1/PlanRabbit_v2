@@ -1,3 +1,3 @@
-- Last completed: An overlay is a child of its host page. Scale starts from that row. Ribbon Scale goes away.
-- Files touched in that change: src/Workbench.Editor/MainWindow.xaml, src/Workbench.Editor/MainWindow.PageTree.Overlay.cs, src/Workbench.Editor/MainWindow.Overlay.cs, src/Workbench.Editor/Paint/SheetView.OverlayScale.cs, src/Workbench.Data/PageOverlay.cs, src/Workbench.Editor/Job/OverlayScalePick.xaml, src/Workbench.Editor/Job/OverlayScalePick.xaml.cs, SCHEMA.md, files.csv, .ai/HANDOFF.md, .ai/STATUS.md.
+- Last completed: Put Scale in the indent under the root expander. Reserve the slot so nothing jumps.
+- Files touched in that change: src/Workbench.Editor/MainWindow.xaml, src/Workbench.Editor/MainWindow.PageTree.Overlay.cs, files.csv, .ai/HANDOFF.md, .ai/STATUS.md.
 - Deviation: none.

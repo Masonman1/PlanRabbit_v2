@@ -178,7 +178,7 @@
                     <TreeView x:Name="PageTree"
                               Grid.Row="1"
                               AllowDrop="True"
-                              ScrollViewer.HorizontalScrollBarVisibility="Auto"
+                              ScrollViewer.HorizontalScrollBarVisibility="Disabled"
                               VirtualizingStackPanel.IsVirtualizing="False"
                               PreviewMouseLeftButtonDown="PageTreeDragArm"
                               PreviewMouseLeftButtonUp="PageTreeClick"
@@ -202,32 +202,47 @@
                                         Background="Transparent"
                                         HorizontalAlignment="Stretch"
                                         Loaded="OverlayRowLoaded">
-                                    <Grid>
+                                    <Grid HorizontalAlignment="Stretch">
                                         <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="0" />
                                             <ColumnDefinition Width="*" />
                                             <ColumnDefinition Width="Auto" />
                                         </Grid.ColumnDefinitions>
-                                        <StackPanel x:Name="NodeLeft"
-                                                    Grid.Column="0"
-                                                    Orientation="Horizontal"
-                                                    VerticalAlignment="Center" />
+                                        <Canvas x:Name="NodeSlot"
+                                                Grid.Column="0"
+                                                Width="19"
+                                                Height="0"
+                                                HorizontalAlignment="Left"
+                                                VerticalAlignment="Top"
+                                                Background="Transparent"
+                                                IsHitTestVisible="False"
+                                                ClipToBounds="False" />
                                         <Grid Grid.Column="1"
+                                              HorizontalAlignment="Stretch"
                                               VerticalAlignment="Center">
                                             <TextBlock x:Name="NodeLabel"
                                                        Text="{Binding Name}"
+                                                       TextTrimming="CharacterEllipsis"
+                                                       TextWrapping="NoWrap"
+                                                       HorizontalAlignment="Stretch"
                                                        VerticalAlignment="Center" />
                                             <TextBox x:Name="NodeEdit"
-                                                     MinWidth="80"
+                                                     MinWidth="0"
+                                                     HorizontalAlignment="Stretch"
                                                      Text="{Binding EditText, UpdateSourceTrigger=PropertyChanged}"
                                                      Visibility="Collapsed"
                                                      IsVisibleChanged="PageTreeEditVisible"
                                                      PreviewKeyDown="PageTreeEditKeyDown" />
                                         </Grid>
-                                        <StackPanel x:Name="NodeRight"
-                                                    Grid.Column="2"
-                                                    Orientation="Horizontal"
-                                                    VerticalAlignment="Center" />
+                                        <Grid x:Name="NodeCluster"
+                                              Grid.Column="2"
+                                              HorizontalAlignment="Right"
+                                              VerticalAlignment="Center">
+                                            <StackPanel x:Name="NodeRight"
+                                                        Orientation="Horizontal"
+                                                        HorizontalAlignment="Right"
+                                                        VerticalAlignment="Center" />
+                                        </Grid>
                                     </Grid>
                                 </Border>
                                 <HierarchicalDataTemplate.Triggers>

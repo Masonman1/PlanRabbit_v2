@@ -108,7 +108,7 @@ src/Workbench.Editor/MainWindow.PageTree.DragScroll.cs,120,2944,page-tree drag e
 src/Workbench.Editor/MainWindow.PageTree.Edit.cs,196,4957,,
 src/Workbench.Editor/MainWindow.PageTree.Expand.cs,74,1738,expand and collapse,
 src/Workbench.Editor/MainWindow.PageTree.Menu.cs,142,3790,,
-src/Workbench.Editor/MainWindow.PageTree.Overlay.cs,486,14472,Page overlay child,
+src/Workbench.Editor/MainWindow.PageTree.Overlay.cs,674,20506,Page overlay child,
 src/Workbench.Editor/MainWindow.PageTree.Select.cs,229,5849,,
 src/Workbench.Editor/MainWindow.PageTree.TabView.cs,326,9189,,
 src/Workbench.Editor/MainWindow.PageTree.cs,433,11293,Page,Split MainWindow.PageTree.cs by concern. No behavior changes.
@@ -118,7 +118,7 @@ src/Workbench.Editor/MainWindow.Tabs.Load.cs,120,3759,,
 src/Workbench.Editor/MainWindow.Tabs.New.cs,38,926,,
 src/Workbench.Editor/MainWindow.Tabs.Paste.cs,33,1097,paste between sheets,
 src/Workbench.Editor/MainWindow.Tabs.cs,419,11150,,
-src/Workbench.Editor/MainWindow.xaml,269,15180,Page,Remove the Page Groups dialog and its menu item. The tree is the only tool.
+src/Workbench.Editor/MainWindow.xaml,284,16303,Page,Remove the Page Groups dialog and its menu item. The tree is the only tool.
 src/Workbench.Editor/MainWindow.xaml.cs,151,3645,,
 src/Workbench.Editor/Ortho/SheetView.Ortho.cs,74,2069,GeometryDraft,Ortho locks the rubber-band to 90 degrees and any checked extra angles
 src/Workbench.Editor/Page/DeletePage.cs,238,6425,Page,Delete Page removes the page row its sections and a last-section instance bag; TIFF deleted only on confirm and only under pages

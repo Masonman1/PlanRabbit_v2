@@ -11,7 +11,13 @@ namespace Workbench.Editor;
 
 public partial class MainWindow
 {
+    private const double OverlayClusterWidth = 112;
+
+    private const double NodeSlotPad = 2;
+
     private readonly Dictionary<PageTreeNode, OverlayNodeInfo> _overlayNodes = new();
+
+    private readonly HashSet<Border> _nodeSlotWatch = new();
 
     private bool _overlayTreeHooked;
 
@@ -184,12 +190,9 @@ public partial class MainWindow
             return;
 
         if (row.DataContext is not PageTreeNode)
-        {
             row.DataContextChanged += OverlayRowContext;
-            return;
-        }
 
-        FillOverlayRow(row);
+        ApplyPageTreeRow(row);
     }
 
     private void OverlayRowContext(object sender, DependencyPropertyChangedEventArgs e)
@@ -198,39 +201,195 @@ public partial class MainWindow
             return;
 
         row.DataContextChanged -= OverlayRowContext;
+        ApplyPageTreeRow(row);
+    }
+
+    private void ApplyPageTreeRow(Border row)
+    {
+        PinPageTreeRow(row);
+        WatchNodeSlot(row);
         FillOverlayRow(row);
+    }
+
+    private static void PinPageTreeRow(Border row)
+    {
+        row.HorizontalAlignment = HorizontalAlignment.Stretch;
+        var current = VisualTreeHelper.GetParent(row);
+        while (current is not null && current is not TreeViewItem)
+        {
+            if (current is Border band && band.Name == "Bd")
+                Grid.SetColumnSpan(band, 2);
+
+            if (current is ContentPresenter header)
+                header.HorizontalAlignment = HorizontalAlignment.Stretch;
+
+            current = VisualTreeHelper.GetParent(current);
+        }
+
+        if (current is not TreeViewItem item || VisualTreeHelper.GetChildrenCount(item) == 0)
+            return;
+
+        if (VisualTreeHelper.GetChild(item, 0) is not Grid grid)
+            return;
+
+        if (grid.ColumnDefinitions.Count >= 3)
+        {
+            grid.ColumnDefinitions[1].Width = new GridLength(1, GridUnitType.Star);
+            grid.ColumnDefinitions[2].Width = new GridLength(0);
+        }
+        else if (grid.ColumnDefinitions.Count == 2)
+            grid.ColumnDefinitions[1].Width = new GridLength(1, GridUnitType.Star);
+    }
+
+    private void WatchNodeSlot(Border row)
+    {
+        if (!_nodeSlotWatch.Add(row))
+            return;
+
+        EventHandler? align = null;
+        RoutedEventHandler? unload = null;
+        align = (_, _) =>
+        {
+            if (align is null || !AlignNodeSlot(row))
+                return;
+
+            row.LayoutUpdated -= align;
+            ShowSlotButton(row);
+        };
+        unload = (_, _) =>
+        {
+            row.LayoutUpdated -= align;
+            row.Unloaded -= unload;
+            _nodeSlotWatch.Remove(row);
+        };
+        row.Unloaded += unload;
+        row.LayoutUpdated += align;
+        if (AlignNodeSlot(row))
+        {
+            row.LayoutUpdated -= align;
+            ShowSlotButton(row);
+        }
+    }
+
+    private static bool AlignNodeSlot(Border row)
+    {
+        var slot = NamedChild<Canvas>(row, "NodeSlot");
+        var item = FindAncestor<TreeViewItem>(row);
+        if (slot is null || item is null || row.ActualHeight <= 0)
+            return false;
+
+        var parent = FindAncestor<TreeViewItem>(item);
+        var anchor = parent ?? item;
+        if (!TryExpanderColumn(anchor, out var column, out var width))
+            return false;
+
+        var left = column.TranslatePoint(new Point(0, 0), row).X;
+        slot.Width = width;
+        slot.Height = row.ActualHeight;
+        slot.HorizontalAlignment = HorizontalAlignment.Left;
+        var margin = new Thickness(left, 0, 0, 0);
+        if (slot.Margin != margin)
+            slot.Margin = margin;
+
+        FitSlotButton(slot, row);
+        slot.Tag = width;
+        return true;
+    }
+
+    private static bool TryExpanderColumn(TreeViewItem item, out Grid column, out double width)
+    {
+        column = null!;
+        width = 0;
+        if (item.Template?.FindName("Expander", item) is not FrameworkElement expander)
+            return false;
+
+        if (expander.Parent is not Grid grid || grid.ColumnDefinitions.Count == 0)
+            return false;
+
+        width = grid.ColumnDefinitions[0].ActualWidth;
+        if (width <= 0)
+            return false;
+
+        column = grid;
+        return true;
+    }
+
+    private static void FitSlotButton(Canvas slot, Border row)
+    {
+        if (slot.Children.Count != 1 || slot.Children[0] is not Button scale)
+            return;
+
+        var width = Math.Max(0, slot.Width - NodeSlotPad * 2);
+        var height = Math.Max(0, row.ActualHeight - NodeSlotPad * 2);
+        scale.Width = width;
+        scale.Height = height;
+        Canvas.SetLeft(scale, NodeSlotPad);
+        Canvas.SetTop(scale, NodeSlotPad);
+    }
+
+    private void ShowSlotButton(Border row)
+    {
+        var slot = NamedChild<Canvas>(row, "NodeSlot");
+        if (slot is null || slot.Children.Count != 1 || slot.Children[0] is not Button scale)
+            return;
+
+        if (row.DataContext is not PageTreeNode node)
+            return;
+
+        ShowOverlayScale(scale, row, node);
     }
 
     private void FillOverlayRow(Border row)
     {
-        var left = OverlaySlot(row, "NodeLeft");
-        var right = OverlaySlot(row, "NodeRight");
-        if (left is null || right is null || left.Children.Count > 0 || right.Children.Count > 0)
+        var right = NamedChild<StackPanel>(row, "NodeRight");
+        var cluster = NamedChild<Grid>(row, "NodeCluster");
+        if (right is null || cluster is null || row.Child is not Grid || right.Children.Count > 0)
             return;
 
         if (row.DataContext is not PageTreeNode node || !_overlayNodes.TryGetValue(node, out var info))
             return;
 
+        var slot = NamedChild<Canvas>(row, "NodeSlot");
+        if (slot is null)
+            return;
+
+        cluster.Width = OverlayClusterWidth;
         var scale = new Button
         {
-            Content = "Scale",
-            Margin = new Thickness(0, 0, 6, 0),
-            Padding = new Thickness(6, 0, 6, 0),
-            VerticalAlignment = VerticalAlignment.Center,
+            MinWidth = 0,
+            MinHeight = 0,
+            Padding = new Thickness(0),
+            HorizontalAlignment = HorizontalAlignment.Left,
+            VerticalAlignment = VerticalAlignment.Top,
+            HorizontalContentAlignment = HorizontalAlignment.Center,
+            VerticalContentAlignment = VerticalAlignment.Center,
+            Focusable = false,
             Visibility = Visibility.Collapsed,
             Tag = node
         };
         scale.Click += OverlayScaleRowClick;
-        left.Children.Add(scale);
-        ShowOverlayScale(scale, row, node);
+        slot.Children.Add(scale);
+        FitSlotButton(slot, row);
+
         node.PropertyChanged += (_, args) =>
         {
             if (args.PropertyName == nameof(PageTreeNode.IsSelected))
                 ShowOverlayScale(scale, row, node);
         };
+        var item = FindAncestor<TreeViewItem>(row);
+        if (item is not null)
+        {
+            item.MouseEnter += (_, _) => ShowOverlayScale(scale, row, node);
+            item.MouseLeave += (_, _) => DeferOverlayScale(scale, row, node);
+        }
+
+        scale.MouseEnter += (_, _) => ShowOverlayScale(scale, row, node);
+        scale.MouseLeave += (_, _) => DeferOverlayScale(scale, row, node);
         row.MouseEnter += (_, _) => ShowOverlayScale(scale, row, node);
-        row.MouseLeave += (_, _) => ShowOverlayScale(scale, row, node);
+        row.MouseLeave += (_, _) => DeferOverlayScale(scale, row, node);
         row.PreviewMouseLeftButtonDown += OnOverlayRowDown;
+        if (slot.Tag is double)
+            ShowOverlayScale(scale, row, node);
 
         var swatch = new Button
         {
@@ -263,10 +422,25 @@ public partial class MainWindow
         right.Children.Add(toggle);
     }
 
+    private void DeferOverlayScale(Button scale, Border row, PageTreeNode node)
+    {
+        Dispatcher.BeginInvoke(
+            DispatcherPriority.Input,
+            new Action(() => ShowOverlayScale(scale, row, node)));
+    }
+
     private static void ShowOverlayScale(Button scale, Border row, PageTreeNode node)
     {
-        var show = node.IsSelected || row.IsMouseOver;
+        if (scale.Parent is not Canvas slot || slot.Tag is not double)
+            return;
+
+        var item = FindAncestor<TreeViewItem>(row);
+        var show = node.IsSelected
+            || row.IsMouseOver
+            || scale.IsMouseOver
+            || (item?.IsMouseOver ?? false);
         scale.Visibility = show ? Visibility.Visible : Visibility.Collapsed;
+        slot.IsHitTestVisible = show;
     }
 
     private void OnOverlayRowDown(object sender, MouseButtonEventArgs e)
@@ -438,17 +612,31 @@ public partial class MainWindow
         return Brushes.Transparent;
     }
 
-    private static StackPanel? OverlaySlot(DependencyObject parent, string name)
+    private static T? NamedChild<T>(DependencyObject parent, string name) where T : FrameworkElement
     {
-        if (parent is StackPanel panel && panel.Name == name)
-            return panel;
+        if (parent is T element && element.Name == name)
+            return element;
 
         var count = VisualTreeHelper.GetChildrenCount(parent);
         for (var i = 0; i < count; i++)
         {
-            var found = OverlaySlot(VisualTreeHelper.GetChild(parent, i), name);
+            var found = NamedChild<T>(VisualTreeHelper.GetChild(parent, i), name);
             if (found is not null)
                 return found;
+        }
+
+        return null;
+    }
+
+    private static T? FindAncestor<T>(DependencyObject start) where T : DependencyObject
+    {
+        var current = VisualTreeHelper.GetParent(start);
+        while (current is not null)
+        {
+            if (current is T found)
+                return found;
+
+            current = VisualTreeHelper.GetParent(current);
         }
 
         return null;
