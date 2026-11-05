@@ -108,7 +108,9 @@ src/Workbench.Editor/MainWindow.PageTree.DragScroll.cs,120,2944,page-tree drag e
 src/Workbench.Editor/MainWindow.PageTree.Edit.cs,196,4957,,
 src/Workbench.Editor/MainWindow.PageTree.Expand.cs,74,1738,expand and collapse,
 src/Workbench.Editor/MainWindow.PageTree.Menu.cs,142,3790,,
-src/Workbench.Editor/MainWindow.PageTree.Overlay.cs,775,23165,Page overlay child,
+src/Workbench.Editor/MainWindow.PageTree.Overlay.cs,523,15637,Page overlay child,
+src/Workbench.Editor/MainWindow.PageTree.OverlayHover.cs,105,2856,Overlay hover,
+src/Workbench.Editor/MainWindow.PageTree.OverlaySlot.cs,163,4964,Overlay indent slot,
 src/Workbench.Editor/MainWindow.PageTree.Select.cs,229,5849,,
 src/Workbench.Editor/MainWindow.PageTree.TabView.cs,326,9189,,
 src/Workbench.Editor/MainWindow.PageTree.cs,435,11349,Page,Split MainWindow.PageTree.cs by concern. No behavior changes.
