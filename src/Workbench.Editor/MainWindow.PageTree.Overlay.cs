@@ -21,12 +21,16 @@ public partial class MainWindow
 
     private bool _overlayTreeHooked;
 
+    private Border? _hotPageRow;
+
     private void OverlayTreeLoaded(object sender, RoutedEventArgs e)
     {
         if (_overlayTreeHooked)
             return;
 
         _overlayTreeHooked = true;
+        PageTree.PreviewMouseMove += PageTreePointerHover;
+        PageTree.MouseLeave += PageTreePointerHover;
         var descriptor = DependencyPropertyDescriptor.FromProperty(ItemsControl.ItemsSourceProperty, typeof(TreeView));
         descriptor.AddValueChanged(PageTree, OnOverlayTreeSource);
         FillOverlayChildren();
@@ -261,6 +265,11 @@ public partial class MainWindow
             row.LayoutUpdated -= align;
             row.Unloaded -= unload;
             _nodeSlotWatch.Remove(row);
+            if (!ReferenceEquals(_hotPageRow, row))
+                return;
+
+            PageTreeHover.SetIsHot(row, false);
+            _hotPageRow = null;
         };
         row.Unloaded += unload;
         row.LayoutUpdated += align;
@@ -376,17 +385,6 @@ public partial class MainWindow
             if (args.PropertyName == nameof(PageTreeNode.IsSelected))
                 ShowOverlayScale(scale, row, node);
         };
-        var item = FindAncestor<TreeViewItem>(row);
-        if (item is not null)
-        {
-            item.MouseEnter += (_, _) => ShowOverlayScale(scale, row, node);
-            item.MouseLeave += (_, _) => DeferOverlayScale(scale, row, node);
-        }
-
-        scale.MouseEnter += (_, _) => ShowOverlayScale(scale, row, node);
-        scale.MouseLeave += (_, _) => DeferOverlayScale(scale, row, node);
-        row.MouseEnter += (_, _) => ShowOverlayScale(scale, row, node);
-        row.MouseLeave += (_, _) => DeferOverlayScale(scale, row, node);
         row.PreviewMouseLeftButtonDown += OnOverlayRowDown;
         if (slot.Tag is double)
             ShowOverlayScale(scale, row, node);
@@ -422,11 +420,80 @@ public partial class MainWindow
         right.Children.Add(toggle);
     }
 
-    private void DeferOverlayScale(Button scale, Border row, PageTreeNode node)
+    private void PageTreePointerHover(object sender, MouseEventArgs e)
     {
-        Dispatcher.BeginInvoke(
-            DispatcherPriority.Input,
-            new Action(() => ShowOverlayScale(scale, row, node)));
+        SetHotRow(RowAtHover(e.GetPosition(PageTree)));
+    }
+
+    private void SetHotRow(Border? row)
+    {
+        if (ReferenceEquals(_hotPageRow, row))
+            return;
+
+        var previous = _hotPageRow;
+        _hotPageRow = row;
+        if (previous is not null)
+            PageTreeHover.SetIsHot(previous, false);
+
+        if (row is not null)
+            PageTreeHover.SetIsHot(row, true);
+
+        if (previous is not null)
+            ShowSlotButton(previous);
+
+        if (row is not null)
+            ShowSlotButton(row);
+    }
+
+    private Border? RowAtHover(Point point)
+    {
+        Border? found = null;
+        var foundTop = double.NegativeInfinity;
+        foreach (var row in _nodeSlotWatch)
+        {
+            if (!HoverContains(row, point, out var top))
+                continue;
+
+            if (found is not null && top < foundTop)
+                continue;
+
+            found = row;
+            foundTop = top;
+        }
+
+        return found;
+    }
+
+    private bool HoverContains(Border row, Point point, out double top)
+    {
+        top = 0;
+        if (!row.IsVisible || row.ActualHeight <= 0 || row.ActualWidth <= 0)
+            return false;
+
+        if (PresentationSource.FromVisual(row) is null)
+            return false;
+
+        var origin = row.TranslatePoint(new Point(0, 0), PageTree);
+        top = origin.Y;
+        var bottom = top + row.ActualHeight;
+        if (point.Y < top || point.Y >= bottom)
+            return false;
+
+        var left = origin.X;
+        var right = origin.X + row.ActualWidth;
+        var slot = NamedChild<Canvas>(row, "NodeSlot");
+        if (slot is not null
+            && slot.Tag is double
+            && slot.ActualWidth > 0
+            && slot.ActualHeight > 0
+            && PresentationSource.FromVisual(slot) is not null)
+        {
+            var slotOrigin = slot.TranslatePoint(new Point(0, 0), PageTree);
+            left = Math.Min(left, slotOrigin.X);
+            right = Math.Max(right, slotOrigin.X + slot.ActualWidth);
+        }
+
+        return point.X >= left && point.X < right;
     }
 
     private static void ShowOverlayScale(Button scale, Border row, PageTreeNode node)
@@ -434,11 +501,7 @@ public partial class MainWindow
         if (scale.Parent is not Canvas slot || slot.Tag is not double)
             return;
 
-        var item = FindAncestor<TreeViewItem>(row);
-        var show = node.IsSelected
-            || row.IsMouseOver
-            || scale.IsMouseOver
-            || (item?.IsMouseOver ?? false);
+        var show = node.IsSelected || PageTreeHover.GetIsHot(row);
         scale.Visibility = show ? Visibility.Visible : Visibility.Collapsed;
         slot.IsHitTestVisible = show;
     }
@@ -670,5 +733,24 @@ public partial class MainWindow
         public string Name { get; } = name;
 
         public string Hex { get; } = hex;
+    }
+}
+
+public static class PageTreeHover
+{
+    public static readonly DependencyProperty IsHotProperty = DependencyProperty.RegisterAttached(
+        "IsHot",
+        typeof(bool),
+        typeof(PageTreeHover),
+        new FrameworkPropertyMetadata(false));
+
+    public static bool GetIsHot(DependencyObject element)
+    {
+        return (bool)element.GetValue(IsHotProperty);
+    }
+
+    public static void SetIsHot(DependencyObject element, bool value)
+    {
+        element.SetValue(IsHotProperty, value);
     }
 }

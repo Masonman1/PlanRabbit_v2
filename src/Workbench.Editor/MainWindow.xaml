@@ -3,6 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:editor="clr-namespace:Workbench.Editor"
         mc:Ignorable="d"
         Title="Plan Workbench Editor" Height="450" Width="800" WindowState="Maximized">
     <DockPanel>
@@ -250,6 +251,10 @@
                                         <Setter TargetName="NodeLabel" Property="Visibility" Value="Collapsed" />
                                         <Setter TargetName="NodeEdit" Property="Visibility" Value="Visible" />
                                     </DataTrigger>
+                                    <Trigger SourceName="NodeRow" Property="editor:PageTreeHover.IsHot" Value="True">
+                                        <Setter TargetName="NodeRow" Property="Background" Value="{x:Static SystemColors.InactiveSelectionHighlightBrush}" />
+                                        <Setter TargetName="NodeLabel" Property="Foreground" Value="{x:Static SystemColors.InactiveSelectionHighlightTextBrush}" />
+                                    </Trigger>
                                     <DataTrigger Binding="{Binding IsSelected}" Value="True">
                                         <Setter TargetName="NodeRow" Property="Background" Value="{x:Static SystemColors.HighlightBrush}" />
                                         <Setter TargetName="NodeLabel" Property="Foreground" Value="{x:Static SystemColors.HighlightTextBrush}" />

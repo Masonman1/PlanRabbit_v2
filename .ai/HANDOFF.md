@@ -1,3 +1,3 @@
-- Last completed: Put Scale in the indent under the root expander. Reserve the slot so nothing jumps.
+- Last completed: Hover highlights the row without selecting it. The Scale button stays up while the pointer moves onto it.
 - Files touched in that change: src/Workbench.Editor/MainWindow.xaml, src/Workbench.Editor/MainWindow.PageTree.Overlay.cs, files.csv, .ai/HANDOFF.md, .ai/STATUS.md.
 - Deviation: none.
