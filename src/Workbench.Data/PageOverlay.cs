@@ -63,20 +63,12 @@ public sealed class PageOverlay
 
     private static readonly Regex ColorText = new("^#[0-9A-Fa-f]{6}$", RegexOptions.CultureInvariant);
 
-    public IReadOnlyList<PageOverlayRow> ForHost(string? hostPageId)
-    {
-        if (string.IsNullOrEmpty(hostPageId))
-            return Array.Empty<PageOverlayRow>();
-
-        return Read(hostPageId, true);
-    }
-
     public IReadOnlyList<PageOverlayRow> Listed()
     {
-        return Read("", false);
+        return Read();
     }
 
-    private IReadOnlyList<PageOverlayRow> Read(string hostPageId, bool visibleOnly)
+    private IReadOnlyList<PageOverlayRow> Read()
     {
         if (!JobStore.IsOpen || string.IsNullOrEmpty(JobStore.OpenFolder))
             return Array.Empty<PageOverlayRow>();
@@ -114,16 +106,9 @@ public sealed class PageOverlay
                    IFNULL(o.Visible, 1) AS Visible
             FROM PageOverlay o
             LEFT JOIN Page p ON p.Id = o.SourcePageId
-            WHERE (@HostPageId = '' OR o.HostPageId = @HostPageId)
-              AND (@VisibleOnly = 0 OR IFNULL(o.Visible, 1) <> 0)
             ORDER BY o.rowid
             """,
-            new
-            {
-                HostPageId = hostPageId,
-                VisibleOnly = visibleOnly ? 1 : 0
-            },
-            transaction).AsList();
+            transaction: transaction).AsList();
         transaction.Commit();
         var rows = new List<PageOverlayRow>(records.Count);
         foreach (var record in records)

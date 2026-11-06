@@ -66,17 +66,11 @@ public partial class MainWindow
 
         try
         {
-            bool packBits;
-            BitmapSource? unpacked;
-            using (var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite))
-            {
-                packBits = TryUnpackPackBits(stream, out unpacked);
-            }
+            using var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
+            if (!TryUnpackPackBits(stream, out var unpacked))
+                return null;
 
-            if (packBits)
-                return unpacked;
-
-            return DecodeLzwPage(path);
+            return unpacked;
         }
         catch (Exception error) when (error is IOException
             or UnauthorizedAccessException
@@ -390,50 +384,6 @@ public partial class MainWindow
             return perUnit;
 
         return 96;
-    }
-
-    private static BitmapSource? DecodeLzwPage(string path)
-    {
-        using var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
-        var decoder = new TiffBitmapDecoder(
-            stream,
-            BitmapCreateOptions.PreservePixelFormat | BitmapCreateOptions.IgnoreImageCache,
-            BitmapCacheOption.OnLoad);
-        if (decoder.Frames.Count == 0)
-            return null;
-
-        BitmapSource frame = decoder.Frames[0];
-        if (frame.Format != PixelFormats.Bgra32)
-        {
-            var converted = new FormatConvertedBitmap();
-            converted.BeginInit();
-            converted.Source = frame;
-            converted.DestinationFormat = PixelFormats.Bgra32;
-            converted.EndInit();
-            frame = converted;
-        }
-
-        var width = frame.PixelWidth;
-        var height = frame.PixelHeight;
-        if (width <= 0 || height <= 0)
-            return null;
-
-        var stride = checked(width * 4);
-        var pixels = new byte[checked(stride * (long)height)];
-        frame.CopyPixels(pixels, stride, 0);
-        var dpiX = frame.DpiX > 0 && double.IsFinite(frame.DpiX) ? frame.DpiX : 96;
-        var dpiY = frame.DpiY > 0 && double.IsFinite(frame.DpiY) ? frame.DpiY : 96;
-        var bitmap = BitmapSource.Create(
-            width,
-            height,
-            dpiX,
-            dpiY,
-            PixelFormats.Bgra32,
-            null,
-            pixels,
-            stride);
-        bitmap.Freeze();
-        return bitmap;
     }
 
     private static bool TryEndian(ReadOnlySpan<byte> file, out bool little)

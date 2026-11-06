@@ -1,4 +1,3 @@
-using System.IO;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
@@ -71,6 +70,8 @@ public partial class SheetView
 
     private bool _frameHooked;
 
+    private bool _shownKept;
+
     public void FrameTitleBand(string pageId, string fullPath, int pixelWidth, int pixelHeight)
     {
         EnsureFrameHook();
@@ -118,6 +119,7 @@ public partial class SheetView
     {
         _prefetched.Clear();
         _keep.Clear();
+        _shownKept = false;
         _openPlace = null;
         if (_pageImage is not null)
         {
@@ -195,36 +197,38 @@ public partial class SheetView
 
     private BitmapSource? LoadFrame(string pageId, string fullPath)
     {
+        KeepShownPage();
         if (string.IsNullOrEmpty(pageId))
             return null;
 
         if (_prefetched.TryGetValue(pageId, out var cached))
             return cached;
 
-        if (string.IsNullOrWhiteSpace(fullPath) || !File.Exists(fullPath))
+        var image = MainWindow.DecodeSheetFrame(fullPath);
+        if (image is null)
             return null;
 
-        try
-        {
-            var image = new BitmapImage();
-            image.BeginInit();
-            image.CacheOption = BitmapCacheOption.OnLoad;
-            image.CreateOptions = BitmapCreateOptions.IgnoreImageCache;
-            image.UriSource = new Uri(fullPath, UriKind.Absolute);
-            image.EndInit();
-            image.Freeze();
-            _prefetched[pageId] = image;
-            return image;
-        }
-        catch (Exception error) when (error is IOException
-            or UnauthorizedAccessException
-            or NotSupportedException
-            or FileFormatException
-            or ArgumentException
-            or InvalidOperationException
-            or System.Runtime.InteropServices.COMException)
-        {
-            return null;
-        }
+        _prefetched[pageId] = image;
+        return image;
+    }
+
+    private void KeepShownPage()
+    {
+        if (_shownKept)
+            return;
+
+        _shownKept = true;
+        if (_shown is null || string.IsNullOrEmpty(_openPlace))
+            return;
+
+        var split = _openPlace.IndexOf('\n');
+        if (split <= 0)
+            return;
+
+        var pageId = _openPlace.Substring(0, split);
+        if (pageId.Length == 0 || _prefetched.ContainsKey(pageId))
+            return;
+
+        _prefetched[pageId] = _shown;
     }
 }

@@ -1,3 +1,3 @@
-- Last completed: Refresh files.csv Job text for the PackBits TIFF writer.
-- Files touched in that change: files.csv, .ai/HANDOFF.md, .ai/STATUS.md.
+- Last completed: Remove LZW legacy, hard-delete all test jobs, collapse TitleBand decode, remove dead overlay ForHost.
+- Files touched in that change: src/Workbench.Editor/MainWindow.Tabs.Load.cs, src/Workbench.Editor/Page/TitleBand.cs, src/Workbench.Data/PageOverlay.cs, .ai/HANDOFF.md, .ai/STATUS.md.
 - Deviation: none
