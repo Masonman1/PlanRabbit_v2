@@ -1,4 +1,4 @@
-Last completed: Clear static overlay caches on page/job drop.
+Last completed: Document raw palette sidecar in SCHEMA.md.
 Next allowed: wait for Jim
-Files: src/Workbench.Editor/Page/TitleBand.cs, .ai/HANDOFF.md, .ai/STATUS.md
+Files: SCHEMA.md, .ai/HANDOFF.md, .ai/STATUS.md
 Deviation: none

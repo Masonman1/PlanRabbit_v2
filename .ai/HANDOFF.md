@@ -1,3 +1,3 @@
-- Last completed: Clear static overlay caches on page/job drop.
-- Files touched in that change: src/Workbench.Editor/Page/TitleBand.cs, .ai/HANDOFF.md, .ai/STATUS.md.
+- Last completed: Document raw palette sidecar in SCHEMA.md.
+- Files touched in that change: SCHEMA.md, .ai/HANDOFF.md, .ai/STATUS.md.
 - Deviation: none
