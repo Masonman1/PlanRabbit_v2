@@ -1,3 +1,3 @@
-- Last completed: Split resident overlay cache out of SheetView.Overlay.cs into SheetView.OverlayCache.cs.
-- Files touched in that change: src/Workbench.Editor/Paint/SheetView.Overlay.cs, src/Workbench.Editor/Paint/SheetView.OverlayCache.cs, files.csv, .ai/HANDOFF.md, .ai/STATUS.md.
+- Last completed: Pre-populate overlay caches on job open. Clear only on job close.
+- Files touched in that change: src/Workbench.Editor/Page/TitleBand.cs, src/Workbench.Editor/Paint/SheetView.OverlayCache.cs, src/Workbench.Editor/Job/OpenJob.xaml.cs, .ai/HANDOFF.md, .ai/STATUS.md.
 - Deviation: none

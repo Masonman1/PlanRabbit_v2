@@ -69,8 +69,14 @@ public partial class OpenJob : Window
 
     public static void OpenFolder(Window window, string path)
     {
+        var full = Path.GetFullPath(path);
+        var same = JobStore.OpenFolder.Length > 0 && JobStore.PathsEqual(full, JobStore.OpenFolder);
         var store = new JobStore();
-        store.Open(path);
+        store.Open(full);
+        if (!same)
+            SheetView.ClearOverlayCaches();
+
+        SheetView.PopulateOverlayCaches();
         var header = store.ReadHeader();
         LastPage.Show(window, header.Number, header.Name);
     }
@@ -79,6 +85,7 @@ public partial class OpenJob : Window
     {
         new JobStore().Release();
         LastPage.ClearShown();
+        SheetView.ClearOverlayCaches();
     }
 
     private void FilterChanged(object sender, SelectionChangedEventArgs e)
@@ -220,6 +227,7 @@ public partial class OpenJob : Window
         var note = "";
         if (wasOpen)
         {
+            SheetView.ClearOverlayCaches();
             try
             {
                 LastPage.ClearShown();
@@ -306,6 +314,7 @@ public partial class OpenJob : Window
         var note = "";
         if (wasOpen)
         {
+            SheetView.ClearOverlayCaches();
             try
             {
                 LastPage.ClearShown();

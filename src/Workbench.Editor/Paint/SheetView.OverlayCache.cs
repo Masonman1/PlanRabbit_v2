@@ -68,6 +68,33 @@ public partial class SheetView
         return true;
     }
 
+    internal static void ClearOverlayCaches()
+    {
+        _overlayDecoded.Clear();
+        _overlayResident.Clear();
+    }
+
+    internal static void PopulateOverlayCaches()
+    {
+        IReadOnlyList<PageOverlayRow> rows;
+        try
+        {
+            rows = new PageOverlay().Listed();
+        }
+        catch (Exception)
+        {
+            return;
+        }
+
+        foreach (var row in rows)
+        {
+            if (row.Id.Length == 0 || row.SourcePath.Length == 0 || !TryOverlayColor(row.Color, out var color))
+                continue;
+
+            TryResidentOverlay(row, color, out _);
+        }
+    }
+
     private static string OverlaySourceKey(PageOverlayRow row)
     {
         return JobStore.OpenFolder + "\n" + row.SourcePageId + "\n" + row.SourcePath;
