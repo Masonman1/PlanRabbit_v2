@@ -15,7 +15,6 @@ public static partial class Ingest
 {
     private const int Dpi = 200;
     private const int TileEdge = 4000;
-    private const int PaletteBucketLimit = 400;
     private const int PaletteColors = 256;
     private const double PointsPerInch = 72;
     private static readonly object TiffNames = new();
@@ -189,10 +188,9 @@ public static partial class Ingest
     {
         var buckets = new HashSet<int>();
         var exact = new List<int>();
-        var overflow = false;
         image.ProcessPixelRows(accessor =>
         {
-            for (var y = 0; y < accessor.Height && !overflow; y++)
+            for (var y = 0; y < accessor.Height; y++)
             {
                 var row = accessor.GetRowSpan(y);
                 for (var x = 0; x < row.Length; x++)
@@ -201,12 +199,6 @@ public static partial class Ingest
                     var packed = (pixel.R << 16) | (pixel.G << 8) | pixel.B;
                     if (!buckets.Add(packed))
                         continue;
-
-                    if (buckets.Count > PaletteBucketLimit)
-                    {
-                        overflow = true;
-                        break;
-                    }
 
                     exact.Add(packed);
                 }
@@ -242,9 +234,6 @@ public static partial class Ingest
 
     private static void SaveTiff(Image<Rgba32> image, string path, string photometric, IQuantizer? quantizer)
     {
-        if (!string.Equals(photometric, "Palette", StringComparison.Ordinal))
-            throw new InvalidOperationException("Raster process returned no photometric.");
-
         SavePaletteTiff(image, path, quantizer);
     }
 

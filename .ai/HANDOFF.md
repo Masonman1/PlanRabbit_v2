@@ -1,3 +1,3 @@
-- Last completed: Sidecar lifetime: delete, rename, and blank-page failure handle .raw with the TIFF.
-- Files touched in that change: src/Workbench.Editor/Page/DeletePage.cs, src/Workbench.Data/PageStore.Rename.cs, src/Workbench.Data/Ingest.BlankPage.cs, src/Workbench.Data/Ingest.WriteTiff.cs, .ai/HANDOFF.md, .ai/STATUS.md.
+- Last completed: Residue cleanup: always-palette, drop unused overflow count, refresh files.csv.
+- Files touched in that change: src/Workbench.Data/Ingest.WriteTiff.cs, files.csv, .ai/HANDOFF.md, .ai/STATUS.md.
 - Deviation: none
