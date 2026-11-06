@@ -25,7 +25,7 @@ src/Workbench.Data/Ingest.PdfTokens.cs,104,2926,PDF token helpers,
 src/Workbench.Data/Ingest.RasterChild.cs,90,2923,Raster child,
 src/Workbench.Data/Ingest.SplitBookmarks.cs,340,11428,Page,Exactly one multi-page PDF with usable bookmarks is split into sheet-range PDFs under plans/sheets; otherwise file-name paging
 src/Workbench.Data/Ingest.WriteParallel.cs,362,10980,Parallel page raster,
-src/Workbench.Data/Ingest.WriteTiff.cs,380,12873,Page,Each page is written as one 200 DPI TIFF under pages; LZW; palette or RGB; white flatten; rotation stored not reapplied; scale unset
+src/Workbench.Data/Ingest.WriteTiff.cs,654,21457,Page,Each page is written as one 200 DPI TIFF under pages; LZW; palette or RGB; white flatten; rotation stored not reapplied; scale unset
 src/Workbench.Data/Item.Write.cs,101,3026,Item,Item is a child of Assembly; TemplateId points at ItemTemplate; ItemBag holds live values
 src/Workbench.Data/JobFolder.Ensure.cs,67,2316,Job,A job is one folder with project.sqlite plus plans and pages; stamps and exports are created but not required to open
 src/Workbench.Data/JobNumber.Next.cs,89,2325,Job,Job numbers are global across stores; first is 1000; next is one past the highest positive; gaps stay unused
@@ -91,7 +91,7 @@ src/Workbench.Editor/Job/OverlayPick.xaml.cs,101,2931,Overlay pick,
 src/Workbench.Editor/Job/OverlayScalePick.xaml,25,852,Overlay scale,
 src/Workbench.Editor/Job/OverlayScalePick.xaml.cs,39,803,Overlay scale,
 src/Workbench.Editor/Job/PageWindow.xaml,21,808,Open page in window,
-src/Workbench.Editor/Job/PageWindow.xaml.cs,173,4243,Open page in window,
+src/Workbench.Editor/Job/PageWindow.xaml.cs,173,4248,Open page in window,
 src/Workbench.Editor/List/ListArmInstance.cs,37,901,GeometryDraft,While Linear is armed a list-row click sets the next finish to that instance
 src/Workbench.Editor/List/ListOpenSheet.cs,217,6661,GeometryInstance,Double-click a list row opens the instance sheet; right-click summary offers Properties and Go To Page
 src/Workbench.Editor/List/ListRowFormat.cs,182,5276,Page,Remove the runtime left-docked host. The page list stays in the upper left panel. The on-page item list fills the lower left panel. The vertical splitter divides the left column from the sheet. The horizontal splitter divides the two left panels
@@ -108,28 +108,27 @@ src/Workbench.Editor/MainWindow.PageTree.DragScroll.cs,120,2944,page-tree drag e
 src/Workbench.Editor/MainWindow.PageTree.Edit.cs,196,4957,,
 src/Workbench.Editor/MainWindow.PageTree.Expand.cs,74,1738,expand and collapse,
 src/Workbench.Editor/MainWindow.PageTree.Menu.cs,142,3790,,
-src/Workbench.Editor/MainWindow.PageTree.Overlay.cs,523,15637,Page overlay child,
+src/Workbench.Editor/MainWindow.PageTree.Overlay.cs,523,15631,Page overlay child,
 src/Workbench.Editor/MainWindow.PageTree.OverlayHover.cs,105,2856,Overlay hover,
 src/Workbench.Editor/MainWindow.PageTree.OverlaySlot.cs,163,4964,Overlay indent slot,
 src/Workbench.Editor/MainWindow.PageTree.Select.cs,229,5849,,
 src/Workbench.Editor/MainWindow.PageTree.TabView.cs,326,9189,,
-src/Workbench.Editor/MainWindow.PageTree.cs,435,11349,Page,Split MainWindow.PageTree.cs by concern. No behavior changes.
+src/Workbench.Editor/MainWindow.PageTree.cs,435,11343,Page,Split MainWindow.PageTree.cs by concern. No behavior changes.
 src/Workbench.Editor/MainWindow.StatusBar.cs,143,4529,Job,OK closes New Job after the folder is created.
 src/Workbench.Editor/MainWindow.Tabs.Drag.cs,215,5975,sheet-tab reorder,
-src/Workbench.Editor/MainWindow.Tabs.Load.cs,120,3759,,
-src/Workbench.Editor/MainWindow.Tabs.New.cs,38,926,,
+src/Workbench.Editor/MainWindow.Tabs.Load.cs,584,17620,,
+src/Workbench.Editor/MainWindow.Tabs.New.cs,38,920,,
 src/Workbench.Editor/MainWindow.Tabs.Paste.cs,33,1097,paste between sheets,
-src/Workbench.Editor/MainWindow.Tabs.cs,419,11150,,
+src/Workbench.Editor/MainWindow.Tabs.cs,442,11750,,
 src/Workbench.Editor/MainWindow.xaml,289,16849,Page,Remove the Page Groups dialog and its menu item. The tree is the only tool.
 src/Workbench.Editor/MainWindow.xaml.cs,151,3645,,
 src/Workbench.Editor/Ortho/SheetView.Ortho.cs,74,2069,GeometryDraft,Ortho locks the rubber-band to 90 degrees and any checked extra angles
 src/Workbench.Editor/Page/DeletePage.cs,238,6425,Page,Delete Page removes the page row its sections and a last-section instance bag; TIFF deleted only on confirm and only under pages
-src/Workbench.Editor/Page/FrameCache.cs,162,4641,Page,Decoded frames stay in an LRU of three full Bgra32 bitmaps keyed by page and TIFF path
 src/Workbench.Editor/Page/Legend.Drag.cs,66,1776,legend-box drag,
 src/Workbench.Editor/Page/Legend.Rows.cs,104,2835,legend rows,
 src/Workbench.Editor/Page/Legend.cs,360,9677,Page,Legend lists linear rows on the page; drag saves box on the page; font clamped; not burned
 src/Workbench.Editor/Page/LevelPage.cs,274,7003,,
-src/Workbench.Editor/Page/PageFitPan.cs,246,6014,Page,Opening a page fits the raster; middle mouse pans; double-click fits only for pan or no session; left button does not scroll
+src/Workbench.Editor/Page/PageFitPan.cs,245,6013,Page,Opening a page fits the raster; middle mouse pans; double-click fits only for pan or no session; left button does not scroll
 src/Workbench.Editor/Page/RenamePages.cs,228,6410,Page,"After a rename the page list shows the new title. The bottom-right frame is zoomed out by half. The dialog opens at the top left of the sheet, not the main window."
 src/Workbench.Editor/Page/RotatePage.cs,178,4684,Rotate and Batch Rotate,
 src/Workbench.Editor/Page/SheetView.Invert.cs,62,1496,Invert on the page image,
@@ -137,11 +136,11 @@ src/Workbench.Editor/Page/SheetView.LegendToggle.cs,72,1825,Page,The legend star
 src/Workbench.Editor/Page/SheetView.PageOpen.cs,16,370,GeometryStore.LoadPage,Selecting a page loads its sections and shows the 200 DPI TIFF
 src/Workbench.Editor/Page/SheetView.PageStroke.cs,69,2068,page outline,
 src/Workbench.Editor/Page/SheetView.PageTransform.cs,351,9924,PageViewTransform,Zoom and pan are a transform of the pixels already in memory
-src/Workbench.Editor/Page/TitleBand.cs,231,6646,Page,While Rename is open the view frames the lower-right quadrant of the page. The page is divided into four equal quadrants. The framed region is the lower right: half the page width and half the page height
+src/Workbench.Editor/Page/TitleBand.cs,230,6621,Page,While Rename is open the view frames the lower-right quadrant of the page. The page is divided into four equal quadrants. The framed region is the lower right: half the page width and half the page height
 src/Workbench.Editor/Paint/OverlayPlacement.cs,158,5763,Overlay placement,
 src/Workbench.Editor/Paint/SheetView.Crosshair.cs,132,3292,GeometryDraft,Crosshairs follow the pointer while it is over the sheet and stay in view pixels
 src/Workbench.Editor/Paint/SheetView.MeasureCard.cs,255,7125,GeometryDraft,While the linear tool is armed a measure card follows the pointer and shows the draft kind point count and length
-src/Workbench.Editor/Paint/SheetView.Overlay.cs,418,13100,Page overlay,
+src/Workbench.Editor/Paint/SheetView.Overlay.cs,545,16830,Page overlay,
 src/Workbench.Editor/Paint/SheetView.OverlayCard.cs,104,3328,Overlay card,
 src/Workbench.Editor/Paint/SheetView.OverlayScale.cs,486,13497,Overlay scale,
 src/Workbench.Editor/Paint/SheetView.OverlayStretch.cs,244,7488,Overlay stretch,

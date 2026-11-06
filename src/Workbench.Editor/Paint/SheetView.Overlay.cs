@@ -34,6 +34,8 @@ public partial class SheetView
 
     private static readonly Dictionary<string, BitmapSource> _overlayDecoded = new(StringComparer.Ordinal);
 
+    private static readonly Dictionary<string, BitmapSource> _overlayResident = new(StringComparer.Ordinal);
+
     private DependencyPropertyDescriptor? _overlaySourceWatch;
 
     private DependencyPropertyDescriptor? _overlayTransformWatch;
@@ -136,87 +138,70 @@ public partial class SheetView
 
     private void LoadOverlayViews(string host)
     {
-        ClearOverlayViews();
         if (SheetCanvas is null)
+        {
+            ClearOverlayViews();
             return;
+        }
 
         IReadOnlyList<PageOverlayRow> rows;
         try
         {
-            rows = new PageOverlay().ForHost(host);
+            rows = new PageOverlay().Listed();
         }
         catch (Exception)
         {
+            ClearOverlayViews();
             return;
         }
 
-        var tinted = new Dictionary<string, BitmapSource>(StringComparer.Ordinal);
+        var seen = new HashSet<string>(StringComparer.Ordinal);
         foreach (var row in rows)
         {
+            if (!string.Equals(row.HostPageId, host, StringComparison.Ordinal))
+                continue;
+
             if (row.Id.Length == 0 || row.SourcePath.Length == 0 || !TryOverlayColor(row.Color, out var color))
                 continue;
 
-            var key = row.SourcePageId + "\n" + row.Color;
-            if (!tinted.TryGetValue(key, out var bitmap))
+            var existing = FindOverlayView(row.Id);
+            if (existing is not null && existing.Resident is not null && SameOverlaySource(existing.Row, row))
             {
-                var sourceKey = JobStore.OpenFolder + "\n" + row.SourcePageId + "\n" + row.SourcePath;
-                if (!_overlayDecoded.TryGetValue(sourceKey, out var source))
-                {
-                    try
-                    {
-                        if (row.SourcePageId.Length == 0)
-                            continue;
-
-                        source = MainWindow.DecodeSheetFrame(row.SourcePath);
-                    }
-                    catch (Exception)
-                    {
-                        continue;
-                    }
-
-                    if (source is null)
-                        continue;
-
-                    _overlayDecoded[sourceKey] = source;
-                }
-
-                try
-                {
-                    bitmap = TintOverlay(source, color);
-                }
-                catch (Exception)
-                {
-                    continue;
-                }
-
-                if (bitmap is null)
-                    continue;
-
-                tinted[key] = bitmap;
+                seen.Add(row.Id);
+                existing.Row = row;
+                existing.Placement = OverlayPlacement.FromRow(row);
+                ApplyOverlayVisible(existing, row.Visible);
+                continue;
             }
 
-            var image = new Image
+            if (!TryResidentOverlay(row, color, out var bitmap) || bitmap is null)
+                continue;
+
+            seen.Add(row.Id);
+            if (existing is null)
             {
-                Source = bitmap,
-                Width = bitmap.PixelWidth,
-                Height = bitmap.PixelHeight,
-                Stretch = Stretch.Fill,
-                IsHitTestVisible = false,
-                HorizontalAlignment = HorizontalAlignment.Left,
-                VerticalAlignment = VerticalAlignment.Top
-            };
-            Canvas.SetLeft(image, 0);
-            Canvas.SetTop(image, 0);
-            Panel.SetZIndex(image, 0);
-            SheetCanvas.Children.Add(image);
-            _overlayViews.Add(new OverlayView
+                existing = RegisterOverlay(row, bitmap);
+                if (existing is null)
+                    continue;
+            }
+            else
             {
-                Row = row,
-                Image = image,
-                PixelWidth = bitmap.PixelWidth,
-                PixelHeight = bitmap.PixelHeight,
-                Placement = OverlayPlacement.FromRow(row)
-            });
+                existing.Row = row;
+                existing.Resident = bitmap;
+                existing.Image.Source = bitmap;
+                existing.Image.Width = bitmap.PixelWidth;
+                existing.Image.Height = bitmap.PixelHeight;
+                existing.PixelWidth = bitmap.PixelWidth;
+                existing.PixelHeight = bitmap.PixelHeight;
+                existing.Placement = OverlayPlacement.FromRow(row);
+                ApplyOverlayVisible(existing, row.Visible);
+            }
+        }
+
+        for (var i = _overlayViews.Count - 1; i >= 0; i--)
+        {
+            if (!seen.Contains(_overlayViews[i].Row.Id))
+                RemoveOverlayView(_overlayViews[i]);
         }
 
         ApplyOverlayView();
@@ -232,6 +217,141 @@ public partial class SheetView
 
         _overlayViews.Clear();
         _overlayTarget = null;
+    }
+
+    private OverlayView? FindOverlayView(string id)
+    {
+        foreach (var item in _overlayViews)
+        {
+            if (string.Equals(item.Row.Id, id, StringComparison.Ordinal))
+                return item;
+        }
+
+        return null;
+    }
+
+    private void RemoveOverlayView(OverlayView item)
+    {
+        if (SheetCanvas is not null)
+            SheetCanvas.Children.Remove(item.Image);
+
+        _overlayViews.Remove(item);
+        if (ReferenceEquals(_overlayTarget, item))
+            _overlayTarget = null;
+    }
+
+    private OverlayView? RegisterOverlay(PageOverlayRow row, BitmapSource resident)
+    {
+        var canvas = SheetCanvas;
+        if (canvas is null)
+            return null;
+
+        var image = new Image
+        {
+            Source = resident,
+            Width = resident.PixelWidth,
+            Height = resident.PixelHeight,
+            Stretch = Stretch.Fill,
+            IsHitTestVisible = false,
+            HorizontalAlignment = HorizontalAlignment.Left,
+            VerticalAlignment = VerticalAlignment.Top
+        };
+        Canvas.SetLeft(image, 0);
+        Canvas.SetTop(image, 0);
+        Panel.SetZIndex(image, 0);
+        var view = new OverlayView
+        {
+            Row = row,
+            Image = image,
+            PixelWidth = resident.PixelWidth,
+            PixelHeight = resident.PixelHeight,
+            Placement = OverlayPlacement.FromRow(row),
+            Resident = resident
+        };
+        ApplyOverlayVisible(view, row.Visible);
+        canvas.Children.Add(image);
+        _overlayViews.Add(view);
+        return view;
+    }
+
+    private static void ApplyOverlayVisible(OverlayView item, bool visible)
+    {
+        item.Image.Visibility = visible ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    private static bool SameOverlaySource(PageOverlayRow stored, PageOverlayRow row)
+    {
+        return string.Equals(stored.Color, row.Color, StringComparison.Ordinal)
+            && string.Equals(stored.SourcePageId, row.SourcePageId, StringComparison.Ordinal)
+            && string.Equals(stored.SourcePath, row.SourcePath, StringComparison.Ordinal);
+    }
+
+    private static bool TryResidentOverlay(PageOverlayRow row, Color color, out BitmapSource? bitmap)
+    {
+        var residentKey = OverlayResidentKey(row);
+        if (_overlayResident.TryGetValue(residentKey, out var stored))
+        {
+            bitmap = stored;
+            return true;
+        }
+
+        bitmap = null;
+        if (!TryUnpackedOverlay(row, out var source) || source is null)
+            return false;
+
+        try
+        {
+            bitmap = TintOverlay(source, color);
+        }
+        catch (Exception)
+        {
+            return false;
+        }
+
+        if (bitmap is null)
+            return false;
+
+        _overlayResident[residentKey] = bitmap;
+        return true;
+    }
+
+    private static bool TryUnpackedOverlay(PageOverlayRow row, out BitmapSource? source)
+    {
+        var sourceKey = OverlaySourceKey(row);
+        if (_overlayDecoded.TryGetValue(sourceKey, out var stored))
+        {
+            source = stored;
+            return true;
+        }
+
+        source = null;
+        try
+        {
+            if (row.SourcePageId.Length == 0)
+                return false;
+
+            source = MainWindow.DecodeSheetFrame(row.SourcePath);
+        }
+        catch (Exception)
+        {
+            return false;
+        }
+
+        if (source is null)
+            return false;
+
+        _overlayDecoded[sourceKey] = source;
+        return true;
+    }
+
+    private static string OverlaySourceKey(PageOverlayRow row)
+    {
+        return JobStore.OpenFolder + "\n" + row.SourcePageId + "\n" + row.SourcePath;
+    }
+
+    private static string OverlayResidentKey(PageOverlayRow row)
+    {
+        return OverlaySourceKey(row) + "\n" + row.Color;
     }
 
     private void ApplyOverlayView()
@@ -309,6 +429,9 @@ public partial class SheetView
         {
             var item = _overlayViews[i];
             if (only is not null && !ReferenceEquals(item, only))
+                continue;
+
+            if (item.Image.Visibility != Visibility.Visible)
                 continue;
 
             var source = item.Placement.ToSource(page);
@@ -397,13 +520,15 @@ public partial class SheetView
 
     private sealed class OverlayView
     {
-        public required PageOverlayRow Row { get; init; }
+        public required PageOverlayRow Row { get; set; }
 
         public required Image Image { get; init; }
 
-        public int PixelWidth { get; init; }
+        public BitmapSource? Resident { get; set; }
 
-        public int PixelHeight { get; init; }
+        public int PixelWidth { get; set; }
+
+        public int PixelHeight { get; set; }
 
         public OverlayPlacement Placement { get; set; }
 
