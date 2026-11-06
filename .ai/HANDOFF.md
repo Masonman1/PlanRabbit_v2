@@ -1,3 +1,3 @@
-- Last completed: Document raw palette sidecar in SCHEMA.md.
-- Files touched in that change: SCHEMA.md, .ai/HANDOFF.md, .ai/STATUS.md.
+- Last completed: Split PackBits/IFD/sidecar helpers out of Ingest.WriteTiff.cs into Ingest.TiffEncode.cs.
+- Files touched in that change: src/Workbench.Data/Ingest.WriteTiff.cs, src/Workbench.Data/Ingest.TiffEncode.cs, files.csv, .ai/HANDOFF.md, .ai/STATUS.md.
 - Deviation: none
