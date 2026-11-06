@@ -1,3 +1,3 @@
-- Last completed: Split PackBits/IFD/sidecar helpers out of Ingest.WriteTiff.cs into Ingest.TiffEncode.cs.
-- Files touched in that change: src/Workbench.Data/Ingest.WriteTiff.cs, src/Workbench.Data/Ingest.TiffEncode.cs, files.csv, .ai/HANDOFF.md, .ai/STATUS.md.
+- Last completed: Split resident overlay cache out of SheetView.Overlay.cs into SheetView.OverlayCache.cs.
+- Files touched in that change: src/Workbench.Editor/Paint/SheetView.Overlay.cs, src/Workbench.Editor/Paint/SheetView.OverlayCache.cs, files.csv, .ai/HANDOFF.md, .ai/STATUS.md.
 - Deviation: none

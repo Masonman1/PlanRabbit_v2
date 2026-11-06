@@ -1,4 +1,4 @@
-Last completed: Split PackBits/IFD/sidecar helpers out of Ingest.WriteTiff.cs into Ingest.TiffEncode.cs.
+Last completed: Split resident overlay cache out of SheetView.Overlay.cs into SheetView.OverlayCache.cs.
 Next allowed: wait for Jim
-Files: src/Workbench.Data/Ingest.WriteTiff.cs, src/Workbench.Data/Ingest.TiffEncode.cs, files.csv, .ai/HANDOFF.md, .ai/STATUS.md
+Files: src/Workbench.Editor/Paint/SheetView.Overlay.cs, src/Workbench.Editor/Paint/SheetView.OverlayCache.cs, files.csv, .ai/HANDOFF.md, .ai/STATUS.md
 Deviation: none

@@ -141,7 +141,8 @@ src/Workbench.Editor/Page/TitleBand.cs,236,6517,Page,While Rename is open the vi
 src/Workbench.Editor/Paint/OverlayPlacement.cs,158,5763,Overlay placement,
 src/Workbench.Editor/Paint/SheetView.Crosshair.cs,132,3292,GeometryDraft,Crosshairs follow the pointer while it is over the sheet and stay in view pixels
 src/Workbench.Editor/Paint/SheetView.MeasureCard.cs,255,7125,GeometryDraft,While the linear tool is armed a measure card follows the pointer and shows the draft kind point count and length
-src/Workbench.Editor/Paint/SheetView.Overlay.cs,545,16826,Page overlay,Overlay source bitmaps come from page show.
+src/Workbench.Editor/Paint/SheetView.Overlay.cs,473,14918,Page overlay,Overlay source bitmaps come from page show.
+src/Workbench.Editor/Paint/SheetView.OverlayCache.cs,80,2058,Overlay resident cache,
 src/Workbench.Editor/Paint/SheetView.OverlayCard.cs,104,3328,Overlay card,
 src/Workbench.Editor/Paint/SheetView.OverlayScale.cs,486,13497,Overlay scale,
 src/Workbench.Editor/Paint/SheetView.OverlayStretch.cs,244,7488,Overlay stretch,
