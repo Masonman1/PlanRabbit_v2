@@ -1,4 +1,4 @@
-Last completed: Path consistency: reader uses RawPalettePath; PageFitPan passes path directly.
+Last completed: Clear static overlay caches on page/job drop.
 Next allowed: wait for Jim
-Files: src/Workbench.Editor/MainWindow.Tabs.Load.cs, src/Workbench.Editor/Page/PageFitPan.cs, src/Workbench.Data/Ingest.WriteTiff.cs, .ai/HANDOFF.md, .ai/STATUS.md
+Files: src/Workbench.Editor/Page/TitleBand.cs, .ai/HANDOFF.md, .ai/STATUS.md
 Deviation: none

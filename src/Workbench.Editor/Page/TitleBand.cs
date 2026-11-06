@@ -119,6 +119,8 @@ public partial class SheetView
     {
         _prefetched.Clear();
         _keep.Clear();
+        _overlayDecoded.Clear();
+        _overlayResident.Clear();
         _shownKept = false;
         _openPlace = null;
         if (_pageImage is not null)
