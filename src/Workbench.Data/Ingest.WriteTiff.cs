@@ -114,8 +114,7 @@ public static partial class Ingest
         string tiffPath,
         string photometric)
     {
-        if (!string.Equals(photometric, "RGB", StringComparison.Ordinal)
-            && !string.Equals(photometric, "Palette", StringComparison.Ordinal))
+        if (!string.Equals(photometric, "Palette", StringComparison.Ordinal))
             throw new InvalidOperationException("Raster process returned no photometric.");
 
         var pixelWidth = DevicePixels(sourcePage.WidthPoints);
@@ -206,12 +205,6 @@ public static partial class Ingest
             }
         });
 
-        if (overflow)
-        {
-            quantizer = null;
-            return "RGB";
-        }
-
         var options = new QuantizerOptions
         {
             MaxColors = PaletteColors,
@@ -241,13 +234,10 @@ public static partial class Ingest
 
     private static void SaveTiff(Image<Rgba32> image, string path, string photometric, IQuantizer? quantizer)
     {
-        if (photometric == "Palette")
-        {
-            SavePaletteTiff(image, path, quantizer);
-            return;
-        }
+        if (!string.Equals(photometric, "Palette", StringComparison.Ordinal))
+            throw new InvalidOperationException("Raster process returned no photometric.");
 
-        SaveRgbTiff(image, path);
+        SavePaletteTiff(image, path, quantizer);
     }
 
     private static void SavePaletteTiff(Image<Rgba32> image, string path, IQuantizer? quantizer)
@@ -275,30 +265,7 @@ public static partial class Ingest
             stripBytes += WritePackedRow(stream, row, packed);
         }
 
-        FinishPageTiff(stream, stripBytes, width, frame.Height, true, PaletteColorMap(quantized.Palette.Span));
-    }
-
-    private static void SaveRgbTiff(Image<Rgba32> image, string path)
-    {
-        var width = image.Width;
-        var height = image.Height;
-        var row = new byte[width * 3];
-        var packed = PackBuffer(row.Length);
-        using var stream = OpenTiff(path);
-        long stripBytes = 0;
-        image.ProcessPixelRows(accessor =>
-        {
-            for (var y = 0; y < height; y++)
-            {
-                PixelOperations<Rgba32>.Instance.ToRgb24Bytes(
-                    image.Configuration,
-                    accessor.GetRowSpan(y),
-                    row,
-                    width);
-                stripBytes += WritePackedRow(stream, row, packed);
-            }
-        });
-        FinishPageTiff(stream, stripBytes, width, height, false, null);
+        FinishPageTiff(stream, stripBytes, width, frame.Height, PaletteColorMap(quantized.Palette.Span));
     }
 
     private static ushort[] PaletteColorMap(ReadOnlySpan<Rgba32> colors)
@@ -430,8 +397,7 @@ public static partial class Ingest
         long stripBytes,
         int width,
         int height,
-        bool palette,
-        ushort[]? colorMap)
+        ushort[] colorMap)
     {
         if ((stream.Position & 1) != 0)
             stream.WriteByte(0);
@@ -440,28 +406,18 @@ public static partial class Ingest
         var entries = new List<IfdEntry>(14);
         entries.Add(LongEntry(256, (uint)width));
         entries.Add(LongEntry(257, (uint)height));
-        if (palette)
-            entries.Add(ShortEntry(258, 8));
-        else
-            entries.Add(ShortsEntry(258, new ushort[] { 8, 8, 8 }));
-
+        entries.Add(ShortEntry(258, 8));
         entries.Add(ShortEntry(259, 32773));
-        entries.Add(ShortEntry(262, palette ? (ushort)3 : (ushort)2));
+        entries.Add(ShortEntry(262, 3));
         entries.Add(LongEntry(273, 8));
-        entries.Add(ShortEntry(277, palette ? (ushort)1 : (ushort)3));
+        entries.Add(ShortEntry(277, 1));
         entries.Add(LongEntry(278, (uint)height));
         entries.Add(LongEntry(279, (uint)stripBytes));
         entries.Add(RationalEntry(282, Dpi));
         entries.Add(RationalEntry(283, Dpi));
         entries.Add(ShortEntry(284, 1));
         entries.Add(ShortEntry(296, 2));
-        if (palette)
-        {
-            if (colorMap is null)
-                throw new InvalidOperationException("Raster process returned no photometric.");
-
-            entries.Add(ShortsEntry(320, colorMap));
-        }
+        entries.Add(ShortsEntry(320, colorMap));
 
         var dataAt = (uint)(ifdOffset + 2 + (entries.Count * 12) + 4);
         for (var index = 0; index < entries.Count; index++)

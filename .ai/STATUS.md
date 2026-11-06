@@ -1,4 +1,4 @@
-Last completed: Remove LZW legacy, hard-delete all test jobs, collapse TitleBand decode, remove dead overlay ForHost.
+Last completed: Force 8-bit palette on ingest. RGB fallback removed.
 Next allowed: wait for Jim
-Files: src/Workbench.Editor/MainWindow.Tabs.Load.cs, src/Workbench.Editor/Page/TitleBand.cs, src/Workbench.Data/PageOverlay.cs, .ai/HANDOFF.md, .ai/STATUS.md
+Files: src/Workbench.Data/Ingest.WriteTiff.cs, .ai/HANDOFF.md, .ai/STATUS.md
 Deviation: none
