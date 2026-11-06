@@ -1,3 +1,3 @@
-- Last completed: Write raw 8-bit palette sidecar on ingest.
-- Files touched in that change: src/Workbench.Data/Ingest.WriteTiff.cs, .ai/HANDOFF.md, .ai/STATUS.md.
+- Last completed: Page show loads raw 8-bit palette sidecar. PackBits unpack removed from display.
+- Files touched in that change: src/Workbench.Editor/MainWindow.Tabs.Load.cs, src/Workbench.Editor/Paint/SheetView.Overlay.cs, .ai/HANDOFF.md, .ai/STATUS.md.
 - Deviation: none

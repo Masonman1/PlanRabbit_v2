@@ -296,7 +296,7 @@ public partial class SheetView
         }
 
         bitmap = null;
-        if (!TryUnpackedOverlay(row, out var source) || source is null)
+        if (!TrySourceOverlay(row, out var source) || source is null)
             return false;
 
         try
@@ -315,7 +315,7 @@ public partial class SheetView
         return true;
     }
 
-    private static bool TryUnpackedOverlay(PageOverlayRow row, out BitmapSource? source)
+    private static bool TrySourceOverlay(PageOverlayRow row, out BitmapSource? source)
     {
         var sourceKey = OverlaySourceKey(row);
         if (_overlayDecoded.TryGetValue(sourceKey, out var stored))
