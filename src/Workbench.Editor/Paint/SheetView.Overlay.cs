@@ -150,7 +150,6 @@ public partial class SheetView
             return;
         }
 
-        var frames = new FrameCache();
         var tinted = new Dictionary<string, BitmapSource>(StringComparer.Ordinal);
         foreach (var row in rows)
         {
@@ -165,7 +164,10 @@ public partial class SheetView
                 {
                     try
                     {
-                        source = frames.Open(row.SourcePageId, row.SourcePath);
+                        if (row.SourcePageId.Length == 0)
+                            continue;
+
+                        source = MainWindow.DecodeSheetFrame(row.SourcePath);
                     }
                     catch (Exception)
                     {

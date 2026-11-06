@@ -44,8 +44,6 @@ public static class PageFitPan
 
 public partial class SheetView
 {
-    private readonly FrameCache _frames = new();
-
     private bool _fitWhenSized;
 
     private bool _viewHooked;
@@ -62,14 +60,15 @@ public partial class SheetView
 
     public void OpenPage(string pageId, string tiffPath)
     {
-        var source = _frames.Open(pageId, tiffPath);
+        var place = MainWindow.SheetPlace(pageId, tiffPath);
+        if (place is null)
+            return;
+
+        var source = MainWindow.DecodeSheetFrame(place[(pageId.Length + 1)..]);
         if (source is null)
             return;
 
-        var place = FrameCache.Place(pageId, tiffPath);
-        if (place is not null)
-            _openPlace = place;
-
+        _openPlace = place;
         ShowPageBitmap(source);
         FitRaster();
     }
@@ -213,7 +212,7 @@ public partial class SheetView
         }
 
         var fullPath = AbsoluteTiff(filePath);
-        var place = FrameCache.Place(pageId, fullPath);
+        var place = MainWindow.SheetPlace(pageId, fullPath);
         if (place is null || place == _openPlace)
             return;
 

@@ -28,7 +28,7 @@ public partial class MainWindow
             return;
 
         var fullPath = TiffPath(node.FilePath);
-        var place = FrameCache.Place(node.Id, fullPath);
+        var place = SheetPlace(node.Id, fullPath);
         if (place is null)
             return;
 

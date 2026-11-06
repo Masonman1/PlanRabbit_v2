@@ -137,7 +137,7 @@ public partial class MainWindow
     private void OpenListed(PageTreeNode page)
     {
         var fullPath = TiffPath(page.FilePath);
-        var place = FrameCache.Place(page.Id, fullPath);
+        var place = SheetPlace(page.Id, fullPath);
         if (place is null)
             return;
 

@@ -1,4 +1,5 @@
 using System.Collections;
+using System.IO;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media.Imaging;
@@ -319,7 +320,7 @@ public partial class MainWindow
             return;
 
         var text = SheetTabTitle(title);
-        var place = FrameCache.Place(pageId, TiffPath(filePath)) ?? "";
+        var place = SheetPlace(pageId, TiffPath(filePath)) ?? "";
         foreach (var tab in _sheetTabsOpen)
         {
             if (tab.PageId != pageId)
@@ -363,10 +364,32 @@ public partial class MainWindow
         StampSheet(view, ShownPlace());
     }
 
-    // OpenShownPage decodes when this place differs, so the stamp keeps each tab frame out of the LRU.
+    // OpenShownPage unpacks when this place differs, so the stamp leaves the shown pixels in place.
     private static void StampSheet(SheetView view, string? place)
     {
         WriteSheetField(view, "_openPlace", place);
+    }
+
+    internal static string? SheetPlace(string? pageId, string? tiffPath)
+    {
+        if (string.IsNullOrEmpty(pageId) || string.IsNullOrWhiteSpace(tiffPath))
+            return null;
+
+        var path = tiffPath.Trim();
+        try
+        {
+            if (Path.IsPathRooted(path))
+                path = Path.GetFullPath(path);
+        }
+        catch (Exception error) when (error is ArgumentException
+            or NotSupportedException
+            or PathTooLongException
+            or IOException)
+        {
+            return null;
+        }
+
+        return pageId + "\n" + path;
     }
 
     private string? ShownPlace()
@@ -392,7 +415,7 @@ public partial class MainWindow
             return null;
         }
 
-        return FrameCache.Place(pageId, TiffPath(filePath));
+        return SheetPlace(pageId, TiffPath(filePath));
     }
 
     private sealed partial class SheetTab

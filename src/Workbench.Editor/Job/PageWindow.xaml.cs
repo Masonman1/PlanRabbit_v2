@@ -144,7 +144,7 @@ public partial class PageWindow : Window
             return null;
         }
 
-        return FrameCache.Place(pageId, PagePath(filePath));
+        return MainWindow.SheetPlace(pageId, PagePath(filePath));
     }
 
     private static string PagePath(string? filePath)

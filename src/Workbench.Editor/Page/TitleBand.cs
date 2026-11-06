@@ -118,7 +118,6 @@ public partial class SheetView
     {
         _prefetched.Clear();
         _keep.Clear();
-        _frames.Clear();
         _openPlace = null;
         if (_pageImage is not null)
         {
