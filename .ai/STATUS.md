@@ -1,4 +1,4 @@
-Last completed: Overlay unpack + tint + register once on first attach. Visibility is show/hide only. files.csv refreshed.
+Last completed: Remove first-select sluggishness rule from orientation files. files.csv refreshed.
 Next allowed: wait for Jim
-Files: src/Workbench.Editor/Paint/SheetView.Overlay.cs, files.csv, .ai/HANDOFF.md, .ai/STATUS.md
+Files: .ai/HANDOFF.md, .ai/STATUS.md
 Deviation: none
