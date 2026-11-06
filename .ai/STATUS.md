@@ -1,4 +1,4 @@
-Last completed: Remove first-select sluggishness rule from orientation files. files.csv refreshed.
+Last completed: Refresh files.csv Job text for the PackBits TIFF writer.
 Next allowed: wait for Jim
-Files: .ai/HANDOFF.md, .ai/STATUS.md
+Files: files.csv, .ai/HANDOFF.md, .ai/STATUS.md
 Deviation: none
