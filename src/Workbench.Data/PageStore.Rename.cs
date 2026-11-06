@@ -47,7 +47,7 @@ public partial class PageStore
         return rows;
     }
 
-    // The TIFF under pages/ moves only when the sanitized title stem changes.
+    // The TIFF under pages/ and its .raw sidecar move only when the sanitized title stem changes.
     public PageRenameRow Rename(string? pageId, string? title)
     {
         var id = RequiredPage(pageId);
@@ -101,7 +101,20 @@ public partial class PageStore
             throw new InvalidOperationException("Page was not stored.");
 
         if (moveFrom is not null && moveTo is not null)
+        {
             MoveFile(moveFrom, moveTo);
+            try
+            {
+                MoveRawPalette(moveFrom, moveTo);
+            }
+            catch
+            {
+                if (File.Exists(moveTo) && !File.Exists(moveFrom))
+                    MoveFile(moveTo, moveFrom);
+
+                throw;
+            }
+        }
 
         try
         {
@@ -110,7 +123,10 @@ public partial class PageStore
         catch
         {
             if (moveFrom is not null && moveTo is not null && File.Exists(moveTo) && !File.Exists(moveFrom))
+            {
+                MoveRawPalette(moveTo, moveFrom);
                 MoveFile(moveTo, moveFrom);
+            }
 
             throw;
         }
@@ -233,6 +249,16 @@ public partial class PageStore
         }
 
         File.Move(from, to);
+    }
+
+    private static void MoveRawPalette(string tiffFrom, string tiffTo)
+    {
+        var from = Ingest.RawPalettePath(tiffFrom);
+        var to = Ingest.RawPalettePath(tiffTo);
+        if (!File.Exists(from))
+            return;
+
+        MoveFile(from, to);
     }
 
     private static bool StemChanged(string oldTitle, string newTitle)

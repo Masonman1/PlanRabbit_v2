@@ -200,6 +200,8 @@ public static class DeletePage
 
         if (File.Exists(fullPath))
             File.Delete(fullPath);
+
+        Ingest.RemoveRawPalettes(new[] { fullPath });
     }
 
     private static bool TryTiffUnderPages(string jobFolder, string filePath, out string fullPath)

@@ -292,7 +292,7 @@ public static partial class Ingest
         }
     }
 
-    private static string RawPalettePath(string tiffPath)
+    internal static string RawPalettePath(string tiffPath)
     {
         return tiffPath + ".raw";
     }
@@ -335,7 +335,7 @@ public static partial class Ingest
         }
     }
 
-    private static void RemoveRawPalettes(IReadOnlyList<string> tiffPaths)
+    public static void RemoveRawPalettes(IReadOnlyList<string> tiffPaths)
     {
         for (var index = 0; index < tiffPaths.Count; index++)
             RemoveRawPalette(RawPalettePath(tiffPaths[index]));

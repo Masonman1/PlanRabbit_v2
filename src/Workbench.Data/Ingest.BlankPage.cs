@@ -40,6 +40,7 @@ public static partial class Ingest
             if (pageStored && row is PageRow stored)
                 RemoveBlankPage(jobPath, stored.Id);
 
+            RemoveRawPalettes(createdTiffs);
             DeleteCreated(createdTiffs);
             throw;
         }
