@@ -64,7 +64,7 @@ public partial class SheetView
         if (place is null)
             return;
 
-        var source = MainWindow.DecodeSheetFrame(place[(pageId.Length + 1)..]);
+        var source = MainWindow.DecodeSheetFrame(tiffPath);
         if (source is null)
             return;
 

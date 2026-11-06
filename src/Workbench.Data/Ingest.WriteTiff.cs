@@ -281,7 +281,7 @@ public static partial class Ingest
         }
     }
 
-    internal static string RawPalettePath(string tiffPath)
+    public static string RawPalettePath(string tiffPath)
     {
         return tiffPath + ".raw";
     }

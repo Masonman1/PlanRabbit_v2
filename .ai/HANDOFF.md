@@ -1,3 +1,3 @@
-- Last completed: Residue cleanup: always-palette, drop unused overflow count, refresh files.csv.
-- Files touched in that change: src/Workbench.Data/Ingest.WriteTiff.cs, files.csv, .ai/HANDOFF.md, .ai/STATUS.md.
+- Last completed: Path consistency: reader uses RawPalettePath; PageFitPan passes path directly.
+- Files touched in that change: src/Workbench.Editor/MainWindow.Tabs.Load.cs, src/Workbench.Editor/Page/PageFitPan.cs, src/Workbench.Data/Ingest.WriteTiff.cs, .ai/HANDOFF.md, .ai/STATUS.md.
 - Deviation: none

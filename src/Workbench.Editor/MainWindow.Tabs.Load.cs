@@ -72,7 +72,7 @@ public partial class MainWindow
 
         try
         {
-            var sidecar = path + ".raw";
+            var sidecar = Ingest.RawPalettePath(path);
             if (!File.Exists(sidecar))
                 return null;
 
