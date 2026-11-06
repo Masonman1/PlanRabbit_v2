@@ -46,16 +46,24 @@ public static partial class Ingest
         if (pages.Count == 0)
             return;
 
-        var rows = WriteParallel(
-            jobPath,
-            pagesDirectory,
-            pages,
-            createdTiffs,
-            RasterProgress);
-        if (rows.Count == 0)
-            return;
+        try
+        {
+            var rows = WriteParallel(
+                jobPath,
+                pagesDirectory,
+                pages,
+                createdTiffs,
+                RasterProgress);
+            if (rows.Count == 0)
+                return;
 
-        InsertPages(jobPath, rows);
+            InsertPages(jobPath, rows);
+        }
+        catch
+        {
+            RemoveRawPalettes(createdTiffs);
+            throw;
+        }
     }
 
     private static List<SourcePage> ReadPages(string pdfPath)
@@ -257,15 +265,80 @@ public static partial class Ingest
         var width = frame.Width;
         var row = new byte[width];
         var packed = PackBuffer(width);
-        using var stream = OpenTiff(path);
-        long stripBytes = 0;
-        for (var y = 0; y < frame.Height; y++)
+        var sidecar = RawPalettePath(path);
+        FileStream? raw = null;
+        try
         {
-            quantized.DangerousGetRowSpan(y).Slice(0, width).CopyTo(row);
-            stripBytes += WritePackedRow(stream, row, packed);
-        }
+            using var stream = OpenTiff(path);
+            raw = OpenRawPalette(sidecar);
+            WriteRawPalette(raw, quantized.Palette.Span);
+            long stripBytes = 0;
+            for (var y = 0; y < frame.Height; y++)
+            {
+                quantized.DangerousGetRowSpan(y).Slice(0, width).CopyTo(row);
+                raw.Write(row, 0, row.Length);
+                stripBytes += WritePackedRow(stream, row, packed);
+            }
 
-        FinishPageTiff(stream, stripBytes, width, frame.Height, PaletteColorMap(quantized.Palette.Span));
+            FinishPageTiff(stream, stripBytes, width, frame.Height, PaletteColorMap(quantized.Palette.Span));
+            raw.Dispose();
+            raw = null;
+        }
+        catch
+        {
+            raw?.Dispose();
+            RemoveRawPalette(sidecar);
+            throw;
+        }
+    }
+
+    private static string RawPalettePath(string tiffPath)
+    {
+        return tiffPath + ".raw";
+    }
+
+    private static FileStream OpenRawPalette(string path)
+    {
+        return new FileStream(path, FileMode.Create, FileAccess.Write, FileShare.None);
+    }
+
+    private static void WriteRawPalette(Stream stream, ReadOnlySpan<Rgba32> colors)
+    {
+        var count = Math.Min(colors.Length, PaletteColors);
+        Span<byte> rgb = stackalloc byte[3];
+        for (var index = 0; index < PaletteColors; index++)
+        {
+            if (index < count)
+            {
+                rgb[0] = colors[index].R;
+                rgb[1] = colors[index].G;
+                rgb[2] = colors[index].B;
+            }
+            else
+            {
+                rgb.Clear();
+            }
+
+            stream.Write(rgb);
+        }
+    }
+
+    private static void RemoveRawPalette(string path)
+    {
+        try
+        {
+            if (File.Exists(path))
+                File.Delete(path);
+        }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException)
+        {
+        }
+    }
+
+    private static void RemoveRawPalettes(IReadOnlyList<string> tiffPaths)
+    {
+        for (var index = 0; index < tiffPaths.Count; index++)
+            RemoveRawPalette(RawPalettePath(tiffPaths[index]));
     }
 
     private static ushort[] PaletteColorMap(ReadOnlySpan<Rgba32> colors)
@@ -507,65 +580,77 @@ public static partial class Ingest
             DefaultTimeout = 1
         };
         using var connection = new SqliteConnection(builder.ConnectionString);
-        connection.Open();
-        connection.Execute(
-            """
-            CREATE TABLE IF NOT EXISTS Page (
-                Id TEXT NOT NULL PRIMARY KEY,
-                SortOrder INTEGER NOT NULL,
-                Title TEXT NOT NULL,
-                FilePath TEXT NOT NULL,
-                Dpi INTEGER NOT NULL,
-                SourcePath TEXT NOT NULL,
-                SourcePageIndex INTEGER NOT NULL,
-                PixelWidth INTEGER NOT NULL,
-                PixelHeight INTEGER NOT NULL,
-                Photometric TEXT NOT NULL,
-                Rotation INTEGER NOT NULL,
-                WidthInches REAL NOT NULL,
-                HeightInches REAL NOT NULL,
-                LevelDegrees REAL NOT NULL DEFAULT 0
-            )
-            """);
-
-        using var transaction = connection.BeginTransaction();
-        var sort = connection.ExecuteScalar<long>(
-            "SELECT COALESCE(MAX(SortOrder), 0) FROM Page",
-            transaction: transaction);
-        foreach (var row in rows)
+        try
         {
-            sort++;
+            connection.Open();
             connection.Execute(
                 """
-                INSERT INTO Page (
-                    Id, SortOrder, Title, FilePath, Dpi,
-                    SourcePath, SourcePageIndex, PixelWidth, PixelHeight,
-                    Photometric, Rotation, WidthInches, HeightInches)
-                VALUES (
-                    @Id, @SortOrder, @Title, @FilePath, @Dpi,
-                    @SourcePath, @SourcePageIndex, @PixelWidth, @PixelHeight,
-                    @Photometric, @Rotation, @WidthInches, @HeightInches)
-                """,
-                new
-                {
-                    row.Id,
-                    SortOrder = sort,
-                    row.Title,
-                    row.FilePath,
-                    Dpi,
-                    row.SourcePath,
-                    row.SourcePageIndex,
-                    row.PixelWidth,
-                    row.PixelHeight,
-                    row.Photometric,
-                    Rotation = 0,
-                    row.WidthInches,
-                    row.HeightInches
-                },
-                transaction);
-        }
+                CREATE TABLE IF NOT EXISTS Page (
+                    Id TEXT NOT NULL PRIMARY KEY,
+                    SortOrder INTEGER NOT NULL,
+                    Title TEXT NOT NULL,
+                    FilePath TEXT NOT NULL,
+                    Dpi INTEGER NOT NULL,
+                    SourcePath TEXT NOT NULL,
+                    SourcePageIndex INTEGER NOT NULL,
+                    PixelWidth INTEGER NOT NULL,
+                    PixelHeight INTEGER NOT NULL,
+                    Photometric TEXT NOT NULL,
+                    Rotation INTEGER NOT NULL,
+                    WidthInches REAL NOT NULL,
+                    HeightInches REAL NOT NULL,
+                    LevelDegrees REAL NOT NULL DEFAULT 0
+                )
+                """);
 
-        transaction.Commit();
+            using var transaction = connection.BeginTransaction();
+            var sort = connection.ExecuteScalar<long>(
+                "SELECT COALESCE(MAX(SortOrder), 0) FROM Page",
+                transaction: transaction);
+            foreach (var row in rows)
+            {
+                sort++;
+                connection.Execute(
+                    """
+                    INSERT INTO Page (
+                        Id, SortOrder, Title, FilePath, Dpi,
+                        SourcePath, SourcePageIndex, PixelWidth, PixelHeight,
+                        Photometric, Rotation, WidthInches, HeightInches)
+                    VALUES (
+                        @Id, @SortOrder, @Title, @FilePath, @Dpi,
+                        @SourcePath, @SourcePageIndex, @PixelWidth, @PixelHeight,
+                        @Photometric, @Rotation, @WidthInches, @HeightInches)
+                    """,
+                    new
+                    {
+                        row.Id,
+                        SortOrder = sort,
+                        row.Title,
+                        row.FilePath,
+                        Dpi,
+                        row.SourcePath,
+                        row.SourcePageIndex,
+                        row.PixelWidth,
+                        row.PixelHeight,
+                        row.Photometric,
+                        Rotation = 0,
+                        row.WidthInches,
+                        row.HeightInches
+                    },
+                    transaction);
+            }
+
+            transaction.Commit();
+        }
+        catch
+        {
+            var sidecars = new string[rows.Count];
+            for (var index = 0; index < rows.Count; index++)
+                sidecars[index] = Path.Combine(jobPath, rows[index].FilePath);
+
+            RemoveRawPalettes(sidecars);
+            throw;
+        }
     }
 
     private static string TiffPath(string pagesDirectory, string stem)
