@@ -1,3 +1,3 @@
-- Last completed: Refresh two stale files.csv Job lines. MainWindow.Overlay.cs owns Overlay only. LastPage.cs owns ShownPage.
-- Files touched in that change: files.csv, .ai/HANDOFF.md, .ai/STATUS.md.
-- Deviation: none.
+- Last completed: Switch page TIFF writer from LZW to single-strip PackBits. Prefer 8-bit palette on line-work sheets.
+- Files touched in that change: src/Workbench.Data/Ingest.WriteTiff.cs, .ai/HANDOFF.md, .ai/STATUS.md.
+- Deviation: files.csv was not refreshed because it is not an allowed file.
