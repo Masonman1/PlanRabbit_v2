@@ -67,7 +67,7 @@ src/Workbench.Editor/AssemblyInfo.cs,10,643,,
 src/Workbench.Editor/Catalog/AddProperty.cs,228,6807,PropertyKey,Add property asks for key label type and unit; writes PropertyKey and that tool bag only
 src/Workbench.Editor/Catalog/CopyTool.cs,197,5727,ToolTemplate,Copy on a default tool asks for a name and copies kind and ToolBag; kind is fixed
 src/Workbench.Editor/Catalog/SaveDefaultTool.cs,94,2950,ToolTemplate,Save on a default tool pushes only missing keys to custom tools of the same kind; formula save writes Definition and does not push to instances
-src/Workbench.Editor/Guide/SheetView.GeometryGuide.cs,110,3259,GeometrySection,Guidelines arm after a 400 ms dwell on a vertex while recording and Snap is on
+src/Workbench.Editor/Guide/SheetView.GeometryGuide.cs,200,6282,GeometrySection,Guidelines arm after a 400 ms dwell on a vertex while recording and Snap is on
 src/Workbench.Editor/Guide/SheetView.GeometryGuideLock.cs,51,1613,GeometryDraft,A green line locks the pointer onto that line
 src/Workbench.Editor/Job/AddPages.xaml,64,2180,,
 src/Workbench.Editor/Job/AddPages.xaml.cs,256,5771,,
@@ -124,7 +124,7 @@ src/Workbench.Editor/MainWindow.Tabs.Paste.cs,33,1097,paste between sheets,
 src/Workbench.Editor/MainWindow.Tabs.cs,442,11750,,
 src/Workbench.Editor/MainWindow.xaml,289,16849,Page,Remove the Page Groups dialog and its menu item. The tree is the only tool.
 src/Workbench.Editor/MainWindow.xaml.cs,151,3645,,
-src/Workbench.Editor/Ortho/SheetView.Ortho.cs,71,1994,GeometryDraft,Ortho locks the rubber-band to 90 degrees and any checked extra angles
+src/Workbench.Editor/Ortho/SheetView.Ortho.cs,74,2069,GeometryDraft,Ortho locks the rubber-band to 90 degrees and any checked extra angles
 src/Workbench.Editor/Page/DeletePage.cs,240,6480,Page,Delete Page removes the page row its sections and a last-section instance bag; TIFF deleted only on confirm and only under pages
 src/Workbench.Editor/Page/Legend.Drag.cs,66,1776,legend-box drag,
 src/Workbench.Editor/Page/Legend.Rows.cs,104,2835,legend rows,

@@ -82,21 +82,16 @@ public partial class SheetView
 
         GeometryPoint? nearest = null;
         var nearestDistance = double.PositiveInfinity;
-
+        var pageId = PageIdOfThisSheet();
         foreach (var section in Sections)
         {
-            foreach (var point in section.Points)
-            {
-                var dx = point.X - x;
-                var dy = point.Y - y;
-                var distance = Math.Sqrt((dx * dx) + (dy * dy)) * scale;
-                if (!double.IsFinite(distance) || distance >= nearestDistance)
-                    continue;
+            if (!GuideSectionOnPage(section, pageId))
+                continue;
 
-                nearestDistance = distance;
-                nearest = point;
-            }
+            NoteSectionGuideVertices(x, y, scale, section, ref nearest, ref nearestDistance);
         }
+
+        NoteDraftGuideVertices(x, y, scale, ref nearest, ref nearestDistance);
 
         if (nearest is GeometryPoint found && nearestDistance <= GuideVertexPixels)
         {
@@ -106,5 +101,100 @@ public partial class SheetView
 
         vertex = default;
         return false;
+    }
+
+    private static bool GuideSectionOnPage(GeometrySection section, string pageId)
+    {
+        if (pageId.Length == 0 || section.PageId.Length == 0)
+            return true;
+
+        return string.Equals(section.PageId, pageId, StringComparison.Ordinal);
+    }
+
+    private void NoteSectionGuideVertices(
+        double x,
+        double y,
+        double scale,
+        GeometrySection section,
+        ref GeometryPoint? nearest,
+        ref double nearestDistance)
+    {
+        if (TryStoredBox(section, out _))
+        {
+            NoteGuideVertex(x, y, scale, section.Points[0], ref nearest, ref nearestDistance);
+            NoteGuideVertex(x, y, scale, section.Points[1], ref nearest, ref nearestDistance);
+            NoteGuideVertex(x, y, scale, section.Points[2], ref nearest, ref nearestDistance);
+            NoteGuideVertex(x, y, scale, section.Points[3], ref nearest, ref nearestDistance);
+            return;
+        }
+
+        var points = section.Points;
+        var index = 0;
+        while (index < points.Count)
+        {
+            NoteGuideVertex(x, y, scale, points[index], ref nearest, ref nearestDistance);
+            if (index + 2 < points.Count && ArcEdgePair(section.EdgeFlags, index))
+                index += 2;
+            else
+                index++;
+        }
+    }
+
+    private void NoteDraftGuideVertices(
+        double x,
+        double y,
+        double scale,
+        ref GeometryPoint? nearest,
+        ref double nearestDistance)
+    {
+        var points = Draft.Points;
+        if (DraftKind == BoxKind && points.Count >= 2)
+        {
+            var first = points[0];
+            var opposite = points[1];
+            NoteGuideVertex(x, y, scale, first, ref nearest, ref nearestDistance);
+            NoteGuideVertex(x, y, scale, new GeometryPoint(opposite.X, first.Y), ref nearest, ref nearestDistance);
+            NoteGuideVertex(x, y, scale, opposite, ref nearest, ref nearestDistance);
+            NoteGuideVertex(x, y, scale, new GeometryPoint(first.X, opposite.Y), ref nearest, ref nearestDistance);
+            return;
+        }
+
+        for (var i = 0; i < points.Count; i++)
+        {
+            if (DraftGuideThrough(i))
+                continue;
+
+            NoteGuideVertex(x, y, scale, points[i], ref nearest, ref nearestDistance);
+        }
+    }
+
+    private bool DraftGuideThrough(int index)
+    {
+        var points = Draft.Points;
+        if (index < 0 || index >= points.Count)
+            return false;
+
+        if (_arcPhase == ArcEndPhase && index == points.Count - 1)
+            return true;
+
+        return index + 1 < points.Count && DraftPointEndsArc(index + 1);
+    }
+
+    private static void NoteGuideVertex(
+        double x,
+        double y,
+        double scale,
+        GeometryPoint point,
+        ref GeometryPoint? nearest,
+        ref double nearestDistance)
+    {
+        var dx = point.X - x;
+        var dy = point.Y - y;
+        var distance = Math.Sqrt((dx * dx) + (dy * dy)) * scale;
+        if (!double.IsFinite(distance) || distance >= nearestDistance)
+            return;
+
+        nearestDistance = distance;
+        nearest = point;
     }
 }

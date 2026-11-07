@@ -71,7 +71,7 @@ Scanned Masonman1/PlanRabbit at f3a0e284. A rule is what the user sees, or what 
 - A click on a list row selects every section of that instance on the open page. Recording does not change that selection. Current: src/Workbench.Editor/List/MainWindow.PageListSelect.cs
 - While the linear arm is on, a list click makes the next finish a section of that instance. The page does not change. Current: src/Workbench.Editor/List/ListArmInstance.cs
 - A double-click opens the instance sheet. The page does not change. Current: src/Workbench.Editor/List/ListOpenSheet.cs
-- A guideline dwell for a linear recording uses stored vertices on the open page first, then a point on the open draft. A through-point is not a source. A box vertex is one of its four corners. An equal distance keeps the earlier point. Current: none
+- A guideline dwell for a linear recording uses stored vertices on the open page first, then a point on the open draft. A through-point is not a source. A box vertex is one of its four corners. An equal distance keeps the earlier point. Current: src/Workbench.Editor/Guide/SheetView.GeometryGuide.cs
 - A green line crossed with a stored edge can take the click. The open draft is not an edge. A straight edge is the segment. A flagged edge is the sweep, not the chord. A flat box has no sides. A closed row includes the return to the first point. Current: none
 - Esc returns the drawing layer to idle. Recording stops. The open draft drops. Finished rows stay. The selection clears. Nothing is written. Current: src/Workbench.Editor/Tool/MainWindow.ToolDisarm.cs
 
@@ -90,7 +90,7 @@ Scanned Masonman1/PlanRabbit at f3a0e284. A rule is what the user sees, or what 
 ## src/Workbench.Editor/SheetView.GeometryAngle.cs
 
 - While Ortho is on, the rubber-band end from the last draft point locks to 90 degrees, and to each checked 45, 30, or 15. More than one extra can be on. A tie stays on 90. Current: src/Workbench.Editor/Ortho/SheetView.Ortho.cs
-- Within 5 degrees of a checked step, the end is the projection on that ray. Farther than 5 degrees, Ortho releases and the end is not that projection. Current: none
+- Within 5 degrees of a checked step, the end is the projection on that ray. Farther than 5 degrees, Ortho releases and the end is not that projection. Current: src/Workbench.Editor/Ortho/SheetView.Ortho.cs
 - Ortho off leaves the lock unused, so the end stays on the pointer unless another hold takes it. Current: src/Workbench.Editor/Ortho/SheetView.Ortho.cs
 - The first point does not take the angle. The pointer on the last draft point has no direction and does not lock. Current: src/Workbench.Editor/Ortho/SheetView.Ortho.cs
 - A box does not take the angle. Current: src/Workbench.Editor/Record/SheetView.GeometryRecordBox.cs
@@ -176,6 +176,6 @@ Scanned Masonman1/PlanRabbit at f3a0e284. A rule is what the user sees, or what 
 
 ## Packet
 
-- A box corner drag keeps one box. The opposite corner stays. The other two follow.
-- Files: src/Workbench.Editor/Select/SheetView.GeometryVertexDrag.cs, src/Workbench.Editor/Paint/SheetView.PaintSections.cs, files.csv, .ai/HANDOFF.md, .ai/STATUS.md
+- Ortho releases past 5 degrees. A guideline dwell uses a stored vertex, then a point on the open draft.
+- Files: src/Workbench.Editor/Ortho/SheetView.Ortho.cs, src/Workbench.Editor/Guide/SheetView.GeometryGuide.cs, files.csv, .ai/HANDOFF.md, .ai/STATUS.md
 - Deviation: none
