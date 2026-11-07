@@ -61,7 +61,14 @@ public partial class SheetView
             return false;
 
         var snapshot = CopyDragSection(section);
-        section.Points[index] = new GeometryPoint(endX, endY);
+        if (!TryStretchBox(section, index, endX, endY, section.Points))
+        {
+            if (TryStoredBox(snapshot, out _))
+                return false;
+
+            section.Points[index] = new GeometryPoint(endX, endY);
+        }
+
         if (!CommitDragSection(section, snapshot))
         {
             CopyDragOnto(section, snapshot);
@@ -178,14 +185,92 @@ public partial class SheetView
 
     private GeometryPoint DragPoint(GeometrySection section, int index)
     {
-        if (index != _vertexDragIndex || !DraggingSectionPoint(section))
+        if (!DraggingSectionPoint(section))
             return section.Points[index];
 
         var page = ViewToPage(Mouse.GetPosition(this));
         if (!Finite(page.X, page.Y))
             return section.Points[index];
 
+        var live = new List<GeometryPoint>();
+        if (TryStretchBox(section, _vertexDragIndex, page.X, page.Y, live))
+        {
+            if (index >= 0 && index < live.Count)
+                return live[index];
+
+            return section.Points[index];
+        }
+
+        if (TryStoredBox(section, out _))
+            return section.Points[index];
+
+        if (index != _vertexDragIndex)
+            return section.Points[index];
+
         return page;
+    }
+
+    private bool TryLiveBox(GeometrySection section, out Rect rect)
+    {
+        rect = default;
+        if (!DraggingSectionPoint(section))
+            return false;
+
+        var page = ViewToPage(Mouse.GetPosition(this));
+        if (!Finite(page.X, page.Y))
+            return false;
+
+        var live = CopyDragSection(section);
+        if (!TryStretchBox(live, _vertexDragIndex, page.X, page.Y, live.Points))
+            return false;
+
+        return TryStoredBox(live, out rect);
+    }
+
+    private static bool TryStretchBox(
+        GeometrySection section,
+        int dragIndex,
+        double endX,
+        double endY,
+        List<GeometryPoint> points)
+    {
+        if (!TryStoredBox(section, out _))
+            return false;
+
+        if (dragIndex < 0 || dragIndex >= section.Points.Count || !Finite(endX, endY))
+            return false;
+
+        var corner = dragIndex == 4 ? 0 : dragIndex;
+        if (corner > 3)
+            return false;
+
+        var first = section.Points[0];
+        var opposite = section.Points[2];
+        if (corner == 0)
+            first = new GeometryPoint(endX, endY);
+        else if (corner == 2)
+            opposite = new GeometryPoint(endX, endY);
+        else if (corner == 1)
+        {
+            first = new GeometryPoint(first.X, endY);
+            opposite = new GeometryPoint(endX, opposite.Y);
+        }
+        else
+        {
+            first = new GeometryPoint(endX, first.Y);
+            opposite = new GeometryPoint(opposite.X, endY);
+        }
+
+        if (first.X == opposite.X || first.Y == opposite.Y)
+            return false;
+
+        points.Clear();
+        points.Add(first);
+        points.Add(new GeometryPoint(opposite.X, first.Y));
+        points.Add(opposite);
+        points.Add(new GeometryPoint(first.X, opposite.Y));
+        points.Add(first);
+        return true;
     }
 
     private bool HitSelectedVertex(double x, double y, out GeometrySection? section, out int index)

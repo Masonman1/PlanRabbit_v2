@@ -44,7 +44,7 @@ public partial class SheetView
             else
                 pen = chosen;
 
-            if (!DraggingSectionPoint(section) && TryStoredBox(section, out var box))
+            if (TryLiveBox(section, out var box) || TryStoredBox(section, out box))
             {
                 drawingContext.DrawRectangle(null, pen, box);
                 continue;

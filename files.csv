@@ -149,7 +149,7 @@ src/Workbench.Editor/Paint/SheetView.OverlayScale.cs,486,13497,Overlay scale,
 src/Workbench.Editor/Paint/SheetView.OverlayStretch.cs,244,7488,Overlay stretch,
 src/Workbench.Editor/Paint/SheetView.PaintDraft.cs,129,4250,GeometryDraft,The open draft and rubber-band are painted while recording
 src/Workbench.Editor/Paint/SheetView.PaintHover.cs,251,8111,Edge hover,While recording is off a pointer within 8 view pixels of one stored edge paints a static orange dash on that segment
-src/Workbench.Editor/Paint/SheetView.PaintSections.cs,373,11228,GeometrySection,Stored sections are painted from the loaded Geometry rows
+src/Workbench.Editor/Paint/SheetView.PaintSections.cs,373,11226,GeometrySection,Stored sections are painted from the loaded Geometry rows
 src/Workbench.Editor/Paint/SheetView.PaintVertices.cs,78,2381,GeometrySection,Vertex marks are painted for every Geometry point
 src/Workbench.Editor/Paste/CopyDialog.cs,225,5843,GeometryInstance,Copy or Ctrl+C with sections selected opens same-instance or new-instance; Cancel writes nothing
 src/Workbench.Editor/Paste/MainWindow.Duplicate.cs,126,3115,GeometryStore.WriteInstance,Duplicate makes an empty instance with the same name and color no sections and a length of zero
@@ -187,7 +187,7 @@ src/Workbench.Editor/Select/SheetView.GeometrySelectClick.cs,185,5224,GeometrySe
 src/Workbench.Editor/Select/SheetView.GeometrySelectControlClick.cs,58,1641,GeometrySection,Control-click on a section adds it to the selection
 src/Workbench.Editor/Select/SheetView.GeometrySelectShiftClick.cs,58,1585,GeometrySection,Shift-click on a section removes it from the selection
 src/Workbench.Editor/Select/SheetView.GeometrySelectWindow.cs,148,4528,GeometrySection,Left-drag on empty glass adds the sections the window crosses; already-selected stay
-src/Workbench.Editor/Select/SheetView.GeometryVertexDrag.cs,345,9758,GeometrySection,Drag a vertex past 5 view pixels and release to store the new point; release inside 5 view pixels writes nothing
+src/Workbench.Editor/Select/SheetView.GeometryVertexDrag.cs,430,12200,GeometrySection,Drag a vertex past 5 view pixels and release to store the new point; release inside 5 view pixels writes nothing
 src/Workbench.Editor/SheetView.TabMenu.cs,87,2553,,
 src/Workbench.Editor/SheetView.xaml,12,505,,
 src/Workbench.Editor/SheetView.xaml.cs,11,176,,

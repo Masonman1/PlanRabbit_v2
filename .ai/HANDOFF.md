@@ -168,7 +168,7 @@ Scanned Masonman1/PlanRabbit at f3a0e284. A rule is what the user sees, or what 
 ## src/Workbench.Domain/DrawInstance.Move.cs
 
 - While recording is off, releasing a drag moves one stored point. Recording and a pick that is not a stored point change nothing. Current: src/Workbench.Editor/Select/SheetView.GeometryVertexDrag.cs
-- A box corner keeps one box. The opposite corner stays, and the sides stay on page X and page Y. A flat box is refused and the box stays. Current: none
+- A box corner keeps one box. The opposite corner stays, and the sides stay on page X and page Y. A flat box is refused and the box stays. Current: src/Workbench.Editor/Select/SheetView.GeometryVertexDrag.cs
 - A through-point moves on that arc. The vertices stay. A collapsed arc is refused and is not stored. Current: none
 - An arc start or end moves that vertex. That arc reshapes and its through-point stays. A collapsed arc is refused and the row stays. Current: none
 - A freehand or closed vertex moves that point. The edges that meet there move. Every other point stays. Current: src/Workbench.Editor/Select/SheetView.GeometryVertexDrag.cs
@@ -176,6 +176,6 @@ Scanned Masonman1/PlanRabbit at f3a0e284. A rule is what the user sees, or what 
 
 ## Packet
 
-- The card title is the kind. The length is feet and inches. The card follows the pointer and does not jump.
-- Files: src/Workbench.Editor/Paint/SheetView.MeasureCard.cs, files.csv, .ai/HANDOFF.md, .ai/STATUS.md
+- A box corner drag keeps one box. The opposite corner stays. The other two follow.
+- Files: src/Workbench.Editor/Select/SheetView.GeometryVertexDrag.cs, src/Workbench.Editor/Paint/SheetView.PaintSections.cs, files.csv, .ai/HANDOFF.md, .ai/STATUS.md
 - Deviation: none
