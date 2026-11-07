@@ -1,4 +1,4 @@
-Last completed: Finish a freehand line so it stays after the tool is stopped.
+Last completed: A stored section is selectable. Click selects it. The selected section paints differently.
 Next allowed: wait for Jim
-Files: src/Workbench.Editor/Record/SheetView.GeometryFinishClick.cs, src/Workbench.Editor/Page/SheetView.PageOpen.cs, src/Workbench.Editor/Record/SheetView.GeometryRecordTyped.cs, files.csv, .ai/HANDOFF.md, .ai/STATUS.md
+Files: src/Workbench.Editor/Select/SheetView.GeometrySelectClick.cs, src/Workbench.Editor/Paint/SheetView.PaintSections.cs, files.csv, .ai/HANDOFF.md, .ai/STATUS.md
 Deviation: none

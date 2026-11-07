@@ -147,7 +147,7 @@ src/Workbench.Editor/Paint/SheetView.OverlayCard.cs,104,3328,Overlay card,
 src/Workbench.Editor/Paint/SheetView.OverlayScale.cs,486,13497,Overlay scale,
 src/Workbench.Editor/Paint/SheetView.OverlayStretch.cs,244,7488,Overlay stretch,
 src/Workbench.Editor/Paint/SheetView.PaintDraft.cs,33,908,GeometryDraft,The open draft and rubber-band are painted while recording
-src/Workbench.Editor/Paint/SheetView.PaintSections.cs,26,670,GeometrySection,Stored sections are painted from the loaded Geometry rows
+src/Workbench.Editor/Paint/SheetView.PaintSections.cs,29,815,GeometrySection,Stored sections are painted from the loaded Geometry rows
 src/Workbench.Editor/Paint/SheetView.PaintVertices.cs,25,606,GeometrySection,Vertex marks are painted for every Geometry point
 src/Workbench.Editor/Paste/CopyDialog.cs,225,5843,GeometryInstance,Copy or Ctrl+C with sections selected opens same-instance or new-instance; Cancel writes nothing
 src/Workbench.Editor/Paste/MainWindow.Duplicate.cs,126,3115,GeometryStore.WriteInstance,Duplicate makes an empty instance with the same name and color no sections and a length of zero
@@ -181,7 +181,7 @@ src/Workbench.Editor/Select/SheetView.GeometryPointEdit.cs,213,5961,GeometrySect
 src/Workbench.Editor/Select/SheetView.GeometryPointInsert.cs,239,6928,GeometrySection,Double-click an edge inserts a point
 src/Workbench.Editor/Select/SheetView.GeometrySectionMove.cs,229,6624,GeometrySection,Alt and a left drag on a selected section move every selected section by the same page-pixel amount
 src/Workbench.Editor/Select/SheetView.GeometrySelectClear.cs,12,216,GeometrySection,A click on empty sheet clears the selection; Control or Shift on empty sheet leaves the selection
-src/Workbench.Editor/Select/SheetView.GeometrySelectClick.cs,59,1658,GeometrySection,Left-click on a section selects only that section
+src/Workbench.Editor/Select/SheetView.GeometrySelectClick.cs,109,3142,GeometrySection,Left-click on a section selects only that section
 src/Workbench.Editor/Select/SheetView.GeometrySelectControlClick.cs,58,1637,GeometrySection,Control-click on a section adds it to the selection
 src/Workbench.Editor/Select/SheetView.GeometrySelectShiftClick.cs,58,1607,GeometrySection,Shift-click on a section removes it from the selection
 src/Workbench.Editor/Select/SheetView.GeometrySelectWindow.cs,30,768,GeometrySection,Left-drag on empty glass adds the sections the window crosses; already-selected stay
