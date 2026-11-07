@@ -19,7 +19,7 @@ public partial class SheetView
                 continue;
 
             var pen = Selection.Contains(section) ? chosen : plain;
-            if (TryStoredBox(section, out var box))
+            if (!DraggingSectionPoint(section) && TryStoredBox(section, out var box))
             {
                 drawingContext.DrawRectangle(null, pen, box);
                 continue;
@@ -33,19 +33,21 @@ public partial class SheetView
                     DrawArcEdge(
                         drawingContext,
                         pen,
-                        section.Points[index - 1],
-                        section.Points[index],
-                        section.Points[index + 1]);
+                        DragPoint(section, index - 1),
+                        DragPoint(section, index),
+                        DragPoint(section, index + 1));
                     index += 2;
                     continue;
                 }
 
-                var start = section.Points[index - 1];
-                var end = section.Points[index];
+                var start = DragPoint(section, index - 1);
+                var end = DragPoint(section, index);
                 drawingContext.DrawLine(pen, new Point(start.X, start.Y), new Point(end.X, end.Y));
                 index++;
             }
         }
+
+        PaintSelectWindow(drawingContext);
     }
 
     private static bool TryStoredBox(GeometrySection section, out Rect rect)

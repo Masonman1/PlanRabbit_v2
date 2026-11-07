@@ -1,5 +1,6 @@
 using System.Windows;
 using System.Windows.Input;
+using System.Windows.Media;
 
 namespace Workbench.Editor;
 
@@ -76,10 +77,9 @@ public partial class SheetView
         if (captured && IsMouseCaptured)
             ReleaseMouseCapture();
 
-        if (ArmedToolId.Length > 0 || DragViewPixels(x, y, page.X, page.Y) <= VertexDragSlop)
-            return;
+        if (ArmedToolId.Length == 0 && DragViewPixels(x, y, page.X, page.Y) > VertexDragSlop)
+            GeometrySelectWindow(x, y, page.X, page.Y);
 
-        GeometrySelectWindow(x, y, page.X, page.Y);
         _pageStroke?.InvalidateVisual();
     }
 
@@ -90,6 +90,32 @@ public partial class SheetView
 
         _selectWindowDown = false;
         _selectWindowCaptured = false;
+        _pageStroke?.InvalidateVisual();
+    }
+
+    private void PaintSelectWindow(DrawingContext drawingContext)
+    {
+        if (!_selectWindowDown || ArmedToolId.Length > 0)
+            return;
+
+        var page = ViewToPage(Mouse.GetPosition(this));
+        if (!double.IsFinite(page.X) || !double.IsFinite(page.Y))
+            return;
+
+        if (!double.IsFinite(_selectWindowX) || !double.IsFinite(_selectWindowY))
+            return;
+
+        if (DragViewPixels(_selectWindowX, _selectWindowY, page.X, page.Y) <= VertexDragSlop)
+            return;
+
+        var pen = new Pen(Brushes.Black, 1);
+        pen.Freeze();
+        drawingContext.DrawRectangle(
+            null,
+            pen,
+            new Rect(
+                new Point(Math.Min(_selectWindowX, page.X), Math.Min(_selectWindowY, page.Y)),
+                new Point(Math.Max(_selectWindowX, page.X), Math.Max(_selectWindowY, page.Y))));
     }
 
     public void GeometrySelectWindow(double x1, double y1, double x2, double y2)

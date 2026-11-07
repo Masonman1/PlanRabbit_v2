@@ -1,3 +1,3 @@
-- Last completed: Guideline dwell, guideline lock, snap crossing, and snap edge all hit within 8 view pixels.
-- Files touched in that change: src/Workbench.Editor/Guide/SheetView.GeometryGuide.cs, src/Workbench.Editor/Guide/SheetView.GeometryGuideLock.cs, src/Workbench.Editor/Snap/SheetView.SnapCrossing.cs, src/Workbench.Editor/Snap/SheetView.SnapEdge.cs, files.csv, .ai/HANDOFF.md, .ai/STATUS.md.
+- Last completed: A vertex drag paints the point at the pointer. A window select paints the rectangle.
+- Files touched in that change: src/Workbench.Editor/Select/SheetView.GeometryVertexDrag.cs, src/Workbench.Editor/Select/SheetView.GeometrySelectWindow.cs, src/Workbench.Editor/Paint/SheetView.PaintVertices.cs, src/Workbench.Editor/Paint/SheetView.PaintSections.cs, files.csv, .ai/HANDOFF.md, .ai/STATUS.md.
 - Deviation: none

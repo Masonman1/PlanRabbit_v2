@@ -27,7 +27,7 @@ public partial class SheetView
             var selected = Selection.Contains(section);
             for (var i = 0; i < section.Points.Count; i++)
             {
-                var point = section.Points[i];
+                var point = DragPoint(section, i);
                 var fill = Brushes.White;
                 if (selected)
                     fill = Brushes.Green;

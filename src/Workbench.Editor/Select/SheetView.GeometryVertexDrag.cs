@@ -42,6 +42,10 @@ public partial class SheetView
 
     private GeometryPoint _vertexDragStart;
 
+    private GeometrySection? _vertexDragSection;
+
+    private int _vertexDragIndex = -1;
+
     public bool GeometryVertexDrag(double startX, double startY, double endX, double endY)
     {
         if (ArmedToolId.Length > 0)
@@ -100,10 +104,12 @@ public partial class SheetView
             return;
 
         var page = ViewToPage(view);
-        if (!HitSelectedVertex(page.X, page.Y, out _, out _))
+        if (!HitSelectedVertex(page.X, page.Y, out var section, out var index) || section is null)
             return;
 
         _vertexDragActive = true;
+        _vertexDragSection = section;
+        _vertexDragIndex = index;
         _vertexDragStart = page;
         _vertexDragCaptured = CaptureMouse();
     }
@@ -115,29 +121,71 @@ public partial class SheetView
 
         var start = _vertexDragStart;
         var captured = _vertexDragCaptured;
-        _vertexDragActive = false;
-        _vertexDragCaptured = false;
+        EndVertexDrag();
         var page = ViewToPage(e.GetPosition(this));
         if (captured && IsMouseCaptured)
             ReleaseMouseCapture();
 
         if (GeometryVertexDrag(start.X, start.Y, page.X, page.Y))
             e.Handled = true;
+        else
+            _pageStroke?.InvalidateVisual();
     }
 
     private void OnVertexDragLost(object sender, MouseEventArgs e)
     {
-        _vertexDragActive = false;
-        _vertexDragCaptured = false;
+        if (!_vertexDragActive)
+            return;
+
+        EndVertexDrag();
+        _pageStroke?.InvalidateVisual();
     }
 
     private void CancelVertexDrag()
     {
         var captured = _vertexDragCaptured;
-        _vertexDragActive = false;
-        _vertexDragCaptured = false;
+        var active = _vertexDragActive;
+        EndVertexDrag();
         if (captured && IsMouseCaptured)
             ReleaseMouseCapture();
+
+        if (active)
+            _pageStroke?.InvalidateVisual();
+    }
+
+    private void EndVertexDrag()
+    {
+        _vertexDragActive = false;
+        _vertexDragCaptured = false;
+        _vertexDragSection = null;
+        _vertexDragIndex = -1;
+    }
+
+    private bool DraggingSectionPoint(GeometrySection section)
+    {
+        if (!_vertexDragActive || ArmedToolId.Length > 0 || !ReferenceEquals(section, _vertexDragSection))
+            return false;
+
+        if (_vertexDragIndex < 0 || _vertexDragIndex >= section.Points.Count)
+            return false;
+
+        var page = ViewToPage(Mouse.GetPosition(this));
+        if (!Finite(page.X, page.Y))
+            return false;
+
+        return DragViewPixels(_vertexDragStart.X, _vertexDragStart.Y, page.X, page.Y) > VertexDragSlop;
+    }
+
+    private GeometryPoint DragPoint(GeometrySection section, int index)
+    {
+        if (index != _vertexDragIndex || !DraggingSectionPoint(section))
+            return section.Points[index];
+
+        var page = ViewToPage(Mouse.GetPosition(this));
+        if (!Finite(page.X, page.Y))
+            return section.Points[index];
+
+        return page;
     }
 
     private bool HitSelectedVertex(double x, double y, out GeometrySection? section, out int index)
