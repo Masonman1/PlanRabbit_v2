@@ -1,58 +1,58 @@
-using Workbench.Domain;
+using System.Windows;
+using System.Windows.Input;
 
 namespace Workbench.Editor;
 
 public partial class SheetView
 {
+    private static readonly int SelectShiftHook = HookSelectShift();
+
+    private bool _selectShiftHooked;
+
+    private static int HookSelectShift()
+    {
+        EventManager.RegisterClassHandler(
+            typeof(SheetView),
+            FrameworkElement.LoadedEvent,
+            new RoutedEventHandler(OnSelectShiftLoaded));
+        return 0;
+    }
+
+    private static void OnSelectShiftLoaded(object sender, RoutedEventArgs e)
+    {
+        if (sender is not SheetView sheet || sheet._selectShiftHooked)
+            return;
+
+        _ = SelectShiftHook;
+        sheet._selectShiftHooked = true;
+        sheet.PreviewMouseLeftButtonDown += sheet.OnSelectShiftClick;
+    }
+
+    private void OnSelectShiftClick(object sender, MouseButtonEventArgs e)
+    {
+        if (e.Handled || e.ChangedButton != MouseButton.Left || e.ClickCount != 1)
+            return;
+
+        if (Keyboard.Modifiers != ModifierKeys.Shift)
+            return;
+
+        var view = e.GetPosition(this);
+        if (_calibrating || OnLegendOverlay(view) || ArmedToolId.Length > 0)
+            return;
+
+        var page = ViewToPage(view);
+        GeometrySelectShiftClick(page.X, page.Y);
+        _pageStroke?.InvalidateVisual();
+    }
+
     public void GeometrySelectShiftClick(double x, double y)
     {
-        GeometrySection? nearest = null;
-        var nearestDistance = double.PositiveInfinity;
+        if (ArmedToolId.Length > 0)
+            return;
 
-        foreach (var section in Sections)
-        {
-            if (section.Points.Count < 2)
-                continue;
-
-            for (var i = 1; i < section.Points.Count; i++)
-            {
-                var distance = DistanceFromClickToEdge(x, y, section.Points[i - 1], section.Points[i]);
-                if (distance < nearestDistance)
-                {
-                    nearestDistance = distance;
-                    nearest = section;
-                }
-            }
-        }
-
-        if (nearest is null || nearestDistance > 8)
+        if (!TryNearestSection(x, y, out var nearest) || nearest is null)
             return;
 
         Selection.Remove(nearest);
-    }
-
-    private static double DistanceFromClickToEdge(double x, double y, GeometryPoint start, GeometryPoint end)
-    {
-        var dx = end.X - start.X;
-        var dy = end.Y - start.Y;
-        var lengthSquared = (dx * dx) + (dy * dy);
-        if (lengthSquared == 0)
-        {
-            var px = x - start.X;
-            var py = y - start.Y;
-            return Math.Sqrt((px * px) + (py * py));
-        }
-
-        var t = ((x - start.X) * dx + (y - start.Y) * dy) / lengthSquared;
-        if (t < 0)
-            t = 0;
-        else if (t > 1)
-            t = 1;
-
-        var cx = start.X + (t * dx);
-        var cy = start.Y + (t * dy);
-        var ex = x - cx;
-        var ey = y - cy;
-        return Math.Sqrt((ex * ex) + (ey * ey));
     }
 }

@@ -1,3 +1,3 @@
-- Last completed: Scale writes and reads PageScale so the rate survives restart.
-- Files touched in that change: src/Workbench.Data/PageStore.Scale.cs, src/Workbench.Editor/Scale/SheetView.Scale.cs, src/Workbench.Editor/Page/SheetView.PageOpen.cs, files.csv, .ai/HANDOFF.md, .ai/STATUS.md.
+- Last completed: Control-click adds a section, shift-click removes one, and a drag window adds the sections it covers.
+- Files touched in that change: src/Workbench.Editor/Select/SheetView.GeometrySelectClick.cs, src/Workbench.Editor/Select/SheetView.GeometrySelectControlClick.cs, src/Workbench.Editor/Select/SheetView.GeometrySelectShiftClick.cs, src/Workbench.Editor/Select/SheetView.GeometrySelectWindow.cs, files.csv, .ai/HANDOFF.md, .ai/STATUS.md.
 - Deviation: none

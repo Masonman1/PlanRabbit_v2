@@ -12,6 +12,12 @@ public partial class SheetView
 
     private bool _selectClickHooked;
 
+    private bool _selectClickOpen;
+
+    private double _selectClickX;
+
+    private double _selectClickY;
+
     public List<GeometrySection> Selection { get; } = new();
 
     private static int HookSelectClick()
@@ -31,23 +37,71 @@ public partial class SheetView
         _ = SelectClickHook;
         sheet._selectClickHooked = true;
         sheet.PreviewMouseLeftButtonDown += sheet.OnSelectClick;
+        sheet.PreviewMouseLeftButtonUp += sheet.OnSelectClickUp;
+        sheet.LostMouseCapture += sheet.OnSelectClickLost;
     }
 
     private void OnSelectClick(object sender, MouseButtonEventArgs e)
     {
-        if (e.Handled || e.ChangedButton != MouseButton.Left || e.ClickCount != 1)
+        if (e.ChangedButton != MouseButton.Left)
             return;
 
-        if (Keyboard.Modifiers != ModifierKeys.None)
+        if (e.Handled || e.ClickCount != 1 || Keyboard.Modifiers != ModifierKeys.None)
+        {
+            _selectClickOpen = false;
             return;
+        }
 
         var view = e.GetPosition(this);
         if (_calibrating || OnLegendOverlay(view))
+        {
+            _selectClickOpen = false;
             return;
+        }
 
         var page = ViewToPage(view);
-        GeometrySelectClick(page.X, page.Y);
+        if (ArmedToolId.Length > 0)
+        {
+            _selectClickOpen = false;
+            GeometrySelectClick(page.X, page.Y);
+            _pageStroke?.InvalidateVisual();
+            return;
+        }
+
+        if (TryNearestSection(page.X, page.Y, out _))
+        {
+            _selectClickOpen = false;
+            GeometrySelectClick(page.X, page.Y);
+            _pageStroke?.InvalidateVisual();
+            return;
+        }
+
+        // A miss waits for mouse-up so a drag can add without clearing first.
+        _selectClickOpen = true;
+        _selectClickX = page.X;
+        _selectClickY = page.Y;
+    }
+
+    private void OnSelectClickUp(object sender, MouseButtonEventArgs e)
+    {
+        if (!_selectClickOpen || e.ChangedButton != MouseButton.Left)
+            return;
+
+        var x = _selectClickX;
+        var y = _selectClickY;
+        _selectClickOpen = false;
+        var page = ViewToPage(e.GetPosition(this));
+        if (DragViewPixels(x, y, page.X, page.Y) > VertexDragSlop)
+            return;
+
+        GeometrySelectClick(x, y);
         _pageStroke?.InvalidateVisual();
+    }
+
+    private void OnSelectClickLost(object sender, MouseEventArgs e)
+    {
+        if (e.LeftButton == MouseButtonState.Pressed)
+            _selectClickOpen = false;
     }
 
     public void GeometrySelectClick(double x, double y)
@@ -55,7 +109,14 @@ public partial class SheetView
         if (ArmedToolId.Length > 0)
             return;
 
-        GeometrySection? nearest = null;
+        Selection.Clear();
+        if (TryNearestSection(x, y, out var nearest) && nearest is not null)
+            Selection.Add(nearest);
+    }
+
+    private bool TryNearestSection(double x, double y, out GeometrySection? nearest)
+    {
+        nearest = null;
         var nearestDistance = double.PositiveInfinity;
         ReadCalibrateView(out var scale, out _, out _);
         if (scale <= 0 || !double.IsFinite(scale))
@@ -77,9 +138,13 @@ public partial class SheetView
             }
         }
 
-        Selection.Clear();
-        if (nearest is not null && nearestDistance <= SelectReach)
-            Selection.Add(nearest);
+        if (nearest is null || nearestDistance > SelectReach)
+        {
+            nearest = null;
+            return false;
+        }
+
+        return true;
     }
 
     private static double DistanceToEdge(double x, double y, GeometryPoint start, GeometryPoint end)
