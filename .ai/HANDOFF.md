@@ -1,3 +1,3 @@
-- Last completed: Pre-populate overlay caches on job open. Clear only on job close.
-- Files touched in that change: src/Workbench.Editor/Page/TitleBand.cs, src/Workbench.Editor/Paint/SheetView.OverlayCache.cs, src/Workbench.Editor/Job/OpenJob.xaml.cs, .ai/HANDOFF.md, .ai/STATUS.md.
+- Last completed: Wire freehand left-click so two clicks while Linear is armed add points and the line paints.
+- Files touched in that change: src/Workbench.Editor/Record/SheetView.GeometryRecordClick.cs, src/Workbench.Editor/Record/SheetView.GeometryRecordTyped.cs, files.csv, .ai/HANDOFF.md, .ai/STATUS.md.
 - Deviation: none

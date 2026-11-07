@@ -172,6 +172,7 @@ public partial class SheetView
         AttachBoxInput();
         AttachTypedInput();
         AttachLastPointInput();
+        AttachFreehandInput();
     }
 
     private void AttachTypedInput()

@@ -1,3 +1,4 @@
+using System.Windows.Input;
 using Workbench.Domain;
 
 namespace Workbench.Editor;
@@ -34,6 +35,29 @@ public partial class SheetView
         }
 
         Draft.Points.Add(GeometryGuideLock(x, y));
+    }
+
+    private void AttachFreehandInput()
+    {
+        PreviewMouseLeftButtonDown += OnFreehandMouse;
+    }
+
+    private void OnFreehandMouse(object sender, MouseButtonEventArgs e)
+    {
+        if (e.Handled || e.ChangedButton != MouseButton.Left)
+            return;
+
+        if (_calibrating || OnLegendOverlay(e.GetPosition(this)))
+            return;
+
+        BindRecordDraft();
+        if (_circleClosed || _arcPhase != 0 || ArmedToolId != LinearToolId || DraftKind == BoxKind)
+            return;
+
+        var page = ViewToPage(e.GetPosition(this));
+        GeometryRecordClick(page.X, page.Y);
+        e.Handled = true;
+        _pageStroke?.InvalidateVisual();
     }
 
     private bool TrySnapVertex(double x, double y, out GeometryPoint vertex)
