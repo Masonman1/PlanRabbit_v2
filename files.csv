@@ -147,9 +147,9 @@ src/Workbench.Editor/Paint/SheetView.OverlayCache.cs,107,2680,Overlay resident c
 src/Workbench.Editor/Paint/SheetView.OverlayCard.cs,104,3328,Overlay card,
 src/Workbench.Editor/Paint/SheetView.OverlayScale.cs,486,13497,Overlay scale,
 src/Workbench.Editor/Paint/SheetView.OverlayStretch.cs,244,7488,Overlay stretch,
-src/Workbench.Editor/Paint/SheetView.PaintDraft.cs,53,1548,GeometryDraft,The open draft and rubber-band are painted while recording
+src/Workbench.Editor/Paint/SheetView.PaintDraft.cs,67,2035,GeometryDraft,The open draft and rubber-band are painted while recording
 src/Workbench.Editor/Paint/SheetView.PaintSections.cs,29,815,GeometrySection,Stored sections are painted from the loaded Geometry rows
-src/Workbench.Editor/Paint/SheetView.PaintVertices.cs,25,606,GeometrySection,Vertex marks are painted for every Geometry point
+src/Workbench.Editor/Paint/SheetView.PaintVertices.cs,78,2377,GeometrySection,Vertex marks are painted for every Geometry point
 src/Workbench.Editor/Paste/CopyDialog.cs,225,5843,GeometryInstance,Copy or Ctrl+C with sections selected opens same-instance or new-instance; Cancel writes nothing
 src/Workbench.Editor/Paste/MainWindow.Duplicate.cs,126,3115,GeometryStore.WriteInstance,Duplicate makes an empty instance with the same name and color no sections and a length of zero
 src/Workbench.Editor/Paste/SheetView.GeometryPasteCancel.cs,23,452,GeometryPaste,Esc drops the ghost and writes nothing; sections already placed stay

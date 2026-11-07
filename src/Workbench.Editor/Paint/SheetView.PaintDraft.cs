@@ -49,5 +49,19 @@ public partial class SheetView
                 new Point(last.X, last.Y),
                 new Point(rubberBandEnd.X, rubberBandEnd.Y));
         }
+
+        ReadCalibrateView(out var scale, out _, out _);
+        if (scale <= 0 || !double.IsFinite(scale))
+            scale = 1;
+
+        var markPen = new Pen(Brushes.Black, 1 / scale);
+        markPen.Freeze();
+        var size = 8 / scale;
+        var half = size / 2;
+        foreach (var point in Draft.Points)
+        {
+            var mark = new Rect(point.X - half, point.Y - half, size, size);
+            drawingContext.DrawRectangle(Brushes.White, markPen, mark);
+        }
     }
 }
