@@ -34,8 +34,21 @@ public partial class SheetView
         var pen = new Pen(Brushes.Black, 1);
         pen.Freeze();
 
+        var liveThrough = _arcPhase == ArcEndPhase ? Draft.Points.Count - 1 : -1;
         for (var i = 1; i < Draft.Points.Count; i++)
         {
+            if (i == liveThrough && i == _arcStartIndex + 1 && Draft.RubberBandEnd is not null)
+                continue;
+
+            if (DraftPointEndsArc(i) && i >= 2)
+            {
+                DrawArcEdge(drawingContext, pen, Draft.Points[i - 2], Draft.Points[i - 1], Draft.Points[i]);
+                continue;
+            }
+
+            if (i + 1 < Draft.Points.Count && DraftPointEndsArc(i + 1))
+                continue;
+
             var start = Draft.Points[i - 1];
             var end = Draft.Points[i];
             drawingContext.DrawLine(pen, new Point(start.X, start.Y), new Point(end.X, end.Y));
@@ -43,11 +56,21 @@ public partial class SheetView
 
         if (Draft.RubberBandEnd is GeometryPoint rubberBandEnd)
         {
-            var last = Draft.Points[^1];
-            drawingContext.DrawLine(
-                pen,
-                new Point(last.X, last.Y),
-                new Point(rubberBandEnd.X, rubberBandEnd.Y));
+            if (liveThrough >= 0 && _arcStartIndex >= 0 && _arcStartIndex < liveThrough)
+            {
+                var arcStart = Draft.Points[_arcStartIndex];
+                var through = Draft.Points[liveThrough];
+                var arcEnd = ArcEndHitsStart(rubberBandEnd.X, rubberBandEnd.Y) ? arcStart : rubberBandEnd;
+                DrawArcEdge(drawingContext, pen, arcStart, through, arcEnd);
+            }
+            else
+            {
+                var last = Draft.Points[^1];
+                drawingContext.DrawLine(
+                    pen,
+                    new Point(last.X, last.Y),
+                    new Point(rubberBandEnd.X, rubberBandEnd.Y));
+            }
         }
 
         ReadCalibrateView(out var scale, out _, out _);

@@ -23,6 +23,8 @@ public partial class SheetView
         foreach (var point in Draft.Points)
             section.Points.Add(point);
 
+        AddArcEdgeFlags(section);
+
         var kept = false;
         var store = JobGeometryStore();
         if (store is not null)
@@ -53,6 +55,10 @@ public partial class SheetView
 
         Draft.Points.Clear();
         Draft.RubberBandEnd = null;
+        _arcPhase = 0;
+        _arcStartIndex = -1;
+        _arcEnds.Clear();
+        _circleClosed = false;
         _pageStroke?.InvalidateVisual();
         if (Window.GetWindow(this) is MainWindow host)
             host.RefreshInstanceLists();
@@ -106,7 +112,7 @@ public partial class SheetView
             return;
 
         // The first half of this double-click already stored a point.
-        if (Draft.Points.Count >= 3)
+        if (Draft.Points.Count >= 3 && !DraftPointEndsArc(Draft.Points.Count - 1))
             Draft.Points.RemoveAt(Draft.Points.Count - 1);
 
         if (Draft.Points.Count < 2)
@@ -119,10 +125,35 @@ public partial class SheetView
     private bool FreehandFinishOpen()
     {
         BindRecordDraft();
-        if (_calibrating || _circleClosed || _arcPhase != 0 || _arcEnds.Count > 0)
+        if (_calibrating || _arcPhase != 0)
             return false;
 
         return ArmedToolId == LinearToolId && DraftKind != BoxKind;
+    }
+
+    private void AddArcEdgeFlags(GeometrySection section)
+    {
+        var edges = section.Points.Count - 1;
+        if (edges < 1 || _arcEnds.Count == 0)
+            return;
+
+        var flags = new bool[edges];
+        var curved = false;
+        foreach (var end in _arcEnds)
+        {
+            if (end < 2 || end >= section.Points.Count)
+                continue;
+
+            flags[end - 2] = true;
+            flags[end - 1] = true;
+            curved = true;
+        }
+
+        if (!curved)
+            return;
+
+        for (var i = 0; i < edges; i++)
+            section.EdgeFlags.Add(flags[i]);
     }
 
     private void FinishFreehandDraft()

@@ -147,8 +147,8 @@ src/Workbench.Editor/Paint/SheetView.OverlayCache.cs,107,2680,Overlay resident c
 src/Workbench.Editor/Paint/SheetView.OverlayCard.cs,104,3328,Overlay card,
 src/Workbench.Editor/Paint/SheetView.OverlayScale.cs,486,13497,Overlay scale,
 src/Workbench.Editor/Paint/SheetView.OverlayStretch.cs,244,7488,Overlay stretch,
-src/Workbench.Editor/Paint/SheetView.PaintDraft.cs,67,2035,GeometryDraft,The open draft and rubber-band are painted while recording
-src/Workbench.Editor/Paint/SheetView.PaintSections.cs,29,815,GeometrySection,Stored sections are painted from the loaded Geometry rows
+src/Workbench.Editor/Paint/SheetView.PaintDraft.cs,90,3035,GeometryDraft,The open draft and rubber-band are painted while recording
+src/Workbench.Editor/Paint/SheetView.PaintSections.cs,173,5604,GeometrySection,Stored sections are painted from the loaded Geometry rows
 src/Workbench.Editor/Paint/SheetView.PaintVertices.cs,78,2377,GeometrySection,Vertex marks are painted for every Geometry point
 src/Workbench.Editor/Paste/CopyDialog.cs,225,5843,GeometryInstance,Copy or Ctrl+C with sections selected opens same-instance or new-instance; Cancel writes nothing
 src/Workbench.Editor/Paste/MainWindow.Duplicate.cs,126,3115,GeometryStore.WriteInstance,Duplicate makes an empty instance with the same name and color no sections and a length of zero
@@ -162,12 +162,12 @@ src/Workbench.Editor/Paste/SheetView.GeometryPasteSame.cs,68,1810,GeometryStore.
 src/Workbench.Editor/Properties/InstanceSheet.Length.cs,39,780,GeometryBag,The first row of the instance sheet is Length; its value and formula are blank and cannot be edited; its result is the stored length
 src/Workbench.Editor/Properties/InstanceSheet.Save.cs,12,241,GeometryBag,Save writes the bag values only; it does not write the catalog and does not change the section points or edges
 src/Workbench.Editor/Properties/InstanceSheet.cs,45,1018,GeometryBag,Instance sheet shows bag values as editable and definition formulas as display-only
-src/Workbench.Editor/Record/SheetView.GeometryFinishClick.cs,151,4245,GeometryStore.WriteSection,Double-click or Enter finishes the draft and writes one section
+src/Workbench.Editor/Record/SheetView.GeometryFinishClick.cs,182,5011,GeometryStore.WriteSection,Double-click or Enter finishes the draft and writes one section
 src/Workbench.Editor/Record/SheetView.GeometryFinishLastPoint.cs,59,1849,GeometryDraft,Double-click drops one last point that sits within 5 view pixels of the point before it unless that point ends an arc
-src/Workbench.Editor/Record/SheetView.GeometryRecordArc.cs,140,3382,GeometryDraft,Press A while freehand and at least one vertex is stored; the next click is an arc through-point and the click after that is the end
+src/Workbench.Editor/Record/SheetView.GeometryRecordArc.cs,141,3448,GeometryDraft,Press A while freehand and at least one vertex is stored; the next click is an arc through-point and the click after that is the end
 src/Workbench.Editor/Record/SheetView.GeometryRecordBox.cs,61,1519,GeometryDraft,A box stores the first click as one corner; the next click stores the opposite corner and finishes; a flat box is refused
 src/Workbench.Editor/Record/SheetView.GeometryRecordCancel.cs,12,203,GeometryDraft,Esc disarms the tool and drops the open draft with no write
-src/Workbench.Editor/Record/SheetView.GeometryRecordCircle.cs,27,684,GeometryDraft,An end on the start stores a full circle and finishes
+src/Workbench.Editor/Record/SheetView.GeometryRecordCircle.cs,48,1358,GeometryDraft,An end on the start stores a full circle and finishes
 src/Workbench.Editor/Record/SheetView.GeometryRecordClick.cs,96,2728,GeometryDraft,Left-click on the sheet adds one point to the open draft
 src/Workbench.Editor/Record/SheetView.GeometryRecordMove.cs,87,2637,GeometryDraft,Pointer move while recording draws the rubber-band from the last point
 src/Workbench.Editor/Record/SheetView.GeometryRecordTyped.cs,214,6014,GeometryDraft,An arrow key opens Add Line; OK adds one point from the last point by the typed distance and angle

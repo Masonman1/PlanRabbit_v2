@@ -26,7 +26,7 @@ public partial class SheetView
         if (_circleClosed || _arcPhase != 0)
             return false;
 
-        if (ArmedToolId != LinearToolId || DraftKind != FreehandKind || Draft.Points.Count < 1)
+        if (ArmedToolId != LinearToolId || DraftKind == BoxKind || Draft.Points.Count < 1)
             return false;
 
         _arcStartIndex = Draft.Points.Count - 1;
@@ -51,7 +51,7 @@ public partial class SheetView
             return;
         }
 
-        if (GeometryRecordCircle(point.X, point.Y))
+        if (GeometryRecordCircle(x, y) || GeometryRecordCircle(point.X, point.Y))
             return;
 
         Draft.Points.Add(point);
@@ -103,6 +103,7 @@ public partial class SheetView
         var page = ViewToPage(e.GetPosition(this));
         GeometryRecordArc(page.X, page.Y);
         e.Handled = true;
+        _pageStroke?.InvalidateVisual();
     }
 
     private GeometryPoint ArcPoint(double x, double y)
