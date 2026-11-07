@@ -11,6 +11,8 @@ public partial class SheetView
 {
     private const double MeasureCardGap = 16;
 
+    private const string ArcKind = "Arc";
+
     private bool _measureHooked;
 
     private bool _measureOver;
@@ -20,6 +22,8 @@ public partial class SheetView
     private Border? _measureCard;
 
     private TextBlock? _measureText;
+
+    private TranslateTransform? _measureShift;
 
     private Point _measureView;
 
@@ -99,7 +103,7 @@ public partial class SheetView
         try
         {
             EnsureMeasureCard(grid);
-            if (_measureCard is null || _measureText is null)
+            if (_measureCard is null || _measureText is null || _measureShift is null)
                 return;
 
             if (!_measureOver || ArmedToolId != LinearToolId)
@@ -111,23 +115,18 @@ public partial class SheetView
             }
 
             var text = MeasureCardText();
-            var size = _measureCard.DesiredSize;
-            if (_measureText.Text != text || size.Width <= 0 || size.Height <= 0)
-            {
-                _measureText.Text = text;
-                _measureCard.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
-                size = _measureCard.DesiredSize;
-            }
-
-            var margin = MeasureOffset(_measureView, size);
+            var x = _measureView.X + MeasureCardGap;
+            var y = _measureView.Y + MeasureCardGap;
             if (_measureCard.Visibility == Visibility.Visible
                 && _measureText.Text == text
-                && _measureCard.Margin == margin)
+                && _measureShift.X == x
+                && _measureShift.Y == y)
                 return;
 
             _measureText.Text = text;
+            _measureShift.X = x;
+            _measureShift.Y = y;
             _measureCard.Visibility = Visibility.Visible;
-            _measureCard.Margin = margin;
         }
         finally
         {
@@ -145,6 +144,7 @@ public partial class SheetView
             Foreground = Brushes.Black,
             VerticalAlignment = VerticalAlignment.Top
         };
+        _measureShift = new TranslateTransform();
         _measureCard = new Border
         {
             Background = Brushes.White,
@@ -155,6 +155,7 @@ public partial class SheetView
             VerticalAlignment = VerticalAlignment.Top,
             IsHitTestVisible = false,
             Visibility = Visibility.Collapsed,
+            RenderTransform = _measureShift,
             Child = _measureText
         };
         Panel.SetZIndex(_measureCard, 4);
@@ -163,10 +164,54 @@ public partial class SheetView
 
     private string MeasureCardText()
     {
-        var kind = DraftKind ?? "";
         var count = Draft.Points.Count.ToString(CultureInfo.InvariantCulture);
-        var length = MeasureFeet(_measureView).ToString("0.##", CultureInfo.InvariantCulture);
-        return kind + "\n" + count + "\n" + length;
+        var length = FormatFeetInches(MeasureFeet(_measureView));
+        return MeasureTitle() + "\n" + count + "\n" + length;
+    }
+
+    private string MeasureTitle()
+    {
+        if (DraftKind == BoxKind)
+            return BoxKind;
+
+        if (MeasureArcOpen())
+            return ArcKind;
+
+        if (MeasureArcEnded())
+            return FreehandKind;
+
+        if (string.IsNullOrEmpty(DraftKind))
+            return LinearToolId;
+
+        return DraftKind;
+    }
+
+    private bool MeasureArcOpen()
+    {
+        return ReferenceEquals(_recordDraft, Draft) && _arcPhase != 0;
+    }
+
+    private bool MeasureArcEnded()
+    {
+        return ReferenceEquals(_recordDraft, Draft) && _arcPhase == 0 && _arcEnds.Count > 0;
+    }
+
+    private static string FormatFeetInches(double feet)
+    {
+        if (!double.IsFinite(feet) || feet <= 0)
+            return "0'-0\"";
+
+        var totalInches = Math.Round(feet * 12.0, MidpointRounding.AwayFromZero);
+        if (!double.IsFinite(totalInches) || totalInches <= 0)
+            return "0'-0\"";
+
+        var inches = (long)totalInches;
+        var wholeFeet = inches / 12;
+        var remainder = inches % 12;
+        return wholeFeet.ToString(CultureInfo.InvariantCulture)
+            + "'-"
+            + remainder.ToString(CultureInfo.InvariantCulture)
+            + "\"";
     }
 
     private double MeasureFeet(Point view)
@@ -191,6 +236,19 @@ public partial class SheetView
 
     private GeometryPoint MeasureEnd(double x, double y)
     {
+        if (DraftKind == BoxKind)
+            return BoxCorner(x, y);
+
+        if (MeasureArcOpen())
+            return ArcPoint(x, y);
+
+        if (TrySnapVertex(x, y, out var vertex))
+            return vertex;
+
+        var ortho = Ortho(x, y);
+        if (ortho.X != x || ortho.Y != y)
+            return ortho;
+
         if (SnapCrossing(x, y) is GeometryPoint crossing)
             return crossing;
 
@@ -230,26 +288,5 @@ public partial class SheetView
             && view.Y >= 0
             && view.X <= ActualWidth
             && view.Y <= ActualHeight;
-    }
-
-    private Thickness MeasureOffset(Point view, Size size)
-    {
-        var x = view.X + MeasureCardGap;
-        var y = view.Y + MeasureCardGap;
-        var width = ActualWidth;
-        var height = ActualHeight;
-        if (width > 0 && x + size.Width > width)
-            x = view.X - MeasureCardGap - size.Width;
-
-        if (height > 0 && y + size.Height > height)
-            y = view.Y - MeasureCardGap - size.Height;
-
-        if (x < 0)
-            x = 0;
-
-        if (y < 0)
-            y = 0;
-
-        return new Thickness(x, y, 0, 0);
     }
 }
