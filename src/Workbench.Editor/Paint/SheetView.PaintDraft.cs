@@ -8,7 +8,27 @@ public partial class SheetView
 {
     public void PaintDraft(DrawingContext drawingContext)
     {
-        if (ArmedToolId != LinearToolId || Draft.Points.Count == 0)
+        if (ArmedToolId != LinearToolId)
+            return;
+
+        if (VertexSnap && Guidelines.Count > 0 && _frameWidth > 0 && _frameHeight > 0)
+        {
+            var guidePen = new Pen(Brushes.Green, 1);
+            guidePen.Freeze();
+            foreach (var vertex in Guidelines)
+            {
+                drawingContext.DrawLine(
+                    guidePen,
+                    new Point(vertex.X, 0),
+                    new Point(vertex.X, _frameHeight));
+                drawingContext.DrawLine(
+                    guidePen,
+                    new Point(0, vertex.Y),
+                    new Point(_frameWidth, vertex.Y));
+            }
+        }
+
+        if (Draft.Points.Count == 0)
             return;
 
         var pen = new Pen(Brushes.Black, 1);

@@ -1,3 +1,5 @@
+using System.Windows.Input;
+using System.Windows.Threading;
 using Workbench.Domain;
 
 namespace Workbench.Editor;
@@ -10,42 +12,60 @@ public partial class SheetView
     private GeometryPoint? _guideDwellVertex;
     private long _guideDwellStartMs;
     private bool _guideDwellArmed;
+    private DispatcherTimer? _guideDwellTimer;
 
     public List<GeometryPoint> Guidelines { get; } = new();
 
     public void GeometryGuide(double x, double y, long timeMs)
     {
-        if (ArmedToolId != LinearToolId || !VertexSnap)
-        {
+        if (ArmedToolId != LinearToolId || !VertexSnap || !TryGuideVertex(x, y, out var vertex))
             ResetGuideDwell();
-            return;
-        }
-
-        if (!TryGuideVertex(x, y, out var vertex))
-        {
-            ResetGuideDwell();
-            return;
-        }
-
-        if (_guideDwellVertex is not GeometryPoint dwelling || dwelling != vertex)
+        else if (_guideDwellVertex is not GeometryPoint dwelling || dwelling != vertex)
         {
             _guideDwellVertex = vertex;
             _guideDwellStartMs = timeMs;
             _guideDwellArmed = false;
+        }
+        else if (!_guideDwellArmed && timeMs - _guideDwellStartMs >= GuideDwellMilliseconds)
+        {
+            _guideDwellArmed = true;
+            if (!Guidelines.Contains(vertex))
+            {
+                if (Guidelines.Count == 2)
+                    Guidelines.RemoveAt(0);
+
+                Guidelines.Add(vertex);
+            }
+        }
+
+        ScheduleGuideDwell();
+    }
+
+    private void ScheduleGuideDwell()
+    {
+        if (_guideDwellVertex is null || _guideDwellArmed)
+        {
+            _guideDwellTimer?.Stop();
             return;
         }
 
-        if (_guideDwellArmed || timeMs - _guideDwellStartMs < GuideDwellMilliseconds)
-            return;
+        var elapsed = Environment.TickCount64 - _guideDwellStartMs;
+        var remaining = GuideDwellMilliseconds - elapsed;
+        if (remaining < 1)
+            remaining = 1;
 
-        _guideDwellArmed = true;
-        if (Guidelines.Contains(vertex))
-            return;
+        _guideDwellTimer ??= new DispatcherTimer(DispatcherPriority.Input);
+        _guideDwellTimer.Stop();
+        _guideDwellTimer.Interval = TimeSpan.FromMilliseconds(remaining);
+        _guideDwellTimer.Tick -= OnGuideDwellTick;
+        _guideDwellTimer.Tick += OnGuideDwellTick;
+        _guideDwellTimer.Start();
+    }
 
-        if (Guidelines.Count == 2)
-            Guidelines.RemoveAt(0);
-
-        Guidelines.Add(vertex);
+    private void OnGuideDwellTick(object? sender, EventArgs e)
+    {
+        _guideDwellTimer?.Stop();
+        ApplyRecordPointer(Mouse.GetPosition(this));
     }
 
     private void ResetGuideDwell()

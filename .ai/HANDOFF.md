@@ -1,3 +1,3 @@
-- Last completed: The rubber-band follows Ortho. Vertex snap hits within 8 view pixels.
-- Files touched in that change: src/Workbench.Editor/Record/SheetView.GeometryRecordMove.cs, src/Workbench.Editor/Record/SheetView.GeometryRecordClick.cs, files.csv, .ai/HANDOFF.md, .ai/STATUS.md.
+- Last completed: A guideline appears on dwell while recording, and the rubber-band locks to it.
+- Files touched in that change: src/Workbench.Editor/Guide/SheetView.GeometryGuide.cs, src/Workbench.Editor/Record/SheetView.GeometryRecordMove.cs, src/Workbench.Editor/Paint/SheetView.PaintDraft.cs, files.csv, .ai/HANDOFF.md, .ai/STATUS.md.
 - Deviation: none

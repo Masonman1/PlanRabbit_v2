@@ -11,6 +11,7 @@ public partial class SheetView
 
     public void GeometryRecordMove(double x, double y)
     {
+        GeometryGuide(x, y, Environment.TickCount64);
         BindRecordDraft();
         if (_circleClosed || DraftKind == BoxKind || ArmedToolId != LinearToolId || Draft.Points.Count < 1)
         {
