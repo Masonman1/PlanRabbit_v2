@@ -1,24 +1,49 @@
+using System.Data.Common;
+using System.IO;
 using System.Windows;
 using System.Windows.Media;
+using System.Windows.Threading;
 using Workbench.Domain;
 
 namespace Workbench.Editor;
 
 public partial class SheetView
 {
+    private DispatcherTimer? _march;
+
+    private bool _marchHooked;
+
+    private IReadOnlyList<GeometrySection>? _rowSections;
+
+    private Dictionary<GeometrySection, Brush>? _rowBrush;
+
     public void PaintSections(DrawingContext drawingContext)
     {
         var plain = new Pen(Brushes.Black, 1);
         plain.Freeze();
         var chosen = new Pen(Brushes.Green, 1);
         chosen.Freeze();
+        var march = ArmedToolId.Length == 0 && Selection.Count > 0;
+        DashStyle? marching = null;
+        if (march)
+        {
+            ReadCalibrateView(out var scale, out _, out _);
+            marching = MarchingDash(scale);
+        }
 
         foreach (var section in Sections)
         {
             if (section.Points.Count < 2)
                 continue;
 
-            var pen = Selection.Contains(section) ? chosen : plain;
+            Pen pen;
+            if (!Selection.Contains(section))
+                pen = plain;
+            else if (marching is DashStyle dash)
+                pen = MarchPen(section, dash);
+            else
+                pen = chosen;
+
             if (!DraggingSectionPoint(section) && TryStoredBox(section, out var box))
             {
                 drawingContext.DrawRectangle(null, pen, box);
@@ -47,7 +72,147 @@ public partial class SheetView
             }
         }
 
+        PaintHover(drawingContext);
         PaintSelectWindow(drawingContext);
+        DriveMarch(march);
+    }
+
+    private static DashStyle MarchingDash(double scale)
+    {
+        if (scale <= 0 || !double.IsFinite(scale))
+            scale = 1;
+
+        var dash = 8 / scale;
+        var gap = 5 / scale;
+        var period = dash + gap;
+        var offset = (Environment.TickCount64 / 1000.0) * (48 / scale) % period;
+        if (offset < 0)
+            offset += period;
+
+        var style = new DashStyle(new DoubleCollection { dash, gap }, offset);
+        style.Freeze();
+        return style;
+    }
+
+    private Pen MarchPen(GeometrySection section, DashStyle dash)
+    {
+        var pen = new Pen(RowBrush(section), 1) { DashStyle = dash };
+        pen.Freeze();
+        return pen;
+    }
+
+    private Brush RowBrush(GeometrySection section)
+    {
+        if (!RowCacheCovers())
+            LoadRowBrushes();
+
+        if (_rowBrush is not null && _rowBrush.TryGetValue(section, out var brush))
+            return brush;
+
+        return Brushes.Green;
+    }
+
+    private bool RowCacheCovers()
+    {
+        if (!ReferenceEquals(_rowSections, Sections) || _rowBrush is null)
+            return false;
+
+        foreach (var section in Sections)
+        {
+            if (!_rowBrush.ContainsKey(section))
+                return false;
+        }
+
+        return true;
+    }
+
+    private void LoadRowBrushes()
+    {
+        var brushes = new Dictionary<GeometrySection, Brush>();
+        IReadOnlyList<GeometryInstance> instances = Array.Empty<GeometryInstance>();
+        var store = JobGeometryStore();
+        if (store is not null)
+        {
+            try
+            {
+                instances = store.LoadJob();
+            }
+            catch (Exception error) when (error is InvalidOperationException
+                or IOException
+                or ArgumentException
+                or DbException)
+            {
+            }
+        }
+
+        foreach (var section in Sections)
+        {
+            Brush? brush = null;
+            foreach (var instance in instances)
+            {
+                foreach (var stored in instance.Sections)
+                {
+                    if (!SameStoredSection(stored, section))
+                        continue;
+
+                    brush = string.IsNullOrWhiteSpace(instance.Color)
+                        ? Brushes.Green
+                        : ListRowFormat.Swatch(instance.Color);
+                    break;
+                }
+
+                if (brush is not null)
+                    break;
+            }
+
+            brushes[section] = brush ?? Brushes.Green;
+        }
+
+        _rowSections = Sections;
+        _rowBrush = brushes;
+    }
+
+    private void DriveMarch(bool march)
+    {
+        if (!march || _pageStroke is null || _pageStroke.Visibility != Visibility.Visible)
+        {
+            _march?.Stop();
+            return;
+        }
+
+        if (!_marchHooked)
+        {
+            _marchHooked = true;
+            Unloaded += (_, _) => _march?.Stop();
+        }
+
+        if (_march is null)
+        {
+            _march = new DispatcherTimer(DispatcherPriority.Render)
+            {
+                Interval = TimeSpan.FromMilliseconds(40)
+            };
+            _march.Tick += (_, _) =>
+            {
+                if (ArmedToolId.Length > 0 || Selection.Count == 0)
+                {
+                    _march.Stop();
+                    _pageStroke?.InvalidateVisual();
+                    return;
+                }
+
+                if (_pageStroke is null || _pageStroke.Visibility != Visibility.Visible)
+                {
+                    _march.Stop();
+                    return;
+                }
+
+                _pageStroke.InvalidateVisual();
+            };
+        }
+
+        if (!_march.IsEnabled)
+            _march.Start();
     }
 
     private static bool TryStoredBox(GeometrySection section, out Rect rect)

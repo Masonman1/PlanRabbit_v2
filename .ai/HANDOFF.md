@@ -4,16 +4,16 @@ Scanned Masonman1/PlanRabbit at f3a0e284. A rule is what the user sees, or what 
 
 ## src/Workbench.Editor/SheetView.GeometryHover.cs
 
-- While recording is off, a pointer within 8 view pixels of one stored edge paints a static orange dash on that one segment. The section stroke keeps its color. Current: none
-- A selected row keeps marching on that stroke. The orange dash stays at rest and is not the body stroke. Current: none
+- While recording is off, a pointer within 8 view pixels of one stored edge paints a static orange dash on that one segment. The section stroke keeps its color. Current: src/Workbench.Editor/Paint/SheetView.PaintHover.cs
+- A selected row keeps marching on that stroke. The orange dash stays at rest and is not the body stroke. Current: src/Workbench.Editor/Paint/SheetView.PaintSections.cs
 - A point mark inside that same reach keeps the orange point. Current: src/Workbench.Editor/Paint/SheetView.PaintVertices.cs
-- That mark does not also dash the edge. Current: none
-- The dash is not stored and is not hit-tested. Leaving the reach removes it. Current: none
-- Recording, a moving point drag, and an armed copy leave the segment undashed. Current: none
-- A legend press, and a pointer off the page, show no dash. Current: none
-- Zoom redraws the dash with the new 8-view-pixel reach. Current: none
-- The dash is one segment. An arc edge is the sweep. A box uses its four corners. A closed row returns to the first point. Current: none
-- Clearing the overlay drops the dash. It returns when the pointer is still on that edge. Current: none
+- That mark does not also dash the edge. Current: src/Workbench.Editor/Paint/SheetView.PaintHover.cs
+- The dash is not stored and is not hit-tested. Leaving the reach removes it. Current: src/Workbench.Editor/Paint/SheetView.PaintHover.cs
+- Recording, a moving point drag, and an armed copy leave the segment undashed. Current: src/Workbench.Editor/Paint/SheetView.PaintHover.cs
+- A legend press, and a pointer off the page, show no dash. Current: src/Workbench.Editor/Paint/SheetView.PaintHover.cs
+- Zoom redraws the dash with the new 8-view-pixel reach. Current: src/Workbench.Editor/Paint/SheetView.PaintHover.cs
+- The dash is one segment. An arc edge is the sweep. A box uses its four corners. A closed row returns to the first point. Current: src/Workbench.Editor/Paint/SheetView.PaintHover.cs
+- Clearing the overlay drops the dash. It returns when the pointer is still on that edge. Current: src/Workbench.Editor/Paint/SheetView.PaintHover.cs
 
 ## src/Workbench.Editor/SheetView.GeometryPaint.cs
 
@@ -32,7 +32,7 @@ Scanned Masonman1/PlanRabbit at f3a0e284. A rule is what the user sees, or what 
 
 ## src/Workbench.Editor/SheetView.Geometry.cs
 
-- A selected stored row paints a marching dash in that row's color. An unselected row stays solid. A selected edge joins that march. An unselected edge stays solid. Current: none
+- A selected stored row paints a marching dash in that row's color. An unselected row stays solid. A selected edge joins that march. An unselected edge stays solid. Current: src/Workbench.Editor/Paint/SheetView.PaintSections.cs
 - A missing or empty color draws no stroke. The name is not drawn. A row on another page is skipped. Current: none
 - An arc edge paints the circular sweep. A sweep that cannot be measured draws the chord. The through-point is not added to the vertices. A box paints its four corners. Current: src/Workbench.Editor/Paint/SheetView.PaintSections.cs
 - Every stored vertex paints one square. Hover and a selected point are flags on that square. The stroke paint is unchanged. Current: src/Workbench.Editor/Paint/SheetView.PaintVertices.cs
@@ -176,5 +176,6 @@ Scanned Masonman1/PlanRabbit at f3a0e284. A rule is what the user sees, or what 
 
 ## Packet
 
-- Files: src/Workbench.Editor/Select/SheetView.GeometryPointInsert.cs, src/Workbench.Editor/Select/SheetView.GeometryPointEdit.cs, src/Workbench.Editor/Page/PageFitPan.cs, files.csv, .ai/HANDOFF.md, .ai/STATUS.md
+- A selected section marches. The edge under the pointer dashes. The window has a fill.
+- Files: src/Workbench.Editor/Paint/SheetView.PaintSections.cs, src/Workbench.Editor/Paint/SheetView.PaintHover.cs, src/Workbench.Editor/Select/SheetView.GeometrySelectWindow.cs, files.csv, .ai/HANDOFF.md, .ai/STATUS.md
 - Deviation: none

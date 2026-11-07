@@ -108,10 +108,12 @@ public partial class SheetView
         if (DragViewPixels(_selectWindowX, _selectWindowY, page.X, page.Y) <= VertexDragSlop)
             return;
 
+        var fill = new SolidColorBrush(SystemColors.HighlightColor) { Opacity = 0.35 };
+        fill.Freeze();
         var pen = new Pen(Brushes.Black, 1);
         pen.Freeze();
         drawingContext.DrawRectangle(
-            null,
+            fill,
             pen,
             new Rect(
                 new Point(Math.Min(_selectWindowX, page.X), Math.Min(_selectWindowY, page.Y)),
