@@ -138,9 +138,32 @@ public partial class SheetView
             if (section.Points.Count < 2)
                 continue;
 
-            for (var i = 1; i < section.Points.Count; i++)
+            var index = 1;
+            while (index < section.Points.Count)
             {
-                var distance = DistanceToEdge(x, y, section.Points[i - 1], section.Points[i]) * scale;
+                double distance;
+                if (index + 1 < section.Points.Count && ArcEdgePair(section.EdgeFlags, index - 1))
+                {
+                    var start = section.Points[index - 1];
+                    var through = section.Points[index];
+                    var end = section.Points[index + 1];
+                    if (GeometryLength.TrySweep(x, y, start, through, end, out _, out _, out _, out var sweep))
+                        distance = sweep * scale;
+                    else
+                    {
+                        var first = DistanceToEdge(x, y, start, through);
+                        var second = DistanceToEdge(x, y, through, end);
+                        distance = (first < second ? first : second) * scale;
+                    }
+
+                    index += 2;
+                }
+                else
+                {
+                    distance = DistanceToEdge(x, y, section.Points[index - 1], section.Points[index]) * scale;
+                    index++;
+                }
+
                 if (!double.IsFinite(distance) || distance >= nearestDistance)
                     continue;
 

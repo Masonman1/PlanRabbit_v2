@@ -53,7 +53,7 @@ src/Workbench.Domain/GeometryBag.cs,6,121,,
 src/Workbench.Domain/GeometryBagCopy.cs,13,323,GeometryBag,First finish of an instance copies the tool bag once into the instance bag
 src/Workbench.Domain/GeometryDraft.cs,8,171,,
 src/Workbench.Domain/GeometryInstance.cs,18,395,,
-src/Workbench.Domain/GeometryLength.cs,30,869,,
+src/Workbench.Domain/GeometryLength.cs,308,9375,,
 src/Workbench.Domain/GeometrySection.cs,14,321,,
 src/Workbench.Domain/JobBag.cs,8,180,JobBag,Job bag holds header values and the unit-price table
 src/Workbench.Domain/Preference.cs,8,144,,
@@ -178,12 +178,12 @@ src/Workbench.Editor/Scale/SheetView.Scale.cs,52,1417,PageScale,Page scale is se
 src/Workbench.Editor/Scale/SheetView.ScaleCalibrate.cs,110,2970,PageScale,Calibrate is two clicks then an entered length; stored rate is entered feet divided by paper inches
 src/Workbench.Editor/Select/SheetView.GeometryContext.cs,261,7802,GeometrySection,Right-click a vertex and choose Delete point or Break; Break splits the section into two pieces that share that point
 src/Workbench.Editor/Select/SheetView.GeometryDeleteKey.cs,157,4261,GeometryStore.DeleteSection,Delete key removes all selected sections
-src/Workbench.Editor/Select/SheetView.GeometryEdgeContext.cs,306,9202,GeometrySection,Right-click an edge and choose Add point or Add arc point
+src/Workbench.Editor/Select/SheetView.GeometryEdgeContext.cs,345,10486,GeometrySection,Right-click an edge and choose Add point or Add arc point
 src/Workbench.Editor/Select/SheetView.GeometryPointEdit.cs,271,7453,GeometrySection,Double-click a vertex deletes that point; a section left with fewer than two points is removed
-src/Workbench.Editor/Select/SheetView.GeometryPointInsert.cs,277,7964,GeometrySection,Double-click an edge inserts a point
+src/Workbench.Editor/Select/SheetView.GeometryPointInsert.cs,343,9905,GeometrySection,Double-click an edge inserts a point
 src/Workbench.Editor/Select/SheetView.GeometrySectionMove.cs,229,6624,GeometrySection,Alt and a left drag on a selected section move every selected section by the same page-pixel amount
 src/Workbench.Editor/Select/SheetView.GeometrySelectClear.cs,13,257,GeometrySection,A click on empty sheet clears the selection; Control or Shift on empty sheet leaves the selection
-src/Workbench.Editor/Select/SheetView.GeometrySelectClick.cs,185,5224,GeometrySection,Left-click on a section selects only that section
+src/Workbench.Editor/Select/SheetView.GeometrySelectClick.cs,208,6166,GeometrySection,Left-click on a section selects only that section
 src/Workbench.Editor/Select/SheetView.GeometrySelectControlClick.cs,58,1641,GeometrySection,Control-click on a section adds it to the selection
 src/Workbench.Editor/Select/SheetView.GeometrySelectShiftClick.cs,58,1585,GeometrySection,Shift-click on a section removes it from the selection
 src/Workbench.Editor/Select/SheetView.GeometrySelectWindow.cs,148,4528,GeometrySection,Left-drag on empty glass adds the sections the window crosses; already-selected stay

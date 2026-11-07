@@ -83,24 +83,18 @@ public partial class SheetView
             if (candidate.Points.Count < 2)
                 continue;
 
-            for (var i = 1; i < candidate.Points.Count; i++)
+            var index = 1;
+            while (index < candidate.Points.Count)
             {
-                if (!TryProject(x, y, candidate.Points[i - 1], candidate.Points[i], out var t, out var projected))
+                if (index + 1 < candidate.Points.Count && ArcEdgePair(candidate.EdgeFlags, index - 1))
+                {
+                    NoteSweep(candidate, index);
+                    index += 2;
                     continue;
+                }
 
-                if (t <= 0 || t >= 1)
-                    continue;
-
-                var dx = x - projected.X;
-                var dy = y - projected.Y;
-                var distance = Math.Sqrt((dx * dx) + (dy * dy)) * scale;
-                if (!double.IsFinite(distance) || distance >= best)
-                    continue;
-
-                best = distance;
-                found = candidate;
-                foundEdge = i - 1;
-                foundPoint = projected;
+                NoteChord(candidate, index - 1, candidate.Points[index - 1], candidate.Points[index]);
+                index++;
             }
         }
 
@@ -111,6 +105,51 @@ public partial class SheetView
         edge = foundEdge;
         point = foundPoint;
         return true;
+
+        void NoteSweep(GeometrySection candidate, int at)
+        {
+            var start = candidate.Points[at - 1];
+            var through = candidate.Points[at];
+            var end = candidate.Points[at + 1];
+            if (TryInteriorSweep(x, y, start, through, end, out var measured, out var projected, out var offset, out var sweep))
+            {
+                var distance = sweep * scale;
+                if (!double.IsFinite(distance) || distance >= best)
+                    return;
+
+                best = distance;
+                found = candidate;
+                foundEdge = at - 1 + offset;
+                foundPoint = projected;
+                return;
+            }
+
+            if (measured)
+                return;
+
+            NoteChord(candidate, at - 1, start, through);
+            NoteChord(candidate, at, through, end);
+        }
+
+        void NoteChord(GeometrySection candidate, int at, GeometryPoint start, GeometryPoint end)
+        {
+            if (!TryProject(x, y, start, end, out var t, out var projected))
+                return;
+
+            if (t <= 0 || t >= 1)
+                return;
+
+            var dx = x - projected.X;
+            var dy = y - projected.Y;
+            var distance = Math.Sqrt((dx * dx) + (dy * dy)) * scale;
+            if (!double.IsFinite(distance) || distance >= best)
+                return;
+
+            best = distance;
+            found = candidate;
+            foundEdge = at;
+            foundPoint = projected;
+        }
     }
 
     private bool HitInsertVertex(double x, double y)
@@ -138,6 +177,33 @@ public partial class SheetView
             return 1;
 
         return scale;
+    }
+
+    private static bool TryInteriorSweep(
+        double x,
+        double y,
+        GeometryPoint start,
+        GeometryPoint through,
+        GeometryPoint end,
+        out bool measured,
+        out GeometryPoint projected,
+        out int edgeOffset,
+        out double distance)
+    {
+        measured = GeometryLength.TrySweep(
+            x,
+            y,
+            start,
+            through,
+            end,
+            out projected,
+            out edgeOffset,
+            out var along,
+            out distance);
+        if (!measured)
+            return false;
+
+        return along > 0 && along < 1 && double.IsFinite(distance);
     }
 
     private static bool TryProject(

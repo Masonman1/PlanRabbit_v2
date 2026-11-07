@@ -176,6 +176,6 @@ Scanned Masonman1/PlanRabbit at f3a0e284. A rule is what the user sees, or what 
 
 ## Packet
 
-- Delete point, Break, and Add arc point do the edit and the sheet shows it.
-- Files: src/Workbench.Editor/Select/SheetView.GeometryContext.cs, src/Workbench.Editor/Select/SheetView.GeometryEdgeContext.cs, src/Workbench.Editor/Select/SheetView.GeometryPointEdit.cs, files.csv, .ai/HANDOFF.md, .ai/STATUS.md
+- A click on the painted arc hits that edge. The length of that edge is the sweep.
+- Files: src/Workbench.Editor/Select/SheetView.GeometrySelectClick.cs, src/Workbench.Editor/Select/SheetView.GeometryPointInsert.cs, src/Workbench.Editor/Select/SheetView.GeometryEdgeContext.cs, src/Workbench.Domain/GeometryLength.cs, files.csv, .ai/HANDOFF.md, .ai/STATUS.md
 - Deviation: none
