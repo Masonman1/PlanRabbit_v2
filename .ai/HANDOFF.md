@@ -1,3 +1,3 @@
-- Last completed: An arc and a circle store an edge flag and paint as a curve.
-- Files touched in that change: src/Workbench.Editor/Record/SheetView.GeometryRecordArc.cs, src/Workbench.Editor/Record/SheetView.GeometryRecordCircle.cs, src/Workbench.Editor/Record/SheetView.GeometryFinishClick.cs, src/Workbench.Editor/Paint/SheetView.PaintSections.cs, src/Workbench.Editor/Paint/SheetView.PaintDraft.cs, files.csv, .ai/HANDOFF.md, .ai/STATUS.md.
+- Last completed: Two clicks make a rectangle. Finish writes the section. Paint draws the rectangle.
+- Files touched in that change: src/Workbench.Editor/Record/SheetView.GeometryRecordBox.cs, src/Workbench.Editor/Record/SheetView.GeometryFinishClick.cs, src/Workbench.Editor/Paint/SheetView.PaintDraft.cs, src/Workbench.Editor/Paint/SheetView.PaintSections.cs, files.csv, .ai/HANDOFF.md, .ai/STATUS.md.
 - Deviation: none

@@ -1,4 +1,5 @@
 using System.Windows;
+using System.Windows.Input;
 using System.Windows.Media;
 using Workbench.Domain;
 
@@ -34,6 +35,33 @@ public partial class SheetView
         var pen = new Pen(Brushes.Black, 1);
         pen.Freeze();
 
+        if (DraftKind == BoxKind)
+        {
+            if (TryOpenBox(out var first, out var opposite))
+                drawingContext.DrawRectangle(null, pen, BoxRect(first, opposite));
+        }
+        else
+        {
+            PaintOpenLine(drawingContext, pen);
+        }
+
+        ReadCalibrateView(out var scale, out _, out _);
+        if (scale <= 0 || !double.IsFinite(scale))
+            scale = 1;
+
+        var markPen = new Pen(Brushes.Black, 1 / scale);
+        markPen.Freeze();
+        var size = 8 / scale;
+        var half = size / 2;
+        foreach (var point in Draft.Points)
+        {
+            var mark = new Rect(point.X - half, point.Y - half, size, size);
+            drawingContext.DrawRectangle(Brushes.White, markPen, mark);
+        }
+    }
+
+    private void PaintOpenLine(DrawingContext drawingContext, Pen pen)
+    {
         var liveThrough = _arcPhase == ArcEndPhase ? Draft.Points.Count - 1 : -1;
         for (var i = 1; i < Draft.Points.Count; i++)
         {
@@ -72,19 +100,30 @@ public partial class SheetView
                     new Point(rubberBandEnd.X, rubberBandEnd.Y));
             }
         }
+    }
 
-        ReadCalibrateView(out var scale, out _, out _);
-        if (scale <= 0 || !double.IsFinite(scale))
-            scale = 1;
-
-        var markPen = new Pen(Brushes.Black, 1 / scale);
-        markPen.Freeze();
-        var size = 8 / scale;
-        var half = size / 2;
-        foreach (var point in Draft.Points)
+    private bool TryOpenBox(out GeometryPoint first, out GeometryPoint opposite)
+    {
+        first = Draft.Points[0];
+        opposite = default;
+        if (Draft.Points.Count >= 2)
         {
-            var mark = new Rect(point.X - half, point.Y - half, size, size);
-            drawingContext.DrawRectangle(Brushes.White, markPen, mark);
+            opposite = Draft.Points[1];
+            return first.X != opposite.X && first.Y != opposite.Y;
         }
+
+        if (!IsMouseOver)
+            return false;
+
+        var page = ViewToPage(Mouse.GetPosition(this));
+        opposite = BoxCorner(page.X, page.Y);
+        return first.X != opposite.X && first.Y != opposite.Y;
+    }
+
+    private static Rect BoxRect(GeometryPoint first, GeometryPoint opposite)
+    {
+        return new Rect(
+            new Point(Math.Min(first.X, opposite.X), Math.Min(first.Y, opposite.Y)),
+            new Point(Math.Max(first.X, opposite.X), Math.Max(first.Y, opposite.Y)));
     }
 }

@@ -19,6 +19,12 @@ public partial class SheetView
                 continue;
 
             var pen = Selection.Contains(section) ? chosen : plain;
+            if (TryStoredBox(section, out var box))
+            {
+                drawingContext.DrawRectangle(null, pen, box);
+                continue;
+            }
+
             var index = 1;
             while (index < section.Points.Count)
             {
@@ -40,6 +46,33 @@ public partial class SheetView
                 index++;
             }
         }
+    }
+
+    private static bool TryStoredBox(GeometrySection section, out Rect rect)
+    {
+        rect = default;
+        var points = section.Points;
+        if (points.Count != 5 || section.EdgeFlags.Count != 0)
+            return false;
+
+        var first = points[0];
+        var opposite = points[2];
+        if (first.X == opposite.X || first.Y == opposite.Y)
+            return false;
+
+        if (points[1].X != opposite.X || points[1].Y != first.Y)
+            return false;
+
+        if (points[3].X != first.X || points[3].Y != opposite.Y)
+            return false;
+
+        if (points[4].X != first.X || points[4].Y != first.Y)
+            return false;
+
+        rect = new Rect(
+            new Point(Math.Min(first.X, opposite.X), Math.Min(first.Y, opposite.Y)),
+            new Point(Math.Max(first.X, opposite.X), Math.Max(first.Y, opposite.Y)));
+        return true;
     }
 
     private void DrawArcEdge(

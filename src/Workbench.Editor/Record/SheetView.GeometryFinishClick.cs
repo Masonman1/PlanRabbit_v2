@@ -20,10 +20,15 @@ public partial class SheetView
         {
             PageId = pageId
         };
-        foreach (var point in Draft.Points)
-            section.Points.Add(point);
+        if (DraftKind == BoxKind && Draft.Points.Count == 2)
+            AddBoxCorners(section);
+        else
+        {
+            foreach (var point in Draft.Points)
+                section.Points.Add(point);
 
-        AddArcEdgeFlags(section);
+            AddArcEdgeFlags(section);
+        }
 
         var kept = false;
         var store = JobGeometryStore();
@@ -129,6 +134,17 @@ public partial class SheetView
             return false;
 
         return ArmedToolId == LinearToolId && DraftKind != BoxKind;
+    }
+
+    private void AddBoxCorners(GeometrySection section)
+    {
+        var first = Draft.Points[0];
+        var opposite = Draft.Points[1];
+        section.Points.Add(first);
+        section.Points.Add(new GeometryPoint(opposite.X, first.Y));
+        section.Points.Add(opposite);
+        section.Points.Add(new GeometryPoint(first.X, opposite.Y));
+        section.Points.Add(first);
     }
 
     private void AddArcEdgeFlags(GeometrySection section)

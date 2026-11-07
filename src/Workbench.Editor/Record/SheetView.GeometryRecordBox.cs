@@ -26,6 +26,7 @@ public partial class SheetView
 
         Draft.Points.Add(corner);
         Draft.RubberBandEnd = null;
+        FinishFreehandDraft();
     }
 
     private void AttachBoxInput()
@@ -46,6 +47,8 @@ public partial class SheetView
         GeometryRecordBox(page.X, page.Y);
         if (count < 2)
             e.Handled = true;
+
+        _pageStroke?.InvalidateVisual();
     }
 
     private GeometryPoint BoxCorner(double x, double y)
