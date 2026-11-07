@@ -18,12 +18,18 @@ public partial class SheetView
             return;
         }
 
-        if (SnapCrossing(x, y) is GeometryPoint crossing)
-            Draft.RubberBandEnd = crossing;
+        GeometryPoint end;
+        var ortho = Ortho(x, y);
+        if (ortho.X != x || ortho.Y != y)
+            end = ortho;
+        else if (SnapCrossing(x, y) is GeometryPoint crossing)
+            end = crossing;
         else if (SnapEdge(x, y) is GeometryPoint meeting)
-            Draft.RubberBandEnd = meeting;
+            end = meeting;
         else
-            Draft.RubberBandEnd = GeometryGuideLock(x, y);
+            end = GeometryGuideLock(x, y);
+
+        Draft.RubberBandEnd = end;
     }
 
     private void AttachRecordMove()

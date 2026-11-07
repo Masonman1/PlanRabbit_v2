@@ -7,6 +7,8 @@ public partial class SheetView
 {
     private const string LinearToolId = "Linear";
 
+    private const double VertexSnapViewPixels = 8;
+
     public string ArmedToolId { get; set; } = "";
 
     public GeometryDraft Draft { get; private set; } = new();
@@ -16,25 +18,23 @@ public partial class SheetView
         if (ArmedToolId != LinearToolId)
             return;
 
+        GeometryPoint point;
         if (TrySnapVertex(x, y, out var vertex))
+            point = vertex;
+        else
         {
-            Draft.Points.Add(vertex);
-            return;
+            var ortho = Ortho(x, y);
+            if (ortho.X != x || ortho.Y != y)
+                point = ortho;
+            else if (SnapCrossing(x, y) is GeometryPoint crossing)
+                point = crossing;
+            else if (SnapEdge(x, y) is GeometryPoint meeting)
+                point = meeting;
+            else
+                point = GeometryGuideLock(x, y);
         }
 
-        if (SnapCrossing(x, y) is GeometryPoint crossing)
-        {
-            Draft.Points.Add(crossing);
-            return;
-        }
-
-        if (SnapEdge(x, y) is GeometryPoint meeting)
-        {
-            Draft.Points.Add(meeting);
-            return;
-        }
-
-        Draft.Points.Add(GeometryGuideLock(x, y));
+        Draft.Points.Add(point);
     }
 
     private void AttachFreehandInput()
@@ -66,24 +66,31 @@ public partial class SheetView
         if (!VertexSnap)
             return false;
 
-        var snapped = Snap(x, y);
+        ReadCalibrateView(out var scale, out _, out _);
+        if (scale <= 0 || !double.IsFinite(scale))
+            scale = 1;
+
+        GeometryPoint? nearest = null;
+        var nearestDistance = double.PositiveInfinity;
         foreach (var section in Sections)
         {
             foreach (var point in section.Points)
             {
-                if (point != snapped)
-                    continue;
-
                 var dx = point.X - x;
                 var dy = point.Y - y;
-                if (Math.Sqrt((dx * dx) + (dy * dy)) <= 10)
-                {
-                    vertex = snapped;
-                    return true;
-                }
+                var viewDistance = Math.Sqrt((dx * dx) + (dy * dy)) * scale;
+                if (!double.IsFinite(viewDistance) || viewDistance > VertexSnapViewPixels || viewDistance >= nearestDistance)
+                    continue;
+
+                nearestDistance = viewDistance;
+                nearest = point;
             }
         }
 
-        return false;
+        if (nearest is not GeometryPoint hit)
+            return false;
+
+        vertex = hit;
+        return true;
     }
 }
