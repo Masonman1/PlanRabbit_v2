@@ -1,4 +1,4 @@
-Last completed: A stored section is selectable. Click selects it. The selected section paints differently.
+Last completed: After the first click while Linear is armed, the line rubber-bands to the pointer.
 Next allowed: wait for Jim
-Files: src/Workbench.Editor/Select/SheetView.GeometrySelectClick.cs, src/Workbench.Editor/Paint/SheetView.PaintSections.cs, files.csv, .ai/HANDOFF.md, .ai/STATUS.md
+Files: src/Workbench.Editor/Record/SheetView.GeometryRecordMove.cs, src/Workbench.Editor/Record/SheetView.GeometryRecordTyped.cs, files.csv, .ai/HANDOFF.md, .ai/STATUS.md
 Deviation: none
