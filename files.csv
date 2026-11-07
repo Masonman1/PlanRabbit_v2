@@ -68,7 +68,7 @@ src/Workbench.Editor/Catalog/AddProperty.cs,228,6807,PropertyKey,Add property as
 src/Workbench.Editor/Catalog/CopyTool.cs,197,5727,ToolTemplate,Copy on a default tool asks for a name and copies kind and ToolBag; kind is fixed
 src/Workbench.Editor/Catalog/SaveDefaultTool.cs,94,2950,ToolTemplate,Save on a default tool pushes only missing keys to custom tools of the same kind; formula save writes Definition and does not push to instances
 src/Workbench.Editor/Guide/SheetView.GeometryGuide.cs,200,6282,GeometrySection,Guidelines arm after a 400 ms dwell on a vertex while recording and Snap is on
-src/Workbench.Editor/Guide/SheetView.GeometryGuideLock.cs,51,1613,GeometryDraft,A green line locks the pointer onto that line
+src/Workbench.Editor/Guide/SheetView.GeometryGuideLock.cs,118,3602,GeometryDraft,A green line locks the pointer onto that line
 src/Workbench.Editor/Job/AddPages.xaml,64,2180,,
 src/Workbench.Editor/Job/AddPages.xaml.cs,256,5771,,
 src/Workbench.Editor/Job/BlankPage.xaml,85,2856,,
@@ -147,7 +147,7 @@ src/Workbench.Editor/Paint/SheetView.OverlayCache.cs,107,2680,Overlay resident c
 src/Workbench.Editor/Paint/SheetView.OverlayCard.cs,104,3328,Overlay card,
 src/Workbench.Editor/Paint/SheetView.OverlayScale.cs,486,13497,Overlay scale,
 src/Workbench.Editor/Paint/SheetView.OverlayStretch.cs,244,7488,Overlay stretch,
-src/Workbench.Editor/Paint/SheetView.PaintDraft.cs,129,4250,GeometryDraft,The open draft and rubber-band are painted while recording
+src/Workbench.Editor/Paint/SheetView.PaintDraft.cs,155,5054,GeometryDraft,The open draft and rubber-band are painted while recording
 src/Workbench.Editor/Paint/SheetView.PaintHover.cs,251,8111,Edge hover,While recording is off a pointer within 8 view pixels of one stored edge paints a static orange dash on that segment
 src/Workbench.Editor/Paint/SheetView.PaintSections.cs,373,11226,GeometrySection,Stored sections are painted from the loaded Geometry rows
 src/Workbench.Editor/Paint/SheetView.PaintVertices.cs,78,2381,GeometrySection,Vertex marks are painted for every Geometry point
@@ -170,7 +170,7 @@ src/Workbench.Editor/Record/SheetView.GeometryRecordBox.cs,64,1592,GeometryDraft
 src/Workbench.Editor/Record/SheetView.GeometryRecordCancel.cs,12,203,GeometryDraft,Esc disarms the tool and drops the open draft with no write
 src/Workbench.Editor/Record/SheetView.GeometryRecordCircle.cs,48,1358,GeometryDraft,An end on the start stores a full circle and finishes
 src/Workbench.Editor/Record/SheetView.GeometryRecordClick.cs,96,2728,GeometryDraft,Left-click on the sheet adds one point to the open draft
-src/Workbench.Editor/Record/SheetView.GeometryRecordMove.cs,87,2637,GeometryDraft,Pointer move while recording draws the rubber-band from the last point
+src/Workbench.Editor/Record/SheetView.GeometryRecordMove.cs,92,2781,GeometryDraft,Pointer move while recording draws the rubber-band from the last point
 src/Workbench.Editor/Record/SheetView.GeometryRecordTyped.cs,224,6364,GeometryDraft,An arrow key opens Add Line; OK adds one point from the last point by the typed distance and angle
 src/Workbench.Editor/Scale/CalibrateDialog.cs,85,2276,calibrate dialog,
 src/Workbench.Editor/Scale/ScalePresets.cs,294,9553,PageScale,Scale menu lists Architectural Engineer and Ratio presets; calibrate dialog accepts digits and a fraction
@@ -187,12 +187,12 @@ src/Workbench.Editor/Select/SheetView.GeometrySelectClick.cs,208,6166,GeometrySe
 src/Workbench.Editor/Select/SheetView.GeometrySelectControlClick.cs,58,1641,GeometrySection,Control-click on a section adds it to the selection
 src/Workbench.Editor/Select/SheetView.GeometrySelectShiftClick.cs,58,1585,GeometrySection,Shift-click on a section removes it from the selection
 src/Workbench.Editor/Select/SheetView.GeometrySelectWindow.cs,148,4528,GeometrySection,Left-drag on empty glass adds the sections the window crosses; already-selected stay
-src/Workbench.Editor/Select/SheetView.GeometryVertexDrag.cs,430,12200,GeometrySection,Drag a vertex past 5 view pixels and release to store the new point; release inside 5 view pixels writes nothing
+src/Workbench.Editor/Select/SheetView.GeometryVertexDrag.cs,476,13759,GeometrySection,Drag a vertex past 5 view pixels and release to store the new point; release inside 5 view pixels writes nothing
 src/Workbench.Editor/SheetView.TabMenu.cs,87,2553,,
 src/Workbench.Editor/SheetView.xaml,12,505,,
 src/Workbench.Editor/SheetView.xaml.cs,11,176,,
 src/Workbench.Editor/Snap/SheetView.Snap.cs,37,954,GeometrySection,Vertex snap is on or off; when on a click near a vertex lands on that vertex
-src/Workbench.Editor/Snap/SheetView.SnapCrossing.cs,67,1880,GeometrySection,If no vertex is inside range two green guidelines that cross inside it store the crossing
+src/Workbench.Editor/Snap/SheetView.SnapCrossing.cs,90,2399,GeometrySection,If no vertex is inside range two green guidelines that cross inside it store the crossing
 src/Workbench.Editor/Snap/SheetView.SnapEdge.cs,259,7033,GeometrySection,A rubber-band or green guideline that meets a stored edge inside the range stores that meeting
 src/Workbench.Editor/Tool/MainWindow.ToolArm.cs,18,366,GeometryDraft,Linear tool arm sets the armed tool and starts a new draft
 src/Workbench.Editor/Tool/MainWindow.ToolDisarm.cs,51,1046,GeometryDraft,Esc while armed disarms the tool and drops the draft

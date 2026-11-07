@@ -12,7 +12,30 @@ public partial class SheetView
         if (ArmedToolId != LinearToolId || !VertexSnap)
             return null;
 
-        if (VertexInsideSnapRange(x, y) || Guidelines.Count < 2)
+        if (VertexInsideSnapRange(x, y))
+            return null;
+
+        return TwoLineCrossing(x, y);
+    }
+
+    private GeometryPoint? CrossingMark(double x, double y)
+    {
+        if (SnapCrossing(x, y) is not GeometryPoint crossing)
+            return null;
+
+        if (DraftKind == BoxKind || _arcPhase != 0)
+            return crossing;
+
+        var ortho = Ortho(x, y);
+        if (ortho.X != x || ortho.Y != y)
+            return null;
+
+        return crossing;
+    }
+
+    private GeometryPoint? TwoLineCrossing(double x, double y)
+    {
+        if (Guidelines.Count < 2)
             return null;
 
         var older = Guidelines[0];

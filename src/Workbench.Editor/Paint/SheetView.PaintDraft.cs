@@ -30,7 +30,10 @@ public partial class SheetView
         }
 
         if (Draft.Points.Count == 0)
+        {
+            PaintCrossingMark(drawingContext);
             return;
+        }
 
         var pen = new Pen(Brushes.Black, 1);
         pen.Freeze();
@@ -58,6 +61,29 @@ public partial class SheetView
             var mark = new Rect(point.X - half, point.Y - half, size, size);
             drawingContext.DrawRectangle(Brushes.White, markPen, mark);
         }
+
+        PaintCrossingMark(drawingContext);
+    }
+
+    private void PaintCrossingMark(DrawingContext drawingContext)
+    {
+        if (!IsMouseOver)
+            return;
+
+        var page = ViewToPage(Mouse.GetPosition(this));
+        if (CrossingMark(page.X, page.Y) is not GeometryPoint crossing)
+            return;
+
+        ReadCalibrateView(out var scale, out _, out _);
+        if (scale <= 0 || !double.IsFinite(scale))
+            scale = 1;
+
+        var markPen = new Pen(Brushes.Black, 1 / scale);
+        markPen.Freeze();
+        var size = 8 / scale;
+        var half = size / 2;
+        var mark = new Rect(crossing.X - half, crossing.Y - half, size, size);
+        drawingContext.DrawRectangle(Brushes.Red, markPen, mark);
     }
 
     private void PaintOpenLine(DrawingContext drawingContext, Pen pen)

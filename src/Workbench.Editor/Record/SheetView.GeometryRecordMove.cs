@@ -20,15 +20,20 @@ public partial class SheetView
         }
 
         GeometryPoint end;
-        var ortho = Ortho(x, y);
-        if (ortho.X != x || ortho.Y != y)
-            end = ortho;
-        else if (SnapCrossing(x, y) is GeometryPoint crossing)
-            end = crossing;
-        else if (SnapEdge(x, y) is GeometryPoint meeting)
-            end = meeting;
+        if (TrySnapVertex(x, y, out var vertex))
+            end = vertex;
         else
-            end = GeometryGuideLock(x, y);
+        {
+            var ortho = Ortho(x, y);
+            if (ortho.X != x || ortho.Y != y)
+                end = ortho;
+            else if (SnapCrossing(x, y) is GeometryPoint crossing)
+                end = crossing;
+            else if (SnapEdge(x, y) is GeometryPoint meeting)
+                end = meeting;
+            else
+                end = GeometryGuideLock(x, y);
+        }
 
         Draft.RubberBandEnd = end;
     }

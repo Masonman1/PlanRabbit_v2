@@ -27,7 +27,7 @@ Scanned Masonman1/PlanRabbit at f3a0e284. A rule is what the user sees, or what 
 - A box with one corner shows the four sides of the rectangle out to that end. Current: src/Workbench.Editor/Paint/SheetView.PaintDraft.cs
 - While a through-point is waiting, that open end is the arc and the straight band stays off. The pointer on the start is the full circle. A miss of the circle hides the arc. Current: src/Workbench.Editor/Paint/SheetView.PaintDraft.cs
 - Snap on puts an orange marker on the vertex the click would use. A miss and Snap off remove it. The marker is not stored and not hit-tested. Current: none
-- A bright red mark, the size of a selected vertex, sits on the crossing the click would use. It paints above the rubber band. A vertex inside the aperture, a miss, Snap off, and a dropped line remove it. Current: none
+- A bright red mark, the size of a selected vertex, sits on the crossing the click would use. It paints above the rubber band. A vertex inside the aperture, a miss, Snap off, and a dropped line remove it. Current: src/Workbench.Editor/Paint/SheetView.PaintDraft.cs
 - The click and the band use a stored vertex inside the aperture first. Two green lines that cross inside the aperture are next, then a green line or the rubber band meeting a stored edge, then a green line meeting the ortho ray. A green line otherwise holds the point on that line. No green line leaves it on the nearest checked angle from the last draft point. The first point, a box, and an arc click do not take that angle. Snap off, the click is the pointer. Current: none
 
 ## src/Workbench.Editor/SheetView.Geometry.cs
@@ -48,7 +48,7 @@ Scanned Masonman1/PlanRabbit at f3a0e284. A rule is what the user sees, or what 
 - A miss with no Control or Shift clears the set. Current: src/Workbench.Editor/Select/SheetView.GeometrySelectClear.cs
 - A vertex click stores that point. A box corner stores that corner. A through-point click stores the edge as an arc pick. An edge selects the row and clears the point. Current: none
 - A vertex mark or a through-point mark starts a drag. The row does not have to be selected. The press selects that row and that point. Past the slop the point follows the pointer. Release inside the slop is the click and writes nothing. Recording does not start the drag. Current: none
-- Snap on during that drag uses the nearest stored vertex or through-point inside the point-snap reach. The dragged point is not a target. Snap off leaves the pointer. The stored row waits for the release. Current: none
+- Snap on during that drag uses the nearest stored vertex or through-point inside the point-snap reach. The dragged point is not a target. Snap off leaves the pointer. The stored row waits for the release. Current: src/Workbench.Editor/Select/SheetView.GeometryVertexDrag.cs
 - Release on a freehand or closed vertex stores that point. Release on a box corner stretches the box. The opposite corner stays, and the other two follow page X and page Y. A flat box leaves the row as it was. Release on a through-point stores that arc. A collapsed arc leaves the row as it was. Current: none
 - While recording is off, a double-click on a vertex deletes that point. A freehand or closed row left with fewer than two points is removed. Current: src/Workbench.Editor/Select/SheetView.GeometryPointEdit.cs
 - A box double-click becomes a closed row of the other three corners. A through-point double-click straightens that edge and the vertices stay. Current: none
@@ -176,6 +176,6 @@ Scanned Masonman1/PlanRabbit at f3a0e284. A rule is what the user sees, or what 
 
 ## Packet
 
-- A click on the painted arc hits that edge. The length of that edge is the sweep.
-- Files: src/Workbench.Editor/Select/SheetView.GeometrySelectClick.cs, src/Workbench.Editor/Select/SheetView.GeometryPointInsert.cs, src/Workbench.Editor/Select/SheetView.GeometryEdgeContext.cs, src/Workbench.Domain/GeometryLength.cs, files.csv, .ai/HANDOFF.md, .ai/STATUS.md
+- A drag snaps to another section's point. Two guidelines that cross, and a rubber-band that meets a guideline, are a snap point.
+- Files: src/Workbench.Editor/Select/SheetView.GeometryVertexDrag.cs, src/Workbench.Editor/Guide/SheetView.GeometryGuideLock.cs, src/Workbench.Editor/Snap/SheetView.SnapCrossing.cs, src/Workbench.Editor/Record/SheetView.GeometryRecordMove.cs, src/Workbench.Editor/Paint/SheetView.PaintDraft.cs, files.csv, .ai/HANDOFF.md, .ai/STATUS.md
 - Deviation: none
