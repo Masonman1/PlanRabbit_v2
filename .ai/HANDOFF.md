@@ -58,7 +58,7 @@ Scanned Masonman1/PlanRabbit at f3a0e284. A rule is what the user sees, or what 
 - A double-click while recording finishes the section and does not keep an added point. A last point within the click slop of the point before it is dropped before that finish. A point past the slop stays. Current: src/Workbench.Editor/Record/SheetView.GeometryFinishClick.cs
 - A box finish is that click's own path. Current: src/Workbench.Editor/Record/SheetView.GeometryRecordBox.cs
 - Right-click a vertex, while recording is off, offers Delete point and Break. A miss opens nothing. Current: src/Workbench.Editor/Select/SheetView.GeometryContext.cs
-- Break keeps the piece that starts at the original start selected. The other piece is not. Current: none
+- Break keeps the piece that starts at the original start selected. The other piece is not. Current: src/Workbench.Editor/Select/SheetView.GeometryContext.cs
 - A through-point offers Delete point and Break, and both straighten the edge. The row does not split. Current: none
 - Right-click an edge offers Add point, then Add arc point. A legend hit and recording open nothing. Current: src/Workbench.Editor/Select/SheetView.GeometryEdgeContext.cs
 - Delete, while recording is off, removes every selected section. The selection clears. An empty selection leaves the rows. A text box keeps the key. Recording leaves the rows. Current: src/Workbench.Editor/Select/SheetView.GeometryDeleteKey.cs
@@ -176,6 +176,6 @@ Scanned Masonman1/PlanRabbit at f3a0e284. A rule is what the user sees, or what 
 
 ## Packet
 
-- Ortho releases past 5 degrees. A guideline dwell uses a stored vertex, then a point on the open draft.
-- Files: src/Workbench.Editor/Ortho/SheetView.Ortho.cs, src/Workbench.Editor/Guide/SheetView.GeometryGuide.cs, files.csv, .ai/HANDOFF.md, .ai/STATUS.md
+- Delete point, Break, and Add arc point do the edit and the sheet shows it.
+- Files: src/Workbench.Editor/Select/SheetView.GeometryContext.cs, src/Workbench.Editor/Select/SheetView.GeometryEdgeContext.cs, src/Workbench.Editor/Select/SheetView.GeometryPointEdit.cs, files.csv, .ai/HANDOFF.md, .ai/STATUS.md
 - Deviation: none

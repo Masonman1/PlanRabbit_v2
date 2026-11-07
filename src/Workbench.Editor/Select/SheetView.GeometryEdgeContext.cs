@@ -1,6 +1,10 @@
+using System.Data.Common;
+using System.IO;
+using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
+using Workbench.Data;
 using Workbench.Domain;
 
 namespace Workbench.Editor;
@@ -15,17 +19,24 @@ public partial class SheetView
 
     public bool GeometryEdgeArc(double x, double y)
     {
+        if (ArmedToolId.Length > 0)
+            return false;
+
         if (!HitContextEdge(x, y, out var section, out var edge, out var point) || section is null)
             return false;
 
+        var through = ArcThrough(section.Points[edge], section.Points[edge + 1], point);
         var snapshot = CopyEdgeSection(section);
-        InsertArcPoint(section, edge, point);
+        InsertArcPoint(section, edge, through);
         if (!CommitEdgeSection(section, snapshot))
         {
             CopyEdgeOnto(section, snapshot);
             return false;
         }
 
+        _pageStroke?.InvalidateVisual();
+        if (Window.GetWindow(this) is MainWindow host)
+            host.RefreshInstanceLists();
         return true;
     }
 
@@ -43,7 +54,14 @@ public partial class SheetView
         if (e.Handled || e.ChangedButton != MouseButton.Right)
             return;
 
-        var page = ViewToPage(e.GetPosition(this));
+        if (ArmedToolId.Length > 0)
+            return;
+
+        var view = e.GetPosition(this);
+        if (OnLegendOverlay(view))
+            return;
+
+        var page = ViewToPage(view);
         if (HitEdgeVertex(page.X, page.Y) || !HitContextEdge(page.X, page.Y, out _, out _, out _))
             return;
 
@@ -179,25 +197,71 @@ public partial class SheetView
         section.EdgeFlags.AddRange(flags);
     }
 
+    private static GeometryPoint ArcThrough(GeometryPoint start, GeometryPoint end, GeometryPoint onChord)
+    {
+        var dx = end.X - start.X;
+        var dy = end.Y - start.Y;
+        var length = Math.Sqrt((dx * dx) + (dy * dy));
+        if (length == 0 || !double.IsFinite(length))
+            return onChord;
+
+        // Page Y grows downward, so clockwise of the chord is (-dy, dx).
+        // A hit on the open chord is set off that side by a quarter of the chord.
+        var quarter = length / 4;
+        return new GeometryPoint(
+            onChord.X + ((-dy / length) * quarter),
+            onChord.Y + ((dx / length) * quarter));
+    }
+
     private bool CommitEdgeSection(GeometrySection section, GeometrySection snapshot)
     {
-        var instance = InstanceForEdge(snapshot);
-        if (instance is null)
+        var store = JobGeometryStore();
+        if (store is null)
             return false;
 
         var rate = FeetPerPaperInch(section.PageId);
-        // Write the replacement before deleting the old row so the last section keeps its instance.
-        _geometryStore.WriteSection(instance, section, rate == 0 ? null : rate);
-        _geometryStore.DeleteSection(instance.Id, snapshot);
-        return true;
+        double? scale = rate == 0 ? null : rate;
+        GeometryInstance? instance = null;
+        try
+        {
+            instance = InstanceForEdge(store, snapshot);
+            if (instance is null)
+                return false;
+
+            // Write the replacement before deleting the old row so the last section keeps its instance.
+            store.WriteSection(instance, section, scale);
+            store.DeleteSection(instance.Id, snapshot);
+            return true;
+        }
+        catch (Exception error) when (error is InvalidOperationException
+            or IOException
+            or ArgumentException
+            or DbException)
+        {
+            if (instance is not null)
+                DropEdgeRow(store, instance.Id, section);
+
+            return false;
+        }
     }
 
-    private GeometryInstance? InstanceForEdge(GeometrySection section)
+    private static void DropEdgeRow(GeometryStore store, string instanceId, GeometrySection section)
     {
-        if (_geometryStore is null)
-            return null;
+        try
+        {
+            store.DeleteSection(instanceId, section);
+        }
+        catch (Exception error) when (error is InvalidOperationException
+            or IOException
+            or ArgumentException
+            or DbException)
+        {
+        }
+    }
 
-        foreach (var instance in _geometryStore.LoadJob())
+    private static GeometryInstance? InstanceForEdge(GeometryStore store, GeometrySection section)
+    {
+        foreach (var instance in store.LoadJob())
         {
             foreach (var stored in instance.Sections)
             {

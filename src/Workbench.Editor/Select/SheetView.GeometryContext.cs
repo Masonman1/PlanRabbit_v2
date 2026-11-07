@@ -1,6 +1,10 @@
+using System.Data.Common;
+using System.IO;
+using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
+using Workbench.Data;
 using Workbench.Domain;
 
 namespace Workbench.Editor;
@@ -13,6 +17,9 @@ public partial class SheetView
 
     public bool GeometryBreak(double x, double y)
     {
+        if (ArmedToolId.Length > 0)
+            return false;
+
         if (!HitContextVertex(x, y, out var section, out var index) || section is null)
             return false;
 
@@ -22,16 +29,12 @@ public partial class SheetView
         var snapshot = CopyContextSection(section);
         var piece1 = SliceContext(section, 0, index);
         var piece2 = SliceContext(section, index, section.Points.Count - 1);
-        var instance = InstanceForContext(snapshot);
-        if (instance is null)
+        if (piece1.Points.Count < 2 || piece2.Points.Count < 2)
             return false;
 
-        var rate = FeetPerPaperInch(section.PageId);
-        double? pageScale = rate == 0 ? null : rate;
-        // Write both pieces before deleting the old row so the last section keeps its instance.
-        _geometryStore.WriteSection(instance, piece1, pageScale);
-        _geometryStore.WriteSection(instance, piece2, pageScale);
-        _geometryStore.DeleteSection(instance.Id, snapshot);
+        if (!CommitBreak(piece1, piece2, snapshot))
+            return false;
+
         CopyContextOnto(section, piece1);
         var next = new List<GeometrySection>();
         foreach (var item in Sections)
@@ -42,7 +45,63 @@ public partial class SheetView
         }
 
         Sections = next;
+        if (!Selection.Contains(section))
+            Selection.Add(section);
+
+        _pageStroke?.InvalidateVisual();
+        if (Window.GetWindow(this) is MainWindow host)
+            host.RefreshInstanceLists();
         return true;
+    }
+
+    private bool CommitBreak(GeometrySection piece1, GeometrySection piece2, GeometrySection snapshot)
+    {
+        var store = JobGeometryStore();
+        if (store is null)
+            return false;
+
+        var rate = FeetPerPaperInch(snapshot.PageId);
+        double? scale = rate == 0 ? null : rate;
+        GeometryInstance? instance = null;
+        try
+        {
+            instance = InstanceForContext(store, snapshot);
+            if (instance is null)
+                return false;
+
+            // Write both pieces before deleting the old row so the last section keeps its instance.
+            store.WriteSection(instance, piece1, scale);
+            store.WriteSection(instance, piece2, scale);
+            store.DeleteSection(instance.Id, snapshot);
+            return true;
+        }
+        catch (Exception error) when (error is InvalidOperationException
+            or IOException
+            or ArgumentException
+            or DbException)
+        {
+            if (instance is not null)
+            {
+                DropBreakRow(store, instance.Id, piece2);
+                DropBreakRow(store, instance.Id, piece1);
+            }
+
+            return false;
+        }
+    }
+
+    private static void DropBreakRow(GeometryStore store, string instanceId, GeometrySection section)
+    {
+        try
+        {
+            store.DeleteSection(instanceId, section);
+        }
+        catch (Exception error) when (error is InvalidOperationException
+            or IOException
+            or ArgumentException
+            or DbException)
+        {
+        }
     }
 
     private void ArmVertexContext()
@@ -57,6 +116,9 @@ public partial class SheetView
     private void OnVertexContextUp(object sender, MouseButtonEventArgs e)
     {
         if (e.Handled || e.ChangedButton != MouseButton.Right)
+            return;
+
+        if (ArmedToolId.Length > 0)
             return;
 
         var page = ViewToPage(e.GetPosition(this));
@@ -86,6 +148,7 @@ public partial class SheetView
         var best = double.PositiveInfinity;
         GeometrySection? found = null;
         var foundIndex = -1;
+        var through = false;
         foreach (var candidate in Sections)
         {
             for (var i = 0; i < candidate.Points.Count; i++)
@@ -97,15 +160,25 @@ public partial class SheetView
                 best = distance;
                 found = candidate;
                 foundIndex = i;
+                through = ContextThroughPoint(candidate, i);
             }
         }
 
-        if (found is null || best > ContextVertexHit)
+        if (found is null || best > ContextVertexHit || through)
             return false;
 
         section = found;
         index = foundIndex;
         return true;
+    }
+
+    private static bool ContextThroughPoint(GeometrySection section, int index)
+    {
+        return index > 0
+            && index < section.Points.Count - 1
+            && index < section.EdgeFlags.Count
+            && section.EdgeFlags[index - 1]
+            && section.EdgeFlags[index];
     }
 
     private double ContextViewPixels(double x0, double y0, double x1, double y1)
@@ -141,12 +214,9 @@ public partial class SheetView
         return piece;
     }
 
-    private GeometryInstance? InstanceForContext(GeometrySection section)
+    private static GeometryInstance? InstanceForContext(GeometryStore store, GeometrySection section)
     {
-        if (_geometryStore is null)
-            return null;
-
-        foreach (var instance in _geometryStore.LoadJob())
+        foreach (var instance in store.LoadJob())
         {
             foreach (var stored in instance.Sections)
             {

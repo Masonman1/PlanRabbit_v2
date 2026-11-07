@@ -1,5 +1,8 @@
+using System.Data.Common;
+using System.IO;
 using System.Windows;
 using System.Windows.Input;
+using Workbench.Data;
 using Workbench.Domain;
 
 namespace Workbench.Editor;
@@ -143,11 +146,26 @@ public partial class SheetView
 
     private bool DeleteEditedSection(GeometrySection section)
     {
-        var instance = InstanceForEdit(section);
-        if (instance is null)
+        var store = JobGeometryStore();
+        if (store is null)
             return false;
 
-        _geometryStore.DeleteSection(instance.Id, section);
+        try
+        {
+            var instance = InstanceForEdit(store, section);
+            if (instance is null)
+                return false;
+
+            store.DeleteSection(instance.Id, section);
+        }
+        catch (Exception error) when (error is InvalidOperationException
+            or IOException
+            or ArgumentException
+            or DbException)
+        {
+            return false;
+        }
+
         var next = new List<GeometrySection>();
         foreach (var item in Sections)
         {
@@ -162,23 +180,53 @@ public partial class SheetView
 
     private bool CommitEditSection(GeometrySection section, GeometrySection snapshot)
     {
-        var instance = InstanceForEdit(snapshot);
-        if (instance is null)
+        var store = JobGeometryStore();
+        if (store is null)
             return false;
 
         var rate = FeetPerPaperInch(section.PageId);
-        // Write the replacement before deleting the old row so the last section keeps its instance.
-        _geometryStore.WriteSection(instance, section, rate == 0 ? null : rate);
-        _geometryStore.DeleteSection(instance.Id, snapshot);
-        return true;
+        double? scale = rate == 0 ? null : rate;
+        GeometryInstance? instance = null;
+        try
+        {
+            instance = InstanceForEdit(store, snapshot);
+            if (instance is null)
+                return false;
+
+            // Write the replacement before deleting the old row so the last section keeps its instance.
+            store.WriteSection(instance, section, scale);
+            store.DeleteSection(instance.Id, snapshot);
+            return true;
+        }
+        catch (Exception error) when (error is InvalidOperationException
+            or IOException
+            or ArgumentException
+            or DbException)
+        {
+            if (instance is not null)
+                DropEditRow(store, instance.Id, section);
+
+            return false;
+        }
     }
 
-    private GeometryInstance? InstanceForEdit(GeometrySection section)
+    private static void DropEditRow(GeometryStore store, string instanceId, GeometrySection section)
     {
-        if (_geometryStore is null)
-            return null;
+        try
+        {
+            store.DeleteSection(instanceId, section);
+        }
+        catch (Exception error) when (error is InvalidOperationException
+            or IOException
+            or ArgumentException
+            or DbException)
+        {
+        }
+    }
 
-        foreach (var instance in _geometryStore.LoadJob())
+    private static GeometryInstance? InstanceForEdit(GeometryStore store, GeometrySection section)
+    {
+        foreach (var instance in store.LoadJob())
         {
             foreach (var stored in instance.Sections)
             {

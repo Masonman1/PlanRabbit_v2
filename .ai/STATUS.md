@@ -1,4 +1,4 @@
-Last completed: Ortho releases past 5 degrees. A guideline dwell uses a stored vertex, then a point on the open draft.
+Last completed: Delete point, Break, and Add arc point do the edit and the sheet shows it.
 Next allowed: wait for Jim
-Files: src/Workbench.Editor/Ortho/SheetView.Ortho.cs, src/Workbench.Editor/Guide/SheetView.GeometryGuide.cs, files.csv, .ai/HANDOFF.md, .ai/STATUS.md
+Files: src/Workbench.Editor/Select/SheetView.GeometryContext.cs, src/Workbench.Editor/Select/SheetView.GeometryEdgeContext.cs, src/Workbench.Editor/Select/SheetView.GeometryPointEdit.cs, files.csv, .ai/HANDOFF.md, .ai/STATUS.md
 Deviation: none
