@@ -57,6 +57,10 @@ public partial class SheetView
         else
             GeometryPasteNew(pointer);
 
+        _pageStroke?.InvalidateVisual();
+        if (Window.GetWindow(this) is MainWindow host)
+            host.RefreshInstanceLists();
+
         ShowPasteGhost();
     }
 
