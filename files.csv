@@ -129,7 +129,7 @@ src/Workbench.Editor/Page/Legend.Drag.cs,66,1776,legend-box drag,
 src/Workbench.Editor/Page/Legend.Rows.cs,104,2835,legend rows,
 src/Workbench.Editor/Page/Legend.cs,360,9677,Page,Legend lists linear rows on the page; drag saves box on the page; font clamped; not burned
 src/Workbench.Editor/Page/LevelPage.cs,274,7003,,
-src/Workbench.Editor/Page/PageFitPan.cs,245,5993,Page,Opening a page fits the raster; middle mouse pans; double-click fits only for pan or no session; left button does not scroll
+src/Workbench.Editor/Page/PageFitPan.cs,246,6036,Page,Opening a page fits the raster; middle mouse pans; double-click fits only for pan or no session; left button does not scroll
 src/Workbench.Editor/Page/RenamePages.cs,228,6410,Page,"After a rename the page list shows the new title. The bottom-right frame is zoomed out by half. The dialog opens at the top left of the sheet, not the main window."
 src/Workbench.Editor/Page/RotatePage.cs,178,4684,Rotate and Batch Rotate,
 src/Workbench.Editor/Page/SheetView.Invert.cs,62,1496,Invert on the page image,

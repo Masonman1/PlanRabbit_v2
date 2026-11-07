@@ -157,6 +157,7 @@ public partial class SheetView
         if (e.ChangedButton != MouseButton.Left
             || _shown is null
             || _framingBand
+            || ArmedToolId == LinearToolId
             || !PageFitPan.FitsOnDoubleClick(Session))
         {
             base.OnPreviewMouseDoubleClick(e);
