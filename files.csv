@@ -67,8 +67,8 @@ src/Workbench.Editor/AssemblyInfo.cs,10,643,,
 src/Workbench.Editor/Catalog/AddProperty.cs,228,6807,PropertyKey,Add property asks for key label type and unit; writes PropertyKey and that tool bag only
 src/Workbench.Editor/Catalog/CopyTool.cs,197,5727,ToolTemplate,Copy on a default tool asks for a name and copies kind and ToolBag; kind is fixed
 src/Workbench.Editor/Catalog/SaveDefaultTool.cs,94,2950,ToolTemplate,Save on a default tool pushes only missing keys to custom tools of the same kind; formula save writes Definition and does not push to instances
-src/Workbench.Editor/Guide/SheetView.GeometryGuide.cs,106,3103,GeometrySection,Guidelines arm after a 400 ms dwell on a vertex while recording and Snap is on
-src/Workbench.Editor/Guide/SheetView.GeometryGuideLock.cs,47,1466,GeometryDraft,A green line locks the pointer onto that line
+src/Workbench.Editor/Guide/SheetView.GeometryGuide.cs,110,3259,GeometrySection,Guidelines arm after a 400 ms dwell on a vertex while recording and Snap is on
+src/Workbench.Editor/Guide/SheetView.GeometryGuideLock.cs,51,1613,GeometryDraft,A green line locks the pointer onto that line
 src/Workbench.Editor/Job/AddPages.xaml,64,2180,,
 src/Workbench.Editor/Job/AddPages.xaml.cs,256,5771,,
 src/Workbench.Editor/Job/BlankPage.xaml,85,2856,,
@@ -191,8 +191,8 @@ src/Workbench.Editor/SheetView.TabMenu.cs,87,2553,,
 src/Workbench.Editor/SheetView.xaml,12,505,,
 src/Workbench.Editor/SheetView.xaml.cs,11,176,,
 src/Workbench.Editor/Snap/SheetView.Snap.cs,37,954,GeometrySection,Vertex snap is on or off; when on a click near a vertex lands on that vertex
-src/Workbench.Editor/Snap/SheetView.SnapCrossing.cs,59,1630,GeometrySection,If no vertex is inside range two green guidelines that cross inside it store the crossing
-src/Workbench.Editor/Snap/SheetView.SnapEdge.cs,251,6783,GeometrySection,A rubber-band or green guideline that meets a stored edge inside the range stores that meeting
+src/Workbench.Editor/Snap/SheetView.SnapCrossing.cs,67,1880,GeometrySection,If no vertex is inside range two green guidelines that cross inside it store the crossing
+src/Workbench.Editor/Snap/SheetView.SnapEdge.cs,259,7033,GeometrySection,A rubber-band or green guideline that meets a stored edge inside the range stores that meeting
 src/Workbench.Editor/Tool/MainWindow.ToolArm.cs,18,366,GeometryDraft,Linear tool arm sets the armed tool and starts a new draft
 src/Workbench.Editor/Tool/MainWindow.ToolDisarm.cs,46,959,GeometryDraft,Esc while armed disarms the tool and drops the draft
 src/Workbench.Editor/Tool/MainWindow.ToolPick.cs,223,6141,GeometryDraft,The Linear button opens a pick of the default linear tool then custom linear tools by name; Cancel leaves the tool that was already armed and writes nothing

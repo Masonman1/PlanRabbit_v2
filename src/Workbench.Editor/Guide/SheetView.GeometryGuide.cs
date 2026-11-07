@@ -7,7 +7,7 @@ namespace Workbench.Editor;
 public partial class SheetView
 {
     private const long GuideDwellMilliseconds = 400;
-    private const double GuideVertexPixels = 10;
+    private const double GuideVertexPixels = 8;
 
     private GeometryPoint? _guideDwellVertex;
     private long _guideDwellStartMs;
@@ -76,6 +76,10 @@ public partial class SheetView
 
     private bool TryGuideVertex(double x, double y, out GeometryPoint vertex)
     {
+        ReadCalibrateView(out var scale, out _, out _);
+        if (scale <= 0 || !double.IsFinite(scale))
+            scale = 1;
+
         GeometryPoint? nearest = null;
         var nearestDistance = double.PositiveInfinity;
 
@@ -85,12 +89,12 @@ public partial class SheetView
             {
                 var dx = point.X - x;
                 var dy = point.Y - y;
-                var distance = Math.Sqrt((dx * dx) + (dy * dy));
-                if (distance < nearestDistance)
-                {
-                    nearestDistance = distance;
-                    nearest = point;
-                }
+                var distance = Math.Sqrt((dx * dx) + (dy * dy)) * scale;
+                if (!double.IsFinite(distance) || distance >= nearestDistance)
+                    continue;
+
+                nearestDistance = distance;
+                nearest = point;
             }
         }
 

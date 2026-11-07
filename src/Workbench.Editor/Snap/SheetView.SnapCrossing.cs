@@ -50,10 +50,18 @@ public partial class SheetView
         return false;
     }
 
-    private static double DistanceToCrossing(double x, double y, GeometryPoint point)
+    private double DistanceToCrossing(double x, double y, GeometryPoint point)
     {
+        ReadCalibrateView(out var scale, out _, out _);
+        if (scale <= 0 || !double.IsFinite(scale))
+            scale = 1;
+
         var dx = point.X - x;
         var dy = point.Y - y;
-        return Math.Sqrt((dx * dx) + (dy * dy));
+        var distance = Math.Sqrt((dx * dx) + (dy * dy)) * scale;
+        if (!double.IsFinite(distance))
+            return double.PositiveInfinity;
+
+        return distance;
     }
 }
