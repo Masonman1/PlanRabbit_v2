@@ -117,7 +117,7 @@ src/Workbench.Editor/MainWindow.PageTree.TabView.cs,326,9189,,
 src/Workbench.Editor/MainWindow.PageTree.cs,435,11343,Page,Split MainWindow.PageTree.cs by concern. No behavior changes.
 src/Workbench.Editor/MainWindow.StatusBar.cs,143,4529,Job,OK closes New Job after the folder is created.
 src/Workbench.Editor/MainWindow.Tabs.Drag.cs,215,5975,sheet-tab reorder,
-src/Workbench.Editor/MainWindow.Tabs.Load.cs,172,5009,,Page show loads the raw 8-bit palette sidecar beside the TIFF.
+src/Workbench.Editor/MainWindow.Tabs.Load.cs,178,5139,,Page show loads the raw 8-bit palette sidecar beside the TIFF.
 src/Workbench.Editor/MainWindow.Tabs.New.cs,38,920,,
 src/Workbench.Editor/MainWindow.Tabs.Paste.cs,33,1097,paste between sheets,
 src/Workbench.Editor/MainWindow.Tabs.cs,442,11750,,
@@ -134,7 +134,7 @@ src/Workbench.Editor/Page/RenamePages.cs,228,6410,Page,"After a rename the page 
 src/Workbench.Editor/Page/RotatePage.cs,178,4684,Rotate and Batch Rotate,
 src/Workbench.Editor/Page/SheetView.Invert.cs,62,1496,Invert on the page image,
 src/Workbench.Editor/Page/SheetView.LegendToggle.cs,72,1825,Page,The legend starts off
-src/Workbench.Editor/Page/SheetView.PageOpen.cs,63,1536,GeometryStore.LoadPage,Selecting a page loads its sections and shows the 200 DPI TIFF
+src/Workbench.Editor/Page/SheetView.PageOpen.cs,71,1732,GeometryStore.LoadPage,Selecting a page loads its sections and shows the 200 DPI TIFF
 src/Workbench.Editor/Page/SheetView.PageStroke.cs,69,2068,page outline,
 src/Workbench.Editor/Page/SheetView.PageTransform.cs,351,9924,PageViewTransform,Zoom and pan are a transform of the pixels already in memory
 src/Workbench.Editor/Page/TitleBand.cs,234,6450,Page,While Rename is open the view frames the lower-right quadrant of the page. The page is divided into four equal quadrants. The framed region is the lower right: half the page width and half the page height
@@ -161,7 +161,7 @@ src/Workbench.Editor/Paste/SheetView.GeometryPasteSame.cs,68,1810,GeometryStore.
 src/Workbench.Editor/Properties/InstanceSheet.Length.cs,39,780,GeometryBag,The first row of the instance sheet is Length; its value and formula are blank and cannot be edited; its result is the stored length
 src/Workbench.Editor/Properties/InstanceSheet.Save.cs,12,241,GeometryBag,Save writes the bag values only; it does not write the catalog and does not change the section points or edges
 src/Workbench.Editor/Properties/InstanceSheet.cs,45,1018,GeometryBag,Instance sheet shows bag values as editable and definition formulas as display-only
-src/Workbench.Editor/Record/SheetView.GeometryFinishClick.cs,149,4149,GeometryStore.WriteSection,Double-click or Enter finishes the draft and writes one section
+src/Workbench.Editor/Record/SheetView.GeometryFinishClick.cs,151,4245,GeometryStore.WriteSection,Double-click or Enter finishes the draft and writes one section
 src/Workbench.Editor/Record/SheetView.GeometryFinishLastPoint.cs,59,1849,GeometryDraft,Double-click drops one last point that sits within 5 view pixels of the point before it unless that point ends an arc
 src/Workbench.Editor/Record/SheetView.GeometryRecordArc.cs,140,3382,GeometryDraft,Press A while freehand and at least one vertex is stored; the next click is an arc through-point and the click after that is the end
 src/Workbench.Editor/Record/SheetView.GeometryRecordBox.cs,61,1519,GeometryDraft,A box stores the first click as one corner; the next click stores the opposite corner and finishes; a flat box is refused

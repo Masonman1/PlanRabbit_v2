@@ -54,6 +54,8 @@ public partial class SheetView
         Draft.Points.Clear();
         Draft.RubberBandEnd = null;
         _pageStroke?.InvalidateVisual();
+        if (Window.GetWindow(this) is MainWindow host)
+            host.RefreshInstanceLists();
     }
 
     private void AttachFinishInput()

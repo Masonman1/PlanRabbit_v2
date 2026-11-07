@@ -48,11 +48,17 @@ public partial class MainWindow
         tab.Title.Text = SheetTabTitle(name);
         tab.View.ApplyTemplate();
         tab.View.ShowPageBitmap(frame);
+        tab.View.ShowStoredSections(pageId);
         SheetHost?.UpdateLayout();
         tab.View.FitRaster();
         LastPage.SetShown(pageId);
         _pageTreePlace = place;
         StampSheetPlaces();
+        ReloadInstanceLists();
+    }
+
+    internal void RefreshInstanceLists()
+    {
         ReloadInstanceLists();
     }
 

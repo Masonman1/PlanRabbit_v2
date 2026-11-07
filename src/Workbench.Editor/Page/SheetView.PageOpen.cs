@@ -60,4 +60,12 @@ public partial class SheetView
             return false;
         }
     }
+
+    internal void ShowStoredSections(string pageId)
+    {
+        if (!LoadStoredPage(pageId))
+            Sections = new List<GeometrySection>();
+
+        _pageStroke?.InvalidateVisual();
+    }
 }
