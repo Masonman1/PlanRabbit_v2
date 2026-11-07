@@ -2,7 +2,6 @@ using System.Data.Common;
 using System.IO;
 using System.Windows;
 using System.Windows.Input;
-using System.Windows.Threading;
 using Workbench.Data;
 using Workbench.Domain;
 
@@ -63,15 +62,7 @@ public partial class SheetView
         if (!GeometryPointInsert(page.X, page.Y))
             return;
 
-        HoldInsertFit();
         e.Handled = true;
-    }
-
-    private void HoldInsertFit()
-    {
-        var session = Session;
-        Session = "geometry";
-        Dispatcher.BeginInvoke(DispatcherPriority.Background, new Action(() => Session = session));
     }
 
     private bool HitInsertEdge(double x, double y, out GeometrySection? section, out int edge, out GeometryPoint point)

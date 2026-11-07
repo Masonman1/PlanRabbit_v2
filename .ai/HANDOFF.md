@@ -54,7 +54,7 @@ Scanned Masonman1/PlanRabbit at f3a0e284. A rule is what the user sees, or what 
 - A box double-click becomes a closed row of the other three corners. A through-point double-click straightens that edge and the vertices stay. Current: none
 - A double-click on an edge inserts the point projected onto that edge. A point on either end is refused. A point mark changes nothing. Current: src/Workbench.Editor/Select/SheetView.GeometryPointInsert.cs
 - A box becomes a closed row of its four corners, with the new point on that side. Current: none
-- A double-click that misses is left alone, so the page still fits. Current: none
+- A double-click that misses is left alone, so the page still fits. Current: src/Workbench.Editor/Page/PageFitPan.cs
 - A double-click while recording finishes the section and does not keep an added point. A last point within the click slop of the point before it is dropped before that finish. A point past the slop stays. Current: src/Workbench.Editor/Record/SheetView.GeometryFinishClick.cs
 - A box finish is that click's own path. Current: src/Workbench.Editor/Record/SheetView.GeometryRecordBox.cs
 - Right-click a vertex, while recording is off, offers Delete point and Break. A miss opens nothing. Current: src/Workbench.Editor/Select/SheetView.GeometryContext.cs
@@ -173,3 +173,8 @@ Scanned Masonman1/PlanRabbit at f3a0e284. A rule is what the user sees, or what 
 - An arc start or end moves that vertex. That arc reshapes and its through-point stays. A collapsed arc is refused and the row stays. Current: none
 - A freehand or closed vertex moves that point. The edges that meet there move. Every other point stays. Current: src/Workbench.Editor/Select/SheetView.GeometryVertexDrag.cs
 - Moving every selected row uses the same page-pixel delta, while recording is off. The press has to land on a point or an edge of a row that is already selected. A point wins over an edge. An unselected point or edge changes nothing. Every stored point and every through-point of each selected row shifts. The kind stays. A box stays a box. A closed row stays closed. An unselected row stays where it is. A miss changes nothing. A delta of zero leaves the rows. A delta outside the page-pixel range changes nothing. Current: src/Workbench.Editor/Select/SheetView.GeometrySectionMove.cs
+
+## Packet
+
+- Files: src/Workbench.Editor/Select/SheetView.GeometryPointInsert.cs, src/Workbench.Editor/Select/SheetView.GeometryPointEdit.cs, src/Workbench.Editor/Page/PageFitPan.cs, files.csv, .ai/HANDOFF.md, .ai/STATUS.md
+- Deviation: none

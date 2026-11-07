@@ -164,8 +164,30 @@ public partial class SheetView
             return;
         }
 
+        if (DoubleClickEditsGeometry(e))
+        {
+            base.OnPreviewMouseDoubleClick(e);
+            return;
+        }
+
         FitRaster();
         e.Handled = true;
+    }
+
+    private bool DoubleClickEditsGeometry(MouseButtonEventArgs e)
+    {
+        if (ArmedToolId.Length > 0)
+            return false;
+
+        var view = e.GetPosition(this);
+        if (_calibrating || OnLegendOverlay(view))
+            return false;
+
+        var page = ViewToPage(view);
+        if (HitEditVertex(page.X, page.Y, out _, out _))
+            return true;
+
+        return HitInsertEdge(page.X, page.Y, out _, out _, out _);
     }
 
     private void OnViewLoaded(object sender, RoutedEventArgs e)

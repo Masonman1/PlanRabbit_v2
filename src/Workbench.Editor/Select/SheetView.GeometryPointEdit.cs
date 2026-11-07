@@ -1,5 +1,5 @@
+using System.Windows;
 using System.Windows.Input;
-using System.Windows.Threading;
 using Workbench.Domain;
 
 namespace Workbench.Editor;
@@ -12,20 +12,31 @@ public partial class SheetView
 
     public bool GeometryPointEdit(double x, double y)
     {
+        if (ArmedToolId.Length > 0)
+            return false;
+
         if (!HitEditVertex(x, y, out var section, out var index) || section is null)
             return false;
 
         if (section.Points.Count < 3)
-            return DeleteEditedSection(section);
-
-        var snapshot = CopyEditSection(section);
-        RemoveEditedPoint(section, index);
-        if (!CommitEditSection(section, snapshot))
         {
-            CopyEditOnto(section, snapshot);
-            return false;
+            if (!DeleteEditedSection(section))
+                return false;
+        }
+        else
+        {
+            var snapshot = CopyEditSection(section);
+            RemoveEditedPoint(section, index);
+            if (!CommitEditSection(section, snapshot))
+            {
+                CopyEditOnto(section, snapshot);
+                return false;
+            }
         }
 
+        _pageStroke?.InvalidateVisual();
+        if (Window.GetWindow(this) is MainWindow host)
+            host.RefreshInstanceLists();
         return true;
     }
 
@@ -44,19 +55,18 @@ public partial class SheetView
         if (e.Handled || e.ChangedButton != MouseButton.Left || e.ClickCount < 2)
             return;
 
-        var page = ViewToPage(e.GetPosition(this));
+        if (ArmedToolId.Length > 0)
+            return;
+
+        var view = e.GetPosition(this);
+        if (_calibrating || OnLegendOverlay(view))
+            return;
+
+        var page = ViewToPage(view);
         if (!GeometryPointEdit(page.X, page.Y))
             return;
 
-        HoldEditFit();
         e.Handled = true;
-    }
-
-    private void HoldEditFit()
-    {
-        var session = Session;
-        Session = "geometry";
-        Dispatcher.BeginInvoke(DispatcherPriority.Background, new Action(() => Session = session));
     }
 
     private bool HitEditVertex(double x, double y, out GeometrySection? section, out int index)
