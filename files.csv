@@ -124,7 +124,7 @@ src/Workbench.Editor/MainWindow.Tabs.Paste.cs,33,1097,paste between sheets,
 src/Workbench.Editor/MainWindow.Tabs.cs,442,11750,,
 src/Workbench.Editor/MainWindow.xaml,289,16849,Page,Remove the Page Groups dialog and its menu item. The tree is the only tool.
 src/Workbench.Editor/MainWindow.xaml.cs,151,3645,,
-src/Workbench.Editor/Ortho/SheetView.Ortho.cs,74,2069,GeometryDraft,Ortho locks the rubber-band to 90 degrees and any checked extra angles
+src/Workbench.Editor/Ortho/SheetView.Ortho.cs,71,1994,GeometryDraft,Ortho locks the rubber-band to 90 degrees and any checked extra angles
 src/Workbench.Editor/Page/DeletePage.cs,240,6480,Page,Delete Page removes the page row its sections and a last-section instance bag; TIFF deleted only on confirm and only under pages
 src/Workbench.Editor/Page/Legend.Drag.cs,66,1776,legend-box drag,
 src/Workbench.Editor/Page/Legend.Rows.cs,104,2835,legend rows,
@@ -170,7 +170,7 @@ src/Workbench.Editor/Record/SheetView.GeometryRecordCancel.cs,12,203,GeometryDra
 src/Workbench.Editor/Record/SheetView.GeometryRecordCircle.cs,48,1358,GeometryDraft,An end on the start stores a full circle and finishes
 src/Workbench.Editor/Record/SheetView.GeometryRecordClick.cs,96,2728,GeometryDraft,Left-click on the sheet adds one point to the open draft
 src/Workbench.Editor/Record/SheetView.GeometryRecordMove.cs,87,2637,GeometryDraft,Pointer move while recording draws the rubber-band from the last point
-src/Workbench.Editor/Record/SheetView.GeometryRecordTyped.cs,214,6014,GeometryDraft,An arrow key opens Add Line; OK adds one point from the last point by the typed distance and angle
+src/Workbench.Editor/Record/SheetView.GeometryRecordTyped.cs,224,6364,GeometryDraft,An arrow key opens Add Line; OK adds one point from the last point by the typed distance and angle
 src/Workbench.Editor/Scale/CalibrateDialog.cs,85,2276,calibrate dialog,
 src/Workbench.Editor/Scale/ScalePresets.cs,294,9553,PageScale,Scale menu lists Architectural Engineer and Ratio presets; calibrate dialog accepts digits and a fraction
 src/Workbench.Editor/Scale/SheetView.Scale.cs,52,1417,PageScale,Page scale is set on the current page only
@@ -181,8 +181,8 @@ src/Workbench.Editor/Select/SheetView.GeometryEdgeContext.cs,242,7177,GeometrySe
 src/Workbench.Editor/Select/SheetView.GeometryPointEdit.cs,213,5961,GeometrySection,Double-click a vertex deletes that point; a section left with fewer than two points is removed
 src/Workbench.Editor/Select/SheetView.GeometryPointInsert.cs,286,8228,GeometrySection,Double-click an edge inserts a point
 src/Workbench.Editor/Select/SheetView.GeometrySectionMove.cs,229,6624,GeometrySection,Alt and a left drag on a selected section move every selected section by the same page-pixel amount
-src/Workbench.Editor/Select/SheetView.GeometrySelectClear.cs,12,216,GeometrySection,A click on empty sheet clears the selection; Control or Shift on empty sheet leaves the selection
-src/Workbench.Editor/Select/SheetView.GeometrySelectClick.cs,174,4924,GeometrySection,Left-click on a section selects only that section
+src/Workbench.Editor/Select/SheetView.GeometrySelectClear.cs,13,257,GeometrySection,A click on empty sheet clears the selection; Control or Shift on empty sheet leaves the selection
+src/Workbench.Editor/Select/SheetView.GeometrySelectClick.cs,185,5224,GeometrySection,Left-click on a section selects only that section
 src/Workbench.Editor/Select/SheetView.GeometrySelectControlClick.cs,58,1641,GeometrySection,Control-click on a section adds it to the selection
 src/Workbench.Editor/Select/SheetView.GeometrySelectShiftClick.cs,58,1585,GeometrySection,Shift-click on a section removes it from the selection
 src/Workbench.Editor/Select/SheetView.GeometrySelectWindow.cs,146,4417,GeometrySection,Left-drag on empty glass adds the sections the window crosses; already-selected stay
@@ -194,7 +194,7 @@ src/Workbench.Editor/Snap/SheetView.Snap.cs,37,954,GeometrySection,Vertex snap i
 src/Workbench.Editor/Snap/SheetView.SnapCrossing.cs,67,1880,GeometrySection,If no vertex is inside range two green guidelines that cross inside it store the crossing
 src/Workbench.Editor/Snap/SheetView.SnapEdge.cs,259,7033,GeometrySection,A rubber-band or green guideline that meets a stored edge inside the range stores that meeting
 src/Workbench.Editor/Tool/MainWindow.ToolArm.cs,18,366,GeometryDraft,Linear tool arm sets the armed tool and starts a new draft
-src/Workbench.Editor/Tool/MainWindow.ToolDisarm.cs,46,959,GeometryDraft,Esc while armed disarms the tool and drops the draft
+src/Workbench.Editor/Tool/MainWindow.ToolDisarm.cs,51,1046,GeometryDraft,Esc while armed disarms the tool and drops the draft
 src/Workbench.Editor/Tool/MainWindow.ToolPick.cs,223,6141,GeometryDraft,The Linear button opens a pick of the default linear tool then custom linear tools by name; Cancel leaves the tool that was already armed and writes nothing
 src/Workbench.Editor/Tool/SheetView.GeometryDraftKind.cs,24,482,GeometryDraft,Freehand and Box set the draft kind and drop the open points; the tool stays armed
 src/Workbench.Editor/View/InvertPage.cs,105,2878,Invert toggle,

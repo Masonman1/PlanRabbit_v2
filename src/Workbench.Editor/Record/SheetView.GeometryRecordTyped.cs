@@ -132,7 +132,7 @@ public partial class SheetView
 
     private Window? _typedKeyWindow;
 
-    // Distance is page pixels. Angle is degrees from +X in page space.
+    // Distance is feet on the page scale. Angle is degrees from +X in page space.
     public bool GeometryRecordTyped(double distance, double angleDegrees)
     {
         BindRecordDraft();
@@ -142,11 +142,21 @@ public partial class SheetView
         if (!double.IsFinite(distance) || !double.IsFinite(angleDegrees))
             return false;
 
+        var pageId = ScalePageId();
+        var rate = string.IsNullOrEmpty(pageId) ? 0 : FeetPerPaperInch(pageId);
+        if (!double.IsFinite(rate) || rate <= 0)
+            return false;
+
+        var pixels = distance / rate * 200d;
+        if (!double.IsFinite(pixels))
+            return false;
+
         var last = Draft.Points[^1];
         var radians = angleDegrees * Math.PI / 180d;
         Draft.Points.Add(new GeometryPoint(
-            last.X + (distance * Math.Cos(radians)),
-            last.Y + (distance * Math.Sin(radians))));
+            last.X + (pixels * Math.Cos(radians)),
+            last.Y + (pixels * Math.Sin(radians))));
+        _pageStroke?.InvalidateVisual();
         return true;
     }
 

@@ -8,5 +8,6 @@ public partial class SheetView
             return;
 
         Selection.Clear();
+        _pageStroke?.InvalidateVisual();
     }
 }

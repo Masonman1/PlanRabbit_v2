@@ -109,9 +109,20 @@ public partial class SheetView
         if (ArmedToolId.Length > 0)
             return;
 
+        var modifiers = Keyboard.Modifiers;
+        var control = (modifiers & ModifierKeys.Control) != 0;
+        var shift = (modifiers & ModifierKeys.Shift) != 0;
+        if (!TryNearestSection(x, y, out var nearest) || nearest is null)
+        {
+            GeometrySelectClear(control, shift);
+            return;
+        }
+
+        if (control || shift)
+            return;
+
         Selection.Clear();
-        if (TryNearestSection(x, y, out var nearest) && nearest is not null)
-            Selection.Add(nearest);
+        Selection.Add(nearest);
     }
 
     private bool TryNearestSection(double x, double y, out GeometrySection? nearest)

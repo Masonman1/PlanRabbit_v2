@@ -49,9 +49,6 @@ public partial class SheetView
             }
         }
 
-        if (nearestDelta > 5)
-            return new GeometryPoint(x, y);
-
         var radians = nearestDegrees * Math.PI / 180;
         var cos = Math.Cos(radians);
         var sin = Math.Sin(radians);

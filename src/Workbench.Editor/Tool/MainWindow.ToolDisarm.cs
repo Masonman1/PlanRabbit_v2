@@ -29,11 +29,16 @@ public partial class MainWindow
 
     private void OnToolDisarmKey(object sender, KeyEventArgs e)
     {
-        if (e.Key != Key.Escape || e.Handled || !ToolIsArmed())
+        if (e.Key != Key.Escape || e.Handled)
             return;
 
-        ToolDisarm();
-        e.Handled = true;
+        if (ToolIsArmed())
+        {
+            ToolDisarm();
+            e.Handled = true;
+        }
+
+        Sheet.GeometrySelectClear(false, false);
     }
 
     private bool ToolIsArmed()
