@@ -1,4 +1,4 @@
-Last completed: Page show loads stored sections. Finish refreshes the summary.
+Last completed: Scale writes and reads PageScale so the rate survives restart.
 Next allowed: wait for Jim
-Files: src/Workbench.Editor/Page/SheetView.PageOpen.cs, src/Workbench.Editor/MainWindow.Tabs.Load.cs, src/Workbench.Editor/Record/SheetView.GeometryFinishClick.cs, files.csv, .ai/HANDOFF.md, .ai/STATUS.md
+Files: src/Workbench.Data/PageStore.Scale.cs, src/Workbench.Editor/Scale/SheetView.Scale.cs, src/Workbench.Editor/Page/SheetView.PageOpen.cs, files.csv, .ai/HANDOFF.md, .ai/STATUS.md
 Deviation: none

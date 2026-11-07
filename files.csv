@@ -45,6 +45,7 @@ src/Workbench.Data/PageStore.Delete.cs,155,5144,,
 src/Workbench.Data/PageStore.Level.cs,101,3391,Page.LevelDegrees,
 src/Workbench.Data/PageStore.Rename.cs,395,12183,,
 src/Workbench.Data/PageStore.Rotate.cs,96,2980,,
+src/Workbench.Data/PageStore.Scale.cs,107,3726,PageScale,
 src/Workbench.Data/Workbench.Data.csproj,21,696,,
 src/Workbench.Domain/Class1.cs,6,63,,
 src/Workbench.Domain/Definition.cs,10,193,,
@@ -134,7 +135,7 @@ src/Workbench.Editor/Page/RenamePages.cs,228,6410,Page,"After a rename the page 
 src/Workbench.Editor/Page/RotatePage.cs,178,4684,Rotate and Batch Rotate,
 src/Workbench.Editor/Page/SheetView.Invert.cs,62,1496,Invert on the page image,
 src/Workbench.Editor/Page/SheetView.LegendToggle.cs,72,1825,Page,The legend starts off
-src/Workbench.Editor/Page/SheetView.PageOpen.cs,71,1732,GeometryStore.LoadPage,Selecting a page loads its sections and shows the 200 DPI TIFF
+src/Workbench.Editor/Page/SheetView.PageOpen.cs,72,1766,GeometryStore.LoadPage,Selecting a page loads its sections and shows the 200 DPI TIFF
 src/Workbench.Editor/Page/SheetView.PageStroke.cs,69,2068,page outline,
 src/Workbench.Editor/Page/SheetView.PageTransform.cs,351,9924,PageViewTransform,Zoom and pan are a transform of the pixels already in memory
 src/Workbench.Editor/Page/TitleBand.cs,234,6450,Page,While Rename is open the view frames the lower-right quadrant of the page. The page is divided into four equal quadrants. The framed region is the lower right: half the page width and half the page height
@@ -172,7 +173,7 @@ src/Workbench.Editor/Record/SheetView.GeometryRecordMove.cs,80,2463,GeometryDraf
 src/Workbench.Editor/Record/SheetView.GeometryRecordTyped.cs,214,6014,GeometryDraft,An arrow key opens Add Line; OK adds one point from the last point by the typed distance and angle
 src/Workbench.Editor/Scale/CalibrateDialog.cs,85,2276,calibrate dialog,
 src/Workbench.Editor/Scale/ScalePresets.cs,294,9553,PageScale,Scale menu lists Architectural Engineer and Ratio presets; calibrate dialog accepts digits and a fraction
-src/Workbench.Editor/Scale/SheetView.Scale.cs,19,472,PageScale,Page scale is set on the current page only
+src/Workbench.Editor/Scale/SheetView.Scale.cs,52,1417,PageScale,Page scale is set on the current page only
 src/Workbench.Editor/Scale/SheetView.ScaleCalibrate.cs,110,2970,PageScale,Calibrate is two clicks then an entered length; stored rate is entered feet divided by paper inches
 src/Workbench.Editor/Select/SheetView.GeometryContext.cs,191,5778,GeometrySection,Right-click a vertex and choose Delete point or Break; Break splits the section into two pieces that share that point
 src/Workbench.Editor/Select/SheetView.GeometryDeleteKey.cs,54,1528,GeometryStore.DeleteSection,Delete key removes all selected sections

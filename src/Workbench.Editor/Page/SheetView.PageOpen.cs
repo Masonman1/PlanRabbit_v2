@@ -66,6 +66,7 @@ public partial class SheetView
         if (!LoadStoredPage(pageId))
             Sections = new List<GeometrySection>();
 
+        ApplyStoredScale(pageId);
         _pageStroke?.InvalidateVisual();
     }
 }
