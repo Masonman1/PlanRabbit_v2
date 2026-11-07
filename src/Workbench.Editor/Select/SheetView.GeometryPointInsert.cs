@@ -1,5 +1,9 @@
+using System.Data.Common;
+using System.IO;
+using System.Windows;
 using System.Windows.Input;
 using System.Windows.Threading;
+using Workbench.Data;
 using Workbench.Domain;
 
 namespace Workbench.Editor;
@@ -14,6 +18,9 @@ public partial class SheetView
 
     public bool GeometryPointInsert(double x, double y)
     {
+        if (ArmedToolId.Length > 0)
+            return false;
+
         if (!HitInsertEdge(x, y, out var section, out var edge, out var point) || section is null)
             return false;
 
@@ -25,6 +32,9 @@ public partial class SheetView
             return false;
         }
 
+        _pageStroke?.InvalidateVisual();
+        if (Window.GetWindow(this) is MainWindow host)
+            host.RefreshInstanceLists();
         return true;
     }
 
@@ -42,7 +52,14 @@ public partial class SheetView
         if (e.Handled || e.ChangedButton != MouseButton.Left || e.ClickCount < 2)
             return;
 
-        var page = ViewToPage(e.GetPosition(this));
+        if (ArmedToolId.Length > 0)
+            return;
+
+        var view = e.GetPosition(this);
+        if (_calibrating || OnLegendOverlay(view))
+            return;
+
+        var page = ViewToPage(view);
         if (!GeometryPointInsert(page.X, page.Y))
             return;
 
@@ -178,23 +195,53 @@ public partial class SheetView
 
     private bool CommitInsertSection(GeometrySection section, GeometrySection snapshot)
     {
-        var instance = InstanceForInsert(snapshot);
-        if (instance is null)
+        var store = JobGeometryStore();
+        if (store is null)
             return false;
 
         var rate = FeetPerPaperInch(section.PageId);
-        // Write the replacement before deleting the old row so the last section keeps its instance.
-        _geometryStore.WriteSection(instance, section, rate == 0 ? null : rate);
-        _geometryStore.DeleteSection(instance.Id, snapshot);
-        return true;
+        double? scale = rate == 0 ? null : rate;
+        GeometryInstance? instance = null;
+        try
+        {
+            instance = InstanceForInsert(store, snapshot);
+            if (instance is null)
+                return false;
+
+            // Write the replacement before deleting the old row so the last section keeps its instance.
+            store.WriteSection(instance, section, scale);
+            store.DeleteSection(instance.Id, snapshot);
+            return true;
+        }
+        catch (Exception error) when (error is InvalidOperationException
+            or IOException
+            or ArgumentException
+            or DbException)
+        {
+            if (instance is not null)
+                DropInsertRow(store, instance.Id, section);
+
+            return false;
+        }
     }
 
-    private GeometryInstance? InstanceForInsert(GeometrySection section)
+    private static void DropInsertRow(GeometryStore store, string instanceId, GeometrySection section)
     {
-        if (_geometryStore is null)
-            return null;
+        try
+        {
+            store.DeleteSection(instanceId, section);
+        }
+        catch (Exception error) when (error is InvalidOperationException
+            or IOException
+            or ArgumentException
+            or DbException)
+        {
+        }
+    }
 
-        foreach (var instance in _geometryStore.LoadJob())
+    private static GeometryInstance? InstanceForInsert(GeometryStore store, GeometrySection section)
+    {
+        foreach (var instance in store.LoadJob())
         {
             foreach (var stored in instance.Sections)
             {

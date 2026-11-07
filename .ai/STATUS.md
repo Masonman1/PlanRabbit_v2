@@ -1,4 +1,4 @@
-Last completed: Control-click adds a section, shift-click removes one, and a drag window adds the sections it covers.
+Last completed: A selected section can be edited. Drag a vertex, insert a point, or press Delete.
 Next allowed: wait for Jim
-Files: src/Workbench.Editor/Select/SheetView.GeometrySelectClick.cs, src/Workbench.Editor/Select/SheetView.GeometrySelectControlClick.cs, src/Workbench.Editor/Select/SheetView.GeometrySelectShiftClick.cs, src/Workbench.Editor/Select/SheetView.GeometrySelectWindow.cs, files.csv, .ai/HANDOFF.md, .ai/STATUS.md
+Files: src/Workbench.Editor/Select/SheetView.GeometryVertexDrag.cs, src/Workbench.Editor/Select/SheetView.GeometryPointInsert.cs, src/Workbench.Editor/Select/SheetView.GeometryDeleteKey.cs, files.csv, .ai/HANDOFF.md, .ai/STATUS.md
 Deviation: none

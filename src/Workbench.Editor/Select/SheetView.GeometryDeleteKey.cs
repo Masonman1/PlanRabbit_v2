@@ -1,19 +1,122 @@
+using System.Data.Common;
+using System.IO;
+using System.Windows;
+using System.Windows.Controls.Primitives;
+using System.Windows.Input;
 using Workbench.Domain;
 
 namespace Workbench.Editor;
 
 public partial class SheetView
 {
-    public void GeometryDeleteKey()
+    private bool _deleteKeyHooked;
+
+    private Window? _deleteKeyWindow;
+
+    public bool GeometryDeleteKey()
     {
-        if (Selection.Count == 0)
+        if (ArmedToolId.Length > 0 || Selection.Count == 0)
+            return false;
+
+        var store = JobGeometryStore();
+        if (store is null)
+            return false;
+
+        IReadOnlyList<GeometryInstance> instances;
+        try
+        {
+            instances = store.LoadJob();
+        }
+        catch (Exception error) when (error is InvalidOperationException
+            or IOException
+            or ArgumentException
+            or DbException)
+        {
+            return false;
+        }
+
+        var removed = new List<GeometrySection>();
+        foreach (var section in Selection.ToList())
+        {
+            var instanceId = InstanceIdFor(instances, section);
+            if (instanceId.Length == 0)
+                continue;
+
+            try
+            {
+                store.DeleteSection(instanceId, section);
+            }
+            catch (Exception error) when (error is InvalidOperationException
+                or IOException
+                or ArgumentException
+                or DbException)
+            {
+                continue;
+            }
+
+            removed.Add(section);
+        }
+
+        if (removed.Count == 0)
+            return false;
+
+        var next = new List<GeometrySection>();
+        foreach (var item in Sections)
+        {
+            if (!removed.Contains(item))
+                next.Add(item);
+        }
+
+        Sections = next;
+        Selection.RemoveAll(section => removed.Contains(section));
+        _pageStroke?.InvalidateVisual();
+        if (Window.GetWindow(this) is MainWindow host)
+            host.RefreshInstanceLists();
+        return true;
+    }
+
+    private void ArmDeleteKey()
+    {
+        if (_deleteKeyHooked)
             return;
 
-        var instances = _geometryStore.LoadJob();
-        foreach (var section in Selection)
-            _geometryStore.DeleteSection(InstanceIdFor(instances, section), section);
+        _deleteKeyHooked = true;
+        Loaded += OnDeleteKeyLoaded;
+        if (IsLoaded)
+            OnDeleteKeyLoaded(this, new RoutedEventArgs());
+    }
 
-        Selection.Clear();
+    private void OnDeleteKeyLoaded(object sender, RoutedEventArgs e)
+    {
+        var window = Window.GetWindow(this);
+        if (window is null || ReferenceEquals(window, _deleteKeyWindow))
+            return;
+
+        if (_deleteKeyWindow is not null)
+            _deleteKeyWindow.PreviewKeyDown -= OnDeleteKey;
+
+        _deleteKeyWindow = window;
+        _deleteKeyWindow.PreviewKeyDown += OnDeleteKey;
+    }
+
+    private void OnDeleteKey(object sender, KeyEventArgs e)
+    {
+        if (e.Handled || e.IsRepeat || e.Key != Key.Delete)
+            return;
+
+        if (Keyboard.Modifiers != ModifierKeys.None)
+            return;
+
+        if (Keyboard.FocusedElement is TextBoxBase)
+            return;
+
+        if (Window.GetWindow(this) is MainWindow host && !ReferenceEquals(host.Sheet, this))
+            return;
+
+        if (!GeometryDeleteKey())
+            return;
+
+        e.Handled = true;
     }
 
     private static string InstanceIdFor(IReadOnlyList<GeometryInstance> instances, GeometrySection section)

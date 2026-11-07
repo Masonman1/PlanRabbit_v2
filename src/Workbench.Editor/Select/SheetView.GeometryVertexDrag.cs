@@ -1,5 +1,8 @@
+using System.Data.Common;
+using System.IO;
 using System.Windows;
 using System.Windows.Input;
+using Workbench.Data;
 using Workbench.Domain;
 
 namespace Workbench.Editor;
@@ -30,6 +33,7 @@ public partial class SheetView
         view.ArmPointEdit();
         view.ArmVertexContext();
         view.ArmEdgeContext();
+        view.ArmDeleteKey();
     }
 
     private bool _vertexDragActive;
@@ -40,13 +44,16 @@ public partial class SheetView
 
     public bool GeometryVertexDrag(double startX, double startY, double endX, double endY)
     {
+        if (ArmedToolId.Length > 0)
+            return false;
+
         if (!Finite(startX, startY) || !Finite(endX, endY))
             return false;
 
         if (DragViewPixels(startX, startY, endX, endY) <= VertexDragSlop)
             return false;
 
-        if (!HitDragVertex(startX, startY, out var section, out var index) || section is null)
+        if (!HitSelectedVertex(startX, startY, out var section, out var index) || section is null)
             return false;
 
         var snapshot = CopyDragSection(section);
@@ -57,6 +64,9 @@ public partial class SheetView
             return false;
         }
 
+        _pageStroke?.InvalidateVisual();
+        if (Window.GetWindow(this) is MainWindow host)
+            host.RefreshInstanceLists();
         return true;
     }
 
@@ -73,14 +83,24 @@ public partial class SheetView
 
     private void OnVertexDragDown(object sender, MouseButtonEventArgs e)
     {
-        if (e.Handled || e.ChangedButton != MouseButton.Left || e.ClickCount > 1)
+        if (e.Handled || e.ChangedButton != MouseButton.Left)
             return;
 
-        if ((Keyboard.Modifiers & ModifierKeys.Alt) == ModifierKeys.Alt)
+        if (e.ClickCount > 1)
+        {
+            CancelVertexDrag();
+            return;
+        }
+
+        if (ArmedToolId.Length > 0 || (Keyboard.Modifiers & ModifierKeys.Alt) == ModifierKeys.Alt)
             return;
 
-        var page = ViewToPage(e.GetPosition(this));
-        if (!HitDragVertex(page.X, page.Y, out _, out _))
+        var view = e.GetPosition(this);
+        if (_calibrating || OnLegendOverlay(view))
+            return;
+
+        var page = ViewToPage(view);
+        if (!HitSelectedVertex(page.X, page.Y, out _, out _))
             return;
 
         _vertexDragActive = true;
@@ -109,6 +129,27 @@ public partial class SheetView
     {
         _vertexDragActive = false;
         _vertexDragCaptured = false;
+    }
+
+    private void CancelVertexDrag()
+    {
+        var captured = _vertexDragCaptured;
+        _vertexDragActive = false;
+        _vertexDragCaptured = false;
+        if (captured && IsMouseCaptured)
+            ReleaseMouseCapture();
+    }
+
+    private bool HitSelectedVertex(double x, double y, out GeometrySection? section, out int index)
+    {
+        if (!HitDragVertex(x, y, out section, out index) || section is null || !Selection.Contains(section))
+        {
+            section = null;
+            index = -1;
+            return false;
+        }
+
+        return true;
     }
 
     private bool HitDragVertex(double x, double y, out GeometrySection? section, out int index)
@@ -165,23 +206,53 @@ public partial class SheetView
 
     private bool CommitDragSection(GeometrySection section, GeometrySection snapshot)
     {
-        var instance = InstanceForDrag(snapshot);
-        if (instance is null)
+        var store = JobGeometryStore();
+        if (store is null)
             return false;
 
         var rate = FeetPerPaperInch(section.PageId);
-        // Write the replacement before deleting the old row so the last section keeps its instance.
-        _geometryStore.WriteSection(instance, section, rate == 0 ? null : rate);
-        _geometryStore.DeleteSection(instance.Id, snapshot);
-        return true;
+        double? scale = rate == 0 ? null : rate;
+        GeometryInstance? instance = null;
+        try
+        {
+            instance = InstanceForDrag(store, snapshot);
+            if (instance is null)
+                return false;
+
+            // Write the replacement before deleting the old row so the last section keeps its instance.
+            store.WriteSection(instance, section, scale);
+            store.DeleteSection(instance.Id, snapshot);
+            return true;
+        }
+        catch (Exception error) when (error is InvalidOperationException
+            or IOException
+            or ArgumentException
+            or DbException)
+        {
+            if (instance is not null)
+                DropDragRow(store, instance.Id, section);
+
+            return false;
+        }
     }
 
-    private GeometryInstance? InstanceForDrag(GeometrySection section)
+    private static void DropDragRow(GeometryStore store, string instanceId, GeometrySection section)
     {
-        if (_geometryStore is null)
-            return null;
+        try
+        {
+            store.DeleteSection(instanceId, section);
+        }
+        catch (Exception error) when (error is InvalidOperationException
+            or IOException
+            or ArgumentException
+            or DbException)
+        {
+        }
+    }
 
-        foreach (var instance in _geometryStore.LoadJob())
+    private static GeometryInstance? InstanceForDrag(GeometryStore store, GeometrySection section)
+    {
+        foreach (var instance in store.LoadJob())
         {
             foreach (var stored in instance.Sections)
             {
