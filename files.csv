@@ -156,10 +156,10 @@ src/Workbench.Editor/Paste/MainWindow.Duplicate.cs,126,3115,GeometryStore.WriteI
 src/Workbench.Editor/Paste/SheetView.GeometryPasteCancel.cs,23,452,GeometryPaste,Esc drops the ghost and writes nothing; sections already placed stay
 src/Workbench.Editor/Paste/SheetView.GeometryPasteCorner.cs,55,1162,GeometryPaste,Ctrl cycles the paste corner; a held Ctrl does not cycle
 src/Workbench.Editor/Paste/SheetView.GeometryPasteGhost.cs,274,7625,GeometryPaste,The ghost follows the pointer and is not stored
-src/Workbench.Editor/Paste/SheetView.GeometryPasteKey.cs,86,2176,GeometryPaste,Ctrl+V writes one paste at the pointer and leaves the ghost armed
-src/Workbench.Editor/Paste/SheetView.GeometryPasteNew.cs,72,1978,GeometryStore.WriteInstance,"New-instance paste creates an instance copies the bag once and names it the source name plus "" copy"""
+src/Workbench.Editor/Paste/SheetView.GeometryPasteKey.cs,86,2185,GeometryPaste,Ctrl+V writes one paste at the pointer and leaves the ghost armed
+src/Workbench.Editor/Paste/SheetView.GeometryPasteNew.cs,55,1581,GeometryStore.WriteInstance,"New-instance paste creates an instance copies the bag once and names it the source name plus "" copy"""
 src/Workbench.Editor/Paste/SheetView.GeometryPastePage.cs,45,1057,GeometryPaste,Changing pages leaves the paste armed and the placed copy uses the open page
-src/Workbench.Editor/Paste/SheetView.GeometryPasteSame.cs,68,1810,GeometryStore.WriteSection,Same-instance paste adds the copied sections under the source instance and does not copy the bag
+src/Workbench.Editor/Paste/SheetView.GeometryPasteSame.cs,51,1393,GeometryStore.WriteSection,Same-instance paste adds the copied sections under the source instance and does not copy the bag
 src/Workbench.Editor/Properties/InstanceSheet.Length.cs,39,780,GeometryBag,The first row of the instance sheet is Length; its value and formula are blank and cannot be edited; its result is the stored length
 src/Workbench.Editor/Properties/InstanceSheet.Save.cs,12,241,GeometryBag,Save writes the bag values only; it does not write the catalog and does not change the section points or edges
 src/Workbench.Editor/Properties/InstanceSheet.cs,45,1018,GeometryBag,Instance sheet shows bag values as editable and definition formulas as display-only

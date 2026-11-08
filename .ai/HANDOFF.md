@@ -174,8 +174,15 @@ Scanned Masonman1/PlanRabbit at f3a0e284. A rule is what the user sees, or what 
 - A freehand or closed vertex moves that point. The edges that meet there move. Every other point stays. Current: src/Workbench.Editor/Select/SheetView.GeometryVertexDrag.cs
 - Moving every selected row uses the same page-pixel delta, while recording is off. The press has to land on a point or an edge of a row that is already selected. A point wins over an edge. An unselected point or edge changes nothing. Every stored point and every through-point of each selected row shifts. The kind stays. A box stays a box. A closed row stays closed. An unselected row stays where it is. A miss changes nothing. A delta of zero leaves the rows. A delta outside the page-pixel range changes nothing. Current: src/Workbench.Editor/Select/SheetView.GeometrySectionMove.cs
 
+## Paste
+
+- Paste into the same instance adds a section to that instance. Current: src/Workbench.Editor/Paste/SheetView.GeometryPasteSame.cs
+- Paste as a new instance copies the bag so it can diverge, and adds the section to that new instance. Current: src/Workbench.Editor/Paste/SheetView.GeometryPasteNew.cs
+- The ghost stays armed for another paste. Current: src/Workbench.Editor/Paste/SheetView.GeometryPasteKey.cs
+- Ctrl+V writes that paste. The new section is on the sheet and the summary updates. Current: src/Workbench.Editor/Paste/SheetView.GeometryPasteKey.cs
+
 ## Packet
 
-- A double-click finishes the section at the double-click point. A last point within the click slop of the one before it is dropped.
-- Files: src/Workbench.Editor/Record/SheetView.GeometryFinishClick.cs, files.csv, .ai/HANDOFF.md, .ai/STATUS.md
+- Paste into the same instance and paste as a new instance both write and show.
+- Files: src/Workbench.Editor/Paste/SheetView.GeometryPasteSame.cs, src/Workbench.Editor/Paste/SheetView.GeometryPasteNew.cs, src/Workbench.Editor/Paste/SheetView.GeometryPasteKey.cs, files.csv, .ai/HANDOFF.md, .ai/STATUS.md
 - Deviation: none

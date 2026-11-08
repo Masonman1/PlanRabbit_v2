@@ -58,7 +58,7 @@ public partial class SheetView
             GeometryPasteNew(pointer);
 
         _pageStroke?.InvalidateVisual();
-        if (Window.GetWindow(this) is MainWindow host)
+        if (Application.Current?.MainWindow is MainWindow host)
             host.RefreshInstanceLists();
 
         ShowPasteGhost();
