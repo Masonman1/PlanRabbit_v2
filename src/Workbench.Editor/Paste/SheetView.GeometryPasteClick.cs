@@ -41,7 +41,14 @@ public partial class SheetView
         if (!double.IsFinite(page.X) || !double.IsFinite(page.Y))
             return;
 
-        GeometryPastePage(PasteTargetPage());
+        var target = PasteTargetPage();
+        GeometryPastePage(target);
+        if (!GeometryPasteScale(target))
+        {
+            e.Handled = true;
+            return;
+        }
+
         var keep = (Keyboard.Modifiers & ModifierKeys.Control) == ModifierKeys.Control;
         if (keep)
             _pasteCtrlChord = true;
@@ -54,5 +61,32 @@ public partial class SheetView
         }
 
         e.Handled = true;
+    }
+
+    private bool GeometryPasteScale(string pageId)
+    {
+        if (_paste is not { Armed: true } || string.IsNullOrEmpty(pageId))
+            return false;
+
+        ApplyStoredScale(pageId);
+        var target = FeetPerPaperInch(pageId);
+        if (!double.IsFinite(target) || target <= 0)
+            return false;
+
+        var saw = false;
+        foreach (var section in _paste.Sections)
+        {
+            var sourceId = section.PageId ?? "";
+            if (string.IsNullOrEmpty(sourceId))
+                return false;
+
+            saw = true;
+            ApplyStoredScale(sourceId);
+            var source = FeetPerPaperInch(sourceId);
+            if (!double.IsFinite(source) || source != target)
+                return false;
+        }
+
+        return saw;
     }
 }

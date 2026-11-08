@@ -189,9 +189,16 @@ Scanned Masonman1/PlanRabbit at f3a0e284. A rule is what the user sees, or what 
 - The page you left does not gain the section. Current: src/Workbench.Editor/Paste/SheetView.GeometryPastePage.cs
 - An armed paste survives into a second window of the same job. The ghost follows. The click pastes on the page that window shows. Current: src/Workbench.Editor/MainWindow.Tabs.Paste.cs
 - The window you left does not gain the section. Current: src/Workbench.Editor/Paste/SheetView.GeometryPastePage.cs
+- Paste to a page with no scale is refused. The ghost stays. Nothing is written. Current: src/Workbench.Editor/Paste/SheetView.GeometryPasteClick.cs
+- Paste to a page whose scale is not the source page's scale is refused. The ghost stays. Nothing is written. Current: src/Workbench.Editor/Paste/SheetView.GeometryPasteClick.cs
+- The same scale still pastes. Current: src/Workbench.Editor/Paste/SheetView.GeometryPasteClick.cs
+
+## src/Workbench.Editor/Tool/MainWindow.ToolArm.cs
+
+- Clicking Linear on a page with no scale does not arm the tool. Arc and Box record only while that tool is armed, so they do not start. Current: src/Workbench.Editor/Tool/MainWindow.ToolArm.cs
 
 ## Packet
 
-- An armed paste survives into a second window of the same job. The click pastes there.
-- Files: src/Workbench.Editor/Job/PageWindow.xaml.cs, src/Workbench.Editor/Paste/SheetView.GeometryPastePage.cs, src/Workbench.Editor/MainWindow.Tabs.Paste.cs, files.csv, .ai/HANDOFF.md, .ai/STATUS.md
+- No typed tool works on an unscaled page. Paste to an unscaled page is refused. Paste to a different scale is refused.
+- Files: src/Workbench.Editor/Tool/MainWindow.ToolArm.cs, src/Workbench.Editor/Tool/MainWindow.ToolPick.cs, src/Workbench.Editor/Paste/SheetView.GeometryPasteClick.cs, src/Workbench.Editor/Paste/SheetView.GeometryPasteSame.cs, src/Workbench.Editor/Paste/SheetView.GeometryPasteNew.cs, files.csv, .ai/HANDOFF.md, .ai/STATUS.md
 - Deviation: none

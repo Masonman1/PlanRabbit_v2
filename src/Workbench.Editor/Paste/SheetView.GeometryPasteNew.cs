@@ -18,6 +18,9 @@ public partial class SheetView
         if (string.IsNullOrEmpty(pageId))
             return;
 
+        if (!GeometryPasteScale(pageId))
+            return;
+
         var store = JobGeometryStore();
         if (store is null)
             return;

@@ -12,6 +12,9 @@ public partial class MainWindow
 {
     private void ToolPick(object sender, RoutedEventArgs e)
     {
+        if (!PageHasScale())
+            return;
+
         var chosen = LinearToolPick.Show(this, LinearToolList.Load());
         if (chosen is null)
             return;
