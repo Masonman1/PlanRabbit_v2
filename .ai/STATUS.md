@@ -1,4 +1,4 @@
-Last completed: Shared constants. Click slop, vertex square, paper inch, and ortho step have one owner.
+Last completed: Arc phase clear. Every draft replace clears the arc fields.
 Next allowed: wait for Jim
-Files: src/Workbench.Editor/Select/SheetView.GeometryVertexDrag.cs, src/Workbench.Editor/Record/SheetView.GeometryFinishLastPoint.cs, src/Workbench.Editor/Paint/SheetView.PaintDraft.cs, src/Workbench.Editor/Paint/SheetView.PaintVertices.cs, src/Workbench.Editor/Record/SheetView.GeometryRecordTyped.cs, src/Workbench.Editor/Scale/SheetView.ScaleCalibrate.cs, src/Workbench.Editor/Ortho/SheetView.Ortho.cs, files.csv, .ai/HANDOFF.md, .ai/STATUS.md
+Files: src/Workbench.Editor/Record/SheetView.GeometryRecordArc.cs, src/Workbench.Editor/Record/SheetView.GeometryRecordCancel.cs, src/Workbench.Editor/Tool/MainWindow.ToolDisarm.cs, src/Workbench.Editor/Tool/MainWindow.ToolArm.cs, src/Workbench.Editor/Tool/SheetView.GeometryDraftKind.cs, files.csv, .ai/HANDOFF.md, .ai/STATUS.md
 Deviation: none

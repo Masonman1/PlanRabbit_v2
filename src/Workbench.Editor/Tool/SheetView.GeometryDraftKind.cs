@@ -14,11 +14,13 @@ public partial class SheetView
     {
         DraftKind = kind ?? "";
         Draft = new GeometryDraft();
+        BindRecordDraft();
     }
 
     public void ArmLinearDraft()
     {
         ArmedToolId = LinearToolId;
         Draft = new GeometryDraft();
+        BindRecordDraft();
     }
 }
