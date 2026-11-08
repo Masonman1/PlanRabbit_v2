@@ -1,5 +1,4 @@
 using System.Windows;
-using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using Workbench.Domain;
 
@@ -30,7 +29,6 @@ public partial class SheetView
 
         OnPasteCornerDown(this, e);
         OnPasteCopyKey(this, e);
-        OnPasteKeyDown(this, e);
         OnPasteCancelKey(this, e);
     }
 
@@ -62,25 +60,5 @@ public partial class SheetView
             host.RefreshInstanceLists();
 
         ShowPasteGhost();
-    }
-
-    private void OnPasteKeyDown(object sender, KeyEventArgs e)
-    {
-        if (e.Handled || e.IsRepeat || e.Key != Key.V)
-            return;
-
-        if (Keyboard.Modifiers != ModifierKeys.Control)
-            return;
-
-        if (Keyboard.FocusedElement is TextBoxBase)
-            return;
-
-        if (_paste is not { Armed: true })
-            return;
-
-        _pasteCtrlChord = true;
-        var pointer = _pastePointer ?? ViewToPage(Mouse.GetPosition(this));
-        GeometryPasteKey(pointer);
-        e.Handled = true;
     }
 }

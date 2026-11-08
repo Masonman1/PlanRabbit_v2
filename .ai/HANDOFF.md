@@ -178,13 +178,15 @@ Scanned Masonman1/PlanRabbit at f3a0e284. A rule is what the user sees, or what 
 
 - Paste into the same instance adds a section to that instance. Current: src/Workbench.Editor/Paste/SheetView.GeometryPasteSame.cs
 - Paste as a new instance copies the bag so it can diverge, and adds the section to that new instance. Current: src/Workbench.Editor/Paste/SheetView.GeometryPasteNew.cs
-- The ghost stays armed for another paste. Current: src/Workbench.Editor/Paste/SheetView.GeometryPasteKey.cs
-- Ctrl+V writes that paste. The new section is on the sheet and the summary updates. Current: src/Workbench.Editor/Paste/SheetView.GeometryPasteKey.cs
+- A left click pastes and drops the ghost. The app is idle. Current: src/Workbench.Editor/Paste/SheetView.GeometryPasteClick.cs
+- Ctrl held on that click pastes and keeps the ghost armed. Current: src/Workbench.Editor/Paste/SheetView.GeometryPasteClick.cs
+- Ctrl+V does not paste. Current: src/Workbench.Editor/Paste/SheetView.GeometryPasteKey.cs
+- Esc drops the ghost and writes nothing. Current: src/Workbench.Editor/Paste/SheetView.GeometryPasteCancel.cs
 - Ctrl+C captures the selected section from the same store the other writes use. Current: src/Workbench.Editor/Paste/CopyDialog.cs
-- Ctrl+C copies the selected section itself. Ctrl+V pastes that copy. Current: src/Workbench.Editor/Paste/CopyDialog.cs
+- Ctrl+C copies the selected section itself. Current: src/Workbench.Editor/Paste/CopyDialog.cs
 
 ## Packet
 
-- Ctrl+C copies the selected section itself. Ctrl+V pastes that copy.
-- Files: src/Workbench.Editor/Paste/CopyDialog.cs, files.csv, .ai/HANDOFF.md, .ai/STATUS.md
+- A left click pastes and drops the ghost. Ctrl+click pastes and keeps the ghost armed.
+- Files: src/Workbench.Editor/Paste/SheetView.GeometryPasteClick.cs, src/Workbench.Editor/Paste/SheetView.GeometryPasteKey.cs, files.csv, .ai/HANDOFF.md, .ai/STATUS.md
 - Deviation: none
