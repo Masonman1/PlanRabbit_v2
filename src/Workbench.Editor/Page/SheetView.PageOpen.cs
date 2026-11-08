@@ -50,6 +50,7 @@ public partial class SheetView
                 return false;
 
             Sections = loaded;
+            GeometrySelectClear(false, false);
             return true;
         }
         catch (Exception error) when (error is InvalidOperationException
@@ -64,7 +65,10 @@ public partial class SheetView
     internal void ShowStoredSections(string pageId)
     {
         if (!LoadStoredPage(pageId))
+        {
             Sections = new List<GeometrySection>();
+            GeometrySelectClear(false, false);
+        }
 
         ApplyStoredScale(pageId);
         _pageStroke?.InvalidateVisual();

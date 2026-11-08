@@ -9,5 +9,6 @@ public partial class SheetView
         ArmedToolId = "";
         Draft = new GeometryDraft();
         BindRecordDraft();
+        GeometrySelectClear(false, false);
     }
 }

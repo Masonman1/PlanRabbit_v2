@@ -135,7 +135,7 @@ src/Workbench.Editor/Page/RenamePages.cs,228,6410,Page,"After a rename the page 
 src/Workbench.Editor/Page/RotatePage.cs,178,4684,Rotate and Batch Rotate,
 src/Workbench.Editor/Page/SheetView.Invert.cs,62,1496,Invert on the page image,
 src/Workbench.Editor/Page/SheetView.LegendToggle.cs,72,1825,Page,The legend starts off
-src/Workbench.Editor/Page/SheetView.PageOpen.cs,72,1766,GeometryStore.LoadPage,Selecting a page loads its sections and shows the 200 DPI TIFF
+src/Workbench.Editor/Page/SheetView.PageOpen.cs,76,1880,GeometryStore.LoadPage,Selecting a page loads its sections and shows the 200 DPI TIFF
 src/Workbench.Editor/Page/SheetView.PageStroke.cs,69,2068,page outline,
 src/Workbench.Editor/Page/SheetView.PageTransform.cs,351,9924,PageViewTransform,Zoom and pan are a transform of the pixels already in memory
 src/Workbench.Editor/Page/TitleBand.cs,234,6450,Page,While Rename is open the view frames the lower-right quadrant of the page. The page is divided into four equal quadrants. The framed region is the lower right: half the page width and half the page height
@@ -168,7 +168,7 @@ src/Workbench.Editor/Record/SheetView.GeometryFinishClick.cs,204,5874,GeometrySt
 src/Workbench.Editor/Record/SheetView.GeometryFinishLastPoint.cs,57,1793,GeometryDraft,Double-click drops one last point that sits within 5 view pixels of the point before it unless that point ends an arc
 src/Workbench.Editor/Record/SheetView.GeometryRecordArc.cs,135,3276,GeometryDraft,Press A while freehand and at least one vertex is stored; the next click is an arc through-point and the click after that is the end
 src/Workbench.Editor/Record/SheetView.GeometryRecordBox.cs,58,1420,GeometryDraft,A box stores the first click as one corner; the next click stores the opposite corner and finishes; a flat box is refused
-src/Workbench.Editor/Record/SheetView.GeometryRecordCancel.cs,13,230,GeometryDraft,Esc disarms the tool and drops the open draft with no write
+src/Workbench.Editor/Record/SheetView.GeometryRecordCancel.cs,14,273,GeometryDraft,Esc disarms the tool and drops the open draft with no write
 src/Workbench.Editor/Record/SheetView.GeometryRecordCircle.cs,48,1358,GeometryDraft,An end on the start stores a full circle and finishes
 src/Workbench.Editor/Record/SheetView.GeometryRecordClick.cs,64,1727,GeometryDraft,Left-click on the sheet adds one point to the open draft
 src/Workbench.Editor/Record/SheetView.GeometryRecordMove.cs,75,2266,GeometryDraft,Pointer move while recording draws the rubber-band from the last point
@@ -198,7 +198,7 @@ src/Workbench.Editor/Snap/SheetView.SnapCrossing.cs,39,1041,GeometrySection,If n
 src/Workbench.Editor/Snap/SheetView.SnapEdge.cs,99,2633,GeometrySection,A rubber-band or green guideline that meets a stored edge inside the range stores that meeting
 src/Workbench.Editor/Snap/SheetView.SnapWinner.cs,257,7532,GeometryDraft,"One method owns the snap. Click, move, box, and arc call it."
 src/Workbench.Editor/Tool/MainWindow.ToolArm.cs,43,943,GeometryDraft,Linear tool arm sets the armed tool and starts a new draft
-src/Workbench.Editor/Tool/MainWindow.ToolDisarm.cs,51,1046,GeometryDraft,Esc while armed disarms the tool and drops the draft
+src/Workbench.Editor/Tool/MainWindow.ToolDisarm.cs,52,1095,GeometryDraft,Esc while armed disarms the tool and drops the draft
 src/Workbench.Editor/Tool/MainWindow.ToolPick.cs,226,6191,GeometryDraft,The Linear button opens a pick of the default linear tool then custom linear tools by name; Cancel leaves the tool that was already armed and writes nothing
 src/Workbench.Editor/Tool/SheetView.GeometryDraftKind.cs,26,536,GeometryDraft,Freehand and Box set the draft kind and drop the open points; the tool stays armed
 src/Workbench.Editor/View/InvertPage.cs,105,2878,Invert toggle,
