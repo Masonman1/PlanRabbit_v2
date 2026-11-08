@@ -1,4 +1,4 @@
-Last completed: SnapWinner decides from SnapCandidates only. It does not walk Sections or Draft.
+Last completed: Scan 1 two owners written to HANDOFF.
 Next allowed: wait for Jim
-Files: src/Workbench.Editor/Snap/SheetView.SnapWinner.cs, src/Workbench.Editor/Record/SheetView.GeometryRecordClick.cs, files.csv, .ai/HANDOFF.md, .ai/STATUS.md
+Files: .ai/HANDOFF.md, .ai/STATUS.md, files.csv
 Deviation: none
