@@ -53,12 +53,6 @@ public partial class SheetView
 
     private GeometryPoint BoxCorner(double x, double y)
     {
-        if (TrySnapVertex(x, y, out var vertex))
-            return vertex;
-
-        if (SnapCrossing(x, y) is GeometryPoint crossing)
-            return crossing;
-
-        return GeometryGuideLock(x, y);
+        return SnapWinner(x, y);
     }
 }

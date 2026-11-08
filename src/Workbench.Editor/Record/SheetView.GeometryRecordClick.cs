@@ -18,23 +18,7 @@ public partial class SheetView
         if (ArmedToolId != LinearToolId)
             return;
 
-        GeometryPoint point;
-        if (TrySnapVertex(x, y, out var vertex))
-            point = vertex;
-        else
-        {
-            var ortho = Ortho(x, y);
-            if (ortho.X != x || ortho.Y != y)
-                point = ortho;
-            else if (SnapCrossing(x, y) is GeometryPoint crossing)
-                point = crossing;
-            else if (SnapEdge(x, y) is GeometryPoint meeting)
-                point = meeting;
-            else
-                point = GeometryGuideLock(x, y);
-        }
-
-        Draft.Points.Add(point);
+        Draft.Points.Add(SnapWinner(x, y));
     }
 
     private void AttachFreehandInput()
@@ -75,22 +59,34 @@ public partial class SheetView
         foreach (var section in Sections)
         {
             foreach (var point in section.Points)
-            {
-                var dx = point.X - x;
-                var dy = point.Y - y;
-                var viewDistance = Math.Sqrt((dx * dx) + (dy * dy)) * scale;
-                if (!double.IsFinite(viewDistance) || viewDistance > VertexSnapViewPixels || viewDistance >= nearestDistance)
-                    continue;
-
-                nearestDistance = viewDistance;
-                nearest = point;
-            }
+                NoteSnapVertex(x, y, scale, point, ref nearest, ref nearestDistance);
         }
+
+        foreach (var point in Draft.Points)
+            NoteSnapVertex(x, y, scale, point, ref nearest, ref nearestDistance);
 
         if (nearest is not GeometryPoint hit)
             return false;
 
         vertex = hit;
         return true;
+    }
+
+    private static void NoteSnapVertex(
+        double x,
+        double y,
+        double scale,
+        GeometryPoint point,
+        ref GeometryPoint? nearest,
+        ref double nearestDistance)
+    {
+        var dx = point.X - x;
+        var dy = point.Y - y;
+        var viewDistance = Math.Sqrt((dx * dx) + (dy * dy)) * scale;
+        if (!double.IsFinite(viewDistance) || viewDistance > VertexSnapViewPixels || viewDistance >= nearestDistance)
+            return;
+
+        nearestDistance = viewDistance;
+        nearest = point;
     }
 }

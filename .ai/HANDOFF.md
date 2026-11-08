@@ -28,7 +28,7 @@ Scanned Masonman1/PlanRabbit at f3a0e284. A rule is what the user sees, or what 
 - While a through-point is waiting, that open end is the arc and the straight band stays off. The pointer on the start is the full circle. A miss of the circle hides the arc. Current: src/Workbench.Editor/Paint/SheetView.PaintDraft.cs
 - Snap on puts an orange marker on the vertex the click would use. A miss and Snap off remove it. The marker is not stored and not hit-tested. Current: none
 - A bright red mark, the size of a selected vertex, sits on the crossing the click would use. It paints above the rubber band. A vertex inside the aperture, a miss, Snap off, and a dropped line remove it. Current: src/Workbench.Editor/Paint/SheetView.PaintDraft.cs
-- The click and the band use a stored vertex inside the aperture first. Two green lines that cross inside the aperture are next, then a green line or the rubber band meeting a stored edge, then a green line meeting the ortho ray. A green line otherwise holds the point on that line. No green line leaves it on the nearest checked angle from the last draft point. The first point, a box, and an arc click do not take that angle. Snap off, the click is the pointer. Current: none
+- The click and the band use one snap. A vertex inside the reach is first. Two guidelines that cross inside the reach are next. The rubber-band meeting an edge is next. The rubber-band meeting a guideline is next. Ortho is next. A guideline lock is next. The first one inside the reach wins. No winner leaves the pointer. Stored vertices, stored edges, open-draft vertices, and open-draft edges are candidates. One reach, in view pixels. Snap off, the point is the pointer. Current: src/Workbench.Editor/Snap/SheetView.SnapWinner.cs
 
 ## src/Workbench.Editor/SheetView.Geometry.cs
 
@@ -72,7 +72,8 @@ Scanned Masonman1/PlanRabbit at f3a0e284. A rule is what the user sees, or what 
 - While the linear arm is on, a list click makes the next finish a section of that instance. The page does not change. Current: src/Workbench.Editor/List/ListArmInstance.cs
 - A double-click opens the instance sheet. The page does not change. Current: src/Workbench.Editor/List/ListOpenSheet.cs
 - A guideline dwell for a linear recording uses stored vertices on the open page first, then a point on the open draft. A through-point is not a source. A box vertex is one of its four corners. An equal distance keeps the earlier point. Current: src/Workbench.Editor/Guide/SheetView.GeometryGuide.cs
-- A green line crossed with a stored edge can take the click. The open draft is not an edge. A straight edge is the segment. A flagged edge is the sweep, not the chord. A flat box has no sides. A closed row includes the return to the first point. Current: none
+- An open-draft vertex and an open-draft edge snap the same as a stored vertex and a stored edge. A straight edge is the segment between its points. Current: src/Workbench.Editor/Snap/SheetView.SnapWinner.cs
+- A flagged edge is the sweep, not the chord. A flat box has no sides. A closed row includes the return to the first point. Current: none
 - Esc returns the drawing layer to idle. Recording stops. The open draft drops. Finished rows stay. The selection clears. Nothing is written. Current: src/Workbench.Editor/Tool/MainWindow.ToolDisarm.cs
 
 ## src/Workbench.Editor/SheetView.GeometryArc.cs
@@ -83,7 +84,7 @@ Scanned Masonman1/PlanRabbit at f3a0e284. A rule is what the user sees, or what 
 - An end on the start finishes the full circle and finishes the section. Current: src/Workbench.Editor/Record/SheetView.GeometryRecordCircle.cs
 - An end on the through-point, or a triple with no radius, leaves the through-point waiting and does not store the end. Current: none
 - A through-point on the same page point as the last vertex is refused, and the next click stays armed as the through-point. Current: none
-- Snap still applies on an arc click. A green line can hold that point. The angle lock does not. Current: src/Workbench.Editor/Record/SheetView.GeometryRecordArc.cs
+- Snap still applies on an arc click. The arc click stores the same point the rubber band ends on. Current: src/Workbench.Editor/Snap/SheetView.SnapWinner.cs
 - An empty draft, a box, and the arm off drop the arc gesture. Stored rows stay. Current: src/Workbench.Editor/Record/SheetView.GeometryRecordArc.cs
 - Dropping the last vertex drops an arc that ended on it, and drops a through-point that was waiting on it. Current: none
 
@@ -93,8 +94,8 @@ Scanned Masonman1/PlanRabbit at f3a0e284. A rule is what the user sees, or what 
 - Within 5 degrees of a checked step, the end is the projection on that ray. Farther than 5 degrees, Ortho releases and the end is not that projection. Current: src/Workbench.Editor/Ortho/SheetView.Ortho.cs
 - Ortho off leaves the lock unused, so the end stays on the pointer unless another hold takes it. Current: src/Workbench.Editor/Ortho/SheetView.Ortho.cs
 - The first point does not take the angle. The pointer on the last draft point has no direction and does not lock. Current: src/Workbench.Editor/Ortho/SheetView.Ortho.cs
-- A box does not take the angle. Current: src/Workbench.Editor/Record/SheetView.GeometryRecordBox.cs
-- An arc click does not take the angle. Current: src/Workbench.Editor/Record/SheetView.GeometryRecordArc.cs
+- A box click stores the same point the snap stores for a line. Ortho applies once the draft has a point. Current: src/Workbench.Editor/Snap/SheetView.SnapWinner.cs
+- An arc click stores the same point the snap stores for a line. Ortho applies once the draft has a point. Current: src/Workbench.Editor/Snap/SheetView.SnapWinner.cs
 - A check on 45, 30, or 15 moves the green line and the rubber band without waiting for a move. Unchecking an angle drops it. 90 stays on while Ortho is on. Current: none
 - Page Y grows downward, so 90 degrees is page down. Current: src/Workbench.Editor/Ortho/SheetView.Ortho.cs
 
@@ -106,9 +107,10 @@ Scanned Masonman1/PlanRabbit at f3a0e284. A rule is what the user sees, or what 
 - A click stores its point and the lines drop. An empty draft can still draw a line. A page change drops the origins. Current: none
 - Guidelines off drops the lines. The angle lock stays. Esc, Stop, and a kind that is not freehand or a box drop them. Snap off leaves lines that are already live. Current: none
 - A line runs both directions through its origin at the nearest checked angle. 90 is on. Each checked extra aims with it. The line is green within 5 degrees and black past that. A line is omitted while the pointer sits on its origin. The pointer on the origin has no direction. Current: none
-- A stored vertex inside the aperture wins the click. Two green lines that cross inside the aperture are next. A rubber band or a green line that meets a stored edge is next. The meeting of a green line and the ortho ray is next. Otherwise a green line holds the point on that line. A black line leaves the pointer. Current: none
+- A vertex inside the reach wins the click. Two green lines that cross inside the reach are next. The rubber-band meeting an edge is next. The rubber-band meeting a guideline is next. Ortho is next. A guideline lock holds the point on that line when the lock is inside the reach. Current: src/Workbench.Editor/Snap/SheetView.SnapWinner.cs
 - Two green lines that miss the aperture keep the nearer projection. An equal distance keeps the older origin. Parallel lines do not meet. Current: none
-- The open draft is not an edge, so a guideline does not grab a meeting on the open draft. Snap off skips the stored-edge meeting. Guidelines off leaves the rubber-band meeting and drops the line meeting. Ortho off leaves the ray meeting. A box, the first point, and an arc click do not take the ray. A meeting behind the last draft point is not on the ray. Current: none
+- An open-draft edge is a rubber-band meeting, the same as a stored edge. Snap off returns the pointer. Current: src/Workbench.Editor/Snap/SheetView.SnapWinner.cs
+- Guidelines off leaves the rubber-band meeting and drops the line meeting. Ortho off leaves the ray meeting. A box, the first point, and an arc click do not take the ray. A meeting behind the last draft point is not on the ray. Current: src/Workbench.Editor/Guide/SheetView.GeometryGuideLock.cs
 - The red mark paints the two-line crossing, then the ray meeting. A vertex inside the aperture, and a stored-edge meeting, leave that red mark off. The stored-edge meeting uses the orange marker. Current: none
 
 ## src/Workbench.Editor/SheetView.GeometryDrawGuide.cs
@@ -119,7 +121,8 @@ Scanned Masonman1/PlanRabbit at f3a0e284. A rule is what the user sees, or what 
 - A click drops the lines and leaves that latch. Current: none
 - Black is off the increment. Green is within 5 degrees. Both directions run through the origin. A green line locks the pointer. A black line does not. Current: none
 - A crossing paints a bright red mark the size of a selected vertex. A green line crossed with a finished stroke uses that same mark. The mark is not stored and not hit-tested. It drops when the grab ends or the lines drop. Current: none
-- A vertex, a stroke ray, and two green lines stay ahead of a stored-edge meeting. A finished-stroke meeting that is nearer, or equally near, stays. The open draft is not a target for that meeting. Parallel lines, and a meeting behind the draft vertex, are not a grab. Current: none
+- A vertex inside the reach wins over a crossing. A crossing wins over the rubber-band meeting an edge. An open-draft point or edge is a target, the same as a stored one. Inside that edge step the nearer meeting stays. An equal distance keeps the earlier edge. Current: src/Workbench.Editor/Snap/SheetView.SnapWinner.cs
+- Parallel lines, and a meeting behind the draft vertex, are not a grab. Current: src/Workbench.Editor/Guide/SheetView.GeometryGuideLock.cs
 - Before the first vertex, a green line is that same full line. A box keeps its own corner. An arc click, a vertex, and Snap off leave the extra-angle lock alone. Current: none
 - The rubber band redraws onto the meeting, and the measure card follows that point. Current: none
 
@@ -199,6 +202,6 @@ Scanned Masonman1/PlanRabbit at f3a0e284. A rule is what the user sees, or what 
 
 ## Packet
 
-- No typed tool works on an unscaled page. Paste to an unscaled page is refused. Paste to a different scale is refused.
-- Files: src/Workbench.Editor/Tool/MainWindow.ToolArm.cs, src/Workbench.Editor/Tool/MainWindow.ToolPick.cs, src/Workbench.Editor/Paste/SheetView.GeometryPasteClick.cs, src/Workbench.Editor/Paste/SheetView.GeometryPasteSame.cs, src/Workbench.Editor/Paste/SheetView.GeometryPasteNew.cs, files.csv, .ai/HANDOFF.md, .ai/STATUS.md
+- One method owns the snap. Click, move, box, and arc call it.
+- Files: src/Workbench.Editor/Snap/SheetView.SnapWinner.cs, src/Workbench.Editor/Record/SheetView.GeometryRecordClick.cs, src/Workbench.Editor/Record/SheetView.GeometryRecordMove.cs, src/Workbench.Editor/Record/SheetView.GeometryRecordBox.cs, src/Workbench.Editor/Record/SheetView.GeometryRecordArc.cs, files.csv, .ai/HANDOFF.md, .ai/STATUS.md
 - Deviation: none

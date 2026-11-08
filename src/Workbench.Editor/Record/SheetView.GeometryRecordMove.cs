@@ -1,7 +1,6 @@
 using System.Windows;
 using System.Windows.Input;
 using System.Windows.Threading;
-using Workbench.Domain;
 
 namespace Workbench.Editor;
 
@@ -19,27 +18,7 @@ public partial class SheetView
             return;
         }
 
-        GeometryPoint end;
-        if (!VertexSnap)
-            end = new GeometryPoint(x, y);
-        else if (TrySnapVertex(x, y, out var vertex))
-            end = vertex;
-        else if (SnapCrossing(x, y) is GeometryPoint crossing)
-            end = crossing;
-        else if (SnapEdge(x, y) is GeometryPoint edgeMeeting)
-            end = edgeMeeting;
-        else if (TryBandGuideline(x, y, out var bandMeeting))
-            end = bandMeeting;
-        else
-        {
-            var ortho = Ortho(x, y);
-            if (ortho.X != x || ortho.Y != y)
-                end = ortho;
-            else
-                end = GeometryGuideLock(x, y);
-        }
-
-        Draft.RubberBandEnd = end;
+        Draft.RubberBandEnd = SnapWinner(x, y);
     }
 
     private void AttachRecordMove()

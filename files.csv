@@ -166,12 +166,12 @@ src/Workbench.Editor/Properties/InstanceSheet.Save.cs,12,241,GeometryBag,Save wr
 src/Workbench.Editor/Properties/InstanceSheet.cs,45,1018,GeometryBag,Instance sheet shows bag values as editable and definition formulas as display-only
 src/Workbench.Editor/Record/SheetView.GeometryFinishClick.cs,204,5874,GeometryStore.WriteSection,Double-click or Enter finishes the draft and writes one section
 src/Workbench.Editor/Record/SheetView.GeometryFinishLastPoint.cs,59,1849,GeometryDraft,Double-click drops one last point that sits within 5 view pixels of the point before it unless that point ends an arc
-src/Workbench.Editor/Record/SheetView.GeometryRecordArc.cs,141,3448,GeometryDraft,Press A while freehand and at least one vertex is stored; the next click is an arc through-point and the click after that is the end
-src/Workbench.Editor/Record/SheetView.GeometryRecordBox.cs,64,1592,GeometryDraft,A box stores the first click as one corner; the next click stores the opposite corner and finishes; a flat box is refused
+src/Workbench.Editor/Record/SheetView.GeometryRecordArc.cs,135,3276,GeometryDraft,Press A while freehand and at least one vertex is stored; the next click is an arc through-point and the click after that is the end
+src/Workbench.Editor/Record/SheetView.GeometryRecordBox.cs,58,1420,GeometryDraft,A box stores the first click as one corner; the next click stores the opposite corner and finishes; a flat box is refused
 src/Workbench.Editor/Record/SheetView.GeometryRecordCancel.cs,12,203,GeometryDraft,Esc disarms the tool and drops the open draft with no write
 src/Workbench.Editor/Record/SheetView.GeometryRecordCircle.cs,48,1358,GeometryDraft,An end on the start stores a full circle and finishes
-src/Workbench.Editor/Record/SheetView.GeometryRecordClick.cs,96,2728,GeometryDraft,Left-click on the sheet adds one point to the open draft
-src/Workbench.Editor/Record/SheetView.GeometryRecordMove.cs,96,2939,GeometryDraft,Pointer move while recording draws the rubber-band from the last point
+src/Workbench.Editor/Record/SheetView.GeometryRecordClick.cs,92,2562,GeometryDraft,Left-click on the sheet adds one point to the open draft
+src/Workbench.Editor/Record/SheetView.GeometryRecordMove.cs,75,2266,GeometryDraft,Pointer move while recording draws the rubber-band from the last point
 src/Workbench.Editor/Record/SheetView.GeometryRecordTyped.cs,224,6364,GeometryDraft,An arrow key opens Add Line; OK adds one point from the last point by the typed distance and angle
 src/Workbench.Editor/Scale/CalibrateDialog.cs,85,2276,calibrate dialog,
 src/Workbench.Editor/Scale/ScalePresets.cs,294,9553,PageScale,Scale menu lists Architectural Engineer and Ratio presets; calibrate dialog accepts digits and a fraction
@@ -195,6 +195,7 @@ src/Workbench.Editor/SheetView.xaml.cs,11,176,,
 src/Workbench.Editor/Snap/SheetView.Snap.cs,37,954,GeometrySection,Vertex snap is on or off; when on a click near a vertex lands on that vertex
 src/Workbench.Editor/Snap/SheetView.SnapCrossing.cs,90,2399,GeometrySection,If no vertex is inside range two green guidelines that cross inside it store the crossing
 src/Workbench.Editor/Snap/SheetView.SnapEdge.cs,259,7033,GeometrySection,A rubber-band or green guideline that meets a stored edge inside the range stores that meeting
+src/Workbench.Editor/Snap/SheetView.SnapWinner.cs,72,1989,GeometryDraft,"One method owns the snap. Click, move, box, and arc call it."
 src/Workbench.Editor/Tool/MainWindow.ToolArm.cs,43,943,GeometryDraft,Linear tool arm sets the armed tool and starts a new draft
 src/Workbench.Editor/Tool/MainWindow.ToolDisarm.cs,51,1046,GeometryDraft,Esc while armed disarms the tool and drops the draft
 src/Workbench.Editor/Tool/MainWindow.ToolPick.cs,226,6191,GeometryDraft,The Linear button opens a pick of the default linear tool then custom linear tools by name; Cancel leaves the tool that was already armed and writes nothing
