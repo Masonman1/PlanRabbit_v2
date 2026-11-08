@@ -150,48 +150,10 @@ public partial class SheetView
     // Ortho on locks this segment to the same angles as the rubber band. The origin is the calibrate start.
     public GeometryPoint CalibrateLine(GeometryPoint start, double x, double y)
     {
-        if (!OrthoOn || !double.IsFinite(x) || !double.IsFinite(y) || !double.IsFinite(start.X) || !double.IsFinite(start.Y))
+        if (!double.IsFinite(x) || !double.IsFinite(y) || !double.IsFinite(start.X) || !double.IsFinite(start.Y))
             return new GeometryPoint(x, y);
 
-        var dx = x - start.X;
-        var dy = y - start.Y;
-        if (dx == 0 && dy == 0)
-            return new GeometryPoint(x, y);
-
-        var pointerDegrees = Math.Atan2(dy, dx) * 180 / Math.PI;
-        if (pointerDegrees < 0)
-            pointerDegrees += 360;
-
-        var steps = new double[4];
-        var stepCount = 0;
-        steps[stepCount++] = 90;
-        if (Angle45)
-            steps[stepCount++] = 45;
-        if (Angle30)
-            steps[stepCount++] = 30;
-        if (Angle15)
-            steps[stepCount++] = 15;
-
-        var nearestDegrees = 0d;
-        var nearestDelta = double.PositiveInfinity;
-        for (var i = 0; i < stepCount; i++)
-        {
-            var candidate = NearestCalibrateAngle(pointerDegrees, steps[i], out var delta);
-            if (delta < nearestDelta)
-            {
-                nearestDelta = delta;
-                nearestDegrees = candidate;
-            }
-        }
-
-        if (nearestDelta > 5)
-            return new GeometryPoint(x, y);
-
-        var radians = nearestDegrees * Math.PI / 180;
-        var cos = Math.Cos(radians);
-        var sin = Math.Sin(radians);
-        var along = (dx * cos) + (dy * sin);
-        return new GeometryPoint(start.X + (along * cos), start.Y + (along * sin));
+        return Ortho(start, x, y);
     }
 
     private void ShowCalibrateLine(GeometryPoint start, GeometryPoint end)
@@ -277,18 +239,5 @@ public partial class SheetView
             return "";
 
         return place.Substring(0, split);
-    }
-
-    private static double NearestCalibrateAngle(double pointerDegrees, double step, out double delta)
-    {
-        var candidate = Math.Round(pointerDegrees / step) * step;
-        delta = Math.Abs(pointerDegrees - candidate);
-        if (delta > 180)
-            delta = 360 - delta;
-
-        if (candidate >= 360)
-            candidate -= 360;
-
-        return candidate;
     }
 }

@@ -16,10 +16,17 @@ public partial class SheetView
 
     public GeometryPoint Ortho(double x, double y)
     {
-        if (!OrthoOn || Draft.Points.Count < 1)
+        if (Draft.Points.Count < 1)
             return new GeometryPoint(x, y);
 
-        var origin = Draft.Points[^1];
+        return Ortho(Draft.Points[^1], x, y);
+    }
+
+    private GeometryPoint Ortho(GeometryPoint origin, double x, double y)
+    {
+        if (!OrthoOn)
+            return new GeometryPoint(x, y);
+
         var dx = x - origin.X;
         var dy = y - origin.Y;
         if (dx == 0 && dy == 0)

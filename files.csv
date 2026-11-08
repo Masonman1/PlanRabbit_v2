@@ -124,7 +124,7 @@ src/Workbench.Editor/MainWindow.Tabs.Paste.cs,82,2470,paste between sheets,
 src/Workbench.Editor/MainWindow.Tabs.cs,442,11750,,
 src/Workbench.Editor/MainWindow.xaml,289,16849,Page,Remove the Page Groups dialog and its menu item. The tree is the only tool.
 src/Workbench.Editor/MainWindow.xaml.cs,151,3645,,
-src/Workbench.Editor/Ortho/SheetView.Ortho.cs,76,2128,GeometryDraft,Ortho locks the rubber-band to 90 degrees and any checked extra angles
+src/Workbench.Editor/Ortho/SheetView.Ortho.cs,83,2277,GeometryDraft,Ortho locks the rubber-band to 90 degrees and any checked extra angles
 src/Workbench.Editor/Page/DeletePage.cs,240,6480,Page,Delete Page removes the page row its sections and a last-section instance bag; TIFF deleted only on confirm and only under pages
 src/Workbench.Editor/Page/Legend.Drag.cs,66,1776,legend-box drag,
 src/Workbench.Editor/Page/Legend.Rows.cs,104,2835,legend rows,
@@ -174,7 +174,7 @@ src/Workbench.Editor/Record/SheetView.GeometryRecordClick.cs,64,1727,GeometryDra
 src/Workbench.Editor/Record/SheetView.GeometryRecordMove.cs,75,2266,GeometryDraft,Pointer move while recording draws the rubber-band from the last point
 src/Workbench.Editor/Record/SheetView.GeometryRecordTyped.cs,223,6351,GeometryDraft,An arrow key opens Add Line; OK adds one point from the last point by the typed distance and angle
 src/Workbench.Editor/Scale/CalibrateDialog.cs,85,2276,calibrate dialog,
-src/Workbench.Editor/Scale/ScalePresets.cs,294,9553,PageScale,Scale menu lists Architectural Engineer and Ratio presets; calibrate dialog accepts digits and a fraction
+src/Workbench.Editor/Scale/ScalePresets.cs,243,7933,PageScale,Scale menu lists Architectural Engineer and Ratio presets; calibrate dialog accepts digits and a fraction
 src/Workbench.Editor/Scale/SheetView.Scale.cs,52,1417,PageScale,Page scale is set on the current page only
 src/Workbench.Editor/Scale/SheetView.ScaleCalibrate.cs,112,3045,PageScale,Calibrate is two clicks then an entered length; stored rate is entered feet divided by paper inches
 src/Workbench.Editor/Select/SheetView.GeometryContext.cs,213,6427,GeometrySection,Right-click a vertex and choose Delete point or Break; Break splits the section into two pieces that share that point
