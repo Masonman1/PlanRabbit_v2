@@ -28,8 +28,8 @@ Scanned Masonman1/PlanRabbit at f3a0e284. A rule is what the user sees, or what 
 - While a through-point is waiting, that open end is the arc and the straight band stays off. The pointer on the start is the full circle. A miss of the circle hides the arc. Current: src/Workbench.Editor/Paint/SheetView.PaintDraft.cs
 - Snap on puts an orange marker on the vertex the click would use. A miss and Snap off remove it. The marker is not stored and not hit-tested. Current: none
 - A bright red mark, the size of a selected vertex, sits on the crossing the click would use. It paints above the rubber band. A vertex inside the aperture, a miss, Snap off, and a dropped line remove it. Current: src/Workbench.Editor/Paint/SheetView.PaintDraft.cs
-- The click and the band use one snap. A vertex inside the reach is first. Two guidelines that cross inside the reach are next. The rubber-band meeting an edge is next. The rubber-band meeting a guideline is next. Ortho is next. A guideline lock is next. The first one inside the reach wins. No winner leaves the pointer. Stored vertices, stored edges, open-draft vertices, and open-draft edges are candidates. One reach, in view pixels. Snap off, the point is the pointer. Current: src/Workbench.Editor/Snap/SheetView.SnapWinner.cs
-- The snap list is the geometry the stroke just painted: stored sections, the open draft, and armed guidelines. A vertex or an edge that was not painted is not in the list. Snap off leaves the list empty. The winner still decides. Current: src/Workbench.Editor/Snap/SheetView.SnapCandidates.cs
+- The click and the band use one snap. A vertex inside the reach is first. Two guidelines that cross inside the reach are next. The rubber-band meeting an edge is next. The rubber-band meeting a guideline is next. Ortho is next. A guideline lock is next. The first one inside the reach wins. No winner leaves the pointer. The winner reads the snap list only. It does not walk stored sections or the open draft. An empty list leaves the pointer. One reach, in view pixels. Snap off, the point is the pointer. Current: src/Workbench.Editor/Snap/SheetView.SnapWinner.cs
+- The snap list is the geometry the stroke just painted: stored sections, the open draft, and armed guidelines. A vertex or an edge that was not painted is not in the list. Snap off leaves the list empty. The winner reads this list. Current: src/Workbench.Editor/Snap/SheetView.SnapCandidates.cs
 
 ## src/Workbench.Editor/SheetView.Geometry.cs
 
@@ -203,6 +203,6 @@ Scanned Masonman1/PlanRabbit at f3a0e284. A rule is what the user sees, or what 
 
 ## Packet
 
-- One file owns the snap candidates. The list is the geometry the stroke just drew.
-- Files: src/Workbench.Editor/Snap/SheetView.SnapCandidates.cs, src/Workbench.Editor/Paint/SheetView.PaintDraft.cs, src/Workbench.Editor/Paint/SheetView.PaintSections.cs, src/Workbench.Editor/Guide/SheetView.GeometryGuide.cs, files.csv, .ai/HANDOFF.md, .ai/STATUS.md
+- SnapWinner decides from SnapCandidates only. It does not walk Sections or Draft.
+- Files: src/Workbench.Editor/Snap/SheetView.SnapWinner.cs, src/Workbench.Editor/Record/SheetView.GeometryRecordClick.cs, files.csv, .ai/HANDOFF.md, .ai/STATUS.md
 - Deviation: none

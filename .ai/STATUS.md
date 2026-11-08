@@ -1,4 +1,4 @@
-Last completed: One file owns the snap candidates. The list is the geometry the stroke just drew.
+Last completed: SnapWinner decides from SnapCandidates only. It does not walk Sections or Draft.
 Next allowed: wait for Jim
-Files: src/Workbench.Editor/Snap/SheetView.SnapCandidates.cs, src/Workbench.Editor/Paint/SheetView.PaintDraft.cs, src/Workbench.Editor/Paint/SheetView.PaintSections.cs, src/Workbench.Editor/Guide/SheetView.GeometryGuide.cs, files.csv, .ai/HANDOFF.md, .ai/STATUS.md
+Files: src/Workbench.Editor/Snap/SheetView.SnapWinner.cs, src/Workbench.Editor/Record/SheetView.GeometryRecordClick.cs, files.csv, .ai/HANDOFF.md, .ai/STATUS.md
 Deviation: none
