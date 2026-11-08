@@ -1,4 +1,4 @@
-Last completed: One method owns the snap. Click, move, box, and arc call it.
+Last completed: Snap off drops the guidelines. Guidelines are not tied to Linear, or to Ortho, or to any other toggle.
 Next allowed: wait for Jim
-Files: src/Workbench.Editor/Snap/SheetView.SnapWinner.cs, src/Workbench.Editor/Record/SheetView.GeometryRecordClick.cs, src/Workbench.Editor/Record/SheetView.GeometryRecordMove.cs, src/Workbench.Editor/Record/SheetView.GeometryRecordBox.cs, src/Workbench.Editor/Record/SheetView.GeometryRecordArc.cs, files.csv, .ai/HANDOFF.md, .ai/STATUS.md
+Files: src/Workbench.Editor/Guide/SheetView.GeometryGuide.cs, files.csv, .ai/HANDOFF.md, .ai/STATUS.md
 Deviation: none

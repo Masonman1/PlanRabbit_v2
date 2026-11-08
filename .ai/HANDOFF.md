@@ -71,7 +71,7 @@ Scanned Masonman1/PlanRabbit at f3a0e284. A rule is what the user sees, or what 
 - A click on a list row selects every section of that instance on the open page. Recording does not change that selection. Current: src/Workbench.Editor/List/MainWindow.PageListSelect.cs
 - While the linear arm is on, a list click makes the next finish a section of that instance. The page does not change. Current: src/Workbench.Editor/List/ListArmInstance.cs
 - A double-click opens the instance sheet. The page does not change. Current: src/Workbench.Editor/List/ListOpenSheet.cs
-- A guideline dwell for a linear recording uses stored vertices on the open page first, then a point on the open draft. A through-point is not a source. A box vertex is one of its four corners. An equal distance keeps the earlier point. Current: src/Workbench.Editor/Guide/SheetView.GeometryGuide.cs
+- A guideline dwell uses stored vertices on the open page first, then a point on the open draft. A through-point is not a source. A box vertex is one of its four corners. An equal distance keeps the earlier point. A line, a box, and an arc arm the same way. Current: src/Workbench.Editor/Guide/SheetView.GeometryGuide.cs
 - An open-draft vertex and an open-draft edge snap the same as a stored vertex and a stored edge. A straight edge is the segment between its points. Current: src/Workbench.Editor/Snap/SheetView.SnapWinner.cs
 - A flagged edge is the sweep, not the chord. A flat box has no sides. A closed row includes the return to the first point. Current: none
 - Esc returns the drawing layer to idle. Recording stops. The open draft drops. Finished rows stay. The selection clears. Nothing is written. Current: src/Workbench.Editor/Tool/MainWindow.ToolDisarm.cs
@@ -101,11 +101,11 @@ Scanned Masonman1/PlanRabbit at f3a0e284. A rule is what the user sees, or what 
 
 ## src/Workbench.Editor/SheetView.GeometryGuide.cs
 
-- While Guidelines is on, the linear arm is on, and the draft is freehand or a box, two dashed guidelines can arm. They are not stored and not hit-tested. Ortho does not have to be on for the lines to aim. Current: none
+- Snap on arms up to two dashed guidelines for a line, a box, and an arc. They are not stored and not hit-tested. Ortho does not have to be on, and Ortho off does not drop them. Current: src/Workbench.Editor/Guide/SheetView.GeometryGuide.cs
 - The pointer must stay on one vertex for 400 milliseconds before a line arms. A different vertex, or a pointer outside the aperture, starts the wait over. A miss leaves the lines that are already armed. Current: src/Workbench.Editor/Guide/SheetView.GeometryGuide.cs
 - The cap is two. The same vertex does not add a second line. A third new vertex replaces the older origin. The same vertex does not arm again until the pointer leaves it. Current: src/Workbench.Editor/Guide/SheetView.GeometryGuide.cs
 - A click stores its point and the lines drop. An empty draft can still draw a line. A page change drops the origins. Current: none
-- Guidelines off drops the lines. The angle lock stays. Esc, Stop, and a kind that is not freehand or a box drop them. Snap off leaves lines that are already live. Current: none
+- Snap off clears the guideline list. Ortho off does not drop a guideline. Ortho on does not require one. A box and an arc keep a guideline the same as a line. Current: src/Workbench.Editor/Guide/SheetView.GeometryGuide.cs
 - A line runs both directions through its origin at the nearest checked angle. 90 is on. Each checked extra aims with it. The line is green within 5 degrees and black past that. A line is omitted while the pointer sits on its origin. The pointer on the origin has no direction. Current: none
 - A vertex inside the reach wins the click. Two green lines that cross inside the reach are next. The rubber-band meeting an edge is next. The rubber-band meeting a guideline is next. Ortho is next. A guideline lock holds the point on that line when the lock is inside the reach. Current: src/Workbench.Editor/Snap/SheetView.SnapWinner.cs
 - Two green lines that miss the aperture keep the nearer projection. An equal distance keeps the older origin. Parallel lines do not meet. Current: none
@@ -115,8 +115,8 @@ Scanned Masonman1/PlanRabbit at f3a0e284. A rule is what the user sees, or what 
 
 ## src/Workbench.Editor/SheetView.GeometryDrawGuide.cs
 
-- A linear recording arms dashed guidelines from a stored vertex on the page and from a point on the open draft. A through-point is not a source. The pointer must stay on that vertex for 400 milliseconds. Leaving the aperture, or a different nearest vertex, starts the wait over. Current: none
-- Snap on, and a freehand or box recording, keeps the lines. Snap off drops every armed line and the angle lock in that same turn. 90 is on with Snap. There is no second toggle. Current: none
+- Snap on, a line, a box, and an arc arm dashed guidelines from a stored vertex on the page and from a point on the open draft. A through-point is not a source. The pointer must stay on that vertex for 400 milliseconds. Leaving the aperture, or a different nearest vertex, starts the wait over. Current: src/Workbench.Editor/Guide/SheetView.GeometryGuide.cs
+- Snap off drops every armed guideline. Ortho off does not drop one. Ortho on does not require one. Current: src/Workbench.Editor/Guide/SheetView.GeometryGuide.cs
 - The cap is two. The same vertex does not arm again until the pointer leaves it. Current: src/Workbench.Editor/Guide/SheetView.GeometryGuide.cs
 - A click drops the lines and leaves that latch. Current: none
 - Black is off the increment. Green is within 5 degrees. Both directions run through the origin. A green line locks the pointer. A black line does not. Current: none
@@ -202,6 +202,6 @@ Scanned Masonman1/PlanRabbit at f3a0e284. A rule is what the user sees, or what 
 
 ## Packet
 
-- One method owns the snap. Click, move, box, and arc call it.
-- Files: src/Workbench.Editor/Snap/SheetView.SnapWinner.cs, src/Workbench.Editor/Record/SheetView.GeometryRecordClick.cs, src/Workbench.Editor/Record/SheetView.GeometryRecordMove.cs, src/Workbench.Editor/Record/SheetView.GeometryRecordBox.cs, src/Workbench.Editor/Record/SheetView.GeometryRecordArc.cs, files.csv, .ai/HANDOFF.md, .ai/STATUS.md
+- Snap off drops the guidelines. Guidelines are not tied to Linear, or to Ortho, or to any other toggle.
+- Files: src/Workbench.Editor/Guide/SheetView.GeometryGuide.cs, files.csv, .ai/HANDOFF.md, .ai/STATUS.md
 - Deviation: none

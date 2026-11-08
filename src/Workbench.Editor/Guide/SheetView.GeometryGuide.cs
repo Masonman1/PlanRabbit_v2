@@ -18,7 +18,12 @@ public partial class SheetView
 
     public void GeometryGuide(double x, double y, long timeMs)
     {
-        if (ArmedToolId != LinearToolId || !VertexSnap || !TryGuideVertex(x, y, out var vertex))
+        if (!VertexSnap)
+        {
+            Guidelines.Clear();
+            ResetGuideDwell();
+        }
+        else if (!TryGuideVertex(x, y, out var vertex))
             ResetGuideDwell();
         else if (_guideDwellVertex is not GeometryPoint dwelling || dwelling != vertex)
         {
