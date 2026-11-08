@@ -20,6 +20,8 @@ public partial class SheetView
     public void PaintSections(DrawingContext drawingContext)
     {
         BeginSnapCandidates();
+        ClearLiveDragCache();
+        var noteHover = BeginLiveHover(out var hoverPage, out var hoverScale);
         var plain = new Pen(Brushes.Black, 1);
         plain.Freeze();
         var chosen = new Pen(Brushes.Green, 1);
@@ -45,10 +47,12 @@ public partial class SheetView
             else
                 pen = chosen;
 
-            if (TryLiveBox(section, out var box) || TryStoredBox(section, out box))
+            if (TryLiveDragRect(section, out var box) || (!DraggingSectionPoint(section) && TryStoredBox(section, out box)))
             {
                 drawingContext.DrawRectangle(null, pen, box);
                 NoteSnapBox(box);
+                if (noteHover)
+                    NoteLiveHoverRect(hoverPage, hoverScale, box);
                 continue;
             }
 
@@ -57,12 +61,12 @@ public partial class SheetView
             {
                 if (index + 1 < section.Points.Count && ArcEdgePair(section.EdgeFlags, index - 1))
                 {
-                    DrawArcEdge(
-                        drawingContext,
-                        pen,
-                        DragPoint(section, index - 1),
-                        DragPoint(section, index),
-                        DragPoint(section, index + 1));
+                    var arcStart = DragPoint(section, index - 1);
+                    var arcThrough = DragPoint(section, index);
+                    var arcEnd = DragPoint(section, index + 1);
+                    DrawArcEdge(drawingContext, pen, arcStart, arcThrough, arcEnd);
+                    if (noteHover)
+                        NoteLiveHoverArc(hoverPage, hoverScale, arcStart, arcThrough, arcEnd);
                     index += 2;
                     continue;
                 }
@@ -73,6 +77,8 @@ public partial class SheetView
                 NoteSnapVertex(start);
                 NoteSnapVertex(end);
                 NoteSnapEdge(start, end);
+                if (noteHover)
+                    NoteLiveHoverChord(hoverPage, hoverScale, start, end);
                 index++;
             }
         }

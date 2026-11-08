@@ -46,6 +46,20 @@ public partial class SheetView
 
     private int _vertexDragIndex = -1;
 
+    private int _vertexDragCorner = -1;
+
+    private GeometryPoint _vertexDragFirst;
+
+    private GeometryPoint _vertexDragOpposite;
+
+    private bool _liveDragReleased;
+
+    private bool _liveDragReady;
+
+    private GeometryPoint _liveDragPoint;
+
+    private List<GeometryPoint>? _liveDragCorners;
+
     public bool GeometryVertexDrag(double startX, double startY, double endX, double endY)
     {
         if (ArmedToolId.Length > 0)
@@ -63,7 +77,9 @@ public partial class SheetView
         var snapshot = CopyDragSection(section);
         ReleaseDragVertex(section, index);
         var end = SnapWinner(endX, endY);
-        if (!TryStretchBox(section, index, end.X, end.Y, section.Points))
+        var boxed = TryStoredBox(section, out _)
+            && TryStretchBox(index, section.Points[0], section.Points[2], end.X, end.Y, section.Points);
+        if (!boxed)
         {
             if (TryStoredBox(snapshot, out _))
                 return false;
@@ -121,6 +137,20 @@ public partial class SheetView
         _vertexDragIndex = index;
         _vertexDragStart = page;
         _vertexDragCaptured = CaptureMouse();
+        _vertexDragCorner = -1;
+        _liveDragReleased = false;
+        _liveDragReady = false;
+        _liveDragCorners = null;
+        if (TryStoredBox(section, out _))
+        {
+            var corner = index == 4 ? 0 : index;
+            if (corner >= 0 && corner <= 3)
+            {
+                _vertexDragCorner = corner;
+                _vertexDragFirst = section.Points[0];
+                _vertexDragOpposite = section.Points[2];
+            }
+        }
     }
 
     private void OnVertexDragUp(object sender, MouseButtonEventArgs e)
@@ -168,6 +198,18 @@ public partial class SheetView
         _vertexDragCaptured = false;
         _vertexDragSection = null;
         _vertexDragIndex = -1;
+        _vertexDragCorner = -1;
+        _liveDragReleased = false;
+        _liveDragReady = false;
+        _liveDragCorners = null;
+    }
+
+    private void ClearLiveDragCache()
+    {
+        _liveDragReady = false;
+        _liveDragCorners = null;
+        if (_vertexDragSection is not GeometrySection section || !DraggingSectionPoint(section))
+            _liveDragReleased = false;
     }
 
     private bool DraggingSectionPoint(GeometrySection section)
@@ -190,70 +232,82 @@ public partial class SheetView
         if (!DraggingSectionPoint(section))
             return section.Points[index];
 
-        var page = ViewToPage(Mouse.GetPosition(this));
-        if (!Finite(page.X, page.Y))
-            return section.Points[index];
-
-        ReleaseDragVertex(section, _vertexDragIndex);
-        var snapped = SnapWinner(page.X, page.Y);
-        HoldLiveDragPoint(snapped);
-        var live = new List<GeometryPoint>();
-        if (TryStretchBox(section, _vertexDragIndex, snapped.X, snapped.Y, live))
-        {
-            if (index >= 0 && index < live.Count)
-                return live[index];
-
-            return section.Points[index];
-        }
-
-        if (TryStoredBox(section, out _))
-            return section.Points[index];
+        var live = LiveDragPoint();
+        if (_liveDragCorners is List<GeometryPoint> corners && index >= 0 && index < corners.Count)
+            return corners[index];
 
         if (index != _vertexDragIndex)
             return section.Points[index];
 
+        return live;
+    }
+
+    private GeometryPoint LiveDragPoint()
+    {
+        if (_liveDragReady)
+            return _liveDragPoint;
+
+        var section = _vertexDragSection;
+        var page = ViewToPage(Mouse.GetPosition(this));
+        if (section is not null && !_liveDragReleased)
+        {
+            ReleaseDragVertex(section, _vertexDragIndex);
+            _liveDragReleased = true;
+        }
+
+        var snapped = SnapWinner(page.X, page.Y);
+        HoldLiveDragPoint(snapped);
+        _liveDragPoint = snapped;
+        _liveDragReady = true;
+        _liveDragCorners = null;
+        if (_vertexDragCorner >= 0)
+        {
+            var corners = new List<GeometryPoint>();
+            if (TryStretchBox(_vertexDragCorner, _vertexDragFirst, _vertexDragOpposite, snapped.X, snapped.Y, corners))
+                _liveDragCorners = corners;
+        }
+
         return snapped;
     }
 
-    private bool TryLiveBox(GeometrySection section, out Rect rect)
+    private bool TryLiveDragRect(GeometrySection section, out Rect rect)
     {
         rect = default;
-        if (!DraggingSectionPoint(section))
+        if (_vertexDragCorner < 0 || !DraggingSectionPoint(section))
             return false;
 
-        var page = ViewToPage(Mouse.GetPosition(this));
-        if (!Finite(page.X, page.Y))
+        LiveDragPoint();
+        if (_liveDragCorners is not List<GeometryPoint> corners || corners.Count < 5)
             return false;
 
-        ReleaseDragVertex(section, _vertexDragIndex);
-        var snapped = SnapWinner(page.X, page.Y);
-        HoldLiveDragPoint(snapped);
-        var live = CopyDragSection(section);
-        if (!TryStretchBox(live, _vertexDragIndex, snapped.X, snapped.Y, live.Points))
+        var first = corners[0];
+        var opposite = corners[2];
+        if (first.X == opposite.X || first.Y == opposite.Y)
             return false;
 
-        return TryStoredBox(live, out rect);
+        rect = new Rect(
+            new Point(Math.Min(first.X, opposite.X), Math.Min(first.Y, opposite.Y)),
+            new Point(Math.Max(first.X, opposite.X), Math.Max(first.Y, opposite.Y)));
+        return true;
     }
 
     private static bool TryStretchBox(
-        GeometrySection section,
         int dragIndex,
+        GeometryPoint storedFirst,
+        GeometryPoint storedOpposite,
         double endX,
         double endY,
         List<GeometryPoint> points)
     {
-        if (!TryStoredBox(section, out _))
-            return false;
-
-        if (dragIndex < 0 || dragIndex >= section.Points.Count || !Finite(endX, endY))
+        if (!Finite(endX, endY))
             return false;
 
         var corner = dragIndex == 4 ? 0 : dragIndex;
-        if (corner > 3)
+        if (corner < 0 || corner > 3)
             return false;
 
-        var first = section.Points[0];
-        var opposite = section.Points[2];
+        var first = storedFirst;
+        var opposite = storedOpposite;
         if (corner == 0)
             first = new GeometryPoint(endX, endY);
         else if (corner == 2)
