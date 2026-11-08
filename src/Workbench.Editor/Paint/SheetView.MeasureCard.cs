@@ -241,26 +241,11 @@ public partial class SheetView
 
     private double MeasureRate()
     {
-        var pageId = LastPage.ShownPage();
-        if (string.IsNullOrEmpty(pageId))
-            pageId = MeasurePageId(_openPlace);
-
+        var pageId = ScalePageId();
         if (string.IsNullOrEmpty(pageId))
             return 0;
 
         return FeetPerPaperInch(pageId);
-    }
-
-    private static string MeasurePageId(string? place)
-    {
-        if (string.IsNullOrEmpty(place))
-            return "";
-
-        var split = place.IndexOf('\n');
-        if (split <= 0)
-            return "";
-
-        return place.Substring(0, split);
     }
 
     private bool MeasureInside(Point view)
