@@ -9,8 +9,6 @@ namespace Workbench.Editor;
 
 public partial class SheetView
 {
-    private const double PointEditHit = 10;
-
     private bool _pointEditHooked;
 
     public bool GeometryPointEdit(double x, double y)
@@ -18,7 +16,7 @@ public partial class SheetView
         if (ArmedToolId.Length > 0)
             return false;
 
-        if (!HitEditVertex(x, y, out var section, out var index) || section is null)
+        if (!HitDragVertex(x, y, out var section, out var index) || section is null)
             return false;
 
         if (section.Points.Count < 3)
@@ -74,54 +72,7 @@ public partial class SheetView
 
     private bool HitEditVertex(double x, double y, out GeometrySection? section, out int index)
     {
-        section = null;
-        index = -1;
-        if (!EditFinite(x, y))
-            return false;
-
-        var best = double.PositiveInfinity;
-        GeometrySection? found = null;
-        var foundIndex = -1;
-        foreach (var candidate in Sections)
-        {
-            for (var i = 0; i < candidate.Points.Count; i++)
-            {
-                var distance = EditViewPixels(x, y, candidate.Points[i].X, candidate.Points[i].Y);
-                if (distance >= best)
-                    continue;
-
-                best = distance;
-                found = candidate;
-                foundIndex = i;
-            }
-        }
-
-        if (found is null || best > PointEditHit)
-            return false;
-
-        section = found;
-        index = foundIndex;
-        return true;
-    }
-
-    private double EditViewPixels(double x0, double y0, double x1, double y1)
-    {
-        var dx = x1 - x0;
-        var dy = y1 - y0;
-        var distance = Math.Sqrt((dx * dx) + (dy * dy)) * EditViewScale();
-        if (!double.IsFinite(distance))
-            return double.PositiveInfinity;
-
-        return distance;
-    }
-
-    private double EditViewScale()
-    {
-        ReadCalibrateView(out var scale, out _, out _);
-        if (scale <= 0 || !double.IsFinite(scale))
-            return 1;
-
-        return scale;
+        return HitDragVertex(x, y, out section, out index);
     }
 
     private static void RemoveEditedPoint(GeometrySection section, int index)
@@ -264,8 +215,4 @@ public partial class SheetView
             target.EdgeFlags.Add(flag);
     }
 
-    private static bool EditFinite(double x, double y)
-    {
-        return double.IsFinite(x) && double.IsFinite(y);
-    }
 }

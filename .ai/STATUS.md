@@ -1,4 +1,4 @@
-Last completed: SnapWinner is the only vertex walk. CrossingMark reads SnapCandidates.
+Last completed: One edge hit and one vertex hit. Private measures are gone.
 Next allowed: wait for Jim
-Files: src/Workbench.Editor/Snap/SheetView.Snap.cs, src/Workbench.Editor/Snap/SheetView.SnapCandidates.cs, src/Workbench.Editor/Snap/SheetView.SnapCrossing.cs, src/Workbench.Editor/Snap/SheetView.SnapWinner.cs, src/Workbench.Editor/Guide/SheetView.GeometryGuide.cs, src/Workbench.Editor/Select/SheetView.GeometryVertexDrag.cs, src/Workbench.Editor/Paint/SheetView.PaintDraft.cs, files.csv, .ai/HANDOFF.md, .ai/STATUS.md
+Files: src/Workbench.Editor/Select/SheetView.GeometrySelectClick.cs, src/Workbench.Editor/Select/SheetView.GeometryVertexDrag.cs, src/Workbench.Editor/Select/SheetView.GeometryPointInsert.cs, src/Workbench.Editor/Select/SheetView.GeometryEdgeContext.cs, src/Workbench.Editor/Select/SheetView.GeometryContext.cs, src/Workbench.Editor/Select/SheetView.GeometryPointEdit.cs, src/Workbench.Editor/Select/SheetView.GeometrySectionMove.cs, src/Workbench.Editor/Paint/SheetView.PaintHover.cs, files.csv, .ai/HANDOFF.md, .ai/STATUS.md
 Deviation: none

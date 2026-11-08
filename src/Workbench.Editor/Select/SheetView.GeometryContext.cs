@@ -11,8 +11,6 @@ namespace Workbench.Editor;
 
 public partial class SheetView
 {
-    private const double ContextVertexHit = 10;
-
     private bool _contextHooked;
 
     public bool GeometryBreak(double x, double y)
@@ -140,35 +138,13 @@ public partial class SheetView
 
     private bool HitContextVertex(double x, double y, out GeometrySection? section, out int index)
     {
-        section = null;
-        index = -1;
-        if (!ContextFinite(x, y))
-            return false;
-
-        var best = double.PositiveInfinity;
-        GeometrySection? found = null;
-        var foundIndex = -1;
-        var through = false;
-        foreach (var candidate in Sections)
+        if (!HitDragVertex(x, y, out section, out index) || section is null || ContextThroughPoint(section, index))
         {
-            for (var i = 0; i < candidate.Points.Count; i++)
-            {
-                var distance = ContextViewPixels(x, y, candidate.Points[i].X, candidate.Points[i].Y);
-                if (distance >= best)
-                    continue;
-
-                best = distance;
-                found = candidate;
-                foundIndex = i;
-                through = ContextThroughPoint(candidate, i);
-            }
+            section = null;
+            index = -1;
+            return false;
         }
 
-        if (found is null || best > ContextVertexHit || through)
-            return false;
-
-        section = found;
-        index = foundIndex;
         return true;
     }
 
@@ -179,26 +155,6 @@ public partial class SheetView
             && index < section.EdgeFlags.Count
             && section.EdgeFlags[index - 1]
             && section.EdgeFlags[index];
-    }
-
-    private double ContextViewPixels(double x0, double y0, double x1, double y1)
-    {
-        var dx = x1 - x0;
-        var dy = y1 - y0;
-        var distance = Math.Sqrt((dx * dx) + (dy * dy)) * ContextViewScale();
-        if (!double.IsFinite(distance))
-            return double.PositiveInfinity;
-
-        return distance;
-    }
-
-    private double ContextViewScale()
-    {
-        ReadCalibrateView(out var scale, out _, out _);
-        if (scale <= 0 || !double.IsFinite(scale))
-            return 1;
-
-        return scale;
     }
 
     private static GeometrySection SliceContext(GeometrySection source, int from, int to)
@@ -254,8 +210,4 @@ public partial class SheetView
             target.EdgeFlags.Add(flag);
     }
 
-    private static bool ContextFinite(double x, double y)
-    {
-        return double.IsFinite(x) && double.IsFinite(y);
-    }
 }

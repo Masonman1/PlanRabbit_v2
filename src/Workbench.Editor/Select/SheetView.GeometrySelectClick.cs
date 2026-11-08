@@ -10,6 +10,18 @@ public partial class SheetView
 
     private const double SelectReach = 8;
 
+    private int _nearestEdge = -1;
+
+    private GeometryPoint _nearestEdgePoint;
+
+    private bool _nearestEdgeArc;
+
+    private GeometryPoint _nearestEdgeStart;
+
+    private GeometryPoint _nearestEdgeThrough;
+
+    private GeometryPoint _nearestEdgeEnd;
+
     private bool _selectClickHooked;
 
     private bool _selectClickOpen;
@@ -128,6 +140,13 @@ public partial class SheetView
     private bool TryNearestSection(double x, double y, out GeometrySection? nearest)
     {
         nearest = null;
+        _nearestEdge = -1;
+        _nearestEdgePoint = default;
+        _nearestEdgeArc = false;
+        _nearestEdgeStart = default;
+        _nearestEdgeThrough = default;
+        _nearestEdgeEnd = default;
+        GeometrySection? found = null;
         var nearestDistance = double.PositiveInfinity;
         ReadCalibrateView(out var scale, out _, out _);
         if (scale <= 0 || !double.IsFinite(scale))
@@ -141,53 +160,86 @@ public partial class SheetView
             var index = 1;
             while (index < section.Points.Count)
             {
-                double distance;
                 if (index + 1 < section.Points.Count && ArcEdgePair(section.EdgeFlags, index - 1))
                 {
                     var start = section.Points[index - 1];
                     var through = section.Points[index];
                     var end = section.Points[index + 1];
-                    if (GeometryLength.TrySweep(x, y, start, through, end, out _, out _, out _, out var sweep))
-                        distance = sweep * scale;
+                    if (GeometryLength.TrySweep(x, y, start, through, end, out var point, out var offset, out _, out var sweep))
+                        Note(section, sweep * scale, index - 1 + offset, point, true, start, through, end);
                     else
                     {
-                        var first = DistanceToEdge(x, y, start, through);
-                        var second = DistanceToEdge(x, y, through, end);
-                        distance = (first < second ? first : second) * scale;
+                        NoteChord(section, index - 1, start, through);
+                        NoteChord(section, index, through, end);
                     }
 
                     index += 2;
-                }
-                else
-                {
-                    distance = DistanceToEdge(x, y, section.Points[index - 1], section.Points[index]) * scale;
-                    index++;
-                }
-
-                if (!double.IsFinite(distance) || distance >= nearestDistance)
                     continue;
+                }
 
-                nearestDistance = distance;
-                nearest = section;
+                NoteChord(section, index - 1, section.Points[index - 1], section.Points[index]);
+                index++;
             }
         }
 
-        if (nearest is null || nearestDistance > SelectReach)
+        if (found is null || nearestDistance > SelectReach)
         {
             nearest = null;
+            _nearestEdge = -1;
+            _nearestEdgePoint = default;
+            _nearestEdgeArc = false;
+            _nearestEdgeStart = default;
+            _nearestEdgeThrough = default;
+            _nearestEdgeEnd = default;
             return false;
         }
 
+        nearest = found;
         return true;
+
+        void NoteChord(GeometrySection section, int edge, GeometryPoint start, GeometryPoint end)
+        {
+            var distance = DistanceToEdge(x, y, start, end, out var point) * scale;
+            Note(section, distance, edge, point, false, start, start, end);
+        }
+
+        void Note(
+            GeometrySection section,
+            double distance,
+            int edge,
+            GeometryPoint point,
+            bool arc,
+            GeometryPoint start,
+            GeometryPoint through,
+            GeometryPoint end)
+        {
+            if (!double.IsFinite(distance) || distance >= nearestDistance)
+                return;
+
+            nearestDistance = distance;
+            found = section;
+            _nearestEdge = edge;
+            _nearestEdgePoint = point;
+            _nearestEdgeArc = arc;
+            _nearestEdgeStart = start;
+            _nearestEdgeThrough = through;
+            _nearestEdgeEnd = end;
+        }
     }
 
-    private static double DistanceToEdge(double x, double y, GeometryPoint start, GeometryPoint end)
+    private static double DistanceToEdge(
+        double x,
+        double y,
+        GeometryPoint start,
+        GeometryPoint end,
+        out GeometryPoint point)
     {
         var dx = end.X - start.X;
         var dy = end.Y - start.Y;
         var lengthSquared = (dx * dx) + (dy * dy);
         if (lengthSquared == 0)
         {
+            point = start;
             var px = x - start.X;
             var py = y - start.Y;
             return Math.Sqrt((px * px) + (py * py));
@@ -199,10 +251,9 @@ public partial class SheetView
         else if (t > 1)
             t = 1;
 
-        var cx = start.X + (t * dx);
-        var cy = start.Y + (t * dy);
-        var ex = x - cx;
-        var ey = y - cy;
+        point = new GeometryPoint(start.X + (t * dx), start.Y + (t * dy));
+        var ex = x - point.X;
+        var ey = y - point.Y;
         return Math.Sqrt((ex * ex) + (ey * ey));
     }
 }
