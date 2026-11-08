@@ -323,15 +323,13 @@ public partial class SheetView
             opposite = new GeometryPoint(opposite.X, endY);
         }
 
-        if (first.X == opposite.X || first.Y == opposite.Y)
+        var box = new GeometrySection();
+        if (!WriteBox(box, first, opposite))
             return false;
 
         points.Clear();
-        points.Add(first);
-        points.Add(new GeometryPoint(opposite.X, first.Y));
-        points.Add(opposite);
-        points.Add(new GeometryPoint(first.X, opposite.Y));
-        points.Add(first);
+        foreach (var point in box.Points)
+            points.Add(point);
         return true;
     }
 

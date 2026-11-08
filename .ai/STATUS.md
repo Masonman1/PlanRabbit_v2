@@ -1,4 +1,4 @@
-Last completed: Selection lifetime. Page load, disarm, and cancel clear Selection.
+Last completed: One box shape. Five points, no flags, one writer.
 Next allowed: wait for Jim
-Files: src/Workbench.Editor/Page/SheetView.PageOpen.cs, src/Workbench.Editor/Tool/MainWindow.ToolDisarm.cs, src/Workbench.Editor/Record/SheetView.GeometryRecordCancel.cs, src/Workbench.Editor/Select/SheetView.GeometrySelectClear.cs, files.csv, .ai/HANDOFF.md, .ai/STATUS.md
+Files: src/Workbench.Editor/Record/SheetView.GeometryFinishClick.cs, src/Workbench.Editor/Record/SheetView.GeometryRecordBox.cs, src/Workbench.Editor/Select/SheetView.GeometryVertexDrag.cs, src/Workbench.Editor/Paint/SheetView.PaintSections.cs, src/Workbench.Editor/Guide/SheetView.GeometryGuide.cs, files.csv, .ai/HANDOFF.md, .ai/STATUS.md
 Deviation: none

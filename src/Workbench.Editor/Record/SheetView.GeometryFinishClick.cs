@@ -60,6 +60,7 @@ public partial class SheetView
 
         Draft.Points.Clear();
         Draft.RubberBandEnd = null;
+        _openBox = null;
         _arcPhase = 0;
         _arcStartIndex = -1;
         _arcEnds.Clear();
@@ -144,13 +145,7 @@ public partial class SheetView
 
     private void AddBoxCorners(GeometrySection section)
     {
-        var first = Draft.Points[0];
-        var opposite = Draft.Points[1];
-        section.Points.Add(first);
-        section.Points.Add(new GeometryPoint(opposite.X, first.Y));
-        section.Points.Add(opposite);
-        section.Points.Add(new GeometryPoint(first.X, opposite.Y));
-        section.Points.Add(first);
+        WriteBox(section, Draft.Points[0], Draft.Points[1]);
     }
 
     private void AddArcEdgeFlags(GeometrySection section)

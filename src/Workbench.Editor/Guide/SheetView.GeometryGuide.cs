@@ -13,10 +13,13 @@ public partial class SheetView
     private bool _guideDwellArmed;
     private DispatcherTimer? _guideDwellTimer;
 
+    private GeometrySection? _openBox;
+
     public List<GeometryPoint> Guidelines { get; } = new();
 
     public void GeometryGuide(double x, double y, long timeMs)
     {
+        ExpandOpenBox(x, y);
         if (!VertexSnap)
             ClearGuidelines();
         else if (!DwellVertex(x, y, out var vertex))
@@ -97,6 +100,21 @@ public partial class SheetView
 
         vertex = default;
         return false;
+    }
+
+    private void ExpandOpenBox(double x, double y)
+    {
+        _openBox = null;
+        if (DraftKind != BoxKind || Draft.Points.Count < 1)
+            return;
+
+        var first = Draft.Points[0];
+        var opposite = Draft.Points.Count >= 2 ? Draft.Points[1] : BoxCorner(x, y);
+        var box = new GeometrySection();
+        if (!WriteBox(box, first, opposite))
+            return;
+
+        _openBox = box;
     }
 
     private bool DraftGuideThrough(int index)

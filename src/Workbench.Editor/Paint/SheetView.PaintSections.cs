@@ -228,41 +228,65 @@ public partial class SheetView
 
     private void NoteSnapBox(Rect box)
     {
-        var leftTop = new GeometryPoint(box.Left, box.Top);
-        var rightTop = new GeometryPoint(box.Right, box.Top);
-        var rightBottom = new GeometryPoint(box.Right, box.Bottom);
-        var leftBottom = new GeometryPoint(box.Left, box.Bottom);
-        NoteSnapVertex(leftTop);
-        NoteSnapVertex(rightTop);
-        NoteSnapVertex(rightBottom);
-        NoteSnapVertex(leftBottom);
-        NoteSnapEdge(leftTop, rightTop);
-        NoteSnapEdge(rightTop, rightBottom);
-        NoteSnapEdge(rightBottom, leftBottom);
-        NoteSnapEdge(leftBottom, leftTop);
+        var points = BoxPoints(box);
+        if (points is null)
+            return;
+
+        for (var i = 1; i < points.Count; i++)
+        {
+            NoteSnapVertex(points[i - 1]);
+            NoteSnapEdge(points[i - 1], points[i]);
+        }
+    }
+
+    private List<GeometryPoint>? BoxPoints(Rect box)
+    {
+        if (_openBox is GeometrySection open && GuideBoxMatches(open, box))
+            return open.Points;
+
+        var written = new GeometrySection();
+        if (!WriteBox(written, new GeometryPoint(box.Left, box.Top), new GeometryPoint(box.Right, box.Bottom)))
+            return null;
+
+        return written.Points;
+    }
+
+    private static bool GuideBoxMatches(GeometrySection section, Rect box)
+    {
+        var points = section.Points;
+        if (points.Count != 5)
+            return false;
+
+        var first = points[0];
+        var opposite = points[2];
+        return Math.Min(first.X, opposite.X) == box.Left
+            && Math.Max(first.X, opposite.X) == box.Right
+            && Math.Min(first.Y, opposite.Y) == box.Top
+            && Math.Max(first.Y, opposite.Y) == box.Bottom;
     }
 
     private static bool TryStoredBox(GeometrySection section, out Rect rect)
     {
         rect = default;
         var points = section.Points;
-        if (points.Count != 5 || section.EdgeFlags.Count != 0)
+        if (points.Count < 3)
             return false;
 
-        var first = points[0];
-        var opposite = points[2];
-        if (first.X == opposite.X || first.Y == opposite.Y)
+        var box = new GeometrySection();
+        if (!WriteBox(box, points[0], points[2]))
             return false;
 
-        if (points[1].X != opposite.X || points[1].Y != first.Y)
+        if (points.Count != box.Points.Count || section.EdgeFlags.Count != box.EdgeFlags.Count)
             return false;
 
-        if (points[3].X != first.X || points[3].Y != opposite.Y)
-            return false;
+        for (var i = 0; i < box.Points.Count; i++)
+        {
+            if (points[i] != box.Points[i])
+                return false;
+        }
 
-        if (points[4].X != first.X || points[4].Y != first.Y)
-            return false;
-
+        var first = box.Points[0];
+        var opposite = box.Points[2];
         rect = new Rect(
             new Point(Math.Min(first.X, opposite.X), Math.Min(first.Y, opposite.Y)),
             new Point(Math.Max(first.X, opposite.X), Math.Max(first.Y, opposite.Y)));

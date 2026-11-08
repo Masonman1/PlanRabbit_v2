@@ -55,4 +55,19 @@ public partial class SheetView
     {
         return SnapWinner(x, y);
     }
+
+    private static bool WriteBox(GeometrySection section, GeometryPoint first, GeometryPoint opposite)
+    {
+        if (first.X == opposite.X || first.Y == opposite.Y)
+            return false;
+
+        section.Points.Clear();
+        section.Points.Add(first);
+        section.Points.Add(new GeometryPoint(opposite.X, first.Y));
+        section.Points.Add(opposite);
+        section.Points.Add(new GeometryPoint(first.X, opposite.Y));
+        section.Points.Add(first);
+        section.EdgeFlags.Clear();
+        return true;
+    }
 }
