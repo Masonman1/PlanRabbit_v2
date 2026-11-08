@@ -4,7 +4,6 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
-using Workbench.Data;
 using Workbench.Domain;
 
 namespace Workbench.Editor;
@@ -84,16 +83,7 @@ public partial class SheetView
         if (CopyIsRecording() || Selection.Count == 0)
             return;
 
-        var source = CopySourceInstance();
-        if (source is null)
-            return;
-
-        var choice = CopyDialog.Choose(Window.GetWindow(this));
-        if (choice is null)
-            return;
-
-        var selected = new List<GeometrySection>();
-        var store = CopyPasteStore();
+        var store = JobGeometryStore();
         if (store is null)
             return;
 
@@ -110,14 +100,12 @@ public partial class SheetView
             return;
         }
 
-        foreach (var section in Selection)
-        {
-            var owner = CopyOwner(instances, section);
-            if (owner is null || !string.Equals(owner.Id, source.Id, StringComparison.Ordinal))
-                continue;
+        if (!CopyStoredSelection(instances, out var source, out var selected) || source is null)
+            return;
 
-            selected.Add(section);
-        }
+        var choice = CopyDialog.Choose(Window.GetWindow(this));
+        if (choice is null)
+            return;
 
         var paste = GeometryPaste.Capture(source, selected, choice == CopyDialog.Same);
         if (paste is null)
@@ -154,72 +142,44 @@ public partial class SheetView
         return Window.GetWindow(this) is MainWindow window && !string.IsNullOrEmpty(window.ArmedToolId);
     }
 
-    private GeometryInstance? CopySourceInstance()
+    private bool CopyStoredSelection(
+        IReadOnlyList<GeometryInstance> instances,
+        out GeometryInstance? source,
+        out List<GeometrySection> selected)
     {
-        var store = CopyPasteStore();
-        if (store is null)
-            return null;
-
-        IReadOnlyList<GeometryInstance> instances;
-        try
-        {
-            instances = store.LoadJob();
-        }
-        catch (Exception error) when (error is InvalidOperationException
-            or IOException
-            or ArgumentException
-            or DbException)
-        {
-            return null;
-        }
-
-        GeometryInstance? source = null;
+        source = null;
+        selected = new List<GeometrySection>();
         foreach (var section in Selection)
         {
-            var owner = CopyOwner(instances, section);
-            if (owner is null)
-                return null;
+            GeometryInstance? owner = null;
+            GeometrySection? stored = null;
+            foreach (var instance in instances)
+            {
+                foreach (var row in instance.Sections)
+                {
+                    if (!SameStoredSection(row, section))
+                        continue;
+
+                    owner = instance;
+                    stored = row;
+                    break;
+                }
+
+                if (stored is not null)
+                    break;
+            }
+
+            if (owner is null || stored is null)
+                return false;
 
             if (source is null)
                 source = owner;
             else if (!string.Equals(source.Id, owner.Id, StringComparison.Ordinal))
-                return null;
+                return false;
+
+            selected.Add(stored);
         }
 
-        return source;
-    }
-
-    private static GeometryInstance? CopyOwner(
-        IReadOnlyList<GeometryInstance> instances,
-        GeometrySection section)
-    {
-        foreach (var instance in instances)
-        {
-            foreach (var stored in instance.Sections)
-            {
-                if (SameStoredSection(stored, section))
-                    return instance;
-            }
-        }
-
-        return null;
-    }
-
-    private GeometryStore? CopyPasteStore()
-    {
-        if (_geometryStore is not null)
-            return _geometryStore;
-
-        if (!JobStore.IsOpen || string.IsNullOrWhiteSpace(JobStore.OpenFolder))
-            return null;
-
-        try
-        {
-            return new GeometryStore(Path.Combine(JobStore.OpenFolder, "project.sqlite"));
-        }
-        catch (Exception error) when (error is IOException or ArgumentException)
-        {
-            return null;
-        }
+        return source is not null && selected.Count > 0;
     }
 }

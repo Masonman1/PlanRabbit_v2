@@ -151,7 +151,7 @@ src/Workbench.Editor/Paint/SheetView.PaintDraft.cs,155,5054,GeometryDraft,The op
 src/Workbench.Editor/Paint/SheetView.PaintHover.cs,251,8111,Edge hover,While recording is off a pointer within 8 view pixels of one stored edge paints a static orange dash on that segment
 src/Workbench.Editor/Paint/SheetView.PaintSections.cs,373,11226,GeometrySection,Stored sections are painted from the loaded Geometry rows
 src/Workbench.Editor/Paint/SheetView.PaintVertices.cs,78,2381,GeometrySection,Vertex marks are painted for every Geometry point
-src/Workbench.Editor/Paste/CopyDialog.cs,225,5843,GeometryInstance,Copy or Ctrl+C with sections selected opens same-instance or new-instance; Cancel writes nothing
+src/Workbench.Editor/Paste/CopyDialog.cs,185,4904,GeometryInstance,Copy or Ctrl+C with sections selected opens same-instance or new-instance; Cancel writes nothing
 src/Workbench.Editor/Paste/MainWindow.Duplicate.cs,126,3115,GeometryStore.WriteInstance,Duplicate makes an empty instance with the same name and color no sections and a length of zero
 src/Workbench.Editor/Paste/SheetView.GeometryPasteCancel.cs,23,452,GeometryPaste,Esc drops the ghost and writes nothing; sections already placed stay
 src/Workbench.Editor/Paste/SheetView.GeometryPasteCorner.cs,55,1162,GeometryPaste,Ctrl cycles the paste corner; a held Ctrl does not cycle

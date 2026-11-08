@@ -180,9 +180,10 @@ Scanned Masonman1/PlanRabbit at f3a0e284. A rule is what the user sees, or what 
 - Paste as a new instance copies the bag so it can diverge, and adds the section to that new instance. Current: src/Workbench.Editor/Paste/SheetView.GeometryPasteNew.cs
 - The ghost stays armed for another paste. Current: src/Workbench.Editor/Paste/SheetView.GeometryPasteKey.cs
 - Ctrl+V writes that paste. The new section is on the sheet and the summary updates. Current: src/Workbench.Editor/Paste/SheetView.GeometryPasteKey.cs
+- Ctrl+C captures the selected section from the same store the other writes use. Current: src/Workbench.Editor/Paste/CopyDialog.cs
 
 ## Packet
 
-- Paste into the same instance and paste as a new instance both write and show.
-- Files: src/Workbench.Editor/Paste/SheetView.GeometryPasteSame.cs, src/Workbench.Editor/Paste/SheetView.GeometryPasteNew.cs, src/Workbench.Editor/Paste/SheetView.GeometryPasteKey.cs, files.csv, .ai/HANDOFF.md, .ai/STATUS.md
+- Ctrl+C captures the selected section from the same store the other writes use.
+- Files: src/Workbench.Editor/Paste/CopyDialog.cs, files.csv, .ai/HANDOFF.md, .ai/STATUS.md
 - Deviation: none

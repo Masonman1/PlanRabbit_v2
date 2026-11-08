@@ -1,4 +1,4 @@
-Last completed: Paste into the same instance and paste as a new instance both write and show.
+Last completed: Ctrl+C captures the selected section from the same store the other writes use.
 Next allowed: wait for Jim
-Files: src/Workbench.Editor/Paste/SheetView.GeometryPasteSame.cs, src/Workbench.Editor/Paste/SheetView.GeometryPasteNew.cs, src/Workbench.Editor/Paste/SheetView.GeometryPasteKey.cs, files.csv, .ai/HANDOFF.md, .ai/STATUS.md
+Files: src/Workbench.Editor/Paste/CopyDialog.cs, files.csv, .ai/HANDOFF.md, .ai/STATUS.md
 Deviation: none
