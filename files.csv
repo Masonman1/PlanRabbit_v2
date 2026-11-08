@@ -68,7 +68,7 @@ src/Workbench.Editor/Catalog/AddProperty.cs,228,6807,PropertyKey,Add property as
 src/Workbench.Editor/Catalog/CopyTool.cs,197,5727,ToolTemplate,Copy on a default tool asks for a name and copies kind and ToolBag; kind is fixed
 src/Workbench.Editor/Catalog/SaveDefaultTool.cs,94,2950,ToolTemplate,Save on a default tool pushes only missing keys to custom tools of the same kind; formula save writes Definition and does not push to instances
 src/Workbench.Editor/Guide/SheetView.GeometryGuide.cs,200,6282,GeometrySection,Guidelines arm after a 400 ms dwell on a vertex while recording and Snap is on
-src/Workbench.Editor/Guide/SheetView.GeometryGuideLock.cs,118,3602,GeometryDraft,A green line locks the pointer onto that line
+src/Workbench.Editor/Guide/SheetView.GeometryGuideLock.cs,116,3573,GeometryDraft,A green line locks the pointer onto that line
 src/Workbench.Editor/Job/AddPages.xaml,64,2180,,
 src/Workbench.Editor/Job/AddPages.xaml.cs,256,5771,,
 src/Workbench.Editor/Job/BlankPage.xaml,85,2856,,
@@ -170,7 +170,7 @@ src/Workbench.Editor/Record/SheetView.GeometryRecordBox.cs,64,1592,GeometryDraft
 src/Workbench.Editor/Record/SheetView.GeometryRecordCancel.cs,12,203,GeometryDraft,Esc disarms the tool and drops the open draft with no write
 src/Workbench.Editor/Record/SheetView.GeometryRecordCircle.cs,48,1358,GeometryDraft,An end on the start stores a full circle and finishes
 src/Workbench.Editor/Record/SheetView.GeometryRecordClick.cs,96,2728,GeometryDraft,Left-click on the sheet adds one point to the open draft
-src/Workbench.Editor/Record/SheetView.GeometryRecordMove.cs,92,2781,GeometryDraft,Pointer move while recording draws the rubber-band from the last point
+src/Workbench.Editor/Record/SheetView.GeometryRecordMove.cs,96,2939,GeometryDraft,Pointer move while recording draws the rubber-band from the last point
 src/Workbench.Editor/Record/SheetView.GeometryRecordTyped.cs,224,6364,GeometryDraft,An arrow key opens Add Line; OK adds one point from the last point by the typed distance and angle
 src/Workbench.Editor/Scale/CalibrateDialog.cs,85,2276,calibrate dialog,
 src/Workbench.Editor/Scale/ScalePresets.cs,294,9553,PageScale,Scale menu lists Architectural Engineer and Ratio presets; calibrate dialog accepts digits and a fraction

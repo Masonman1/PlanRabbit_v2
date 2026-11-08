@@ -58,12 +58,10 @@ public partial class SheetView
         if (_circleClosed || _arcPhase != 0 || DraftKind == BoxKind || Draft.Points.Count < 1)
             return false;
 
-        if (VertexInsideSnapRange(x, y))
-            return false;
-
         var origin = Draft.Points[^1];
-        var dx = x - origin.X;
-        var dy = y - origin.Y;
+        var aim = Ortho(x, y);
+        var dx = aim.X - origin.X;
+        var dy = aim.Y - origin.Y;
         if (dx == 0 && dy == 0)
             return false;
 

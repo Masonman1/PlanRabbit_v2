@@ -1,4 +1,4 @@
-Last completed: A point added on an arc shortens the arc. The nearer side is straight. The other side keeps the arc.
+Last completed: The meeting of the rubber-band and an armed guideline is a snap point, inside the aperture.
 Next allowed: wait for Jim
-Files: src/Workbench.Editor/Select/SheetView.GeometryPointInsert.cs, files.csv, .ai/HANDOFF.md, .ai/STATUS.md
+Files: src/Workbench.Editor/Guide/SheetView.GeometryGuideLock.cs, src/Workbench.Editor/Record/SheetView.GeometryRecordMove.cs, files.csv, .ai/HANDOFF.md, .ai/STATUS.md
 Deviation: none

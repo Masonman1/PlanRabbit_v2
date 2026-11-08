@@ -20,17 +20,21 @@ public partial class SheetView
         }
 
         GeometryPoint end;
-        if (TrySnapVertex(x, y, out var vertex))
+        if (!VertexSnap)
+            end = new GeometryPoint(x, y);
+        else if (TrySnapVertex(x, y, out var vertex))
             end = vertex;
+        else if (SnapCrossing(x, y) is GeometryPoint crossing)
+            end = crossing;
+        else if (SnapEdge(x, y) is GeometryPoint edgeMeeting)
+            end = edgeMeeting;
+        else if (TryBandGuideline(x, y, out var bandMeeting))
+            end = bandMeeting;
         else
         {
             var ortho = Ortho(x, y);
             if (ortho.X != x || ortho.Y != y)
                 end = ortho;
-            else if (SnapCrossing(x, y) is GeometryPoint crossing)
-                end = crossing;
-            else if (SnapEdge(x, y) is GeometryPoint meeting)
-                end = meeting;
             else
                 end = GeometryGuideLock(x, y);
         }

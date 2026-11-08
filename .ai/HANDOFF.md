@@ -176,6 +176,6 @@ Scanned Masonman1/PlanRabbit at f3a0e284. A rule is what the user sees, or what 
 
 ## Packet
 
-- A point added on an arc shortens the arc. The nearer side is straight. The other side keeps the arc.
-- Files: src/Workbench.Editor/Select/SheetView.GeometryPointInsert.cs, files.csv, .ai/HANDOFF.md, .ai/STATUS.md
+- The meeting of the rubber-band and an armed guideline is a snap point, inside the aperture.
+- Files: src/Workbench.Editor/Guide/SheetView.GeometryGuideLock.cs, src/Workbench.Editor/Record/SheetView.GeometryRecordMove.cs, files.csv, .ai/HANDOFF.md, .ai/STATUS.md
 - Deviation: none
