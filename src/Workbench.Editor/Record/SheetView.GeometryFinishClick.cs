@@ -117,8 +117,14 @@ public partial class SheetView
             return;
 
         // The first half of this double-click already stored a point.
-        if (Draft.Points.Count >= 3 && !DraftPointEndsArc(Draft.Points.Count - 1))
-            Draft.Points.RemoveAt(Draft.Points.Count - 1);
+        // That point is dropped only when it sits inside the click slop of the point before it.
+        if (Draft.Points.Count >= 2 && !DraftPointEndsArc(Draft.Points.Count - 1))
+        {
+            var before = Draft.Points[Draft.Points.Count - 2];
+            var last = Draft.Points[Draft.Points.Count - 1];
+            if (DragViewPixels(before.X, before.Y, last.X, last.Y) <= VertexDragSlop)
+                Draft.Points.RemoveAt(Draft.Points.Count - 1);
+        }
 
         if (Draft.Points.Count < 2)
             return;

@@ -176,6 +176,6 @@ Scanned Masonman1/PlanRabbit at f3a0e284. A rule is what the user sees, or what 
 
 ## Packet
 
-- The meeting of the rubber-band and an armed guideline is a snap point, inside the aperture.
-- Files: src/Workbench.Editor/Guide/SheetView.GeometryGuideLock.cs, src/Workbench.Editor/Record/SheetView.GeometryRecordMove.cs, files.csv, .ai/HANDOFF.md, .ai/STATUS.md
+- A double-click finishes the section at the double-click point. A last point within the click slop of the one before it is dropped.
+- Files: src/Workbench.Editor/Record/SheetView.GeometryFinishClick.cs, files.csv, .ai/HANDOFF.md, .ai/STATUS.md
 - Deviation: none
