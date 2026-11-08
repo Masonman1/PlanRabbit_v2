@@ -202,6 +202,6 @@ Scanned Masonman1/PlanRabbit at f3a0e284. A rule is what the user sees, or what 
 
 ## Packet
 
-- Snap off drops the guidelines. Guidelines are not tied to Linear, or to Ortho, or to any other toggle.
-- Files: src/Workbench.Editor/Guide/SheetView.GeometryGuide.cs, files.csv, .ai/HANDOFF.md, .ai/STATUS.md
+- A vertex on the open draft snaps, the same as a stored vertex.
+- Files: src/Workbench.Editor/Snap/SheetView.SnapWinner.cs, src/Workbench.Editor/Record/SheetView.GeometryRecordClick.cs, files.csv, .ai/HANDOFF.md, .ai/STATUS.md
 - Deviation: none

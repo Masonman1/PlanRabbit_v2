@@ -62,8 +62,7 @@ public partial class SheetView
                 NoteSnapVertex(x, y, scale, point, ref nearest, ref nearestDistance);
         }
 
-        foreach (var point in Draft.Points)
-            NoteSnapVertex(x, y, scale, point, ref nearest, ref nearestDistance);
+        NoteOpenDraftVertices(x, y, scale, ref nearest, ref nearestDistance);
 
         if (nearest is not GeometryPoint hit)
             return false;

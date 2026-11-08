@@ -32,6 +32,26 @@ public partial class SheetView
         return new GeometryPoint(x, y);
     }
 
+    private void NoteOpenDraftVertices(
+        double x,
+        double y,
+        double scale,
+        ref GeometryPoint? nearest,
+        ref double nearestDistance)
+    {
+        if (ArmedToolId != LinearToolId)
+            return;
+
+        var points = Draft.Points;
+        for (var i = 0; i < points.Count; i++)
+        {
+            if (DraftGuideThrough(i))
+                continue;
+
+            NoteSnapVertex(x, y, scale, points[i], ref nearest, ref nearestDistance);
+        }
+    }
+
     private bool TrySnapEdgeMeeting(double x, double y, out GeometryPoint meeting)
     {
         meeting = default;
