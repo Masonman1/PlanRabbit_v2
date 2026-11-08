@@ -19,7 +19,11 @@ public partial class PageWindow : Window
     public PageWindow()
     {
         InitializeComponent();
-        Activated += (_, _) => HoldShownPlace();
+        Activated += (_, _) =>
+        {
+            HoldShownPlace();
+            MainWindow.FollowPaste(View);
+        };
     }
 
     public static void Open(string pageId, string? name, BitmapSource frame)
@@ -79,6 +83,7 @@ public partial class PageWindow : Window
     {
         _pageName = name ?? "";
         _pageId = pageId;
+        View.PasteShownPage(_pageId);
         HoldShownPlace();
         View.ApplyTemplate();
         View.ShowPageBitmap(frame);
@@ -87,6 +92,8 @@ public partial class PageWindow : Window
         View.FitRaster();
         if (!MainWindow.PageBannerOpened(this))
             ShowToolRole(false);
+
+        MainWindow.FollowPaste(View);
     }
 
     private void ShowStoredView()

@@ -187,9 +187,11 @@ Scanned Masonman1/PlanRabbit at f3a0e284. A rule is what the user sees, or what 
 - An armed paste survives a page change. The ghost stays. The click pastes on the page that is shown. Current: src/Workbench.Editor/Paste/SheetView.GeometryPastePage.cs
 - An armed paste survives a tab change. The ghost stays. The click pastes on the page that tab shows. Current: src/Workbench.Editor/MainWindow.Tabs.Paste.cs
 - The page you left does not gain the section. Current: src/Workbench.Editor/Paste/SheetView.GeometryPastePage.cs
+- An armed paste survives into a second window of the same job. The ghost follows. The click pastes on the page that window shows. Current: src/Workbench.Editor/MainWindow.Tabs.Paste.cs
+- The window you left does not gain the section. Current: src/Workbench.Editor/Paste/SheetView.GeometryPastePage.cs
 
 ## Packet
 
-- An armed paste survives a page change and a tab change. The click pastes onto the page that is shown.
-- Files: src/Workbench.Editor/Paste/SheetView.GeometryPastePage.cs, src/Workbench.Editor/Paste/SheetView.GeometryPasteClick.cs, src/Workbench.Editor/MainWindow.Tabs.Paste.cs, src/Workbench.Editor/MainWindow.Tabs.cs, files.csv, .ai/HANDOFF.md, .ai/STATUS.md
+- An armed paste survives into a second window of the same job. The click pastes there.
+- Files: src/Workbench.Editor/Job/PageWindow.xaml.cs, src/Workbench.Editor/Paste/SheetView.GeometryPastePage.cs, src/Workbench.Editor/MainWindow.Tabs.Paste.cs, files.csv, .ai/HANDOFF.md, .ai/STATUS.md
 - Deviation: none

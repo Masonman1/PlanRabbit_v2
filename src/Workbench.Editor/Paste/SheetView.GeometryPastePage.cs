@@ -11,6 +11,8 @@ public partial class SheetView
 
     private string _pasteOpenPage = "";
 
+    private string? _pasteShownPage;
+
     public void GeometryPastePage(string pageId)
     {
         pageId ??= "";
@@ -39,8 +41,16 @@ public partial class SheetView
         GeometryPastePage(PasteTargetPage());
     }
 
+    public void PasteShownPage(string pageId)
+    {
+        _pasteShownPage = pageId ?? "";
+    }
+
     public string PasteTargetPage()
     {
+        if (_pasteShownPage is not null)
+            return _pasteShownPage;
+
         var pageId = PageIdOfThisSheet();
         if (string.IsNullOrEmpty(pageId))
             pageId = LastPage.ShownPage();
