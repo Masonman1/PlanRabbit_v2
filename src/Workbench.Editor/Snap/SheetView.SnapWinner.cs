@@ -64,13 +64,13 @@ public partial class SheetView
         return true;
     }
 
-    private bool TryWinnerCrossing(
-        double x,
-        double y,
+    private bool TryGuidelineCrossings(
         IReadOnlyList<SnapCandidate> candidates,
-        out GeometryPoint crossing)
+        out GeometryPoint olderVertical,
+        out GeometryPoint newerVertical)
     {
-        crossing = default;
+        olderVertical = default;
+        newerVertical = default;
         GeometryPoint? older = null;
         GeometryPoint? newer = null;
         foreach (var candidate in candidates)
@@ -90,8 +90,21 @@ public partial class SheetView
         if (older is not GeometryPoint first || newer is not GeometryPoint second)
             return false;
 
-        var olderVertical = new GeometryPoint(first.X, second.Y);
-        var newerVertical = new GeometryPoint(second.X, first.Y);
+        olderVertical = new GeometryPoint(first.X, second.Y);
+        newerVertical = new GeometryPoint(second.X, first.Y);
+        return true;
+    }
+
+    private bool TryWinnerCrossing(
+        double x,
+        double y,
+        IReadOnlyList<SnapCandidate> candidates,
+        out GeometryPoint crossing)
+    {
+        crossing = default;
+        if (!TryGuidelineCrossings(candidates, out var olderVertical, out var newerVertical))
+            return false;
+
         var olderDistance = DistanceToCrossing(x, y, olderVertical);
         var newerDistance = DistanceToCrossing(x, y, newerVertical);
         var chosen = olderVertical;

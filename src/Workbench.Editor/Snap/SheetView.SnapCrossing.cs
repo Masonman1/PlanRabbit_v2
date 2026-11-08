@@ -4,73 +4,22 @@ namespace Workbench.Editor;
 
 public partial class SheetView
 {
-    private const double SnapCrossingPixels = 8;
-    private const double SnapVertexPixels = 10;
-
-    public GeometryPoint? SnapCrossing(double x, double y)
-    {
-        if (ArmedToolId != LinearToolId || !VertexSnap)
-            return null;
-
-        if (VertexInsideSnapRange(x, y))
-            return null;
-
-        return TwoLineCrossing(x, y);
-    }
-
     private GeometryPoint? CrossingMark(double x, double y)
     {
-        if (SnapCrossing(x, y) is not GeometryPoint crossing)
+        if (!VertexSnap)
             return null;
 
-        if (DraftKind == BoxKind || _arcPhase != 0)
-            return crossing;
-
-        var ortho = Ortho(x, y);
-        if (ortho.X != x || ortho.Y != y)
+        if (!TryGuidelineCrossings(SnapCandidates, out var olderVertical, out var newerVertical))
             return null;
 
-        return crossing;
-    }
-
-    private GeometryPoint? TwoLineCrossing(double x, double y)
-    {
-        if (Guidelines.Count < 2)
+        var winner = SnapWinner(x, y);
+        if (winner != olderVertical && winner != newerVertical)
             return null;
 
-        var older = Guidelines[0];
-        var newer = Guidelines[1];
-        var olderVertical = new GeometryPoint(older.X, newer.Y);
-        var newerVertical = new GeometryPoint(newer.X, older.Y);
-        var olderDistance = DistanceToCrossing(x, y, olderVertical);
-        var newerDistance = DistanceToCrossing(x, y, newerVertical);
+        if (DistanceToCrossing(x, y, winner) > VertexSnapViewPixels)
+            return null;
 
-        var crossing = olderVertical;
-        var distance = olderDistance;
-        if (newerDistance < olderDistance)
-        {
-            crossing = newerVertical;
-            distance = newerDistance;
-        }
-
-        if (distance <= SnapCrossingPixels)
-            return crossing;
-
-        return null;
-    }
-
-    private bool VertexInsideSnapRange(double x, double y)
-    {
-        foreach (var section in Sections)
-        {
-            foreach (var point in section.Points)
-            {
-                if (DistanceToCrossing(x, y, point) <= SnapVertexPixels)
-                    return true;
-            }
-        }
-
-        return false;
+        return winner;
     }
 
     private double DistanceToCrossing(double x, double y, GeometryPoint point)

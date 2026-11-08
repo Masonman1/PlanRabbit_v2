@@ -67,7 +67,7 @@ src/Workbench.Editor/AssemblyInfo.cs,10,643,,
 src/Workbench.Editor/Catalog/AddProperty.cs,228,6807,PropertyKey,Add property asks for key label type and unit; writes PropertyKey and that tool bag only
 src/Workbench.Editor/Catalog/CopyTool.cs,197,5727,ToolTemplate,Copy on a default tool asks for a name and copies kind and ToolBag; kind is fixed
 src/Workbench.Editor/Catalog/SaveDefaultTool.cs,94,2950,ToolTemplate,Save on a default tool pushes only missing keys to custom tools of the same kind; formula save writes Definition and does not push to instances
-src/Workbench.Editor/Guide/SheetView.GeometryGuide.cs,206,6384,GeometrySection,Guidelines arm after a 400 ms dwell on a vertex while recording and Snap is on
+src/Workbench.Editor/Guide/SheetView.GeometryGuide.cs,113,3271,GeometrySection,Guidelines arm after a 400 ms dwell on a vertex while recording and Snap is on
 src/Workbench.Editor/Guide/SheetView.GeometryGuideLock.cs,42,1095,GeometryDraft,A green line locks the pointer onto that line
 src/Workbench.Editor/Job/AddPages.xaml,64,2180,,
 src/Workbench.Editor/Job/AddPages.xaml.cs,256,5771,,
@@ -188,15 +188,15 @@ src/Workbench.Editor/Select/SheetView.GeometrySelectClick.cs,208,6166,GeometrySe
 src/Workbench.Editor/Select/SheetView.GeometrySelectControlClick.cs,58,1641,GeometrySection,Control-click on a section adds it to the selection
 src/Workbench.Editor/Select/SheetView.GeometrySelectShiftClick.cs,58,1585,GeometrySection,Shift-click on a section removes it from the selection
 src/Workbench.Editor/Select/SheetView.GeometrySelectWindow.cs,148,4528,GeometrySection,Left-drag on empty glass adds the sections the window crosses; already-selected stay
-src/Workbench.Editor/Select/SheetView.GeometryVertexDrag.cs,476,13759,GeometrySection,Drag a vertex past 5 view pixels and release to store the new point; release inside 5 view pixels writes nothing
+src/Workbench.Editor/Select/SheetView.GeometryVertexDrag.cs,438,12556,GeometrySection,Drag a vertex past 5 view pixels and release to store the new point; release inside 5 view pixels writes nothing
 src/Workbench.Editor/SheetView.TabMenu.cs,87,2553,,
 src/Workbench.Editor/SheetView.xaml,12,505,,
 src/Workbench.Editor/SheetView.xaml.cs,11,176,,
-src/Workbench.Editor/Snap/SheetView.Snap.cs,37,954,GeometrySection,Vertex snap is on or off; when on a click near a vertex lands on that vertex
-src/Workbench.Editor/Snap/SheetView.SnapCandidates.cs,87,2059,Snap candidates,The list is the geometry the stroke just drew
-src/Workbench.Editor/Snap/SheetView.SnapCrossing.cs,90,2399,GeometrySection,If no vertex is inside range two green guidelines that cross inside it store the crossing
+src/Workbench.Editor/Snap/SheetView.Snap.cs,6,112,GeometrySection,Vertex snap is on or off; when on a click near a vertex lands on that vertex
+src/Workbench.Editor/Snap/SheetView.SnapCandidates.cs,126,3406,Snap candidates,The list is the geometry the stroke just drew
+src/Workbench.Editor/Snap/SheetView.SnapCrossing.cs,39,1041,GeometrySection,If no vertex is inside range two green guidelines that cross inside it store the crossing
 src/Workbench.Editor/Snap/SheetView.SnapEdge.cs,99,2633,GeometrySection,A rubber-band or green guideline that meets a stored edge inside the range stores that meeting
-src/Workbench.Editor/Snap/SheetView.SnapWinner.cs,244,7148,GeometryDraft,"One method owns the snap. Click, move, box, and arc call it."
+src/Workbench.Editor/Snap/SheetView.SnapWinner.cs,257,7532,GeometryDraft,"One method owns the snap. Click, move, box, and arc call it."
 src/Workbench.Editor/Tool/MainWindow.ToolArm.cs,43,943,GeometryDraft,Linear tool arm sets the armed tool and starts a new draft
 src/Workbench.Editor/Tool/MainWindow.ToolDisarm.cs,51,1046,GeometryDraft,Esc while armed disarms the tool and drops the draft
 src/Workbench.Editor/Tool/MainWindow.ToolPick.cs,226,6191,GeometryDraft,The Linear button opens a pick of the default linear tool then custom linear tools by name; Cancel leaves the tool that was already armed and writes nothing

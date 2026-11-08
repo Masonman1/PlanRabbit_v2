@@ -34,8 +34,8 @@ public partial class SheetView
 
         if (Draft.Points.Count == 0)
         {
-            PaintCrossingMark(drawingContext);
             NoteArmedGuidelines();
+            PaintCrossingMark(drawingContext);
             return;
         }
 
@@ -73,8 +73,8 @@ public partial class SheetView
                 NoteSnapVertex(point);
         }
 
-        PaintCrossingMark(drawingContext);
         NoteArmedGuidelines();
+        PaintCrossingMark(drawingContext);
     }
 
     private void PaintCrossingMark(DrawingContext drawingContext)

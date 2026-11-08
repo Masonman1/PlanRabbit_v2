@@ -61,7 +61,8 @@ public partial class SheetView
             return false;
 
         var snapshot = CopyDragSection(section);
-        var end = DragSnapPoint(section, index, endX, endY);
+        ReleaseDragVertex(section, index);
+        var end = SnapWinner(endX, endY);
         if (!TryStretchBox(section, index, end.X, end.Y, section.Points))
         {
             if (TryStoredBox(snapshot, out _))
@@ -193,7 +194,9 @@ public partial class SheetView
         if (!Finite(page.X, page.Y))
             return section.Points[index];
 
-        var snapped = DragSnapPoint(section, _vertexDragIndex, page.X, page.Y);
+        ReleaseDragVertex(section, _vertexDragIndex);
+        var snapped = SnapWinner(page.X, page.Y);
+        HoldLiveDragPoint(snapped);
         var live = new List<GeometryPoint>();
         if (TryStretchBox(section, _vertexDragIndex, snapped.X, snapped.Y, live))
         {
@@ -212,49 +215,6 @@ public partial class SheetView
         return snapped;
     }
 
-    private GeometryPoint DragSnapPoint(GeometrySection section, int index, double x, double y)
-    {
-        if (!VertexSnap)
-            return new GeometryPoint(x, y);
-
-        GeometryPoint? nearest = null;
-        var nearestDistance = double.PositiveInfinity;
-        foreach (var candidate in Sections)
-        {
-            for (var i = 0; i < candidate.Points.Count; i++)
-            {
-                if (ReferenceEquals(candidate, section) && DragSnapSkips(section, index, i))
-                    continue;
-
-                var point = candidate.Points[i];
-                var distance = DragViewPixels(x, y, point.X, point.Y);
-                if (distance > VertexSnapViewPixels || distance >= nearestDistance)
-                    continue;
-
-                nearestDistance = distance;
-                nearest = point;
-            }
-        }
-
-        if (nearest is GeometryPoint hit)
-            return hit;
-
-        return new GeometryPoint(x, y);
-    }
-
-    private static bool DragSnapSkips(GeometrySection section, int dragIndex, int index)
-    {
-        if (index == dragIndex)
-            return true;
-
-        if (!TryStoredBox(section, out _))
-            return false;
-
-        var dragged = dragIndex == 4 ? 0 : dragIndex;
-        var other = index == 4 ? 0 : index;
-        return dragged <= 3 && dragged == other;
-    }
-
     private bool TryLiveBox(GeometrySection section, out Rect rect)
     {
         rect = default;
@@ -265,7 +225,9 @@ public partial class SheetView
         if (!Finite(page.X, page.Y))
             return false;
 
-        var snapped = DragSnapPoint(section, _vertexDragIndex, page.X, page.Y);
+        ReleaseDragVertex(section, _vertexDragIndex);
+        var snapped = SnapWinner(page.X, page.Y);
+        HoldLiveDragPoint(snapped);
         var live = CopyDragSection(section);
         if (!TryStretchBox(live, _vertexDragIndex, snapped.X, snapped.Y, live.Points))
             return false;
