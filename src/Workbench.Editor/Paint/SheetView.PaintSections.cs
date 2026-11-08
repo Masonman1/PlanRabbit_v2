@@ -19,6 +19,7 @@ public partial class SheetView
 
     public void PaintSections(DrawingContext drawingContext)
     {
+        BeginSnapCandidates();
         var plain = new Pen(Brushes.Black, 1);
         plain.Freeze();
         var chosen = new Pen(Brushes.Green, 1);
@@ -47,6 +48,7 @@ public partial class SheetView
             if (TryLiveBox(section, out var box) || TryStoredBox(section, out box))
             {
                 drawingContext.DrawRectangle(null, pen, box);
+                NoteSnapBox(box);
                 continue;
             }
 
@@ -68,6 +70,9 @@ public partial class SheetView
                 var start = DragPoint(section, index - 1);
                 var end = DragPoint(section, index);
                 drawingContext.DrawLine(pen, new Point(start.X, start.Y), new Point(end.X, end.Y));
+                NoteSnapVertex(start);
+                NoteSnapVertex(end);
+                NoteSnapEdge(start, end);
                 index++;
             }
         }
@@ -215,6 +220,22 @@ public partial class SheetView
             _march.Start();
     }
 
+    private void NoteSnapBox(Rect box)
+    {
+        var leftTop = new GeometryPoint(box.Left, box.Top);
+        var rightTop = new GeometryPoint(box.Right, box.Top);
+        var rightBottom = new GeometryPoint(box.Right, box.Bottom);
+        var leftBottom = new GeometryPoint(box.Left, box.Bottom);
+        NoteSnapVertex(leftTop);
+        NoteSnapVertex(rightTop);
+        NoteSnapVertex(rightBottom);
+        NoteSnapVertex(leftBottom);
+        NoteSnapEdge(leftTop, rightTop);
+        NoteSnapEdge(rightTop, rightBottom);
+        NoteSnapEdge(rightBottom, leftBottom);
+        NoteSnapEdge(leftBottom, leftTop);
+    }
+
     private static bool TryStoredBox(GeometrySection section, out Rect rect)
     {
         rect = default;
@@ -251,7 +272,11 @@ public partial class SheetView
     {
         if (start.X == end.X && start.Y == end.Y)
         {
-            DrawFullCircle(drawingContext, pen, start, through);
+            if (!DrawFullCircle(drawingContext, pen, start, through))
+                return;
+
+            NoteSnapVertex(start);
+            NoteSnapArc(start, through, end);
             return;
         }
 
@@ -259,10 +284,18 @@ public partial class SheetView
         {
             drawingContext.DrawLine(pen, new Point(start.X, start.Y), new Point(through.X, through.Y));
             drawingContext.DrawLine(pen, new Point(through.X, through.Y), new Point(end.X, end.Y));
+            NoteSnapVertex(start);
+            NoteSnapVertex(through);
+            NoteSnapVertex(end);
+            NoteSnapEdge(start, through);
+            NoteSnapEdge(through, end);
             return;
         }
 
         drawingContext.DrawGeometry(null, pen, geometry);
+        NoteSnapVertex(start);
+        NoteSnapVertex(end);
+        NoteSnapArc(start, through, end);
     }
 
     private static bool ArcEdgePair(IReadOnlyList<bool> flags, int edge)
@@ -270,7 +303,7 @@ public partial class SheetView
         return edge >= 0 && edge + 1 < flags.Count && flags[edge] && flags[edge + 1];
     }
 
-    private static void DrawFullCircle(
+    private static bool DrawFullCircle(
         DrawingContext drawingContext,
         Pen pen,
         GeometryPoint start,
@@ -280,7 +313,7 @@ public partial class SheetView
         var dy = through.Y - start.Y;
         var diameter = Math.Sqrt((dx * dx) + (dy * dy));
         if (diameter <= 0 || !double.IsFinite(diameter))
-            return;
+            return false;
 
         var radius = diameter / 2;
         drawingContext.DrawEllipse(
@@ -289,6 +322,7 @@ public partial class SheetView
             new Point((start.X + through.X) / 2, (start.Y + through.Y) / 2),
             radius,
             radius);
+        return true;
     }
 
     private static bool TryArcGeometry(

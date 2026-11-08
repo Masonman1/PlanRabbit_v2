@@ -10,7 +10,10 @@ public partial class SheetView
     public void PaintDraft(DrawingContext drawingContext)
     {
         if (ArmedToolId != LinearToolId)
+        {
+            NoteArmedGuidelines();
             return;
+        }
 
         if (VertexSnap && Guidelines.Count > 0 && _frameWidth > 0 && _frameHeight > 0)
         {
@@ -32,6 +35,7 @@ public partial class SheetView
         if (Draft.Points.Count == 0)
         {
             PaintCrossingMark(drawingContext);
+            NoteArmedGuidelines();
             return;
         }
 
@@ -41,7 +45,11 @@ public partial class SheetView
         if (DraftKind == BoxKind)
         {
             if (TryOpenBox(out var first, out var opposite))
-                drawingContext.DrawRectangle(null, pen, BoxRect(first, opposite));
+            {
+                var box = BoxRect(first, opposite);
+                drawingContext.DrawRectangle(null, pen, box);
+                NoteSnapBox(box);
+            }
         }
         else
         {
@@ -56,13 +64,17 @@ public partial class SheetView
         markPen.Freeze();
         var size = 8 / scale;
         var half = size / 2;
-        foreach (var point in Draft.Points)
+        for (var i = 0; i < Draft.Points.Count; i++)
         {
+            var point = Draft.Points[i];
             var mark = new Rect(point.X - half, point.Y - half, size, size);
             drawingContext.DrawRectangle(Brushes.White, markPen, mark);
+            if (!DraftGuideThrough(i))
+                NoteSnapVertex(point);
         }
 
         PaintCrossingMark(drawingContext);
+        NoteArmedGuidelines();
     }
 
     private void PaintCrossingMark(DrawingContext drawingContext)
@@ -106,6 +118,7 @@ public partial class SheetView
             var start = Draft.Points[i - 1];
             var end = Draft.Points[i];
             drawingContext.DrawLine(pen, new Point(start.X, start.Y), new Point(end.X, end.Y));
+            NoteSnapEdge(start, end);
         }
 
         if (Draft.RubberBandEnd is GeometryPoint rubberBandEnd)
@@ -124,6 +137,7 @@ public partial class SheetView
                     pen,
                     new Point(last.X, last.Y),
                     new Point(rubberBandEnd.X, rubberBandEnd.Y));
+                NoteSnapEdge(last, rubberBandEnd);
             }
         }
     }

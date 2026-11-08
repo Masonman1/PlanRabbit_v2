@@ -21,6 +21,7 @@ public partial class SheetView
         if (!VertexSnap)
         {
             Guidelines.Clear();
+            ClearSnapCandidates();
             ResetGuideDwell();
         }
         else if (!TryGuideVertex(x, y, out var vertex))

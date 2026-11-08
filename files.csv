@@ -67,7 +67,7 @@ src/Workbench.Editor/AssemblyInfo.cs,10,643,,
 src/Workbench.Editor/Catalog/AddProperty.cs,228,6807,PropertyKey,Add property asks for key label type and unit; writes PropertyKey and that tool bag only
 src/Workbench.Editor/Catalog/CopyTool.cs,197,5727,ToolTemplate,Copy on a default tool asks for a name and copies kind and ToolBag; kind is fixed
 src/Workbench.Editor/Catalog/SaveDefaultTool.cs,94,2950,ToolTemplate,Save on a default tool pushes only missing keys to custom tools of the same kind; formula save writes Definition and does not push to instances
-src/Workbench.Editor/Guide/SheetView.GeometryGuide.cs,205,6349,GeometrySection,Guidelines arm after a 400 ms dwell on a vertex while recording and Snap is on
+src/Workbench.Editor/Guide/SheetView.GeometryGuide.cs,206,6384,GeometrySection,Guidelines arm after a 400 ms dwell on a vertex while recording and Snap is on
 src/Workbench.Editor/Guide/SheetView.GeometryGuideLock.cs,116,3573,GeometryDraft,A green line locks the pointer onto that line
 src/Workbench.Editor/Job/AddPages.xaml,64,2180,,
 src/Workbench.Editor/Job/AddPages.xaml.cs,256,5771,,
@@ -147,9 +147,9 @@ src/Workbench.Editor/Paint/SheetView.OverlayCache.cs,107,2680,Overlay resident c
 src/Workbench.Editor/Paint/SheetView.OverlayCard.cs,104,3328,Overlay card,
 src/Workbench.Editor/Paint/SheetView.OverlayScale.cs,486,13497,Overlay scale,
 src/Workbench.Editor/Paint/SheetView.OverlayStretch.cs,244,7488,Overlay stretch,
-src/Workbench.Editor/Paint/SheetView.PaintDraft.cs,155,5054,GeometryDraft,The open draft and rubber-band are painted while recording
+src/Workbench.Editor/Paint/SheetView.PaintDraft.cs,169,5485,GeometryDraft,The open draft and rubber-band are painted while recording
 src/Workbench.Editor/Paint/SheetView.PaintHover.cs,251,8111,Edge hover,While recording is off a pointer within 8 view pixels of one stored edge paints a static orange dash on that segment
-src/Workbench.Editor/Paint/SheetView.PaintSections.cs,373,11226,GeometrySection,Stored sections are painted from the loaded Geometry rows
+src/Workbench.Editor/Paint/SheetView.PaintSections.cs,407,12460,GeometrySection,Stored sections are painted from the loaded Geometry rows
 src/Workbench.Editor/Paint/SheetView.PaintVertices.cs,78,2381,GeometrySection,Vertex marks are painted for every Geometry point
 src/Workbench.Editor/Paste/CopyDialog.cs,185,4960,GeometryInstance,Copy or Ctrl+C with sections selected opens same-instance or new-instance; Cancel writes nothing
 src/Workbench.Editor/Paste/MainWindow.Duplicate.cs,126,3115,GeometryStore.WriteInstance,Duplicate makes an empty instance with the same name and color no sections and a length of zero
@@ -193,6 +193,7 @@ src/Workbench.Editor/SheetView.TabMenu.cs,87,2553,,
 src/Workbench.Editor/SheetView.xaml,12,505,,
 src/Workbench.Editor/SheetView.xaml.cs,11,176,,
 src/Workbench.Editor/Snap/SheetView.Snap.cs,37,954,GeometrySection,Vertex snap is on or off; when on a click near a vertex lands on that vertex
+src/Workbench.Editor/Snap/SheetView.SnapCandidates.cs,87,2059,Snap candidates,The list is the geometry the stroke just drew
 src/Workbench.Editor/Snap/SheetView.SnapCrossing.cs,90,2399,GeometrySection,If no vertex is inside range two green guidelines that cross inside it store the crossing
 src/Workbench.Editor/Snap/SheetView.SnapEdge.cs,259,7033,GeometrySection,A rubber-band or green guideline that meets a stored edge inside the range stores that meeting
 src/Workbench.Editor/Snap/SheetView.SnapWinner.cs,92,2487,GeometryDraft,"One method owns the snap. Click, move, box, and arc call it."
