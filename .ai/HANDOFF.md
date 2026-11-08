@@ -181,9 +181,10 @@ Scanned Masonman1/PlanRabbit at f3a0e284. A rule is what the user sees, or what 
 - The ghost stays armed for another paste. Current: src/Workbench.Editor/Paste/SheetView.GeometryPasteKey.cs
 - Ctrl+V writes that paste. The new section is on the sheet and the summary updates. Current: src/Workbench.Editor/Paste/SheetView.GeometryPasteKey.cs
 - Ctrl+C captures the selected section from the same store the other writes use. Current: src/Workbench.Editor/Paste/CopyDialog.cs
+- Ctrl+C copies the selected section itself. Ctrl+V pastes that copy. Current: src/Workbench.Editor/Paste/CopyDialog.cs
 
 ## Packet
 
-- Ctrl+C captures the selected section from the same store the other writes use.
+- Ctrl+C copies the selected section itself. Ctrl+V pastes that copy.
 - Files: src/Workbench.Editor/Paste/CopyDialog.cs, files.csv, .ai/HANDOFF.md, .ai/STATUS.md
 - Deviation: none

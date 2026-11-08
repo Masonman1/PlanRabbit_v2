@@ -112,7 +112,7 @@ public partial class SheetView
             return;
 
         _paste = paste;
-        ShowPasteGhost();
+        GeometryPasteGhost(_pastePointer ?? ViewToPage(Mouse.GetPosition(this)));
     }
 
     private void OnPasteCopyKey(object sender, KeyEventArgs e)
