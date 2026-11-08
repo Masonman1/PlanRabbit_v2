@@ -2,7 +2,6 @@ using System.Globalization;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
-using Workbench.Domain;
 
 namespace Workbench.Editor;
 
@@ -153,7 +152,7 @@ public partial class SheetView
 
         var last = Draft.Points[^1];
         var radians = angleDegrees * Math.PI / 180d;
-        Draft.Points.Add(new GeometryPoint(
+        Draft.Points.Add(SnapWinner(
             last.X + (pixels * Math.Cos(radians)),
             last.Y + (pixels * Math.Sin(radians))));
         _pageStroke?.InvalidateVisual();

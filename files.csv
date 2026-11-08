@@ -172,7 +172,7 @@ src/Workbench.Editor/Record/SheetView.GeometryRecordCancel.cs,14,273,GeometryDra
 src/Workbench.Editor/Record/SheetView.GeometryRecordCircle.cs,48,1358,GeometryDraft,An end on the start stores a full circle and finishes
 src/Workbench.Editor/Record/SheetView.GeometryRecordClick.cs,64,1727,GeometryDraft,Left-click on the sheet adds one point to the open draft
 src/Workbench.Editor/Record/SheetView.GeometryRecordMove.cs,75,2266,GeometryDraft,Pointer move while recording draws the rubber-band from the last point
-src/Workbench.Editor/Record/SheetView.GeometryRecordTyped.cs,224,6382,GeometryDraft,An arrow key opens Add Line; OK adds one point from the last point by the typed distance and angle
+src/Workbench.Editor/Record/SheetView.GeometryRecordTyped.cs,223,6351,GeometryDraft,An arrow key opens Add Line; OK adds one point from the last point by the typed distance and angle
 src/Workbench.Editor/Scale/CalibrateDialog.cs,85,2276,calibrate dialog,
 src/Workbench.Editor/Scale/ScalePresets.cs,294,9553,PageScale,Scale menu lists Architectural Engineer and Ratio presets; calibrate dialog accepts digits and a fraction
 src/Workbench.Editor/Scale/SheetView.Scale.cs,52,1417,PageScale,Page scale is set on the current page only
