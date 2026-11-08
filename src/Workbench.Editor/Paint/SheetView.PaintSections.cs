@@ -355,13 +355,44 @@ public partial class SheetView
         return true;
     }
 
-    private static bool TryArcGeometry(
+    private static bool TryArcCircle(
         GeometryPoint start,
         GeometryPoint through,
         GeometryPoint end,
-        out PathGeometry geometry)
+        out double centerX,
+        out double centerY,
+        out double radius,
+        out double startAngle,
+        out double sweep,
+        out bool clockwise)
     {
-        geometry = new PathGeometry();
+        centerX = 0;
+        centerY = 0;
+        radius = 0;
+        startAngle = 0;
+        sweep = 0;
+        clockwise = false;
+        if (start.X == end.X && start.Y == end.Y)
+        {
+            var dx = through.X - start.X;
+            var dy = through.Y - start.Y;
+            var diameter = Math.Sqrt((dx * dx) + (dy * dy));
+            if (diameter <= 0 || !double.IsFinite(diameter))
+                return false;
+
+            centerX = (start.X + through.X) / 2;
+            centerY = (start.Y + through.Y) / 2;
+            radius = diameter / 2;
+            startAngle = Math.Atan2(start.Y - centerY, start.X - centerX);
+            var throughTurn = PositiveTurn(Math.Atan2(through.Y - centerY, through.X - centerX) - startAngle);
+            if (throughTurn == 0 || !double.IsFinite(throughTurn))
+                return false;
+
+            sweep = Math.PI * 2;
+            clockwise = true;
+            return true;
+        }
+
         if (start.X == through.X && start.Y == through.Y)
             return false;
 
@@ -377,36 +408,50 @@ public partial class SheetView
         var startSq = (start.X * start.X) + (start.Y * start.Y);
         var throughSq = (through.X * through.X) + (through.Y * through.Y);
         var endSq = (end.X * end.X) + (end.Y * end.Y);
-        var centerX = ((startSq * (through.Y - end.Y))
+        centerX = ((startSq * (through.Y - end.Y))
             + (throughSq * (end.Y - start.Y))
             + (endSq * (start.Y - through.Y))) / d;
-        var centerY = ((startSq * (end.X - through.X))
+        centerY = ((startSq * (end.X - through.X))
             + (throughSq * (start.X - end.X))
             + (endSq * (through.X - start.X))) / d;
         var radiusX = start.X - centerX;
         var radiusY = start.Y - centerY;
-        var radius = Math.Sqrt((radiusX * radiusX) + (radiusY * radiusY));
+        radius = Math.Sqrt((radiusX * radiusX) + (radiusY * radiusY));
         if (radius <= 0 || !double.IsFinite(radius) || !double.IsFinite(centerX) || !double.IsFinite(centerY))
             return false;
 
-        var startAngle = Math.Atan2(start.Y - centerY, start.X - centerX);
+        startAngle = Math.Atan2(start.Y - centerY, start.X - centerX);
         var throughDelta = PositiveTurn(Math.Atan2(through.Y - centerY, through.X - centerX) - startAngle);
         var endDelta = PositiveTurn(Math.Atan2(end.Y - centerY, end.X - centerX) - startAngle);
         if (throughDelta == 0 || endDelta == 0)
             return false;
 
-        SweepDirection direction;
-        double arcDelta;
         if (throughDelta <= endDelta)
         {
-            direction = SweepDirection.Clockwise;
-            arcDelta = endDelta;
+            clockwise = true;
+            sweep = endDelta;
         }
         else
         {
-            direction = SweepDirection.Counterclockwise;
-            arcDelta = (Math.PI * 2) - endDelta;
+            clockwise = false;
+            sweep = (Math.PI * 2) - endDelta;
         }
+
+        return true;
+    }
+
+    private static bool TryArcGeometry(
+        GeometryPoint start,
+        GeometryPoint through,
+        GeometryPoint end,
+        out PathGeometry geometry)
+    {
+        geometry = new PathGeometry();
+        if (start.X == end.X && start.Y == end.Y)
+            return false;
+
+        if (!TryArcCircle(start, through, end, out _, out _, out var radius, out _, out var sweep, out var clockwise))
+            return false;
 
         var figure = new PathFigure
         {
@@ -418,8 +463,8 @@ public partial class SheetView
         {
             Point = new Point(end.X, end.Y),
             Size = new Size(radius, radius),
-            SweepDirection = direction,
-            IsLargeArc = arcDelta > Math.PI
+            SweepDirection = clockwise ? SweepDirection.Clockwise : SweepDirection.Counterclockwise,
+            IsLargeArc = sweep > Math.PI
         });
         geometry.Figures.Add(figure);
         return true;

@@ -142,16 +142,32 @@ public partial class SheetView
         var nearestDistance = double.PositiveInfinity;
         foreach (var candidate in candidates)
         {
-            if (candidate.Kind != SnapCandidateKind.Edge)
+            if (candidate.Kind == SnapCandidateKind.Edge)
+            {
+                if (Draft.RubberBandEnd is GeometryPoint band
+                    && candidate.Start == origin
+                    && candidate.End == band)
+                    continue;
+
+                if (TryRubberMeeting(origin, dx, dy, x, y, candidate.Start, candidate.End, out var hit))
+                    NoteMeeting(x, y, hit, ref nearest, ref nearestDistance);
+                continue;
+            }
+
+            if (candidate.Kind != SnapCandidateKind.Arc || LiveRubberArc(candidate))
                 continue;
 
-            if (Draft.RubberBandEnd is GeometryPoint band
-                && candidate.Start == origin
-                && candidate.End == band)
-                continue;
-
-            if (TryRubberMeeting(origin, dx, dy, x, y, candidate.Start, candidate.End, out var hit))
-                NoteMeeting(x, y, hit, ref nearest, ref nearestDistance);
+            NoteArcSweep(
+                origin,
+                dx,
+                dy,
+                x,
+                y,
+                candidate.Start,
+                candidate.Through,
+                candidate.End,
+                ref nearest,
+                ref nearestDistance);
         }
 
         if (nearest is not GeometryPoint found)
@@ -159,6 +175,101 @@ public partial class SheetView
 
         meeting = found;
         return true;
+    }
+
+    private bool LiveRubberArc(SnapCandidate candidate)
+    {
+        if (_arcPhase != ArcEndPhase || Draft.RubberBandEnd is not GeometryPoint band)
+            return false;
+
+        var liveThrough = Draft.Points.Count - 1;
+        if (_arcStartIndex < 0 || _arcStartIndex >= liveThrough)
+            return false;
+
+        var arcStart = Draft.Points[_arcStartIndex];
+        var through = Draft.Points[liveThrough];
+        var arcEnd = ArcEndHitsStart(band.X, band.Y) ? arcStart : band;
+        return candidate.Start == arcStart
+            && candidate.Through == through
+            && candidate.End == arcEnd;
+    }
+
+    private void NoteArcSweep(
+        GeometryPoint origin,
+        double dx,
+        double dy,
+        double x,
+        double y,
+        GeometryPoint start,
+        GeometryPoint through,
+        GeometryPoint end,
+        ref GeometryPoint? nearest,
+        ref double nearestDistance)
+    {
+        if (!TryArcCircle(start, through, end, out var centerX, out var centerY, out var radius, out var startAngle, out var sweep, out var clockwise))
+            return;
+
+        var fx = origin.X - centerX;
+        var fy = origin.Y - centerY;
+        var a = (dx * dx) + (dy * dy);
+        if (a == 0 || !double.IsFinite(a))
+            return;
+
+        var b = 2 * ((fx * dx) + (fy * dy));
+        var c = ((fx * fx) + (fy * fy)) - (radius * radius);
+        var discriminant = (b * b) - (4 * a * c);
+        if (!double.IsFinite(discriminant) || discriminant < 0)
+            return;
+
+        var root = Math.Sqrt(discriminant);
+        NoteArcHit(origin, dx, dy, x, y, (-b - root) / (2 * a), centerX, centerY, startAngle, sweep, clockwise, ref nearest, ref nearestDistance);
+        if (root == 0)
+            return;
+
+        NoteArcHit(origin, dx, dy, x, y, (-b + root) / (2 * a), centerX, centerY, startAngle, sweep, clockwise, ref nearest, ref nearestDistance);
+    }
+
+    private void NoteArcHit(
+        GeometryPoint origin,
+        double dx,
+        double dy,
+        double x,
+        double y,
+        double t,
+        double centerX,
+        double centerY,
+        double startAngle,
+        double sweep,
+        bool clockwise,
+        ref GeometryPoint? nearest,
+        ref double nearestDistance)
+    {
+        if (!double.IsFinite(t))
+            return;
+
+        var hit = new GeometryPoint(origin.X + (t * dx), origin.Y + (t * dy));
+        if (!OnArcSweep(hit, centerX, centerY, startAngle, sweep, clockwise))
+            return;
+
+        NoteMeeting(x, y, hit, ref nearest, ref nearestDistance);
+    }
+
+    private static bool OnArcSweep(
+        GeometryPoint hit,
+        double centerX,
+        double centerY,
+        double startAngle,
+        double sweep,
+        bool clockwise)
+    {
+        var turn = PositiveTurn(Math.Atan2(hit.Y - centerY, hit.X - centerX) - startAngle);
+        if (!double.IsFinite(turn) || !double.IsFinite(sweep))
+            return false;
+
+        if (clockwise)
+            return turn <= sweep || sweep >= Math.PI * 2;
+
+        return turn == 0 || turn >= (Math.PI * 2) - sweep;
     }
 
     private bool TryWinnerGuideline(

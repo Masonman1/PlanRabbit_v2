@@ -1,4 +1,4 @@
-Last completed: One ortho lock. Calibrate uses Ortho.
+Last completed: A painted arc is a snap target. SnapWinner reads Arc.
 Next allowed: wait for Jim
-Files: src/Workbench.Editor/Ortho/SheetView.Ortho.cs, src/Workbench.Editor/Scale/ScalePresets.cs, files.csv, .ai/HANDOFF.md, .ai/STATUS.md
+Files: src/Workbench.Editor/Snap/SheetView.SnapWinner.cs, src/Workbench.Editor/Paint/SheetView.PaintSections.cs, files.csv, .ai/HANDOFF.md, .ai/STATUS.md
 Deviation: none
