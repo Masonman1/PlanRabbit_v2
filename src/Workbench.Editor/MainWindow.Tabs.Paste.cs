@@ -1,4 +1,5 @@
 using System.Reflection;
+using System.Windows;
 
 namespace Workbench.Editor;
 
@@ -18,7 +19,11 @@ public partial class MainWindow
         from.ShowPasteGhost();
         WriteSheetField(to, "_paste", paste);
         WriteSheetField(to, "_pastePointer", pointer);
-        to.ShowPasteGhost();
+        var window = Window.GetWindow(to) ?? Application.Current?.MainWindow;
+        if (window is not null)
+            to.EnsurePastePageWatch(window);
+
+        to.GeometryPastePage(to.PasteTargetPage());
     }
 
     private static object? ReadSheetField(SheetView view, string name)

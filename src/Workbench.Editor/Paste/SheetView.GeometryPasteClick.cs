@@ -41,6 +41,7 @@ public partial class SheetView
         if (!double.IsFinite(page.X) || !double.IsFinite(page.Y))
             return;
 
+        GeometryPastePage(PasteTargetPage());
         var keep = (Keyboard.Modifiers & ModifierKeys.Control) == ModifierKeys.Control;
         if (keep)
             _pasteCtrlChord = true;
