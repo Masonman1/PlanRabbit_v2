@@ -236,26 +236,7 @@ public partial class SheetView
 
     private GeometryPoint MeasureEnd(double x, double y)
     {
-        if (DraftKind == BoxKind)
-            return BoxCorner(x, y);
-
-        if (MeasureArcOpen())
-            return ArcPoint(x, y);
-
-        if (TrySnapVertex(x, y, out var vertex))
-            return vertex;
-
-        var ortho = Ortho(x, y);
-        if (ortho.X != x || ortho.Y != y)
-            return ortho;
-
-        if (SnapCrossing(x, y) is GeometryPoint crossing)
-            return crossing;
-
-        if (SnapEdge(x, y) is GeometryPoint meeting)
-            return meeting;
-
-        return GeometryGuideLock(x, y);
+        return SnapWinner(x, y);
     }
 
     private double MeasureRate()

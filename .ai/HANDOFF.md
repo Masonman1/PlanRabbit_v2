@@ -1,7 +1,6 @@
-- The page point a recording click stores is SnapWinner. GeometryRecordClick, GeometryRecordMove, BoxCorner, and ArcPoint call it. MeasureEnd builds that point from TrySnapVertex, then Ortho, then SnapCrossing, then SnapEdge, then GeometryGuideLock. review.
 - The red crossing mark is CrossingMark, and CrossingMark calls SnapCrossing. SnapCrossing reads Guidelines, and a stored vertex inside SnapVertexPixels (10) makes it return no crossing. SnapWinner reads SnapCandidates, and a vertex inside VertexSnapViewPixels (8) is the winner. review.
-- The nearest vertex inside the recording reach is four walks. TryWinnerVertex reads SnapCandidates. TrySnapVertex walks Sections and the open draft. DragSnapPoint walks Sections. TryGuideVertex walks this sheet's sections and the open draft. Snap walks Sections and returns a vertex inside 10 page units, and Snap has no caller. review.
-- An armed guideline is the Guidelines list. Paint copies that list into SnapCandidates with NoteArmedGuidelines, and SnapWinner reads the copy. SnapCrossing, SnapEdge, and GeometryGuideLock read Guidelines. GeometryGuide clears the candidate list when snap is off, and the SnapCandidates getter clears it again on a read. review.
+- The nearest vertex inside the recording reach is three walks. TryWinnerVertex reads SnapCandidates. DragSnapPoint walks Sections. TryGuideVertex walks this sheet's sections and the open draft. Snap walks Sections and returns a vertex inside 10 page units, and Snap has no caller. review.
+- An armed guideline is the Guidelines list. Paint copies that list into SnapCandidates with NoteArmedGuidelines, and SnapWinner reads the copy. SnapCrossing reads Guidelines. GeometryGuide clears the candidate list when snap is off, and the SnapCandidates getter clears it again on a read. review.
 - An open arc is _arcPhase, _arcEnds, and _circleClosed, beside the draft. BindRecordDraft clears them when the draft object changes. GeometryRecordCancel, ArmLinearDraft, and SetDraftKind replace the draft and leave that phase. DisarmSheet calls GeometryRecordArcKey, and that call binds. review.
 - A draft point from the keyboard is GeometryRecordTyped, a polar offset from the last point. A draft point from a click is SnapWinner. review.
 - A stored box is five points and no edge flags. AddBoxCorners writes that shape. TryStretchBox writes it again. TryStoredBox is the test paint, drag, and guide use. GeometryGuide expands an open two-corner box into the four corners on its own. review.
@@ -16,3 +15,9 @@
 - A vertex square is 8 view pixels. PaintDraft divides 8 by the view scale. PaintVertices divides 8 by the view scale. review.
 - The selected rows are the objects in Selection. LoadStoredPage assigns Sections from the store and leaves Selection on the objects it replaced. review.
 - Esc clears the selection in OnToolDisarmKey, which calls GeometrySelectClear. ToolDisarm and GeometryRecordCancel leave Selection. review.
+
+## Packet
+
+- MeasureEnd returns SnapWinner. The private recording chain is gone.
+- Files: src/Workbench.Editor/Paint/SheetView.MeasureCard.cs, src/Workbench.Editor/Record/SheetView.GeometryRecordClick.cs, src/Workbench.Editor/Snap/SheetView.SnapEdge.cs, src/Workbench.Editor/Guide/SheetView.GeometryGuideLock.cs, files.csv, .ai/HANDOFF.md, .ai/STATUS.md
+- Deviation: none
