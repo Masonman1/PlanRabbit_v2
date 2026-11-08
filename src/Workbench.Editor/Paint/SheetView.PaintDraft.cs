@@ -62,7 +62,7 @@ public partial class SheetView
 
         var markPen = new Pen(Brushes.Black, 1 / scale);
         markPen.Freeze();
-        var size = 8 / scale;
+        var size = VertexSquareViewPixels / scale;
         var half = size / 2;
         for (var i = 0; i < Draft.Points.Count; i++)
         {
@@ -92,7 +92,7 @@ public partial class SheetView
 
         var markPen = new Pen(Brushes.Black, 1 / scale);
         markPen.Freeze();
-        var size = 8 / scale;
+        var size = VertexSquareViewPixels / scale;
         var half = size / 2;
         var mark = new Rect(crossing.X - half, crossing.Y - half, size, size);
         drawingContext.DrawRectangle(Brushes.Red, markPen, mark);

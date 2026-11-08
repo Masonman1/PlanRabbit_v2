@@ -124,7 +124,7 @@ src/Workbench.Editor/MainWindow.Tabs.Paste.cs,82,2470,paste between sheets,
 src/Workbench.Editor/MainWindow.Tabs.cs,442,11750,,
 src/Workbench.Editor/MainWindow.xaml,289,16849,Page,Remove the Page Groups dialog and its menu item. The tree is the only tool.
 src/Workbench.Editor/MainWindow.xaml.cs,151,3645,,
-src/Workbench.Editor/Ortho/SheetView.Ortho.cs,74,2069,GeometryDraft,Ortho locks the rubber-band to 90 degrees and any checked extra angles
+src/Workbench.Editor/Ortho/SheetView.Ortho.cs,76,2128,GeometryDraft,Ortho locks the rubber-band to 90 degrees and any checked extra angles
 src/Workbench.Editor/Page/DeletePage.cs,240,6480,Page,Delete Page removes the page row its sections and a last-section instance bag; TIFF deleted only on confirm and only under pages
 src/Workbench.Editor/Page/Legend.Drag.cs,66,1776,legend-box drag,
 src/Workbench.Editor/Page/Legend.Rows.cs,104,2835,legend rows,
@@ -147,10 +147,10 @@ src/Workbench.Editor/Paint/SheetView.OverlayCache.cs,107,2680,Overlay resident c
 src/Workbench.Editor/Paint/SheetView.OverlayCard.cs,104,3328,Overlay card,
 src/Workbench.Editor/Paint/SheetView.OverlayScale.cs,486,13497,Overlay scale,
 src/Workbench.Editor/Paint/SheetView.OverlayStretch.cs,244,7488,Overlay stretch,
-src/Workbench.Editor/Paint/SheetView.PaintDraft.cs,169,5485,GeometryDraft,The open draft and rubber-band are painted while recording
+src/Workbench.Editor/Paint/SheetView.PaintDraft.cs,169,5527,GeometryDraft,The open draft and rubber-band are painted while recording
 src/Workbench.Editor/Paint/SheetView.PaintHover.cs,203,5921,Edge hover,While recording is off a pointer within 8 view pixels of one stored edge paints a static orange dash on that segment
 src/Workbench.Editor/Paint/SheetView.PaintSections.cs,413,12958,GeometrySection,Stored sections are painted from the loaded Geometry rows
-src/Workbench.Editor/Paint/SheetView.PaintVertices.cs,112,3576,GeometrySection,Vertex marks are painted for every Geometry point
+src/Workbench.Editor/Paint/SheetView.PaintVertices.cs,114,3651,GeometrySection,Vertex marks are painted for every Geometry point
 src/Workbench.Editor/Paste/CopyDialog.cs,185,4960,GeometryInstance,Copy or Ctrl+C with sections selected opens same-instance or new-instance; Cancel writes nothing
 src/Workbench.Editor/Paste/MainWindow.Duplicate.cs,126,3115,GeometryStore.WriteInstance,Duplicate makes an empty instance with the same name and color no sections and a length of zero
 src/Workbench.Editor/Paste/SheetView.GeometryPasteCancel.cs,23,452,GeometryPaste,Esc drops the ghost and writes nothing; sections already placed stay
@@ -165,18 +165,18 @@ src/Workbench.Editor/Properties/InstanceSheet.Length.cs,39,780,GeometryBag,The f
 src/Workbench.Editor/Properties/InstanceSheet.Save.cs,12,241,GeometryBag,Save writes the bag values only; it does not write the catalog and does not change the section points or edges
 src/Workbench.Editor/Properties/InstanceSheet.cs,45,1018,GeometryBag,Instance sheet shows bag values as editable and definition formulas as display-only
 src/Workbench.Editor/Record/SheetView.GeometryFinishClick.cs,204,5874,GeometryStore.WriteSection,Double-click or Enter finishes the draft and writes one section
-src/Workbench.Editor/Record/SheetView.GeometryFinishLastPoint.cs,59,1849,GeometryDraft,Double-click drops one last point that sits within 5 view pixels of the point before it unless that point ends an arc
+src/Workbench.Editor/Record/SheetView.GeometryFinishLastPoint.cs,57,1793,GeometryDraft,Double-click drops one last point that sits within 5 view pixels of the point before it unless that point ends an arc
 src/Workbench.Editor/Record/SheetView.GeometryRecordArc.cs,135,3276,GeometryDraft,Press A while freehand and at least one vertex is stored; the next click is an arc through-point and the click after that is the end
 src/Workbench.Editor/Record/SheetView.GeometryRecordBox.cs,58,1420,GeometryDraft,A box stores the first click as one corner; the next click stores the opposite corner and finishes; a flat box is refused
 src/Workbench.Editor/Record/SheetView.GeometryRecordCancel.cs,12,203,GeometryDraft,Esc disarms the tool and drops the open draft with no write
 src/Workbench.Editor/Record/SheetView.GeometryRecordCircle.cs,48,1358,GeometryDraft,An end on the start stores a full circle and finishes
 src/Workbench.Editor/Record/SheetView.GeometryRecordClick.cs,64,1727,GeometryDraft,Left-click on the sheet adds one point to the open draft
 src/Workbench.Editor/Record/SheetView.GeometryRecordMove.cs,75,2266,GeometryDraft,Pointer move while recording draws the rubber-band from the last point
-src/Workbench.Editor/Record/SheetView.GeometryRecordTyped.cs,224,6364,GeometryDraft,An arrow key opens Add Line; OK adds one point from the last point by the typed distance and angle
+src/Workbench.Editor/Record/SheetView.GeometryRecordTyped.cs,224,6382,GeometryDraft,An arrow key opens Add Line; OK adds one point from the last point by the typed distance and angle
 src/Workbench.Editor/Scale/CalibrateDialog.cs,85,2276,calibrate dialog,
 src/Workbench.Editor/Scale/ScalePresets.cs,294,9553,PageScale,Scale menu lists Architectural Engineer and Ratio presets; calibrate dialog accepts digits and a fraction
 src/Workbench.Editor/Scale/SheetView.Scale.cs,52,1417,PageScale,Page scale is set on the current page only
-src/Workbench.Editor/Scale/SheetView.ScaleCalibrate.cs,110,2970,PageScale,Calibrate is two clicks then an entered length; stored rate is entered feet divided by paper inches
+src/Workbench.Editor/Scale/SheetView.ScaleCalibrate.cs,112,3045,PageScale,Calibrate is two clicks then an entered length; stored rate is entered feet divided by paper inches
 src/Workbench.Editor/Select/SheetView.GeometryContext.cs,213,6427,GeometrySection,Right-click a vertex and choose Delete point or Break; Break splits the section into two pieces that share that point
 src/Workbench.Editor/Select/SheetView.GeometryDeleteKey.cs,157,4261,GeometryStore.DeleteSection,Delete key removes all selected sections
 src/Workbench.Editor/Select/SheetView.GeometryEdgeContext.cs,221,6637,GeometrySection,Right-click an edge and choose Add point or Add arc point

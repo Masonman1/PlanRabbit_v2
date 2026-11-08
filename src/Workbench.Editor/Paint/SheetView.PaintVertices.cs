@@ -7,6 +7,8 @@ namespace Workbench.Editor;
 
 public partial class SheetView
 {
+    private const double VertexSquareViewPixels = 8;
+
     public void PaintVertices(DrawingContext drawingContext)
     {
         ReadCalibrateView(out var scale, out _, out _);
@@ -15,7 +17,7 @@ public partial class SheetView
 
         var pen = new Pen(Brushes.Black, 1 / scale);
         pen.Freeze();
-        var size = 8 / scale;
+        var size = VertexSquareViewPixels / scale;
         var half = size / 2;
         TryHoveredStoredPoint(scale, out var hovered, out var hoveredIndex, out var hoveredDistance);
         TryLiveDragHover(scale, out var liveIndex, out var liveDistance);

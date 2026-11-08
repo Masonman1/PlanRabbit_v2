@@ -5,8 +5,6 @@ namespace Workbench.Editor;
 
 public partial class SheetView
 {
-    private const double LastPointViewPixels = 5;
-
     public bool GeometryFinishLastPoint(double x, double y)
     {
         BindRecordDraft();
@@ -20,7 +18,7 @@ public partial class SheetView
             return false;
 
         var last = Draft.Points[^1];
-        Draft.Points.Add(PlaceWithinViewPixels(last, new GeometryPoint(x, y), LastPointViewPixels));
+        Draft.Points.Add(PlaceWithinViewPixels(last, new GeometryPoint(x, y), VertexDragSlop));
         return true;
     }
 

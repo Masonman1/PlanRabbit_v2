@@ -4,6 +4,8 @@ namespace Workbench.Editor;
 
 public partial class SheetView
 {
+    private const double OrthoAngleStep = 5;
+
     public bool OrthoOn { get; set; }
 
     public bool Angle45 { get; set; }
@@ -49,7 +51,7 @@ public partial class SheetView
             }
         }
 
-        if (nearestDelta > 5)
+        if (nearestDelta > OrthoAngleStep)
             return new GeometryPoint(x, y);
 
         var radians = nearestDegrees * Math.PI / 180;

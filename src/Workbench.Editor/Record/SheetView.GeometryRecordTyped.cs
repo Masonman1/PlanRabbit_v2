@@ -147,7 +147,7 @@ public partial class SheetView
         if (!double.IsFinite(rate) || rate <= 0)
             return false;
 
-        var pixels = distance / rate * 200d;
+        var pixels = distance / rate * PagePixelsPerPaperInch;
         if (!double.IsFinite(pixels))
             return false;
 

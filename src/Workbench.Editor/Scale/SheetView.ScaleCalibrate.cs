@@ -6,6 +6,8 @@ namespace Workbench.Editor;
 
 public partial class SheetView
 {
+    private const double PagePixelsPerPaperInch = 200;
+
     public void ScaleCalibrate(string currentPageId, GeometryPoint start, GeometryPoint end, double enteredFeet)
     {
         if (start == end)
@@ -13,7 +15,7 @@ public partial class SheetView
 
         var dx = end.X - start.X;
         var dy = end.Y - start.Y;
-        var paperInches = Math.Sqrt((dx * dx) + (dy * dy)) / 200;
+        var paperInches = Math.Sqrt((dx * dx) + (dy * dy)) / PagePixelsPerPaperInch;
         Scale(currentPageId, enteredFeet / paperInches);
     }
 
