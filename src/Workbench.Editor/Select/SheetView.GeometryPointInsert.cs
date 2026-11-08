@@ -24,7 +24,8 @@ public partial class SheetView
             return false;
 
         var snapshot = CopyInsertSection(section);
-        InsertEditedPoint(section, edge, point, false);
+        if (!InsertEditedPoint(section, edge, point))
+            return false;
         if (!CommitInsertSection(section, snapshot))
         {
             CopyInsertOnto(section, snapshot);
@@ -229,16 +230,25 @@ public partial class SheetView
         return true;
     }
 
-    private static void InsertEditedPoint(GeometrySection section, int edge, GeometryPoint point, bool arc)
+    private static bool InsertEditedPoint(GeometrySection section, int edge, GeometryPoint point)
     {
+        if (TryArcStart(section, edge, out var arc))
+        {
+            if (TrySweepOffset(section, arc, point, out var arcOffset))
+                return ShortenArc(section, arc, point, arcOffset);
+
+            if (InsertArcMeasures(section, arc))
+                return false;
+        }
+
         var flags = new List<bool>();
         var edges = section.Points.Count - 1;
         for (var i = 0; i < edges; i++)
         {
             if (i == edge)
             {
-                flags.Add(arc);
-                flags.Add(arc);
+                flags.Add(false);
+                flags.Add(false);
                 continue;
             }
 
@@ -248,6 +258,342 @@ public partial class SheetView
         section.Points.Insert(edge + 1, point);
         section.EdgeFlags.Clear();
         section.EdgeFlags.AddRange(flags);
+        return true;
+    }
+
+    private static bool TryArcStart(GeometrySection section, int edge, out int arc)
+    {
+        arc = -1;
+        var edges = section.Points.Count - 1;
+        var index = 0;
+        while (index < edges)
+        {
+            if (index + 2 < section.Points.Count && ArcEdgePair(section.EdgeFlags, index))
+            {
+                if (edge == index || edge == index + 1)
+                {
+                    arc = index;
+                    return true;
+                }
+
+                index += 2;
+                continue;
+            }
+
+            index++;
+        }
+
+        return false;
+    }
+
+    private static bool TrySweepOffset(GeometrySection section, int arc, GeometryPoint point, out int arcOffset)
+    {
+        arcOffset = -1;
+        var measured = GeometryLength.TrySweep(
+            point.X,
+            point.Y,
+            section.Points[arc],
+            section.Points[arc + 1],
+            section.Points[arc + 2],
+            out var projected,
+            out arcOffset,
+            out var along,
+            out _);
+        if (!measured || along <= 0 || along >= 1 || arcOffset is not 0 and not 1)
+            return false;
+
+        return InsertSpan(projected, point) <= 1e-6;
+    }
+
+    private static bool InsertArcMeasures(GeometrySection section, int arc)
+    {
+        return TryInsertCircle(
+            section.Points[arc],
+            section.Points[arc + 1],
+            section.Points[arc + 2],
+            out _,
+            out _,
+            out _,
+            out _,
+            out _,
+            out _);
+    }
+
+    private static bool ShortenArc(GeometrySection section, int arc, GeometryPoint point, int arcOffset)
+    {
+        var start = section.Points[arc];
+        var through = section.Points[arc + 1];
+        var end = section.Points[arc + 2];
+        // An equal distance uses the start, so that side is the straight edge.
+        var straightAtStart = NearerStart(point, start, end);
+        if (!TryKeptThrough(start, through, end, point, arcOffset, straightAtStart, out var kept))
+            return false;
+
+        var points = new List<GeometryPoint>();
+        var flags = new List<bool>();
+        var edges = section.Points.Count - 1;
+        var index = 0;
+        while (index < edges)
+        {
+            if (index == arc)
+            {
+                points.Add(start);
+                if (straightAtStart)
+                {
+                    points.Add(point);
+                    points.Add(kept);
+                    flags.Add(false);
+                    flags.Add(true);
+                    flags.Add(true);
+                }
+                else
+                {
+                    points.Add(kept);
+                    points.Add(point);
+                    flags.Add(true);
+                    flags.Add(true);
+                    flags.Add(false);
+                }
+
+                index += 2;
+                continue;
+            }
+
+            points.Add(section.Points[index]);
+            flags.Add(index < section.EdgeFlags.Count && section.EdgeFlags[index]);
+            index++;
+        }
+
+        points.Add(section.Points[edges]);
+        section.Points.Clear();
+        section.Points.AddRange(points);
+        section.EdgeFlags.Clear();
+        section.EdgeFlags.AddRange(flags);
+        return true;
+    }
+
+    private static bool TryKeptThrough(
+        GeometryPoint start,
+        GeometryPoint through,
+        GeometryPoint end,
+        GeometryPoint point,
+        int arcOffset,
+        bool straightAtStart,
+        out GeometryPoint kept)
+    {
+        var throughOnKept = straightAtStart ? arcOffset == 0 : arcOffset == 1;
+        if (throughOnKept)
+        {
+            kept = through;
+            var far = straightAtStart ? end : start;
+            return !SameInsertPoint(through, point) && !SameInsertPoint(through, far);
+        }
+
+        var spanStart = straightAtStart ? point : start;
+        var spanEnd = straightAtStart ? end : point;
+        return TryArcMidpoint(start, through, end, spanStart, spanEnd, out kept);
+    }
+
+    private static bool TryArcMidpoint(
+        GeometryPoint start,
+        GeometryPoint through,
+        GeometryPoint end,
+        GeometryPoint spanStart,
+        GeometryPoint spanEnd,
+        out GeometryPoint kept)
+    {
+        kept = default;
+        if (!TryInsertCircle(start, through, end, out var centerX, out var centerY, out var radius, out var startAngle, out var sweep, out var clockwise))
+            return false;
+
+        if (!TryInsertParameter(spanStart, start, end, centerX, centerY, startAngle, sweep, clockwise, false, out var from))
+            return false;
+
+        if (!TryInsertParameter(spanEnd, start, end, centerX, centerY, startAngle, sweep, clockwise, true, out var to))
+            return false;
+
+        if (to <= from)
+            return false;
+
+        kept = InsertPointAt(centerX, centerY, radius, startAngle, (from + to) / 2, clockwise);
+        return InsertPointFinite(kept)
+            && !SameInsertPoint(kept, spanStart)
+            && !SameInsertPoint(kept, spanEnd);
+    }
+
+    private static bool TryInsertCircle(
+        GeometryPoint start,
+        GeometryPoint through,
+        GeometryPoint end,
+        out double centerX,
+        out double centerY,
+        out double radius,
+        out double startAngle,
+        out double sweep,
+        out bool clockwise)
+    {
+        centerX = 0;
+        centerY = 0;
+        radius = 0;
+        startAngle = 0;
+        sweep = 0;
+        clockwise = false;
+        if (!InsertPointFinite(start) || !InsertPointFinite(through) || !InsertPointFinite(end))
+            return false;
+
+        if (start.X == end.X && start.Y == end.Y)
+        {
+            var dx = through.X - start.X;
+            var dy = through.Y - start.Y;
+            var diameter = Math.Sqrt((dx * dx) + (dy * dy));
+            if (diameter <= 0 || !double.IsFinite(diameter))
+                return false;
+
+            centerX = (start.X + through.X) / 2;
+            centerY = (start.Y + through.Y) / 2;
+            radius = diameter / 2;
+            startAngle = Math.Atan2(start.Y - centerY, start.X - centerX);
+            var throughTurn = PositiveTurn(Math.Atan2(through.Y - centerY, through.X - centerX) - startAngle);
+            if (throughTurn == 0 || !double.IsFinite(throughTurn))
+                return false;
+
+            sweep = Math.PI * 2;
+            clockwise = true;
+            return true;
+        }
+
+        if (start.X == through.X && start.Y == through.Y)
+            return false;
+
+        if (through.X == end.X && through.Y == end.Y)
+            return false;
+
+        var determinant = 2 * ((start.X * (through.Y - end.Y))
+            + (through.X * (end.Y - start.Y))
+            + (end.X * (start.Y - through.Y)));
+        if (!double.IsFinite(determinant) || Math.Abs(determinant) < 1e-6)
+            return false;
+
+        var startSq = (start.X * start.X) + (start.Y * start.Y);
+        var throughSq = (through.X * through.X) + (through.Y * through.Y);
+        var endSq = (end.X * end.X) + (end.Y * end.Y);
+        centerX = ((startSq * (through.Y - end.Y))
+            + (throughSq * (end.Y - start.Y))
+            + (endSq * (start.Y - through.Y))) / determinant;
+        centerY = ((startSq * (end.X - through.X))
+            + (throughSq * (start.X - end.X))
+            + (endSq * (through.X - start.X))) / determinant;
+        var radiusX = start.X - centerX;
+        var radiusY = start.Y - centerY;
+        radius = Math.Sqrt((radiusX * radiusX) + (radiusY * radiusY));
+        if (radius <= 0 || !double.IsFinite(radius) || !double.IsFinite(centerX) || !double.IsFinite(centerY))
+            return false;
+
+        startAngle = Math.Atan2(start.Y - centerY, start.X - centerX);
+        var throughDelta = PositiveTurn(Math.Atan2(through.Y - centerY, through.X - centerX) - startAngle);
+        var endDelta = PositiveTurn(Math.Atan2(end.Y - centerY, end.X - centerX) - startAngle);
+        if (throughDelta == 0 || endDelta == 0)
+            return false;
+
+        if (throughDelta <= endDelta)
+        {
+            clockwise = true;
+            sweep = endDelta;
+        }
+        else
+        {
+            clockwise = false;
+            sweep = (Math.PI * 2) - endDelta;
+        }
+
+        return double.IsFinite(sweep) && sweep > 0;
+    }
+
+    private static bool TryInsertParameter(
+        GeometryPoint point,
+        GeometryPoint arcStart,
+        GeometryPoint arcEnd,
+        double centerX,
+        double centerY,
+        double startAngle,
+        double sweep,
+        bool clockwise,
+        bool atEnd,
+        out double param)
+    {
+        if (atEnd && point.X == arcEnd.X && point.Y == arcEnd.Y)
+        {
+            param = sweep;
+            return sweep > 0 && double.IsFinite(sweep);
+        }
+
+        if (point.X == arcStart.X && point.Y == arcStart.Y)
+        {
+            param = 0;
+            return true;
+        }
+
+        var turn = PositiveTurn(Math.Atan2(point.Y - centerY, point.X - centerX) - startAngle);
+        if (clockwise)
+        {
+            if (turn <= sweep || sweep >= Math.PI * 2)
+            {
+                param = turn;
+                return true;
+            }
+
+            param = 0;
+            return false;
+        }
+
+        var endTurn = (Math.PI * 2) - sweep;
+        if (turn == 0 || turn >= endTurn)
+        {
+            param = turn == 0 ? 0 : (Math.PI * 2) - turn;
+            return true;
+        }
+
+        param = 0;
+        return false;
+    }
+
+    private static GeometryPoint InsertPointAt(
+        double centerX,
+        double centerY,
+        double radius,
+        double startAngle,
+        double param,
+        bool clockwise)
+    {
+        var angle = clockwise ? startAngle + param : startAngle - param;
+        return new GeometryPoint(
+            centerX + (radius * Math.Cos(angle)),
+            centerY + (radius * Math.Sin(angle)));
+    }
+
+    private static bool NearerStart(GeometryPoint point, GeometryPoint start, GeometryPoint end)
+    {
+        var startSpan = InsertSpan(point, start);
+        var endSpan = InsertSpan(point, end);
+        var limit = Math.Max(startSpan, endSpan) * 1e-9;
+        return startSpan <= endSpan + limit;
+    }
+
+    private static double InsertSpan(GeometryPoint point, GeometryPoint end)
+    {
+        var dx = point.X - end.X;
+        var dy = point.Y - end.Y;
+        return (dx * dx) + (dy * dy);
+    }
+
+    private static bool SameInsertPoint(GeometryPoint left, GeometryPoint right)
+    {
+        return left.X == right.X && left.Y == right.Y;
+    }
+
+    private static bool InsertPointFinite(GeometryPoint point)
+    {
+        return double.IsFinite(point.X) && double.IsFinite(point.Y);
     }
 
     private bool CommitInsertSection(GeometrySection section, GeometrySection snapshot)

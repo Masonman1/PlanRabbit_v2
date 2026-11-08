@@ -157,7 +157,7 @@ Scanned Masonman1/PlanRabbit at f3a0e284. A rule is what the user sees, or what 
 - A point on either end of the edge is refused and the row stays. Current: src/Workbench.Editor/Select/SheetView.GeometryPointInsert.cs
 - A freehand edge gains that vertex between its ends and stays freehand. A closed row stays closed, including an insert on the edge from the last point back to the first. The new vertex is stored once. Current: none
 - A box becomes a closed row of its four corners, and the point is inserted on that side. Current: none
-- An arc edge shortens. The new point and the nearer end are a straight edge. The other side keeps the arc. An equal distance uses the start. Current: none
+- An arc edge shortens. The new point and the nearer end are a straight edge. The other side keeps the arc. An equal distance uses the start. Current: src/Workbench.Editor/Select/SheetView.GeometryPointInsert.cs
 - Add arc point is offered on a right-clicked edge. A point on either end is refused. Current: src/Workbench.Editor/Select/SheetView.GeometryEdgeContext.cs
 - That edge becomes the circular arc from its start through that point to its end. The vertices stay. The through-point is not another vertex. A box becomes a closed row of its four corners, and that side becomes the arc. A collinear point that is not on the open chord is refused. A through-point on the open chord is set clockwise off the chord by a quarter of the chord. Recording and an edge that is not selected change nothing. Current: none
 - Break replaces an interior point with two open pieces. Both include that point. No new point is stored. A piece with fewer than two points is refused and the row stays. Current: src/Workbench.Editor/Select/SheetView.GeometryContext.cs
@@ -176,6 +176,6 @@ Scanned Masonman1/PlanRabbit at f3a0e284. A rule is what the user sees, or what 
 
 ## Packet
 
-- A drag snaps to another section's point. Two guidelines that cross, and a rubber-band that meets a guideline, are a snap point.
-- Files: src/Workbench.Editor/Select/SheetView.GeometryVertexDrag.cs, src/Workbench.Editor/Guide/SheetView.GeometryGuideLock.cs, src/Workbench.Editor/Snap/SheetView.SnapCrossing.cs, src/Workbench.Editor/Record/SheetView.GeometryRecordMove.cs, src/Workbench.Editor/Paint/SheetView.PaintDraft.cs, files.csv, .ai/HANDOFF.md, .ai/STATUS.md
+- A point added on an arc shortens the arc. The nearer side is straight. The other side keeps the arc.
+- Files: src/Workbench.Editor/Select/SheetView.GeometryPointInsert.cs, files.csv, .ai/HANDOFF.md, .ai/STATUS.md
 - Deviation: none
