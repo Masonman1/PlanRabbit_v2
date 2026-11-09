@@ -19,7 +19,6 @@ public partial class SheetView
 
     public void PaintSections(DrawingContext drawingContext)
     {
-        ClearLiveDragCache();
         NotePaintedSections();
         NotePaintedHover();
         var plain = new Pen(Brushes.Black, 1);

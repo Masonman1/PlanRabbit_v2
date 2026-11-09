@@ -1,4 +1,3 @@
-- The live drag point is snapped while the stroke paints, because LiveDragPoint calls SnapWinner in SheetView.GeometryVertexDrag.cs and PaintSections and PaintVertices call DragPoint. review.
 - TryStoredBox decides that a section is a box in SheetView.PaintSections.cs, and GeometryVertexDrag calls it. review.
 - WriteBox fills the box corners in SheetView.GeometryRecordBox.cs, and PaintSections and GeometryVertexDrag call it. review.
 - The open box outline is painted from BoxCorner in SheetView.GeometryRecordBox.cs, which TryOpenBox in SheetView.PaintDraft.cs calls. review.
@@ -11,6 +10,6 @@
 
 ## Packet
 
-- Paint methods no longer fill the snap list or choose the live hover.
-- Files: src/Workbench.Editor/Paint/SheetView.PaintSections.cs, src/Workbench.Editor/Paint/SheetView.PaintDraft.cs, src/Workbench.Editor/Paint/SheetView.PaintVertices.cs, src/Workbench.Editor/Paint/SheetView.PaintHover.cs, src/Workbench.Editor/Paint/SheetView.PaintSnapNotes.cs, src/Workbench.Editor/Paint/SheetView.PaintHoverNotes.cs, files.csv, .ai/HANDOFF.md, .ai/STATUS.md
+- The live drag point is not snapped while the stroke paints.
+- Files: src/Workbench.Editor/Select/SheetView.GeometryVertexDrag.cs, src/Workbench.Editor/Paint/SheetView.PaintSections.cs, files.csv, .ai/HANDOFF.md, .ai/STATUS.md
 - Deviation: none

@@ -148,7 +148,7 @@ src/Workbench.Editor/Paint/SheetView.PaintConstants.cs,10,194,Paint constants,
 src/Workbench.Editor/Paint/SheetView.PaintDraft.cs,158,5001,GeometryDraft,The open draft and rubber-band are painted while recording
 src/Workbench.Editor/Paint/SheetView.PaintHover.cs,115,3072,Edge hover,While recording is off a pointer within 8 view pixels of one stored edge paints a static orange dash on that segment
 src/Workbench.Editor/Paint/SheetView.PaintHoverNotes.cs,189,5788,Hover notes,
-src/Workbench.Editor/Paint/SheetView.PaintSections.cs,352,10026,GeometrySection,Stored sections are painted from the loaded Geometry rows
+src/Workbench.Editor/Paint/SheetView.PaintSections.cs,351,9996,GeometrySection,Stored sections are painted from the loaded Geometry rows
 src/Workbench.Editor/Paint/SheetView.PaintSnapNotes.cs,171,5002,Snap notes,
 src/Workbench.Editor/Paint/SheetView.PaintVertices.cs,42,1502,GeometrySection,Vertex marks are painted for every Geometry point
 src/Workbench.Editor/Paste/CopyDialog.cs,188,5043,GeometryInstance,Copy or Ctrl+C with sections selected opens same-instance or new-instance; Cancel writes nothing
@@ -192,7 +192,7 @@ src/Workbench.Editor/Select/SheetView.GeometrySelectClick.cs,237,7047,GeometrySe
 src/Workbench.Editor/Select/SheetView.GeometrySelectControlClick.cs,58,1641,GeometrySection,Control-click on a section adds it to the selection
 src/Workbench.Editor/Select/SheetView.GeometrySelectShiftClick.cs,58,1585,GeometrySection,Shift-click on a section removes it from the selection
 src/Workbench.Editor/Select/SheetView.GeometrySelectWindow.cs,146,4340,GeometrySection,Left-drag on empty glass adds the sections the window crosses; already-selected stay
-src/Workbench.Editor/Select/SheetView.GeometryVertexDrag.cs,448,12719,GeometrySection,Drag a vertex past 5 view pixels and release to store the new point; release inside 5 view pixels writes nothing
+src/Workbench.Editor/Select/SheetView.GeometryVertexDrag.cs,445,12611,GeometrySection,Drag a vertex past 5 view pixels and release to store the new point; release inside 5 view pixels writes nothing
 src/Workbench.Editor/Select/SheetView.RectFromCorners.cs,13,327,RectFromCorners,
 src/Workbench.Editor/Select/SheetView.SectionCommit.cs,21,596,SectionCommit,
 src/Workbench.Editor/Select/SheetView.SectionCopy.cs,18,498,SectionCopy,

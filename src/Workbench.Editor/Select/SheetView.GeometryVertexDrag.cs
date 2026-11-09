@@ -54,8 +54,6 @@ public partial class SheetView
 
     private bool _liveDragReleased;
 
-    private bool _liveDragReady;
-
     private GeometryPoint _liveDragPoint;
 
     private List<GeometryPoint>? _liveDragCorners;
@@ -106,6 +104,7 @@ public partial class SheetView
 
         _vertexDragHooked = true;
         PreviewMouseLeftButtonDown += OnVertexDragDown;
+        PreviewMouseMove += OnVertexDragMove;
         PreviewMouseLeftButtonUp += OnVertexDragUp;
         LostMouseCapture += OnVertexDragLost;
     }
@@ -139,7 +138,6 @@ public partial class SheetView
         _vertexDragCaptured = CaptureMouse();
         _vertexDragCorner = -1;
         _liveDragReleased = false;
-        _liveDragReady = false;
         _liveDragCorners = null;
         if (TryStoredBox(section, out _))
         {
@@ -200,16 +198,37 @@ public partial class SheetView
         _vertexDragIndex = -1;
         _vertexDragCorner = -1;
         _liveDragReleased = false;
-        _liveDragReady = false;
         _liveDragCorners = null;
     }
 
-    private void ClearLiveDragCache()
+    private void OnVertexDragMove(object sender, MouseEventArgs e)
     {
-        _liveDragReady = false;
-        _liveDragCorners = null;
-        if (_vertexDragSection is not GeometrySection section || !DraggingSectionPoint(section))
+        if (!_vertexDragActive || _vertexDragSection is not GeometrySection section)
+            return;
+
+        if (!DraggingSectionPoint(section))
+        {
+            _liveDragCorners = null;
             _liveDragReleased = false;
+            return;
+        }
+
+        var page = ViewToPage(e.GetPosition(this));
+        if (!_liveDragReleased)
+        {
+            ReleaseDragVertex(section, _vertexDragIndex);
+            _liveDragReleased = true;
+        }
+
+        var snapped = SnapWinner(page.X, page.Y);
+        _liveDragPoint = snapped;
+        _liveDragCorners = null;
+        if (_vertexDragCorner >= 0)
+        {
+            var corners = new List<GeometryPoint>();
+            if (TryStretchBox(_vertexDragCorner, _vertexDragFirst, _vertexDragOpposite, snapped.X, snapped.Y, corners))
+                _liveDragCorners = corners;
+        }
     }
 
     private bool DraggingSectionPoint(GeometrySection section)
@@ -244,30 +263,8 @@ public partial class SheetView
 
     private GeometryPoint LiveDragPoint()
     {
-        if (_liveDragReady)
-            return _liveDragPoint;
-
-        var section = _vertexDragSection;
-        var page = ViewToPage(Mouse.GetPosition(this));
-        if (section is not null && !_liveDragReleased)
-        {
-            ReleaseDragVertex(section, _vertexDragIndex);
-            _liveDragReleased = true;
-        }
-
-        var snapped = SnapWinner(page.X, page.Y);
-        HoldLiveDragPoint(snapped);
-        _liveDragPoint = snapped;
-        _liveDragReady = true;
-        _liveDragCorners = null;
-        if (_vertexDragCorner >= 0)
-        {
-            var corners = new List<GeometryPoint>();
-            if (TryStretchBox(_vertexDragCorner, _vertexDragFirst, _vertexDragOpposite, snapped.X, snapped.Y, corners))
-                _liveDragCorners = corners;
-        }
-
-        return snapped;
+        HoldLiveDragPoint(_liveDragPoint);
+        return _liveDragPoint;
     }
 
     private bool TryLiveDragRect(GeometrySection section, out Rect rect)
