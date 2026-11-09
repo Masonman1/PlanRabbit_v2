@@ -38,6 +38,7 @@ public partial class MainWindow
 
         Sheet.GeometrySelectClear(false, false);
         Sheet.GeometrySelectWindowClear();
+        Sheet.CancelVertexDrag();
     }
 
     private bool ToolIsArmed()

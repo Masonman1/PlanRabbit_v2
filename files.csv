@@ -194,7 +194,7 @@ src/Workbench.Editor/Select/SheetView.GeometrySelectClick.cs,237,7047,GeometrySe
 src/Workbench.Editor/Select/SheetView.GeometrySelectControlClick.cs,58,1641,GeometrySection,Control-click on a section adds it to the selection
 src/Workbench.Editor/Select/SheetView.GeometrySelectShiftClick.cs,58,1585,GeometrySection,Shift-click on a section removes it from the selection
 src/Workbench.Editor/Select/SheetView.GeometrySelectWindow.cs,146,4340,GeometrySection,Left-drag on empty glass adds the sections the window crosses; already-selected stay
-src/Workbench.Editor/Select/SheetView.GeometryVertexDrag.cs,448,12720,GeometrySection,Drag a vertex past 5 view pixels and release to store the new point; release inside 5 view pixels writes nothing
+src/Workbench.Editor/Select/SheetView.GeometryVertexDrag.cs,448,12719,GeometrySection,Drag a vertex past 5 view pixels and release to store the new point; release inside 5 view pixels writes nothing
 src/Workbench.Editor/Select/SheetView.RectFromCorners.cs,13,327,RectFromCorners,
 src/Workbench.Editor/Select/SheetView.SectionCommit.cs,21,596,SectionCommit,
 src/Workbench.Editor/Select/SheetView.SectionCopy.cs,18,498,SectionCopy,
@@ -210,7 +210,7 @@ src/Workbench.Editor/Snap/SheetView.SnapCrossing.cs,29,726,GeometrySection,If no
 src/Workbench.Editor/Snap/SheetView.SnapEdge.cs,83,2110,GeometrySection,A rubber-band or green guideline that meets a stored edge inside the range stores that meeting
 src/Workbench.Editor/Snap/SheetView.SnapWinner.cs,356,10676,GeometryDraft,"One method owns the snap. Click, move, box, and arc call it."
 src/Workbench.Editor/Tool/MainWindow.ToolArm.cs,43,943,GeometryDraft,Linear tool arm sets the armed tool and starts a new draft
-src/Workbench.Editor/Tool/MainWindow.ToolDisarm.cs,50,1088,GeometryDraft,Esc while armed disarms the tool and drops the draft
+src/Workbench.Editor/Tool/MainWindow.ToolDisarm.cs,51,1122,GeometryDraft,Esc while armed disarms the tool and drops the draft
 src/Workbench.Editor/Tool/MainWindow.ToolPick.cs,226,6191,GeometryDraft,The Linear button opens a pick of the default linear tool then custom linear tools by name; Cancel leaves the tool that was already armed and writes nothing
 src/Workbench.Editor/Tool/SheetView.GeometryDraftKind.cs,26,536,GeometryDraft,Freehand and Box set the draft kind and drop the open points; the tool stays armed
 src/Workbench.Editor/View/InvertPage.cs,105,2878,Invert toggle,

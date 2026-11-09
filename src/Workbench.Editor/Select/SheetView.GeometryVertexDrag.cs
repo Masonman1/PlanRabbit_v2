@@ -180,7 +180,7 @@ public partial class SheetView
         _pageStroke?.InvalidateVisual();
     }
 
-    private void CancelVertexDrag()
+    public void CancelVertexDrag()
     {
         var captured = _vertexDragCaptured;
         var active = _vertexDragActive;
