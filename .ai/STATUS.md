@@ -1,4 +1,4 @@
-Last completed: A failed scale read does not return as finished.
+Last completed: Scan 6 complete.
 Next allowed: wait for Jim
-Files: src/Workbench.Editor/Scale/SheetView.Scale.cs, .ai/HANDOFF.md, .ai/STATUS.md, files.csv
+Files: .ai/HANDOFF.md, .ai/STATUS.md, files.csv
 Deviation: none
