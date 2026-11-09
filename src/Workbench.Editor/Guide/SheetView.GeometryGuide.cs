@@ -1,3 +1,4 @@
+using System.Windows;
 using System.Windows.Input;
 using System.Windows.Threading;
 using Workbench.Domain;
@@ -12,6 +13,8 @@ public partial class SheetView
     private long _guideDwellStartMs;
     private bool _guideDwellArmed;
     private DispatcherTimer? _guideDwellTimer;
+    private Window? _guideEscapeWindow;
+    private KeyEventHandler? _guideEscapeHandler;
 
     private GeometrySection? _openBox;
 
@@ -19,6 +22,7 @@ public partial class SheetView
 
     public void GeometryGuide(double x, double y, long timeMs)
     {
+        HookGuideEscape();
         ExpandOpenBox(x, y);
         if (!VertexSnap)
             ClearGuidelines();
@@ -78,12 +82,37 @@ public partial class SheetView
         _guideDwellArmed = false;
     }
 
-    private void ClearGuidelines()
+    private void HookGuideEscape()
+    {
+        var window = Window.GetWindow(this);
+        if (window is null || ReferenceEquals(window, _guideEscapeWindow))
+            return;
+
+        _guideEscapeHandler ??= OnGuideEscape;
+        if (_guideEscapeWindow is not null)
+            _guideEscapeWindow.RemoveHandler(PreviewKeyDownEvent, _guideEscapeHandler);
+
+        _guideEscapeWindow = window;
+        window.AddHandler(PreviewKeyDownEvent, _guideEscapeHandler, true);
+    }
+
+    private void OnGuideEscape(object sender, KeyEventArgs e)
+    {
+        if (e.Key != Key.Escape)
+            return;
+
+        ClearGuidelines();
+        // Record move reapplies the pointer at Input after Esc and would start the dwell again.
+        Dispatcher.BeginInvoke(DispatcherPriority.Background, new Action(ClearGuidelines));
+    }
+
+    public void ClearGuidelines()
     {
         Guidelines.Clear();
         _snapCandidates.RemoveAll(candidate => candidate.Kind == SnapCandidateKind.Guideline);
         _snapBuild.RemoveAll(candidate => candidate.Kind == SnapCandidateKind.Guideline);
         ResetGuideDwell();
+        _guideDwellTimer?.Stop();
     }
 
     private bool DwellVertex(double x, double y, out GeometryPoint vertex)

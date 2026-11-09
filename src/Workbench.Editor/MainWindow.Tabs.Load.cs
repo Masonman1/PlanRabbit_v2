@@ -40,6 +40,7 @@ public partial class MainWindow
             return;
 
         tab.View.GeometryRecordCancel();
+        tab.View.ClearGuidelines();
 
         if (tab.Frame is not null || tab.PageId.Length > 0)
             ReleaseSheetFrame(tab);

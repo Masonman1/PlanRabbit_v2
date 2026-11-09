@@ -67,7 +67,7 @@ src/Workbench.Editor/AssemblyInfo.cs,10,643,,
 src/Workbench.Editor/Catalog/AddProperty.cs,228,6807,PropertyKey,Add property asks for key label type and unit; writes PropertyKey and that tool bag only
 src/Workbench.Editor/Catalog/CopyTool.cs,197,5727,ToolTemplate,Copy on a default tool asks for a name and copies kind and ToolBag; kind is fixed
 src/Workbench.Editor/Catalog/SaveDefaultTool.cs,94,2950,ToolTemplate,Save on a default tool pushes only missing keys to custom tools of the same kind; formula save writes Definition and does not push to instances
-src/Workbench.Editor/Guide/SheetView.GeometryGuide.cs,131,3762,GeometrySection,Guidelines arm after a 400 ms dwell on a vertex while recording and Snap is on
+src/Workbench.Editor/Guide/SheetView.GeometryGuide.cs,160,4760,GeometrySection,Guidelines arm after a 400 ms dwell on a vertex while recording and Snap is on
 src/Workbench.Editor/Guide/SheetView.GeometryGuideLock.cs,42,1095,GeometryDraft,A green line locks the pointer onto that line
 src/Workbench.Editor/Job/AddPages.xaml,64,2180,,
 src/Workbench.Editor/Job/AddPages.xaml.cs,256,5771,,
@@ -118,10 +118,10 @@ src/Workbench.Editor/MainWindow.PageTree.TabView.cs,326,9189,,
 src/Workbench.Editor/MainWindow.PageTree.cs,435,11343,Page,Split MainWindow.PageTree.cs by concern. No behavior changes.
 src/Workbench.Editor/MainWindow.StatusBar.cs,143,4529,Job,OK closes New Job after the folder is created.
 src/Workbench.Editor/MainWindow.Tabs.Drag.cs,215,5975,sheet-tab reorder,
-src/Workbench.Editor/MainWindow.Tabs.Load.cs,180,5181,,Page show loads the raw 8-bit palette sidecar beside the TIFF.
+src/Workbench.Editor/MainWindow.Tabs.Load.cs,181,5217,,Page show loads the raw 8-bit palette sidecar beside the TIFF.
 src/Workbench.Editor/MainWindow.Tabs.New.cs,38,920,,
 src/Workbench.Editor/MainWindow.Tabs.Paste.cs,82,2470,paste between sheets,
-src/Workbench.Editor/MainWindow.Tabs.cs,442,11750,,
+src/Workbench.Editor/MainWindow.Tabs.cs,443,11782,,
 src/Workbench.Editor/MainWindow.xaml,289,16849,Page,Remove the Page Groups dialog and its menu item. The tree is the only tool.
 src/Workbench.Editor/MainWindow.xaml.cs,151,3645,,
 src/Workbench.Editor/Ortho/SheetView.Ortho.cs,83,2277,GeometryDraft,Ortho locks the rubber-band to 90 degrees and any checked extra angles

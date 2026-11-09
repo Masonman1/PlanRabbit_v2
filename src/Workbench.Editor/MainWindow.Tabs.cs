@@ -310,6 +310,7 @@ public partial class MainWindow
     private static void DisarmSheet(SheetView view)
     {
         view.GeometryRecordCancel();
+        view.ClearGuidelines();
         // The new draft clears arc phase on the next bind.
         view.GeometryRecordArcKey();
     }
