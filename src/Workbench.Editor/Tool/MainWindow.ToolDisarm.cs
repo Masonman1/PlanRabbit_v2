@@ -9,6 +9,7 @@ public partial class MainWindow
 
     public void ToolDisarm()
     {
+        ClearNextFinish();
         if (!ToolIsArmed())
             return;
 
@@ -33,6 +34,7 @@ public partial class MainWindow
         if (e.Key != Key.Escape || e.Handled)
             return;
 
+        ClearNextFinish();
         if (ToolIsArmed())
             ToolDisarm();
 

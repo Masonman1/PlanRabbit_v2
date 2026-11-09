@@ -300,6 +300,7 @@ public partial class MainWindow
     {
         ArmedToolId = "";
         Draft = new Workbench.Domain.GeometryDraft();
+        ClearNextFinish();
         foreach (var tab in _sheetTabsOpen)
             DisarmSheet(tab.View);
 

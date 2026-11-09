@@ -94,7 +94,7 @@ src/Workbench.Editor/Job/OverlayScalePick.xaml,25,852,Overlay scale,
 src/Workbench.Editor/Job/OverlayScalePick.xaml.cs,39,803,Overlay scale,
 src/Workbench.Editor/Job/PageWindow.xaml,21,808,Open page in window,
 src/Workbench.Editor/Job/PageWindow.xaml.cs,180,4400,Open page in window,
-src/Workbench.Editor/List/ListArmInstance.cs,37,901,GeometryDraft,While Linear is armed a list-row click sets the next finish to that instance
+src/Workbench.Editor/List/ListArmInstance.cs,42,976,GeometryDraft,While Linear is armed a list-row click sets the next finish to that instance
 src/Workbench.Editor/List/ListOpenSheet.cs,217,6661,GeometryInstance,Double-click a list row opens the instance sheet; right-click summary offers Properties and Go To Page
 src/Workbench.Editor/List/ListRowFormat.cs,182,5276,Page,Remove the runtime left-docked host. The page list stays in the upper left panel. The on-page item list fills the lower left panel. The vertical splitter divides the left column from the sheet. The horizontal splitter divides the two left panels
 src/Workbench.Editor/List/MainWindow.PageList.cs,30,728,GeometrySection,Page list shows the instances that have a section on this page
@@ -118,10 +118,10 @@ src/Workbench.Editor/MainWindow.PageTree.TabView.cs,326,9189,,
 src/Workbench.Editor/MainWindow.PageTree.cs,435,11343,Page,Split MainWindow.PageTree.cs by concern. No behavior changes.
 src/Workbench.Editor/MainWindow.StatusBar.cs,143,4529,Job,OK closes New Job after the folder is created.
 src/Workbench.Editor/MainWindow.Tabs.Drag.cs,215,5975,sheet-tab reorder,
-src/Workbench.Editor/MainWindow.Tabs.Load.cs,182,5250,,Page show loads the raw 8-bit palette sidecar beside the TIFF.
+src/Workbench.Editor/MainWindow.Tabs.Load.cs,183,5277,,Page show loads the raw 8-bit palette sidecar beside the TIFF.
 src/Workbench.Editor/MainWindow.Tabs.New.cs,38,920,,
 src/Workbench.Editor/MainWindow.Tabs.Paste.cs,82,2470,paste between sheets,
-src/Workbench.Editor/MainWindow.Tabs.cs,446,11874,,
+src/Workbench.Editor/MainWindow.Tabs.cs,447,11901,,
 src/Workbench.Editor/MainWindow.xaml,289,16849,Page,Remove the Page Groups dialog and its menu item. The tree is the only tool.
 src/Workbench.Editor/MainWindow.xaml.cs,151,3645,,
 src/Workbench.Editor/Ortho/SheetView.Ortho.cs,83,2277,GeometryDraft,Ortho locks the rubber-band to 90 degrees and any checked extra angles
@@ -210,7 +210,7 @@ src/Workbench.Editor/Snap/SheetView.SnapCrossing.cs,29,726,GeometrySection,If no
 src/Workbench.Editor/Snap/SheetView.SnapEdge.cs,83,2110,GeometrySection,A rubber-band or green guideline that meets a stored edge inside the range stores that meeting
 src/Workbench.Editor/Snap/SheetView.SnapWinner.cs,356,10676,GeometryDraft,"One method owns the snap. Click, move, box, and arc call it."
 src/Workbench.Editor/Tool/MainWindow.ToolArm.cs,43,943,GeometryDraft,Linear tool arm sets the armed tool and starts a new draft
-src/Workbench.Editor/Tool/MainWindow.ToolDisarm.cs,51,1122,GeometryDraft,Esc while armed disarms the tool and drops the draft
+src/Workbench.Editor/Tool/MainWindow.ToolDisarm.cs,53,1176,GeometryDraft,Esc while armed disarms the tool and drops the draft
 src/Workbench.Editor/Tool/MainWindow.ToolPick.cs,226,6191,GeometryDraft,The Linear button opens a pick of the default linear tool then custom linear tools by name; Cancel leaves the tool that was already armed and writes nothing
 src/Workbench.Editor/Tool/SheetView.GeometryDraftKind.cs,26,536,GeometryDraft,Freehand and Box set the draft kind and drop the open points; the tool stays armed
 src/Workbench.Editor/View/InvertPage.cs,105,2878,Invert toggle,

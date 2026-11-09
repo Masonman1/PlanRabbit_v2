@@ -34,4 +34,9 @@ public partial class MainWindow
 
         NextFinish = instance;
     }
+
+    private void ClearNextFinish()
+    {
+        NextFinish = null;
+    }
 }
