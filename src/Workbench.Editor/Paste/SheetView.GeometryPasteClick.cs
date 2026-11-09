@@ -53,8 +53,8 @@ public partial class SheetView
         if (keep)
             _pasteCtrlChord = true;
 
-        GeometryPasteKey(page);
-        if (!keep && _paste is { Armed: true })
+        var wrote = GeometryPasteKey(page);
+        if (!keep && wrote && _paste is { Armed: true })
         {
             _paste.Drop();
             ShowPasteGhost();

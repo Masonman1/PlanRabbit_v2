@@ -7,7 +7,7 @@ namespace Workbench.Editor;
 
 public partial class SheetView
 {
-    private void PasteLoop(
+    private bool PasteLoop(
         GeometryStore store,
         GeometryInstance instance,
         GeometryPaste paste,
@@ -19,10 +19,15 @@ public partial class SheetView
         double? scale = rate == 0 ? null : rate;
         try
         {
+            var wrote = false;
             foreach (var section in paste.Place(pointer, pageId))
+            {
                 store.WriteSection(instance, section, scale);
+                wrote = true;
+            }
 
             LoadStoredPage(pageId);
+            return wrote;
         }
         catch (Exception error) when (error is InvalidOperationException
             or IOException
@@ -30,6 +35,7 @@ public partial class SheetView
             or DbException)
         {
             LoadStoredPage(pageId);
+            return false;
         }
     }
 }

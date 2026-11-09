@@ -6,25 +6,25 @@ namespace Workbench.Editor;
 
 public partial class SheetView
 {
-    public void GeometryPasteNew(GeometryPoint pointer)
+    public bool GeometryPasteNew(GeometryPoint pointer)
     {
         var paste = _paste;
         if (paste is not { Armed: true } || paste.SameInstance)
-            return;
+            return false;
 
         if (!double.IsFinite(pointer.X) || !double.IsFinite(pointer.Y))
-            return;
+            return false;
 
         var pageId = PasteTargetPage();
         if (string.IsNullOrEmpty(pageId))
-            return;
+            return false;
 
         if (!GeometryPasteScale(pageId))
-            return;
+            return false;
 
         var store = JobGeometryStore();
         if (store is null)
-            return;
+            return false;
 
         var created = new GeometryInstance
         {
@@ -47,9 +47,9 @@ public partial class SheetView
             or DbException)
         {
             LoadStoredPage(pageId);
-            return;
+            return false;
         }
 
-        PasteLoop(store, created, paste, pageId, pointer);
+        return PasteLoop(store, created, paste, pageId, pointer);
     }
 }

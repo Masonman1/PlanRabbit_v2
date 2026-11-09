@@ -4,25 +4,25 @@ namespace Workbench.Editor;
 
 public partial class SheetView
 {
-    public void GeometryPasteSame(GeometryPoint pointer)
+    public bool GeometryPasteSame(GeometryPoint pointer)
     {
         var paste = _paste;
         if (paste is not { Armed: true, SameInstance: true })
-            return;
+            return false;
 
         if (!double.IsFinite(pointer.X) || !double.IsFinite(pointer.Y))
-            return;
+            return false;
 
         var pageId = PasteTargetPage();
         if (string.IsNullOrEmpty(pageId))
-            return;
+            return false;
 
         if (!GeometryPasteScale(pageId))
-            return;
+            return false;
 
         var store = JobGeometryStore();
         if (store is null)
-            return;
+            return false;
 
         var target = new GeometryInstance
         {
@@ -32,6 +32,6 @@ public partial class SheetView
             Color = paste.Source.Color ?? "",
             Type = paste.Source.Type ?? ""
         };
-        PasteLoop(store, target, paste, pageId, pointer);
+        return PasteLoop(store, target, paste, pageId, pointer);
     }
 }

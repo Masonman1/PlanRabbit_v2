@@ -37,28 +37,28 @@ public partial class SheetView
         OnPasteCornerUp(this, e);
     }
 
-    public void GeometryPasteKey(GeometryPoint pointer)
+    public bool GeometryPasteKey(GeometryPoint pointer)
     {
         if (_paste is not { Armed: true })
-            return;
+            return false;
 
         if (!double.IsFinite(pointer.X) || !double.IsFinite(pointer.Y))
-            return;
+            return false;
 
         _pastePointer = pointer;
         var pageId = PasteTargetPage();
         if (!string.Equals(pageId, _pasteOpenPage, StringComparison.Ordinal))
             GeometryPastePage(pageId);
 
-        if (_paste.SameInstance)
-            GeometryPasteSame(pointer);
-        else
-            GeometryPasteNew(pointer);
+        var wrote = _paste.SameInstance
+            ? GeometryPasteSame(pointer)
+            : GeometryPasteNew(pointer);
 
         _pageStroke?.InvalidateVisual();
         if (Application.Current?.MainWindow is MainWindow host)
             host.RefreshInstanceLists();
 
         ShowPasteGhost();
+        return wrote;
     }
 }
