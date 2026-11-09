@@ -153,10 +153,11 @@ src/Workbench.Editor/Paint/SheetView.PaintSelectWindow.cs,33,990,Selection windo
 src/Workbench.Editor/Paint/SheetView.PaintSnapNotes.cs,171,5002,Snap notes,
 src/Workbench.Editor/Paint/SheetView.PaintVertices.cs,42,1502,GeometrySection,Vertex marks are painted for every Geometry point
 src/Workbench.Editor/Paste/CopyDialog.cs,188,5043,GeometryInstance,Copy or Ctrl+C with sections selected opens same-instance or new-instance; Cancel writes nothing
+src/Workbench.Editor/Paste/GeometryPaste.Place.cs,27,742,Paste section build,
 src/Workbench.Editor/Paste/SheetView.GeometryPasteCancel.cs,23,452,GeometryPaste,Esc drops the ghost and writes nothing; sections already placed stay
 src/Workbench.Editor/Paste/SheetView.GeometryPasteClick.cs,92,2466,GeometryPaste,A left click pastes and drops the ghost. Ctrl+click pastes and keeps the ghost armed.
 src/Workbench.Editor/Paste/SheetView.GeometryPasteCorner.cs,55,1162,GeometryPaste,Ctrl cycles the paste corner; a held Ctrl does not cycle
-src/Workbench.Editor/Paste/SheetView.GeometryPasteGhost.cs,274,7625,GeometryPaste,The ghost follows the pointer and is not stored
+src/Workbench.Editor/Paste/SheetView.GeometryPasteGhost.cs,253,6990,GeometryPaste,The ghost follows the pointer and is not stored
 src/Workbench.Editor/Paste/SheetView.GeometryPasteKey.cs,64,1606,GeometryPaste,Ctrl+V writes one paste at the pointer and leaves the ghost armed
 src/Workbench.Editor/Paste/SheetView.GeometryPasteNew.cs,55,1481,GeometryStore.WriteInstance,"New-instance paste creates an instance copies the bag once and names it the source name plus "" copy"""
 src/Workbench.Editor/Paste/SheetView.GeometryPastePage.cs,83,2017,GeometryPaste,Changing pages leaves the paste armed and the placed copy uses the open page
