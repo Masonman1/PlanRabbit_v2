@@ -34,10 +34,7 @@ public partial class MainWindow
             return;
 
         if (ToolIsArmed())
-        {
             ToolDisarm();
-            e.Handled = true;
-        }
 
         Sheet.GeometrySelectClear(false, false);
     }
