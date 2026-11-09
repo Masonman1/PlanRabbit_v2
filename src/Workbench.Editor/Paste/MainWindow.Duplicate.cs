@@ -36,17 +36,8 @@ public partial class MainWindow
             Type = instance.Type ?? ""
         };
 
-        try
-        {
-            var path = Path.Combine(JobStore.OpenFolder, "project.sqlite");
-            new GeometryStore(path).WriteInstance(copy);
-        }
-        catch (Exception error) when (error is InvalidOperationException
-            or IOException
-            or ArgumentException
-            or DbException)
-        {
-        }
+        var path = Path.Combine(JobStore.OpenFolder, "project.sqlite");
+        new GeometryStore(path).WriteInstance(copy);
     }
 }
 
