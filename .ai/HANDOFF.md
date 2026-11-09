@@ -1,10 +1,7 @@
-- Nothing calls SummaryList. MainWindow.SummaryList declares the filter, and ReloadInstanceLists fills the page list from PageList. review.
-- Nothing calls SummaryListLength. MainWindow.SummaryListLength declares the sum, and ReloadInstanceLists asks PageListLength for the row length. review.
-- Nothing calls PageListSelect. MainWindow.PageListSelect declares the method and MainWindow.Selection, and the page-list rows go through ListOpenSheet and AttachListArm. review.
 - Nothing reads Legend.Burns. Legend declares the const, and no file reads it. review.
 
 ## Packet
 
-- The unused duplicate command is removed. MainWindow.Duplicate.cs is deleted.
-- Files: src/Workbench.Editor/Paste/MainWindow.Duplicate.cs, .ai/HANDOFF.md, .ai/STATUS.md, files.csv
+- The unused list helpers are removed. MainWindow.SummaryList.cs, MainWindow.SummaryListLength.cs, and MainWindow.PageListSelect.cs are deleted.
+- Files: src/Workbench.Editor/List/MainWindow.SummaryList.cs, src/Workbench.Editor/List/MainWindow.SummaryListLength.cs, src/Workbench.Editor/List/MainWindow.PageListSelect.cs, .ai/HANDOFF.md, .ai/STATUS.md, files.csv
 - Deviation: none

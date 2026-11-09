@@ -99,9 +99,6 @@ src/Workbench.Editor/List/ListOpenSheet.cs,217,6661,GeometryInstance,Double-clic
 src/Workbench.Editor/List/ListRowFormat.cs,182,5276,Page,Remove the runtime left-docked host. The page list stays in the upper left panel. The on-page item list fills the lower left panel. The vertical splitter divides the left column from the sheet. The horizontal splitter divides the two left panels
 src/Workbench.Editor/List/MainWindow.PageList.cs,30,728,GeometrySection,Page list shows the instances that have a section on this page
 src/Workbench.Editor/List/MainWindow.PageListLength.cs,20,425,GeometrySection,Page-list length is the sum of that instance's sections on the open page
-src/Workbench.Editor/List/MainWindow.PageListSelect.cs,20,469,GeometrySection,Clicking a page-list row selects every section of that instance on the open page
-src/Workbench.Editor/List/MainWindow.SummaryList.cs,20,446,GeometryInstance,Summary list shows every instance in the job
-src/Workbench.Editor/List/MainWindow.SummaryListLength.cs,18,360,GeometryInstance,Summary-list length is the sum of that instance's sections on every page
 src/Workbench.Editor/MainWindow.Overlay.cs,104,2742,Overlay,
 src/Workbench.Editor/MainWindow.PageBanner.cs,151,4121,Tool owner banner,
 src/Workbench.Editor/MainWindow.PageTree.Drag.cs,499,13898,,
