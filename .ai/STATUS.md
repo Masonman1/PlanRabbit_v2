@@ -1,4 +1,4 @@
-Last completed: A paste that does not write leaves the ghost armed.
+Last completed: A finish that does not store leaves the draft open.
 Next allowed: wait for Jim
-Files: src/Workbench.Editor/Paste/SheetView.PasteLoop.cs, src/Workbench.Editor/Paste/SheetView.GeometryPasteSame.cs, src/Workbench.Editor/Paste/SheetView.GeometryPasteNew.cs, src/Workbench.Editor/Paste/SheetView.GeometryPasteClick.cs, src/Workbench.Editor/Paste/SheetView.GeometryPasteKey.cs, .ai/HANDOFF.md, .ai/STATUS.md, files.csv
+Files: src/Workbench.Editor/Record/SheetView.GeometryFinishClick.cs, .ai/HANDOFF.md, .ai/STATUS.md, files.csv
 Deviation: none

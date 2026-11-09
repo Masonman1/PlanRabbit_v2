@@ -30,25 +30,23 @@ public partial class SheetView
             AddArcEdgeFlags(section);
         }
 
-        var kept = false;
         var store = JobGeometryStore();
-        if (store is not null)
+        if (store is null)
+            return;
+
+        try
         {
-            try
-            {
-                store.WriteSection(instance, section, pageScale);
-                kept = LoadStoredPage(pageId);
-            }
-            catch (Exception error) when (error is InvalidOperationException
-                or IOException
-                or ArgumentException
-                or DbException)
-            {
-                kept = false;
-            }
+            store.WriteSection(instance, section, pageScale);
+        }
+        catch (Exception error) when (error is InvalidOperationException
+            or IOException
+            or ArgumentException
+            or DbException)
+        {
+            return;
         }
 
-        if (!kept)
+        if (!LoadStoredPage(pageId))
         {
             var listed = new List<GeometrySection>(Sections.Count + 1);
             foreach (var item in Sections)
