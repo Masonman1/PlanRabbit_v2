@@ -2,7 +2,7 @@ namespace Workbench.Domain;
 
 public static class GeometryLength
 {
-    private const double DotsPerInch = 200;
+    public const double DotsPerInch = 200;
 
     public static double Feet(GeometrySection section, double feetPerPaperInch)
     {
@@ -12,24 +12,28 @@ public static class GeometryLength
 
         var flags = section.EdgeFlags;
         double paperInches = 0;
-        var index = 1;
-        while (index < points.Count)
+        foreach (var step in Walk(points, flags))
         {
-            if (index + 1 < points.Count
-                && index < flags.Count
-                && flags[index - 1]
-                && flags[index])
+            if (step.Arc)
             {
-                paperInches += SweepInches(points[index - 1], points[index], points[index + 1]);
-                index += 2;
+                paperInches += SweepInches(points[step.Edge], points[step.Edge + 1], points[step.Edge + 2]);
                 continue;
             }
 
-            paperInches += ChordInches(points[index - 1], points[index]);
-            index++;
+            paperInches += ChordInches(points[step.Edge], points[step.Edge + 1]);
         }
 
         return paperInches * feetPerPaperInch;
+    }
+
+    public static EdgeWalk Walk(IReadOnlyList<GeometryPoint> points, IReadOnlyList<bool> flags)
+    {
+        return new EdgeWalk(points, flags);
+    }
+
+    public static bool ArcEdgePair(IReadOnlyList<bool> flags, int edge)
+    {
+        return edge >= 0 && edge + 1 < flags.Count && flags[edge] && flags[edge + 1];
     }
 
     public static bool TrySweep(
@@ -154,7 +158,7 @@ public static class GeometryLength
         return Math.Sqrt((dx * dx) + (dy * dy)) / DotsPerInch;
     }
 
-    private static bool TryRead(
+    public static bool TryRead(
         GeometryPoint start,
         GeometryPoint through,
         GeometryPoint end,
@@ -244,7 +248,7 @@ public static class GeometryLength
         return double.IsFinite(sweepTurn) && sweepTurn > 0;
     }
 
-    private static bool TryParam(double pointTurn, double sweepTurn, bool clockwise, out double param)
+    public static bool TryParam(double pointTurn, double sweepTurn, bool clockwise, out double param)
     {
         var turn = Math.PI * 2;
         if (clockwise)
@@ -270,7 +274,7 @@ public static class GeometryLength
         return false;
     }
 
-    private static GeometryPoint PointAt(
+    public static GeometryPoint PointAt(
         double centerX,
         double centerY,
         double radius,
@@ -284,7 +288,7 @@ public static class GeometryLength
             centerY + (radius * Math.Sin(angle)));
     }
 
-    private static double PositiveTurn(double radians)
+    public static double PositiveTurn(double radians)
     {
         var turn = Math.PI * 2;
         var angle = radians % turn;
@@ -304,5 +308,43 @@ public static class GeometryLength
     private static bool Finite(GeometryPoint point)
     {
         return double.IsFinite(point.X) && double.IsFinite(point.Y);
+    }
+
+    public struct EdgeWalk
+    {
+        private readonly IReadOnlyList<GeometryPoint> _points;
+        private readonly IReadOnlyList<bool> _flags;
+        private int _index;
+
+        public EdgeWalk(IReadOnlyList<GeometryPoint> points, IReadOnlyList<bool> flags)
+        {
+            _points = points;
+            _flags = flags;
+            _index = 0;
+            Edge = 0;
+            Arc = false;
+        }
+
+        public int Edge { get; private set; }
+
+        public bool Arc { get; private set; }
+
+        public EdgeWalk GetEnumerator()
+        {
+            return this;
+        }
+
+        public EdgeWalk Current => this;
+
+        public bool MoveNext()
+        {
+            if (_points.Count - 1 <= _index)
+                return false;
+
+            Edge = _index;
+            Arc = _index + 2 < _points.Count && ArcEdgePair(_flags, _index);
+            _index += Arc ? 2 : 1;
+            return true;
+        }
     }
 }

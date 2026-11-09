@@ -157,28 +157,25 @@ public partial class SheetView
             if (section.Points.Count < 2)
                 continue;
 
-            var index = 1;
-            while (index < section.Points.Count)
+            foreach (var step in GeometryLength.Walk(section.Points, section.EdgeFlags))
             {
-                if (index + 1 < section.Points.Count && ArcEdgePair(section.EdgeFlags, index - 1))
+                if (step.Arc)
                 {
-                    var start = section.Points[index - 1];
-                    var through = section.Points[index];
-                    var end = section.Points[index + 1];
+                    var start = section.Points[step.Edge];
+                    var through = section.Points[step.Edge + 1];
+                    var end = section.Points[step.Edge + 2];
                     if (GeometryLength.TrySweep(x, y, start, through, end, out var point, out var offset, out _, out var sweep))
-                        Note(section, sweep * scale, index - 1 + offset, point, true, start, through, end);
+                        Note(section, sweep * scale, step.Edge + offset, point, true, start, through, end);
                     else
                     {
-                        NoteChord(section, index - 1, start, through);
-                        NoteChord(section, index, through, end);
+                        NoteChord(section, step.Edge, start, through);
+                        NoteChord(section, step.Edge + 1, through, end);
                     }
 
-                    index += 2;
                     continue;
                 }
 
-                NoteChord(section, index - 1, section.Points[index - 1], section.Points[index]);
-                index++;
+                NoteChord(section, step.Edge, section.Points[step.Edge], section.Points[step.Edge + 1]);
             }
         }
 

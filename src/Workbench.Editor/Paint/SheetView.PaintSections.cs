@@ -56,30 +56,27 @@ public partial class SheetView
                 continue;
             }
 
-            var index = 1;
-            while (index < section.Points.Count)
+            foreach (var step in GeometryLength.Walk(section.Points, section.EdgeFlags))
             {
-                if (index + 1 < section.Points.Count && ArcEdgePair(section.EdgeFlags, index - 1))
+                if (step.Arc)
                 {
-                    var arcStart = DragPoint(section, index - 1);
-                    var arcThrough = DragPoint(section, index);
-                    var arcEnd = DragPoint(section, index + 1);
+                    var arcStart = DragPoint(section, step.Edge);
+                    var arcThrough = DragPoint(section, step.Edge + 1);
+                    var arcEnd = DragPoint(section, step.Edge + 2);
                     DrawArcEdge(drawingContext, pen, arcStart, arcThrough, arcEnd);
                     if (noteHover)
                         NoteLiveHoverArc(hoverPage, hoverScale, arcStart, arcThrough, arcEnd);
-                    index += 2;
                     continue;
                 }
 
-                var start = DragPoint(section, index - 1);
-                var end = DragPoint(section, index);
+                var start = DragPoint(section, step.Edge);
+                var end = DragPoint(section, step.Edge + 1);
                 drawingContext.DrawLine(pen, new Point(start.X, start.Y), new Point(end.X, end.Y));
                 NoteSnapVertex(start);
                 NoteSnapVertex(end);
                 NoteSnapEdge(start, end);
                 if (noteHover)
                     NoteLiveHoverChord(hoverPage, hoverScale, start, end);
-                index++;
             }
         }
 
@@ -328,11 +325,6 @@ public partial class SheetView
         NoteSnapArc(start, through, end);
     }
 
-    private static bool ArcEdgePair(IReadOnlyList<bool> flags, int edge)
-    {
-        return edge >= 0 && edge + 1 < flags.Count && flags[edge] && flags[edge + 1];
-    }
-
     private static bool DrawFullCircle(
         DrawingContext drawingContext,
         Pen pen,
@@ -366,78 +358,17 @@ public partial class SheetView
         out double sweep,
         out bool clockwise)
     {
-        centerX = 0;
-        centerY = 0;
-        radius = 0;
-        startAngle = 0;
-        sweep = 0;
-        clockwise = false;
-        if (start.X == end.X && start.Y == end.Y)
-        {
-            var dx = through.X - start.X;
-            var dy = through.Y - start.Y;
-            var diameter = Math.Sqrt((dx * dx) + (dy * dy));
-            if (diameter <= 0 || !double.IsFinite(diameter))
-                return false;
-
-            centerX = (start.X + through.X) / 2;
-            centerY = (start.Y + through.Y) / 2;
-            radius = diameter / 2;
-            startAngle = Math.Atan2(start.Y - centerY, start.X - centerX);
-            var throughTurn = PositiveTurn(Math.Atan2(through.Y - centerY, through.X - centerX) - startAngle);
-            if (throughTurn == 0 || !double.IsFinite(throughTurn))
-                return false;
-
-            sweep = Math.PI * 2;
-            clockwise = true;
-            return true;
-        }
-
-        if (start.X == through.X && start.Y == through.Y)
-            return false;
-
-        if (through.X == end.X && through.Y == end.Y)
-            return false;
-
-        var d = 2 * ((start.X * (through.Y - end.Y))
-            + (through.X * (end.Y - start.Y))
-            + (end.X * (start.Y - through.Y)));
-        if (!double.IsFinite(d) || Math.Abs(d) < 1e-6)
-            return false;
-
-        var startSq = (start.X * start.X) + (start.Y * start.Y);
-        var throughSq = (through.X * through.X) + (through.Y * through.Y);
-        var endSq = (end.X * end.X) + (end.Y * end.Y);
-        centerX = ((startSq * (through.Y - end.Y))
-            + (throughSq * (end.Y - start.Y))
-            + (endSq * (start.Y - through.Y))) / d;
-        centerY = ((startSq * (end.X - through.X))
-            + (throughSq * (start.X - end.X))
-            + (endSq * (through.X - start.X))) / d;
-        var radiusX = start.X - centerX;
-        var radiusY = start.Y - centerY;
-        radius = Math.Sqrt((radiusX * radiusX) + (radiusY * radiusY));
-        if (radius <= 0 || !double.IsFinite(radius) || !double.IsFinite(centerX) || !double.IsFinite(centerY))
-            return false;
-
-        startAngle = Math.Atan2(start.Y - centerY, start.X - centerX);
-        var throughDelta = PositiveTurn(Math.Atan2(through.Y - centerY, through.X - centerX) - startAngle);
-        var endDelta = PositiveTurn(Math.Atan2(end.Y - centerY, end.X - centerX) - startAngle);
-        if (throughDelta == 0 || endDelta == 0)
-            return false;
-
-        if (throughDelta <= endDelta)
-        {
-            clockwise = true;
-            sweep = endDelta;
-        }
-        else
-        {
-            clockwise = false;
-            sweep = (Math.PI * 2) - endDelta;
-        }
-
-        return true;
+        return GeometryLength.TryRead(
+            start,
+            through,
+            end,
+            out centerX,
+            out centerY,
+            out radius,
+            out startAngle,
+            out _,
+            out sweep,
+            out clockwise);
     }
 
     private static bool TryArcGeometry(
@@ -472,11 +403,6 @@ public partial class SheetView
 
     private static double PositiveTurn(double radians)
     {
-        var turn = Math.PI * 2;
-        var angle = radians % turn;
-        if (angle < 0)
-            angle += turn;
-
-        return angle;
+        return GeometryLength.PositiveTurn(radians);
     }
 }

@@ -111,26 +111,19 @@ public partial class SheetView
 
     private static bool TryArcStart(GeometrySection section, int edge, out int arc)
     {
-        arc = -1;
-        var edges = section.Points.Count - 1;
-        var index = 0;
-        while (index < edges)
+        foreach (var step in GeometryLength.Walk(section.Points, section.EdgeFlags))
         {
-            if (index + 2 < section.Points.Count && ArcEdgePair(section.EdgeFlags, index))
-            {
-                if (edge == index || edge == index + 1)
-                {
-                    arc = index;
-                    return true;
-                }
-
-                index += 2;
+            if (!step.Arc)
                 continue;
-            }
 
-            index++;
+            if (edge == step.Edge || edge == step.Edge + 1)
+            {
+                arc = step.Edge;
+                return true;
+            }
         }
 
+        arc = -1;
         return false;
     }
 
@@ -280,81 +273,17 @@ public partial class SheetView
         out double sweep,
         out bool clockwise)
     {
-        centerX = 0;
-        centerY = 0;
-        radius = 0;
-        startAngle = 0;
-        sweep = 0;
-        clockwise = false;
-        if (!InsertPointFinite(start) || !InsertPointFinite(through) || !InsertPointFinite(end))
-            return false;
-
-        if (start.X == end.X && start.Y == end.Y)
-        {
-            var dx = through.X - start.X;
-            var dy = through.Y - start.Y;
-            var diameter = Math.Sqrt((dx * dx) + (dy * dy));
-            if (diameter <= 0 || !double.IsFinite(diameter))
-                return false;
-
-            centerX = (start.X + through.X) / 2;
-            centerY = (start.Y + through.Y) / 2;
-            radius = diameter / 2;
-            startAngle = Math.Atan2(start.Y - centerY, start.X - centerX);
-            var throughTurn = PositiveTurn(Math.Atan2(through.Y - centerY, through.X - centerX) - startAngle);
-            if (throughTurn == 0 || !double.IsFinite(throughTurn))
-                return false;
-
-            sweep = Math.PI * 2;
-            clockwise = true;
-            return true;
-        }
-
-        if (start.X == through.X && start.Y == through.Y)
-            return false;
-
-        if (through.X == end.X && through.Y == end.Y)
-            return false;
-
-        var determinant = 2 * ((start.X * (through.Y - end.Y))
-            + (through.X * (end.Y - start.Y))
-            + (end.X * (start.Y - through.Y)));
-        if (!double.IsFinite(determinant) || Math.Abs(determinant) < 1e-6)
-            return false;
-
-        var startSq = (start.X * start.X) + (start.Y * start.Y);
-        var throughSq = (through.X * through.X) + (through.Y * through.Y);
-        var endSq = (end.X * end.X) + (end.Y * end.Y);
-        centerX = ((startSq * (through.Y - end.Y))
-            + (throughSq * (end.Y - start.Y))
-            + (endSq * (start.Y - through.Y))) / determinant;
-        centerY = ((startSq * (end.X - through.X))
-            + (throughSq * (start.X - end.X))
-            + (endSq * (through.X - start.X))) / determinant;
-        var radiusX = start.X - centerX;
-        var radiusY = start.Y - centerY;
-        radius = Math.Sqrt((radiusX * radiusX) + (radiusY * radiusY));
-        if (radius <= 0 || !double.IsFinite(radius) || !double.IsFinite(centerX) || !double.IsFinite(centerY))
-            return false;
-
-        startAngle = Math.Atan2(start.Y - centerY, start.X - centerX);
-        var throughDelta = PositiveTurn(Math.Atan2(through.Y - centerY, through.X - centerX) - startAngle);
-        var endDelta = PositiveTurn(Math.Atan2(end.Y - centerY, end.X - centerX) - startAngle);
-        if (throughDelta == 0 || endDelta == 0)
-            return false;
-
-        if (throughDelta <= endDelta)
-        {
-            clockwise = true;
-            sweep = endDelta;
-        }
-        else
-        {
-            clockwise = false;
-            sweep = (Math.PI * 2) - endDelta;
-        }
-
-        return double.IsFinite(sweep) && sweep > 0;
+        return GeometryLength.TryRead(
+            start,
+            through,
+            end,
+            out centerX,
+            out centerY,
+            out radius,
+            out startAngle,
+            out _,
+            out sweep,
+            out clockwise);
     }
 
     private static bool TryInsertParameter(
@@ -382,27 +311,7 @@ public partial class SheetView
         }
 
         var turn = PositiveTurn(Math.Atan2(point.Y - centerY, point.X - centerX) - startAngle);
-        if (clockwise)
-        {
-            if (turn <= sweep || sweep >= Math.PI * 2)
-            {
-                param = turn;
-                return true;
-            }
-
-            param = 0;
-            return false;
-        }
-
-        var endTurn = (Math.PI * 2) - sweep;
-        if (turn == 0 || turn >= endTurn)
-        {
-            param = turn == 0 ? 0 : (Math.PI * 2) - turn;
-            return true;
-        }
-
-        param = 0;
-        return false;
+        return GeometryLength.TryParam(turn, sweep, clockwise, out param);
     }
 
     private static GeometryPoint InsertPointAt(
@@ -413,10 +322,7 @@ public partial class SheetView
         double param,
         bool clockwise)
     {
-        var angle = clockwise ? startAngle + param : startAngle - param;
-        return new GeometryPoint(
-            centerX + (radius * Math.Cos(angle)),
-            centerY + (radius * Math.Sin(angle)));
+        return GeometryLength.PointAt(centerX, centerY, radius, startAngle, param, clockwise);
     }
 
     private static bool NearerStart(GeometryPoint point, GeometryPoint start, GeometryPoint end)

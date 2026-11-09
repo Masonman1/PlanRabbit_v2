@@ -263,13 +263,7 @@ public partial class SheetView
         bool clockwise)
     {
         var turn = PositiveTurn(Math.Atan2(hit.Y - centerY, hit.X - centerX) - startAngle);
-        if (!double.IsFinite(turn) || !double.IsFinite(sweep))
-            return false;
-
-        if (clockwise)
-            return turn <= sweep || sweep >= Math.PI * 2;
-
-        return turn == 0 || turn >= (Math.PI * 2) - sweep;
+        return GeometryLength.TryParam(turn, sweep, clockwise, out _);
     }
 
     private bool TryWinnerGuideline(

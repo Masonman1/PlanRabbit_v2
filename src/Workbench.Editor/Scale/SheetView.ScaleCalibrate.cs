@@ -6,7 +6,7 @@ namespace Workbench.Editor;
 
 public partial class SheetView
 {
-    private const double PagePixelsPerPaperInch = 200;
+    private const double PagePixelsPerPaperInch = GeometryLength.DotsPerInch;
 
     public void ScaleCalibrate(string currentPageId, GeometryPoint start, GeometryPoint end, double enteredFeet)
     {
