@@ -1,5 +1,7 @@
+No candidates.
+
 ## Packet
 
-- Paste loop, context-menu open, and flag-split live in one place. Callers use them.
-- Files: src/Workbench.Editor/Paste/SheetView.PasteLoop.cs, src/Workbench.Editor/Select/SheetView.ContextMenu.cs, src/Workbench.Editor/Select/SheetView.FlagSplit.cs, src/Workbench.Editor/Paste/SheetView.GeometryPasteSame.cs, src/Workbench.Editor/Paste/SheetView.GeometryPasteNew.cs, src/Workbench.Editor/Select/SheetView.GeometryContext.cs, src/Workbench.Editor/Select/SheetView.GeometryEdgeContext.cs, src/Workbench.Editor/Select/SheetView.GeometryPointInsert.cs, files.csv, .ai/HANDOFF.md, .ai/STATUS.md
+- Scan the draw layer for two numbers for one reach. The same hit written as 8 in one file and 10 in another. Slop, dwell, and snap reach.
+- Files: .ai/HANDOFF.md, .ai/STATUS.md, files.csv
 - Deviation: none
