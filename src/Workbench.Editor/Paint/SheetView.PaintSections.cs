@@ -19,9 +19,9 @@ public partial class SheetView
 
     public void PaintSections(DrawingContext drawingContext)
     {
-        BeginSnapCandidates();
         ClearLiveDragCache();
-        var noteHover = BeginLiveHover(out var hoverPage, out var hoverScale);
+        NotePaintedSections();
+        NotePaintedHover();
         var plain = new Pen(Brushes.Black, 1);
         plain.Freeze();
         var chosen = new Pen(Brushes.Green, 1);
@@ -49,9 +49,6 @@ public partial class SheetView
             if (TryLiveDragRect(section, out var box) || (!DraggingSectionPoint(section) && TryStoredBox(section, out box)))
             {
                 drawingContext.DrawRectangle(null, pen, box);
-                NoteSnapBox(box);
-                if (noteHover)
-                    NoteLiveHoverRect(hoverPage, box);
                 continue;
             }
 
@@ -63,19 +60,12 @@ public partial class SheetView
                     var arcThrough = DragPoint(section, step.Edge + 1);
                     var arcEnd = DragPoint(section, step.Edge + 2);
                     DrawArcEdge(drawingContext, pen, arcStart, arcThrough, arcEnd);
-                    if (noteHover)
-                        NoteLiveHoverArc(hoverPage, hoverScale, arcStart, arcThrough, arcEnd);
                     continue;
                 }
 
                 var start = DragPoint(section, step.Edge);
                 var end = DragPoint(section, step.Edge + 1);
                 drawingContext.DrawLine(pen, new Point(start.X, start.Y), new Point(end.X, end.Y));
-                NoteSnapVertex(start);
-                NoteSnapVertex(end);
-                NoteSnapEdge(start, end);
-                if (noteHover)
-                    NoteLiveHoverChord(hoverPage, start, end);
             }
         }
 
@@ -218,46 +208,6 @@ public partial class SheetView
             _march.Start();
     }
 
-    private void NoteSnapBox(Rect box)
-    {
-        var points = BoxPoints(box);
-        if (points is null)
-            return;
-
-        for (var i = 1; i < points.Count; i++)
-        {
-            NoteSnapVertex(points[i - 1]);
-            NoteSnapEdge(points[i - 1], points[i]);
-        }
-    }
-
-    private List<GeometryPoint>? BoxPoints(Rect box)
-    {
-        if (_openBox is GeometrySection open && GuideBoxMatches(open, box))
-            return open.Points;
-
-        var written = new GeometrySection();
-        if (!WriteBox(written, new GeometryPoint(box.Left, box.Top), new GeometryPoint(box.Right, box.Bottom)))
-            return null;
-
-        return written.Points;
-    }
-
-    private static bool GuideBoxMatches(GeometrySection section, Rect box)
-    {
-        var points = section.Points;
-        if (points.Count != 5)
-            return false;
-
-        var first = points[0];
-        var opposite = points[2];
-        var rect = RectFromCorners(first.X, first.Y, opposite.X, opposite.Y);
-        return rect.Left == box.Left
-            && rect.Right == box.Right
-            && rect.Top == box.Top
-            && rect.Bottom == box.Bottom;
-    }
-
     private static bool TryStoredBox(GeometrySection section, out Rect rect)
     {
         rect = default;
@@ -293,11 +243,7 @@ public partial class SheetView
     {
         if (start.X == end.X && start.Y == end.Y)
         {
-            if (!DrawFullCircle(drawingContext, pen, start, through))
-                return;
-
-            NoteSnapVertex(start);
-            NoteSnapArc(start, through, end);
+            DrawFullCircle(drawingContext, pen, start, through);
             return;
         }
 
@@ -305,18 +251,10 @@ public partial class SheetView
         {
             drawingContext.DrawLine(pen, new Point(start.X, start.Y), new Point(through.X, through.Y));
             drawingContext.DrawLine(pen, new Point(through.X, through.Y), new Point(end.X, end.Y));
-            NoteSnapVertex(start);
-            NoteSnapVertex(through);
-            NoteSnapVertex(end);
-            NoteSnapEdge(start, through);
-            NoteSnapEdge(through, end);
             return;
         }
 
         drawingContext.DrawGeometry(null, pen, geometry);
-        NoteSnapVertex(start);
-        NoteSnapVertex(end);
-        NoteSnapArc(start, through, end);
     }
 
     private static bool DrawFullCircle(
@@ -325,19 +263,31 @@ public partial class SheetView
         GeometryPoint start,
         GeometryPoint through)
     {
+        if (!TryFullCircle(start, through, out var center, out var radius))
+            return false;
+
+        drawingContext.DrawEllipse(null, pen, center, radius, radius);
+        return true;
+    }
+
+    private static bool TryFullCircle(
+        GeometryPoint start,
+        GeometryPoint through,
+        out Point center,
+        out double radius)
+    {
         var dx = through.X - start.X;
         var dy = through.Y - start.Y;
         var diameter = Math.Sqrt((dx * dx) + (dy * dy));
         if (diameter <= 0 || !double.IsFinite(diameter))
+        {
+            center = default;
+            radius = 0;
             return false;
+        }
 
-        var radius = diameter / 2;
-        drawingContext.DrawEllipse(
-            null,
-            pen,
-            new Point((start.X + through.X) / 2, (start.Y + through.Y) / 2),
-            radius,
-            radius);
+        radius = diameter / 2;
+        center = new Point((start.X + through.X) / 2, (start.Y + through.Y) / 2);
         return true;
     }
 

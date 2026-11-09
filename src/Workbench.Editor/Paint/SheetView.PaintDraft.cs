@@ -11,7 +11,7 @@ public partial class SheetView
     {
         if (ArmedToolId != LinearToolId)
         {
-            NoteArmedGuidelines();
+            NotePaintedDraft();
             return;
         }
 
@@ -34,7 +34,7 @@ public partial class SheetView
 
         if (Draft.Points.Count == 0)
         {
-            NoteArmedGuidelines();
+            NotePaintedDraft();
             PaintCrossingMark(drawingContext);
             return;
         }
@@ -48,7 +48,6 @@ public partial class SheetView
             {
                 var box = BoxRect(first, opposite);
                 drawingContext.DrawRectangle(null, pen, box);
-                NoteSnapBox(box);
             }
         }
         else
@@ -67,11 +66,9 @@ public partial class SheetView
             var point = Draft.Points[i];
             var mark = new Rect(point.X - half, point.Y - half, size, size);
             drawingContext.DrawRectangle(Brushes.White, markPen, mark);
-            if (!DraftGuideThrough(i))
-                NoteSnapVertex(point);
         }
 
-        NoteArmedGuidelines();
+        NotePaintedDraft();
         PaintCrossingMark(drawingContext);
     }
 
@@ -114,7 +111,6 @@ public partial class SheetView
             var start = Draft.Points[i - 1];
             var end = Draft.Points[i];
             drawingContext.DrawLine(pen, new Point(start.X, start.Y), new Point(end.X, end.Y));
-            NoteSnapEdge(start, end);
         }
 
         if (Draft.RubberBandEnd is GeometryPoint rubberBandEnd)
@@ -133,7 +129,6 @@ public partial class SheetView
                     pen,
                     new Point(last.X, last.Y),
                     new Point(rubberBandEnd.X, rubberBandEnd.Y));
-                NoteSnapEdge(last, rubberBandEnd);
             }
         }
     }

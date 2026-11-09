@@ -1,4 +1,4 @@
-Last completed: Scan 8 complete.
+Last completed: Paint methods no longer fill the snap list or choose the live hover.
 Next allowed: wait for Jim
-Files: .ai/HANDOFF.md, .ai/STATUS.md, files.csv
+Files: src/Workbench.Editor/Paint/SheetView.PaintSections.cs, src/Workbench.Editor/Paint/SheetView.PaintDraft.cs, src/Workbench.Editor/Paint/SheetView.PaintVertices.cs, src/Workbench.Editor/Paint/SheetView.PaintHover.cs, src/Workbench.Editor/Paint/SheetView.PaintSnapNotes.cs, src/Workbench.Editor/Paint/SheetView.PaintHoverNotes.cs, files.csv, .ai/HANDOFF.md, .ai/STATUS.md
 Deviation: none

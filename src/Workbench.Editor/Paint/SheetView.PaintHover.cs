@@ -11,20 +11,6 @@ public partial class SheetView
 
     private bool _hoverHooked;
 
-    private bool _liveHoverOpen;
-
-    private bool _liveHoverFound;
-
-    private double _liveHoverDistance;
-
-    private bool _liveHoverArc;
-
-    private GeometryPoint _liveHoverStart;
-
-    private GeometryPoint _liveHoverThrough;
-
-    private GeometryPoint _liveHoverEnd;
-
     private static int HookHover()
     {
         EventManager.RegisterClassHandler(
@@ -105,73 +91,6 @@ public partial class SheetView
             DrawArcEdge(drawingContext, pen, start, through, end);
         else
             drawingContext.DrawLine(pen, new Point(start.X, start.Y), new Point(end.X, end.Y));
-    }
-
-    private bool BeginLiveHover(out GeometryPoint page, out double scale)
-    {
-        _liveHoverFound = false;
-        _liveHoverDistance = double.PositiveInfinity;
-        page = default;
-        scale = 1;
-        _liveHoverOpen = _vertexDragSection is GeometrySection dragged && DraggingSectionPoint(dragged);
-        if (!_liveHoverOpen)
-            return false;
-
-        page = ViewToPage(Mouse.GetPosition(this));
-        scale = ViewScale();
-        return true;
-    }
-
-    private void NoteLiveHoverRect(GeometryPoint page, Rect box)
-    {
-        var leftTop = new GeometryPoint(box.Left, box.Top);
-        var rightTop = new GeometryPoint(box.Right, box.Top);
-        var rightBottom = new GeometryPoint(box.Right, box.Bottom);
-        var leftBottom = new GeometryPoint(box.Left, box.Bottom);
-        NoteLiveHoverChord(page, leftTop, rightTop);
-        NoteLiveHoverChord(page, rightTop, rightBottom);
-        NoteLiveHoverChord(page, rightBottom, leftBottom);
-        NoteLiveHoverChord(page, leftBottom, leftTop);
-    }
-
-    private void NoteLiveHoverArc(
-        GeometryPoint page,
-        double scale,
-        GeometryPoint start,
-        GeometryPoint through,
-        GeometryPoint end)
-    {
-        if (GeometryLength.TrySweep(page.X, page.Y, start, through, end, out _, out _, out _, out var sweep))
-            NoteLiveHover(sweep * scale, true, start, through, end);
-        else
-        {
-            NoteLiveHoverChord(page, start, through);
-            NoteLiveHoverChord(page, through, end);
-        }
-    }
-
-    private void NoteLiveHoverChord(GeometryPoint page, GeometryPoint start, GeometryPoint end)
-    {
-        DistanceToEdge(page.X, page.Y, start, end, out var point);
-        NoteLiveHover(ViewPixels(page.X, page.Y, point.X, point.Y), false, start, start, end);
-    }
-
-    private void NoteLiveHover(
-        double distance,
-        bool arc,
-        GeometryPoint start,
-        GeometryPoint through,
-        GeometryPoint end)
-    {
-        if (!_liveHoverOpen || !double.IsFinite(distance) || distance >= _liveHoverDistance)
-            return;
-
-        _liveHoverDistance = distance;
-        _liveHoverFound = true;
-        _liveHoverArc = arc;
-        _liveHoverStart = start;
-        _liveHoverThrough = through;
-        _liveHoverEnd = end;
     }
 
     private bool HoverOnPage(GeometryPoint page)

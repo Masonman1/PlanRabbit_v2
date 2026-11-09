@@ -1,7 +1,3 @@
-- PaintSections paints each stored section and, in that same walk, fills the snap list and chooses the live hover through BeginSnapCandidates, NoteSnapVertex, NoteSnapEdge, NoteSnapBox, and BeginLiveHover in SheetView.PaintSections.cs. review.
-- DrawArcEdge paints an arc and notes its snap points from SheetView.PaintSections.cs, and PaintDraft and PaintHover call it. review.
-- PaintDraft paints the open draft and commits the snap list through NoteSnapVertex, NoteSnapEdge, NoteSnapBox, and NoteArmedGuidelines in SheetView.PaintDraft.cs. review.
-- PaintVertices paints the vertex squares and chooses the hovered vertex through TryHoveredStoredPoint and HoverDistance in SheetView.PaintVertices.cs, and PaintHover calls them. review.
 - The live drag point is snapped while the stroke paints, because LiveDragPoint calls SnapWinner in SheetView.GeometryVertexDrag.cs and PaintSections and PaintVertices call DragPoint. review.
 - TryStoredBox decides that a section is a box in SheetView.PaintSections.cs, and GeometryVertexDrag calls it. review.
 - WriteBox fills the box corners in SheetView.GeometryRecordBox.cs, and PaintSections and GeometryVertexDrag call it. review.
@@ -15,6 +11,6 @@
 
 ## Packet
 
-- Scan the draw layer for mixed concerns. One file that records and paints, or paints and decides.
-- Files: .ai/HANDOFF.md, .ai/STATUS.md, files.csv
+- Paint methods no longer fill the snap list or choose the live hover.
+- Files: src/Workbench.Editor/Paint/SheetView.PaintSections.cs, src/Workbench.Editor/Paint/SheetView.PaintDraft.cs, src/Workbench.Editor/Paint/SheetView.PaintVertices.cs, src/Workbench.Editor/Paint/SheetView.PaintHover.cs, src/Workbench.Editor/Paint/SheetView.PaintSnapNotes.cs, src/Workbench.Editor/Paint/SheetView.PaintHoverNotes.cs, files.csv, .ai/HANDOFF.md, .ai/STATUS.md
 - Deviation: none
