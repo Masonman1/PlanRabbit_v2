@@ -1,4 +1,3 @@
-- An open recording survives a page change. ShowPageOnActiveTab loads the new frame, and GeometryRecordCancel is not called, so the armed tool, the sheet Draft, and the arc phase stay. review.
 - Armed guidelines survive Esc, a page change, and Stop. GeometryGuide adds the origin and leaves _guideDwellTimer running, and ClearGuidelines runs only when snap is off. review.
 - A calibrate survives a page change and Stop. BeginCalibrate sets _calibrating, and LoadSheetFrame and DisarmSheet do not call EndCalibrate. review.
 - Esc while a tool is armed leaves calibrate, level, and overlay scale running. OnToolDisarmKey marks Escape handled, which stops the route before OnCalibrateKey, and OnLevelCancelKey and OnOverlayKey return on a handled Escape. review.
@@ -10,6 +9,6 @@
 
 ## Packet
 
-- Scan the draw layer for state that outlives the gesture. A phase, a flag, or an armed tool that Esc, a page change, or Stop does not clear.
-- Files: .ai/HANDOFF.md, .ai/STATUS.md, files.csv
+- A page change drops the open recording. LoadSheetFrame calls GeometryRecordCancel before the new page is shown.
+- Files: src/Workbench.Editor/MainWindow.Tabs.Load.cs, .ai/HANDOFF.md, .ai/STATUS.md, files.csv
 - Deviation: none

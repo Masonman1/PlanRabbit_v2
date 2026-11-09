@@ -39,6 +39,8 @@ public partial class MainWindow
         if (frame is null)
             return;
 
+        tab.View.GeometryRecordCancel();
+
         if (tab.Frame is not null || tab.PageId.Length > 0)
             ReleaseSheetFrame(tab);
 
