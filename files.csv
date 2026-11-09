@@ -135,7 +135,7 @@ src/Workbench.Editor/Page/RenamePages.cs,228,6410,Page,"After a rename the page 
 src/Workbench.Editor/Page/RotatePage.cs,178,4684,Rotate and Batch Rotate,
 src/Workbench.Editor/Page/SheetView.Invert.cs,62,1496,Invert on the page image,
 src/Workbench.Editor/Page/SheetView.LegendToggle.cs,72,1825,Page,The legend starts off
-src/Workbench.Editor/Page/SheetView.PageOpen.cs,76,1880,GeometryStore.LoadPage,Selecting a page loads its sections and shows the 200 DPI TIFF
+src/Workbench.Editor/Page/SheetView.PageOpen.cs,67,1656,GeometryStore.LoadPage,Selecting a page loads its sections and shows the 200 DPI TIFF
 src/Workbench.Editor/Page/SheetView.PageStroke.cs,69,2068,page outline,
 src/Workbench.Editor/Page/SheetView.PageTransform.cs,351,9924,PageViewTransform,Zoom and pan are a transform of the pixels already in memory
 src/Workbench.Editor/Page/TitleBand.cs,234,6450,Page,While Rename is open the view frames the lower-right quadrant of the page. The page is divided into four equal quadrants. The framed region is the lower right: half the page width and half the page height

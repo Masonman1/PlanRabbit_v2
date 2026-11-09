@@ -45,11 +45,7 @@ public partial class SheetView
 
         try
         {
-            var loaded = store.LoadPage(pageId);
-            if (loaded.Count == 0)
-                return false;
-
-            Sections = loaded;
+            Sections = store.LoadPage(pageId);
             GeometrySelectClear(false, false);
             return true;
         }
@@ -64,12 +60,7 @@ public partial class SheetView
 
     internal void ShowStoredSections(string pageId)
     {
-        if (!LoadStoredPage(pageId))
-        {
-            Sections = new List<GeometrySection>();
-            GeometrySelectClear(false, false);
-        }
-
+        LoadStoredPage(pageId);
         ApplyStoredScale(pageId);
         _pageStroke?.InvalidateVisual();
     }
