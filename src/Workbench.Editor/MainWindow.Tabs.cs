@@ -311,6 +311,9 @@ public partial class MainWindow
     {
         view.GeometryRecordCancel();
         view.ClearGuidelines();
+        view.EndCalibrate();
+        view.CancelLevel();
+        view.CancelOverlayScale();
         // The new draft clears arc phase on the next bind.
         view.GeometryRecordArcKey();
     }

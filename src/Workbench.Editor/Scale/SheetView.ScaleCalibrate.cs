@@ -98,7 +98,7 @@ public partial class SheetView
         Cursor = null;
     }
 
-    private void EndCalibrate()
+    public void EndCalibrate()
     {
         StopCalibrateInput();
         _calibrateStart = null;
