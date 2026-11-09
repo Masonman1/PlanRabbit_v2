@@ -86,8 +86,8 @@ public partial class SheetView
 
     private static DashStyle MarchingDash(double scale)
     {
-        var dash = 8 / scale;
-        var gap = 5 / scale;
+        var dash = DashOn / scale;
+        var gap = DashOff / scale;
         var period = dash + gap;
         var offset = (Environment.TickCount64 / 1000.0) * (48 / scale) % period;
         if (offset < 0)

@@ -7,8 +7,6 @@ namespace Workbench.Editor;
 
 public partial class SheetView
 {
-    private const double VertexSquareViewPixels = 8;
-
     public void PaintVertices(DrawingContext drawingContext)
     {
         var scale = ViewScale();
@@ -104,7 +102,7 @@ public partial class SheetView
         if (!double.IsFinite(dx) || !double.IsFinite(dy))
             return double.PositiveInfinity;
 
-        if (Math.Abs(dx) > 4 || Math.Abs(dy) > 4)
+        if (Math.Abs(dx) > VertexSquareViewPixels / 2 || Math.Abs(dy) > VertexSquareViewPixels / 2)
             return double.PositiveInfinity;
 
         return (dx * dx) + (dy * dy);

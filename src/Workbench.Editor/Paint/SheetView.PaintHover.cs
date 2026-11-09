@@ -187,7 +187,7 @@ public partial class SheetView
 
     private static Pen HoverPen(double scale)
     {
-        var style = new DashStyle(new DoubleCollection { 8 / scale, 5 / scale }, 0);
+        var style = new DashStyle(new DoubleCollection { DashOn / scale, DashOff / scale }, 0);
         style.Freeze();
         var pen = new Pen(Brushes.Orange, 1) { DashStyle = style };
         pen.Freeze();
