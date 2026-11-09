@@ -1,5 +1,3 @@
-using System.Data.Common;
-using System.IO;
 using Workbench.Data;
 
 namespace Workbench.Editor;
@@ -16,6 +14,7 @@ public partial class SheetView
 
     public double FeetPerPaperInch(string pageId)
     {
+        ApplyStoredScale(pageId);
         if (_feetPerPaperInchByPage.TryGetValue(pageId, out var rate))
             return rate;
 
@@ -27,26 +26,17 @@ public partial class SheetView
         if (string.IsNullOrEmpty(pageId))
             return;
 
-        try
+        if (!new PageStore().TryScale(pageId, out var rate, out var caption))
         {
-            if (!new PageStore().TryScale(pageId, out var rate, out var caption))
-            {
-                _feetPerPaperInchByPage.Remove(pageId);
-                _scaleCaption.Remove(pageId);
-                return;
-            }
+            _feetPerPaperInchByPage.Remove(pageId);
+            _scaleCaption.Remove(pageId);
+            return;
+        }
 
-            _feetPerPaperInchByPage[pageId] = rate;
-            if (string.IsNullOrEmpty(caption))
-                _scaleCaption.Remove(pageId);
-            else
-                _scaleCaption[pageId] = caption;
-        }
-        catch (Exception error) when (error is InvalidOperationException
-            or IOException
-            or ArgumentException
-            or DbException)
-        {
-        }
+        _feetPerPaperInchByPage[pageId] = rate;
+        if (string.IsNullOrEmpty(caption))
+            _scaleCaption.Remove(pageId);
+        else
+            _scaleCaption[pageId] = caption;
     }
 }
