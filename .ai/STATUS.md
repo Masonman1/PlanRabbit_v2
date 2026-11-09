@@ -1,4 +1,4 @@
-Last completed: Scan 7 complete.
+Last completed: The unused duplicate command is removed.
 Next allowed: wait for Jim
-Files: .ai/HANDOFF.md, .ai/STATUS.md, files.csv
+Files: src/Workbench.Editor/Paste/MainWindow.Duplicate.cs, .ai/HANDOFF.md, .ai/STATUS.md, files.csv
 Deviation: none
