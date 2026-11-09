@@ -138,17 +138,17 @@ public partial class SheetView
         first = Draft.Points[0];
         opposite = default;
         if (Draft.Points.Count >= 2)
-        {
             opposite = Draft.Points[1];
-            return first.X != opposite.X && first.Y != opposite.Y;
+        else if (!IsMouseOver)
+            return false;
+        else
+        {
+            var page = ViewToPage(Mouse.GetPosition(this));
+            opposite = BoxCorner(page.X, page.Y);
         }
 
-        if (!IsMouseOver)
-            return false;
-
-        var page = ViewToPage(Mouse.GetPosition(this));
-        opposite = BoxCorner(page.X, page.Y);
-        return first.X != opposite.X && first.Y != opposite.Y;
+        var box = new GeometrySection();
+        return WriteBox(box, first, opposite);
     }
 
     private static Rect BoxRect(GeometryPoint first, GeometryPoint opposite)

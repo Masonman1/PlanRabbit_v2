@@ -21,7 +21,8 @@ public partial class SheetView
         }
 
         var first = Draft.Points[0];
-        if (corner.X == first.X || corner.Y == first.Y)
+        var box = new GeometrySection();
+        if (!WriteBox(box, first, corner))
             return;
 
         Draft.Points.Add(corner);
@@ -49,25 +50,5 @@ public partial class SheetView
             e.Handled = true;
 
         _pageStroke?.InvalidateVisual();
-    }
-
-    private GeometryPoint BoxCorner(double x, double y)
-    {
-        return SnapWinner(x, y);
-    }
-
-    private static bool WriteBox(GeometrySection section, GeometryPoint first, GeometryPoint opposite)
-    {
-        if (first.X == opposite.X || first.Y == opposite.Y)
-            return false;
-
-        section.Points.Clear();
-        section.Points.Add(first);
-        section.Points.Add(new GeometryPoint(opposite.X, first.Y));
-        section.Points.Add(opposite);
-        section.Points.Add(new GeometryPoint(first.X, opposite.Y));
-        section.Points.Add(first);
-        section.EdgeFlags.Clear();
-        return true;
     }
 }
