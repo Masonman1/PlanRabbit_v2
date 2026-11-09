@@ -70,17 +70,11 @@ public partial class SheetView
 
         var x = _selectWindowX;
         var y = _selectWindowY;
-        var captured = _selectWindowCaptured;
-        _selectWindowDown = false;
-        _selectWindowCaptured = false;
         var page = ViewToPage(e.GetPosition(this));
-        if (captured && IsMouseCaptured)
-            ReleaseMouseCapture();
+        GeometrySelectWindowClear();
 
         if (ArmedToolId.Length == 0 && DragViewPixels(x, y, page.X, page.Y) > VertexDragSlop)
             GeometrySelectWindow(x, y, page.X, page.Y);
-
-        _pageStroke?.InvalidateVisual();
     }
 
     private void OnSelectWindowLost(object sender, MouseEventArgs e)
@@ -88,8 +82,17 @@ public partial class SheetView
         if (e.LeftButton != MouseButtonState.Pressed)
             return;
 
+        GeometrySelectWindowClear();
+    }
+
+    public void GeometrySelectWindowClear()
+    {
+        var captured = _selectWindowCaptured;
         _selectWindowDown = false;
         _selectWindowCaptured = false;
+        if (captured && IsMouseCaptured)
+            ReleaseMouseCapture();
+
         _pageStroke?.InvalidateVisual();
     }
 

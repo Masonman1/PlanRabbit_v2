@@ -37,6 +37,7 @@ public partial class MainWindow
             ToolDisarm();
 
         Sheet.GeometrySelectClear(false, false);
+        Sheet.GeometrySelectWindowClear();
     }
 
     private bool ToolIsArmed()
