@@ -1,4 +1,3 @@
-- The selection window paints the drag rectangle and adds each section that has a point inside it, through PaintSelectWindow and GeometrySelectWindow in SheetView.GeometrySelectWindow.cs. review.
 - ShowPasteGhost paints the ghost and GeometryPaste.Place builds the sections PasteLoop stores, both in SheetView.GeometryPasteGhost.cs. review.
 - ShowLevelLine paints the level segment and CommitLevel stores the angle, both in LevelPage.cs. review.
 - ApplyScalePreset stores the page rate and ShowCalibrateLine paints the calibrate segment, both in ScalePresets.cs. review.
@@ -7,6 +6,6 @@
 
 ## Packet
 
-- Box helpers live in one owner.
-- Files: src/Workbench.Editor/Record/SheetView.GeometryRecordBox.cs, src/Workbench.Editor/Paint/SheetView.PaintSections.cs, src/Workbench.Editor/Paint/SheetView.PaintDraft.cs, src/Workbench.Editor/SheetView.Box.cs, files.csv, .ai/HANDOFF.md, .ai/STATUS.md
+- The selection window paint and the sections-inside decision are separate.
+- Files: src/Workbench.Editor/Select/SheetView.GeometrySelectWindow.cs, src/Workbench.Editor/Paint/SheetView.PaintSelectWindow.cs, files.csv, .ai/HANDOFF.md, .ai/STATUS.md
 - Deviation: none
