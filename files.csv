@@ -125,7 +125,7 @@ src/Workbench.Editor/Ortho/SheetView.Ortho.cs,83,2277,GeometryDraft,Ortho locks 
 src/Workbench.Editor/Page/DeletePage.cs,240,6480,Page,Delete Page removes the page row its sections and a last-section instance bag; TIFF deleted only on confirm and only under pages
 src/Workbench.Editor/Page/Legend.Drag.cs,66,1776,legend-box drag,
 src/Workbench.Editor/Page/Legend.Rows.cs,104,2835,legend rows,
-src/Workbench.Editor/Page/Legend.cs,360,9677,Page,Legend lists linear rows on the page; drag saves box on the page; font clamped; not burned
+src/Workbench.Editor/Page/Legend.cs,358,9639,Page,Legend lists linear rows on the page; drag saves box on the page; font clamped; not burned
 src/Workbench.Editor/Page/LevelPage.cs,274,7003,,
 src/Workbench.Editor/Page/PageFitPan.cs,268,6612,Page,Opening a page fits the raster; middle mouse pans; double-click fits only for pan or no session; left button does not scroll
 src/Workbench.Editor/Page/RenamePages.cs,228,6410,Page,"After a rename the page list shows the new title. The bottom-right frame is zoomed out by half. The dialog opens at the top left of the sheet, not the main window."

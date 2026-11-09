@@ -15,8 +15,6 @@ public static class Legend
 
     public const double FontMax = 24;
 
-    public const bool Burns = false;
-
     public static double ClampFont(double size)
     {
         if (!double.IsFinite(size) || size < FontMin)
