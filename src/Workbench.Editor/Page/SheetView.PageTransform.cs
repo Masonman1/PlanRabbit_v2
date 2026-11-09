@@ -286,24 +286,12 @@ public partial class SheetView
         if (_leveling && _levelPageId.Length > 0 && _levelPageId != pageId)
             CancelLevel();
 
+        var store = new PageStore();
+        var rotation = store.RotationOf(pageId);
+        var levelDegrees = store.LevelOf(pageId);
         _rotationPageId = pageId;
-        try
-        {
-            _rotation = new PageStore().RotationOf(pageId);
-        }
-        catch (Exception)
-        {
-            _rotation = 0;
-        }
-
-        try
-        {
-            _levelDegrees = new PageStore().LevelOf(pageId);
-        }
-        catch (Exception)
-        {
-            _levelDegrees = 0;
-        }
+        _rotation = rotation;
+        _levelDegrees = levelDegrees;
     }
 
     private string PageIdOfThisSheet()
