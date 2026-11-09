@@ -117,9 +117,7 @@ public partial class SheetView
             return false;
 
         var rate = FeetPerPaperInch(section.PageId);
-        // Write the replacement before deleting the old row so the last section keeps its instance.
-        _geometryStore.WriteSection(instance, section, rate == 0 ? null : rate);
-        _geometryStore.DeleteSection(instance.Id, snapshot);
+        SectionCommit(_geometryStore, instance, snapshot, rate == 0 ? null : rate, section);
         return true;
     }
 
@@ -142,28 +140,14 @@ public partial class SheetView
 
     private static GeometrySection CopyMoveSection(GeometrySection section)
     {
-        var copy = new GeometrySection
-        {
-            PageId = section.PageId,
-            Length = section.Length
-        };
-        foreach (var point in section.Points)
-            copy.Points.Add(point);
-        foreach (var flag in section.EdgeFlags)
-            copy.EdgeFlags.Add(flag);
+        var copy = new GeometrySection();
+        SectionCopy(copy, section);
         return copy;
     }
 
     private static void CopyMoveOnto(GeometrySection target, GeometrySection source)
     {
-        target.PageId = source.PageId;
-        target.Length = source.Length;
-        target.Points.Clear();
-        foreach (var point in source.Points)
-            target.Points.Add(point);
-        target.EdgeFlags.Clear();
-        foreach (var flag in source.EdgeFlags)
-            target.EdgeFlags.Add(flag);
+        SectionCopy(target, source);
     }
 
     private static bool MoveFinite(double x, double y)

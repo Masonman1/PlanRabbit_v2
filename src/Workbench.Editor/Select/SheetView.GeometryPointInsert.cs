@@ -365,9 +365,7 @@ public partial class SheetView
             if (instance is null)
                 return false;
 
-            // Write the replacement before deleting the old row so the last section keeps its instance.
-            store.WriteSection(instance, section, scale);
-            store.DeleteSection(instance.Id, snapshot);
+            SectionCommit(store, instance, snapshot, scale, section);
             return true;
         }
         catch (Exception error) when (error is InvalidOperationException
@@ -384,16 +382,7 @@ public partial class SheetView
 
     private static void DropInsertRow(GeometryStore store, string instanceId, GeometrySection section)
     {
-        try
-        {
-            store.DeleteSection(instanceId, section);
-        }
-        catch (Exception error) when (error is InvalidOperationException
-            or IOException
-            or ArgumentException
-            or DbException)
-        {
-        }
+        SectionDrop(store, instanceId, section);
     }
 
     private static GeometryInstance? InstanceForInsert(GeometryStore store, GeometrySection section)
@@ -412,28 +401,14 @@ public partial class SheetView
 
     private static GeometrySection CopyInsertSection(GeometrySection section)
     {
-        var copy = new GeometrySection
-        {
-            PageId = section.PageId,
-            Length = section.Length
-        };
-        foreach (var point in section.Points)
-            copy.Points.Add(point);
-        foreach (var flag in section.EdgeFlags)
-            copy.EdgeFlags.Add(flag);
+        var copy = new GeometrySection();
+        SectionCopy(copy, section);
         return copy;
     }
 
     private static void CopyInsertOnto(GeometrySection target, GeometrySection source)
     {
-        target.PageId = source.PageId;
-        target.Length = source.Length;
-        target.Points.Clear();
-        foreach (var point in source.Points)
-            target.Points.Add(point);
-        target.EdgeFlags.Clear();
-        foreach (var flag in source.EdgeFlags)
-            target.EdgeFlags.Add(flag);
+        SectionCopy(target, source);
     }
 
 }

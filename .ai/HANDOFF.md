@@ -1,6 +1,3 @@
-- A section copy is the page, the length, the points, and the flags. CopyContextSection, CopyEditSection, CopyEdgeSection, CopyInsertSection, CopyDragSection, and CopyMoveSection write that copy. Each of those files writes CopyOnto the same way. review.
-- An edit writes the replacement, then deletes the snapshot. CommitEditSection, CommitEdgeSection, CommitInsertSection, CommitDragSection, and CommitMoveSection write that pair. CommitBreak writes two new sections, then deletes the snapshot. review.
-- A failed edit deletes the new row and swallows the store error. DropBreakRow, DropEditRow, DropEdgeRow, DropInsertRow, and DropDragRow write that delete. review.
 - The nearest point on a segment clamps the projection onto the segment. GeometrySelectClick.DistanceToEdge and SnapEdge.TryClosestOnEdge write that clamp. review.
 - A rectangle from two corners is the min and the max of each axis. PaintDraft.BoxRect, PaintSections.TryStoredBox, and GeometryVertexDrag.TryLiveDragRect write that rectangle. GeometrySelectWindow paints the same min and max. review.
 - The distance between two page points, in view pixels, is DragViewPixels. DistanceToCrossing, EdgeDistance, and NoteSnapVertex write that distance. review.
@@ -14,6 +11,6 @@
 
 ## Packet
 
-- Geometry math (three-point circle, sweep membership, 200 dpi constant, arc-as-two-points walk) lives in GeometryLength. Callers use it.
-- Files: src/Workbench.Domain/GeometryLength.cs, src/Workbench.Editor/Paint/SheetView.PaintSections.cs, src/Workbench.Editor/Snap/SheetView.SnapWinner.cs, src/Workbench.Editor/Select/SheetView.GeometryPointInsert.cs, src/Workbench.Editor/Select/SheetView.GeometrySelectClick.cs, src/Workbench.Editor/Scale/SheetView.ScaleCalibrate.cs, files.csv, .ai/HANDOFF.md, .ai/STATUS.md
+- Section structural helpers (copy, commit-then-delete, failed-drop) live in one place. Callers use them.
+- Files: src/Workbench.Editor/Select/SheetView.SectionCopy.cs, src/Workbench.Editor/Select/SheetView.SectionCommit.cs, src/Workbench.Editor/Select/SheetView.SectionDrop.cs, src/Workbench.Editor/Select/SheetView.GeometryContext.cs, src/Workbench.Editor/Select/SheetView.GeometryPointEdit.cs, src/Workbench.Editor/Select/SheetView.GeometryEdgeContext.cs, src/Workbench.Editor/Select/SheetView.GeometryPointInsert.cs, src/Workbench.Editor/Select/SheetView.GeometryVertexDrag.cs, src/Workbench.Editor/Select/SheetView.GeometrySectionMove.cs, files.csv, .ai/HANDOFF.md, .ai/STATUS.md
 - Deviation: none
