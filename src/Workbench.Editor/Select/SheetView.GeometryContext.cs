@@ -2,7 +2,6 @@ using System.Data.Common;
 using System.IO;
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using Workbench.Data;
 using Workbench.Domain;
@@ -111,17 +110,11 @@ public partial class SheetView
         if (!HitContextVertex(page.X, page.Y, out _, out _))
             return;
 
-        var menu = new ContextMenu();
         var delete = new MenuItem { Header = "Delete point" };
         delete.Click += (_, _) => GeometryPointEdit(page.X, page.Y);
         var split = new MenuItem { Header = "Break" };
         split.Click += (_, _) => GeometryBreak(page.X, page.Y);
-        menu.Items.Add(delete);
-        menu.Items.Add(split);
-        menu.PlacementTarget = this;
-        menu.Placement = PlacementMode.MousePoint;
-        menu.IsOpen = true;
-        e.Handled = true;
+        OpenContextMenu(e, delete, split);
     }
 
     private bool HitContextVertex(double x, double y, out GeometrySection? section, out int index)

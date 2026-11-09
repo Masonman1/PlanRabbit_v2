@@ -1,5 +1,3 @@
-using System.Data.Common;
-using System.IO;
 using Workbench.Domain;
 
 namespace Workbench.Editor;
@@ -8,7 +6,8 @@ public partial class SheetView
 {
     public void GeometryPasteSame(GeometryPoint pointer)
     {
-        if (_paste is not { Armed: true, SameInstance: true })
+        var paste = _paste;
+        if (paste is not { Armed: true, SameInstance: true })
             return;
 
         if (!double.IsFinite(pointer.X) || !double.IsFinite(pointer.Y))
@@ -27,28 +26,12 @@ public partial class SheetView
 
         var target = new GeometryInstance
         {
-            Id = _paste.Source.Id,
-            ToolId = _paste.Source.ToolId ?? "",
-            Name = _paste.Source.Name ?? "",
-            Color = _paste.Source.Color ?? "",
-            Type = _paste.Source.Type ?? ""
+            Id = paste.Source.Id,
+            ToolId = paste.Source.ToolId ?? "",
+            Name = paste.Source.Name ?? "",
+            Color = paste.Source.Color ?? "",
+            Type = paste.Source.Type ?? ""
         };
-        ApplyStoredScale(pageId);
-        var rate = FeetPerPaperInch(pageId);
-        double? scale = rate == 0 ? null : rate;
-        try
-        {
-            foreach (var section in _paste.Place(pointer, pageId))
-                store.WriteSection(target, section, scale);
-
-            LoadStoredPage(pageId);
-        }
-        catch (Exception error) when (error is InvalidOperationException
-            or IOException
-            or ArgumentException
-            or DbException)
-        {
-            LoadStoredPage(pageId);
-        }
+        PasteLoop(store, target, paste, pageId, pointer);
     }
 }

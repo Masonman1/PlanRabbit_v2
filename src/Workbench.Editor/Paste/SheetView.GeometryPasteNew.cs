@@ -8,7 +8,8 @@ public partial class SheetView
 {
     public void GeometryPasteNew(GeometryPoint pointer)
     {
-        if (_paste is not { Armed: true } || _paste.SameInstance)
+        var paste = _paste;
+        if (paste is not { Armed: true } || paste.SameInstance)
             return;
 
         if (!double.IsFinite(pointer.X) || !double.IsFinite(pointer.Y))
@@ -28,24 +29,17 @@ public partial class SheetView
         var created = new GeometryInstance
         {
             Id = Guid.NewGuid().ToString("D"),
-            ToolId = _paste.Source.ToolId ?? "",
-            Name = (_paste.Source.Name ?? "") + " copy",
-            Color = _paste.Source.Color ?? "",
-            Type = _paste.Source.Type ?? ""
+            ToolId = paste.Source.ToolId ?? "",
+            Name = (paste.Source.Name ?? "") + " copy",
+            Color = paste.Source.Color ?? "",
+            Type = paste.Source.Type ?? ""
         };
-        if (_paste.Source.Bag is not null)
-            GeometryBagCopy.Copy(_paste.Source.Bag, created);
+        if (paste.Source.Bag is not null)
+            GeometryBagCopy.Copy(paste.Source.Bag, created);
 
         try
         {
             store.WriteInstance(created);
-            ApplyStoredScale(pageId);
-            var rate = FeetPerPaperInch(pageId);
-            double? scale = rate == 0 ? null : rate;
-            foreach (var section in _paste.Place(pointer, pageId))
-                store.WriteSection(created, section, scale);
-
-            LoadStoredPage(pageId);
         }
         catch (Exception error) when (error is InvalidOperationException
             or IOException
@@ -53,6 +47,9 @@ public partial class SheetView
             or DbException)
         {
             LoadStoredPage(pageId);
+            return;
         }
+
+        PasteLoop(store, created, paste, pageId, pointer);
     }
 }

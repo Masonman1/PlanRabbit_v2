@@ -2,7 +2,6 @@ using System.Data.Common;
 using System.IO;
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using Workbench.Data;
 using Workbench.Domain;
@@ -61,17 +60,11 @@ public partial class SheetView
         if (!HitContextEdge(page.X, page.Y, out _, out _, out _))
             return;
 
-        var menu = new ContextMenu();
         var add = new MenuItem { Header = "Add point" };
         add.Click += (_, _) => GeometryPointInsert(page.X, page.Y);
         var arc = new MenuItem { Header = "Add arc point" };
         arc.Click += (_, _) => GeometryEdgeArc(page.X, page.Y);
-        menu.Items.Add(add);
-        menu.Items.Add(arc);
-        menu.PlacementTarget = this;
-        menu.Placement = PlacementMode.MousePoint;
-        menu.IsOpen = true;
-        e.Handled = true;
+        OpenContextMenu(e, add, arc);
     }
 
     private bool HitContextEdge(double x, double y, out GeometrySection? section, out int edge, out GeometryPoint point)
@@ -86,23 +79,7 @@ public partial class SheetView
 
     private static void InsertArcPoint(GeometrySection section, int edge, GeometryPoint point)
     {
-        var flags = new List<bool>();
-        var edges = section.Points.Count - 1;
-        for (var i = 0; i < edges; i++)
-        {
-            if (i == edge)
-            {
-                flags.Add(true);
-                flags.Add(true);
-                continue;
-            }
-
-            flags.Add(i < section.EdgeFlags.Count && section.EdgeFlags[i]);
-        }
-
-        section.Points.Insert(edge + 1, point);
-        section.EdgeFlags.Clear();
-        section.EdgeFlags.AddRange(flags);
+        FlagSplit(section, edge, point, true);
     }
 
     private static GeometryPoint ArcThrough(GeometryPoint start, GeometryPoint end, GeometryPoint onChord)
