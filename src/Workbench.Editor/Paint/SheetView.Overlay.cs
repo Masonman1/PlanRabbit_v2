@@ -115,16 +115,28 @@ public partial class SheetView
                 CancelOverlayScale();
 
             _overlayForce = false;
-            _overlaySeenReady = true;
-            _overlaySeenHost = host;
-            _overlaySeenSource = source;
             if (host.Length == 0 || source is null)
             {
+                _overlaySeenReady = true;
+                _overlaySeenHost = host;
+                _overlaySeenSource = source;
                 ClearOverlayViews();
                 return;
             }
 
-            LoadOverlayViews(host);
+            try
+            {
+                LoadOverlayViews(host);
+            }
+            catch (Exception)
+            {
+                _overlaySeenReady = false;
+                return;
+            }
+
+            _overlaySeenReady = true;
+            _overlaySeenHost = host;
+            _overlaySeenSource = source;
         }
         finally
         {
@@ -140,16 +152,7 @@ public partial class SheetView
             return;
         }
 
-        IReadOnlyList<PageOverlayRow> rows;
-        try
-        {
-            rows = new PageOverlay().Listed();
-        }
-        catch (Exception)
-        {
-            ClearOverlayViews();
-            return;
-        }
+        var rows = new PageOverlay().Listed();
 
         var seen = new HashSet<string>(StringComparer.Ordinal);
         foreach (var row in rows)

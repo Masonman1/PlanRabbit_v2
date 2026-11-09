@@ -76,15 +76,7 @@ public partial class SheetView
 
     internal static void PopulateOverlayCaches()
     {
-        IReadOnlyList<PageOverlayRow> rows;
-        try
-        {
-            rows = new PageOverlay().Listed();
-        }
-        catch (Exception)
-        {
-            return;
-        }
+        var rows = new PageOverlay().Listed();
 
         foreach (var row in rows)
         {
