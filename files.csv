@@ -198,7 +198,7 @@ src/Workbench.Editor/Select/SheetView.GeometryVertexDrag.cs,448,12720,GeometrySe
 src/Workbench.Editor/Select/SheetView.RectFromCorners.cs,13,327,RectFromCorners,
 src/Workbench.Editor/Select/SheetView.SectionCommit.cs,21,596,SectionCommit,
 src/Workbench.Editor/Select/SheetView.SectionCopy.cs,18,498,SectionCopy,
-src/Workbench.Editor/Select/SheetView.SectionDrop.cs,23,534,SectionDrop,
+src/Workbench.Editor/Select/SheetView.SectionDrop.cs,12,274,SectionDrop,
 src/Workbench.Editor/Select/SheetView.ViewPixels.cs,15,383,ViewPixels,
 src/Workbench.Editor/Select/SheetView.ViewScale.cs,13,259,ViewScale,
 src/Workbench.Editor/SheetView.TabMenu.cs,87,2553,,
