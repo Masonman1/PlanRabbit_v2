@@ -35,40 +35,41 @@ public partial class SheetView
             return false;
         }
 
-        var removed = new List<GeometrySection>();
-        foreach (var section in Selection.ToList())
+        var selected = Selection.ToList();
+        var instanceIds = new List<string>(selected.Count);
+        foreach (var section in selected)
         {
             var instanceId = InstanceIdFor(instances, section);
             if (instanceId.Length == 0)
-                continue;
+                return false;
 
+            instanceIds.Add(instanceId);
+        }
+
+        for (var i = 0; i < selected.Count; i++)
+        {
             try
             {
-                store.DeleteSection(instanceId, section);
+                store.DeleteSection(instanceIds[i], selected[i]);
             }
             catch (Exception error) when (error is InvalidOperationException
                 or IOException
                 or ArgumentException
                 or DbException)
             {
-                continue;
+                return false;
             }
-
-            removed.Add(section);
         }
-
-        if (removed.Count == 0)
-            return false;
 
         var next = new List<GeometrySection>();
         foreach (var item in Sections)
         {
-            if (!removed.Contains(item))
+            if (!selected.Contains(item))
                 next.Add(item);
         }
 
         Sections = next;
-        Selection.RemoveAll(section => removed.Contains(section));
+        Selection.RemoveAll(section => selected.Contains(section));
         _pageStroke?.InvalidateVisual();
         if (Window.GetWindow(this) is MainWindow host)
             host.RefreshInstanceLists();

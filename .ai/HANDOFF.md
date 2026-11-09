@@ -1,4 +1,3 @@
-- A delete that throws is skipped and the key can still succeed. GeometryDeleteKey continues after DeleteSection, and OnDeleteKey marks the key handled when any section was removed. review.
 - A failed copy still consumes Ctrl+C. GeometryCopy returns when the store is missing or LoadJob throws, and OnPasteCopyKey marks the key handled. review.
 - A failed duplicate write returns as if it finished. MainWindow.Duplicate catches WriteInstance and returns. review.
 - A missing color load paints every section green. LoadRowBrushes skips LoadJob when the store is missing and swallows LoadJob when it throws, and RowBrush returns Brushes.Green. review.
@@ -10,6 +9,6 @@
 
 ## Packet
 
-- A failed drop of the new row is not ignored.
-- Files: src/Workbench.Editor/Select/SheetView.SectionDrop.cs, .ai/HANDOFF.md, .ai/STATUS.md, files.csv
+- A delete that throws is not treated as success.
+- Files: src/Workbench.Editor/Select/SheetView.GeometryDeleteKey.cs, .ai/HANDOFF.md, .ai/STATUS.md, files.csv
 - Deviation: none

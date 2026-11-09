@@ -184,7 +184,7 @@ src/Workbench.Editor/Select/SheetView.ContextMenu.cs,19,511,OpenContextMenu,
 src/Workbench.Editor/Select/SheetView.EdgeHit.cs,22,559,EdgeHit,
 src/Workbench.Editor/Select/SheetView.FlagSplit.cs,27,697,FlagSplit,
 src/Workbench.Editor/Select/SheetView.GeometryContext.cs,180,5274,GeometrySection,Right-click a vertex and choose Delete point or Break; Break splits the section into two pieces that share that point
-src/Workbench.Editor/Select/SheetView.GeometryDeleteKey.cs,157,4261,GeometryStore.DeleteSection,Delete key removes all selected sections
+src/Workbench.Editor/Select/SheetView.GeometryDeleteKey.cs,158,4338,GeometryStore.DeleteSection,Delete key removes all selected sections
 src/Workbench.Editor/Select/SheetView.GeometryEdgeContext.cs,162,4815,GeometrySection,Right-click an edge and choose Add point or Add arc point
 src/Workbench.Editor/Select/SheetView.GeometryPointEdit.cs,193,5163,GeometrySection,Double-click a vertex deletes that point; a section left with fewer than two points is removed
 src/Workbench.Editor/Select/SheetView.GeometryPointInsert.cs,387,11439,GeometrySection,Double-click an edge inserts a point
