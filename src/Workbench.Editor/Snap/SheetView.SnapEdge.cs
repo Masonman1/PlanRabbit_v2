@@ -54,13 +54,7 @@ public partial class SheetView
         if (lengthSquared == 0)
             return false;
 
-        var along = ((x - start.X) * ex + (y - start.Y) * ey) / lengthSquared;
-        if (along < 0)
-            along = 0;
-        else if (along > 1)
-            along = 1;
-
-        meeting = new GeometryPoint(start.X + (along * ex), start.Y + (along * ey));
+        meeting = ClosestOnEdge(x, y, start, ex, ey);
         return true;
     }
 
@@ -84,16 +78,6 @@ public partial class SheetView
 
     private double EdgeDistance(double x, double y, double otherX, double otherY)
     {
-        ReadCalibrateView(out var scale, out _, out _);
-        if (scale <= 0 || !double.IsFinite(scale))
-            scale = 1;
-
-        var dx = otherX - x;
-        var dy = otherY - y;
-        var distance = Math.Sqrt((dx * dx) + (dy * dy)) * scale;
-        if (!double.IsFinite(distance))
-            return double.PositiveInfinity;
-
-        return distance;
+        return ViewPixels(x, y, otherX, otherY);
     }
 }

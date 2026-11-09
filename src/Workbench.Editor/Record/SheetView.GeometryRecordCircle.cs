@@ -32,17 +32,6 @@ public partial class SheetView
             return false;
 
         var start = Draft.Points[_arcStartIndex];
-        if (x == start.X && y == start.Y)
-            return true;
-
-        ReadCalibrateView(out var scale, out _, out _);
-        if (scale <= 0 || !double.IsFinite(scale))
-            scale = 1;
-
-        var dx = (x - start.X) * scale;
-        var dy = (y - start.Y) * scale;
-        return double.IsFinite(dx)
-            && double.IsFinite(dy)
-            && (dx * dx) + (dy * dy) <= VertexSnapViewPixels * VertexSnapViewPixels;
+        return ViewPixels(x, y, start.X, start.Y) <= VertexSnapViewPixels;
     }
 }

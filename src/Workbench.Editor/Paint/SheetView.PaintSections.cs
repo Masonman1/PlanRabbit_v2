@@ -30,8 +30,7 @@ public partial class SheetView
         DashStyle? marching = null;
         if (march)
         {
-            ReadCalibrateView(out var scale, out _, out _);
-            marching = MarchingDash(scale);
+            marching = MarchingDash(ViewScale());
         }
 
         foreach (var section in Sections)
@@ -52,7 +51,7 @@ public partial class SheetView
                 drawingContext.DrawRectangle(null, pen, box);
                 NoteSnapBox(box);
                 if (noteHover)
-                    NoteLiveHoverRect(hoverPage, hoverScale, box);
+                    NoteLiveHoverRect(hoverPage, box);
                 continue;
             }
 
@@ -76,7 +75,7 @@ public partial class SheetView
                 NoteSnapVertex(end);
                 NoteSnapEdge(start, end);
                 if (noteHover)
-                    NoteLiveHoverChord(hoverPage, hoverScale, start, end);
+                    NoteLiveHoverChord(hoverPage, start, end);
             }
         }
 
@@ -87,9 +86,6 @@ public partial class SheetView
 
     private static DashStyle MarchingDash(double scale)
     {
-        if (scale <= 0 || !double.IsFinite(scale))
-            scale = 1;
-
         var dash = 8 / scale;
         var gap = 5 / scale;
         var period = dash + gap;
@@ -256,10 +252,11 @@ public partial class SheetView
 
         var first = points[0];
         var opposite = points[2];
-        return Math.Min(first.X, opposite.X) == box.Left
-            && Math.Max(first.X, opposite.X) == box.Right
-            && Math.Min(first.Y, opposite.Y) == box.Top
-            && Math.Max(first.Y, opposite.Y) == box.Bottom;
+        var rect = RectFromCorners(first.X, first.Y, opposite.X, opposite.Y);
+        return rect.Left == box.Left
+            && rect.Right == box.Right
+            && rect.Top == box.Top
+            && rect.Bottom == box.Bottom;
     }
 
     private static bool TryStoredBox(GeometrySection section, out Rect rect)
@@ -284,9 +281,7 @@ public partial class SheetView
 
         var first = box.Points[0];
         var opposite = box.Points[2];
-        rect = new Rect(
-            new Point(Math.Min(first.X, opposite.X), Math.Min(first.Y, opposite.Y)),
-            new Point(Math.Max(first.X, opposite.X), Math.Max(first.Y, opposite.Y)));
+        rect = RectFromCorners(first.X, first.Y, opposite.X, opposite.Y);
         return true;
     }
 

@@ -56,9 +56,7 @@ public partial class SheetView
             PaintOpenLine(drawingContext, pen);
         }
 
-        ReadCalibrateView(out var scale, out _, out _);
-        if (scale <= 0 || !double.IsFinite(scale))
-            scale = 1;
+        var scale = ViewScale();
 
         var markPen = new Pen(Brushes.Black, 1 / scale);
         markPen.Freeze();
@@ -86,9 +84,7 @@ public partial class SheetView
         if (CrossingMark(page.X, page.Y) is not GeometryPoint crossing)
             return;
 
-        ReadCalibrateView(out var scale, out _, out _);
-        if (scale <= 0 || !double.IsFinite(scale))
-            scale = 1;
+        var scale = ViewScale();
 
         var markPen = new Pen(Brushes.Black, 1 / scale);
         markPen.Freeze();
@@ -162,8 +158,6 @@ public partial class SheetView
 
     private static Rect BoxRect(GeometryPoint first, GeometryPoint opposite)
     {
-        return new Rect(
-            new Point(Math.Min(first.X, opposite.X), Math.Min(first.Y, opposite.Y)),
-            new Point(Math.Max(first.X, opposite.X), Math.Max(first.Y, opposite.Y)));
+        return RectFromCorners(first.X, first.Y, opposite.X, opposite.Y);
     }
 }

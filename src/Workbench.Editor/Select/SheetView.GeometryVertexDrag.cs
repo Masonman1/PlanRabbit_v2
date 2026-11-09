@@ -285,9 +285,7 @@ public partial class SheetView
         if (first.X == opposite.X || first.Y == opposite.Y)
             return false;
 
-        rect = new Rect(
-            new Point(Math.Min(first.X, opposite.X), Math.Min(first.Y, opposite.Y)),
-            new Point(Math.Max(first.X, opposite.X), Math.Max(first.Y, opposite.Y)));
+        rect = RectFromCorners(first.X, first.Y, opposite.X, opposite.Y);
         return true;
     }
 
@@ -379,22 +377,7 @@ public partial class SheetView
 
     private double DragViewPixels(double x0, double y0, double x1, double y1)
     {
-        var dx = x1 - x0;
-        var dy = y1 - y0;
-        var distance = Math.Sqrt((dx * dx) + (dy * dy)) * DragViewScale();
-        if (!double.IsFinite(distance))
-            return double.PositiveInfinity;
-
-        return distance;
-    }
-
-    private double DragViewScale()
-    {
-        ReadCalibrateView(out var scale, out _, out _);
-        if (scale <= 0 || !double.IsFinite(scale))
-            return 1;
-
-        return scale;
+        return ViewPixels(x0, y0, x1, y1);
     }
 
     private bool CommitDragSection(GeometrySection section, GeometrySection snapshot)

@@ -76,18 +76,7 @@ public partial class SheetView
 
     private bool HitContextEdge(double x, double y, out GeometrySection? section, out int edge, out GeometryPoint point)
     {
-        section = null;
-        edge = -1;
-        point = default;
-        if (HitEdgeVertex(x, y))
-            return false;
-
-        if (!TryNearestSection(x, y, out section) || section is null || _nearestEdge < 0)
-            return false;
-
-        edge = _nearestEdge;
-        point = _nearestEdgePoint;
-        return true;
+        return EdgeHit(x, y, out section, out edge, out point);
     }
 
     private bool HitEdgeVertex(double x, double y)

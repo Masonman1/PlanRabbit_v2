@@ -41,13 +41,9 @@ public partial class SheetView
 
     private GeometryPoint PlaceWithinViewPixels(GeometryPoint last, GeometryPoint click, double viewPixels)
     {
-        ReadCalibrateView(out var scale, out _, out _);
-        if (scale <= 0 || !double.IsFinite(scale))
-            scale = 1;
-
         var pageDx = click.X - last.X;
         var pageDy = click.Y - last.Y;
-        var viewDistance = Math.Sqrt((pageDx * pageDx) + (pageDy * pageDy)) * scale;
+        var viewDistance = ViewPixels(last.X, last.Y, click.X, click.Y);
         if (!double.IsFinite(viewDistance) || viewDistance <= viewPixels)
             return click;
 

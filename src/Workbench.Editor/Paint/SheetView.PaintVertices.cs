@@ -11,9 +11,7 @@ public partial class SheetView
 
     public void PaintVertices(DrawingContext drawingContext)
     {
-        ReadCalibrateView(out var scale, out _, out _);
-        if (scale <= 0 || !double.IsFinite(scale))
-            scale = 1;
+        var scale = ViewScale();
 
         var pen = new Pen(Brushes.Black, 1 / scale);
         pen.Freeze();

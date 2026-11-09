@@ -115,9 +115,7 @@ public partial class SheetView
         drawingContext.DrawRectangle(
             fill,
             pen,
-            new Rect(
-                new Point(Math.Min(_selectWindowX, page.X), Math.Min(_selectWindowY, page.Y)),
-                new Point(Math.Max(_selectWindowX, page.X), Math.Max(_selectWindowY, page.Y))));
+            RectFromCorners(_selectWindowX, _selectWindowY, page.X, page.Y));
     }
 
     public void GeometrySelectWindow(double x1, double y1, double x2, double y2)
@@ -125,10 +123,7 @@ public partial class SheetView
         if (ArmedToolId.Length > 0)
             return;
 
-        var left = Math.Min(x1, x2);
-        var right = Math.Max(x1, x2);
-        var top = Math.Min(y1, y2);
-        var bottom = Math.Max(y1, y2);
+        var window = RectFromCorners(x1, y1, x2, y2);
 
         foreach (var section in Sections)
         {
@@ -137,7 +132,7 @@ public partial class SheetView
 
             foreach (var point in section.Points)
             {
-                if (point.X < left || point.X > right || point.Y < top || point.Y > bottom)
+                if (point.X < window.Left || point.X > window.Right || point.Y < window.Top || point.Y > window.Bottom)
                     continue;
 
                 Selection.Add(section);

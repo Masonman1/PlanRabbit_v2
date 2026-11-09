@@ -148,9 +148,7 @@ public partial class SheetView
         _nearestEdgeEnd = default;
         GeometrySection? found = null;
         var nearestDistance = double.PositiveInfinity;
-        ReadCalibrateView(out var scale, out _, out _);
-        if (scale <= 0 || !double.IsFinite(scale))
-            scale = 1;
+        var scale = ViewScale();
 
         foreach (var section in Sections)
         {
@@ -196,8 +194,8 @@ public partial class SheetView
 
         void NoteChord(GeometrySection section, int edge, GeometryPoint start, GeometryPoint end)
         {
-            var distance = DistanceToEdge(x, y, start, end, out var point) * scale;
-            Note(section, distance, edge, point, false, start, start, end);
+            DistanceToEdge(x, y, start, end, out var point);
+            Note(section, ViewPixels(x, y, point.X, point.Y), edge, point, false, start, start, end);
         }
 
         void Note(
@@ -231,24 +229,7 @@ public partial class SheetView
         GeometryPoint end,
         out GeometryPoint point)
     {
-        var dx = end.X - start.X;
-        var dy = end.Y - start.Y;
-        var lengthSquared = (dx * dx) + (dy * dy);
-        if (lengthSquared == 0)
-        {
-            point = start;
-            var px = x - start.X;
-            var py = y - start.Y;
-            return Math.Sqrt((px * px) + (py * py));
-        }
-
-        var t = ((x - start.X) * dx + (y - start.Y) * dy) / lengthSquared;
-        if (t < 0)
-            t = 0;
-        else if (t > 1)
-            t = 1;
-
-        point = new GeometryPoint(start.X + (t * dx), start.Y + (t * dy));
+        point = ClosestOnEdge(x, y, start, end.X - start.X, end.Y - start.Y);
         var ex = x - point.X;
         var ey = y - point.Y;
         return Math.Sqrt((ex * ex) + (ey * ey));

@@ -61,9 +61,7 @@ public partial class SheetView
         if (OnLegendOverlay(view))
             return;
 
-        ReadCalibrateView(out var scale, out _, out _);
-        if (scale <= 0 || !double.IsFinite(scale))
-            scale = 1;
+        var scale = ViewScale();
 
         var page = ViewToPage(view);
         if (!HoverOnPage(page))
@@ -120,23 +118,20 @@ public partial class SheetView
             return false;
 
         page = ViewToPage(Mouse.GetPosition(this));
-        ReadCalibrateView(out scale, out _, out _);
-        if (scale <= 0 || !double.IsFinite(scale))
-            scale = 1;
-
+        scale = ViewScale();
         return true;
     }
 
-    private void NoteLiveHoverRect(GeometryPoint page, double scale, Rect box)
+    private void NoteLiveHoverRect(GeometryPoint page, Rect box)
     {
         var leftTop = new GeometryPoint(box.Left, box.Top);
         var rightTop = new GeometryPoint(box.Right, box.Top);
         var rightBottom = new GeometryPoint(box.Right, box.Bottom);
         var leftBottom = new GeometryPoint(box.Left, box.Bottom);
-        NoteLiveHoverChord(page, scale, leftTop, rightTop);
-        NoteLiveHoverChord(page, scale, rightTop, rightBottom);
-        NoteLiveHoverChord(page, scale, rightBottom, leftBottom);
-        NoteLiveHoverChord(page, scale, leftBottom, leftTop);
+        NoteLiveHoverChord(page, leftTop, rightTop);
+        NoteLiveHoverChord(page, rightTop, rightBottom);
+        NoteLiveHoverChord(page, rightBottom, leftBottom);
+        NoteLiveHoverChord(page, leftBottom, leftTop);
     }
 
     private void NoteLiveHoverArc(
@@ -150,14 +145,15 @@ public partial class SheetView
             NoteLiveHover(sweep * scale, true, start, through, end);
         else
         {
-            NoteLiveHoverChord(page, scale, start, through);
-            NoteLiveHoverChord(page, scale, through, end);
+            NoteLiveHoverChord(page, start, through);
+            NoteLiveHoverChord(page, through, end);
         }
     }
 
-    private void NoteLiveHoverChord(GeometryPoint page, double scale, GeometryPoint start, GeometryPoint end)
+    private void NoteLiveHoverChord(GeometryPoint page, GeometryPoint start, GeometryPoint end)
     {
-        NoteLiveHover(DistanceToEdge(page.X, page.Y, start, end, out _) * scale, false, start, start, end);
+        DistanceToEdge(page.X, page.Y, start, end, out var point);
+        NoteLiveHover(ViewPixels(page.X, page.Y, point.X, point.Y), false, start, start, end);
     }
 
     private void NoteLiveHover(
@@ -191,9 +187,6 @@ public partial class SheetView
 
     private static Pen HoverPen(double scale)
     {
-        if (scale <= 0 || !double.IsFinite(scale))
-            scale = 1;
-
         var style = new DashStyle(new DoubleCollection { 8 / scale, 5 / scale }, 0);
         style.Freeze();
         var pen = new Pen(Brushes.Orange, 1) { DashStyle = style };

@@ -43,10 +43,6 @@ public partial class SheetView
         out GeometryPoint vertex)
     {
         vertex = default;
-        ReadCalibrateView(out var scale, out _, out _);
-        if (scale <= 0 || !double.IsFinite(scale))
-            scale = 1;
-
         GeometryPoint? nearest = null;
         var nearestDistance = double.PositiveInfinity;
         foreach (var candidate in candidates)
@@ -54,7 +50,7 @@ public partial class SheetView
             if (candidate.Kind != SnapCandidateKind.Vertex)
                 continue;
 
-            NoteSnapVertex(x, y, scale, candidate.Start, ref nearest, ref nearestDistance);
+            NoteSnapVertex(x, y, candidate.Start, ref nearest, ref nearestDistance);
         }
 
         if (nearest is not GeometryPoint found)
@@ -311,9 +307,7 @@ public partial class SheetView
         if (ArmedToolId != LinearToolId)
             return false;
 
-        ReadCalibrateView(out var scale, out _, out _);
-        if (scale <= 0 || !double.IsFinite(scale))
-            scale = 1;
+        var scale = ViewScale();
 
         double? lockedX = null;
         var lockedXDistance = double.PositiveInfinity;

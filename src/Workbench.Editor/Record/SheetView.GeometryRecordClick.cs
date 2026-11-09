@@ -44,18 +44,15 @@ public partial class SheetView
         _pageStroke?.InvalidateVisual();
     }
 
-    private static void NoteSnapVertex(
+    private void NoteSnapVertex(
         double x,
         double y,
-        double scale,
         GeometryPoint point,
         ref GeometryPoint? nearest,
         ref double nearestDistance)
     {
-        var dx = point.X - x;
-        var dy = point.Y - y;
-        var viewDistance = Math.Sqrt((dx * dx) + (dy * dy)) * scale;
-        if (!double.IsFinite(viewDistance) || viewDistance > VertexSnapViewPixels || viewDistance >= nearestDistance)
+        var viewDistance = ViewPixels(x, y, point.X, point.Y);
+        if (viewDistance > VertexSnapViewPixels || viewDistance >= nearestDistance)
             return;
 
         nearestDistance = viewDistance;
