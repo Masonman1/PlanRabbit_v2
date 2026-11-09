@@ -1,4 +1,4 @@
-Last completed: A delete that throws is not treated as success.
+Last completed: A failed copy does not consume Ctrl+C.
 Next allowed: wait for Jim
-Files: src/Workbench.Editor/Select/SheetView.GeometryDeleteKey.cs, .ai/HANDOFF.md, .ai/STATUS.md, files.csv
+Files: src/Workbench.Editor/Paste/CopyDialog.cs, .ai/HANDOFF.md, .ai/STATUS.md, files.csv
 Deviation: none

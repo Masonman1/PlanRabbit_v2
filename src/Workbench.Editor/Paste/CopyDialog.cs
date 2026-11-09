@@ -78,14 +78,14 @@ public sealed class CopyDialog : Window
 
 public partial class SheetView
 {
-    public void GeometryCopy()
+    public bool GeometryCopy()
     {
         if (CopyIsRecording() || Selection.Count == 0)
-            return;
+            return false;
 
         var store = JobGeometryStore();
         if (store is null)
-            return;
+            return false;
 
         IReadOnlyList<GeometryInstance> instances;
         try
@@ -97,22 +97,23 @@ public partial class SheetView
             or ArgumentException
             or DbException)
         {
-            return;
+            return false;
         }
 
         if (!CopyStoredSelection(instances, out var source, out var selected) || source is null)
-            return;
+            return false;
 
         var choice = CopyDialog.Choose(Window.GetWindow(this));
         if (choice is null)
-            return;
+            return false;
 
         var paste = GeometryPaste.Capture(source, selected, choice == CopyDialog.Same);
         if (paste is null)
-            return;
+            return false;
 
         _paste = paste;
         GeometryPasteGhost(_pastePointer ?? ViewToPage(Mouse.GetPosition(this)));
+        return true;
     }
 
     private void OnPasteCopyKey(object sender, KeyEventArgs e)
@@ -130,7 +131,9 @@ public partial class SheetView
         if (CopyIsRecording() || Selection.Count == 0)
             return;
 
-        GeometryCopy();
+        if (!GeometryCopy())
+            return;
+
         e.Handled = true;
     }
 
