@@ -113,42 +113,40 @@ public partial class SheetView
         if (_rowBrush is not null && _rowBrush.TryGetValue(section, out var brush))
             return brush;
 
-        return Brushes.Green;
+        return Brushes.Black;
     }
 
     private bool RowCacheCovers()
     {
-        if (!ReferenceEquals(_rowSections, Sections) || _rowBrush is null)
-            return false;
-
-        foreach (var section in Sections)
-        {
-            if (!_rowBrush.ContainsKey(section))
-                return false;
-        }
-
-        return true;
+        return ReferenceEquals(_rowSections, Sections) && _rowBrush is not null;
     }
 
     private void LoadRowBrushes()
     {
-        var brushes = new Dictionary<GeometrySection, Brush>();
-        IReadOnlyList<GeometryInstance> instances = Array.Empty<GeometryInstance>();
         var store = JobGeometryStore();
-        if (store is not null)
+        if (store is null)
         {
-            try
-            {
-                instances = store.LoadJob();
-            }
-            catch (Exception error) when (error is InvalidOperationException
-                or IOException
-                or ArgumentException
-                or DbException)
-            {
-            }
+            _rowSections = null;
+            _rowBrush = null;
+            return;
         }
 
+        IReadOnlyList<GeometryInstance> instances;
+        try
+        {
+            instances = store.LoadJob();
+        }
+        catch (Exception error) when (error is InvalidOperationException
+            or IOException
+            or ArgumentException
+            or DbException)
+        {
+            _rowSections = null;
+            _rowBrush = null;
+            return;
+        }
+
+        var brushes = new Dictionary<GeometrySection, Brush>();
         foreach (var section in Sections)
         {
             Brush? brush = null;
@@ -169,7 +167,8 @@ public partial class SheetView
                     break;
             }
 
-            brushes[section] = brush ?? Brushes.Green;
+            if (brush is not null)
+                brushes[section] = brush;
         }
 
         _rowSections = Sections;
