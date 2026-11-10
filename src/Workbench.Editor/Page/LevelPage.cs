@@ -3,7 +3,6 @@ using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Shapes;
-using Workbench.Data;
 using Workbench.Domain;
 
 namespace Workbench.Editor;
@@ -177,34 +176,6 @@ public partial class SheetView
 
         var page = ViewToPage(e.GetPosition(this));
         ShowLevelLine(_levelStart.Value, page);
-    }
-
-    private void CommitLevel(double degrees)
-    {
-        var pageId = _levelPageId;
-        CancelLevel();
-        if (pageId.Length == 0)
-            return;
-
-        double stored;
-        try
-        {
-            stored = new PageStore().Level(pageId, degrees);
-        }
-        catch (Exception error)
-        {
-            MessageBox.Show(HostWindow(), error.Message, "Level", MessageBoxButton.OK, MessageBoxImage.Warning);
-            return;
-        }
-
-        var window = HostWindow();
-        if (window is null)
-        {
-            ShowPageLevel(stored);
-            return;
-        }
-
-        window.ShowStoredLevel(pageId, stored);
     }
 
     private void ShowLevelLine(GeometryPoint start, GeometryPoint end)
