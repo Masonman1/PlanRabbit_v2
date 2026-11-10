@@ -138,7 +138,7 @@ src/Workbench.Editor/Page/SheetView.PageOpen.cs,67,1656,GeometryStore.LoadPage,S
 src/Workbench.Editor/Page/SheetView.PageStroke.cs,57,1803,page outline,
 src/Workbench.Editor/Page/SheetView.PageTransform.cs,339,9797,PageViewTransform,Zoom and pan are a transform of the pixels already in memory
 src/Workbench.Editor/Page/TitleBand.cs,234,6450,Page,While Rename is open the view frames the lower-right quadrant of the page. The page is divided into four equal quadrants. The framed region is the lower right: half the page width and half the page height
-src/Workbench.Editor/Paint/OverlayPlacement.cs,175,6732,Overlay placement,
+src/Workbench.Editor/Paint/OverlayPlacement.cs,188,7176,Overlay placement,
 src/Workbench.Editor/Paint/SheetView.Crosshair.cs,132,3292,GeometryDraft,Crosshairs follow the pointer while it is over the sheet and stay in view pixels
 src/Workbench.Editor/Paint/SheetView.MeasureCard.cs,261,7287,GeometryDraft,While the linear tool is armed a measure card follows the pointer and shows the draft kind point count and length
 src/Workbench.Editor/Paint/SheetView.Overlay.cs,490,15759,Page overlay,Overlay source bitmaps come from page show.

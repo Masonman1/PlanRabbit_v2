@@ -6,6 +6,6 @@
 
 ## Packet
 
-- Catalog and job-open exception and missing-key fallbacks are removed.
-- Files: src/Workbench.Data/AppCatalog.Open.cs, src/Workbench.Data/JobStore.Open.cs, src/Workbench.Data/JobNumber.Next.cs, src/Workbench.Data/PageStore.Delete.cs, src/Workbench.Data/JobStore.State.cs, src/Workbench.Data/AppPreference.cs, src/Workbench.Editor/Job/NewJob.xaml.cs, files.csv, .ai/HANDOFF.md, .ai/STATUS.md
+- Newly placed overlays (all point columns null) are visible on the sheet at identity placement so they can be seen and scaled.
+- Files: src/Workbench.Editor/Paint/OverlayPlacement.cs, files.csv, .ai/HANDOFF.md, .ai/STATUS.md
 - Deviation: none

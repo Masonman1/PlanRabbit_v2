@@ -14,6 +14,19 @@ public readonly record struct OverlayPlacement(double AnchorX, double AnchorY, d
         if (row is null)
             return null;
 
+        if (!row.Locked
+            && row.OverlayX1 is null
+            && row.OverlayY1 is null
+            && row.SheetX1 is null
+            && row.SheetY1 is null
+            && row.OverlayX2 is null
+            && row.OverlayY2 is null
+            && row.SheetX2 is null
+            && row.SheetY2 is null)
+        {
+            return new OverlayPlacement(0, 0, 0, 0, 1, PageOverlay.NormalizeAngle(row.Angle)) { ScaleY = 1 };
+        }
+
         if (string.Equals(PageOverlay.NormalizeMode(row.Mode), PageOverlay.StretchMode, StringComparison.Ordinal))
             return StretchPlacement(row);
 
