@@ -174,25 +174,21 @@ public partial class SheetView
 
     private void FinishFreehandDraft()
     {
+        var instance = FinishInstance();
+        if (instance is null)
+            return;
+
         var pageId = ScalePageId();
         var rate = string.IsNullOrEmpty(pageId) ? 0 : FeetPerPaperInch(pageId);
-        GeometryFinishClick(FinishInstance(), pageId, rate == 0 ? null : rate);
+        GeometryFinishClick(instance, pageId, rate == 0 ? null : rate);
     }
 
-    private GeometryInstance FinishInstance()
+    private GeometryInstance? FinishInstance()
     {
         var host = Window.GetWindow(this) as MainWindow;
         if (host?.NextFinish is GeometryInstance armed && !string.IsNullOrEmpty(armed.Id))
             return armed;
 
-        var toolId = host is not null && !string.IsNullOrEmpty(host.ArmedToolId)
-            ? host.ArmedToolId
-            : ToolTemplate.LinearDefaultId;
-
-        return new GeometryInstance
-        {
-            Id = Guid.NewGuid().ToString("D"),
-            ToolId = toolId
-        };
+        return null;
     }
 }
