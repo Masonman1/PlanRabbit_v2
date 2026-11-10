@@ -35,7 +35,6 @@ public partial class SheetView
         if (Draft.Points.Count == 0)
         {
             NotePaintedDraft();
-            PaintCrossingMark(drawingContext);
             return;
         }
 

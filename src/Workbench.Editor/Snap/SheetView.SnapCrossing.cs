@@ -6,20 +6,13 @@ public partial class SheetView
 {
     private GeometryPoint? CrossingMark(double x, double y)
     {
-        if (!VertexSnap)
+        if (Draft.RubberBandEnd is not GeometryPoint end)
             return null;
 
-        if (!TryGuidelineCrossings(SnapCandidates, out var olderVertical, out var newerVertical))
+        if (end.X == x && end.Y == y)
             return null;
 
-        var winner = SnapWinner(x, y);
-        if (winner != olderVertical && winner != newerVertical)
-            return null;
-
-        if (DistanceToCrossing(x, y, winner) > VertexSnapViewPixels)
-            return null;
-
-        return winner;
+        return end;
     }
 
     private double DistanceToCrossing(double x, double y, GeometryPoint point)

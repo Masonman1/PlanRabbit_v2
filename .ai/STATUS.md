@@ -1,4 +1,4 @@
-Last completed: Quarter lives in its own owner.
+Last completed: A red square is painted at the SnapWinner whenever the winner is not the raw pointer.
 Next allowed: wait for Jim
-Files: src/Workbench.Editor/Page/SheetView.PageStroke.cs, src/Workbench.Editor/Page/SheetView.PageTransform.cs, src/Workbench.Editor/Page/LevelPage.cs, src/Workbench.Editor/Page/Quarter.cs, files.csv, .ai/HANDOFF.md, .ai/STATUS.md
+Files: src/Workbench.Editor/Paint/SheetView.PaintDraft.cs, src/Workbench.Editor/Snap/SheetView.SnapCrossing.cs, files.csv, .ai/HANDOFF.md, .ai/STATUS.md
 Deviation: none
