@@ -85,7 +85,7 @@ public partial class SheetView
 
     public void ShowPageRotation(int rotation)
     {
-        _rotation = Quarter(rotation);
+        _rotation = Quarter.Snap(rotation);
         var pageId = PageIdOfThisSheet();
         if (pageId.Length > 0)
             _rotationPageId = pageId;

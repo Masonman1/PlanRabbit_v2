@@ -223,7 +223,7 @@ public partial class SheetView
             return false;
 
         var pageDegrees = Math.Atan2(dy, dx) * 180.0 / Math.PI;
-        degrees = NearestHorizontal(-pageDegrees - Quarter(rotation));
+        degrees = NearestHorizontal(-pageDegrees - Quarter.Snap(rotation));
         return double.IsFinite(degrees);
     }
 

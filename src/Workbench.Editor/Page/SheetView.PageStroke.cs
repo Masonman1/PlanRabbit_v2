@@ -36,18 +36,6 @@ public partial class SheetView
         _pageStroke.InvalidateVisual();
     }
 
-    private static int Quarter(int degrees)
-    {
-        var rotation = degrees % 360;
-        if (rotation < 0)
-            rotation += 360;
-
-        if (rotation == 90 || rotation == 180 || rotation == 270)
-            return rotation;
-
-        return 0;
-    }
-
     private sealed class PageStroke : FrameworkElement
     {
         private readonly SheetView _sheet;
