@@ -1,7 +1,10 @@
 - CalibrateLine locks the calibrate end with Ortho and ShowCalibrateLine paints that segment, both in ScalePresets.cs. review.
+- GeometryLength.Walk still stops at the last stored point, so the closing side of a four-corner box is painted and is not a hit, insert, or snap edge. review.
+- TryLiveDragRect and GuideBoxMatches still require five box points. review.
+- ReadSection drops the fifth corner of a stored box, and DeleteSection still matches that stored point. review.
 
 ## Packet
 
-- A section stores closed. A box writes closed. An insert on a closed section stays closed, and paint draws the closing edge.
-- Files: SCHEMA.md, src/Workbench.Domain/GeometrySection.cs, src/Workbench.Data/GeometryStore.EnsureSchema.cs, src/Workbench.Data/GeometryStore.WriteSection.cs, src/Workbench.Data/GeometryStore.ReadSection.cs, src/Workbench.Editor/Select/SheetView.SectionCopy.cs, src/Workbench.Editor/SheetView.Box.cs, src/Workbench.Editor/Paint/SheetView.PaintSections.cs, files.csv, .ai/HANDOFF.md, .ai/STATUS.md
+- A box stores four corners and closed. It does not store a duplicate first point.
+- Files: src/Workbench.Editor/SheetView.Box.cs, src/Workbench.Data/GeometryStore.ReadSection.cs, files.csv, .ai/HANDOFF.md, .ai/STATUS.md
 - Deviation: none

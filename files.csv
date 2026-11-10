@@ -16,7 +16,7 @@ src/Workbench.Data/GeometryStore.EnsureSchema.cs,80,2731,,
 src/Workbench.Data/GeometryStore.LoadJob.cs,63,1795,GeometryInstance,Load every instance and its sections for the job
 src/Workbench.Data/GeometryStore.LoadPage.cs,28,681,GeometrySection,Load all sections for one page id
 src/Workbench.Data/GeometryStore.Open.cs,20,504,,
-src/Workbench.Data/GeometryStore.ReadSection.cs,54,1536,,
+src/Workbench.Data/GeometryStore.ReadSection.cs,74,2194,,
 src/Workbench.Data/GeometryStore.WriteInstance.cs,63,1922,,
 src/Workbench.Data/GeometryStore.WriteSection.cs,124,4029,GeometrySection,Write one finished section and create the instance plus bag if this is the first section
 src/Workbench.Data/Ingest.BlankPage.cs,153,5166,,
@@ -204,7 +204,7 @@ src/Workbench.Editor/Select/SheetView.SectionCopy.cs,19,537,SectionCopy,
 src/Workbench.Editor/Select/SheetView.SectionDrop.cs,12,274,SectionDrop,
 src/Workbench.Editor/Select/SheetView.ViewPixels.cs,15,383,ViewPixels,
 src/Workbench.Editor/Select/SheetView.ViewScale.cs,13,259,ViewScale,
-src/Workbench.Editor/SheetView.Box.cs,54,1541,Box helpers,
+src/Workbench.Editor/SheetView.Box.cs,53,1506,Box helpers,
 src/Workbench.Editor/SheetView.TabMenu.cs,87,2553,,
 src/Workbench.Editor/SheetView.xaml,12,505,,
 src/Workbench.Editor/SheetView.xaml.cs,11,176,,

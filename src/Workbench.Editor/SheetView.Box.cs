@@ -41,7 +41,6 @@ public partial class SheetView
         section.Points.Add(new GeometryPoint(opposite.X, first.Y));
         section.Points.Add(opposite);
         section.Points.Add(new GeometryPoint(first.X, opposite.Y));
-        section.Points.Add(first);
         section.EdgeFlags.Clear();
         section.Closed = true;
         return true;
