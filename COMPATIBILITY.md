@@ -154,3 +154,79 @@ HEAD a15a4b6fc574e8be2b9f972d30f29b7b963a5ce7. Every file under src/Workbench.Ed
 - `src/Workbench.Editor/Record/SheetView.GeometryFinishClick.cs`, `FinishInstance`: When no finish instance is armed and the host tool id is empty it uses ToolTemplate.LinearDefaultId. A new finish with no tool id is stored as that default. This may be a layer because a missing tool id continues as the linear default.
 - `src/Workbench.Editor/Paste/SheetView.GeometryPastePage.cs`, `PasteTargetPage`: An empty sheet page uses LastPage.ShownPage and then ScalePageId. A new paste with no sheet page is aimed at the previously shown page. This may be a layer because a missing page continues as the last page.
 - `src/Workbench.Editor/Paste/SheetView.PasteLoop.cs`, `PasteLoop`: After a thrown write it calls LoadStoredPage and returns false. A new paste that throws after an earlier WriteSection, and whose reload then fails, leaves the previous sections on the sheet while the written rows remain. This may be a layer because a failed reload continues with the sections already on the sheet.
+
+## Editor remaining
+
+HEAD 18f9e08d35f4fe4dc8eafd3fdf08e1aae862b1c7. Every file under src/Workbench.Editor/Job, src/Workbench.Editor/Page, src/Workbench.Editor/List, src/Workbench.Editor/Scale, src/Workbench.Editor/Catalog, src/Workbench.Editor/Properties, and the listed MainWindow, App, and AssemblyInfo files was examined, skipping bin/ and obj/. 82 files.
+
+### 1. Schema migration
+
+- `src/Workbench.Editor/Catalog/SaveDefaultTool.cs`, `PushMissing`: The insert copies ToolBag rows from the default onto every other tool of the same kind only where that tool has no row for the key. A new custom tool that omitted a key receives the default's value, so the bag is no longer the empty copy. This may be a layer because the row is added only when it is missing.
+
+### 2. Stored-shape conversion
+
+- `src/Workbench.Editor/Job/BlankPage.xaml.cs`, `Presets`: Architectural 1/8" = 1' 0" is stored as 1.5 feet per paper inch. `ScalePresets.Architectural` stores that same label as 8. A new blank page writes 1.5 under the 1/8" caption, so the sheet measures at 1.5 while the scale list's 1/8" is 8.
+
+### 3. Dual path
+
+- `src/Workbench.Editor/Page/SheetView.PageOpen.cs`, `JobGeometryStore`: When `_geometryStore` is null it opens a new GeometryStore on the job's project.sqlite. A new page load can read a different store than the one the sheet was given.
+- `src/Workbench.Editor/Page/Legend.Rows.cs`, `LoadLegendInstances`: A null `_geometryStore` returns null and does not open that second store. `LegendRows` then lists `Sections` instead of the job. A new sheet with no store shows the sections already on the sheet, each named Linear.
+- `src/Workbench.Editor/Scale/ScalePresets.cs`, `ScalePageId`, and `src/Workbench.Editor/Page/Legend.cs`, `LegendPageId`: Each returns `LastPage.ShownPage` when that id is non-empty, and otherwise the page id parsed from `_openPlace`. A new sheet that is not the last shown page still scales and legends that last page.
+- `src/Workbench.Editor/MainWindow.Tabs.cs`, `StampSheet`, and `src/Workbench.Editor/Job/PageWindow.xaml.cs`, `HoldShownPlace`: Both write LastPage's place into `_openPlace`. The comment on each says OpenShownPage reloads when the place differs. A new tab or banner page keeps LastPage's place, so a later scale or reload uses that page.
+- `src/Workbench.Editor/MainWindow.Tabs.cs`, `Sheet`, and `src/Workbench.Editor/MainWindow.StatusBar.cs`, `RefreshStatusTools`: Tools use the banner sheet when it owns, then the selected tab, then the standby sheet. The status caption and toggles use the selected tab, then the standby sheet. A new banner-owned sheet receives the tool while the toggle and caption stay on the tab.
+- `src/Workbench.Editor/Page/SheetView.PageTransform.cs`, `ShowPageRotation` and `ReadStoredView`: ShowPageRotation stores `Quarter.Snap`. ReadStoredView stores `PageStore.RotationOf` with no snap. A new page whose rotation is not 0, 90, 180, or 270 is drawn at that angle on a tab and upright in a window that calls ShowPageRotation.
+- `src/Workbench.Editor/Page/Legend.Rows.cs`, `IsLinear`: A instance is linear when Type is linear or when ToolId is linear. A new instance whose Type is linear and whose tool is not is included, and a new instance whose ToolId is linear and whose Type is not is included.
+- `src/Workbench.Editor/Catalog/CopyTool.cs`, `IsDefault`, and `src/Workbench.Editor/Catalog/SaveDefaultTool.cs`, `IsDefault`: A tool is a default when IsDefault is not 0 or when its id is the linear default id. A new row whose id is linear and whose IsDefault is 0 is still copied and saved as the default.
+- `src/Workbench.Editor/Scale/ScalePresets.cs`, `ViewToPage`, and `src/Workbench.Editor/Page/Legend.cs`, `LegendPageToView`: Each uses the render-transform inverse when that point is finite, and otherwise scale and offset from the calibrate or legend reader. A new rotated page whose transform does not yield a finite point is mapped without the rotation.
+- `src/Workbench.Editor/MainWindow.Tabs.cs`, `SheetFrom`: The view is `SheetTab.View` when Tag is a SheetTab, and otherwise `TabItem.Content` as a SheetView. A new tab whose Tag is not a SheetTab is still driven from Content. This may be a layer because the content branch accepts a tab the current writer does not build.
+- `src/Workbench.Editor/MainWindow.PageTree.OverlaySlot.cs`, `PinPageTreeRow`: A grid with three or more columns zeros the third column, and a grid with two columns only stretches the second. A new row in the two-column template keeps that older column layout. This may be a layer because both grid shapes remain.
+- `src/Workbench.Editor/MainWindow.PageTree.cs`, `BuildPageTree`: `groupOf` keeps the last GroupId for a page id. A new page with two membership rows is shown under the last group only, so the earlier group is dropped.
+
+### 4. Shared-walk divergence
+
+none
+
+### 5. Dead code for an old behavior
+
+- `src/Workbench.Editor/MainWindow.Tabs.cs`, `SheetFrom`: The `Content as SheetView` branch remains beside the SheetTab tag. CreateSheetTab always sets Tag. This may be a layer because the branch remains for a tab the current writer does not build.
+- `src/Workbench.Editor/List/ListOpenSheet.cs`, `GoToPage`: The menu calls it, and the body returns without opening a page. The comment says the page does not change. A new instance whose section is on another page stays on the shown page. This may be a layer because the method remains after the navigation is gone.
+
+### 6. Fallback that preserves previous behavior
+
+- `src/Workbench.Editor/Page/Quarter.cs`, `Snap`: A rotation other than 90, 180, or 270 becomes 0. `ShowPageRotation` and `TryLevelDegrees` use that value. A new page whose rotation is outside those three is shown and leveled as upright.
+- `src/Workbench.Editor/Page/SheetView.PageTransform.cs`, `ShowPageLevel`: A non-finite level becomes 0. A new page with a non-finite level is drawn with no level.
+- `src/Workbench.Editor/Job/PageWindow.xaml.cs`, `ShowStoredView`: A thrown RotationOf calls ShowPageRotation(0), and a thrown LevelOf calls ShowPageLevel(0). A new page whose rotation or level read throws is drawn upright and unleveled.
+- `src/Workbench.Editor/Page/SheetView.PageTransform.cs`, `ToTransform`: When the pixel size or the view scale is not positive it returns the scale and translate and does not add the quarter turn or the level. A new rotated page with no pixel size is drawn upright.
+- `src/Workbench.Editor/Page/SheetView.PageTransform.cs`, `ReadStoredView`: An empty page id returns without changing `_rotation` or `_levelDegrees`. A new sheet with no page id keeps the previous page's turn and level.
+- `src/Workbench.Editor/Page/SheetView.PageTransform.cs`, `ZoomAt`: A scale or factor that is not positive or not finite returns the current transform. A new zoom that fails that check stays on the previous view.
+- `src/Workbench.Editor/Page/PageFitPan.cs`, `OpenShownPage`: A thrown page list returns and leaves the bitmap that is already shown. A new shown page whose list throws stays on the previous sheet.
+- `src/Workbench.Editor/Page/PageFitPan.cs`, `FitsOnDoubleClick`: An empty session is treated as pan. A new sheet with no session still fits on double-click. This may be a layer because a missing session continues as the pan fit.
+- `src/Workbench.Editor/Scale/SheetView.Scale.cs`, `FeetPerPaperInch`: When the page is not in the dictionary after ApplyStoredScale it returns 0. A new page whose scale read fails is measured as unscaled.
+- `src/Workbench.Editor/Scale/ScalePresets.cs`, `ReadCalibrateView`, `src/Workbench.Editor/Page/Legend.cs`, `ReadLegendView`, and `src/Workbench.Editor/Page/LevelPage.cs`, `ShowLevelLine`: Each starts scale at 1, and ShowLevelLine uses 1 when the view scale is not positive and finite. A new calibrate, legend, or level line with no view scale is mapped at 1.
+- `src/Workbench.Editor/Scale/SheetView.ScaleStore.cs`, `ApplyScalePreset`: An empty page id uses ScalePageId. A new preset with no page id is written onto the last shown page.
+- `src/Workbench.Editor/MainWindow.StatusBar.cs`, `RefreshStatusTools`: The caption starts as "Not to Scale" and changes only when ScaleCaption is non-empty. A new page with a rate and a blank caption is labeled not to scale.
+- `src/Workbench.Editor/Job/LastPage.cs`, `Choose`: When the stored id is missing or not in the page list it returns the first page id. `Show` uses that choice. A new open whose last-page-id does not match a page opens the first page.
+- `src/Workbench.Editor/MainWindow.PageTree.cs`, `LoadPagePane`: When the stored tab list is null or empty it selects LastPage and opens that node. A new job with no open-tab rows still opens the last page.
+- `src/Workbench.Editor/MainWindow.PageTree.cs`, `BuildPageTree`: A thrown list returns an empty tree. A new job whose page or group read throws shows no pages. A folder whose parent is missing, is itself, or is not in the folder list is added at the root and its ParentId is set to empty. A new group with that parent is shown as a root, so the stored parent is gone. A page whose group is missing is added at the root.
+- `src/Workbench.Editor/MainWindow.PageTree.Overlay.cs`, `FillOverlayChildren`: A thrown Listed returns before the overlay nodes are detached. A new overlay list that throws leaves the previous overlay children on the tree.
+- `src/Workbench.Editor/MainWindow.PageTree.Overlay.cs`, `OverlayVisibleClick`: A thrown SetVisible sets the toggle back to `info.Visible`. A new visibility write that throws keeps the previous visible flag.
+- `src/Workbench.Editor/MainWindow.PageTree.Overlay.cs`, `OverlaySwatchBrush`: A color that does not convert becomes Transparent. A new overlay whose color text fails that check is drawn with no swatch.
+- `src/Workbench.Editor/Page/Legend.cs`, `LegendRows`: When LoadLegendInstances returns null it adds one Linear row per section on the sheet. A new page whose instance load throws lists those sections as Linear and drops the instance names.
+- `src/Workbench.Editor/Page/Legend.Rows.cs`, `SectionOnPage`: An empty page id or an empty section PageId returns true. A new section with no page id is counted on every legend page, and a legend with no page id counts every section.
+- `src/Workbench.Editor/Page/Legend.Rows.cs`, `RowName`, and `FormatLegend`: A blank name becomes Linear. A new instance with no name is labeled Linear.
+- `src/Workbench.Editor/Page/Legend.cs`, `ShowLegend`: When the frame width or height is not positive it uses the shown bitmap's pixel size. A new sheet whose frame size is 0 is placed from the bitmap.
+- `src/Workbench.Editor/Page/TitleBand.cs`, `ShowFrame`: A source whose pixel width or height is not positive uses the caller's pixel size. A new frame that reports no pixel size is framed at the passed size.
+- `src/Workbench.Editor/Page/TitleBand.cs`, `ApplyFrame`: The transform is a scale and a translate. The sheet transform also applies the quarter turn and the level. A new rotated page in the title-band frame is drawn upright.
+- `src/Workbench.Editor/List/ListRowFormat.cs`, `FormatLength`: A non-finite length becomes 0. A new length that is not finite is shown as 0.0 FT.
+- `src/Workbench.Editor/List/ListRowFormat.cs`, `Swatch`: A blank color, or a color that does not convert, becomes Orange. A new instance with that color is drawn orange.
+- `src/Workbench.Editor/List/ListRowFormat.cs`, `LoadListedInstances`: A thrown load returns an empty list. A new job whose instance load throws shows no rows.
+- `src/Workbench.Editor/List/ListOpenSheet.cs`, `Formulas`: A thrown definition load returns an empty map. A new instance sheet whose catalog load throws shows every formula blank.
+- `src/Workbench.Editor/List/ListOpenSheet.cs`, `GoToPage`: Finding a section on another page returns, and the shown page stays. A new instance on another page is not opened.
+- `src/Workbench.Editor/MainWindow.Tabs.Paste.cs`, `AimPaste`: A sheet with no window uses `Application.Current.MainWindow`. A new sheet that is not in a window watches the main window's page.
+- `src/Workbench.Editor/Page/SheetView.PageTransform.cs`, `HostWindow`: After the visual walk it uses `Application.Current.MainWindow`, then any other MainWindow. A new sheet that is not in the tree takes its page id from that other window.
+- `src/Workbench.Editor/MainWindow.Tabs.cs`, `SheetTabTitle`: A blank name becomes "empty". A new page with no title uses the same label as a tab with no page.
+- `src/Workbench.Editor/Job/BlankPage.xaml.cs`, `AcceptClick`: A blank name becomes "New Page". A new blank page with no name is stored as New Page.
+- `src/Workbench.Editor/Job/IngestProgress.xaml.cs`, `ApplyRaster` and `PageFailed`: A null exit code becomes "none", and any status other than "0" fails the import. A new page that finishes with no exit code fails the job.
+- `src/Workbench.Editor/Job/JobProperties.xaml.cs`, `AcceptClick`: When the preference write throws and a job is still open, it does not open the saved folder. A new save that throws on the preference leaves the previously open job on screen.
+- `src/Workbench.Editor/Job/MoveJob.xaml.cs`, `MoveClick`: A thrown move reopens the folder of an earlier moved job, or the folder that was dropped. A new move that throws puts the session back on that previous folder.
+- `src/Workbench.Editor/Job/OpenJob.xaml.cs`, `DeleteClick`: When the delete throws after the sheet was dropped, it opens that same folder again. A new delete that throws after the drop shows the page again if the row is still there.
