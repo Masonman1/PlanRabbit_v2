@@ -46,8 +46,9 @@ public partial class SheetView
         {
             if (TryOpenBox(out var first, out var opposite))
             {
-                var box = BoxRect(first, opposite);
-                drawingContext.DrawRectangle(null, pen, box);
+                var box = new GeometrySection();
+                if (WriteBox(box, first, opposite))
+                    PaintWalk(drawingContext, pen, box);
             }
         }
         else
@@ -101,44 +102,70 @@ public partial class SheetView
 
     private void PaintOpenLine(DrawingContext drawingContext, Pen pen)
     {
-        var liveThrough = _arcPhase == ArcEndPhase ? Draft.Points.Count - 1 : -1;
-        for (var i = 1; i < Draft.Points.Count; i++)
-        {
-            if (i == liveThrough && i == _arcStartIndex + 1 && Draft.RubberBandEnd is not null)
-                continue;
+        PaintWalk(drawingContext, pen, DraftStroke());
+    }
 
-            if (DraftPointEndsArc(i) && i >= 2)
+    private void PaintWalk(DrawingContext drawingContext, Pen pen, GeometrySection section)
+    {
+        var points = section.Points;
+        foreach (var step in GeometryLength.Walk(points, section.EdgeFlags, section.Closed))
+        {
+            if (step.Arc)
             {
-                DrawArcEdge(drawingContext, pen, Draft.Points[i - 2], Draft.Points[i - 1], Draft.Points[i]);
+                DrawArcEdge(
+                    drawingContext,
+                    pen,
+                    points[step.Edge],
+                    points[step.Edge + 1],
+                    points[step.Edge + 2]);
                 continue;
             }
 
-            if (i + 1 < Draft.Points.Count && DraftPointEndsArc(i + 1))
-                continue;
-
-            var start = Draft.Points[i - 1];
-            var end = Draft.Points[i];
+            var start = points[step.Edge];
+            var end = step.Edge + 1 < points.Count ? points[step.Edge + 1] : points[0];
             drawingContext.DrawLine(pen, new Point(start.X, start.Y), new Point(end.X, end.Y));
         }
+    }
 
-        if (Draft.RubberBandEnd is GeometryPoint rubberBandEnd)
+    private GeometrySection DraftStroke()
+    {
+        var section = new GeometrySection();
+        foreach (var point in Draft.Points)
+            section.Points.Add(point);
+
+        if (section.Points.Count == 0 || Draft.RubberBandEnd is not GeometryPoint rubber)
         {
-            if (liveThrough >= 0 && _arcStartIndex >= 0 && _arcStartIndex < liveThrough)
-            {
-                var arcStart = Draft.Points[_arcStartIndex];
-                var through = Draft.Points[liveThrough];
-                var arcEnd = ArcEndHitsStart(rubberBandEnd.X, rubberBandEnd.Y) ? arcStart : rubberBandEnd;
-                DrawArcEdge(drawingContext, pen, arcStart, through, arcEnd);
-            }
-            else
-            {
-                var last = Draft.Points[^1];
-                drawingContext.DrawLine(
-                    pen,
-                    new Point(last.X, last.Y),
-                    new Point(rubberBandEnd.X, rubberBandEnd.Y));
-            }
+            AddArcEdgeFlags(section);
+            return section;
         }
+
+        var liveThrough = _arcPhase == ArcEndPhase ? section.Points.Count - 1 : -1;
+        var liveArc = liveThrough > 0 && _arcStartIndex >= 0 && _arcStartIndex + 1 == liveThrough;
+        if (liveArc)
+        {
+            var arcStart = section.Points[_arcStartIndex];
+            var arcEnd = ArcEndHitsStart(rubber.X, rubber.Y) ? arcStart : rubber;
+            section.Points.Add(arcEnd);
+        }
+        else
+        {
+            var last = section.Points[^1];
+            if (rubber.X != last.X || rubber.Y != last.Y)
+                section.Points.Add(rubber);
+        }
+
+        AddArcEdgeFlags(section);
+        if (liveArc && section.Points.Count >= _arcStartIndex + 3)
+        {
+            var throughEdge = _arcStartIndex + 1;
+            while (section.EdgeFlags.Count <= throughEdge)
+                section.EdgeFlags.Add(false);
+
+            section.EdgeFlags[_arcStartIndex] = true;
+            section.EdgeFlags[throughEdge] = true;
+        }
+
+        return section;
     }
 
     private bool TryOpenBox(out GeometryPoint first, out GeometryPoint opposite)

@@ -216,6 +216,18 @@ public partial class SheetView
 
     private double MeasureFeet(Point view)
     {
+        if (DraftKind == BoxKind)
+        {
+            if (Draft.Points.Count < 1 || !TryOpenBox(out var first, out var opposite))
+                return 0;
+
+            var box = new GeometrySection();
+            if (!WriteBox(box, first, opposite))
+                return 0;
+
+            return GeometryLength.Feet(box, MeasureRate());
+        }
+
         var section = new GeometrySection();
         foreach (var point in Draft.Points)
             section.Points.Add(point);

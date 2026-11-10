@@ -1,4 +1,3 @@
-using System.Windows;
 using System.Windows.Input;
 using Workbench.Domain;
 
@@ -30,13 +29,8 @@ public partial class SheetView
             if (section.Points.Count < 2)
                 continue;
 
-            if (TryLiveDragRect(section, out var box) || (!DraggingSectionPoint(section) && TryStoredBox(section, out box)))
-            {
-                NoteLiveHoverRect(page, box);
-                continue;
-            }
-
-            foreach (var step in GeometryLength.Walk(section.Points, section.EdgeFlags))
+            var points = section.Points;
+            foreach (var step in GeometryLength.Walk(points, section.EdgeFlags, section.Closed))
             {
                 if (step.Arc)
                 {
@@ -49,7 +43,8 @@ public partial class SheetView
                     continue;
                 }
 
-                NoteLiveHoverChord(page, DragPoint(section, step.Edge), DragPoint(section, step.Edge + 1));
+                var endIndex = step.Edge + 1 < points.Count ? step.Edge + 1 : 0;
+                NoteLiveHoverChord(page, DragPoint(section, step.Edge), DragPoint(section, endIndex));
             }
         }
     }
@@ -67,18 +62,6 @@ public partial class SheetView
         page = ViewToPage(Mouse.GetPosition(this));
         scale = ViewScale();
         return true;
-    }
-
-    private void NoteLiveHoverRect(GeometryPoint page, Rect box)
-    {
-        var leftTop = new GeometryPoint(box.Left, box.Top);
-        var rightTop = new GeometryPoint(box.Right, box.Top);
-        var rightBottom = new GeometryPoint(box.Right, box.Bottom);
-        var leftBottom = new GeometryPoint(box.Left, box.Bottom);
-        NoteLiveHoverChord(page, leftTop, rightTop);
-        NoteLiveHoverChord(page, rightTop, rightBottom);
-        NoteLiveHoverChord(page, rightBottom, leftBottom);
-        NoteLiveHoverChord(page, leftBottom, leftTop);
     }
 
     private void NoteLiveHoverArc(

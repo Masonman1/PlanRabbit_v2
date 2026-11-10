@@ -139,15 +139,11 @@ public partial class SheetView
         _vertexDragCorner = -1;
         _liveDragReleased = false;
         _liveDragCorners = null;
-        if (TryStoredBox(section, out _))
+        if (TryStoredBox(section, out _) && index >= 0 && index <= 3)
         {
-            var corner = index == 4 ? 0 : index;
-            if (corner >= 0 && corner <= 3)
-            {
-                _vertexDragCorner = corner;
-                _vertexDragFirst = section.Points[0];
-                _vertexDragOpposite = section.Points[2];
-            }
+            _vertexDragCorner = index;
+            _vertexDragFirst = section.Points[0];
+            _vertexDragOpposite = section.Points[2];
         }
     }
 
@@ -267,25 +263,6 @@ public partial class SheetView
         return _liveDragPoint;
     }
 
-    private bool TryLiveDragRect(GeometrySection section, out Rect rect)
-    {
-        rect = default;
-        if (_vertexDragCorner < 0 || !DraggingSectionPoint(section))
-            return false;
-
-        LiveDragPoint();
-        if (_liveDragCorners is not List<GeometryPoint> corners || corners.Count < 5)
-            return false;
-
-        var first = corners[0];
-        var opposite = corners[2];
-        if (first.X == opposite.X || first.Y == opposite.Y)
-            return false;
-
-        rect = RectFromCorners(first.X, first.Y, opposite.X, opposite.Y);
-        return true;
-    }
-
     private static bool TryStretchBox(
         int dragIndex,
         GeometryPoint storedFirst,
@@ -297,17 +274,16 @@ public partial class SheetView
         if (!Finite(endX, endY))
             return false;
 
-        var corner = dragIndex == 4 ? 0 : dragIndex;
-        if (corner < 0 || corner > 3)
+        if (dragIndex < 0 || dragIndex > 3)
             return false;
 
         var first = storedFirst;
         var opposite = storedOpposite;
-        if (corner == 0)
+        if (dragIndex == 0)
             first = new GeometryPoint(endX, endY);
-        else if (corner == 2)
+        else if (dragIndex == 2)
             opposite = new GeometryPoint(endX, endY);
-        else if (corner == 1)
+        else if (dragIndex == 1)
         {
             first = new GeometryPoint(first.X, endY);
             opposite = new GeometryPoint(endX, opposite.Y);

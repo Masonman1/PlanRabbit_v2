@@ -45,13 +45,8 @@ public partial class SheetView
             else
                 pen = chosen;
 
-            if (TryLiveDragRect(section, out var box) || (!DraggingSectionPoint(section) && TryStoredBox(section, out box)))
-            {
-                drawingContext.DrawRectangle(null, pen, box);
-                continue;
-            }
-
-            foreach (var step in GeometryLength.Walk(section.Points, section.EdgeFlags))
+            var points = section.Points;
+            foreach (var step in GeometryLength.Walk(points, section.EdgeFlags, section.Closed))
             {
                 if (step.Arc)
                 {
@@ -62,16 +57,10 @@ public partial class SheetView
                     continue;
                 }
 
+                var endIndex = step.Edge + 1 < points.Count ? step.Edge + 1 : 0;
                 var start = DragPoint(section, step.Edge);
-                var end = DragPoint(section, step.Edge + 1);
+                var end = DragPoint(section, endIndex);
                 drawingContext.DrawLine(pen, new Point(start.X, start.Y), new Point(end.X, end.Y));
-            }
-
-            if (section.Closed && section.Points.Count >= 2)
-            {
-                var closeStart = DragPoint(section, section.Points.Count - 1);
-                var closeEnd = DragPoint(section, 0);
-                drawingContext.DrawLine(pen, new Point(closeStart.X, closeStart.Y), new Point(closeEnd.X, closeEnd.Y));
             }
         }
 

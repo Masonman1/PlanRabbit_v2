@@ -84,7 +84,7 @@ public partial class SheetView
 
     private static bool TryArcStart(GeometrySection section, int edge, out int arc)
     {
-        foreach (var step in GeometryLength.Walk(section.Points, section.EdgeFlags))
+        foreach (var step in GeometryLength.Walk(section.Points, section.EdgeFlags, section.Closed))
         {
             if (!step.Arc)
                 continue;
@@ -145,11 +145,9 @@ public partial class SheetView
 
         var points = new List<GeometryPoint>();
         var flags = new List<bool>();
-        var edges = section.Points.Count - 1;
-        var index = 0;
-        while (index < edges)
+        foreach (var step in GeometryLength.Walk(section.Points, section.EdgeFlags, section.Closed))
         {
-            if (index == arc)
+            if (step.Edge == arc)
             {
                 points.Add(start);
                 if (straightAtStart)
@@ -169,16 +167,26 @@ public partial class SheetView
                     flags.Add(false);
                 }
 
-                index += 2;
                 continue;
             }
 
-            points.Add(section.Points[index]);
-            flags.Add(index < section.EdgeFlags.Count && section.EdgeFlags[index]);
-            index++;
+            if (step.Edge + 1 >= section.Points.Count)
+                continue;
+
+            if (step.Arc)
+            {
+                points.Add(section.Points[step.Edge]);
+                points.Add(section.Points[step.Edge + 1]);
+                flags.Add(true);
+                flags.Add(true);
+                continue;
+            }
+
+            points.Add(section.Points[step.Edge]);
+            flags.Add(step.Edge < section.EdgeFlags.Count && section.EdgeFlags[step.Edge]);
         }
 
-        points.Add(section.Points[edges]);
+        points.Add(section.Points[^1]);
         section.Points.Clear();
         section.Points.AddRange(points);
         section.EdgeFlags.Clear();
