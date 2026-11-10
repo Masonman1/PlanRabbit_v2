@@ -1,4 +1,4 @@
-Last completed: A page-tree child appears under a page for each instance that is armed or has sections on that page. The label is the tool name. The total is live (committed sections on the page plus the open draft when the draft is on that page). The slot shows a start/stop circle instead of Scale.
+Last completed: Clicking the start/stop circle on an instance child finishes the current section if any and starts a new section of the same instance on the active page. Neither the start/stop button nor the overlay Scale button forces a page change.
 Next allowed: wait for Jim
-Files: src/Workbench.Editor/MainWindow.PageTree.Instance.cs, src/Workbench.Editor/MainWindow.PageTree.OverlaySlot.cs, src/Workbench.Editor/List/MainWindow.PageListLength.cs, files.csv, .ai/HANDOFF.md, .ai/STATUS.md
+Files: src/Workbench.Editor/MainWindow.PageTree.Instance.cs, src/Workbench.Editor/MainWindow.PageTree.Overlay.cs, src/Workbench.Editor/Record/SheetView.GeometryFinishClick.cs, files.csv, .ai/HANDOFF.md, .ai/STATUS.md
 Deviation: none

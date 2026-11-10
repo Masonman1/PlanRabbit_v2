@@ -363,7 +363,6 @@ public partial class MainWindow
         if (!_overlayNodes.TryGetValue(node, out var info) || node.Parent is not PageTreeNode host)
             return;
 
-        ShowParentPage(node);
         if (!OverlayScalePick.TryShow(this, out var mode))
             return;
 

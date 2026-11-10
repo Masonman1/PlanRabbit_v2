@@ -106,9 +106,9 @@ src/Workbench.Editor/MainWindow.PageTree.DragMark.cs,115,3338,page-tree drop mar
 src/Workbench.Editor/MainWindow.PageTree.DragScroll.cs,120,2944,page-tree drag edge-scroll,
 src/Workbench.Editor/MainWindow.PageTree.Edit.cs,196,4957,,
 src/Workbench.Editor/MainWindow.PageTree.Expand.cs,74,1738,expand and collapse,
-src/Workbench.Editor/MainWindow.PageTree.Instance.cs,485,14440,Page instance child,
+src/Workbench.Editor/MainWindow.PageTree.Instance.cs,524,15509,Page instance child,
 src/Workbench.Editor/MainWindow.PageTree.Menu.cs,142,3790,,
-src/Workbench.Editor/MainWindow.PageTree.Overlay.cs,576,16983,Page overlay child,
+src/Workbench.Editor/MainWindow.PageTree.Overlay.cs,575,16953,Page overlay child,
 src/Workbench.Editor/MainWindow.PageTree.OverlayHover.cs,105,2856,Overlay hover,
 src/Workbench.Editor/MainWindow.PageTree.OverlaySlot.cs,179,5449,Overlay indent slot,
 src/Workbench.Editor/MainWindow.PageTree.Select.cs,229,5849,,
@@ -169,7 +169,7 @@ src/Workbench.Editor/Paste/SheetView.PasteLoop.cs,41,1024,PasteLoop,
 src/Workbench.Editor/Properties/InstanceSheet.Length.cs,39,780,GeometryBag,The first row of the instance sheet is Length; its value and formula are blank and cannot be edited; its result is the stored length
 src/Workbench.Editor/Properties/InstanceSheet.Save.cs,12,241,GeometryBag,Save writes the bag values only; it does not write the catalog and does not change the section points or edges
 src/Workbench.Editor/Properties/InstanceSheet.cs,45,1018,GeometryBag,Instance sheet shows bag values as editable and definition formulas as display-only
-src/Workbench.Editor/Record/SheetView.GeometryFinishClick.cs,194,5384,GeometryStore.WriteSection,Double-click or Enter finishes the draft and writes one section
+src/Workbench.Editor/Record/SheetView.GeometryFinishClick.cs,194,5383,GeometryStore.WriteSection,Double-click or Enter finishes the draft and writes one section
 src/Workbench.Editor/Record/SheetView.GeometryFinishLastPoint.cs,53,1650,GeometryDraft,Double-click drops one last point that sits within 5 view pixels of the point before it unless that point ends an arc
 src/Workbench.Editor/Record/SheetView.GeometryRecordArc.cs,135,3276,GeometryDraft,Press A while freehand and at least one vertex is stored; the next click is an arc through-point and the click after that is the end
 src/Workbench.Editor/Record/SheetView.GeometryRecordBox.cs,56,1432,GeometryDraft,A box stores the first click as one corner; the next click stores the opposite corner and finishes; a flat box is refused

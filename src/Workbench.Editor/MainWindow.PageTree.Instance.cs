@@ -177,11 +177,17 @@ public partial class MainWindow
             if (slot.Children.Count > 0)
                 return;
 
-            var circle = new Ellipse { IsHitTestVisible = false };
+            var circle = new Ellipse
+            {
+                Tag = node
+            };
+            circle.PreviewMouseLeftButtonDown += OnInstanceCircleClick;
             slot.Children.Add(circle);
             info.Circle = circle;
             FitSlotButton(slot, row);
         }
+
+        slot.IsHitTestVisible = true;
 
         if (info.Total is null)
         {
@@ -198,6 +204,39 @@ public partial class MainWindow
 
         if (info.Instance is not null)
             ApplyInstanceFace(node, info);
+    }
+
+    private void OnInstanceCircleClick(object sender, MouseButtonEventArgs e)
+    {
+        if (e.ChangedButton != MouseButton.Left)
+            return;
+
+        if (sender is not Ellipse circle || circle.Tag is not PageTreeNode node)
+            return;
+
+        if (!_instanceNodes.TryGetValue(node, out var info) || info.Instance is not GeometryInstance instance)
+            return;
+
+        if (instance.Id.Length == 0)
+            return;
+
+        e.Handled = true;
+        if (DraftOpenFor(instance))
+            Sheet.FinishFreehandDraft();
+
+        ListArmInstance(instance);
+    }
+
+    private bool DraftOpenFor(GeometryInstance instance)
+    {
+        if (instance.Id.Length == 0)
+            return false;
+
+        if (NextFinish is not GeometryInstance armed
+            || !string.Equals(armed.Id, instance.Id, StringComparison.Ordinal))
+            return false;
+
+        return Sheet.Draft.Points.Count >= 2;
     }
 
     private List<GeometryInstance> InstanceRows()

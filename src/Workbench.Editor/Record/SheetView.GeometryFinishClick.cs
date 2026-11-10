@@ -172,7 +172,7 @@ public partial class SheetView
             section.EdgeFlags.Add(flags[i]);
     }
 
-    private void FinishFreehandDraft()
+    public void FinishFreehandDraft()
     {
         var instance = FinishInstance();
         if (instance is null)
