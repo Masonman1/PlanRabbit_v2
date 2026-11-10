@@ -40,7 +40,7 @@ public partial class MainWindow : Window
         AddPagesItem.IsEnabled = AddPages.JobReady();
         JobPropertiesItem.IsEnabled = OpenJob.IsOpen;
         MoveJobItem.IsEnabled = OpenJob.CanMove();
-        DeletePageItem.IsEnabled = DeletePage.CanDelete();
+        DeletePageItem.IsEnabled = DeletePage.CanDelete() || OverlayChildSelected();
         RenamePagesItem.IsEnabled = OpenJob.IsOpen;
     }
 
@@ -133,10 +133,38 @@ public partial class MainWindow : Window
 
     private void DeletePageClick(object sender, RoutedEventArgs e)
     {
-        if (!DeletePage.CanDelete())
-            return;
+        var overlayIds = new List<string>();
+        var hosts = new List<string>();
+        foreach (var pair in _overlayNodes)
+        {
+            if (!pair.Key.IsSelected || pair.Value.Id.Length == 0)
+                continue;
 
-        DeletePage.Run(this);
+            overlayIds.Add(pair.Value.Id);
+            if (pair.Key.ParentId.Length > 0 && !hosts.Contains(pair.Key.ParentId))
+                hosts.Add(pair.Key.ParentId);
+        }
+
+        var pages = MarkedPages();
+        if (overlayIds.Count == 0 && pages.Count == 0)
+        {
+            if (!DeletePage.CanDelete())
+                return;
+
+            DeletePage.Run(this);
+            RefreshCommands();
+            return;
+        }
+
+        if (overlayIds.Count > 0 && !DeleteOverlayRows(overlayIds, hosts))
+        {
+            RefreshCommands();
+            return;
+        }
+
+        if (pages.Count > 0)
+            DeletePage.Run(this);
+
         RefreshCommands();
     }
 

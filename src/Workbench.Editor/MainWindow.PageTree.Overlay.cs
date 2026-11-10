@@ -97,6 +97,7 @@ public partial class MainWindow
     {
         foreach (var node in _overlayNodes.Keys.ToList())
         {
+            node.PropertyChanged -= OnOverlayNodeSelected;
             node.Parent?.Children.Remove(node);
             node.Parent = null;
         }
@@ -130,6 +131,7 @@ public partial class MainWindow
                         Color = row.Color,
                         Visible = row.Visible
                     };
+                    child.PropertyChanged += OnOverlayNodeSelected;
                     node.Children.Add(child);
                 }
             }
@@ -315,6 +317,13 @@ public partial class MainWindow
             && (source is ButtonBase || FindAncestor<ButtonBase>(source) is not null))
             return;
 
+        if ((Keyboard.Modifiers & ModifierKeys.Control) != 0)
+        {
+            ToggleMarked(node);
+            e.Handled = true;
+            return;
+        }
+
         ShowParentPage(node);
     }
 
@@ -471,6 +480,50 @@ public partial class MainWindow
 
         info.Visible = visible;
         ShowStoredOverlays(node.Parent?.Id ?? "");
+    }
+
+    private void OnOverlayNodeSelected(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(PageTreeNode.IsSelected))
+            RefreshCommands();
+    }
+
+    private bool OverlayChildSelected()
+    {
+        foreach (var pair in _overlayNodes)
+        {
+            if (pair.Key.IsSelected)
+                return true;
+        }
+
+        return false;
+    }
+
+    private bool DeleteOverlayRows(List<string> ids, List<string> hosts)
+    {
+        string? failed = null;
+        foreach (var id in ids)
+        {
+            try
+            {
+                new PageOverlay().Delete(id);
+            }
+            catch (Exception error)
+            {
+                failed = error.Message;
+                break;
+            }
+        }
+
+        FillOverlayChildren();
+        foreach (var host in hosts)
+            ShowStoredOverlays(host);
+
+        if (failed is null)
+            return true;
+
+        MessageBox.Show(this, failed, "Delete", MessageBoxButton.OK, MessageBoxImage.Warning);
+        return false;
     }
 
     private static Brush OverlaySwatchBrush(string hex)

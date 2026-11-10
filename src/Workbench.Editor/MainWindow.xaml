@@ -44,7 +44,7 @@
                                   Click="AddPagesClick"
                                   IsEnabled="False" />
                     <RibbonButton x:Name="DeletePageItem"
-                                  Label="Delete Page"
+                                  Label="Delete"
                                   Click="DeletePageClick"
                                   IsEnabled="False" />
                     <RibbonButton x:Name="RenamePagesItem"
@@ -167,7 +167,7 @@
                                 Click="NewFolderClick" />
                         <Button Content="Add Page"
                                 Click="AddPagesClick" />
-                        <Button Content="Delete Page"
+                        <Button Content="Delete"
                                 Click="DeletePageClick" />
                         <Button Content="Expand"
                                 Click="ExpandFoldersClick" />

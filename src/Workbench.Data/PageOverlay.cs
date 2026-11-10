@@ -250,6 +250,25 @@ public sealed class PageOverlay
         transaction.Commit();
     }
 
+    public void Delete(string id)
+    {
+        var overlayId = RequiredPage(id);
+        using var connection = OpenJob();
+        using var transaction = connection.BeginTransaction();
+        RequireOverlay(connection, transaction);
+        var deleted = connection.Execute(
+            """
+            DELETE FROM PageOverlay
+            WHERE Id = @overlayId
+            """,
+            new { overlayId },
+            transaction);
+        if (deleted != 1)
+            throw new InvalidOperationException("Overlay is not stored.");
+
+        transaction.Commit();
+    }
+
     private static bool PagesStored(SqliteConnection connection, SqliteTransaction transaction, string host, string source)
     {
         RequireColumns(
