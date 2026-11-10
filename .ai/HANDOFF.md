@@ -5,6 +5,6 @@
 
 ## Packet
 
-- A box stores four corners and closed. It does not store a duplicate first point.
-- Files: src/Workbench.Editor/SheetView.Box.cs, src/Workbench.Data/GeometryStore.ReadSection.cs, files.csv, .ai/HANDOFF.md, .ai/STATUS.md
+- AGENTS.md states that a packet does not preserve old rows.
+- Files: AGENTS.md, .ai/HANDOFF.md, .ai/STATUS.md
 - Deviation: none

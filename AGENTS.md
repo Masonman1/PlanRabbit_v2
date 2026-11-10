@@ -34,7 +34,8 @@ When finished:
 - Dead code leaves with the fix. When a packet replaces a behavior, it removes the code that only existed for the old behavior. Unused fields, unused methods, and unused branches in the allowed files are deleted in that packet. A comment that says the old path will be removed later is not allowed.
 - One owner, one place. The Owns column stays the contract. A concern does not grow a helper that another concern needs. Shared helpers still live in their own files. New sheet UI still goes in its own partial. SheetView.xaml.cs, EditorSession.cs, and MainWindow.xaml.cs stay wiring only.
 - Bugs are not outline rows.
-- What is not allowed: keeping an old method and adding a new one beside it; adding a boolean that switches between old and new; copying a block and leaving both; adding a migration path unless the schema change itself is the packet and the old column is removed in that same packet.
+- What is not allowed: keeping an old method and adding a new one beside it; adding a boolean that switches between old and new; copying a block and leaving both; adding a migration path.
+- A packet does not preserve old rows. Existing test data is discarded. A Done when that converts, migrates, or reads an old shape as the new shape is not allowed. If a packet asks for that, Build stops and writes the report.
 - One concern per file. A second concern is a new file in that packet. There is no line-count cap.
 - No copied helper. If an owner exists, the packet calls it and lists that file. If none exists, the packet creates it and lists every caller.
 - One named apply point. A view effect names the single place that applies it. A second hook is a second path.

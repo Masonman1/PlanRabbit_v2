@@ -1,4 +1,4 @@
-Last completed: A box stores four corners and closed. It does not store a duplicate first point.
+Last completed: AGENTS.md states that a packet does not preserve old rows.
 Next allowed: wait for Jim
-Files: src/Workbench.Editor/SheetView.Box.cs, src/Workbench.Data/GeometryStore.ReadSection.cs, files.csv, .ai/HANDOFF.md, .ai/STATUS.md
+Files: AGENTS.md, .ai/HANDOFF.md, .ai/STATUS.md
 Deviation: none
