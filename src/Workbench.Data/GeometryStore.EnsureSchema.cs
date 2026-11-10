@@ -34,9 +34,11 @@ public partial class GeometryStore
                 InstanceId TEXT NOT NULL,
                 PageId TEXT NOT NULL,
                 Length REAL NOT NULL,
+                Closed INTEGER NOT NULL DEFAULT 0,
                 FOREIGN KEY (InstanceId) REFERENCES GeometryInstance(Id) ON DELETE CASCADE
             )
             """);
+        EnsureClosedColumn(connection);
         connection.Execute(
             """
             CREATE TABLE IF NOT EXISTS GeometryPoint (
@@ -58,5 +60,21 @@ public partial class GeometryStore
                 FOREIGN KEY (SectionId) REFERENCES GeometrySection(Id) ON DELETE CASCADE
             )
             """);
+    }
+
+    private static void EnsureClosedColumn(SqliteConnection connection)
+    {
+        if (ClosedColumnExists(connection))
+            return;
+
+        connection.Execute(
+            "ALTER TABLE GeometrySection ADD COLUMN Closed INTEGER NOT NULL DEFAULT 0");
+    }
+
+    private static bool ClosedColumnExists(SqliteConnection connection)
+    {
+        var count = connection.ExecuteScalar<long>(
+            "SELECT COUNT(*) FROM pragma_table_info('GeometrySection') WHERE name = 'Closed'");
+        return count != 0;
     }
 }

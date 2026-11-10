@@ -9,12 +9,13 @@ public partial class GeometryStore
     private static GeometrySection ReadSection(SqliteConnection connection, long id)
     {
         var row = connection.QuerySingle<SectionRow>(
-            "SELECT PageId, Length FROM GeometrySection WHERE Id = @id",
+            "SELECT PageId, Length, Closed FROM GeometrySection WHERE Id = @id",
             new { id });
         var section = new GeometrySection
         {
             PageId = row.PageId,
-            Length = row.Length
+            Length = row.Length,
+            Closed = row.Closed != 0
         };
 
         var points = connection.Query<PointRow>(
@@ -22,6 +23,9 @@ public partial class GeometryStore
             new { id });
         foreach (var point in points)
             section.Points.Add(new GeometryPoint(point.X, point.Y));
+
+        if (section.Points.Count >= 2 && section.Points[0] == section.Points[section.Points.Count - 1])
+            section.Closed = true;
 
         var flags = connection.Query<int>(
             "SELECT Flag FROM GeometryEdgeFlag WHERE SectionId = @id ORDER BY Ordinal",
@@ -37,6 +41,8 @@ public partial class GeometryStore
         public string PageId { get; set; } = "";
 
         public double Length { get; set; }
+
+        public long Closed { get; set; }
     }
 
     private sealed class PointRow

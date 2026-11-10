@@ -1,4 +1,4 @@
-Last completed: Placing a box corner clears any armed guidelines.
+Last completed: A section stores closed. A box writes closed. An insert on a closed section stays closed, and paint draws the closing edge.
 Next allowed: wait for Jim
-Files: src/Workbench.Editor/Record/SheetView.GeometryRecordBox.cs, files.csv, .ai/HANDOFF.md, .ai/STATUS.md
+Files: SCHEMA.md, src/Workbench.Domain/GeometrySection.cs, src/Workbench.Data/GeometryStore.EnsureSchema.cs, src/Workbench.Data/GeometryStore.WriteSection.cs, src/Workbench.Data/GeometryStore.ReadSection.cs, src/Workbench.Editor/Select/SheetView.SectionCopy.cs, src/Workbench.Editor/SheetView.Box.cs, src/Workbench.Editor/Paint/SheetView.PaintSections.cs, files.csv, .ai/HANDOFF.md, .ai/STATUS.md
 Deviation: none

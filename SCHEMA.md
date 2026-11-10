@@ -132,12 +132,13 @@ One row is one page drawn on a host sheet. The TIFF files are not rewritten. Col
 
 ## GeometrySection
 
-PageId is Page.Id.
+PageId is Page.Id. Closed is 1 when the section is closed and 0 when it is open. It is in the CREATE. EnsureClosedColumn adds it with ALTER TABLE for a job that does not have the column. Closed defaults to 0. A box writes 1. A freehand polyline writes 0. An existing section whose last point equals the first is read as closed.
 
 - Id INTEGER PRIMARY KEY
 - InstanceId TEXT NOT NULL
 - PageId TEXT NOT NULL
 - Length REAL NOT NULL
+- Closed INTEGER NOT NULL DEFAULT 0
 - FOREIGN KEY (InstanceId) REFERENCES GeometryInstance (Id) ON DELETE CASCADE
 
 ## GeometryPoint

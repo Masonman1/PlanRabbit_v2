@@ -8,6 +8,7 @@ public partial class SheetView
     {
         target.PageId = source.PageId;
         target.Length = source.Length;
+        target.Closed = source.Closed;
         target.Points.Clear();
         foreach (var point in source.Points)
             target.Points.Add(point);

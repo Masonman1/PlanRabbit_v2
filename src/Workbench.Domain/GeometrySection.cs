@@ -11,4 +11,6 @@ public class GeometrySection
     public List<bool> EdgeFlags { get; } = new();
 
     public double Length { get; set; }
+
+    public bool Closed { get; set; }
 }

@@ -66,6 +66,13 @@ public partial class SheetView
                 var end = DragPoint(section, step.Edge + 1);
                 drawingContext.DrawLine(pen, new Point(start.X, start.Y), new Point(end.X, end.Y));
             }
+
+            if (section.Closed && section.Points.Count >= 2)
+            {
+                var closeStart = DragPoint(section, section.Points.Count - 1);
+                var closeEnd = DragPoint(section, 0);
+                drawingContext.DrawLine(pen, new Point(closeStart.X, closeStart.Y), new Point(closeEnd.X, closeEnd.Y));
+            }
         }
 
         PaintHover(drawingContext);

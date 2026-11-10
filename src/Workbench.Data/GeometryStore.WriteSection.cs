@@ -69,14 +69,15 @@ public partial class GeometryStore
 
         connection.Execute(
             """
-            INSERT INTO GeometrySection (InstanceId, PageId, Length)
-            VALUES (@InstanceId, @PageId, @Length)
+            INSERT INTO GeometrySection (InstanceId, PageId, Length, Closed)
+            VALUES (@InstanceId, @PageId, @Length, @Closed)
             """,
             new
             {
                 InstanceId = instance.Id,
                 section.PageId,
-                Length = length
+                Length = length,
+                Closed = section.Closed ? 1 : 0
             },
             transaction);
         var sectionId = connection.ExecuteScalar<long>(
