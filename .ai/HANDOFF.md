@@ -6,6 +6,6 @@
 
 ## Packet
 
-- Remaining geometry dual-path residuals removed.
-- Files: src/Workbench.Editor/Paint/SheetView.PaintDraft.cs, src/Workbench.Editor/Paint/SheetView.PaintSnapNotes.cs, src/Workbench.Editor/Paint/SheetView.MeasureCard.cs, files.csv, .ai/HANDOFF.md, .ai/STATUS.md
+- Overlay and page null/non-finite normalizations removed.
+- Files: src/Workbench.Editor/Paint/OverlayPlacement.cs, src/Workbench.Editor/Paint/SheetView.Overlay.cs, src/Workbench.Editor/Paint/SheetView.OverlayScale.cs, src/Workbench.Editor/Paint/SheetView.OverlayStretch.cs, src/Workbench.Editor/Page/PageFitPan.cs, src/Workbench.Editor/Page/LevelPage.cs, files.csv, .ai/HANDOFF.md, .ai/STATUS.md
 - Deviation: none

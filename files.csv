@@ -126,8 +126,8 @@ src/Workbench.Editor/Page/DeletePage.cs,240,6480,Page,Delete Page removes the pa
 src/Workbench.Editor/Page/Legend.Drag.cs,66,1776,legend-box drag,
 src/Workbench.Editor/Page/Legend.Rows.cs,104,2835,legend rows,
 src/Workbench.Editor/Page/Legend.cs,358,9639,Page,Legend lists linear rows on the page; drag saves box on the page; font clamped; not burned
-src/Workbench.Editor/Page/LevelPage.cs,245,6328,,
-src/Workbench.Editor/Page/PageFitPan.cs,268,6612,Page,Opening a page fits the raster; middle mouse pans; double-click fits only for pan or no session; left button does not scroll
+src/Workbench.Editor/Page/LevelPage.cs,249,6475,,
+src/Workbench.Editor/Page/PageFitPan.cs,258,6458,Page,Opening a page fits the raster; middle mouse pans; double-click fits only for pan or no session; left button does not scroll
 src/Workbench.Editor/Page/Quarter.cs,16,321,Quarter,
 src/Workbench.Editor/Page/RenamePages.cs,228,6410,Page,"After a rename the page list shows the new title. The bottom-right frame is zoomed out by half. The dialog opens at the top left of the sheet, not the main window."
 src/Workbench.Editor/Page/RotatePage.cs,178,4684,Rotate and Batch Rotate,
@@ -138,14 +138,14 @@ src/Workbench.Editor/Page/SheetView.PageOpen.cs,67,1656,GeometryStore.LoadPage,S
 src/Workbench.Editor/Page/SheetView.PageStroke.cs,57,1803,page outline,
 src/Workbench.Editor/Page/SheetView.PageTransform.cs,339,9797,PageViewTransform,Zoom and pan are a transform of the pixels already in memory
 src/Workbench.Editor/Page/TitleBand.cs,234,6450,Page,While Rename is open the view frames the lower-right quadrant of the page. The page is divided into four equal quadrants. The framed region is the lower right: half the page width and half the page height
-src/Workbench.Editor/Paint/OverlayPlacement.cs,158,5763,Overlay placement,
+src/Workbench.Editor/Paint/OverlayPlacement.cs,175,6732,Overlay placement,
 src/Workbench.Editor/Paint/SheetView.Crosshair.cs,132,3292,GeometryDraft,Crosshairs follow the pointer while it is over the sheet and stay in view pixels
 src/Workbench.Editor/Paint/SheetView.MeasureCard.cs,261,7287,GeometryDraft,While the linear tool is armed a measure card follows the pointer and shows the draft kind point count and length
-src/Workbench.Editor/Paint/SheetView.Overlay.cs,476,15045,Page overlay,Overlay source bitmaps come from page show.
+src/Workbench.Editor/Paint/SheetView.Overlay.cs,490,15759,Page overlay,Overlay source bitmaps come from page show.
 src/Workbench.Editor/Paint/SheetView.OverlayCache.cs,99,2538,Overlay resident cache,
 src/Workbench.Editor/Paint/SheetView.OverlayCard.cs,104,3328,Overlay card,
-src/Workbench.Editor/Paint/SheetView.OverlayScale.cs,486,13497,Overlay scale,
-src/Workbench.Editor/Paint/SheetView.OverlayStretch.cs,244,7488,Overlay stretch,
+src/Workbench.Editor/Paint/SheetView.OverlayScale.cs,490,13687,Overlay scale,
+src/Workbench.Editor/Paint/SheetView.OverlayStretch.cs,247,7645,Overlay stretch,
 src/Workbench.Editor/Paint/SheetView.PaintConstants.cs,10,194,Paint constants,
 src/Workbench.Editor/Paint/SheetView.PaintDraft.cs,176,5324,GeometryDraft,The open draft and rubber-band are painted while recording
 src/Workbench.Editor/Paint/SheetView.PaintHover.cs,118,3162,Edge hover,While recording is off a pointer within 8 view pixels of one stored edge paints a static orange dash on that segment

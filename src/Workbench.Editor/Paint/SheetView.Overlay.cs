@@ -42,8 +42,7 @@ public partial class SheetView
         if (window is not null && window is not MainWindow)
         {
             var field = window.GetType().GetField("_pageId", BindingFlags.Instance | BindingFlags.NonPublic);
-            var pageId = field?.GetValue(window) as string ?? "";
-            if (pageId.Length > 0)
+            if (field?.GetValue(window) is string pageId && pageId.Length > 0)
                 return pageId;
         }
 
@@ -128,7 +127,7 @@ public partial class SheetView
             {
                 LoadOverlayViews(host);
             }
-            catch (Exception)
+            catch (Exception error) when (error is not InvalidOperationException)
             {
                 _overlaySeenReady = false;
                 return;
@@ -147,10 +146,7 @@ public partial class SheetView
     private void LoadOverlayViews(string host)
     {
         if (SheetCanvas is null)
-        {
-            ClearOverlayViews();
-            return;
-        }
+            throw new InvalidOperationException("Sheet is not loaded.");
 
         var rows = new PageOverlay().Listed();
 
@@ -163,12 +159,15 @@ public partial class SheetView
             if (row.Id.Length == 0 || row.SourcePath.Length == 0 || !TryOverlayColor(row.Color, out var color))
                 continue;
 
+            if (OverlayPlacement.FromRow(row) is not OverlayPlacement placement)
+                continue;
+
             var existing = FindOverlayView(row.Id);
             if (existing is not null && existing.Resident is not null && SameOverlaySource(existing.Row, row))
             {
                 seen.Add(row.Id);
                 existing.Row = row;
-                existing.Placement = OverlayPlacement.FromRow(row);
+                existing.Placement = placement;
                 ApplyOverlayVisible(existing, row.Visible);
                 continue;
             }
@@ -179,7 +178,7 @@ public partial class SheetView
             seen.Add(row.Id);
             if (existing is null)
             {
-                existing = RegisterOverlay(row, bitmap);
+                existing = RegisterOverlay(row, bitmap, placement);
                 if (existing is null)
                     continue;
             }
@@ -192,7 +191,7 @@ public partial class SheetView
                 existing.Image.Height = bitmap.PixelHeight;
                 existing.PixelWidth = bitmap.PixelWidth;
                 existing.PixelHeight = bitmap.PixelHeight;
-                existing.Placement = OverlayPlacement.FromRow(row);
+                existing.Placement = placement;
                 ApplyOverlayVisible(existing, row.Visible);
             }
         }
@@ -239,11 +238,11 @@ public partial class SheetView
             _overlayTarget = null;
     }
 
-    private OverlayView? RegisterOverlay(PageOverlayRow row, BitmapSource resident)
+    private OverlayView? RegisterOverlay(PageOverlayRow row, BitmapSource resident, OverlayPlacement placement)
     {
         var canvas = SheetCanvas;
         if (canvas is null)
-            return null;
+            throw new InvalidOperationException("Sheet is not loaded.");
 
         var image = new Image
         {
@@ -264,7 +263,7 @@ public partial class SheetView
             Image = image,
             PixelWidth = resident.PixelWidth,
             PixelHeight = resident.PixelHeight,
-            Placement = OverlayPlacement.FromRow(row),
+            Placement = placement,
             Resident = resident
         };
         ApplyOverlayVisible(view, row.Visible);
@@ -290,6 +289,12 @@ public partial class SheetView
         var view = _pageImage?.RenderTransform;
         foreach (var item in _overlayViews)
         {
+            var placement = item.Placement;
+            if (!double.IsFinite(placement.Angle)
+                || !double.IsFinite(placement.ScaleX)
+                || !double.IsFinite(placement.ScaleY))
+                throw new InvalidOperationException("Overlay scale is not finite.");
+
             if (item.RotateTransform is null || item.ScaleTransform is null || item.MoveTransform is null || item.PageSpace is null)
             {
                 item.RotateTransform = new RotateTransform();
@@ -302,9 +307,7 @@ public partial class SheetView
                 item.ViewTransform = null;
             }
 
-            var placement = item.Placement;
-            var angle = double.IsFinite(placement.Angle) ? placement.Angle : 0;
-            item.RotateTransform.Angle = angle;
+            item.RotateTransform.Angle = placement.Angle;
             item.RotateTransform.CenterX = placement.AnchorX;
             item.RotateTransform.CenterY = placement.AnchorY;
             item.ScaleTransform.ScaleX = placement.ScaleX;
@@ -365,7 +368,17 @@ public partial class SheetView
             if (item.Image.Visibility != Visibility.Visible)
                 continue;
 
+            if (!double.IsFinite(item.Placement.Scale)
+                || item.Placement.Scale == 0
+                || !double.IsFinite(item.Placement.ScaleY)
+                || item.Placement.ScaleY == 0
+                || !double.IsFinite(item.Placement.Angle))
+                continue;
+
             var source = item.Placement.ToSource(page);
+            if (!double.IsFinite(source.X) || !double.IsFinite(source.Y))
+                continue;
+
             if (source.X >= 0
                 && source.Y >= 0
                 && source.X <= item.PixelWidth
@@ -415,13 +428,14 @@ public partial class SheetView
             pixels[i + 3] = (byte)Math.Clamp(outAlpha, 0, 255);
         }
 
-        var dpiX = frame.DpiX > 0 && double.IsFinite(frame.DpiX) ? frame.DpiX : 96;
-        var dpiY = frame.DpiY > 0 && double.IsFinite(frame.DpiY) ? frame.DpiY : 96;
+        if (frame.DpiX <= 0 || !double.IsFinite(frame.DpiX) || frame.DpiY <= 0 || !double.IsFinite(frame.DpiY))
+            return null;
+
         var bitmap = BitmapSource.Create(
             width,
             height,
-            dpiX,
-            dpiY,
+            frame.DpiX,
+            frame.DpiY,
             PixelFormats.Bgra32,
             null,
             pixels,

@@ -245,24 +245,14 @@ public partial class SheetView
     private static string AbsoluteTiff(string? filePath)
     {
         if (string.IsNullOrWhiteSpace(filePath))
-            return "";
+            throw new InvalidOperationException("Page file is missing.");
 
         var folder = JobStore.OpenFolder;
         if (string.IsNullOrWhiteSpace(folder))
-            return "";
+            throw new InvalidOperationException("A job is not open.");
 
-        try
-        {
-            return Path.IsPathRooted(filePath)
-                ? Path.GetFullPath(filePath)
-                : Path.GetFullPath(Path.Combine(folder, filePath));
-        }
-        catch (Exception error) when (error is ArgumentException
-            or NotSupportedException
-            or PathTooLongException
-            or IOException)
-        {
-            return "";
-        }
+        return Path.IsPathRooted(filePath)
+            ? Path.GetFullPath(filePath)
+            : Path.GetFullPath(Path.Combine(folder, filePath));
     }
 }

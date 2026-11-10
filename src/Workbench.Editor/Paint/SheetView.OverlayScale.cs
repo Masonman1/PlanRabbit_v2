@@ -162,7 +162,8 @@ public partial class SheetView
                 return;
 
             var second = _overlayTarget.Placement.ToSource(page);
-            if (OverlayPlacement.Distance(_overlayLocked.AnchorX, _overlayLocked.AnchorY, second.X, second.Y) <= 0)
+            var span = OverlayPlacement.Distance(_overlayLocked.AnchorX, _overlayLocked.AnchorY, second.X, second.Y);
+            if (span <= 0 || !double.IsFinite(span))
                 return;
 
             _overlaySecond = second;
@@ -345,12 +346,15 @@ public partial class SheetView
             || row.SheetY2 is not double sy2)
             return false;
 
-        if (OverlayPlacement.Distance(ox1, oy1, ox2, oy2) <= 0
-            || OverlayPlacement.Distance(sx1, sy1, sx2, sy2) <= 0)
+        var source = OverlayPlacement.Distance(ox1, oy1, ox2, oy2);
+        var sheet = OverlayPlacement.Distance(sx1, sy1, sx2, sy2);
+        if (source <= 0 || sheet <= 0 || !double.IsFinite(source) || !double.IsFinite(sheet))
             return false;
 
-        var scaleX = OverlayPlacement.AxisScale(locked.Scale);
-        var scaleY = OverlayPlacement.AxisScale(locked.ScaleY);
+        var scaleX = locked.Scale;
+        var scaleY = locked.ScaleY;
+        if (!double.IsFinite(scaleX) || !double.IsFinite(scaleY))
+            return false;
         var rotated = OverlayPlacement.Rotate(
             locked.AnchorX - _overlayRevert.AnchorX,
             locked.AnchorY - _overlayRevert.AnchorY,

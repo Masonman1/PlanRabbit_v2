@@ -9,72 +9,81 @@ public readonly record struct OverlayPlacement(double AnchorX, double AnchorY, d
 
     public double ScaleY { get; init; } = Scale;
 
-    public static OverlayPlacement Identity => new(0, 0, 0, 0, 1, 0);
-
-    public static OverlayPlacement FromRow(PageOverlayRow row)
+    public static OverlayPlacement? FromRow(PageOverlayRow row)
     {
-        if (!row.Locked)
-            return Identity;
+        if (row is null)
+            return null;
 
         if (string.Equals(PageOverlay.NormalizeMode(row.Mode), PageOverlay.StretchMode, StringComparison.Ordinal))
             return StretchPlacement(row);
 
-        var overlayX1 = row.OverlayX1 ?? 0;
-        var overlayY1 = row.OverlayY1 ?? 0;
-        var sheetX1 = row.SheetX1 ?? 0;
-        var sheetY1 = row.SheetY1 ?? 0;
-        var overlayX2 = row.OverlayX2 ?? 0;
-        var overlayY2 = row.OverlayY2 ?? 0;
-        var sheetX2 = row.SheetX2 ?? 0;
-        var sheetY2 = row.SheetY2 ?? 0;
+        if (row.OverlayX1 is not double overlayX1
+            || row.OverlayY1 is not double overlayY1
+            || row.SheetX1 is not double sheetX1
+            || row.SheetY1 is not double sheetY1
+            || row.OverlayX2 is not double overlayX2
+            || row.OverlayY2 is not double overlayY2
+            || row.SheetX2 is not double sheetX2
+            || row.SheetY2 is not double sheetY2)
+            return null;
+
         var source = Distance(overlayX1, overlayY1, overlayX2, overlayY2);
         var sheet = Distance(sheetX1, sheetY1, sheetX2, sheetY2);
         if (source <= 0 || sheet <= 0 || !double.IsFinite(source) || !double.IsFinite(sheet))
-            return Identity;
+            return null;
 
-        return new OverlayPlacement(overlayX1, overlayY1, sheetX1, sheetY1, sheet / source, row.Angle);
+        var scale = sheet / source;
+        if (scale == 0 || !double.IsFinite(scale) || !double.IsFinite(row.Angle))
+            return null;
+
+        return new OverlayPlacement(overlayX1, overlayY1, sheetX1, sheetY1, scale, row.Angle);
     }
 
     public Point ToSource(Point host)
     {
-        var scaleX = AxisScale(Scale);
-        var scaleY = AxisScale(ScaleY);
-        var back = Rotate((host.X - SheetX) / scaleX, (host.Y - SheetY) / scaleY, -Angle);
+        RequireFinite();
+        var back = Rotate((host.X - SheetX) / Scale, (host.Y - SheetY) / ScaleY, -Angle);
+        if (!double.IsFinite(back.X) || !double.IsFinite(back.Y))
+            throw new InvalidOperationException("Overlay scale is not finite.");
+
         return new Point(AnchorX + back.X, AnchorY + back.Y);
     }
 
     public Point Map(Point source)
     {
-        var scaleX = AxisScale(Scale);
-        var scaleY = AxisScale(ScaleY);
+        RequireFinite();
         var rotated = Rotate(source.X - AnchorX, source.Y - AnchorY, Angle);
-        return new Point(SheetX + (scaleX * rotated.X), SheetY + (scaleY * rotated.Y));
+        var mapped = new Point(SheetX + (Scale * rotated.X), SheetY + (ScaleY * rotated.Y));
+        if (!double.IsFinite(mapped.X) || !double.IsFinite(mapped.Y))
+            throw new InvalidOperationException("Overlay scale is not finite.");
+
+        return mapped;
     }
 
     public OverlayPlacement WithGrab(Point grab, Point mouseHost)
     {
-        var scaleX = AxisScale(Scale);
-        var scaleY = AxisScale(ScaleY);
+        RequireFinite();
         var rotated = Rotate(grab.X - AnchorX, grab.Y - AnchorY, Angle);
-        return new OverlayPlacement(
-            AnchorX,
-            AnchorY,
-            mouseHost.X - (scaleX * rotated.X),
-            mouseHost.Y - (scaleY * rotated.Y),
-            scaleX,
-            Angle)
+        var sheetX = mouseHost.X - (Scale * rotated.X);
+        var sheetY = mouseHost.Y - (ScaleY * rotated.Y);
+        if (!double.IsFinite(sheetX) || !double.IsFinite(sheetY))
+            throw new InvalidOperationException("Overlay scale is not finite.");
+
+        return new OverlayPlacement(AnchorX, AnchorY, sheetX, sheetY, Scale, Angle)
         {
-            ScaleY = scaleY
+            ScaleY = ScaleY
         };
     }
 
     public OverlayPlacement Rebase(Point grab, Point sheetPoint)
     {
-        var scaleX = AxisScale(Scale);
-        var scaleY = AxisScale(ScaleY);
-        return new OverlayPlacement(grab.X, grab.Y, sheetPoint.X, sheetPoint.Y, scaleX, Angle)
+        RequireFinite();
+        if (!double.IsFinite(grab.X) || !double.IsFinite(grab.Y) || !double.IsFinite(sheetPoint.X) || !double.IsFinite(sheetPoint.Y))
+            throw new InvalidOperationException("Overlay scale is not finite.");
+
+        return new OverlayPlacement(grab.X, grab.Y, sheetPoint.X, sheetPoint.Y, Scale, Angle)
         {
-            ScaleY = scaleY
+            ScaleY = ScaleY
         };
     }
 
@@ -86,7 +95,11 @@ public readonly record struct OverlayPlacement(double AnchorX, double AnchorY, d
         if (source <= 0 || sheet <= 0 || !double.IsFinite(source) || !double.IsFinite(sheet))
             return false;
 
-        scaled = new OverlayPlacement(AnchorX, AnchorY, SheetX, SheetY, sheet / source, Angle);
+        var scale = sheet / source;
+        if (scale == 0 || !double.IsFinite(scale) || !double.IsFinite(Angle))
+            return false;
+
+        scaled = new OverlayPlacement(AnchorX, AnchorY, SheetX, SheetY, scale, Angle);
         return true;
     }
 
@@ -103,10 +116,11 @@ public readonly record struct OverlayPlacement(double AnchorX, double AnchorY, d
             return false;
 
         var degrees = (Math.Atan2(sheetY, sheetX) - Math.Atan2(sourceY, sourceX)) * 180.0 / Math.PI;
-        if (!double.IsFinite(degrees))
+        var scale = sheet / source;
+        if (!double.IsFinite(degrees) || scale == 0 || !double.IsFinite(scale))
             return false;
 
-        aligned = new OverlayPlacement(AnchorX, AnchorY, SheetX, SheetY, sheet / source, degrees);
+        aligned = new OverlayPlacement(AnchorX, AnchorY, SheetX, SheetY, scale, degrees);
         return true;
     }
 
@@ -122,33 +136,36 @@ public readonly record struct OverlayPlacement(double AnchorX, double AnchorY, d
     {
         var dx = x2 - x1;
         var dy = y2 - y1;
-        var distance = Math.Sqrt((dx * dx) + (dy * dy));
-        return double.IsFinite(distance) ? distance : 0;
+        return Math.Sqrt((dx * dx) + (dy * dy));
     }
 
-    public static double AxisScale(double scale)
+    private void RequireFinite()
     {
-        return double.IsFinite(scale) && scale != 0 ? scale : 1;
+        if (!double.IsFinite(Scale) || !double.IsFinite(ScaleY) || !double.IsFinite(Angle))
+            throw new InvalidOperationException("Overlay scale is not finite.");
     }
 
-    private static OverlayPlacement StretchPlacement(PageOverlayRow row)
+    private static OverlayPlacement? StretchPlacement(PageOverlayRow row)
     {
-        var overlayX1 = row.OverlayX1 ?? 0;
-        var overlayY1 = row.OverlayY1 ?? 0;
-        var sheetX1 = row.SheetX1 ?? 0;
-        var sheetY1 = row.SheetY1 ?? 0;
-        var overlayX2 = row.OverlayX2 ?? 0;
-        var overlayY2 = row.OverlayY2 ?? 0;
-        var sheetX2 = row.SheetX2 ?? 0;
-        var sheetY2 = row.SheetY2 ?? 0;
+        if (row.OverlayX1 is not double overlayX1
+            || row.OverlayY1 is not double overlayY1
+            || row.SheetX1 is not double sheetX1
+            || row.SheetY1 is not double sheetY1
+            || row.OverlayX2 is not double overlayX2
+            || row.OverlayY2 is not double overlayY2
+            || row.SheetX2 is not double sheetX2
+            || row.SheetY2 is not double sheetY2
+            || !double.IsFinite(row.Angle))
+            return null;
+
         var rotated = Rotate(overlayX2 - overlayX1, overlayY2 - overlayY1, row.Angle);
         if (rotated.X == 0 || rotated.Y == 0 || !double.IsFinite(rotated.X) || !double.IsFinite(rotated.Y))
-            return Identity;
+            return null;
 
         var scaleX = (sheetX2 - sheetX1) / rotated.X;
         var scaleY = (sheetY2 - sheetY1) / rotated.Y;
         if (!double.IsFinite(scaleX) || !double.IsFinite(scaleY) || scaleX == 0 || scaleY == 0)
-            return Identity;
+            return null;
 
         return new OverlayPlacement(overlayX1, overlayY1, sheetX1, sheetY1, scaleX, row.Angle)
         {

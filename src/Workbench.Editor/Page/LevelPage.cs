@@ -181,7 +181,10 @@ public partial class SheetView
     private void ShowLevelLine(GeometryPoint start, GeometryPoint end)
     {
         if (SheetCanvas is null)
-            return;
+            throw new InvalidOperationException("Sheet is not loaded.");
+
+        if (!double.IsFinite(_view.Scale) || _view.Scale <= 0)
+            throw new InvalidOperationException("Page scale is not finite.");
 
         if (_levelLine is null)
         {
@@ -194,8 +197,7 @@ public partial class SheetView
             SheetCanvas.Children.Add(_levelLine);
         }
 
-        var scale = _view.Scale > 0 && double.IsFinite(_view.Scale) ? _view.Scale : 1;
-        _levelLine.StrokeThickness = 1 / scale;
+        _levelLine.StrokeThickness = 1 / _view.Scale;
         _levelLine.X1 = start.X;
         _levelLine.Y1 = start.Y;
         _levelLine.X2 = end.X;
@@ -216,11 +218,13 @@ public partial class SheetView
     // Page.LevelDegrees makes this page-space line horizontal after the quarter-turn.
     private static bool TryLevelDegrees(GeometryPoint start, GeometryPoint end, int rotation, out double degrees)
     {
-        degrees = 0;
         var dx = end.X - start.X;
         var dy = end.Y - start.Y;
         if (!double.IsFinite(dx) || !double.IsFinite(dy) || (dx == 0 && dy == 0))
+        {
+            degrees = double.NaN;
             return false;
+        }
 
         var pageDegrees = Math.Atan2(dy, dx) * 180.0 / Math.PI;
         degrees = NearestHorizontal(-pageDegrees - Quarter.Snap(rotation));

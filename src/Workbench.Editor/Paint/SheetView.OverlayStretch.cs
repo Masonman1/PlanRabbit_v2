@@ -40,7 +40,8 @@ public partial class SheetView
                 return;
 
             var second = target.Placement.ToSource(page);
-            if (OverlayPlacement.Distance(_overlayStretchA.X, _overlayStretchA.Y, second.X, second.Y) <= 0)
+            var span = OverlayPlacement.Distance(_overlayStretchA.X, _overlayStretchA.Y, second.X, second.Y);
+            if (span <= 0 || !double.IsFinite(span))
                 return;
 
             _overlayStretchB = second;
@@ -164,26 +165,28 @@ public partial class SheetView
 
     private bool TryStretchAngle(Point sheetEnd, out double angle)
     {
-        angle = 0;
+        angle = double.NaN;
         var sourceX = _overlayStretchB.X - _overlayStretchA.X;
         var sourceY = _overlayStretchB.Y - _overlayStretchA.Y;
         var sheetX = sheetEnd.X - _overlayStretchSheetA.X;
         var sheetY = sheetEnd.Y - _overlayStretchSheetA.Y;
-        if (OverlayPlacement.Distance(0, 0, sourceX, sourceY) <= 0
-            || OverlayPlacement.Distance(0, 0, sheetX, sheetY) <= 0)
+        var source = OverlayPlacement.Distance(0, 0, sourceX, sourceY);
+        var sheet = OverlayPlacement.Distance(0, 0, sheetX, sheetY);
+        if (source <= 0 || sheet <= 0 || !double.IsFinite(source) || !double.IsFinite(sheet))
             return false;
 
-        var scaleX = OverlayPlacement.AxisScale(_overlayRevert.Scale);
-        var scaleY = OverlayPlacement.AxisScale(_overlayRevert.ScaleY);
+        var scaleX = _overlayRevert.Scale;
+        var scaleY = _overlayRevert.ScaleY;
+        if (!double.IsFinite(scaleX) || scaleX == 0 || !double.IsFinite(scaleY) || scaleY == 0)
+            return false;
         var phi = Math.Atan2(sheetY, sheetX);
         var cos = Math.Cos(phi);
         var sin = Math.Sin(phi);
-        var length = OverlayPlacement.Distance(0, 0, sourceX, sourceY);
         var denom = ((cos * cos) / (scaleX * scaleX)) + ((sin * sin) / (scaleY * scaleY));
         if (!(denom > 0) || !double.IsFinite(denom))
             return false;
 
-        var k = length / Math.Sqrt(denom);
+        var k = source / Math.Sqrt(denom);
         if (!(k > 0) || !double.IsFinite(k))
             return false;
 
