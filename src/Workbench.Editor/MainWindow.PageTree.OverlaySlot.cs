@@ -1,6 +1,7 @@
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
+using System.Windows.Shapes;
 
 namespace Workbench.Editor;
 
@@ -42,6 +43,8 @@ public partial class MainWindow
 
     private void WatchNodeSlot(Border row)
     {
+        EnsureInstanceTree();
+        FillInstanceSlot(row);
         if (!_nodeSlotWatch.Add(row))
             return;
 
@@ -120,15 +123,28 @@ public partial class MainWindow
 
     private static void FitSlotButton(Canvas slot, Border row)
     {
-        if (slot.Children.Count != 1 || slot.Children[0] is not Button scale)
+        if (slot.Children.Count != 1 || slot.Children[0] is not FrameworkElement mark)
             return;
 
         var width = Math.Max(0, slot.Width - NodeSlotPad * 2);
         var height = Math.Max(0, row.ActualHeight - NodeSlotPad * 2);
-        scale.Width = width;
-        scale.Height = height;
-        Canvas.SetLeft(scale, NodeSlotPad);
-        Canvas.SetTop(scale, NodeSlotPad);
+        if (mark is Ellipse)
+        {
+            var diameter = Math.Min(width, height);
+            mark.Width = diameter;
+            mark.Height = diameter;
+            Canvas.SetLeft(mark, NodeSlotPad + (width - diameter) / 2);
+            Canvas.SetTop(mark, NodeSlotPad + (height - diameter) / 2);
+            return;
+        }
+
+        if (mark is not Button)
+            return;
+
+        mark.Width = width;
+        mark.Height = height;
+        Canvas.SetLeft(mark, NodeSlotPad);
+        Canvas.SetTop(mark, NodeSlotPad);
     }
 
     private static T? NamedChild<T>(DependencyObject parent, string name) where T : FrameworkElement

@@ -98,7 +98,7 @@ src/Workbench.Editor/List/ListArmInstance.cs,42,976,GeometryDraft,While Linear i
 src/Workbench.Editor/List/ListOpenSheet.cs,217,6661,GeometryInstance,Double-click a list row opens the instance sheet; right-click summary offers Properties and Go To Page
 src/Workbench.Editor/List/ListRowFormat.cs,182,5276,Page,Remove the runtime left-docked host. The page list stays in the upper left panel. The on-page item list fills the lower left panel. The vertical splitter divides the left column from the sheet. The horizontal splitter divides the two left panels
 src/Workbench.Editor/List/MainWindow.PageList.cs,30,728,GeometrySection,Page list shows the instances that have a section on this page
-src/Workbench.Editor/List/MainWindow.PageListLength.cs,21,495,GeometrySection,Page-list length is the sum of that instance's sections on the open page
+src/Workbench.Editor/List/MainWindow.PageListLength.cs,28,701,GeometrySection,Page-list length is the sum of that instance's sections on the open page
 src/Workbench.Editor/MainWindow.Overlay.cs,104,2742,Overlay,
 src/Workbench.Editor/MainWindow.PageBanner.cs,151,4121,Tool owner banner,
 src/Workbench.Editor/MainWindow.PageTree.Drag.cs,499,13898,,
@@ -106,10 +106,11 @@ src/Workbench.Editor/MainWindow.PageTree.DragMark.cs,115,3338,page-tree drop mar
 src/Workbench.Editor/MainWindow.PageTree.DragScroll.cs,120,2944,page-tree drag edge-scroll,
 src/Workbench.Editor/MainWindow.PageTree.Edit.cs,196,4957,,
 src/Workbench.Editor/MainWindow.PageTree.Expand.cs,74,1738,expand and collapse,
+src/Workbench.Editor/MainWindow.PageTree.Instance.cs,485,14440,Page instance child,
 src/Workbench.Editor/MainWindow.PageTree.Menu.cs,142,3790,,
 src/Workbench.Editor/MainWindow.PageTree.Overlay.cs,576,16983,Page overlay child,
 src/Workbench.Editor/MainWindow.PageTree.OverlayHover.cs,105,2856,Overlay hover,
-src/Workbench.Editor/MainWindow.PageTree.OverlaySlot.cs,163,4964,Overlay indent slot,
+src/Workbench.Editor/MainWindow.PageTree.OverlaySlot.cs,179,5449,Overlay indent slot,
 src/Workbench.Editor/MainWindow.PageTree.Select.cs,229,5849,,
 src/Workbench.Editor/MainWindow.PageTree.TabView.cs,326,9189,,
 src/Workbench.Editor/MainWindow.PageTree.cs,435,11343,Page,Split MainWindow.PageTree.cs by concern. No behavior changes.
