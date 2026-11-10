@@ -216,7 +216,7 @@ public partial class SheetView
 
     private double MeasureFeet(Point view)
     {
-        if (DraftKind == BoxKind)
+        if (DraftKind == BoxKind || MeasureArcOpen() || MeasureArcEnded())
             return GeometryLength.Feet(DraftStroke(), MeasureRate());
 
         var section = new GeometrySection();

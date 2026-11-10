@@ -165,11 +165,6 @@ public partial class SheetView
                     var end = points[step.Edge + 2];
                     if (GeometryLength.TrySweep(x, y, start, through, end, out var point, out var offset, out _, out var sweep))
                         Note(section, sweep * scale, step.Edge + offset, point, true, start, through, end);
-                    else
-                    {
-                        NoteChord(section, step.Edge, start, through);
-                        NoteChord(section, step.Edge + 1, through, end);
-                    }
 
                     continue;
                 }

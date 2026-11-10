@@ -146,10 +146,10 @@ public static class GeometryLength
 
     private static double SweepInches(GeometryPoint start, GeometryPoint through, GeometryPoint end)
     {
-        if (TryRead(start, through, end, out _, out _, out var radius, out _, out _, out var sweepTurn, out _))
-            return radius * sweepTurn / DotsPerInch;
+        if (!TryRead(start, through, end, out _, out _, out var radius, out _, out _, out var sweepTurn, out _))
+            return 0;
 
-        return ChordInches(start, through) + ChordInches(through, end);
+        return radius * sweepTurn / DotsPerInch;
     }
 
     private static double ChordInches(GeometryPoint start, GeometryPoint end)

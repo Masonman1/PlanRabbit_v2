@@ -73,11 +73,6 @@ public partial class SheetView
     {
         if (GeometryLength.TrySweep(page.X, page.Y, start, through, end, out _, out _, out _, out var sweep))
             NoteLiveHover(sweep * scale, true, start, through, end);
-        else
-        {
-            NoteLiveHoverChord(page, start, through);
-            NoteLiveHoverChord(page, through, end);
-        }
     }
 
     private void NoteLiveHoverChord(GeometryPoint page, GeometryPoint start, GeometryPoint end)

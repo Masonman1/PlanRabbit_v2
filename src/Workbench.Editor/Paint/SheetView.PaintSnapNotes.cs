@@ -90,14 +90,7 @@ public partial class SheetView
         }
 
         if (!TryArcGeometry(start, through, end, out _))
-        {
-            NoteSnapVertex(start);
-            NoteSnapVertex(through);
-            NoteSnapVertex(end);
-            NoteSnapEdge(start, through);
-            NoteSnapEdge(through, end);
             return;
-        }
 
         NoteSnapVertex(start);
         NoteSnapVertex(end);

@@ -217,11 +217,7 @@ public partial class SheetView
         }
 
         if (!TryArcGeometry(start, through, end, out var geometry))
-        {
-            drawingContext.DrawLine(pen, new Point(start.X, start.Y), new Point(through.X, through.Y));
-            drawingContext.DrawLine(pen, new Point(through.X, through.Y), new Point(end.X, end.Y));
             return;
-        }
 
         drawingContext.DrawGeometry(null, pen, geometry);
     }

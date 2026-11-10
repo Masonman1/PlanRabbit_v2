@@ -53,7 +53,7 @@ src/Workbench.Domain/GeometryBag.cs,6,121,,
 src/Workbench.Domain/GeometryBagCopy.cs,13,323,GeometryBag,First finish of an instance copies the tool bag once into the instance bag
 src/Workbench.Domain/GeometryDraft.cs,8,171,,
 src/Workbench.Domain/GeometryInstance.cs,18,395,,
-src/Workbench.Domain/GeometryLength.cs,361,10911,,
+src/Workbench.Domain/GeometryLength.cs,361,10858,,
 src/Workbench.Domain/GeometrySection.cs,16,359,,
 src/Workbench.Domain/JobBag.cs,8,180,JobBag,Job bag holds header values and the unit-price table
 src/Workbench.Domain/Preference.cs,8,144,,
@@ -140,7 +140,7 @@ src/Workbench.Editor/Page/SheetView.PageTransform.cs,339,9797,PageViewTransform,
 src/Workbench.Editor/Page/TitleBand.cs,234,6450,Page,While Rename is open the view frames the lower-right quadrant of the page. The page is divided into four equal quadrants. The framed region is the lower right: half the page width and half the page height
 src/Workbench.Editor/Paint/OverlayPlacement.cs,158,5763,Overlay placement,
 src/Workbench.Editor/Paint/SheetView.Crosshair.cs,132,3292,GeometryDraft,Crosshairs follow the pointer while it is over the sheet and stay in view pixels
-src/Workbench.Editor/Paint/SheetView.MeasureCard.cs,261,7246,GeometryDraft,While the linear tool is armed a measure card follows the pointer and shows the draft kind point count and length
+src/Workbench.Editor/Paint/SheetView.MeasureCard.cs,261,7287,GeometryDraft,While the linear tool is armed a measure card follows the pointer and shows the draft kind point count and length
 src/Workbench.Editor/Paint/SheetView.Overlay.cs,476,15045,Page overlay,Overlay source bitmaps come from page show.
 src/Workbench.Editor/Paint/SheetView.OverlayCache.cs,99,2538,Overlay resident cache,
 src/Workbench.Editor/Paint/SheetView.OverlayCard.cs,104,3328,Overlay card,
@@ -149,10 +149,10 @@ src/Workbench.Editor/Paint/SheetView.OverlayStretch.cs,244,7488,Overlay stretch,
 src/Workbench.Editor/Paint/SheetView.PaintConstants.cs,10,194,Paint constants,
 src/Workbench.Editor/Paint/SheetView.PaintDraft.cs,176,5324,GeometryDraft,The open draft and rubber-band are painted while recording
 src/Workbench.Editor/Paint/SheetView.PaintHover.cs,118,3162,Edge hover,While recording is off a pointer within 8 view pixels of one stored edge paints a static orange dash on that segment
-src/Workbench.Editor/Paint/SheetView.PaintHoverNotes.cs,172,5107,Hover notes,
-src/Workbench.Editor/Paint/SheetView.PaintSections.cs,321,9116,GeometrySection,Stored sections are painted from the loaded Geometry rows
+src/Workbench.Editor/Paint/SheetView.PaintHoverNotes.cs,167,4968,Hover notes,
+src/Workbench.Editor/Paint/SheetView.PaintSections.cs,317,8892,GeometrySection,Stored sections are painted from the loaded Geometry rows
 src/Workbench.Editor/Paint/SheetView.PaintSelectWindow.cs,33,990,Selection window paint,
-src/Workbench.Editor/Paint/SheetView.PaintSnapNotes.cs,106,2980,Snap notes,
+src/Workbench.Editor/Paint/SheetView.PaintSnapNotes.cs,99,2773,Snap notes,
 src/Workbench.Editor/Paint/SheetView.PaintVertices.cs,42,1502,GeometrySection,Vertex marks are painted for every Geometry point
 src/Workbench.Editor/Paste/CopyDialog.cs,188,5043,GeometryInstance,Copy or Ctrl+C with sections selected opens same-instance or new-instance; Cancel writes nothing
 src/Workbench.Editor/Paste/GeometryPaste.Place.cs,28,783,Paste section build,
@@ -193,7 +193,7 @@ src/Workbench.Editor/Select/SheetView.GeometryPointEdit.cs,193,5163,GeometrySect
 src/Workbench.Editor/Select/SheetView.GeometryPointInsert.cs,395,11764,GeometrySection,Double-click an edge inserts a point
 src/Workbench.Editor/Select/SheetView.GeometrySectionMove.cs,157,4371,GeometrySection,Alt and a left drag on a selected section move every selected section by the same page-pixel amount
 src/Workbench.Editor/Select/SheetView.GeometrySelectClear.cs,13,257,GeometrySection,A click on empty sheet clears the selection; Control or Shift on empty sheet leaves the selection
-src/Workbench.Editor/Select/SheetView.GeometrySelectClick.cs,239,7140,GeometrySection,Left-click on a section selects only that section
+src/Workbench.Editor/Select/SheetView.GeometrySelectClick.cs,234,6927,GeometrySection,Left-click on a section selects only that section
 src/Workbench.Editor/Select/SheetView.GeometrySelectControlClick.cs,58,1641,GeometrySection,Control-click on a section adds it to the selection
 src/Workbench.Editor/Select/SheetView.GeometrySelectShiftClick.cs,58,1585,GeometrySection,Shift-click on a section removes it from the selection
 src/Workbench.Editor/Select/SheetView.GeometrySelectWindow.cs,120,3464,GeometrySection,Left-drag on empty glass adds the sections the window crosses; already-selected stay
