@@ -6,6 +6,6 @@
 
 ## Packet
 
-- Schema Ensure*/ALTER paths removed; missing table fails.
-- Files: src/Workbench.Data/GeometryStore.EnsureSchema.cs, src/Workbench.Data/GeometryStore.Open.cs, src/Workbench.Data/PageStore.Level.cs, src/Workbench.Data/Ingest.WriteTiff.cs, src/Workbench.Data/PageOverlay.cs, src/Workbench.Data/PageStore.Scale.cs, src/Workbench.Data/Ingest.BlankPage.cs, src/Workbench.Data/OpenTab.cs, src/Workbench.Data/JobStore.State.cs, src/Workbench.Data/JobStore.Open.cs, src/Workbench.Data/JobNumber.Next.cs, src/Workbench.Data/PageStore.Delete.cs, src/Workbench.Data/PageStore.Rotate.cs, src/Workbench.Data/PageStore.Rename.cs, src/Workbench.Data/PageGroup.Move.cs, src/Workbench.Data/JobFolder.Ensure.cs, src/Workbench.Editor/Job/NewJob.xaml.cs, src/Workbench.Data/JobStore.WriteBag.cs, src/Workbench.Data/AppCatalog.Open.cs, src/Workbench.Data/AppCatalog.Project.cs, src/Workbench.Data/AppCatalog.Items.cs, src/Workbench.Data/Assembly.Write.cs, src/Workbench.Data/Item.Write.cs, files.csv, .ai/HANDOFF.md, .ai/STATUS.md
+- Remaining geometry dual-path residuals removed.
+- Files: src/Workbench.Editor/Paint/SheetView.PaintDraft.cs, src/Workbench.Editor/Paint/SheetView.PaintSnapNotes.cs, src/Workbench.Editor/Paint/SheetView.MeasureCard.cs, files.csv, .ai/HANDOFF.md, .ai/STATUS.md
 - Deviation: none

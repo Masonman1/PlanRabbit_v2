@@ -1,4 +1,3 @@
-using System.Windows;
 using Workbench.Domain;
 
 namespace Workbench.Editor;
@@ -43,15 +42,7 @@ public partial class SheetView
             return;
         }
 
-        if (DraftKind == BoxKind)
-        {
-            if (TryOpenBox(out var first, out var opposite))
-                NoteSnapBox(BoxRect(first, opposite));
-        }
-        else
-        {
-            NoteOpenLine();
-        }
+        NoteStroke(DraftStroke());
 
         for (var i = 0; i < Draft.Points.Count; i++)
         {
@@ -62,9 +53,8 @@ public partial class SheetView
         NoteArmedGuidelines();
     }
 
-    private void NoteOpenLine()
+    private void NoteStroke(GeometrySection stroke)
     {
-        var stroke = DraftStroke();
         var points = stroke.Points;
         foreach (var step in GeometryLength.Walk(points, stroke.EdgeFlags, stroke.Closed))
         {
@@ -74,8 +64,16 @@ public partial class SheetView
                 continue;
             }
 
-            var end = step.Edge + 1 < points.Count ? points[step.Edge + 1] : points[0];
-            NoteSnapEdge(points[step.Edge], end);
+            var endIndex = step.Edge + 1 < points.Count ? step.Edge + 1 : 0;
+            var start = points[step.Edge];
+            var end = points[endIndex];
+            if (stroke.Closed)
+            {
+                NoteSnapVertex(start);
+                NoteSnapVertex(end);
+            }
+
+            NoteSnapEdge(start, end);
         }
     }
 
@@ -104,20 +102,5 @@ public partial class SheetView
         NoteSnapVertex(start);
         NoteSnapVertex(end);
         NoteSnapArc(start, through, end);
-    }
-
-    private void NoteSnapBox(Rect box)
-    {
-        var written = new GeometrySection();
-        if (!WriteBox(written, new GeometryPoint(box.Left, box.Top), new GeometryPoint(box.Right, box.Bottom)))
-            return;
-
-        var points = written.Points;
-        foreach (var step in GeometryLength.Walk(points, written.EdgeFlags, written.Closed))
-        {
-            var end = step.Edge + 1 < points.Count ? points[step.Edge + 1] : points[0];
-            NoteSnapVertex(points[step.Edge]);
-            NoteSnapEdge(points[step.Edge], end);
-        }
     }
 }

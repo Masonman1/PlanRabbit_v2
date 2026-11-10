@@ -41,20 +41,7 @@ public partial class SheetView
 
         var pen = new Pen(Brushes.Black, 1);
         pen.Freeze();
-
-        if (DraftKind == BoxKind)
-        {
-            if (TryOpenBox(out var first, out var opposite))
-            {
-                var box = new GeometrySection();
-                if (WriteBox(box, first, opposite))
-                    PaintWalk(drawingContext, pen, box);
-            }
-        }
-        else
-        {
-            PaintOpenLine(drawingContext, pen);
-        }
+        PaintWalk(drawingContext, pen, DraftStroke());
 
         var scale = ViewScale();
 
@@ -100,11 +87,6 @@ public partial class SheetView
         drawingContext.DrawRectangle(Brushes.Red, markPen, mark);
     }
 
-    private void PaintOpenLine(DrawingContext drawingContext, Pen pen)
-    {
-        PaintWalk(drawingContext, pen, DraftStroke());
-    }
-
     private void PaintWalk(DrawingContext drawingContext, Pen pen, GeometrySection section)
     {
         var points = section.Points;
@@ -129,6 +111,14 @@ public partial class SheetView
 
     private GeometrySection DraftStroke()
     {
+        if (DraftKind == BoxKind)
+        {
+            if (TryOpenBox(out var box))
+                return box;
+
+            return new GeometrySection();
+        }
+
         var section = new GeometrySection();
         foreach (var point in Draft.Points)
             section.Points.Add(point);
@@ -142,11 +132,7 @@ public partial class SheetView
         var liveThrough = _arcPhase == ArcEndPhase ? section.Points.Count - 1 : -1;
         var liveArc = liveThrough > 0 && _arcStartIndex >= 0 && _arcStartIndex + 1 == liveThrough;
         if (liveArc)
-        {
-            var arcStart = section.Points[_arcStartIndex];
-            var arcEnd = ArcEndHitsStart(rubber.X, rubber.Y) ? arcStart : rubber;
-            section.Points.Add(arcEnd);
-        }
+            section.Points.Add(rubber);
         else
         {
             var last = section.Points[^1];
@@ -168,10 +154,13 @@ public partial class SheetView
         return section;
     }
 
-    private bool TryOpenBox(out GeometryPoint first, out GeometryPoint opposite)
+    private bool TryOpenBox(out GeometrySection section)
     {
-        first = Draft.Points[0];
-        opposite = default;
+        section = new GeometrySection();
+        if (Draft.Points.Count < 1)
+            return false;
+
+        GeometryPoint opposite;
         if (Draft.Points.Count >= 2)
             opposite = Draft.Points[1];
         else if (!IsMouseOver)
@@ -182,12 +171,6 @@ public partial class SheetView
             opposite = BoxCorner(page.X, page.Y);
         }
 
-        var box = new GeometrySection();
-        return WriteBox(box, first, opposite);
-    }
-
-    private static Rect BoxRect(GeometryPoint first, GeometryPoint opposite)
-    {
-        return RectFromCorners(first.X, first.Y, opposite.X, opposite.Y);
+        return WriteBox(section, Draft.Points[0], opposite);
     }
 }
