@@ -144,7 +144,7 @@ src/Workbench.Editor/Paint/SheetView.MeasureCard.cs,261,7287,GeometryDraft,While
 src/Workbench.Editor/Paint/SheetView.Overlay.cs,490,15759,Page overlay,Overlay source bitmaps come from page show.
 src/Workbench.Editor/Paint/SheetView.OverlayCache.cs,99,2538,Overlay resident cache,
 src/Workbench.Editor/Paint/SheetView.OverlayCard.cs,104,3328,Overlay card,
-src/Workbench.Editor/Paint/SheetView.OverlayScale.cs,490,13687,Overlay scale,
+src/Workbench.Editor/Paint/SheetView.OverlayScale.cs,514,14489,Overlay scale,
 src/Workbench.Editor/Paint/SheetView.OverlayStretch.cs,247,7645,Overlay stretch,
 src/Workbench.Editor/Paint/SheetView.PaintConstants.cs,10,194,Paint constants,
 src/Workbench.Editor/Paint/SheetView.PaintDraft.cs,176,5324,GeometryDraft,The open draft and rubber-band are painted while recording

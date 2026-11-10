@@ -336,6 +336,30 @@ public partial class SheetView
             return false;
 
         var row = _overlayTarget.Row;
+        if (row.OverlayX1 is null
+            && row.OverlayY1 is null
+            && row.SheetX1 is null
+            && row.SheetY1 is null
+            && row.OverlayX2 is null
+            && row.OverlayY2 is null
+            && row.SheetX2 is null
+            && row.SheetY2 is null)
+        {
+            var source1 = new Point(0, 0);
+            var source2 = new Point(_overlayTarget.PixelWidth, 0);
+            var sheet1 = locked.Map(source1);
+            var sheet2 = locked.Map(source2);
+            overlayX1 = source1.X;
+            overlayY1 = source1.Y;
+            sheetX1 = sheet1.X;
+            sheetY1 = sheet1.Y;
+            overlayX2 = source2.X;
+            overlayY2 = source2.Y;
+            sheetX2 = sheet2.X;
+            sheetY2 = sheet2.Y;
+            return true;
+        }
+
         if (row.OverlayX1 is not double ox1
             || row.OverlayY1 is not double oy1
             || row.SheetX1 is not double sx1
