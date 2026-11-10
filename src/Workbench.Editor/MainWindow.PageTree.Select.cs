@@ -40,6 +40,18 @@ public partial class MainWindow
         e.Handled = true;
     }
 
+    private void SelectInstanceChild(PageTreeNode node)
+    {
+        if ((Keyboard.Modifiers & ModifierKeys.Control) != 0)
+        {
+            ToggleMarked(node);
+            return;
+        }
+
+        SelectOnly(node);
+        ChooseTreeItem(node);
+    }
+
     private void SelectOnly(PageTreeNode node)
     {
         if (PageTree.ItemsSource is IEnumerable<PageTreeNode> roots)

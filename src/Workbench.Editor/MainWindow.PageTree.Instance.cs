@@ -82,13 +82,11 @@ public partial class MainWindow
 
     private void OnInstanceClick(object sender, MouseButtonEventArgs e)
     {
-        _instanceReload = true;
         ShowInstanceChildren();
     }
 
     private void OnInstanceKey(object sender, KeyEventArgs e)
     {
-        _instanceReload = true;
         ShowInstanceChildren();
     }
 
@@ -115,14 +113,18 @@ public partial class MainWindow
 
         var structure = _instanceReload
             || !_instanceSeen
-            || !ReferenceEquals(sheet, _instanceLiveSheet)
             || !string.Equals(page, _instanceLivePage, StringComparison.Ordinal)
             || !string.Equals(armed, _instanceLiveArmed, StringComparison.Ordinal)
+            || (_instanceSeen && points < _instanceLivePoints);
+        var face = structure
+            || !ReferenceEquals(sheet, _instanceLiveSheet)
             || !string.Equals(tool, _instanceLiveTool, StringComparison.Ordinal)
             || !string.Equals(windowTool, _instanceLiveWindowTool, StringComparison.Ordinal)
-            || points != _instanceLivePoints;
-        var moved = band != _instanceLiveBand || bandX != _instanceLiveBandX || bandY != _instanceLiveBandY;
-        if (_instanceSeen && !structure && !moved)
+            || points != _instanceLivePoints
+            || band != _instanceLiveBand
+            || bandX != _instanceLiveBandX
+            || bandY != _instanceLiveBandY;
+        if (_instanceSeen && !face)
             return;
 
         _instanceApplying = true;
@@ -179,11 +181,14 @@ public partial class MainWindow
 
             var circle = new Ellipse
             {
-                Tag = node
+                Tag = node,
+                Fill = InstanceStartBrush,
+                IsHitTestVisible = true
             };
             circle.PreviewMouseLeftButtonDown += OnInstanceCircleClick;
             slot.Children.Add(circle);
             info.Circle = circle;
+            row.PreviewMouseLeftButtonDown += OnInstanceRowDown;
             FitSlotButton(slot, row);
         }
 
@@ -204,6 +209,25 @@ public partial class MainWindow
 
         if (info.Instance is not null)
             ApplyInstanceFace(node, info);
+    }
+
+    private void OnInstanceRowDown(object sender, MouseButtonEventArgs e)
+    {
+        if (e.ChangedButton != MouseButton.Left)
+            return;
+
+        if (sender is not Border row || row.DataContext is not PageTreeNode node)
+            return;
+
+        if (!_instanceNodes.ContainsKey(node) || _pageTreeEdit is not null)
+            return;
+
+        if (e.OriginalSource is DependencyObject source
+            && (source is Ellipse || FindAncestor<Ellipse>(source) is not null))
+            return;
+
+        SelectInstanceChild(node);
+        e.Handled = true;
     }
 
     private void OnInstanceCircleClick(object sender, MouseButtonEventArgs e)

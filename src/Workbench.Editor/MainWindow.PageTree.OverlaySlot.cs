@@ -130,6 +130,8 @@ public partial class MainWindow
         var height = Math.Max(0, row.ActualHeight - NodeSlotPad * 2);
         if (mark is Ellipse)
         {
+            mark.IsHitTestVisible = true;
+            slot.IsHitTestVisible = true;
             var diameter = Math.Min(width, height);
             mark.Width = diameter;
             mark.Height = diameter;
