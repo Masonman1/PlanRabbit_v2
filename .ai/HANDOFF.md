@@ -2,6 +2,6 @@
 
 ## Packet
 
-- A red square is painted at the SnapWinner whenever the winner is not the raw pointer.
-- Files: src/Workbench.Editor/Paint/SheetView.PaintDraft.cs, src/Workbench.Editor/Snap/SheetView.SnapCrossing.cs, files.csv, .ai/HANDOFF.md, .ai/STATUS.md
+- Before the first point, the armed tool snaps to stored edges and guidelines and paints the red square and the edge hover.
+- Files: src/Workbench.Editor/Snap/SheetView.SnapWinner.cs, src/Workbench.Editor/Paint/SheetView.PaintDraft.cs, src/Workbench.Editor/Paint/SheetView.PaintHover.cs, files.csv, .ai/HANDOFF.md, .ai/STATUS.md
 - Deviation: none

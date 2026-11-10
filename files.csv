@@ -147,8 +147,8 @@ src/Workbench.Editor/Paint/SheetView.OverlayCard.cs,104,3328,Overlay card,
 src/Workbench.Editor/Paint/SheetView.OverlayScale.cs,486,13497,Overlay scale,
 src/Workbench.Editor/Paint/SheetView.OverlayStretch.cs,244,7488,Overlay stretch,
 src/Workbench.Editor/Paint/SheetView.PaintConstants.cs,10,194,Paint constants,
-src/Workbench.Editor/Paint/SheetView.PaintDraft.cs,157,4937,GeometryDraft,The open draft and rubber-band are painted while recording
-src/Workbench.Editor/Paint/SheetView.PaintHover.cs,115,3072,Edge hover,While recording is off a pointer within 8 view pixels of one stored edge paints a static orange dash on that segment
+src/Workbench.Editor/Paint/SheetView.PaintDraft.cs,166,5237,GeometryDraft,The open draft and rubber-band are painted while recording
+src/Workbench.Editor/Paint/SheetView.PaintHover.cs,118,3162,Edge hover,While recording is off a pointer within 8 view pixels of one stored edge paints a static orange dash on that segment
 src/Workbench.Editor/Paint/SheetView.PaintHoverNotes.cs,189,5788,Hover notes,
 src/Workbench.Editor/Paint/SheetView.PaintSections.cs,325,9233,GeometrySection,Stored sections are painted from the loaded Geometry rows
 src/Workbench.Editor/Paint/SheetView.PaintSelectWindow.cs,33,990,Selection window paint,
@@ -212,7 +212,7 @@ src/Workbench.Editor/Snap/SheetView.Snap.cs,6,112,GeometrySection,Vertex snap is
 src/Workbench.Editor/Snap/SheetView.SnapCandidates.cs,126,3406,Snap candidates,The list is the geometry the stroke just drew
 src/Workbench.Editor/Snap/SheetView.SnapCrossing.cs,22,472,GeometrySection,If no vertex is inside range two green guidelines that cross inside it store the crossing
 src/Workbench.Editor/Snap/SheetView.SnapEdge.cs,83,2110,GeometrySection,A rubber-band or green guideline that meets a stored edge inside the range stores that meeting
-src/Workbench.Editor/Snap/SheetView.SnapWinner.cs,356,10676,GeometryDraft,"One method owns the snap. Click, move, box, and arc call it."
+src/Workbench.Editor/Snap/SheetView.SnapWinner.cs,408,12225,GeometryDraft,"One method owns the snap. Click, move, box, and arc call it."
 src/Workbench.Editor/Tool/MainWindow.ToolArm.cs,43,943,GeometryDraft,Linear tool arm sets the armed tool and starts a new draft
 src/Workbench.Editor/Tool/MainWindow.ToolDisarm.cs,53,1176,GeometryDraft,Esc while armed disarms the tool and drops the draft
 src/Workbench.Editor/Tool/MainWindow.ToolPick.cs,226,6191,GeometryDraft,The Linear button opens a pick of the default linear tool then custom linear tools by name; Cancel leaves the tool that was already armed and writes nothing

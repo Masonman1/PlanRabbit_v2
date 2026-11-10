@@ -126,7 +126,12 @@ public partial class SheetView
     {
         meeting = default;
         if (Draft.Points.Count < 1)
-            return false;
+        {
+            if (ArmedToolId != LinearToolId)
+                return false;
+
+            return TryWinnerNearestEdge(x, y, candidates, out meeting);
+        }
 
         var origin = Draft.Points[^1];
         var dx = x - origin.X;
@@ -164,6 +169,53 @@ public partial class SheetView
                 candidate.End,
                 ref nearest,
                 ref nearestDistance);
+        }
+
+        if (nearest is not GeometryPoint found)
+            return false;
+
+        meeting = found;
+        return true;
+    }
+
+    private bool TryWinnerNearestEdge(
+        double x,
+        double y,
+        IReadOnlyList<SnapCandidate> candidates,
+        out GeometryPoint meeting)
+    {
+        meeting = default;
+        GeometryPoint? nearest = null;
+        var nearestDistance = double.PositiveInfinity;
+        foreach (var candidate in candidates)
+        {
+            if (candidate.Kind == SnapCandidateKind.Edge)
+            {
+                var ex = candidate.End.X - candidate.Start.X;
+                var ey = candidate.End.Y - candidate.Start.Y;
+                if (!TryClosestOnEdge(x, y, candidate.Start, ex, ey, out var hit))
+                    continue;
+
+                NoteMeeting(x, y, hit, ref nearest, ref nearestDistance);
+                continue;
+            }
+
+            if (candidate.Kind != SnapCandidateKind.Arc)
+                continue;
+
+            if (!GeometryLength.TrySweep(
+                    x,
+                    y,
+                    candidate.Start,
+                    candidate.Through,
+                    candidate.End,
+                    out var arcHit,
+                    out _,
+                    out _,
+                    out _))
+                continue;
+
+            NoteMeeting(x, y, arcHit, ref nearest, ref nearestDistance);
         }
 
         if (nearest is not GeometryPoint found)

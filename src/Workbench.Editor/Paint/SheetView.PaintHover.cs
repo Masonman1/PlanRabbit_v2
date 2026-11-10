@@ -37,7 +37,10 @@ public partial class SheetView
 
     private void PaintHover(DrawingContext drawingContext)
     {
-        if (ArmedToolId.Length > 0 || _paste is { Armed: true })
+        if (_paste is { Armed: true })
+            return;
+
+        if (ArmedToolId.Length > 0 && (ArmedToolId != LinearToolId || Draft.Points.Count > 0))
             return;
 
         if (!IsMouseOver)

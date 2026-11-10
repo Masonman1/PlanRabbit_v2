@@ -35,6 +35,7 @@ public partial class SheetView
         if (Draft.Points.Count == 0)
         {
             NotePaintedDraft();
+            PaintCrossingMark(drawingContext);
             return;
         }
 
@@ -77,7 +78,15 @@ public partial class SheetView
             return;
 
         var page = ViewToPage(Mouse.GetPosition(this));
-        if (CrossingMark(page.X, page.Y) is not GeometryPoint crossing)
+        var snapped = CrossingMark(page.X, page.Y);
+        if (snapped is null && Draft.Points.Count == 0)
+        {
+            var winner = SnapWinner(page.X, page.Y);
+            if (winner.X != page.X || winner.Y != page.Y)
+                snapped = winner;
+        }
+
+        if (snapped is not GeometryPoint crossing)
             return;
 
         var scale = ViewScale();
