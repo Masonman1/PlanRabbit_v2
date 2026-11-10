@@ -30,30 +30,7 @@ public partial class GeometryStore
         foreach (var flag in flags)
             section.EdgeFlags.Add(flag != 0);
 
-        if (StoredFivePointBox(section))
-        {
-            section.Points.RemoveAt(4);
-            section.Closed = true;
-        }
-        else if (section.Points.Count >= 2 && section.Points[0] == section.Points[section.Points.Count - 1])
-            section.Closed = true;
-
         return section;
-    }
-
-    private static bool StoredFivePointBox(GeometrySection section)
-    {
-        var points = section.Points;
-        if (points.Count != 5 || section.EdgeFlags.Count != 0)
-            return false;
-
-        var first = points[0];
-        var opposite = points[2];
-        if (first.X == opposite.X || first.Y == opposite.Y || first != points[4])
-            return false;
-
-        return points[1] == new GeometryPoint(opposite.X, first.Y)
-            && points[3] == new GeometryPoint(first.X, opposite.Y);
     }
 
     private sealed class SectionRow

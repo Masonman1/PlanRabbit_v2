@@ -12,7 +12,7 @@ public static class GeometryLength
 
         var flags = section.EdgeFlags;
         double paperInches = 0;
-        foreach (var step in Walk(points, flags))
+        foreach (var step in Walk(points, flags, section.Closed))
         {
             if (step.Arc)
             {
@@ -20,15 +20,16 @@ public static class GeometryLength
                 continue;
             }
 
-            paperInches += ChordInches(points[step.Edge], points[step.Edge + 1]);
+            var end = step.Edge + 1 < points.Count ? points[step.Edge + 1] : points[0];
+            paperInches += ChordInches(points[step.Edge], end);
         }
 
         return paperInches * feetPerPaperInch;
     }
 
-    public static EdgeWalk Walk(IReadOnlyList<GeometryPoint> points, IReadOnlyList<bool> flags)
+    public static EdgeWalk Walk(IReadOnlyList<GeometryPoint> points, IReadOnlyList<bool> flags, bool closed = false)
     {
-        return new EdgeWalk(points, flags);
+        return new EdgeWalk(points, flags, closed);
     }
 
     public static bool ArcEdgePair(IReadOnlyList<bool> flags, int edge)
@@ -314,12 +315,14 @@ public static class GeometryLength
     {
         private readonly IReadOnlyList<GeometryPoint> _points;
         private readonly IReadOnlyList<bool> _flags;
+        private readonly bool _closed;
         private int _index;
 
-        public EdgeWalk(IReadOnlyList<GeometryPoint> points, IReadOnlyList<bool> flags)
+        public EdgeWalk(IReadOnlyList<GeometryPoint> points, IReadOnlyList<bool> flags, bool closed)
         {
             _points = points;
             _flags = flags;
+            _closed = closed;
             _index = 0;
             Edge = 0;
             Arc = false;
@@ -338,12 +341,20 @@ public static class GeometryLength
 
         public bool MoveNext()
         {
-            if (_points.Count - 1 <= _index)
+            if (_index < _points.Count - 1)
+            {
+                Edge = _index;
+                Arc = _index + 2 < _points.Count && ArcEdgePair(_flags, _index);
+                _index += Arc ? 2 : 1;
+                return true;
+            }
+
+            if (!_closed || _points.Count < 3 || _index != _points.Count - 1)
                 return false;
 
-            Edge = _index;
-            Arc = _index + 2 < _points.Count && ArcEdgePair(_flags, _index);
-            _index += Arc ? 2 : 1;
+            Edge = _points.Count - 1;
+            Arc = false;
+            _index = _points.Count;
             return true;
         }
     }

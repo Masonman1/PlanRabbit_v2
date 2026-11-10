@@ -12,14 +12,14 @@ public partial class GeometryStore
         using var transaction = connection.BeginTransaction();
 
         var rows = connection.Query<StoredSectionRow>(
-            "SELECT Id, PageId, Length FROM GeometrySection WHERE InstanceId = @instanceId ORDER BY Id",
+            "SELECT Id, PageId, Length, Closed FROM GeometrySection WHERE InstanceId = @instanceId ORDER BY Id",
             new { instanceId },
             transaction);
 
         long? match = null;
         foreach (var row in rows)
         {
-            if (row.PageId != section.PageId || row.Length != section.Length)
+            if (row.PageId != section.PageId || row.Length != section.Length || (row.Closed != 0) != section.Closed)
                 continue;
             if (!SamePoints(connection, transaction, row.Id, section))
                 continue;
@@ -117,6 +117,8 @@ public partial class GeometryStore
         public string PageId { get; set; } = "";
 
         public double Length { get; set; }
+
+        public long Closed { get; set; }
     }
 
     private sealed class PointMatchRow
