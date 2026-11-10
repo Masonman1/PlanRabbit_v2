@@ -173,4 +173,23 @@ public partial class SheetView
 
         return WriteBox(section, Draft.Points[0], opposite);
     }
+
+    public double OpenDraftLength(GeometryInstance instance, string pageId)
+    {
+        if (instance is null || string.IsNullOrEmpty(instance.Id) || string.IsNullOrEmpty(pageId))
+            return 0;
+
+        if (ArmedToolId != LinearToolId || Draft.Points.Count == 0)
+            return 0;
+
+        var draftPage = ScalePageId();
+        if (draftPage.Length == 0 || draftPage != pageId)
+            return 0;
+
+        var armed = FinishInstance();
+        if (armed is null || armed.Id != instance.Id)
+            return 0;
+
+        return GeometryLength.Feet(DraftStroke(), FeetPerPaperInch(pageId));
+    }
 }

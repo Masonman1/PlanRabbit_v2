@@ -15,6 +15,7 @@ public partial class MainWindow
             sum += section.Length;
         }
 
+        sum += Sheet.OpenDraftLength(instance, LastPage.ShownPage());
         return sum;
     }
 }
