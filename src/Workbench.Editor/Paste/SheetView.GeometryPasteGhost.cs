@@ -119,7 +119,8 @@ public sealed partial class GeometryPaste
         var copy = new GeometrySection
         {
             PageId = section.PageId,
-            Length = section.Length
+            Length = section.Length,
+            Closed = section.Closed
         };
         foreach (var point in section.Points)
             copy.Points.Add(point);
@@ -178,31 +179,105 @@ public partial class SheetView
             grid.Children.Add(_pasteGhost);
         }
 
-        _paste.Translate(pointer, out var dx, out var dy);
-        var geometry = new PathGeometry();
-        foreach (var section in _paste.Sections)
-        {
-            if (section.Points.Count < 2)
-                continue;
+        _pasteGhost.Data = PasteGhostGeometry(pointer);
+        _pasteGhost.Visibility = Visibility.Visible;
+    }
 
-            var start = section.Points[0];
-            var figure = new PathFigure
+    private Geometry PasteGhostGeometry(GeometryPoint pointer)
+    {
+        var paste = _paste;
+        if (paste is null)
+            return new PathGeometry();
+
+        paste.Translate(pointer, out var dx, out var dy);
+        var geometry = new PathGeometry();
+        var ellipses = new List<EllipseGeometry>();
+        foreach (var section in paste.Sections)
+            AppendPasteSection(geometry, ellipses, section, dx, dy);
+
+        if (ellipses.Count == 0)
+            return geometry;
+
+        var group = new GeometryGroup();
+        group.Children.Add(geometry);
+        foreach (var ellipse in ellipses)
+            group.Children.Add(ellipse);
+        return group;
+    }
+
+    private void AppendPasteSection(
+        PathGeometry geometry,
+        List<EllipseGeometry> ellipses,
+        GeometrySection section,
+        double dx,
+        double dy)
+    {
+        var points = section.Points;
+        if (points.Count < 2)
+            return;
+
+        PathFigure? figure = null;
+        foreach (var step in GeometryLength.Walk(points, section.EdgeFlags, section.Closed))
+        {
+            if (step.Arc)
             {
-                StartPoint = PastePageToView(start.X + dx, start.Y + dy),
-                IsClosed = false,
-                IsFilled = false
-            };
-            for (var i = 1; i < section.Points.Count; i++)
-            {
-                var point = section.Points[i];
-                figure.Segments.Add(new LineSegment(PastePageToView(point.X + dx, point.Y + dy), true));
+                figure = null;
+                var start = PasteGhostPoint(points[step.Edge], dx, dy);
+                var through = PasteGhostPoint(points[step.Edge + 1], dx, dy);
+                var end = PasteGhostPoint(points[step.Edge + 2], dx, dy);
+                if (start.X == end.X && start.Y == end.Y)
+                {
+                    if (TryFullCircle(start, through, out var center, out var radius))
+                        ellipses.Add(new EllipseGeometry(center, radius, radius));
+                    continue;
+                }
+
+                if (TryArcGeometry(start, through, end, out var arc))
+                {
+                    foreach (var arcFigure in arc.Figures)
+                    {
+                        var copy = new PathFigure { StartPoint = arcFigure.StartPoint };
+                        foreach (var segment in arcFigure.Segments)
+                            copy.Segments.Add((PathSegment)segment.Clone());
+                        geometry.Figures.Add(copy);
+                    }
+
+                    continue;
+                }
+
+                AppendPasteLine(geometry, ref figure, start, through);
+                AppendPasteLine(geometry, ref figure, through, end);
+                continue;
             }
 
+            var lineStart = PasteGhostPoint(points[step.Edge], dx, dy);
+            var endIndex = step.Edge + 1 < points.Count ? step.Edge + 1 : 0;
+            AppendPasteLine(geometry, ref figure, lineStart, PasteGhostPoint(points[endIndex], dx, dy));
+        }
+    }
+
+    private static void AppendPasteLine(
+        PathGeometry geometry,
+        ref PathFigure? figure,
+        GeometryPoint start,
+        GeometryPoint end)
+    {
+        if (figure is null)
+        {
+            figure = new PathFigure
+            {
+                StartPoint = new Point(start.X, start.Y)
+            };
             geometry.Figures.Add(figure);
         }
 
-        _pasteGhost.Data = geometry;
-        _pasteGhost.Visibility = Visibility.Visible;
+        figure.Segments.Add(new LineSegment(new Point(end.X, end.Y), true));
+    }
+
+    private GeometryPoint PasteGhostPoint(GeometryPoint point, double dx, double dy)
+    {
+        var view = PastePageToView(point.X + dx, point.Y + dy);
+        return new GeometryPoint(view.X, view.Y);
     }
 
     protected override void OnMouseMove(MouseEventArgs e)

@@ -18,7 +18,8 @@ public partial class SheetView
 
         var section = new GeometrySection
         {
-            PageId = pageId
+            PageId = pageId,
+            Closed = _circleClosed
         };
         if (DraftKind == BoxKind && Draft.Points.Count == 2)
             AddBoxCorners(section);

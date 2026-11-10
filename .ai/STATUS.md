@@ -1,4 +1,4 @@
-Last completed: Editor callers use the shared walk; five-point residuals removed
-Next allowed: Paste and circle write the Closed value the reader expects
-Files: src/Workbench.Editor/Paint/SheetView.PaintSections.cs, src/Workbench.Editor/Paint/SheetView.PaintDraft.cs, src/Workbench.Editor/Paint/SheetView.PaintSnapNotes.cs, src/Workbench.Editor/Paint/SheetView.PaintHoverNotes.cs, src/Workbench.Editor/Select/SheetView.GeometrySelectClick.cs, src/Workbench.Editor/Select/SheetView.GeometryVertexDrag.cs, src/Workbench.Editor/Select/SheetView.GeometryPointInsert.cs, src/Workbench.Editor/Paint/SheetView.MeasureCard.cs, files.csv, .ai/HANDOFF.md, .ai/STATUS.md
+Last completed: Paste and circle write the Closed value the reader expects
+Next allowed: Schema Ensure*/ALTER paths removed so a missing table fails
+Files: src/Workbench.Editor/Record/SheetView.GeometryRecordCircle.cs, src/Workbench.Editor/Record/SheetView.GeometryFinishClick.cs, src/Workbench.Editor/Paste/SheetView.GeometryPasteGhost.cs, src/Workbench.Editor/Paste/GeometryPaste.Place.cs, src/Workbench.Editor/Select/SheetView.GeometryContext.cs, files.csv, .ai/HANDOFF.md, .ai/STATUS.md
 Deviation: none

@@ -12,7 +12,8 @@ public sealed partial class GeometryPaste
         {
             var copy = new GeometrySection
             {
-                PageId = pageId ?? ""
+                PageId = pageId ?? "",
+                Closed = section.Closed
             };
             foreach (var point in section.Points)
                 copy.Points.Add(new GeometryPoint(point.X + dx, point.Y + dy));

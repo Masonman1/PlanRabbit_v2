@@ -13,12 +13,9 @@ public partial class SheetView
         if (_arcStartIndex < 0 || _arcStartIndex >= Draft.Points.Count)
             return false;
 
-        var start = Draft.Points[_arcStartIndex];
         if (!ArcEndHitsStart(x, y))
             return false;
 
-        Draft.Points.Add(start);
-        RememberArcEnd(Draft.Points.Count - 1);
         _arcPhase = 0;
         _circleClosed = true;
         Draft.RubberBandEnd = null;

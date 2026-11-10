@@ -155,11 +155,11 @@ src/Workbench.Editor/Paint/SheetView.PaintSelectWindow.cs,33,990,Selection windo
 src/Workbench.Editor/Paint/SheetView.PaintSnapNotes.cs,123,3583,Snap notes,
 src/Workbench.Editor/Paint/SheetView.PaintVertices.cs,42,1502,GeometrySection,Vertex marks are painted for every Geometry point
 src/Workbench.Editor/Paste/CopyDialog.cs,188,5043,GeometryInstance,Copy or Ctrl+C with sections selected opens same-instance or new-instance; Cancel writes nothing
-src/Workbench.Editor/Paste/GeometryPaste.Place.cs,27,742,Paste section build,
+src/Workbench.Editor/Paste/GeometryPaste.Place.cs,28,783,Paste section build,
 src/Workbench.Editor/Paste/SheetView.GeometryPasteCancel.cs,23,452,GeometryPaste,Esc drops the ghost and writes nothing; sections already placed stay
 src/Workbench.Editor/Paste/SheetView.GeometryPasteClick.cs,92,2466,GeometryPaste,A left click pastes and drops the ghost. Ctrl+click pastes and keeps the ghost armed.
 src/Workbench.Editor/Paste/SheetView.GeometryPasteCorner.cs,55,1162,GeometryPaste,Ctrl cycles the paste corner; a held Ctrl does not cycle
-src/Workbench.Editor/Paste/SheetView.GeometryPasteGhost.cs,253,6990,GeometryPaste,The ghost follows the pointer and is not stored
+src/Workbench.Editor/Paste/SheetView.GeometryPasteGhost.cs,328,9614,GeometryPaste,The ghost follows the pointer and is not stored
 src/Workbench.Editor/Paste/SheetView.GeometryPasteKey.cs,64,1606,GeometryPaste,Ctrl+V writes one paste at the pointer and leaves the ghost armed
 src/Workbench.Editor/Paste/SheetView.GeometryPasteNew.cs,55,1481,GeometryStore.WriteInstance,"New-instance paste creates an instance copies the bag once and names it the source name plus "" copy"""
 src/Workbench.Editor/Paste/SheetView.GeometryPastePage.cs,83,2017,GeometryPaste,Changing pages leaves the paste armed and the placed copy uses the open page
@@ -168,12 +168,12 @@ src/Workbench.Editor/Paste/SheetView.PasteLoop.cs,41,1024,PasteLoop,
 src/Workbench.Editor/Properties/InstanceSheet.Length.cs,39,780,GeometryBag,The first row of the instance sheet is Length; its value and formula are blank and cannot be edited; its result is the stored length
 src/Workbench.Editor/Properties/InstanceSheet.Save.cs,12,241,GeometryBag,Save writes the bag values only; it does not write the catalog and does not change the section points or edges
 src/Workbench.Editor/Properties/InstanceSheet.cs,45,1018,GeometryBag,Instance sheet shows bag values as editable and definition formulas as display-only
-src/Workbench.Editor/Record/SheetView.GeometryFinishClick.cs,197,5531,GeometryStore.WriteSection,Double-click or Enter finishes the draft and writes one section
+src/Workbench.Editor/Record/SheetView.GeometryFinishClick.cs,198,5567,GeometryStore.WriteSection,Double-click or Enter finishes the draft and writes one section
 src/Workbench.Editor/Record/SheetView.GeometryFinishLastPoint.cs,53,1650,GeometryDraft,Double-click drops one last point that sits within 5 view pixels of the point before it unless that point ends an arc
 src/Workbench.Editor/Record/SheetView.GeometryRecordArc.cs,135,3276,GeometryDraft,Press A while freehand and at least one vertex is stored; the next click is an arc through-point and the click after that is the end
 src/Workbench.Editor/Record/SheetView.GeometryRecordBox.cs,56,1432,GeometryDraft,A box stores the first click as one corner; the next click stores the opposite corner and finishes; a flat box is refused
 src/Workbench.Editor/Record/SheetView.GeometryRecordCancel.cs,14,273,GeometryDraft,Esc disarms the tool and drops the open draft with no write
-src/Workbench.Editor/Record/SheetView.GeometryRecordCircle.cs,37,999,GeometryDraft,An end on the start stores a full circle and finishes
+src/Workbench.Editor/Record/SheetView.GeometryRecordCircle.cs,34,868,GeometryDraft,An end on the start stores a full circle and finishes
 src/Workbench.Editor/Record/SheetView.GeometryRecordClick.cs,63,1663,GeometryDraft,Left-click on the sheet adds one point to the open draft
 src/Workbench.Editor/Record/SheetView.GeometryRecordMove.cs,75,2266,GeometryDraft,Pointer move while recording draws the rubber-band from the last point
 src/Workbench.Editor/Record/SheetView.GeometryRecordTyped.cs,223,6351,GeometryDraft,An arrow key opens Add Line; OK adds one point from the last point by the typed distance and angle
@@ -186,7 +186,7 @@ src/Workbench.Editor/Select/SheetView.ClosestOnEdge.cs,26,621,ClosestOnEdge,
 src/Workbench.Editor/Select/SheetView.ContextMenu.cs,19,511,OpenContextMenu,
 src/Workbench.Editor/Select/SheetView.EdgeHit.cs,22,559,EdgeHit,
 src/Workbench.Editor/Select/SheetView.FlagSplit.cs,27,697,FlagSplit,
-src/Workbench.Editor/Select/SheetView.GeometryContext.cs,180,5274,GeometrySection,Right-click a vertex and choose Delete point or Break; Break splits the section into two pieces that share that point
+src/Workbench.Editor/Select/SheetView.GeometryContext.cs,181,5356,GeometrySection,Right-click a vertex and choose Delete point or Break; Break splits the section into two pieces that share that point
 src/Workbench.Editor/Select/SheetView.GeometryDeleteKey.cs,158,4338,GeometryStore.DeleteSection,Delete key removes all selected sections
 src/Workbench.Editor/Select/SheetView.GeometryEdgeContext.cs,162,4815,GeometrySection,Right-click an edge and choose Add point or Add arc point
 src/Workbench.Editor/Select/SheetView.GeometryPointEdit.cs,193,5163,GeometrySection,Double-click a vertex deletes that point; a section left with fewer than two points is removed

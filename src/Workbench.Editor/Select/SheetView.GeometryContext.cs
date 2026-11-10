@@ -142,7 +142,8 @@ public partial class SheetView
     {
         var piece = new GeometrySection
         {
-            PageId = source.PageId
+            PageId = source.PageId,
+            Closed = source.Closed && from == 0 && to == source.Points.Count - 1
         };
         for (var i = from; i <= to; i++)
             piece.Points.Add(source.Points[i]);
