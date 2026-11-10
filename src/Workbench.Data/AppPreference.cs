@@ -5,10 +5,6 @@ namespace Workbench.Data;
 
 public partial class AppPreference
 {
-    public const string SlopKey = "slop";
-
-    public const string DwellKey = "dwell";
-
     public const string LastStoreKey = "last-store";
 
     public const string LastJobKey = "last-job";
@@ -32,7 +28,7 @@ public partial class AppPreference
             "SELECT Key, Value FROM Preference WHERE Key = @Key",
             new { Key = key });
         if (row is null)
-            return new Preference { Key = key, Value = Default(key) };
+            throw new InvalidOperationException("Preference is missing.");
 
         return row;
     }
@@ -61,19 +57,5 @@ public partial class AppPreference
             WHERE Key = @Key
             """,
             preference);
-    }
-
-    private static string Default(string key)
-    {
-        if (key == SnapPointsKey)
-            return "1";
-
-        if (key == SlopKey)
-            return "10";
-
-        if (key == DwellKey)
-            return "400";
-
-        return "";
     }
 }

@@ -6,6 +6,6 @@
 
 ## Packet
 
-- Overlay and page null/non-finite normalizations removed.
-- Files: src/Workbench.Editor/Paint/OverlayPlacement.cs, src/Workbench.Editor/Paint/SheetView.Overlay.cs, src/Workbench.Editor/Paint/SheetView.OverlayScale.cs, src/Workbench.Editor/Paint/SheetView.OverlayStretch.cs, src/Workbench.Editor/Page/PageFitPan.cs, src/Workbench.Editor/Page/LevelPage.cs, files.csv, .ai/HANDOFF.md, .ai/STATUS.md
+- Catalog and job-open exception and missing-key fallbacks are removed.
+- Files: src/Workbench.Data/AppCatalog.Open.cs, src/Workbench.Data/JobStore.Open.cs, src/Workbench.Data/JobNumber.Next.cs, src/Workbench.Data/PageStore.Delete.cs, src/Workbench.Data/JobStore.State.cs, src/Workbench.Data/AppPreference.cs, src/Workbench.Editor/Job/NewJob.xaml.cs, files.csv, .ai/HANDOFF.md, .ai/STATUS.md
 - Deviation: none

@@ -16,15 +16,8 @@ public partial class NewJob : Window
     {
         InitializeComponent();
         PdfList.ItemsSource = _pdfs;
-        try
-        {
-            LoadStores();
-            NumberBox.Text = new JobNumber().Next().ToString(CultureInfo.InvariantCulture);
-        }
-        catch (Exception error)
-        {
-            Refusal.Text = error.Message;
-        }
+        LoadStores();
+        NumberBox.Text = new JobNumber().Next().ToString(CultureInfo.InvariantCulture);
     }
 
     public string Folder { get; private set; } = "";
@@ -79,15 +72,7 @@ public partial class NewJob : Window
         if (string.IsNullOrWhiteSpace(fileName))
             return;
 
-        string full;
-        try
-        {
-            full = Path.GetFullPath(fileName);
-        }
-        catch (Exception error) when (error is ArgumentException or NotSupportedException or PathTooLongException or IOException)
-        {
-            return;
-        }
+        var full = Path.GetFullPath(fileName);
 
         if (!full.EndsWith(".pdf", StringComparison.OrdinalIgnoreCase))
             return;
@@ -143,12 +128,12 @@ public partial class NewJob : Window
             Pdfs = _pdfs.ToList();
             DialogResult = true;
         }
-        catch (Exception error)
+        catch (Exception)
         {
             if (blank && created is not null)
                 MainWindow.DeleteNewFolder(created);
 
-            Refusal.Text = error.Message;
+            throw;
         }
     }
 

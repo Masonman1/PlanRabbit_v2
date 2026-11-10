@@ -31,7 +31,9 @@ public partial class PageStore
         var filePath = connection.ExecuteScalar<string>(
             "SELECT FilePath FROM Page WHERE Id = @pageId",
             new { pageId },
-            transaction) ?? "";
+            transaction);
+        if (string.IsNullOrEmpty(filePath))
+            throw new InvalidOperationException("Page file is missing.");
 
         RemoveGeometry(connection, transaction, pageId);
         var removed = connection.Execute(

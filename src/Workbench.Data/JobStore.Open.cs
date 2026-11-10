@@ -68,16 +68,7 @@ public partial class JobStore
         var held = _held;
         _held = null;
         _openFolder = "";
-        if (held is null)
-            return;
-
-        try
-        {
-            held.Dispose();
-        }
-        catch (Exception error) when (error is SqliteException or IOException)
-        {
-        }
+        held?.Dispose();
     }
 
     public JobRecord ReadHeader()
@@ -279,20 +270,7 @@ public partial class JobStore
     private static List<JobRecord> ReadStore(string storePath)
     {
         var found = new List<JobRecord>();
-        if (!Directory.Exists(storePath))
-            return found;
-
-        IEnumerable<string> children;
-        try
-        {
-            children = Directory.EnumerateDirectories(storePath, "*", SearchOption.TopDirectoryOnly).ToList();
-        }
-        catch (Exception error) when (error is IOException or UnauthorizedAccessException)
-        {
-            return found;
-        }
-
-        foreach (var jobPath in children)
+        foreach (var jobPath in Directory.EnumerateDirectories(storePath, "*", SearchOption.TopDirectoryOnly))
         {
             if (string.Equals(Leaf(jobPath), "_deleted", StringComparison.OrdinalIgnoreCase))
                 continue;
@@ -300,18 +278,12 @@ public partial class JobStore
             if (!CanOpen(jobPath))
                 continue;
 
-            try
+            foreach (var row in ReadJobs(jobPath))
             {
-                foreach (var row in ReadJobs(jobPath))
-                {
-                    row.FolderPath = Path.GetFullPath(jobPath);
-                    row.StorePath = storePath;
-                    FillCreated(row);
-                    found.Add(row);
-                }
-            }
-            catch (Exception error) when (error is ArgumentException or NotSupportedException or PathTooLongException or IOException)
-            {
+                row.FolderPath = Path.GetFullPath(jobPath);
+                row.StorePath = storePath;
+                FillCreated(row);
+                found.Add(row);
             }
         }
 
@@ -321,22 +293,16 @@ public partial class JobStore
     private static List<JobRecord> ReadJobs(string jobPath)
     {
         var rows = new List<JobRecord>();
-        try
-        {
-            using var connection = Connect(jobPath, write: false);
-            RequireColumns(connection, null, "Job", "Number", "Name", "Description", "CreatedUtc", "FolderPath");
+        using var connection = Connect(jobPath, write: false);
+        RequireColumns(connection, null, "Job", "Number", "Name", "Description", "CreatedUtc", "FolderPath");
 
-            foreach (var row in connection.Query<JobRecord>(
-                "SELECT Number, Name, Description, CreatedUtc, FolderPath FROM Job"))
-            {
-                row.Name ??= "";
-                row.Description ??= "";
-                row.CreatedUtc ??= "";
-                rows.Add(row);
-            }
-        }
-        catch (Exception error) when (error is SqliteException or IOException or UnauthorizedAccessException)
+        foreach (var row in connection.Query<JobRecord>(
+            "SELECT Number, Name, Description, CreatedUtc, FolderPath FROM Job"))
         {
+            row.Name ??= "";
+            row.Description ??= "";
+            row.CreatedUtc ??= "";
+            rows.Add(row);
         }
 
         return rows;

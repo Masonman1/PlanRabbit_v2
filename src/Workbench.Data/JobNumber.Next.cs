@@ -42,9 +42,6 @@ public partial class JobNumber
 
     private static IEnumerable<long> StoredNumbers(string storePath)
     {
-        if (!Directory.Exists(storePath))
-            yield break;
-
         foreach (var jobPath in Directory.EnumerateDirectories(storePath, "*", SearchOption.TopDirectoryOnly))
         {
             if (!IsJob(jobPath))

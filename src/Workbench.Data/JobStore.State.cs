@@ -20,7 +20,7 @@ public partial class JobStore
             VALUES (@Key, @Value)
             ON CONFLICT(Key) DO UPDATE SET Value = excluded.Value
             """,
-            new { Key = key, Value = value ?? "" });
+            new { Key = key, Value = value });
     }
 
     public string? ReadState(string key)

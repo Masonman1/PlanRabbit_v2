@@ -1,12 +1,12 @@
 Path,Lines,Size,Owns,Job
 src/Workbench.Data/AppCatalog.Items.cs,132,4206,ItemTemplate,ItemTemplate and ItemTemplateBag; a change pushes to every live Item with that TemplateId
 src/Workbench.Data/AppCatalog.Keys.cs,95,2777,PropertyKey,PropertyKey and Definition tables live in the app catalog; definitions are looked up not copied
-src/Workbench.Data/AppCatalog.Open.cs,132,4648,Store,Default store is %LocalAppData%\PlanRabbit\Jobs; created on catalog open; cannot be removed
+src/Workbench.Data/AppCatalog.Open.cs,110,4015,Store,Default store is %LocalAppData%\PlanRabbit\Jobs; created on catalog open; cannot be removed
 src/Workbench.Data/AppCatalog.Project.cs,80,2250,ProjectTemplate,ProjectTemplate and ProjectTemplatePrice; New Job copies once; save pushes missing keys only
 src/Workbench.Data/AppCatalog.Tools.cs,68,1893,ToolTemplate,ToolTemplate and ToolBag; one default per kind; custom is a named copy; first finish copies ToolBag once into GeometryBag
 src/Workbench.Data/AppPreference.Invert.cs,22,389,Invert preference,
 src/Workbench.Data/AppPreference.Snap.cs,22,402,Preference,Snap on/off is a Preference key; missing or non-zero means on
-src/Workbench.Data/AppPreference.cs,79,1803,Preference,Preference holds snap slop dwell last store and last job; missing key uses the hard-coded default
+src/Workbench.Data/AppPreference.cs,61,1472,Preference,Preference holds snap slop dwell last store and last job; missing key uses the hard-coded default
 src/Workbench.Data/AppStore.Registry.cs,123,3909,Store,Store list and last store live in the app catalog; Documents store is default and cannot be removed; cloud-sync paths are refused
 src/Workbench.Data/Assembly.Write.cs,103,3252,Assembly,Assembly is a child of GeometryInstance and owns AssemblyBag; bag is copied once
 src/Workbench.Data/Class1.cs,6,61,,
@@ -29,19 +29,19 @@ src/Workbench.Data/Ingest.WriteParallel.cs,362,10980,Parallel page raster,
 src/Workbench.Data/Ingest.WriteTiff.cs,376,12496,Page,Each page is written as one 200 DPI TIFF under pages; single-strip PackBits; 8-bit palette; raw palette sidecar; white flatten; rotation stored not reapplied; scale unset
 src/Workbench.Data/Item.Write.cs,98,3105,Item,Item is a child of Assembly; TemplateId points at ItemTemplate; ItemBag holds live values
 src/Workbench.Data/JobFolder.Ensure.cs,86,2971,Job,A job is one folder with project.sqlite plus plans and pages; stamps and exports are created but not required to open
-src/Workbench.Data/JobNumber.Next.cs,100,2763,Job,Job numbers are global across stores; first is 1000; next is one past the highest positive; gaps stay unused
+src/Workbench.Data/JobNumber.Next.cs,97,2695,Job,Job numbers are global across stores; first is 1000; next is one past the highest positive; gaps stay unused
 src/Workbench.Data/JobSqlite.cs,21,594,TableExists,
 src/Workbench.Data/JobStore.Cloud.cs,106,3147,cloud-path checks,
 src/Workbench.Data/JobStore.Move.cs,370,10993,,
-src/Workbench.Data/JobStore.Open.cs,435,12624,,
+src/Workbench.Data/JobStore.Open.cs,401,11688,,
 src/Workbench.Data/JobStore.Restore.cs,249,7163,restore,
 src/Workbench.Data/JobStore.SoftDelete.cs,77,2233,soft-delete,
-src/Workbench.Data/JobStore.State.cs,36,1046,UiState,
+src/Workbench.Data/JobStore.State.cs,36,1040,UiState,
 src/Workbench.Data/JobStore.WriteBag.cs,131,3809,JobBag,New Job copies the project template bag once
 src/Workbench.Data/OpenTab.cs,163,5285,OpenTab and OpenTabExpand,
 src/Workbench.Data/PageGroup.Move.cs,372,12000,PageGroup,Page groups are a ParentId tree; moving a page or deleting a group does not move or delete the TIFF
 src/Workbench.Data/PageOverlay.cs,508,15032,PageOverlay,
-src/Workbench.Data/PageStore.Delete.cs,139,4858,,
+src/Workbench.Data/PageStore.Delete.cs,141,4970,,
 src/Workbench.Data/PageStore.Level.cs,116,3703,Page.LevelDegrees,
 src/Workbench.Data/PageStore.Rename.cs,390,11965,,
 src/Workbench.Data/PageStore.Rotate.cs,91,2786,,
@@ -85,7 +85,7 @@ src/Workbench.Editor/Job/MoveJob.xaml,84,2943,,
 src/Workbench.Editor/Job/MoveJob.xaml.cs,335,9158,,
 src/Workbench.Editor/Job/NewJob.AddStore.cs,40,911,Job,New Job Add Store button registers a non-cloud folder and refreshes the list
 src/Workbench.Editor/Job/NewJob.xaml,110,3717,,
-src/Workbench.Editor/Job/NewJob.xaml.cs,193,5173,,
+src/Workbench.Editor/Job/NewJob.xaml.cs,178,4787,,
 src/Workbench.Editor/Job/OpenJob.xaml,142,5294,,
 src/Workbench.Editor/Job/OpenJob.xaml.cs,379,9853,,
 src/Workbench.Editor/Job/OverlayPick.xaml,69,2388,Overlay pick,

@@ -39,8 +39,8 @@ public partial class AppCatalog
         var connection = new SqliteConnection(builder.ConnectionString);
         connection.Open();
         RequireCatalog(connection);
-        InsertDefaultStore(connection);
-        InsertLinearDefault(connection);
+        RequireDefaultStore(connection);
+        RequireLinearDefault(connection);
         return connection;
     }
 
@@ -77,56 +77,34 @@ public partial class AppCatalog
         }
     }
 
-    private static void InsertLinearDefault(SqliteConnection connection)
+    private static void RequireLinearDefault(SqliteConnection connection)
     {
         var count = connection.ExecuteScalar<long>(
             """
             SELECT COUNT(*)
             FROM ToolTemplate
-            WHERE Id = @Id OR (Kind = @Kind AND IsDefault <> 0)
+            WHERE Id = @Id AND Kind = @Kind AND IsDefault <> 0
             """,
             new { Id = ToolTemplate.LinearDefaultId, Kind = ToolTemplate.LinearKind });
-        if (count != 0)
-            return;
-
-        connection.Execute(
-            """
-            INSERT INTO ToolTemplate (Id, Kind, Name, SourceId, IsDefault)
-            VALUES (@Id, @Kind, @Name, @SourceId, @IsDefault)
-            """,
-            new ToolTemplate
-            {
-                Id = ToolTemplate.LinearDefaultId,
-                Kind = ToolTemplate.LinearKind,
-                Name = ToolTemplate.LinearName,
-                SourceId = "",
-                IsDefault = 1
-            });
+        if (count == 0)
+            throw new InvalidOperationException("ToolTemplate is missing.");
     }
 
-    private static void InsertDefaultStore(SqliteConnection connection)
+    private static void RequireDefaultStore(SqliteConnection connection)
     {
         var defaultStore = AppStore.DefaultPath();
-        Directory.CreateDirectory(defaultStore);
         var rows = connection.Query<Store>(
             "SELECT Path, IsDefault, SortOrder FROM Store").ToList();
         var existing = rows.FirstOrDefault(row => AppStore.SamePath(row.Path, defaultStore));
-        var path = existing is null ? defaultStore : existing.Path;
         if (existing is null)
-        {
-            connection.Execute(
-                """
-                INSERT INTO Store (Path, IsDefault, SortOrder)
-                VALUES (@Path, 1, 0)
-                """,
-                new { Path = defaultStore });
-        }
+            throw new InvalidOperationException("Store is missing.");
 
+        Directory.CreateDirectory(existing.Path);
         connection.Execute(
             """
             UPDATE Store
             SET IsDefault = CASE WHEN Path = @Path THEN 1 ELSE 0 END
             """,
-            new { Path = path });
+            new { Path = existing.Path });
     }
 }
