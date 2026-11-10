@@ -19,6 +19,8 @@ public partial class SheetView
             return;
 
         Draft.Points.Add(SnapWinner(x, y));
+        if (Guidelines.Count > 0)
+            ClearGuidelines();
     }
 
     private void AttachFreehandInput()

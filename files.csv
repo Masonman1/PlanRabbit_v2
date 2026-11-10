@@ -174,7 +174,7 @@ src/Workbench.Editor/Record/SheetView.GeometryRecordArc.cs,135,3276,GeometryDraf
 src/Workbench.Editor/Record/SheetView.GeometryRecordBox.cs,54,1346,GeometryDraft,A box stores the first click as one corner; the next click stores the opposite corner and finishes; a flat box is refused
 src/Workbench.Editor/Record/SheetView.GeometryRecordCancel.cs,14,273,GeometryDraft,Esc disarms the tool and drops the open draft with no write
 src/Workbench.Editor/Record/SheetView.GeometryRecordCircle.cs,37,999,GeometryDraft,An end on the start stores a full circle and finishes
-src/Workbench.Editor/Record/SheetView.GeometryRecordClick.cs,61,1598,GeometryDraft,Left-click on the sheet adds one point to the open draft
+src/Workbench.Editor/Record/SheetView.GeometryRecordClick.cs,63,1663,GeometryDraft,Left-click on the sheet adds one point to the open draft
 src/Workbench.Editor/Record/SheetView.GeometryRecordMove.cs,75,2266,GeometryDraft,Pointer move while recording draws the rubber-band from the last point
 src/Workbench.Editor/Record/SheetView.GeometryRecordTyped.cs,223,6351,GeometryDraft,An arrow key opens Add Line; OK adds one point from the last point by the typed distance and angle
 src/Workbench.Editor/Scale/CalibrateDialog.cs,85,2276,calibrate dialog,
