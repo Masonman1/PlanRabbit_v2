@@ -72,10 +72,7 @@ public partial class JobNumber
         };
         using var connection = new SqliteConnection(builder.ConnectionString);
         connection.Open();
-        var table = connection.ExecuteScalar<long>(
-            "SELECT COUNT(*) FROM sqlite_master WHERE type = 'table' AND name = 'Job'");
-        if (table == 0)
-            return [];
+        RequireJob(connection);
 
         var found = new List<long>();
         foreach (var number in connection.Query<long?>("SELECT Number FROM Job"))
@@ -85,5 +82,19 @@ public partial class JobNumber
         }
 
         return found;
+    }
+
+    private static void RequireJob(SqliteConnection connection)
+    {
+        if (!JobSqlite.TableExists(connection, "Job"))
+            throw new InvalidOperationException("Job is missing.");
+
+        foreach (var column in new[] { "Number", "Name", "Description", "CreatedUtc", "FolderPath" })
+        {
+            var present = connection.ExecuteScalar<long>(
+                "SELECT COUNT(*) FROM pragma_table_info('Job') WHERE name = '" + column + "'");
+            if (present == 0)
+                throw new InvalidOperationException("Job is missing " + column + ".");
+        }
     }
 }

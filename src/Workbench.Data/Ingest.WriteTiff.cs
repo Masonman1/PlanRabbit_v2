@@ -245,25 +245,24 @@ public static partial class Ingest
         try
         {
             connection.Open();
-            connection.Execute(
-                """
-                CREATE TABLE IF NOT EXISTS Page (
-                    Id TEXT NOT NULL PRIMARY KEY,
-                    SortOrder INTEGER NOT NULL,
-                    Title TEXT NOT NULL,
-                    FilePath TEXT NOT NULL,
-                    Dpi INTEGER NOT NULL,
-                    SourcePath TEXT NOT NULL,
-                    SourcePageIndex INTEGER NOT NULL,
-                    PixelWidth INTEGER NOT NULL,
-                    PixelHeight INTEGER NOT NULL,
-                    Photometric TEXT NOT NULL,
-                    Rotation INTEGER NOT NULL,
-                    WidthInches REAL NOT NULL,
-                    HeightInches REAL NOT NULL,
-                    LevelDegrees REAL NOT NULL DEFAULT 0
-                )
-                """);
+            RequireColumns(
+                connection,
+                null,
+                "Page",
+                "Id",
+                "SortOrder",
+                "Title",
+                "FilePath",
+                "Dpi",
+                "SourcePath",
+                "SourcePageIndex",
+                "PixelWidth",
+                "PixelHeight",
+                "Photometric",
+                "Rotation",
+                "WidthInches",
+                "HeightInches",
+                "LevelDegrees");
 
             using var transaction = connection.BeginTransaction();
             var sort = connection.ExecuteScalar<long>(
@@ -277,11 +276,11 @@ public static partial class Ingest
                     INSERT INTO Page (
                         Id, SortOrder, Title, FilePath, Dpi,
                         SourcePath, SourcePageIndex, PixelWidth, PixelHeight,
-                        Photometric, Rotation, WidthInches, HeightInches)
+                        Photometric, Rotation, WidthInches, HeightInches, LevelDegrees)
                     VALUES (
                         @Id, @SortOrder, @Title, @FilePath, @Dpi,
                         @SourcePath, @SourcePageIndex, @PixelWidth, @PixelHeight,
-                        @Photometric, @Rotation, @WidthInches, @HeightInches)
+                        @Photometric, @Rotation, @WidthInches, @HeightInches, @LevelDegrees)
                     """,
                     new
                     {
@@ -297,7 +296,8 @@ public static partial class Ingest
                         row.Photometric,
                         Rotation = 0,
                         row.WidthInches,
-                        row.HeightInches
+                        row.HeightInches,
+                        LevelDegrees = 0
                     },
                     transaction);
             }
@@ -338,6 +338,25 @@ public static partial class Ingest
 
         var pixels = (int)Math.Round(points * Dpi / PointsPerInch, MidpointRounding.AwayFromZero);
         return Math.Max(1, pixels);
+    }
+
+    private static void RequireColumns(
+        SqliteConnection connection,
+        SqliteTransaction? transaction,
+        string table,
+        params string[] columns)
+    {
+        if (!JobSqlite.TableExists(connection, transaction, table))
+            throw new InvalidOperationException(table + " is missing.");
+
+        foreach (var column in columns)
+        {
+            var present = connection.ExecuteScalar<long>(
+                "SELECT COUNT(*) FROM pragma_table_info('" + table + "') WHERE name = '" + column + "'",
+                transaction: transaction);
+            if (present == 0)
+                throw new InvalidOperationException(table + " is missing " + column + ".");
+        }
     }
 
     private readonly record struct SourcePage(int Number, double WidthPoints, double HeightPoints);

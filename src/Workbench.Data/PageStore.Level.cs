@@ -16,12 +16,7 @@ public partial class PageStore
 
         using var connection = Connect(folder);
         using var transaction = connection.BeginTransaction();
-        if (!JobSqlite.TableExists(connection, transaction, "Page") || !LevelColumnExists(connection, transaction))
-        {
-            transaction.Commit();
-            return 0;
-        }
-
+        RequirePage(connection, transaction);
         var level = FindLevel(connection, transaction, pageId);
         transaction.Commit();
         return level ?? 0;
@@ -45,10 +40,7 @@ public partial class PageStore
 
         using var connection = Connect(folder);
         using var transaction = connection.BeginTransaction();
-        if (!JobSqlite.TableExists(connection, transaction, "Page"))
-            throw new InvalidOperationException("Page is not stored.");
-
-        EnsureLevelColumn(connection, transaction);
+        RequirePage(connection, transaction);
         var updated = connection.Execute(
             """
             UPDATE Page
@@ -64,22 +56,45 @@ public partial class PageStore
         return degrees;
     }
 
-    private static void EnsureLevelColumn(SqliteConnection connection, SqliteTransaction transaction)
+    private static void RequirePage(SqliteConnection connection, SqliteTransaction transaction)
     {
-        if (LevelColumnExists(connection, transaction))
-            return;
-
-        connection.Execute(
-            "ALTER TABLE Page ADD COLUMN LevelDegrees REAL NOT NULL DEFAULT 0",
-            transaction: transaction);
+        RequireColumns(
+            connection,
+            transaction,
+            "Page",
+            "Id",
+            "SortOrder",
+            "Title",
+            "FilePath",
+            "Dpi",
+            "SourcePath",
+            "SourcePageIndex",
+            "PixelWidth",
+            "PixelHeight",
+            "Photometric",
+            "Rotation",
+            "WidthInches",
+            "HeightInches",
+            "LevelDegrees");
     }
 
-    private static bool LevelColumnExists(SqliteConnection connection, SqliteTransaction transaction)
+    private static void RequireColumns(
+        SqliteConnection connection,
+        SqliteTransaction? transaction,
+        string table,
+        params string[] columns)
     {
-        var count = connection.ExecuteScalar<long>(
-            "SELECT COUNT(*) FROM pragma_table_info('Page') WHERE name = 'LevelDegrees'",
-            transaction: transaction);
-        return count != 0;
+        if (!JobSqlite.TableExists(connection, transaction, table))
+            throw new InvalidOperationException(table + " is missing.");
+
+        foreach (var column in columns)
+        {
+            var present = connection.ExecuteScalar<long>(
+                "SELECT COUNT(*) FROM pragma_table_info('" + table + "') WHERE name = '" + column + "'",
+                transaction: transaction);
+            if (present == 0)
+                throw new InvalidOperationException(table + " is missing " + column + ".");
+        }
     }
 
     private static double? FindLevel(SqliteConnection connection, SqliteTransaction transaction, string pageId)

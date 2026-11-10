@@ -1,51 +1,51 @@
 Path,Lines,Size,Owns,Job
-src/Workbench.Data/AppCatalog.Items.cs,149,4583,ItemTemplate,ItemTemplate and ItemTemplateBag; a change pushes to every live Item with that TemplateId
+src/Workbench.Data/AppCatalog.Items.cs,132,4206,ItemTemplate,ItemTemplate and ItemTemplateBag; a change pushes to every live Item with that TemplateId
 src/Workbench.Data/AppCatalog.Keys.cs,95,2777,PropertyKey,PropertyKey and Definition tables live in the app catalog; definitions are looked up not copied
-src/Workbench.Data/AppCatalog.Open.cs,159,4782,Store,Default store is %LocalAppData%\PlanRabbit\Jobs; created on catalog open; cannot be removed
-src/Workbench.Data/AppCatalog.Project.cs,98,2767,ProjectTemplate,ProjectTemplate and ProjectTemplatePrice; New Job copies once; save pushes missing keys only
+src/Workbench.Data/AppCatalog.Open.cs,132,4648,Store,Default store is %LocalAppData%\PlanRabbit\Jobs; created on catalog open; cannot be removed
+src/Workbench.Data/AppCatalog.Project.cs,80,2250,ProjectTemplate,ProjectTemplate and ProjectTemplatePrice; New Job copies once; save pushes missing keys only
 src/Workbench.Data/AppCatalog.Tools.cs,68,1893,ToolTemplate,ToolTemplate and ToolBag; one default per kind; custom is a named copy; first finish copies ToolBag once into GeometryBag
 src/Workbench.Data/AppPreference.Invert.cs,22,389,Invert preference,
 src/Workbench.Data/AppPreference.Snap.cs,22,402,Preference,Snap on/off is a Preference key; missing or non-zero means on
 src/Workbench.Data/AppPreference.cs,79,1803,Preference,Preference holds snap slop dwell last store and last job; missing key uses the hard-coded default
 src/Workbench.Data/AppStore.Registry.cs,123,3909,Store,Store list and last store live in the app catalog; Documents store is default and cannot be removed; cloud-sync paths are refused
-src/Workbench.Data/Assembly.Write.cs,105,3165,Assembly,Assembly is a child of GeometryInstance and owns AssemblyBag; bag is copied once
+src/Workbench.Data/Assembly.Write.cs,103,3252,Assembly,Assembly is a child of GeometryInstance and owns AssemblyBag; bag is copied once
 src/Workbench.Data/Class1.cs,6,61,,
 src/Workbench.Data/FileNameSanitizer.cs,66,1824,Job,Sanitized names drop illegal characters and reserved device names; folder leaf is number space sanitized name
 src/Workbench.Data/GeometryStore.DeleteSection.cs,130,3936,GeometrySection,Delete one section; delete the instance and bag if it was the last section
-src/Workbench.Data/GeometryStore.EnsureSchema.cs,80,2731,,
+src/Workbench.Data/GeometryStore.EnsureSchema.cs,35,1400,,
 src/Workbench.Data/GeometryStore.LoadJob.cs,63,1795,GeometryInstance,Load every instance and its sections for the job
 src/Workbench.Data/GeometryStore.LoadPage.cs,28,681,GeometrySection,Load all sections for one page id
-src/Workbench.Data/GeometryStore.Open.cs,20,504,,
+src/Workbench.Data/GeometryStore.Open.cs,20,505,,
 src/Workbench.Data/GeometryStore.ReadSection.cs,51,1396,,
 src/Workbench.Data/GeometryStore.WriteInstance.cs,63,1922,,
 src/Workbench.Data/GeometryStore.WriteSection.cs,124,4029,GeometrySection,Write one finished section and create the instance plus bag if this is the first section
-src/Workbench.Data/Ingest.BlankPage.cs,153,5166,,
+src/Workbench.Data/Ingest.BlankPage.cs,145,4940,,
 src/Workbench.Data/Ingest.CopyPdf.cs,160,5272,Page,Source PDFs are copied into plans; content duplicates skipped; name collisions get _2 _3
 src/Workbench.Data/Ingest.PdfTokens.cs,104,2926,PDF token helpers,
 src/Workbench.Data/Ingest.RasterChild.cs,90,2923,Raster child,
 src/Workbench.Data/Ingest.SplitBookmarks.cs,340,11428,Page,Exactly one multi-page PDF with usable bookmarks is split into sheet-range PDFs under plans/sheets; otherwise file-name paging
 src/Workbench.Data/Ingest.TiffEncode.cs,335,10425,PackBits TIFF encode,
 src/Workbench.Data/Ingest.WriteParallel.cs,362,10980,Parallel page raster,
-src/Workbench.Data/Ingest.WriteTiff.cs,357,12012,Page,Each page is written as one 200 DPI TIFF under pages; single-strip PackBits; 8-bit palette; raw palette sidecar; white flatten; rotation stored not reapplied; scale unset
-src/Workbench.Data/Item.Write.cs,101,3026,Item,Item is a child of Assembly; TemplateId points at ItemTemplate; ItemBag holds live values
-src/Workbench.Data/JobFolder.Ensure.cs,67,2316,Job,A job is one folder with project.sqlite plus plans and pages; stamps and exports are created but not required to open
-src/Workbench.Data/JobNumber.Next.cs,89,2325,Job,Job numbers are global across stores; first is 1000; next is one past the highest positive; gaps stay unused
+src/Workbench.Data/Ingest.WriteTiff.cs,376,12496,Page,Each page is written as one 200 DPI TIFF under pages; single-strip PackBits; 8-bit palette; raw palette sidecar; white flatten; rotation stored not reapplied; scale unset
+src/Workbench.Data/Item.Write.cs,98,3105,Item,Item is a child of Assembly; TemplateId points at ItemTemplate; ItemBag holds live values
+src/Workbench.Data/JobFolder.Ensure.cs,86,2971,Job,A job is one folder with project.sqlite plus plans and pages; stamps and exports are created but not required to open
+src/Workbench.Data/JobNumber.Next.cs,100,2763,Job,Job numbers are global across stores; first is 1000; next is one past the highest positive; gaps stay unused
 src/Workbench.Data/JobSqlite.cs,21,594,TableExists,
 src/Workbench.Data/JobStore.Cloud.cs,106,3147,cloud-path checks,
 src/Workbench.Data/JobStore.Move.cs,370,10993,,
-src/Workbench.Data/JobStore.Open.cs,402,11556,,
+src/Workbench.Data/JobStore.Open.cs,435,12624,,
 src/Workbench.Data/JobStore.Restore.cs,249,7163,restore,
 src/Workbench.Data/JobStore.SoftDelete.cs,77,2233,soft-delete,
-src/Workbench.Data/JobStore.State.cs,49,1316,UiState,
-src/Workbench.Data/JobStore.WriteBag.cs,143,4087,JobBag,New Job copies the project template bag once
-src/Workbench.Data/OpenTab.cs,164,5135,OpenTab and OpenTabExpand,
-src/Workbench.Data/PageGroup.Move.cs,365,11778,PageGroup,Page groups are a ParentId tree; moving a page or deleting a group does not move or delete the TIFF
-src/Workbench.Data/PageOverlay.cs,539,16743,PageOverlay,
-src/Workbench.Data/PageStore.Delete.cs,155,5144,,
-src/Workbench.Data/PageStore.Level.cs,101,3391,Page.LevelDegrees,
-src/Workbench.Data/PageStore.Rename.cs,395,12183,,
-src/Workbench.Data/PageStore.Rotate.cs,96,2980,,
-src/Workbench.Data/PageStore.Scale.cs,107,3726,PageScale,
+src/Workbench.Data/JobStore.State.cs,36,1046,UiState,
+src/Workbench.Data/JobStore.WriteBag.cs,131,3809,JobBag,New Job copies the project template bag once
+src/Workbench.Data/OpenTab.cs,163,5285,OpenTab and OpenTabExpand,
+src/Workbench.Data/PageGroup.Move.cs,372,12000,PageGroup,Page groups are a ParentId tree; moving a page or deleting a group does not move or delete the TIFF
+src/Workbench.Data/PageOverlay.cs,508,15032,PageOverlay,
+src/Workbench.Data/PageStore.Delete.cs,139,4858,,
+src/Workbench.Data/PageStore.Level.cs,116,3703,Page.LevelDegrees,
+src/Workbench.Data/PageStore.Rename.cs,390,11965,,
+src/Workbench.Data/PageStore.Rotate.cs,91,2786,,
+src/Workbench.Data/PageStore.Scale.cs,93,3271,PageScale,
 src/Workbench.Data/Workbench.Data.csproj,21,696,,
 src/Workbench.Domain/Class1.cs,6,63,,
 src/Workbench.Domain/Definition.cs,10,193,,

@@ -53,24 +53,6 @@ public partial class AppCatalog
         new JobStore(this).PushMissing();
     }
 
-    private static void EnsureProject(SqliteConnection connection)
-    {
-        connection.Execute(
-            """
-            CREATE TABLE IF NOT EXISTS ProjectTemplate (
-                Key TEXT PRIMARY KEY NOT NULL,
-                Value TEXT NOT NULL
-            )
-            """);
-        connection.Execute(
-            """
-            CREATE TABLE IF NOT EXISTS ProjectTemplatePrice (
-                Key TEXT PRIMARY KEY NOT NULL,
-                Value TEXT NOT NULL
-            )
-            """);
-    }
-
     private static void Upsert(
         SqliteConnection connection,
         SqliteTransaction transaction,

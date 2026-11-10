@@ -16,11 +16,7 @@ public partial class PageStore
 
         using var connection = Connect(folder);
         using var transaction = connection.BeginTransaction();
-        if (!JobSqlite.TableExists(connection, transaction, "Page"))
-        {
-            transaction.Commit();
-            return 0;
-        }
+        RequirePage(connection, transaction);
 
         var rotation = FindRotation(connection, transaction, pageId);
         transaction.Commit();
@@ -42,8 +38,7 @@ public partial class PageStore
 
         using var connection = Connect(folder);
         using var transaction = connection.BeginTransaction();
-        if (!JobSqlite.TableExists(connection, transaction, "Page"))
-            throw new InvalidOperationException("Page is not stored.");
+        RequirePage(connection, transaction);
 
         var current = FindRotation(connection, transaction, pageId);
         if (current is null)

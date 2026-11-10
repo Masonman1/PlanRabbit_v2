@@ -132,7 +132,7 @@ public partial class NewJob : Window
         string? created = null;
         try
         {
-            var folder = JobFolder.Ensure(store.Path, number, name);
+            var folder = JobFolder.Create(store.Path, number, name);
             created = folder;
             new JobStore().CopyOnce(folder);
             if (blank)

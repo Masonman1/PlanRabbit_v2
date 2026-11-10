@@ -6,7 +6,7 @@ namespace Workbench.Data;
 
 public static class JobFolder
 {
-    public static string Ensure(string storePath, int number, string name)
+    public static string Create(string storePath, int number, string name)
     {
         if (string.IsNullOrWhiteSpace(storePath))
             throw new ArgumentException("Store path is blank.");
@@ -40,16 +40,24 @@ public static class JobFolder
         };
         using var connection = new SqliteConnection(builder.ConnectionString);
         connection.Open();
-        connection.Execute(
-            """
-            CREATE TABLE IF NOT EXISTS Job (
-                Number INTEGER NOT NULL PRIMARY KEY,
-                Name TEXT NOT NULL,
-                Description TEXT NOT NULL,
-                CreatedUtc TEXT NOT NULL,
-                FolderPath TEXT NOT NULL
-            )
-            """);
+        if (!JobSqlite.TableExists(connection, "Job"))
+        {
+            connection.Execute(
+                """
+                CREATE TABLE Job (
+                    Number INTEGER NOT NULL PRIMARY KEY,
+                    Name TEXT NOT NULL,
+                    Description TEXT NOT NULL,
+                    CreatedUtc TEXT NOT NULL,
+                    FolderPath TEXT NOT NULL
+                )
+                """);
+        }
+        else
+        {
+            RequireJobColumns(connection);
+        }
+
         connection.Execute(
             """
             INSERT INTO Job (Number, Name, Description, CreatedUtc, FolderPath)
@@ -63,5 +71,16 @@ public static class JobFolder
                 CreatedUtc = DateTime.UtcNow.ToString("u", CultureInfo.InvariantCulture),
                 FolderPath = folder
             });
+    }
+
+    private static void RequireJobColumns(SqliteConnection connection)
+    {
+        foreach (var column in new[] { "Number", "Name", "Description", "CreatedUtc", "FolderPath" })
+        {
+            var present = connection.ExecuteScalar<long>(
+                "SELECT COUNT(*) FROM pragma_table_info('Job') WHERE name = '" + column + "'");
+            if (present == 0)
+                throw new InvalidOperationException("Job is missing " + column + ".");
+        }
     }
 }

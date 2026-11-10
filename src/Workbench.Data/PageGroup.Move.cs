@@ -30,7 +30,7 @@ public partial class PageGroup
         var id = Guid.NewGuid().ToString("D");
         using var connection = Open();
         using var transaction = connection.BeginTransaction();
-        Ensure(connection, transaction);
+        RequireGroups(connection, transaction);
         Insert(connection, transaction, id, name, parentId);
         transaction.Commit();
         return id;
@@ -41,7 +41,7 @@ public partial class PageGroup
         var groupId = RequiredId(id, "A group is required.");
         using var connection = Open();
         using var transaction = connection.BeginTransaction();
-        Ensure(connection, transaction);
+        RequireGroups(connection, transaction);
         if (!GroupExists(connection, transaction, groupId))
             throw new InvalidOperationException("Group is not stored.");
 
@@ -70,7 +70,8 @@ public partial class PageGroup
         var group = RequiredId(groupId, "A group is required.");
         using var connection = Open();
         using var transaction = connection.BeginTransaction();
-        Ensure(connection, transaction);
+        RequireGroups(connection, transaction);
+        RequirePage(connection, transaction);
         if (!PageExists(connection, transaction, page))
             throw new InvalidOperationException("Page is not stored.");
 
@@ -94,17 +95,15 @@ public partial class PageGroup
         var page = RequiredId(pageId, "A page is required.");
         using var connection = Open();
         using var transaction = connection.BeginTransaction();
-        Ensure(connection, transaction);
+        RequireGroups(connection, transaction);
+        RequirePage(connection, transaction);
         if (!PageExists(connection, transaction, page))
             throw new InvalidOperationException("Page is not stored.");
 
-        if (JobSqlite.TableExists(connection, transaction, "PageGroupPage"))
-        {
-            connection.Execute(
-                "DELETE FROM PageGroupPage WHERE PageId = @page",
-                new { page },
-                transaction);
-        }
+        connection.Execute(
+            "DELETE FROM PageGroupPage WHERE PageId = @page",
+            new { page },
+            transaction);
 
         transaction.Commit();
     }
@@ -115,7 +114,7 @@ public partial class PageGroup
         var groupId = RequiredId(id, "A group is required.");
         using var connection = Open();
         using var transaction = connection.BeginTransaction();
-        Ensure(connection, transaction);
+        RequireGroups(connection, transaction);
         if (!GroupExists(connection, transaction, groupId))
             throw new InvalidOperationException("Group is not stored.");
 
@@ -127,13 +126,10 @@ public partial class PageGroup
             "UPDATE PageGroup SET ParentId = @parent WHERE ParentId = @groupId",
             new { parent, groupId },
             transaction);
-        if (JobSqlite.TableExists(connection, transaction, "PageGroupPage"))
-        {
-            connection.Execute(
-                "DELETE FROM PageGroupPage WHERE GroupId = @groupId",
-                new { groupId },
-                transaction);
-        }
+        connection.Execute(
+            "DELETE FROM PageGroupPage WHERE GroupId = @groupId",
+            new { groupId },
+            transaction);
 
         var removed = connection.Execute(
             "DELETE FROM PageGroup WHERE Id = @groupId",
@@ -149,7 +145,7 @@ public partial class PageGroup
     {
         using var connection = Open();
         using var transaction = connection.BeginTransaction();
-        Ensure(connection, transaction);
+        RequireGroups(connection, transaction);
         var rows = connection.Query<PageGroupRow>(
             """
             SELECT Id,
@@ -167,12 +163,8 @@ public partial class PageGroup
     {
         using var connection = Open();
         using var transaction = connection.BeginTransaction();
-        Ensure(connection, transaction);
-        if (!JobSqlite.TableExists(connection, transaction, "Page"))
-        {
-            transaction.Commit();
-            return new List<PageGroupPageRow>();
-        }
+        RequireGroups(connection, transaction);
+        RequirePage(connection, transaction);
 
         var rows = connection.Query<PageGroupPageRow>(
             """
@@ -269,9 +261,6 @@ public partial class PageGroup
         SqliteTransaction transaction,
         string pageId)
     {
-        if (!JobSqlite.TableExists(connection, transaction, "Page"))
-            return false;
-
         var count = connection.ExecuteScalar<long>(
             "SELECT COUNT(*) FROM Page WHERE Id = @pageId",
             new { pageId },
@@ -279,33 +268,51 @@ public partial class PageGroup
         return count != 0;
     }
 
-    private static void Ensure(SqliteConnection connection, SqliteTransaction transaction)
+    private static void RequireGroups(SqliteConnection connection, SqliteTransaction transaction)
     {
-        connection.Execute(
-            """
-            CREATE TABLE IF NOT EXISTS PageGroup (
-                Id TEXT NOT NULL PRIMARY KEY,
-                Name TEXT NOT NULL,
-                ParentId TEXT,
-                CHECK (length(trim(Name)) > 0),
-                CHECK (ParentId IS NULL OR ParentId <> Id),
-                FOREIGN KEY (ParentId) REFERENCES PageGroup (Id)
-            )
-            """,
-            transaction: transaction);
-        if (!JobSqlite.TableExists(connection, transaction, "Page"))
-            return;
+        RequireColumns(connection, transaction, "PageGroup", "Id", "Name", "ParentId");
+        RequireColumns(connection, transaction, "PageGroupPage", "PageId", "GroupId");
+    }
 
-        connection.Execute(
-            """
-            CREATE TABLE IF NOT EXISTS PageGroupPage (
-                PageId TEXT NOT NULL PRIMARY KEY,
-                GroupId TEXT NOT NULL,
-                FOREIGN KEY (PageId) REFERENCES Page (Id),
-                FOREIGN KEY (GroupId) REFERENCES PageGroup (Id)
-            )
-            """,
-            transaction: transaction);
+    private static void RequirePage(SqliteConnection connection, SqliteTransaction transaction)
+    {
+        RequireColumns(
+            connection,
+            transaction,
+            "Page",
+            "Id",
+            "SortOrder",
+            "Title",
+            "FilePath",
+            "Dpi",
+            "SourcePath",
+            "SourcePageIndex",
+            "PixelWidth",
+            "PixelHeight",
+            "Photometric",
+            "Rotation",
+            "WidthInches",
+            "HeightInches",
+            "LevelDegrees");
+    }
+
+    private static void RequireColumns(
+        SqliteConnection connection,
+        SqliteTransaction? transaction,
+        string table,
+        params string[] columns)
+    {
+        if (!JobSqlite.TableExists(connection, transaction, table))
+            throw new InvalidOperationException(table + " is missing.");
+
+        foreach (var column in columns)
+        {
+            var present = connection.ExecuteScalar<long>(
+                "SELECT COUNT(*) FROM pragma_table_info('" + table + "') WHERE name = '" + column + "'",
+                transaction: transaction);
+            if (present == 0)
+                throw new InvalidOperationException(table + " is missing " + column + ".");
+        }
     }
 
     private static string RequiredName(string? name)

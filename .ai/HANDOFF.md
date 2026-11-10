@@ -4,17 +4,8 @@
 - src/Workbench.Data/GeometryStore.ReadSection.cs, ReadSection: When the first stored point equals the last, it sets Closed, so a repeated endpoint is presented as the closed flag, including a circle the writer stores with the start repeated and Closed left false.
 - src/Workbench.Data/GeometryStore.DeleteSection.cs, SamePoints: It matches a section only when every stored point row equals the section point list, so a box ReadSection has already shortened to four corners does not match the five corners still in the table.
 
-## Old columns
-
-- src/Workbench.Data/GeometryStore.EnsureSchema.cs, EnsureClosedColumn: It adds Closed when an existing GeometrySection table lacks that column, while the current CREATE already declares Closed.
-- src/Workbench.Data/PageStore.Level.cs, EnsureLevelColumn: It adds LevelDegrees when an existing Page table lacks that column, while InsertPages already creates Page with LevelDegrees.
-- src/Workbench.Data/PageStore.Level.cs, LevelOf: It returns 0 when Page has no LevelDegrees column, so an old page reads as unleveled.
-- src/Workbench.Data/PageOverlay.cs, EnsureModeColumn: It adds Mode with default Move when an existing PageOverlay table lacks that column, while Ensure already creates the table with Mode.
-- src/Workbench.Data/PageOverlay.cs, EnsureAngleColumn: It adds Angle with default 0 when an existing PageOverlay table lacks that column, while Ensure already creates the table with Angle.
-- src/Workbench.Data/PageOverlay.cs, EnsureVisibleColumn: It adds Visible with default 1 when an existing PageOverlay table lacks that column, while Ensure already creates the table with Visible.
-
 ## Packet
 
-- Paste and circle write the Closed value the reader expects.
-- Files: src/Workbench.Editor/Record/SheetView.GeometryRecordCircle.cs, src/Workbench.Editor/Record/SheetView.GeometryFinishClick.cs, src/Workbench.Editor/Paste/SheetView.GeometryPasteGhost.cs, src/Workbench.Editor/Paste/GeometryPaste.Place.cs, src/Workbench.Editor/Select/SheetView.GeometryContext.cs, files.csv, .ai/HANDOFF.md, .ai/STATUS.md
+- Schema Ensure*/ALTER paths removed; missing table fails.
+- Files: src/Workbench.Data/GeometryStore.EnsureSchema.cs, src/Workbench.Data/GeometryStore.Open.cs, src/Workbench.Data/PageStore.Level.cs, src/Workbench.Data/Ingest.WriteTiff.cs, src/Workbench.Data/PageOverlay.cs, src/Workbench.Data/PageStore.Scale.cs, src/Workbench.Data/Ingest.BlankPage.cs, src/Workbench.Data/OpenTab.cs, src/Workbench.Data/JobStore.State.cs, src/Workbench.Data/JobStore.Open.cs, src/Workbench.Data/JobNumber.Next.cs, src/Workbench.Data/PageStore.Delete.cs, src/Workbench.Data/PageStore.Rotate.cs, src/Workbench.Data/PageStore.Rename.cs, src/Workbench.Data/PageGroup.Move.cs, src/Workbench.Data/JobFolder.Ensure.cs, src/Workbench.Editor/Job/NewJob.xaml.cs, src/Workbench.Data/JobStore.WriteBag.cs, src/Workbench.Data/AppCatalog.Open.cs, src/Workbench.Data/AppCatalog.Project.cs, src/Workbench.Data/AppCatalog.Items.cs, src/Workbench.Data/Assembly.Write.cs, src/Workbench.Data/Item.Write.cs, files.csv, .ai/HANDOFF.md, .ai/STATUS.md
 - Deviation: none

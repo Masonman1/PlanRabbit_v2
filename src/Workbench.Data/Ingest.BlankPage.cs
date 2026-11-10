@@ -94,15 +94,7 @@ public static partial class Ingest
     private static void InsertBlankScale(string jobPath, string pageId, BlankScale scale)
     {
         using var connection = OpenJob(jobPath);
-        connection.Execute(
-            """
-            CREATE TABLE IF NOT EXISTS PageScale (
-                PageId TEXT NOT NULL PRIMARY KEY,
-                FeetPerPaperInch REAL NOT NULL,
-                Caption TEXT NOT NULL,
-                FOREIGN KEY (PageId) REFERENCES Page (Id)
-            )
-            """);
+        RequireColumns(connection, null, "PageScale", "PageId", "FeetPerPaperInch", "Caption");
         connection.Execute(
             """
             INSERT INTO PageScale (PageId, FeetPerPaperInch, Caption)

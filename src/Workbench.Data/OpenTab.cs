@@ -20,14 +20,10 @@ public sealed class OpenTab
             return Array.Empty<OpenTabRow>();
 
         using var connection = Open();
-        if (!JobSqlite.TableExists(connection, "OpenTab"))
-            return Array.Empty<OpenTabRow>();
-
+        RequireTabs(connection, null);
         var tabs = connection.Query<TabRecord>(
             "SELECT Ordinal, PageId, Active FROM OpenTab ORDER BY Ordinal").ToList();
-        var folders = JobSqlite.TableExists(connection, "OpenTabExpand")
-            ? connection.Query<ExpandRecord>("SELECT Ordinal, FolderId FROM OpenTabExpand").ToList()
-            : new List<ExpandRecord>();
+        var folders = connection.Query<ExpandRecord>("SELECT Ordinal, FolderId FROM OpenTabExpand").ToList();
         var byOrdinal = new Dictionary<long, List<string>>();
         foreach (var folder in folders)
         {
@@ -64,7 +60,7 @@ public sealed class OpenTab
     {
         using var connection = Open();
         using var transaction = connection.BeginTransaction();
-        Ensure(connection, transaction);
+        RequireTabs(connection, transaction);
         connection.Execute("DELETE FROM OpenTabExpand", transaction: transaction);
         connection.Execute("DELETE FROM OpenTab", transaction: transaction);
         for (var ordinal = 0; ordinal < tabs.Count; ordinal++)
@@ -102,26 +98,29 @@ public sealed class OpenTab
         transaction.Commit();
     }
 
-    private static void Ensure(SqliteConnection connection, SqliteTransaction transaction)
+    private static void RequireTabs(SqliteConnection connection, SqliteTransaction? transaction)
     {
-        connection.Execute(
-            """
-            CREATE TABLE IF NOT EXISTS OpenTab (
-                Ordinal INTEGER PRIMARY KEY,
-                PageId TEXT NOT NULL,
-                Active INTEGER NOT NULL
-            )
-            """,
-            transaction: transaction);
-        connection.Execute(
-            """
-            CREATE TABLE IF NOT EXISTS OpenTabExpand (
-                Ordinal INTEGER NOT NULL,
-                FolderId TEXT NOT NULL,
-                PRIMARY KEY (Ordinal, FolderId)
-            )
-            """,
-            transaction: transaction);
+        RequireColumns(connection, transaction, "OpenTab", "Ordinal", "PageId", "Active");
+        RequireColumns(connection, transaction, "OpenTabExpand", "Ordinal", "FolderId");
+    }
+
+    private static void RequireColumns(
+        SqliteConnection connection,
+        SqliteTransaction? transaction,
+        string table,
+        params string[] columns)
+    {
+        if (!JobSqlite.TableExists(connection, transaction, table))
+            throw new InvalidOperationException(table + " is missing.");
+
+        foreach (var column in columns)
+        {
+            var present = connection.ExecuteScalar<long>(
+                "SELECT COUNT(*) FROM pragma_table_info('" + table + "') WHERE name = '" + column + "'",
+                transaction: transaction);
+            if (present == 0)
+                throw new InvalidOperationException(table + " is missing " + column + ".");
+        }
     }
 
     private static SqliteConnection Open()

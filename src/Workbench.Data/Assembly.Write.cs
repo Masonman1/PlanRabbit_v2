@@ -77,29 +77,27 @@ public partial class Assembly
         };
         var connection = new SqliteConnection(builder.ConnectionString);
         connection.Open();
-        Ensure(connection);
+        RequireColumns(connection, null, "Assembly", "Id", "InstanceId");
+        RequireColumns(connection, null, "AssemblyBag", "AssemblyId", "PropertyKey", "Value");
         return connection;
     }
 
-    private static void Ensure(SqliteConnection connection)
+    private static void RequireColumns(
+        SqliteConnection connection,
+        SqliteTransaction? transaction,
+        string table,
+        params string[] columns)
     {
-        connection.Execute(
-            """
-            CREATE TABLE IF NOT EXISTS Assembly (
-                Id TEXT NOT NULL PRIMARY KEY,
-                InstanceId TEXT NOT NULL,
-                FOREIGN KEY (InstanceId) REFERENCES GeometryInstance (Id) ON DELETE CASCADE
-            )
-            """);
-        connection.Execute(
-            """
-            CREATE TABLE IF NOT EXISTS AssemblyBag (
-                AssemblyId TEXT NOT NULL,
-                PropertyKey TEXT NOT NULL,
-                Value TEXT NOT NULL,
-                PRIMARY KEY (AssemblyId, PropertyKey),
-                FOREIGN KEY (AssemblyId) REFERENCES Assembly (Id) ON DELETE CASCADE
-            )
-            """);
+        if (!JobSqlite.TableExists(connection, transaction, table))
+            throw new InvalidOperationException(table + " is missing.");
+
+        foreach (var column in columns)
+        {
+            var present = connection.ExecuteScalar<long>(
+                "SELECT COUNT(*) FROM pragma_table_info('" + table + "') WHERE name = '" + column + "'",
+                transaction: transaction);
+            if (present == 0)
+                throw new InvalidOperationException(table + " is missing " + column + ".");
+        }
     }
 }

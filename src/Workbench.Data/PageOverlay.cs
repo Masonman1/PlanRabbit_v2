@@ -78,13 +78,8 @@ public sealed class PageOverlay
             return Array.Empty<PageOverlayRow>();
 
         using var connection = Open(folder);
-        if (!JobSqlite.TableExists(connection, "PageOverlay"))
-            return Array.Empty<PageOverlayRow>();
-
         using var transaction = connection.BeginTransaction();
-        EnsureModeColumn(connection, transaction);
-        EnsureAngleColumn(connection, transaction);
-        EnsureVisibleColumn(connection, transaction);
+        RequireOverlay(connection, transaction);
         var records = connection.Query<OverlayRecord>(
             """
             SELECT o.Id,
@@ -103,7 +98,7 @@ public sealed class PageOverlay
                    o.SheetY2,
                    o.Mode,
                    o.Angle,
-                   IFNULL(o.Visible, 1) AS Visible
+                   o.Visible
             FROM PageOverlay o
             LEFT JOIN Page p ON p.Id = o.SourcePageId
             ORDER BY o.rowid
@@ -127,7 +122,7 @@ public sealed class PageOverlay
         var storedColor = RequiredColor(color);
         using var connection = OpenJob();
         using var transaction = connection.BeginTransaction();
-        Ensure(connection, transaction);
+        RequireOverlay(connection, transaction);
         if (!PagesStored(connection, transaction, host, source))
             throw new InvalidOperationException("Page is not stored.");
 
@@ -177,7 +172,7 @@ public sealed class PageOverlay
         RequireFinite(overlayX1, overlayY1, sheetX1, sheetY1, overlayX2, overlayY2, sheetX2, sheetY2);
         using var connection = OpenJob();
         using var transaction = connection.BeginTransaction();
-        Ensure(connection, transaction);
+        RequireOverlay(connection, transaction);
         var updated = connection.Execute(
             """
             UPDATE PageOverlay
@@ -220,7 +215,7 @@ public sealed class PageOverlay
         var storedColor = RequiredColor(color);
         using var connection = OpenJob();
         using var transaction = connection.BeginTransaction();
-        Ensure(connection, transaction);
+        RequireOverlay(connection, transaction);
         var updated = connection.Execute(
             """
             UPDATE PageOverlay
@@ -240,7 +235,7 @@ public sealed class PageOverlay
         var overlayId = RequiredPage(id);
         using var connection = OpenJob();
         using var transaction = connection.BeginTransaction();
-        Ensure(connection, transaction);
+        RequireOverlay(connection, transaction);
         var updated = connection.Execute(
             """
             UPDATE PageOverlay
@@ -257,8 +252,24 @@ public sealed class PageOverlay
 
     private static bool PagesStored(SqliteConnection connection, SqliteTransaction transaction, string host, string source)
     {
-        if (!JobSqlite.TableExists(connection, transaction, "Page"))
-            return false;
+        RequireColumns(
+            connection,
+            transaction,
+            "Page",
+            "Id",
+            "SortOrder",
+            "Title",
+            "FilePath",
+            "Dpi",
+            "SourcePath",
+            "SourcePageIndex",
+            "PixelWidth",
+            "PixelHeight",
+            "Photometric",
+            "Rotation",
+            "WidthInches",
+            "HeightInches",
+            "LevelDegrees");
 
         var count = connection.ExecuteScalar<long>(
             "SELECT COUNT(*) FROM Page WHERE Id = @host OR Id = @source",
@@ -267,88 +278,46 @@ public sealed class PageOverlay
         return count == 2;
     }
 
-    private static void Ensure(SqliteConnection connection, SqliteTransaction transaction)
+    private static void RequireOverlay(SqliteConnection connection, SqliteTransaction transaction)
     {
-        connection.Execute(
-            """
-            CREATE TABLE IF NOT EXISTS PageOverlay (
-                Id TEXT NOT NULL PRIMARY KEY,
-                HostPageId TEXT NOT NULL,
-                SourcePageId TEXT NOT NULL,
-                Color TEXT NOT NULL,
-                OverlayX1 REAL,
-                OverlayY1 REAL,
-                SheetX1 REAL,
-                SheetY1 REAL,
-                OverlayX2 REAL,
-                OverlayY2 REAL,
-                SheetX2 REAL,
-                SheetY2 REAL,
-                Mode TEXT NOT NULL DEFAULT 'Move',
-                Angle REAL NOT NULL DEFAULT 0,
-                Visible INTEGER NOT NULL DEFAULT 1,
-                FOREIGN KEY (HostPageId) REFERENCES Page (Id),
-                FOREIGN KEY (SourcePageId) REFERENCES Page (Id)
-            )
-            """,
-            transaction: transaction);
-        EnsureModeColumn(connection, transaction);
-        EnsureAngleColumn(connection, transaction);
-        EnsureVisibleColumn(connection, transaction);
+        RequireColumns(
+            connection,
+            transaction,
+            "PageOverlay",
+            "Id",
+            "HostPageId",
+            "SourcePageId",
+            "Color",
+            "OverlayX1",
+            "OverlayY1",
+            "SheetX1",
+            "SheetY1",
+            "OverlayX2",
+            "OverlayY2",
+            "SheetX2",
+            "SheetY2",
+            "Mode",
+            "Angle",
+            "Visible");
     }
 
-    private static void EnsureVisibleColumn(SqliteConnection connection, SqliteTransaction transaction)
+    private static void RequireColumns(
+        SqliteConnection connection,
+        SqliteTransaction? transaction,
+        string table,
+        params string[] columns)
     {
-        if (VisibleColumnExists(connection, transaction))
-            return;
+        if (!JobSqlite.TableExists(connection, transaction, table))
+            throw new InvalidOperationException(table + " is missing.");
 
-        connection.Execute(
-            "ALTER TABLE PageOverlay ADD COLUMN Visible INTEGER NOT NULL DEFAULT 1",
-            transaction: transaction);
-    }
-
-    private static bool VisibleColumnExists(SqliteConnection connection, SqliteTransaction transaction)
-    {
-        var count = connection.ExecuteScalar<long>(
-            "SELECT COUNT(*) FROM pragma_table_info('PageOverlay') WHERE name = 'Visible'",
-            transaction: transaction);
-        return count != 0;
-    }
-
-    private static void EnsureAngleColumn(SqliteConnection connection, SqliteTransaction transaction)
-    {
-        if (AngleColumnExists(connection, transaction))
-            return;
-
-        connection.Execute(
-            "ALTER TABLE PageOverlay ADD COLUMN Angle REAL NOT NULL DEFAULT 0",
-            transaction: transaction);
-    }
-
-    private static bool AngleColumnExists(SqliteConnection connection, SqliteTransaction transaction)
-    {
-        var count = connection.ExecuteScalar<long>(
-            "SELECT COUNT(*) FROM pragma_table_info('PageOverlay') WHERE name = 'Angle'",
-            transaction: transaction);
-        return count != 0;
-    }
-
-    private static void EnsureModeColumn(SqliteConnection connection, SqliteTransaction transaction)
-    {
-        if (ModeColumnExists(connection, transaction))
-            return;
-
-        connection.Execute(
-            "ALTER TABLE PageOverlay ADD COLUMN Mode TEXT NOT NULL DEFAULT 'Move'",
-            transaction: transaction);
-    }
-
-    private static bool ModeColumnExists(SqliteConnection connection, SqliteTransaction transaction)
-    {
-        var count = connection.ExecuteScalar<long>(
-            "SELECT COUNT(*) FROM pragma_table_info('PageOverlay') WHERE name = 'Mode'",
-            transaction: transaction);
-        return count != 0;
+        foreach (var column in columns)
+        {
+            var present = connection.ExecuteScalar<long>(
+                "SELECT COUNT(*) FROM pragma_table_info('" + table + "') WHERE name = '" + column + "'",
+                transaction: transaction);
+            if (present == 0)
+                throw new InvalidOperationException(table + " is missing " + column + ".");
+        }
     }
 
     private static PageOverlayRow ToRow(OverlayRecord record)
@@ -534,6 +503,6 @@ public sealed class PageOverlay
 
         public string Title { get; set; } = "";
 
-        public long Visible { get; set; } = 1;
+        public long Visible { get; set; }
     }
 }

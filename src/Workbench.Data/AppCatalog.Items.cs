@@ -55,25 +55,6 @@ public partial class AppCatalog
         PushLive(templateId, rows);
     }
 
-    private static void EnsureItems(SqliteConnection connection)
-    {
-        connection.Execute(
-            """
-            CREATE TABLE IF NOT EXISTS ItemTemplate (
-                Id TEXT PRIMARY KEY NOT NULL
-            )
-            """);
-        connection.Execute(
-            """
-            CREATE TABLE IF NOT EXISTS ItemTemplateBag (
-                TemplateId TEXT NOT NULL,
-                PropertyKey TEXT NOT NULL,
-                Value TEXT NOT NULL,
-                PRIMARY KEY (TemplateId, PropertyKey)
-            )
-            """);
-    }
-
     private void PushLive(string templateId, List<ItemBagRow> rows)
     {
         if (rows.Count == 0)
@@ -123,6 +104,8 @@ public partial class AppCatalog
         using var connection = new SqliteConnection(builder.ConnectionString);
         connection.Open();
         using var transaction = connection.BeginTransaction();
+        RequireColumns(connection, transaction, "Item", "Id", "AssemblyId", "TemplateId");
+        RequireColumns(connection, transaction, "ItemBag", "ItemId", "PropertyKey", "Value");
         foreach (var row in rows)
         {
             connection.Execute(

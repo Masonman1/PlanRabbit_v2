@@ -38,65 +38,47 @@ public partial class AppCatalog
         };
         var connection = new SqliteConnection(builder.ConnectionString);
         connection.Open();
-        EnsureSchema(connection);
+        RequireCatalog(connection);
+        InsertDefaultStore(connection);
+        InsertLinearDefault(connection);
         return connection;
     }
 
-    private static void EnsureSchema(SqliteConnection connection)
+    private static void RequireCatalog(SqliteConnection connection)
     {
-        connection.Execute(
-            """
-            CREATE TABLE IF NOT EXISTS PropertyKey (
-                Key TEXT PRIMARY KEY NOT NULL,
-                Label TEXT NOT NULL,
-                ValueType TEXT NOT NULL,
-                Unit TEXT NOT NULL
-            )
-            """);
-        connection.Execute(
-            """
-            CREATE TABLE IF NOT EXISTS Definition (
-                Key TEXT NOT NULL,
-                Kind TEXT NOT NULL,
-                Expression TEXT NOT NULL,
-                PRIMARY KEY (Key, Kind)
-            )
-            """);
-        connection.Execute(
-            """
-            CREATE TABLE IF NOT EXISTS Preference (
-                Key TEXT PRIMARY KEY NOT NULL,
-                Value TEXT NOT NULL
-            )
-            """);
-        EnsureStore(connection);
-        EnsureTools(connection);
-        EnsureProject(connection);
-        EnsureItems(connection);
+        RequireColumns(connection, null, "PropertyKey", "Key", "Label", "ValueType", "Unit");
+        RequireColumns(connection, null, "Definition", "Key", "Kind", "Expression");
+        RequireColumns(connection, null, "Preference", "Key", "Value");
+        RequireColumns(connection, null, "Store", "Path", "IsDefault", "SortOrder");
+        RequireColumns(connection, null, "ToolTemplate", "Id", "Kind", "Name", "SourceId", "IsDefault");
+        RequireColumns(connection, null, "ToolBag", "ToolId", "PropertyKey", "Value");
+        RequireColumns(connection, null, "ProjectTemplate", "Key", "Value");
+        RequireColumns(connection, null, "ProjectTemplatePrice", "Key", "Value");
+        RequireColumns(connection, null, "ItemTemplate", "Id");
+        RequireColumns(connection, null, "ItemTemplateBag", "TemplateId", "PropertyKey", "Value");
     }
 
-    private static void EnsureTools(SqliteConnection connection)
+    private static void RequireColumns(
+        SqliteConnection connection,
+        SqliteTransaction? transaction,
+        string table,
+        params string[] columns)
     {
-        connection.Execute(
-            """
-            CREATE TABLE IF NOT EXISTS ToolTemplate (
-                Id TEXT PRIMARY KEY NOT NULL,
-                Kind TEXT NOT NULL,
-                Name TEXT NOT NULL,
-                SourceId TEXT NOT NULL,
-                IsDefault INTEGER NOT NULL
-            )
-            """);
-        connection.Execute(
-            """
-            CREATE TABLE IF NOT EXISTS ToolBag (
-                ToolId TEXT NOT NULL,
-                PropertyKey TEXT NOT NULL,
-                Value TEXT NOT NULL,
-                PRIMARY KEY (ToolId, PropertyKey)
-            )
-            """);
+        if (!JobSqlite.TableExists(connection, transaction, table))
+            throw new InvalidOperationException(table + " is missing.");
 
+        foreach (var column in columns)
+        {
+            var present = connection.ExecuteScalar<long>(
+                "SELECT COUNT(*) FROM pragma_table_info('" + table + "') WHERE name = '" + column + "'",
+                transaction: transaction);
+            if (present == 0)
+                throw new InvalidOperationException(table + " is missing " + column + ".");
+        }
+    }
+
+    private static void InsertLinearDefault(SqliteConnection connection)
+    {
         var count = connection.ExecuteScalar<long>(
             """
             SELECT COUNT(*)
@@ -122,17 +104,8 @@ public partial class AppCatalog
             });
     }
 
-    private static void EnsureStore(SqliteConnection connection)
+    private static void InsertDefaultStore(SqliteConnection connection)
     {
-        connection.Execute(
-            """
-            CREATE TABLE IF NOT EXISTS Store (
-                Path TEXT PRIMARY KEY NOT NULL,
-                IsDefault INTEGER NOT NULL,
-                SortOrder INTEGER NOT NULL
-            )
-            """);
-
         var defaultStore = AppStore.DefaultPath();
         Directory.CreateDirectory(defaultStore);
         var rows = connection.Query<Store>(

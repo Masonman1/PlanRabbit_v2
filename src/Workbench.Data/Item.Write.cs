@@ -72,30 +72,27 @@ public partial class Item
         };
         var connection = new SqliteConnection(builder.ConnectionString);
         connection.Open();
-        Ensure(connection);
+        RequireColumns(connection, null, "Item", "Id", "AssemblyId", "TemplateId");
+        RequireColumns(connection, null, "ItemBag", "ItemId", "PropertyKey", "Value");
         return connection;
     }
 
-    private static void Ensure(SqliteConnection connection)
+    private static void RequireColumns(
+        SqliteConnection connection,
+        SqliteTransaction? transaction,
+        string table,
+        params string[] columns)
     {
-        connection.Execute(
-            """
-            CREATE TABLE IF NOT EXISTS Item (
-                Id TEXT NOT NULL PRIMARY KEY,
-                AssemblyId TEXT NOT NULL,
-                TemplateId TEXT NOT NULL,
-                FOREIGN KEY (AssemblyId) REFERENCES Assembly (Id) ON DELETE CASCADE
-            )
-            """);
-        connection.Execute(
-            """
-            CREATE TABLE IF NOT EXISTS ItemBag (
-                ItemId TEXT NOT NULL,
-                PropertyKey TEXT NOT NULL,
-                Value TEXT NOT NULL,
-                PRIMARY KEY (ItemId, PropertyKey),
-                FOREIGN KEY (ItemId) REFERENCES Item (Id) ON DELETE CASCADE
-            )
-            """);
+        if (!JobSqlite.TableExists(connection, transaction, table))
+            throw new InvalidOperationException(table + " is missing.");
+
+        foreach (var column in columns)
+        {
+            var present = connection.ExecuteScalar<long>(
+                "SELECT COUNT(*) FROM pragma_table_info('" + table + "') WHERE name = '" + column + "'",
+                transaction: transaction);
+            if (present == 0)
+                throw new InvalidOperationException(table + " is missing " + column + ".");
+        }
     }
 }

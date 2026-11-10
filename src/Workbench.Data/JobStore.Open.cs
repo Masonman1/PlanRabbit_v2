@@ -46,8 +46,7 @@ public partial class JobStore
         var connection = Connect(full);
         try
         {
-            if (!JobSqlite.TableExists(connection, "Job"))
-                throw new ArgumentException("Job header is missing.");
+            RequireColumns(connection, null, "Job", "Number", "Name", "Description", "CreatedUtc", "FolderPath");
 
             var count = connection.ExecuteScalar<long>("SELECT COUNT(*) FROM Job");
             if (count == 0)
@@ -213,8 +212,24 @@ public partial class JobStore
         if (_held is null)
             throw new InvalidOperationException("A job is not open.");
 
-        if (!JobSqlite.TableExists(_held, "Page"))
-            return new List<string>();
+        RequireColumns(
+            _held,
+            null,
+            "Page",
+            "Id",
+            "SortOrder",
+            "Title",
+            "FilePath",
+            "Dpi",
+            "SourcePath",
+            "SourcePageIndex",
+            "PixelWidth",
+            "PixelHeight",
+            "Photometric",
+            "Rotation",
+            "WidthInches",
+            "HeightInches",
+            "LevelDegrees");
 
         return _held.Query<string>("SELECT Id FROM Page ORDER BY SortOrder, Id").ToList();
     }
@@ -309,8 +324,7 @@ public partial class JobStore
         try
         {
             using var connection = Connect(jobPath, write: false);
-            if (!JobSqlite.TableExists(connection, "Job"))
-                return rows;
+            RequireColumns(connection, null, "Job", "Number", "Name", "Description", "CreatedUtc", "FolderPath");
 
             foreach (var row in connection.Query<JobRecord>(
                 "SELECT Number, Name, Description, CreatedUtc, FolderPath FROM Job"))
@@ -398,5 +412,24 @@ public partial class JobStore
         var connection = new SqliteConnection(builder.ConnectionString);
         connection.Open();
         return connection;
+    }
+
+    private static void RequireColumns(
+        SqliteConnection connection,
+        SqliteTransaction? transaction,
+        string table,
+        params string[] columns)
+    {
+        if (!JobSqlite.TableExists(connection, transaction, table))
+            throw new InvalidOperationException(table + " is missing.");
+
+        foreach (var column in columns)
+        {
+            var present = connection.ExecuteScalar<long>(
+                "SELECT COUNT(*) FROM pragma_table_info('" + table + "') WHERE name = '" + column + "'",
+                transaction: transaction);
+            if (present == 0)
+                throw new InvalidOperationException(table + " is missing " + column + ".");
+        }
     }
 }

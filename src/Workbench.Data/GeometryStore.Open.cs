@@ -14,7 +14,7 @@ public partial class GeometryStore
         };
         var connection = new SqliteConnection(builder.ConnectionString);
         connection.Open();
-        EnsureSchema(connection);
+        RequireSchema(connection);
         return connection;
     }
 }

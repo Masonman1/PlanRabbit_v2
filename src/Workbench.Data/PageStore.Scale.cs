@@ -18,11 +18,7 @@ public partial class PageStore
 
         using var connection = Connect(folder);
         using var transaction = connection.BeginTransaction();
-        if (!JobSqlite.TableExists(connection, transaction, "PageScale"))
-        {
-            transaction.Commit();
-            return false;
-        }
+        RequirePageScale(connection, transaction);
 
         var row = connection.QuerySingleOrDefault<ScaleRow>(
             """
@@ -60,8 +56,7 @@ public partial class PageStore
 
         using var connection = Connect(folder);
         using var transaction = connection.BeginTransaction();
-        if (!JobSqlite.TableExists(connection, transaction, "Page"))
-            throw new InvalidOperationException("Page is not stored.");
+        RequirePage(connection, transaction);
 
         var count = connection.ExecuteScalar<long>(
             "SELECT COUNT(*) FROM Page WHERE Id = @pageId",
@@ -70,7 +65,7 @@ public partial class PageStore
         if (count != 1)
             throw new InvalidOperationException("Page is not stored.");
 
-        EnsureScaleTable(connection, transaction);
+        RequirePageScale(connection, transaction);
         connection.Execute(
             """
             INSERT INTO PageScale (PageId, FeetPerPaperInch, Caption)
@@ -84,18 +79,9 @@ public partial class PageStore
         transaction.Commit();
     }
 
-    private static void EnsureScaleTable(SqliteConnection connection, SqliteTransaction transaction)
+    private static void RequirePageScale(SqliteConnection connection, SqliteTransaction transaction)
     {
-        connection.Execute(
-            """
-            CREATE TABLE IF NOT EXISTS PageScale (
-                PageId TEXT NOT NULL PRIMARY KEY,
-                FeetPerPaperInch REAL NOT NULL,
-                Caption TEXT NOT NULL,
-                FOREIGN KEY (PageId) REFERENCES Page (Id)
-            )
-            """,
-            transaction: transaction);
+        RequireColumns(connection, transaction, "PageScale", "PageId", "FeetPerPaperInch", "Caption");
     }
 
     private sealed class ScaleRow

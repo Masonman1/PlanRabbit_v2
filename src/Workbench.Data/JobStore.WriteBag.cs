@@ -86,20 +86,8 @@ public partial class JobStore
         };
         using var connection = new SqliteConnection(builder.ConnectionString);
         connection.Open();
-        connection.Execute(
-            """
-            CREATE TABLE IF NOT EXISTS JobBag (
-                Key TEXT PRIMARY KEY NOT NULL,
-                Value TEXT NOT NULL
-            )
-            """);
-        connection.Execute(
-            """
-            CREATE TABLE IF NOT EXISTS JobPrice (
-                Key TEXT PRIMARY KEY NOT NULL,
-                Value TEXT NOT NULL
-            )
-            """);
+        RequireColumns(connection, null, "JobBag", "Key", "Value");
+        RequireColumns(connection, null, "JobPrice", "Key", "Value");
 
         using var transaction = connection.BeginTransaction();
         InsertMissing(
