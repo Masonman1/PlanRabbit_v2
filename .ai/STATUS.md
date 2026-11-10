@@ -1,4 +1,4 @@
-Last completed: Compatibility scan of src/ written to HANDOFF.md
+Last completed: Compatibility scan of Data + Domain appended to COMPATIBILITY.md
 Next allowed: wait for Jim
-Files: .ai/HANDOFF.md, .ai/STATUS.md
+Files: COMPATIBILITY.md, .ai/STATUS.md
 Deviation: none
