@@ -177,9 +177,10 @@ src/Workbench.Editor/Record/SheetView.GeometryRecordClick.cs,61,1598,GeometryDra
 src/Workbench.Editor/Record/SheetView.GeometryRecordMove.cs,75,2266,GeometryDraft,Pointer move while recording draws the rubber-band from the last point
 src/Workbench.Editor/Record/SheetView.GeometryRecordTyped.cs,223,6351,GeometryDraft,An arrow key opens Add Line; OK adds one point from the last point by the typed distance and angle
 src/Workbench.Editor/Scale/CalibrateDialog.cs,85,2276,calibrate dialog,
-src/Workbench.Editor/Scale/ScalePresets.cs,243,7933,PageScale,Scale menu lists Architectural Engineer and Ratio presets; calibrate dialog accepts digits and a fraction
+src/Workbench.Editor/Scale/ScalePresets.cs,228,7505,PageScale,Scale menu lists Architectural Engineer and Ratio presets; calibrate dialog accepts digits and a fraction
 src/Workbench.Editor/Scale/SheetView.Scale.cs,42,1151,PageScale,Page scale is set on the current page only
 src/Workbench.Editor/Scale/SheetView.ScaleCalibrate.cs,112,3067,PageScale,Calibrate is two clicks then an entered length; stored rate is entered feet divided by paper inches
+src/Workbench.Editor/Scale/SheetView.ScaleStore.cs,19,491,Page rate store,
 src/Workbench.Editor/Select/SheetView.ClosestOnEdge.cs,26,621,ClosestOnEdge,
 src/Workbench.Editor/Select/SheetView.ContextMenu.cs,19,511,OpenContextMenu,
 src/Workbench.Editor/Select/SheetView.EdgeHit.cs,22,559,EdgeHit,
