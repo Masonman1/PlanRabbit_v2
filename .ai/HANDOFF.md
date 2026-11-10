@@ -2,6 +2,6 @@
 
 ## Packet
 
-- Placing a vertex clears any armed guidelines.
-- Files: src/Workbench.Editor/Record/SheetView.GeometryRecordClick.cs, files.csv, .ai/HANDOFF.md, .ai/STATUS.md
+- Placing a box corner clears any armed guidelines.
+- Files: src/Workbench.Editor/Record/SheetView.GeometryRecordBox.cs, files.csv, .ai/HANDOFF.md, .ai/STATUS.md
 - Deviation: none

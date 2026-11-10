@@ -15,19 +15,21 @@ public partial class SheetView
 
         var corner = BoxCorner(x, y);
         if (Draft.Points.Count == 0)
-        {
             Draft.Points.Add(corner);
-            return;
+        else
+        {
+            var first = Draft.Points[0];
+            var box = new GeometrySection();
+            if (!WriteBox(box, first, corner))
+                return;
+
+            Draft.Points.Add(corner);
+            Draft.RubberBandEnd = null;
+            FinishFreehandDraft();
         }
 
-        var first = Draft.Points[0];
-        var box = new GeometrySection();
-        if (!WriteBox(box, first, corner))
-            return;
-
-        Draft.Points.Add(corner);
-        Draft.RubberBandEnd = null;
-        FinishFreehandDraft();
+        if (Guidelines.Count > 0)
+            ClearGuidelines();
     }
 
     private void AttachBoxInput()
