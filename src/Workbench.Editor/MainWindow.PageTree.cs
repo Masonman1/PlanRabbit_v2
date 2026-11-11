@@ -384,6 +384,7 @@ public partial class MainWindow
             return;
 
         EnsurePageSheet(nameCell);
+        Grid.SetIsSharedSizeScope(PageTree, true);
         var face = EnsurePageFace(right);
         EnsurePageMarkup(face);
         var toggle = EnsurePageVisible(face);
@@ -433,7 +434,7 @@ public partial class MainWindow
             Width = new GridLength(PageFaceGap + PageFaceButton)
         });
         grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+        grid.ColumnDefinitions.Add(AutoColumn(ChildVisibleGroup));
         right.Children.Add(grid);
         return grid;
     }
@@ -465,9 +466,10 @@ public partial class MainWindow
         }
 
         var toggle = PageFaceToggle("PageVisible");
+        toggle.Margin = new Thickness(0);
         toggle.PreviewMouseLeftButtonDown += PageVisibleDown;
         toggle.Click += PageVisibleClick;
-        Grid.SetColumn(toggle, 1);
+        Grid.SetColumn(toggle, 2);
         face.Children.Add(toggle);
         return toggle;
     }
@@ -482,9 +484,9 @@ public partial class MainWindow
 
         var badge = ListRowFormat.Icon("Scaled16.png");
         badge.Name = "PageScale";
-        badge.Margin = new Thickness(PageFaceGap, 0, 0, 0);
+        badge.Margin = new Thickness(0, 0, PageFaceGap, 0);
         badge.VerticalAlignment = VerticalAlignment.Center;
-        Grid.SetColumn(badge, 2);
+        Grid.SetColumn(badge, 1);
         face.Children.Add(badge);
         return badge;
     }
