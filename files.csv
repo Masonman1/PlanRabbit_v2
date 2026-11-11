@@ -12,7 +12,7 @@ src/Workbench.Data/Assembly.Write.cs,103,3252,Assembly,Assembly is a child of Ge
 src/Workbench.Data/Class1.cs,6,61,,
 src/Workbench.Data/FileNameSanitizer.cs,66,1824,Job,Sanitized names drop illegal characters and reserved device names; folder leaf is number space sanitized name
 src/Workbench.Data/GeometryStore.DeleteSection.cs,130,3936,GeometrySection,Delete one section; delete the instance and bag if it was the last section
-src/Workbench.Data/GeometryStore.EnsureSchema.cs,35,1400,,
+src/Workbench.Data/GeometryStore.EnsureSchema.cs,224,8105,,
 src/Workbench.Data/GeometryStore.LoadJob.cs,63,1795,GeometryInstance,Load every instance and its sections for the job
 src/Workbench.Data/GeometryStore.LoadPage.cs,28,681,GeometrySection,Load all sections for one page id
 src/Workbench.Data/GeometryStore.Open.cs,20,505,,
@@ -26,7 +26,7 @@ src/Workbench.Data/Ingest.RasterChild.cs,90,2923,Raster child,
 src/Workbench.Data/Ingest.SplitBookmarks.cs,340,11428,Page,Exactly one multi-page PDF with usable bookmarks is split into sheet-range PDFs under plans/sheets; otherwise file-name paging
 src/Workbench.Data/Ingest.TiffEncode.cs,335,10425,PackBits TIFF encode,
 src/Workbench.Data/Ingest.WriteParallel.cs,362,10980,Parallel page raster,
-src/Workbench.Data/Ingest.WriteTiff.cs,376,12496,Page,Each page is written as one 200 DPI TIFF under pages; single-strip PackBits; 8-bit palette; raw palette sidecar; white flatten; rotation stored not reapplied; scale unset
+src/Workbench.Data/Ingest.WriteTiff.cs,359,12039,Page,Each page is written as one 200 DPI TIFF under pages; single-strip PackBits; 8-bit palette; raw palette sidecar; white flatten; rotation stored not reapplied; scale unset
 src/Workbench.Data/Item.Write.cs,98,3105,Item,Item is a child of Assembly; TemplateId points at ItemTemplate; ItemBag holds live values
 src/Workbench.Data/JobFolder.Ensure.cs,86,2971,Job,A job is one folder with project.sqlite plus plans and pages; stamps and exports are created but not required to open
 src/Workbench.Data/JobNumber.Next.cs,97,2695,Job,Job numbers are global across stores; first is 1000; next is one past the highest positive; gaps stay unused

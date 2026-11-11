@@ -6,6 +6,6 @@
 
 ## Packet
 
-- The Scale and start-stop controls stay in the existing indent slot under the expander. The shared-column Grid for children starts after the slot: Icon placeholder, Name, Total, Color picker, Visibility. Controls still line up across child rows. Page rows unchanged.
-- Files: src/Workbench.Editor/MainWindow.PageTree.Overlay.cs, src/Workbench.Editor/MainWindow.PageTree.Instance.cs, src/Workbench.Editor/MainWindow.PageTree.OverlaySlot.cs, files.csv, .ai/HANDOFF.md, .ai/STATUS.md
+- New jobs create successfully. InsertPages writes the Page rows. Ingest no longer throws after raster. The progress shows “job complete - no errors”. The job opens.
+- Files: src/Workbench.Data/Ingest.WriteTiff.cs, src/Workbench.Data/GeometryStore.EnsureSchema.cs, files.csv, .ai/HANDOFF.md, .ai/STATUS.md
 - Deviation: none

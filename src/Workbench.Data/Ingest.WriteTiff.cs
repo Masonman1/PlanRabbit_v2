@@ -245,24 +245,7 @@ public static partial class Ingest
         try
         {
             connection.Open();
-            RequireColumns(
-                connection,
-                null,
-                "Page",
-                "Id",
-                "SortOrder",
-                "Title",
-                "FilePath",
-                "Dpi",
-                "SourcePath",
-                "SourcePageIndex",
-                "PixelWidth",
-                "PixelHeight",
-                "Photometric",
-                "Rotation",
-                "WidthInches",
-                "HeightInches",
-                "LevelDegrees");
+            GeometryStore.RequireSchema(connection);
 
             using var transaction = connection.BeginTransaction();
             var sort = connection.ExecuteScalar<long>(
