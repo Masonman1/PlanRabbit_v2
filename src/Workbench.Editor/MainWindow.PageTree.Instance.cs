@@ -127,6 +127,7 @@ public partial class MainWindow
             LoadInstanceToolNames();
             SyncInstanceChildren(roots, shown);
             PaintInstanceFaces();
+            ShowPageVisibleButtons();
         }
         finally
         {
@@ -668,6 +669,50 @@ public partial class MainWindow
             }
 
             RefreshSummaryVisible(instanceId, shown);
+        }
+
+        PaintInstanceFaces();
+        RepaintInstanceSections();
+        ShowPageVisibleButtons();
+    }
+
+    private static void SavePageInstancesHidden(string pageId)
+    {
+        if (!JobStore.IsOpen || string.IsNullOrWhiteSpace(JobStore.OpenFolder))
+            throw new InvalidOperationException("Job is not open.");
+
+        var path = System.IO.Path.Combine(JobStore.OpenFolder, "project.sqlite");
+        new GeometryStore(path).WritePageHidden(pageId);
+    }
+
+    private void ApplyPageInstancesHidden(string pageId)
+    {
+        var shown = ReadInstancePages();
+        if (shown is not null)
+        {
+            var touched = new HashSet<string>(StringComparer.Ordinal);
+            foreach (var pair in _instanceNodes)
+            {
+                if (!string.Equals(pair.Value.PageId, pageId, StringComparison.Ordinal))
+                    continue;
+
+                if (pair.Value.Instance is not GeometryInstance instance || !OnInstancePage(instance, pageId))
+                    continue;
+
+                pair.Value.Visible = PageShown(shown, instance.Id, pageId);
+                touched.Add(instance.Id);
+            }
+
+            foreach (var instance in _instanceRows)
+            {
+                if (instance.Id.Length == 0 || !OnInstancePage(instance, pageId))
+                    continue;
+
+                touched.Add(instance.Id);
+            }
+
+            foreach (var id in touched)
+                RefreshSummaryVisible(id, shown);
         }
 
         PaintInstanceFaces();

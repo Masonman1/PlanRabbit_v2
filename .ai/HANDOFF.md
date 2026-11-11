@@ -6,6 +6,6 @@
 
 ## Packet
 
-- The bottom-left list is the job-wide summary. Each GeometryInstance appears once. Length is the sum of all sections of that instance. The row has a color picker and a Visible toggle. Color writes the GeometryInstance. Visibility writes the per-page row for every page that has sections of that instance. A later click on a page-tree child overrides that page. Page-tree children still show the per-page total and the per-page visibility. The page does not change.
-- Files: src/Workbench.Editor/List/MainWindow.PageList.cs, src/Workbench.Editor/List/ListRowFormat.cs, src/Workbench.Data/GeometryStore.WriteInstance.cs, src/Workbench.Editor/MainWindow.PageTree.Instance.cs, files.csv, .ai/HANDOFF.md, .ai/STATUS.md
+- A page node has a visibility toggle. Clicking it writes Visible = false for every overlay on that page and every per-page visibility row for instances that have sections on that page. The page-tree children and the painted sections update. A later click on an instance child or overlay child sets that one child visible again on the page. Last click wins. The summary stays job-wide. The page does not change.
+- Files: src/Workbench.Editor/MainWindow.PageTree.cs, src/Workbench.Editor/MainWindow.PageTree.Overlay.cs, src/Workbench.Editor/MainWindow.PageTree.Instance.cs, src/Workbench.Data/GeometryStore.WriteInstance.cs, files.csv, .ai/HANDOFF.md, .ai/STATUS.md
 - Deviation: none

@@ -3,8 +3,11 @@ using System.ComponentModel;
 using System.IO;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
+using System.Windows.Input;
 using System.Windows.Threading;
 using Workbench.Data;
+using Workbench.Domain;
 
 namespace Workbench.Editor;
 
@@ -13,6 +16,8 @@ public partial class MainWindow
     private bool _pageTreeFilling;
 
     private string _pageTreePlace = "";
+
+    private readonly Dictionary<PageTreeNode, ToggleButton> _pageVisible = new();
 
     public void LoadPagePane()
     {
@@ -36,6 +41,7 @@ public partial class MainWindow
         }
 
         _pageTreeFilling = true;
+        _pageVisible.Clear();
         PageTree.ItemsSource = roots;
         if (shown is not null)
             SelectPageNode(shown);
@@ -64,6 +70,7 @@ public partial class MainWindow
         _shownHighlightPage = "";
         _pageTreePress = null;
         _pageTreePressNode = null;
+        _pageVisible.Clear();
         PageTree.ItemsSource = null;
         _pageTreeFilling = false;
         _pageTreePlace = "";
@@ -355,6 +362,169 @@ public partial class MainWindow
         {
             return "";
         }
+    }
+
+    private void PlacePageVisible(Border row)
+    {
+        if (row.DataContext is not PageTreeNode node
+            || node.Kind != PageTreeKind.Page
+            || node.IsFolder
+            || node.Id.Length == 0)
+            return;
+
+        var right = NamedChild<StackPanel>(row, "NodeRight");
+        if (right is null)
+            return;
+
+        ToggleButton? toggle = null;
+        foreach (var child in right.Children)
+        {
+            if (child is not ToggleButton button)
+                continue;
+
+            toggle = button;
+            break;
+        }
+
+        if (toggle is null)
+        {
+            toggle = new ToggleButton
+            {
+                Content = "Visible",
+                Margin = new Thickness(0),
+                Padding = new Thickness(4, 0, 4, 0),
+                VerticalAlignment = VerticalAlignment.Center
+            };
+            toggle.PreviewMouseLeftButtonDown += PageVisibleDown;
+            toggle.Click += PageVisibleClick;
+            right.Children.Add(toggle);
+        }
+
+        toggle.Tag = node;
+        _pageVisible[node] = toggle;
+        ShowPageVisible(node, toggle);
+    }
+
+    private void PageVisibleDown(object sender, MouseButtonEventArgs e)
+    {
+        _pageTreePress = null;
+        _pageTreePressNode = null;
+        if (sender is not ToggleButton toggle || toggle.Tag is not PageTreeNode page)
+            return;
+
+        var shownId = LastPage.ShownPage();
+        if (shownId.Length == 0 || string.Equals(page.Id, shownId, StringComparison.Ordinal))
+            return;
+
+        if (PageTree.ItemsSource is not IEnumerable<PageTreeNode> roots)
+            return;
+
+        var shown = FindPage(roots, shownId);
+        if (shown is null)
+            return;
+
+        SelectOnly(shown);
+    }
+
+    private void PageVisibleClick(object sender, RoutedEventArgs e)
+    {
+        if (sender is not ToggleButton toggle || toggle.Tag is not PageTreeNode page)
+            return;
+
+        e.Handled = true;
+        if (page.Kind != PageTreeKind.Page || page.IsFolder || page.Id.Length == 0 || _pageTreeEdit is not null)
+        {
+            ShowPageVisible(page, toggle);
+            return;
+        }
+
+        string? failed = null;
+        try
+        {
+            SavePageInstancesHidden(page.Id);
+        }
+        catch (Exception error)
+        {
+            failed = error.Message;
+        }
+
+        if (failed is null)
+        {
+            try
+            {
+                SavePageOverlaysHidden(page.Id);
+            }
+            catch (Exception error)
+            {
+                failed = error.Message;
+            }
+        }
+
+        ApplyPageHidden(page.Id);
+        if (failed is null)
+            return;
+
+        MessageBox.Show(this, failed, "Page", MessageBoxButton.OK, MessageBoxImage.Warning);
+    }
+
+    private void ApplyPageHidden(string pageId)
+    {
+        ApplyPageInstancesHidden(pageId);
+        ApplyPageOverlaysHidden(pageId);
+        ShowPageVisibleButtons();
+    }
+
+    private void ShowPageVisibleButtons()
+    {
+        if (PageTree.ItemsSource is not IEnumerable<PageTreeNode> roots)
+            return;
+
+        ShowPageVisibleButtons(roots);
+    }
+
+    private void ShowPageVisibleButtons(IEnumerable<PageTreeNode> nodes)
+    {
+        foreach (var node in nodes)
+        {
+            if (node.Kind == PageTreeKind.Page && _pageVisible.TryGetValue(node, out var toggle))
+                ShowPageVisible(node, toggle);
+
+            if (node.Children.Count > 0)
+                ShowPageVisibleButtons(node.Children);
+        }
+    }
+
+    private void ShowPageVisible(PageTreeNode page, ToggleButton toggle)
+    {
+        var shown = PageChildrenShown(page);
+        if (toggle.IsChecked != shown)
+            toggle.IsChecked = shown;
+    }
+
+    private bool PageChildrenShown(PageTreeNode page)
+    {
+        foreach (var pair in _overlayNodes)
+        {
+            if (!ReferenceEquals(pair.Key.Parent, page))
+                continue;
+
+            if (!pair.Value.Visible)
+                return false;
+        }
+
+        foreach (var pair in _instanceNodes)
+        {
+            if (!string.Equals(pair.Value.PageId, page.Id, StringComparison.Ordinal))
+                continue;
+
+            if (pair.Value.Instance is not GeometryInstance instance || !OnInstancePage(instance, page.Id))
+                continue;
+
+            if (!pair.Value.Visible)
+                return false;
+        }
+
+        return true;
     }
 }
 

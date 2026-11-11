@@ -121,6 +121,34 @@ public partial class GeometryStore
         transaction.Commit();
     }
 
+    public void WritePageHidden(string pageId)
+    {
+        if (string.IsNullOrEmpty(pageId))
+            throw new InvalidOperationException("Instance is not stored.");
+
+        using var connection = Open();
+        using var transaction = connection.BeginTransaction();
+        EnsureInstancePage(connection, transaction);
+        var instanceIds = connection.Query<string>(
+            """
+            SELECT DISTINCT InstanceId
+            FROM GeometrySection
+            WHERE PageId = @pageId
+            """,
+            new { pageId },
+            transaction).AsList();
+        foreach (var instanceId in instanceIds)
+        {
+            if (string.IsNullOrEmpty(instanceId))
+                continue;
+
+            RequireInstance(connection, transaction, instanceId);
+            UpsertPageVisible(connection, transaction, instanceId, pageId, false);
+        }
+
+        transaction.Commit();
+    }
+
     public IReadOnlyList<(string InstanceId, string PageId, bool Visible)> ReadPageVisible()
     {
         using var connection = Open();

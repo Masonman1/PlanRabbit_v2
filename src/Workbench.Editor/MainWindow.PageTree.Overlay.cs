@@ -91,6 +91,7 @@ public partial class MainWindow
 
         AddOverlayChildren(roots, pending);
         WatchPageNames(roots);
+        ShowPageVisibleButtons();
     }
 
     private void DetachOverlayNodes()
@@ -209,6 +210,7 @@ public partial class MainWindow
     {
         PinPageTreeRow(row);
         WatchNodeSlot(row);
+        PlacePageVisible(row);
     }
 
     private void ShowSlotButton(Border row)
@@ -404,6 +406,83 @@ public partial class MainWindow
 
         info.Visible = visible;
         ShowStoredOverlays(node.Parent?.Id ?? "");
+        ShowPageVisibleButtons();
+    }
+
+    private static void SavePageOverlaysHidden(string pageId)
+    {
+        if (pageId.Length == 0)
+            return;
+
+        foreach (var row in new PageOverlay().Listed())
+        {
+            if (!string.Equals(row.HostPageId, pageId, StringComparison.Ordinal) || row.Id.Length == 0)
+                continue;
+
+            new PageOverlay().SetVisible(row.Id, false);
+        }
+    }
+
+    private void ApplyPageOverlaysHidden(string pageId)
+    {
+        Dictionary<string, bool> visible;
+        try
+        {
+            visible = new Dictionary<string, bool>(StringComparer.Ordinal);
+            foreach (var row in new PageOverlay().Listed())
+            {
+                if (row.Id.Length == 0)
+                    continue;
+
+                visible[row.Id] = row.Visible;
+            }
+        }
+        catch (Exception)
+        {
+            ShowStoredOverlays(pageId);
+            return;
+        }
+
+        foreach (var pair in _overlayNodes)
+        {
+            if (pair.Key.Parent is not PageTreeNode host
+                || !string.Equals(host.Id, pageId, StringComparison.Ordinal))
+                continue;
+
+            if (!visible.TryGetValue(pair.Value.Id, out var shown))
+                continue;
+
+            pair.Value.Visible = shown;
+            var item = ContainerOf(PageTree, pair.Key);
+            if (item is null)
+                continue;
+
+            var row = NamedChild<Border>(item, "NodeRow");
+            if (row is not null)
+                SetVisibleToggle(row, shown);
+        }
+
+        ShowStoredOverlays(pageId);
+    }
+
+    private static bool SetVisibleToggle(DependencyObject parent, bool visible)
+    {
+        var count = VisualTreeHelper.GetChildrenCount(parent);
+        for (var i = 0; i < count; i++)
+        {
+            var child = VisualTreeHelper.GetChild(parent, i);
+            if (child is ToggleButton toggle && toggle.Tag is PageTreeNode)
+            {
+                if (toggle.IsChecked != visible)
+                    toggle.IsChecked = visible;
+                return true;
+            }
+
+            if (SetVisibleToggle(child, visible))
+                return true;
+        }
+
+        return false;
     }
 
     private void OnOverlayNodeSelected(object? sender, PropertyChangedEventArgs e)
