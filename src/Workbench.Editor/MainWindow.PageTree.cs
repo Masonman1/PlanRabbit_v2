@@ -92,8 +92,14 @@ public partial class MainWindow
         if (_pageTreeFilling || _pageTreeHoldOpen)
             return;
 
-        if (e.NewValue is not PageTreeNode node || _overlayNodes.ContainsKey(node))
+        if (e.NewValue is not PageTreeNode node)
             return;
+
+        if (node.Kind is PageTreeKind.Overlay or PageTreeKind.Instance)
+        {
+            SelectOnly(node);
+            return;
+        }
 
         OpenClicked(node);
     }

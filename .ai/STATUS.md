@@ -1,4 +1,4 @@
-Last completed: One fill path switches on Kind. Overlay children get the Scale button, color swatch, and visible toggle. Instance children get the start/stop circle and live total. Shared slot alignment and hit-testing. The old parallel FillInstanceSlot and mouse-event rebuild hooks are removed.
+Last completed: Any non-page child selects the node and does not open the page. The slot control performs the action: Scale for Overlay, finish any open draft then arm that instance for the active page for Instance. Neither action changes the page. Old special-case selection paths are removed.
 Next allowed: wait for Jim
-Files: src/Workbench.Editor/MainWindow.PageTree.Overlay.cs, src/Workbench.Editor/MainWindow.PageTree.Instance.cs, src/Workbench.Editor/MainWindow.PageTree.OverlaySlot.cs, files.csv, .ai/HANDOFF.md, .ai/STATUS.md
+Files: src/Workbench.Editor/MainWindow.PageTree.cs, src/Workbench.Editor/MainWindow.PageTree.Select.cs, src/Workbench.Editor/MainWindow.PageTree.Overlay.cs, src/Workbench.Editor/MainWindow.PageTree.Instance.cs, files.csv, .ai/HANDOFF.md, .ai/STATUS.md
 Deviation: none

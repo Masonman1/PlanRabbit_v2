@@ -6,6 +6,6 @@
 
 ## Packet
 
-- One fill path switches on Kind. Overlay children get the Scale button, color swatch, and visible toggle. Instance children get the start/stop circle and live total. Shared slot alignment and hit-testing. FillInstanceSlot and the mouse-move, mouse-click, and key hooks that rebuilt the tree are gone. Structure updates on arm, finish, or page change.
-- Files: src/Workbench.Editor/MainWindow.PageTree.Overlay.cs, src/Workbench.Editor/MainWindow.PageTree.Instance.cs, src/Workbench.Editor/MainWindow.PageTree.OverlaySlot.cs, files.csv, .ai/HANDOFF.md, .ai/STATUS.md
+- Any non-page child selects the node and does not open the page. Overlay and Instance selection returns without OpenClicked. Scale starts from the overlay slot and does not open the page. The instance circle finishes an open draft for that instance, then arms it on the active page. SelectInstanceChild and the overlay-dictionary selection skip are gone.
+- Files: src/Workbench.Editor/MainWindow.PageTree.cs, src/Workbench.Editor/MainWindow.PageTree.Select.cs, src/Workbench.Editor/MainWindow.PageTree.Overlay.cs, src/Workbench.Editor/MainWindow.PageTree.Instance.cs, files.csv, .ai/HANDOFF.md, .ai/STATUS.md
 - Deviation: none

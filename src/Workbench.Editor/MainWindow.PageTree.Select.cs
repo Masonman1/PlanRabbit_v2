@@ -25,6 +25,13 @@ public partial class MainWindow
         if (dragged || node is null || _pageTreeEdit is not null)
             return;
 
+        if (node.Kind is PageTreeKind.Overlay or PageTreeKind.Instance)
+        {
+            SelectOnly(node);
+            ChooseTreeItem(node);
+            return;
+        }
+
         if (shift)
             SelectRange(node);
         else if (control)
@@ -40,16 +47,13 @@ public partial class MainWindow
         e.Handled = true;
     }
 
-    private void SelectInstanceChild(PageTreeNode node)
+    private void QueueTreeClick(PageTreeNode node)
     {
-        if ((Keyboard.Modifiers & ModifierKeys.Control) != 0)
-        {
-            ToggleMarked(node);
-            return;
-        }
-
-        SelectOnly(node);
-        ChooseTreeItem(node);
+        _pageTreePress = null;
+        _pageTreePressNode = node;
+        _pageTreePressControl = false;
+        _pageTreePressShift = false;
+        _pageTreeDragged = false;
     }
 
     private void SelectOnly(PageTreeNode node)

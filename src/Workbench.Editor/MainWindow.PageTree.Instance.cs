@@ -190,14 +190,14 @@ public partial class MainWindow
         if (sender is not Border row || row.DataContext is not PageTreeNode node)
             return;
 
-        if (!_instanceNodes.ContainsKey(node) || _pageTreeEdit is not null)
+        if (node.Kind != PageTreeKind.Instance || _pageTreeEdit is not null)
             return;
 
         if (e.OriginalSource is DependencyObject source
             && (source is Ellipse || FindAncestor<Ellipse>(source) is not null))
             return;
 
-        SelectInstanceChild(node);
+        QueueTreeClick(node);
         e.Handled = true;
     }
 
@@ -216,11 +216,11 @@ public partial class MainWindow
             return;
 
         e.Handled = true;
-        if (ArmedToolId != LinearToolId && Sheet.ArmedToolId != LinearToolId)
-            ArmInstanceTool(instance);
-
         if (DraftOpenFor(instance))
             Sheet.FinishFreehandDraft();
+
+        if (ArmedToolId != LinearToolId && Sheet.ArmedToolId != LinearToolId)
+            ArmInstanceTool(instance);
 
         ListArmInstance(instance);
         ShowInstanceChildren();

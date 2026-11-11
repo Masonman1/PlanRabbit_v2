@@ -235,24 +235,21 @@ public partial class MainWindow
 
     private void OnOverlayRowDown(object sender, MouseButtonEventArgs e)
     {
+        if (e.ChangedButton != MouseButton.Left)
+            return;
+
         if (sender is not Border row || row.DataContext is not PageTreeNode node)
             return;
 
-        if (!_overlayNodes.ContainsKey(node))
+        if (node.Kind != PageTreeKind.Overlay || _pageTreeEdit is not null)
             return;
 
         if (e.OriginalSource is DependencyObject source
             && (source is ButtonBase || FindAncestor<ButtonBase>(source) is not null))
             return;
 
-        if ((Keyboard.Modifiers & ModifierKeys.Control) != 0)
-        {
-            ToggleMarked(node);
-            e.Handled = true;
-            return;
-        }
-
-        ShowParentPage(node);
+        QueueTreeClick(node);
+        e.Handled = true;
     }
 
     private void ShowParentPage(PageTreeNode child)
