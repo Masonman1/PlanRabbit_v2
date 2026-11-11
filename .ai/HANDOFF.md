@@ -6,6 +6,6 @@
 
 ## Packet
 
-- The start/stop circle is an arm/disarm toggle. A green circle sets NextFinish, arms Linear, and turns red immediately. A red circle and Esc drop only the rubberband, commit the placed points when there are two or more, clear NextFinish, and disarm the tool. The page does not change.
-- Files: src/Workbench.Editor/MainWindow.PageTree.Instance.cs, src/Workbench.Editor/Record/SheetView.GeometryRecordCancel.cs, src/Workbench.Editor/List/ListArmInstance.cs, files.csv, .ai/HANDOFF.md, .ai/STATUS.md
+- An instance child shows a color swatch and a Visible toggle beside its live total. Color and Visible live on the GeometryInstance. Changing either writes that instance, and every other child of the same instance, on every page, shows the stored color and visibility. Overlay color and visible stay on that overlay.
+- Files: src/Workbench.Domain/GeometryInstance.cs, src/Workbench.Data/GeometryStore.WriteInstance.cs, src/Workbench.Editor/MainWindow.PageTree.Instance.cs, files.csv, .ai/HANDOFF.md, .ai/STATUS.md
 - Deviation: none

@@ -1,4 +1,4 @@
-Last completed: The start/stop circle is an arm/disarm toggle. Green arms the tool for that instance and turns red immediately. Red commits the points already placed (if two or more), drops only the rubberband, then fully disarms the tool and turns green. Same effect as ESC. The page does not change.
+Last completed: An instance child shows a color picker and a visibility toggle. Color and Visible live on the GeometryInstance. Changing either on any child of that instance updates the instance and every other child of the same instance, job-wide. Overlay color and visible stay per-overlay.
 Next allowed: wait for Jim
-Files: src/Workbench.Editor/MainWindow.PageTree.Instance.cs, src/Workbench.Editor/Record/SheetView.GeometryRecordCancel.cs, src/Workbench.Editor/List/ListArmInstance.cs, files.csv, .ai/HANDOFF.md, .ai/STATUS.md
+Files: src/Workbench.Domain/GeometryInstance.cs, src/Workbench.Data/GeometryStore.WriteInstance.cs, src/Workbench.Editor/MainWindow.PageTree.Instance.cs, files.csv, .ai/HANDOFF.md, .ai/STATUS.md
 Deviation: none

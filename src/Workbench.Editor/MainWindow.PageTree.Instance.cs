@@ -1,11 +1,15 @@
 using System.Collections.Specialized;
 using System.ComponentModel;
+using System.Data.Common;
+using System.IO;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Shapes;
 using System.Windows.Threading;
+using Workbench.Data;
 using Workbench.Domain;
 
 namespace Workbench.Editor;
@@ -119,6 +123,7 @@ public partial class MainWindow
             }
 
             _instanceRows = InstanceRows();
+            ReadInstanceVisible();
             LoadInstanceToolNames();
             SyncInstanceChildren(roots);
             PaintInstanceFaces();
@@ -141,7 +146,10 @@ public partial class MainWindow
             return;
 
         if (e.OriginalSource is DependencyObject source
-            && (source is Ellipse || FindAncestor<Ellipse>(source) is not null))
+            && (source is Ellipse
+                || FindAncestor<Ellipse>(source) is not null
+                || source is ButtonBase
+                || FindAncestor<ButtonBase>(source) is not null))
             return;
 
         QueueTreeClick(node);
@@ -348,6 +356,8 @@ public partial class MainWindow
         if (info.Total is not null && !string.Equals(info.Total.Text, text, StringComparison.Ordinal))
             info.Total.Text = text;
 
+        PaintInstanceCluster(node, info, instance);
+
         if (info.Circle is null)
             return;
 
@@ -432,6 +442,211 @@ public partial class MainWindow
         return ToolTemplate.LinearName;
     }
 
+    private void PaintInstanceCluster(PageTreeNode node, InstanceNodeInfo info, GeometryInstance instance)
+    {
+        EnsureInstanceCluster(node, info);
+        var color = instance.Color ?? "";
+        if (info.Swatch is not null && !string.Equals(info.ShownColor, color, StringComparison.Ordinal))
+        {
+            info.Swatch.Background = OverlaySwatchBrush(color);
+            info.ShownColor = color;
+        }
+
+        if (info.VisibleToggle is not null && info.VisibleToggle.IsChecked != instance.Visible)
+            info.VisibleToggle.IsChecked = instance.Visible;
+    }
+
+    private void EnsureInstanceCluster(PageTreeNode node, InstanceNodeInfo info)
+    {
+        if (info.Swatch is not null || info.Total?.Parent is not StackPanel right)
+            return;
+
+        var swatch = new Button
+        {
+            Width = 14,
+            Height = 14,
+            MinWidth = 0,
+            MinHeight = 0,
+            Margin = new Thickness(6, 0, 4, 0),
+            Padding = new Thickness(0),
+            BorderBrush = Brushes.Black,
+            BorderThickness = new Thickness(1),
+            VerticalAlignment = VerticalAlignment.Center,
+            Tag = node
+        };
+        swatch.Click += InstanceColorClick;
+
+        var toggle = new ToggleButton
+        {
+            Content = "Visible",
+            Margin = new Thickness(0),
+            Padding = new Thickness(4, 0, 4, 0),
+            VerticalAlignment = VerticalAlignment.Center,
+            Tag = node
+        };
+        toggle.Click += InstanceVisibleClick;
+
+        var index = right.Children.IndexOf(info.Total);
+        if (index < 0)
+            index = right.Children.Count;
+
+        right.Children.Insert(index, swatch);
+        right.Children.Insert(index + 1, toggle);
+        info.Swatch = swatch;
+        info.VisibleToggle = toggle;
+    }
+
+    private void InstanceColorClick(object sender, RoutedEventArgs e)
+    {
+        if (sender is not Button button || button.Tag is not PageTreeNode node)
+            return;
+
+        if (!_instanceNodes.ContainsKey(node))
+            return;
+
+        var menu = new ContextMenu
+        {
+            PlacementTarget = button,
+            Placement = PlacementMode.Bottom
+        };
+        foreach (var choice in OverlayColors)
+        {
+            var item = new MenuItem
+            {
+                Header = choice.Name,
+                Tag = choice.Hex
+            };
+            item.Click += (_, _) => ApplyInstanceColor(node, choice.Hex);
+            menu.Items.Add(item);
+        }
+
+        menu.IsOpen = true;
+        e.Handled = true;
+    }
+
+    private void ApplyInstanceColor(PageTreeNode node, string color)
+    {
+        if (!_instanceNodes.TryGetValue(node, out var info) || info.Instance is not GeometryInstance instance)
+            return;
+
+        if (instance.Id.Length == 0)
+            return;
+
+        var stored = color.ToUpperInvariant();
+        var previous = instance.Color;
+        instance.Color = stored;
+        try
+        {
+            SaveInstanceFace(instance);
+        }
+        catch (Exception error)
+        {
+            instance.Color = previous;
+            MessageBox.Show(this, error.Message, "Instance", MessageBoxButton.OK, MessageBoxImage.Warning);
+            return;
+        }
+
+        ShareInstanceFace(instance);
+        PaintInstanceFaces();
+    }
+
+    private void InstanceVisibleClick(object sender, RoutedEventArgs e)
+    {
+        if (sender is not ToggleButton toggle || toggle.Tag is not PageTreeNode node)
+            return;
+
+        if (!_instanceNodes.TryGetValue(node, out var info) || info.Instance is not GeometryInstance instance)
+            return;
+
+        if (instance.Id.Length == 0)
+            return;
+
+        var visible = toggle.IsChecked == true;
+        var previous = instance.Visible;
+        instance.Visible = visible;
+        try
+        {
+            SaveInstanceFace(instance);
+        }
+        catch (Exception error)
+        {
+            instance.Visible = previous;
+            toggle.IsChecked = previous;
+            MessageBox.Show(this, error.Message, "Instance", MessageBoxButton.OK, MessageBoxImage.Warning);
+            return;
+        }
+
+        ShareInstanceFace(instance);
+        PaintInstanceFaces();
+        e.Handled = true;
+    }
+
+    private void ReadInstanceVisible()
+    {
+        if (_instanceRows.Count == 0)
+            return;
+
+        if (!JobStore.IsOpen || string.IsNullOrWhiteSpace(JobStore.OpenFolder))
+            return;
+
+        try
+        {
+            var path = System.IO.Path.Combine(JobStore.OpenFolder, "project.sqlite");
+            new GeometryStore(path).ReadVisible(_instanceRows);
+        }
+        catch (Exception error) when (error is IOException
+            or ArgumentException
+            or InvalidOperationException
+            or DbException)
+        {
+        }
+    }
+
+    private static void SaveInstanceFace(GeometryInstance instance)
+    {
+        if (!JobStore.IsOpen || string.IsNullOrWhiteSpace(JobStore.OpenFolder))
+            throw new InvalidOperationException("Job is not open.");
+
+        var path = System.IO.Path.Combine(JobStore.OpenFolder, "project.sqlite");
+        new GeometryStore(path).WriteInstance(instance);
+    }
+
+    private void ShareInstanceFace(GeometryInstance source)
+    {
+        foreach (var row in _instanceRows)
+        {
+            if (ReferenceEquals(row, source))
+                continue;
+
+            if (!string.Equals(row.Id, source.Id, StringComparison.Ordinal))
+                continue;
+
+            row.Color = source.Color;
+            row.Visible = source.Visible;
+        }
+
+        foreach (var pair in _instanceNodes)
+        {
+            var other = pair.Value.Instance;
+            if (other is null || ReferenceEquals(other, source))
+                continue;
+
+            if (!string.Equals(other.Id, source.Id, StringComparison.Ordinal))
+                continue;
+
+            other.Color = source.Color;
+            other.Visible = source.Visible;
+        }
+
+        if (NextFinish is not GeometryInstance armed
+            || ReferenceEquals(armed, source)
+            || !string.Equals(armed.Id, source.Id, StringComparison.Ordinal))
+            return;
+
+        armed.Color = source.Color;
+        armed.Visible = source.Visible;
+    }
+
     private static SolidColorBrush FrozenBrush(byte red, byte green, byte blue)
     {
         var brush = new SolidColorBrush(Color.FromRgb(red, green, blue));
@@ -450,6 +665,12 @@ public partial class MainWindow
         public Ellipse? Circle { get; set; }
 
         public TextBlock? Total { get; set; }
+
+        public Button? Swatch { get; set; }
+
+        public ToggleButton? VisibleToggle { get; set; }
+
+        public string? ShownColor { get; set; }
     }
 
     private readonly struct InstancePlace
