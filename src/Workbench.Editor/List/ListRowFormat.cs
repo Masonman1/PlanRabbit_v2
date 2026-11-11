@@ -140,14 +140,15 @@ public static class ListRowFormat
         ListBox list,
         IReadOnlyList<GeometryInstance> instances,
         Func<GeometryInstance, double> length,
-        Func<GeometryInstance, bool> visible)
+        Func<GeometryInstance, bool> visible,
+        Func<GeometryInstance, string> toolName)
     {
         list.Items.Clear();
         foreach (var instance in instances)
         {
             list.Items.Add(new ListBoxItem
             {
-                Content = Row(instance, length(instance), visible(instance)),
+                Content = Row(instance, length(instance), visible(instance), toolName(instance)),
                 Tag = instance,
                 HorizontalContentAlignment = HorizontalAlignment.Stretch
             });
@@ -176,7 +177,7 @@ public static class ListRowFormat
         return item?.Tag as GeometryInstance;
     }
 
-    private static UIElement Row(GeometryInstance instance, double feet, bool visible)
+    private static UIElement Row(GeometryInstance instance, double feet, bool visible, string toolName)
     {
         var grid = new Grid();
         grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
@@ -188,7 +189,7 @@ public static class ListRowFormat
         var badge = Icon("Linear16.png");
         var title = new TextBlock
         {
-            Text = instance.Name ?? "",
+            Text = toolName,
             VerticalAlignment = VerticalAlignment.Center,
             TextTrimming = TextTrimming.CharacterEllipsis
         };
@@ -310,11 +311,13 @@ public partial class MainWindow
         var instances = LoadListedInstances();
         var rows = PageList(instances);
         var shown = ReadInstancePages();
+        LoadInstanceToolNames();
         ListRowFormat.Fill(
             PageItems,
             rows,
             JobLength,
-            instance => InstanceShown(instance, shown));
+            instance => InstanceShown(instance, shown),
+            InstanceToolName);
     }
 
     private static double JobLength(GeometryInstance instance)

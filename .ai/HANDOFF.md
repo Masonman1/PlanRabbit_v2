@@ -28,7 +28,7 @@ The template declares no `SharedSizeGroup`. There is no `ItemContainerStyle` in 
 
 `AlignNodeSlot` finds `NodeSlot` and the row's `TreeViewItem`. The anchor is that item's parent `TreeViewItem`, or the item itself when it has no parent item. `TryExpanderColumn` reads the template part named `Expander` and takes column 0 of that expander's parent grid. The slot width becomes that column's `ActualWidth`, the slot height becomes the row height, and the slot's left margin becomes the expander column's X in the row's coordinates. `Tag` becomes that width. `FitSlotButton`, when the slot has one child, sets that child to 16 by 16, `Canvas.Left` 0, and `Canvas.Top` so the 16-pixel child is centered in the slot. These methods add nothing and remove nothing.
 
-`FillTreeRow` returns unless the node kind is overlay or instance and the six-column grid is absent. `FillOverlayColumns` and `FillInstanceColumns` then build the child row. `UseChildColumns` removes the name `Grid` and `NodeCluster` from the template host and adds the six-column grid described below. `AddChildTotal`, `AddChildSwatch`, and `AddChildVisible` add the total, swatch, and visibility toggle. The trailing column is empty. The overlay path adds one `Button` to `NodeSlot`. The instance path adds one `Image` to `NodeSlot`.
+`FillTreeRow` returns unless the node kind is overlay or instance and the five-column grid is absent. `FillOverlayColumns` and `FillInstanceColumns` then build the child row. `UseChildColumns` removes the name `Grid` and `NodeCluster` from the template host and adds the five-column grid described below. `AddChildTotal`, `AddChildSwatch`, and `AddChildVisible` add the total, swatch, and visibility toggle. The visibility toggle is the rightmost control. The overlay path adds one `Button` to `NodeSlot`. The instance path adds one `Image` to `NodeSlot`.
 
 `PlacePageVisible` in `src/Workbench.Editor/MainWindow.PageTree.cs` returns unless the kind is page, the node is not a folder, and `Id` is non-empty. `EnsurePageSheet` adds two column definitions and the `PageSheet` image to the name grid. `EnsurePageFace` adds `Grid` `PageFace` to `NodeRight`. `EnsurePageMarkup` adds `ToggleButton` `PageMarkup` to `PageFace`. `EnsurePageVisible` adds `ToggleButton` `PageVisible` to `PageFace`. `EnsurePageScale` adds `Image` `PageScale` to `PageFace`. Each `Ensure*` returns the existing named element on a later pass, so the second pass adds nothing.
 
@@ -56,7 +56,7 @@ The markup button, visibility button, and scaled badge are children of `Grid` `P
 
 ## Child row
 
-Overlay and instance rows take the same column rebuild. `UseChildColumns` removes the name grid and `NodeCluster` (and with it `NodeRight`) from the template host. It adds a new `Grid` in host column 1 with six columns: auto `ChildIcon`, star with no group, auto `ChildTotal`, auto `ChildColor`, auto `ChildVisible`, and a pixel column of width `PageFaceGap + PageFaceButton` (8 + 16) with no shared-size group. That last column is empty. Host column 0 still holds `NodeSlot`. Host column 2 is empty after `NodeCluster` is removed.
+Overlay and instance rows take the same column rebuild. `UseChildColumns` removes the name grid and `NodeCluster` (and with it `NodeRight`) from the template host. It adds a new `Grid` in host column 1 with five columns: auto `ChildIcon`, star with no group, auto `ChildTotal`, auto `ChildColor`, and auto `ChildVisible`. The visibility toggle is the rightmost control. Host column 0 still holds `NodeSlot`. Host column 2 is empty after `NodeCluster` is removed.
 
 The indent-slot control is the single child of `Canvas` `NodeSlot`. `AlignNodeSlot` places that canvas on the parent `TreeViewItem`'s expander column (the row's own expander column when the row is a root).
 
@@ -71,9 +71,7 @@ The total is a `TextBlock` in shared column 2, right and center aligned. Overlay
 
 The color swatch is a `Button` in shared column 3, 14 by 14, margin 6,0,4,0, black border thickness 1, `ListRowFormat.PlainButton`, background `OverlaySwatchBrush`. Overlay `Click` is `OverlayColorClick`. Instance `Click` is `InstanceColorClick`. `PaintInstanceCluster` writes a new brush when the instance color changes.
 
-The visibility button is a `ToggleButton` in shared column 4, 16 by 16, margin 0, `ListRowFormat.IconToggle`. `AddChildVisible` sets the content through `ListRowFormat.ApplyVisibleFace`: `Lightbulb16.png` when checked, `Lightbulb16_Off.png` when unchecked. Overlay `Click` is `OverlayVisibleClick`. Instance `Click` is `InstanceVisibleClick`.
-
-Column 5 is empty. Its pixel width matches `PageFace` column 2, so the visibility button lines up with the page visibility button. Nothing is added to the column.
+The visibility button is a `ToggleButton` in shared column 4, 16 by 16, margin 0, `ListRowFormat.IconToggle`. `AddChildVisible` sets the content through `ListRowFormat.ApplyVisibleFace`: `Lightbulb16.png` when checked, `Lightbulb16_Off.png` when unchecked. Overlay `Click` is `OverlayVisibleClick`. Instance `Click` is `InstanceVisibleClick`. The toggle is the rightmost control on the child grid.
 
 ## SharedSizeGroups
 
@@ -86,7 +84,7 @@ Column 5 is empty. Its pixel width matches `PageFace` column 2, so the visibilit
 | `ChildColor` | Child shared grid column 3, the swatch |
 | `ChildVisible` | Child shared grid column 4, the lightbulb toggle |
 
-`ChildIcon`, `ChildTotal`, `ChildColor`, and `ChildVisible` have columns only on overlay and instance rows. `PageFace` has no shared-size group. `PageFace` column 1 is pixel width `PageFaceButton`, the same width as the child visibility button. Child column 5 and `PageFace` column 2 are both pixel width `PageFaceGap + PageFaceButton` and do not share a group. The page name star column, the child name star column, and folder rows have no group. The summary list has no group.
+`ChildIcon`, `ChildTotal`, `ChildColor`, and `ChildVisible` have columns only on overlay and instance rows. `PageFace` has no shared-size group. The page name star column, the child name star column, and folder rows have no group. The summary list has no group.
 
 ## Summary list
 
@@ -95,17 +93,17 @@ Column 5 is empty. Its pixel width matches `PageFace` column 2, so the visibilit
 `Row` builds a five-column `Grid`: auto, star, auto, auto, auto. No `SharedSizeGroup`.
 
 - Column 0. `Image` from `ListRowFormat.Icon("Linear16.png")`, 16 by 16, hit-test invisible.
-- Column 1. `TextBlock` of `instance.Name`, character ellipsis.
+- Column 1. `TextBlock` of `InstanceToolName(instance)`, character ellipsis. `instance.Name` is not the display text.
 - Column 2. `TextBlock` of `ListRowFormat.FormatLength(feet)`, right and center aligned. `FormatLength` prints invariant `0.0` plus ` FT`.
 - Column 3. `Button` swatch, 14 by 14, margin 6,0,4,0, black border thickness 1, `ListRowFormat.PlainButton`, background `ListRowFormat.Swatch(instance.Color)`, `Tag` the instance.
 - Column 4. `ToggleButton`, 16 by 16, margin 0, `ListRowFormat.IconToggle`, `IsChecked` from the visible flag, `Tag` the instance. `ApplyVisibleFace` sets `Lightbulb16.png` or `Lightbulb16_Off.png`.
 
-`MainWindow.OnContentRendered` in the same file wires `PageItems` once: `OnSummaryChromeDown`, `OnSummaryChromeUp`, `ListOpenSheet.Attach` with `summary: false`, `AttachListArm`, and `ReloadInstanceLists` on `Activated` and immediately. `ReloadInstanceLists` loads `GeometryStore.LoadJob`, keeps one row per instance id through `PageList`, and calls `Fill` with `JobLength` (the sum of `section.Length`) and `InstanceShown`.
+`MainWindow.OnContentRendered` in the same file wires `PageItems` once: `OnSummaryChromeDown`, `OnSummaryChromeUp`, `ListOpenSheet.Attach` with `summary: false`, `AttachListArm`, and `ReloadInstanceLists` on `Activated` and immediately. `ReloadInstanceLists` loads `GeometryStore.LoadJob`, keeps one row per instance id through `PageList`, calls `LoadInstanceToolNames`, and calls `Fill` with `JobLength` (the sum of `section.Length`), `InstanceShown`, and `InstanceToolName`.
 
 `RefreshSummaryVisible` in `MainWindow.PageTree.Instance.cs` sets the existing toggle's `IsChecked`. `PaintSummaryColor` sets the existing swatch's background through `ListRowFormat.Swatch`. Neither method rebuilds the grid.
 
 ## Packet
 
-- Child rows reserve trailing width. Page visibility aligns. Scale rightmost.
-- Files: src/Workbench.Editor/MainWindow.PageTree.cs, src/Workbench.Editor/MainWindow.PageTree.OverlaySlot.cs, files.csv, .ai/HANDOFF.md, .ai/STATUS.md
+- Remove empty trailing column from child rows. Summary shows the instance tool name.
+- Files: src/Workbench.Editor/MainWindow.PageTree.OverlaySlot.cs, src/Workbench.Editor/List/ListRowFormat.cs, files.csv, .ai/HANDOFF.md, .ai/STATUS.md
 - Deviation: none

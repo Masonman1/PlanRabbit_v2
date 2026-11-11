@@ -18,8 +18,6 @@ public partial class MainWindow
 
     private const int ChildColumnVisible = 4;
 
-    private const int ChildColumnTrail = 5;
-
     private const string ChildIconGroup = "ChildIcon";
 
     private const string ChildTotalGroup = "ChildTotal";
@@ -224,10 +222,6 @@ public partial class MainWindow
         shared.ColumnDefinitions.Add(AutoColumn(ChildTotalGroup));
         shared.ColumnDefinitions.Add(AutoColumn(ChildColorGroup));
         shared.ColumnDefinitions.Add(AutoColumn(ChildVisibleGroup));
-        shared.ColumnDefinitions.Add(new ColumnDefinition
-        {
-            Width = new GridLength(PageFaceGap + PageFaceButton)
-        });
         Grid.SetColumn(shared, 1);
         host.Children.Add(shared);
 
@@ -257,16 +251,13 @@ public partial class MainWindow
     {
         foreach (UIElement child in host.Children)
         {
-            if (child is not Grid grid || grid.ColumnDefinitions.Count != 6)
+            if (child is not Grid grid || grid.ColumnDefinitions.Count != 5)
                 continue;
 
-            var trail = grid.ColumnDefinitions[ChildColumnTrail];
             if (grid.ColumnDefinitions[ChildColumnIcon].SharedSizeGroup == ChildIconGroup
                 && grid.ColumnDefinitions[ChildColumnTotal].SharedSizeGroup == ChildTotalGroup
                 && grid.ColumnDefinitions[ChildColumnColor].SharedSizeGroup == ChildColorGroup
-                && grid.ColumnDefinitions[ChildColumnVisible].SharedSizeGroup == ChildVisibleGroup
-                && string.IsNullOrEmpty(trail.SharedSizeGroup)
-                && trail.Width == new GridLength(PageFaceGap + PageFaceButton))
+                && grid.ColumnDefinitions[ChildColumnVisible].SharedSizeGroup == ChildVisibleGroup)
                 return grid;
         }
 
