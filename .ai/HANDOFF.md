@@ -6,6 +6,6 @@
 
 ## Packet
 
-- New jobs create successfully. InsertPages writes the Page rows. Ingest no longer throws after raster. The progress shows “job complete - no errors”. The job opens.
-- Files: src/Workbench.Data/Ingest.WriteTiff.cs, src/Workbench.Data/GeometryStore.EnsureSchema.cs, files.csv, .ai/HANDOFF.md, .ai/STATUS.md
+- The page background is pure white. After quantization, the background palette entry is forced to (255, 255, 255) and near-white pixels are remapped to it. The .raw speed path is unchanged. Existing jobs need a re-ingest.
+- Files: src/Workbench.Data/Ingest.TiffEncode.cs, files.csv, .ai/HANDOFF.md, .ai/STATUS.md
 - Deviation: none

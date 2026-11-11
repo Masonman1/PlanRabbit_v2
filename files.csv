@@ -24,7 +24,7 @@ src/Workbench.Data/Ingest.CopyPdf.cs,160,5272,Page,Source PDFs are copied into p
 src/Workbench.Data/Ingest.PdfTokens.cs,104,2926,PDF token helpers,
 src/Workbench.Data/Ingest.RasterChild.cs,90,2923,Raster child,
 src/Workbench.Data/Ingest.SplitBookmarks.cs,340,11428,Page,Exactly one multi-page PDF with usable bookmarks is split into sheet-range PDFs under plans/sheets; otherwise file-name paging
-src/Workbench.Data/Ingest.TiffEncode.cs,335,10425,PackBits TIFF encode,
+src/Workbench.Data/Ingest.TiffEncode.cs,382,12047,PackBits TIFF encode,
 src/Workbench.Data/Ingest.WriteParallel.cs,362,10980,Parallel page raster,
 src/Workbench.Data/Ingest.WriteTiff.cs,359,12039,Page,Each page is written as one 200 DPI TIFF under pages; single-strip PackBits; 8-bit palette; raw palette sidecar; white flatten; rotation stored not reapplied; scale unset
 src/Workbench.Data/Item.Write.cs,98,3105,Item,Item is a child of Assembly; TemplateId points at ItemTemplate; ItemBag holds live values

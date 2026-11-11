@@ -7,6 +7,8 @@ namespace Workbench.Data;
 
 public static partial class Ingest
 {
+    private const byte NearWhite = 250;
+
     private static void SaveTiff(Image<Rgba32> image, string path, string photometric, IQuantizer? quantizer)
     {
         SavePaletteTiff(image, path, quantizer);
@@ -26,6 +28,10 @@ public static partial class Ingest
             });
         frameQuantizer.BuildPalette(new ExtensivePixelSamplingStrategy(), frame);
         using var quantized = frameQuantizer.QuantizeFrame(frame, frame.Bounds());
+        var colors = quantized.Palette.Span;
+        var background = frameQuantizer.GetQuantizedColor(new Rgba32(255, 255, 255, 255), out _);
+        var palette = WhiteBackground(colors, background);
+        var nearWhite = NearWhiteIndices(colors, background);
         var width = frame.Width;
         var row = new byte[width];
         var packed = PackBuffer(width);
@@ -35,16 +41,27 @@ public static partial class Ingest
         {
             using var stream = OpenTiff(path);
             raw = OpenRawPalette(sidecar);
-            WriteRawPalette(raw, quantized.Palette.Span);
+            WriteRawPalette(raw, palette);
             long stripBytes = 0;
             for (var y = 0; y < frame.Height; y++)
             {
-                quantized.DangerousGetRowSpan(y).Slice(0, width).CopyTo(row);
+                var pixels = frame.PixelBuffer.DangerousGetRowSpan(y);
+                var indices = quantized.DangerousGetRowSpan(y);
+                for (var x = 0; x < width; x++)
+                {
+                    var pixel = pixels[x];
+                    var slot = indices[x];
+                    if (IsNearWhite(pixel) || nearWhite[slot])
+                        slot = background;
+
+                    row[x] = slot;
+                }
+
                 raw.Write(row, 0, row.Length);
                 stripBytes += WritePackedRow(stream, row, packed);
             }
 
-            FinishPageTiff(stream, stripBytes, width, frame.Height, PaletteColorMap(quantized.Palette.Span));
+            FinishPageTiff(stream, stripBytes, width, frame.Height, PaletteColorMap(palette));
             raw.Dispose();
             raw = null;
         }
@@ -54,6 +71,36 @@ public static partial class Ingest
             RemoveRawPalette(sidecar);
             throw;
         }
+    }
+
+    private static Rgba32[] WhiteBackground(ReadOnlySpan<Rgba32> colors, byte background)
+    {
+        var palette = new Rgba32[PaletteColors];
+        var count = Math.Min(colors.Length, PaletteColors);
+        for (var index = 0; index < count; index++)
+            palette[index] = colors[index];
+
+        palette[background] = new Rgba32(255, 255, 255, 255);
+        return palette;
+    }
+
+    private static bool[] NearWhiteIndices(ReadOnlySpan<Rgba32> colors, byte background)
+    {
+        var nearWhite = new bool[PaletteColors];
+        var count = Math.Min(colors.Length, PaletteColors);
+        for (var index = 0; index < count; index++)
+        {
+            if (IsNearWhite(colors[index]))
+                nearWhite[index] = true;
+        }
+
+        nearWhite[background] = false;
+        return nearWhite;
+    }
+
+    private static bool IsNearWhite(Rgba32 pixel)
+    {
+        return pixel.R >= NearWhite && pixel.G >= NearWhite && pixel.B >= NearWhite;
     }
 
     public static string RawPalettePath(string tiffPath)
