@@ -456,7 +456,8 @@ public partial class MainWindow
 
         var toggle = PageFaceToggle("PageMarkup");
         toggle.IsChecked = false;
-        toggle.HorizontalAlignment = HorizontalAlignment.Left;
+        toggle.HorizontalAlignment = HorizontalAlignment.Center;
+        toggle.VerticalAlignment = VerticalAlignment.Center;
         toggle.PreviewMouseLeftButtonDown += PageMarkupDown;
         toggle.Click += PageMarkupClick;
         Grid.SetColumn(toggle, 0);
@@ -474,6 +475,8 @@ public partial class MainWindow
 
         var toggle = PageFaceToggle("PageVisible");
         toggle.Margin = new Thickness(0);
+        toggle.HorizontalAlignment = HorizontalAlignment.Center;
+        toggle.VerticalAlignment = VerticalAlignment.Center;
         toggle.PreviewMouseLeftButtonDown += PageVisibleDown;
         toggle.Click += PageVisibleClick;
         Grid.SetColumn(toggle, 1);
@@ -514,6 +517,7 @@ public partial class MainWindow
             BorderBrush = Brushes.Transparent,
             Background = Brushes.Transparent,
             Style = ListRowFormat.IconToggle,
+            HorizontalAlignment = HorizontalAlignment.Center,
             VerticalAlignment = VerticalAlignment.Center
         };
     }

@@ -48,8 +48,8 @@ The name is `NodeLabel` in that star column. `NodeEdit` stays in the same cell a
 
 The markup button, visibility button, and scaled badge are children of `Grid` `PageFace`, the only child of `NodeRight`. `PageFace` has three columns.
 
-- Column 0, pixel width `PageFaceGap + PageFaceButton` (8 + 16). `ToggleButton` `PageMarkup`, 16 by 16, left margin 8, `ListRowFormat.IconToggle`, column 0, left aligned. `ShowPageMarkup` sets its content to `Markup16.png` when checked and `Markup16_Off.png` when unchecked, then sets `Visibility` to collapsed. `PageMarkupClick` sets `IsChecked` false and calls `ShowPageMarkup`. The column keeps its width while the button is collapsed.
-- Column 1, pixel width `PageFaceButton` (16), no shared-size group. `ToggleButton` `PageVisible`, 16 by 16, margin 0, `ListRowFormat.IconToggle`, column 1. `ShowPageVisible` checks it when `PageChildrenShown` is true, sets the content to `Page_Visibility16.png` when checked and `Converted16_Off.png` when unchecked, and sets `Visibility` to visible when `page.Children.Count > 0` and collapsed otherwise.
+- Column 0, pixel width `PageFaceGap + PageFaceButton` (8 + 16). `ToggleButton` `PageMarkup`, 16 by 16, left margin 8, `ListRowFormat.IconToggle`, column 0, horizontally and vertically centered. `ShowPageMarkup` sets its content to `Markup16.png` when checked and `Markup16_Off.png` when unchecked, then sets `Visibility` to collapsed. `PageMarkupClick` sets `IsChecked` false and calls `ShowPageMarkup`. The column keeps its width while the button is collapsed.
+- Column 1, pixel width `PageFaceButton` (16), no shared-size group. `ToggleButton` `PageVisible`, 16 by 16, margin 0, `ListRowFormat.IconToggle`, column 1, horizontally and vertically centered. The button stays 16 px in the center of the column. `IconToggle` centers its `ContentPresenter`. `ShowPageVisible` checks it when `PageChildrenShown` is true, sets the content to `Page_Visibility16.png` when checked and `Converted16_Off.png` when unchecked, and sets `Visibility` to visible when `page.Children.Count > 0` and collapsed otherwise.
 - Column 2, pixel width `PageFaceGap + PageFaceButton` (8 + 16), no shared-size group. `Image` `PageScale`, source `Scaled16.png`, left margin 8, left aligned, column 2. `ShowPageScale` sets `Visibility` to visible when `PageStore.TryScale` returns true for the page id, and collapsed otherwise. The column keeps its width while the image is collapsed.
 
 `NodeSlot` on a page row has no child. `AlignNodeSlot` still sizes it to the anchor expander column.
@@ -92,7 +92,7 @@ The visibility button is a `ToggleButton` in shared column 4, 16 by 16, margin 0
 
 `Row` builds a five-column `Grid`: auto, star, auto, auto, auto. No `SharedSizeGroup`.
 
-- Column 0. `Image` from `ListRowFormat.Icon("Linear16.png")`, 16 by 16, hit-test invisible.
+- Column 0. `Image` from `ListRowFormat.Icon("Linear16.png")`, 16 by 16, margin `0,0,4,0`, hit-test invisible.
 - Column 1. `TextBlock` of `InstanceToolName(instance)`, character ellipsis. `instance.Name` is not the display text.
 - Column 2. `TextBlock` of `ListRowFormat.FormatLength(feet)`, right and center aligned. `FormatLength` prints invariant `0.0` plus ` FT`.
 - Column 3. `Button` swatch, 14 by 14, margin 6,0,4,0, black border thickness 1, `ListRowFormat.PlainButton`, background `ListRowFormat.Swatch(instance.Color)`, `Tag` the instance.
@@ -104,6 +104,6 @@ The visibility button is a `ToggleButton` in shared column 4, 16 by 16, margin 0
 
 ## Packet
 
-- Selecting a summary row selects every child instance of that instance across all pages. Does not arm and does not change the active page.
-- Files: src/Workbench.Editor/List/ListRowFormat.cs, src/Workbench.Editor/MainWindow.PageTree.Select.cs, files.csv, .ai/HANDOFF.md, .ai/STATUS.md
+- Page visibility button is centered in its column. Summary Linear16 badge has 4 px between the icon and the name. Child badges keep their 4 px.
+- Files: src/Workbench.Editor/MainWindow.PageTree.cs, src/Workbench.Editor/List/ListRowFormat.cs, files.csv, .ai/HANDOFF.md, .ai/STATUS.md
 - Deviation: none

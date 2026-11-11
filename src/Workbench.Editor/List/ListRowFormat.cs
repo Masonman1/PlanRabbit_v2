@@ -75,6 +75,8 @@ public static class ListRowFormat
     private static Style CreateIconToggle()
     {
         var presenter = new FrameworkElementFactory(typeof(ContentPresenter));
+        presenter.SetValue(FrameworkElement.HorizontalAlignmentProperty, HorizontalAlignment.Center);
+        presenter.SetValue(FrameworkElement.VerticalAlignmentProperty, VerticalAlignment.Center);
         var border = new FrameworkElementFactory(typeof(Border));
         border.SetValue(Border.BackgroundProperty, Brushes.Transparent);
         border.SetValue(Border.BorderThicknessProperty, new Thickness(0));
@@ -187,6 +189,7 @@ public static class ListRowFormat
         grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
 
         var badge = Icon("Linear16.png");
+        badge.Margin = new Thickness(0, 0, 4, 0);
         var title = new TextBlock
         {
             Text = toolName,
