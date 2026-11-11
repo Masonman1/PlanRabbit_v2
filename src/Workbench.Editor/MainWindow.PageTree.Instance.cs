@@ -185,7 +185,7 @@ public partial class MainWindow
                 Fill = InstanceStartBrush,
                 IsHitTestVisible = true
             };
-            circle.PreviewMouseLeftButtonDown += OnInstanceCircleClick;
+            circle.AddHandler(PreviewMouseLeftButtonDownEvent, new MouseButtonEventHandler(OnInstanceCircleClick), true);
             slot.Children.Add(circle);
             info.Circle = circle;
             row.PreviewMouseLeftButtonDown += OnInstanceRowDown;
@@ -245,6 +245,9 @@ public partial class MainWindow
             return;
 
         e.Handled = true;
+        if (ArmedToolId != LinearToolId && Sheet.ArmedToolId != LinearToolId)
+            ArmInstanceTool(instance);
+
         if (DraftOpenFor(instance))
             Sheet.FinishFreehandDraft();
 
@@ -435,6 +438,10 @@ public partial class MainWindow
 
         if (info.Circle is null)
             return;
+
+        info.Circle.IsHitTestVisible = true;
+        if (info.Circle.Parent is Canvas circleSlot)
+            circleSlot.IsHitTestVisible = true;
 
         var brush = ArmedOnPage(instance, info.PageId, ActiveInstancePage())
             ? InstanceStopBrush
