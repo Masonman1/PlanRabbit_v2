@@ -163,26 +163,18 @@ public partial class MainWindow
             return;
 
         e.Handled = true;
-        if (DraftOpenFor(instance))
-            Sheet.FinishFreehandDraft();
+        if (ArmedOnPage(instance, info.PageId, ActiveInstancePage()))
+        {
+            ToolDisarm();
+            SyncInstanceStructure();
+            return;
+        }
 
         if (ArmedToolId != LinearToolId && Sheet.ArmedToolId != LinearToolId)
             ArmInstanceTool(instance);
 
         ListArmInstance(instance);
         SyncInstanceStructure();
-    }
-
-    private bool DraftOpenFor(GeometryInstance instance)
-    {
-        if (instance.Id.Length == 0)
-            return false;
-
-        if (NextFinish is not GeometryInstance armed
-            || !string.Equals(armed.Id, instance.Id, StringComparison.Ordinal))
-            return false;
-
-        return Sheet.Draft.Points.Count >= 2;
     }
 
     private List<GeometryInstance> InstanceRows()
@@ -363,7 +355,7 @@ public partial class MainWindow
         if (info.Circle.Parent is Canvas circleSlot)
             circleSlot.IsHitTestVisible = true;
 
-        var brush = InstanceDraftOpen(instance, info.PageId)
+        var brush = ArmedOnPage(instance, info.PageId, ActiveInstancePage())
             ? InstanceStopBrush
             : InstanceStartBrush;
         if (!ReferenceEquals(info.Circle.Fill, brush))
@@ -410,20 +402,6 @@ public partial class MainWindow
 
         return NextFinish is GeometryInstance armed
             && string.Equals(armed.Id, instance.Id, StringComparison.Ordinal);
-    }
-
-    private bool InstanceDraftOpen(GeometryInstance instance, string pageId)
-    {
-        if (!ArmedOnPage(instance, pageId, ActiveInstancePage()))
-            return false;
-
-        var sheet = Sheet;
-        if (sheet.Draft.Points.Count == 0)
-            return false;
-
-        var draftPage = sheet.ScalePageId();
-        return draftPage.Length > 0
-            && string.Equals(draftPage, pageId, StringComparison.Ordinal);
     }
 
     private static bool OnInstancePage(GeometryInstance instance, string pageId)

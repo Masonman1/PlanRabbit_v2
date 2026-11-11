@@ -94,7 +94,7 @@ src/Workbench.Editor/Job/OverlayScalePick.xaml,25,852,Overlay scale,
 src/Workbench.Editor/Job/OverlayScalePick.xaml.cs,39,803,Overlay scale,
 src/Workbench.Editor/Job/PageWindow.xaml,21,808,Open page in window,
 src/Workbench.Editor/Job/PageWindow.xaml.cs,180,4400,Open page in window,
-src/Workbench.Editor/List/ListArmInstance.cs,42,976,GeometryDraft,While Linear is armed a list-row click sets the next finish to that instance
+src/Workbench.Editor/List/ListArmInstance.cs,46,1150,GeometryDraft,While Linear is armed a list-row click sets the next finish to that instance
 src/Workbench.Editor/List/ListOpenSheet.cs,217,6661,GeometryInstance,Double-click a list row opens the instance sheet; right-click summary offers Properties and Go To Page
 src/Workbench.Editor/List/ListRowFormat.cs,182,5276,Page,Remove the runtime left-docked host. The page list stays in the upper left panel. The on-page item list fills the lower left panel. The vertical splitter divides the left column from the sheet. The horizontal splitter divides the two left panels
 src/Workbench.Editor/List/MainWindow.PageList.cs,30,728,GeometrySection,Page list shows the instances that have a section on this page
@@ -106,7 +106,7 @@ src/Workbench.Editor/MainWindow.PageTree.DragMark.cs,115,3338,page-tree drop mar
 src/Workbench.Editor/MainWindow.PageTree.DragScroll.cs,120,2944,page-tree drag edge-scroll,
 src/Workbench.Editor/MainWindow.PageTree.Edit.cs,196,4957,,
 src/Workbench.Editor/MainWindow.PageTree.Expand.cs,74,1738,expand and collapse,
-src/Workbench.Editor/MainWindow.PageTree.Instance.cs,489,14256,Page instance child,
+src/Workbench.Editor/MainWindow.PageTree.Instance.cs,467,13592,Page instance child,
 src/Workbench.Editor/MainWindow.PageTree.Menu.cs,142,3790,,
 src/Workbench.Editor/MainWindow.PageTree.Overlay.cs,500,14468,Page overlay child,
 src/Workbench.Editor/MainWindow.PageTree.OverlayHover.cs,105,2856,Overlay hover,
@@ -173,7 +173,7 @@ src/Workbench.Editor/Record/SheetView.GeometryFinishClick.cs,194,5383,GeometrySt
 src/Workbench.Editor/Record/SheetView.GeometryFinishLastPoint.cs,53,1650,GeometryDraft,Double-click drops one last point that sits within 5 view pixels of the point before it unless that point ends an arc
 src/Workbench.Editor/Record/SheetView.GeometryRecordArc.cs,135,3276,GeometryDraft,Press A while freehand and at least one vertex is stored; the next click is an arc through-point and the click after that is the end
 src/Workbench.Editor/Record/SheetView.GeometryRecordBox.cs,56,1432,GeometryDraft,A box stores the first click as one corner; the next click stores the opposite corner and finishes; a flat box is refused
-src/Workbench.Editor/Record/SheetView.GeometryRecordCancel.cs,14,273,GeometryDraft,Esc disarms the tool and drops the open draft with no write
+src/Workbench.Editor/Record/SheetView.GeometryRecordCancel.cs,24,488,GeometryDraft,Esc disarms the tool and drops the open draft with no write
 src/Workbench.Editor/Record/SheetView.GeometryRecordCircle.cs,34,868,GeometryDraft,An end on the start stores a full circle and finishes
 src/Workbench.Editor/Record/SheetView.GeometryRecordClick.cs,63,1663,GeometryDraft,Left-click on the sheet adds one point to the open draft
 src/Workbench.Editor/Record/SheetView.GeometryRecordMove.cs,75,2266,GeometryDraft,Pointer move while recording draws the rubber-band from the last point

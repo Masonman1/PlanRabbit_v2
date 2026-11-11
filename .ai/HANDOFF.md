@@ -6,6 +6,6 @@
 
 ## Packet
 
-- Structure rebuilds only when the child set changes: arm, finish, delete, page load, or activation. While drawing, the circle color and the live total paint the existing instance node. The button-click and list mouse-up rebuild hooks are gone.
-- Files: src/Workbench.Editor/MainWindow.PageTree.Instance.cs, files.csv, .ai/HANDOFF.md, .ai/STATUS.md
+- The start/stop circle is an arm/disarm toggle. A green circle sets NextFinish, arms Linear, and turns red immediately. A red circle and Esc drop only the rubberband, commit the placed points when there are two or more, clear NextFinish, and disarm the tool. The page does not change.
+- Files: src/Workbench.Editor/MainWindow.PageTree.Instance.cs, src/Workbench.Editor/Record/SheetView.GeometryRecordCancel.cs, src/Workbench.Editor/List/ListArmInstance.cs, files.csv, .ai/HANDOFF.md, .ai/STATUS.md
 - Deviation: none

@@ -11,4 +11,14 @@ public partial class SheetView
         BindRecordDraft();
         GeometrySelectClear(false, false);
     }
+
+    public void CommitPlacedPoints()
+    {
+        Draft.RubberBandEnd = null;
+        _pageStroke?.InvalidateVisual();
+        if (Draft.Points.Count < 2)
+            return;
+
+        FinishFreehandDraft();
+    }
 }

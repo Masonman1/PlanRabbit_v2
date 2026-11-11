@@ -1,4 +1,4 @@
-Last completed: Structure rebuilds only on arm, finish, delete, or page load. Circle color and live total update by painting the existing nodes. No mouse-event rebuilds. Any remaining dual-path code is removed.
+Last completed: The start/stop circle is an arm/disarm toggle. Green arms the tool for that instance and turns red immediately. Red commits the points already placed (if two or more), drops only the rubberband, then fully disarms the tool and turns green. Same effect as ESC. The page does not change.
 Next allowed: wait for Jim
-Files: src/Workbench.Editor/MainWindow.PageTree.Instance.cs, files.csv, .ai/HANDOFF.md, .ai/STATUS.md
+Files: src/Workbench.Editor/MainWindow.PageTree.Instance.cs, src/Workbench.Editor/Record/SheetView.GeometryRecordCancel.cs, src/Workbench.Editor/List/ListArmInstance.cs, files.csv, .ai/HANDOFF.md, .ai/STATUS.md
 Deviation: none
