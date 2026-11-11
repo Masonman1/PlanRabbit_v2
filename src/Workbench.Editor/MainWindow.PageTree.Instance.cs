@@ -1,6 +1,8 @@
+using System.Collections.Specialized;
 using System.ComponentModel;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Shapes;
@@ -47,6 +49,8 @@ public partial class MainWindow
 
     private bool _instanceTreeHooked;
 
+    private bool _instanceStructureQueued;
+
     private void EnsureInstanceTree()
     {
         if (_instanceTreeHooked)
@@ -55,18 +59,17 @@ public partial class MainWindow
         _instanceTreeHooked = true;
         var descriptor = DependencyPropertyDescriptor.FromProperty(ItemsControl.ItemsSourceProperty, typeof(TreeView));
         descriptor.AddValueChanged(PageTree, OnInstanceTreeSource);
-        AddHandler(MouseMoveEvent, new MouseEventHandler(OnInstanceMove), true);
-        AddHandler(MouseLeftButtonDownEvent, new MouseButtonEventHandler(OnInstanceClick), true);
-        AddHandler(MouseLeftButtonUpEvent, new MouseButtonEventHandler(OnInstanceClick), true);
-        AddHandler(KeyUpEvent, new KeyEventHandler(OnInstanceKey), true);
+        ((INotifyCollectionChanged)PageItems.Items).CollectionChanged += OnInstanceRowsChanged;
+        AddHandler(ButtonBase.ClickEvent, new RoutedEventHandler(OnInstanceArmedClick), true);
+        PageItems.AddHandler(MouseLeftButtonUpEvent, new MouseButtonEventHandler(OnInstanceListArm), true);
         Activated += OnInstanceActivated;
-        Dispatcher.BeginInvoke(new Action(ShowInstanceChildren), DispatcherPriority.Loaded);
+        QueueInstanceChildren();
     }
 
     private void OnInstanceTreeSource(object? sender, EventArgs e)
     {
         _instanceReload = true;
-        Dispatcher.BeginInvoke(new Action(ShowInstanceChildren), DispatcherPriority.Loaded);
+        QueueInstanceChildren();
     }
 
     private void OnInstanceActivated(object? sender, EventArgs e)
@@ -75,19 +78,34 @@ public partial class MainWindow
         ShowInstanceChildren();
     }
 
-    private void OnInstanceMove(object sender, MouseEventArgs e)
+    private void OnInstanceRowsChanged(object? sender, NotifyCollectionChangedEventArgs e)
+    {
+        QueueInstanceChildren();
+    }
+
+    private void OnInstanceArmedClick(object sender, RoutedEventArgs e)
     {
         ShowInstanceChildren();
     }
 
-    private void OnInstanceClick(object sender, MouseButtonEventArgs e)
+    private void OnInstanceListArm(object sender, MouseButtonEventArgs e)
     {
         ShowInstanceChildren();
     }
 
-    private void OnInstanceKey(object sender, KeyEventArgs e)
+    private void QueueInstanceChildren()
     {
-        ShowInstanceChildren();
+        if (_instanceStructureQueued)
+            return;
+
+        _instanceStructureQueued = true;
+        Dispatcher.BeginInvoke(
+            new Action(() =>
+            {
+                _instanceStructureQueued = false;
+                ShowInstanceChildren();
+            }),
+            DispatcherPriority.Loaded);
     }
 
     private void ShowInstanceChildren()
@@ -164,53 +182,6 @@ public partial class MainWindow
         }
     }
 
-    private void FillInstanceSlot(Border row)
-    {
-        if (row.DataContext is not PageTreeNode node || !_instanceNodes.TryGetValue(node, out var info))
-            return;
-
-        var slot = NamedChild<Canvas>(row, "NodeSlot");
-        var right = NamedChild<StackPanel>(row, "NodeRight");
-        if (slot is null || right is null)
-            return;
-
-        if (info.Circle is null)
-        {
-            if (slot.Children.Count > 0)
-                return;
-
-            var circle = new Ellipse
-            {
-                Tag = node,
-                Fill = InstanceStartBrush,
-                IsHitTestVisible = true
-            };
-            circle.AddHandler(PreviewMouseLeftButtonDownEvent, new MouseButtonEventHandler(OnInstanceCircleClick), true);
-            slot.Children.Add(circle);
-            info.Circle = circle;
-            row.PreviewMouseLeftButtonDown += OnInstanceRowDown;
-            FitSlotButton(slot, row);
-        }
-
-        slot.IsHitTestVisible = true;
-
-        if (info.Total is null)
-        {
-            if (right.Children.Count > 0)
-                return;
-
-            info.Total = new TextBlock
-            {
-                Margin = new Thickness(8, 0, 0, 0),
-                VerticalAlignment = VerticalAlignment.Center
-            };
-            right.Children.Add(info.Total);
-        }
-
-        if (info.Instance is not null)
-            ApplyInstanceFace(node, info);
-    }
-
     private void OnInstanceRowDown(object sender, MouseButtonEventArgs e)
     {
         if (e.ChangedButton != MouseButton.Left)
@@ -252,6 +223,7 @@ public partial class MainWindow
             Sheet.FinishFreehandDraft();
 
         ListArmInstance(instance);
+        ShowInstanceChildren();
     }
 
     private bool DraftOpenFor(GeometryInstance instance)

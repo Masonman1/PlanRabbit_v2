@@ -1,5 +1,7 @@
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
+using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Shapes;
 
@@ -44,7 +46,7 @@ public partial class MainWindow
     private void WatchNodeSlot(Border row)
     {
         EnsureInstanceTree();
-        FillInstanceSlot(row);
+        FillTreeRow(row);
         if (!_nodeSlotWatch.Add(row))
             return;
 
@@ -75,6 +77,136 @@ public partial class MainWindow
         {
             row.LayoutUpdated -= align;
             ShowSlotButton(row);
+        }
+    }
+
+    private void FillTreeRow(Border row)
+    {
+        if (row.DataContext is not PageTreeNode node)
+            return;
+
+        switch (node.Kind)
+        {
+            case PageTreeKind.Overlay:
+            {
+                var overlayRight = NamedChild<StackPanel>(row, "NodeRight");
+                var cluster = NamedChild<Grid>(row, "NodeCluster");
+                if (overlayRight is null || cluster is null || row.Child is not Grid || overlayRight.Children.Count > 0)
+                    return;
+
+                if (!_overlayNodes.TryGetValue(node, out var overlay))
+                    return;
+
+                var overlaySlot = NamedChild<Canvas>(row, "NodeSlot");
+                if (overlaySlot is null)
+                    return;
+
+                cluster.Width = OverlayClusterWidth;
+                var scale = new Button
+                {
+                    MinWidth = 0,
+                    MinHeight = 0,
+                    Padding = new Thickness(0),
+                    HorizontalAlignment = HorizontalAlignment.Left,
+                    VerticalAlignment = VerticalAlignment.Top,
+                    HorizontalContentAlignment = HorizontalAlignment.Center,
+                    VerticalContentAlignment = VerticalAlignment.Center,
+                    Focusable = false,
+                    Visibility = Visibility.Collapsed,
+                    Tag = node
+                };
+                scale.Click += OverlayScaleRowClick;
+                overlaySlot.Children.Add(scale);
+                FitSlotButton(overlaySlot, row);
+
+                node.PropertyChanged += (_, args) =>
+                {
+                    if (args.PropertyName == nameof(PageTreeNode.IsSelected))
+                        ShowOverlayScale(scale, row, node);
+                };
+                row.PreviewMouseLeftButtonDown += OnOverlayRowDown;
+                if (overlaySlot.Tag is double)
+                    ShowOverlayScale(scale, row, node);
+
+                var swatch = new Button
+                {
+                    Width = 14,
+                    Height = 14,
+                    MinWidth = 0,
+                    MinHeight = 0,
+                    Margin = new Thickness(6, 0, 4, 0),
+                    Padding = new Thickness(0),
+                    BorderBrush = Brushes.Black,
+                    BorderThickness = new Thickness(1),
+                    Background = OverlaySwatchBrush(overlay.Color),
+                    VerticalAlignment = VerticalAlignment.Center,
+                    Tag = node
+                };
+                swatch.Click += OverlayColorClick;
+                overlay.Swatch = swatch;
+                overlayRight.Children.Add(swatch);
+
+                var toggle = new ToggleButton
+                {
+                    Content = "Visible",
+                    Margin = new Thickness(0),
+                    Padding = new Thickness(4, 0, 4, 0),
+                    VerticalAlignment = VerticalAlignment.Center,
+                    IsChecked = overlay.Visible,
+                    Tag = node
+                };
+                toggle.Click += OverlayVisibleClick;
+                overlayRight.Children.Add(toggle);
+                break;
+            }
+
+            case PageTreeKind.Instance:
+            {
+                if (!_instanceNodes.TryGetValue(node, out var instance))
+                    return;
+
+                var slot = NamedChild<Canvas>(row, "NodeSlot");
+                var right = NamedChild<StackPanel>(row, "NodeRight");
+                if (slot is null || right is null)
+                    return;
+
+                if (instance.Circle is null)
+                {
+                    if (slot.Children.Count > 0)
+                        return;
+
+                    var circle = new Ellipse
+                    {
+                        Tag = node,
+                        Fill = InstanceStartBrush,
+                        IsHitTestVisible = true
+                    };
+                    circle.AddHandler(PreviewMouseLeftButtonDownEvent, new MouseButtonEventHandler(OnInstanceCircleClick), true);
+                    slot.Children.Add(circle);
+                    instance.Circle = circle;
+                    row.PreviewMouseLeftButtonDown += OnInstanceRowDown;
+                    FitSlotButton(slot, row);
+                }
+
+                slot.IsHitTestVisible = true;
+
+                if (instance.Total is null)
+                {
+                    if (right.Children.Count > 0)
+                        return;
+
+                    instance.Total = new TextBlock
+                    {
+                        Margin = new Thickness(8, 0, 0, 0),
+                        VerticalAlignment = VerticalAlignment.Center
+                    };
+                    right.Children.Add(instance.Total);
+                }
+
+                if (instance.Instance is not null)
+                    ApplyInstanceFace(node, instance);
+                break;
+            }
         }
     }
 

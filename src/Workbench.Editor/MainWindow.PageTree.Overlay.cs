@@ -209,7 +209,6 @@ public partial class MainWindow
     {
         PinPageTreeRow(row);
         WatchNodeSlot(row);
-        FillOverlayRow(row);
     }
 
     private void ShowSlotButton(Border row)
@@ -222,78 +221,6 @@ public partial class MainWindow
             return;
 
         ShowOverlayScale(scale, row, node);
-    }
-
-    private void FillOverlayRow(Border row)
-    {
-        var right = NamedChild<StackPanel>(row, "NodeRight");
-        var cluster = NamedChild<Grid>(row, "NodeCluster");
-        if (right is null || cluster is null || row.Child is not Grid || right.Children.Count > 0)
-            return;
-
-        if (row.DataContext is not PageTreeNode node || !_overlayNodes.TryGetValue(node, out var info))
-            return;
-
-        var slot = NamedChild<Canvas>(row, "NodeSlot");
-        if (slot is null)
-            return;
-
-        cluster.Width = OverlayClusterWidth;
-        var scale = new Button
-        {
-            MinWidth = 0,
-            MinHeight = 0,
-            Padding = new Thickness(0),
-            HorizontalAlignment = HorizontalAlignment.Left,
-            VerticalAlignment = VerticalAlignment.Top,
-            HorizontalContentAlignment = HorizontalAlignment.Center,
-            VerticalContentAlignment = VerticalAlignment.Center,
-            Focusable = false,
-            Visibility = Visibility.Collapsed,
-            Tag = node
-        };
-        scale.Click += OverlayScaleRowClick;
-        slot.Children.Add(scale);
-        FitSlotButton(slot, row);
-
-        node.PropertyChanged += (_, args) =>
-        {
-            if (args.PropertyName == nameof(PageTreeNode.IsSelected))
-                ShowOverlayScale(scale, row, node);
-        };
-        row.PreviewMouseLeftButtonDown += OnOverlayRowDown;
-        if (slot.Tag is double)
-            ShowOverlayScale(scale, row, node);
-
-        var swatch = new Button
-        {
-            Width = 14,
-            Height = 14,
-            MinWidth = 0,
-            MinHeight = 0,
-            Margin = new Thickness(6, 0, 4, 0),
-            Padding = new Thickness(0),
-            BorderBrush = Brushes.Black,
-            BorderThickness = new Thickness(1),
-            Background = OverlaySwatchBrush(info.Color),
-            VerticalAlignment = VerticalAlignment.Center,
-            Tag = node
-        };
-        swatch.Click += OverlayColorClick;
-        info.Swatch = swatch;
-        right.Children.Add(swatch);
-
-        var toggle = new ToggleButton
-        {
-            Content = "Visible",
-            Margin = new Thickness(0),
-            Padding = new Thickness(4, 0, 4, 0),
-            VerticalAlignment = VerticalAlignment.Center,
-            IsChecked = info.Visible,
-            Tag = node
-        };
-        toggle.Click += OverlayVisibleClick;
-        right.Children.Add(toggle);
     }
 
     private static void ShowOverlayScale(Button scale, Border row, PageTreeNode node)

@@ -6,6 +6,6 @@
 
 ## Packet
 
-- PageTreeNode has a Kind. Overlay children are created with Kind Overlay. Instance children are created with Kind Instance. No behavior change.
-- Files: src/Workbench.Editor/MainWindow.PageTree.cs, src/Workbench.Editor/MainWindow.PageTree.Overlay.cs, src/Workbench.Editor/MainWindow.PageTree.Instance.cs, files.csv, .ai/HANDOFF.md, .ai/STATUS.md
+- One fill path switches on Kind. Overlay children get the Scale button, color swatch, and visible toggle. Instance children get the start/stop circle and live total. Shared slot alignment and hit-testing. FillInstanceSlot and the mouse-move, mouse-click, and key hooks that rebuilt the tree are gone. Structure updates on arm, finish, or page change.
+- Files: src/Workbench.Editor/MainWindow.PageTree.Overlay.cs, src/Workbench.Editor/MainWindow.PageTree.Instance.cs, src/Workbench.Editor/MainWindow.PageTree.OverlaySlot.cs, files.csv, .ai/HANDOFF.md, .ai/STATUS.md
 - Deviation: none
