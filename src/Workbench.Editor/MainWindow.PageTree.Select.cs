@@ -65,6 +65,28 @@ public partial class MainWindow
         _pageTreeAnchor = node;
     }
 
+    private void SelectInstanceChildren(string instanceId)
+    {
+        if (PageTree.ItemsSource is not IEnumerable<PageTreeNode> roots)
+            return;
+
+        ClearMarked(roots, null);
+        PageTreeNode? anchor = null;
+        if (instanceId.Length > 0)
+        {
+            foreach (var pair in _instanceNodes)
+            {
+                if (!string.Equals(pair.Value.InstanceId, instanceId, StringComparison.Ordinal))
+                    continue;
+
+                pair.Key.IsSelected = true;
+                anchor ??= pair.Key;
+            }
+        }
+
+        _pageTreeAnchor = anchor;
+    }
+
     private void ToggleMarked(PageTreeNode node)
     {
         node.IsSelected = !node.IsSelected;

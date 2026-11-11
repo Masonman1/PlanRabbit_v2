@@ -265,7 +265,6 @@ public partial class MainWindow
         PageItems.PreviewMouseLeftButtonDown += OnSummaryChromeDown;
         PageItems.PreviewMouseLeftButtonUp += OnSummaryChromeUp;
         ListOpenSheet.Attach(PageItems, this, summary: false);
-        AttachListArm(PageItems);
         Activated += (_, _) => ReloadInstanceLists();
         ReloadInstanceLists();
     }
@@ -280,19 +279,26 @@ public partial class MainWindow
 
     private void OnSummaryChromeUp(object sender, MouseButtonEventArgs e)
     {
-        // The list arms on mouse up. The swatch and Visible toggle take the release instead.
         var chrome = SummaryChrome(e.OriginalSource);
-        if (chrome is null)
+        if (chrome is not null)
+        {
+            e.Handled = true;
+            if (e.ClickCount > 1)
+                return;
+
+            if (chrome is ToggleButton toggle)
+                CommitSummaryVisible(toggle);
+            else if (chrome is Button button && button.Tag is GeometryInstance instance)
+                ShowInstanceColors(button, instance);
+
+            return;
+        }
+
+        var row = ListRowFormat.InstanceOf(ListRowFormat.RowItem(e.OriginalSource));
+        if (row is null)
             return;
 
-        e.Handled = true;
-        if (e.ClickCount > 1)
-            return;
-
-        if (chrome is ToggleButton toggle)
-            CommitSummaryVisible(toggle);
-        else if (chrome is Button button && button.Tag is GeometryInstance instance)
-            ShowInstanceColors(button, instance);
+        SelectInstanceChildren(row.Id);
     }
 
     private static ButtonBase? SummaryChrome(object? source)

@@ -109,7 +109,7 @@ src/Workbench.Editor/Job/PageWindow.xaml,21,808,Open page in window,
 src/Workbench.Editor/Job/PageWindow.xaml.cs,180,4400,Open page in window,
 src/Workbench.Editor/List/ListArmInstance.cs,38,962,GeometryDraft,While Linear is armed a list-row click sets the next finish to that instance
 src/Workbench.Editor/List/ListOpenSheet.cs,217,6661,GeometryInstance,Double-click a list row opens the instance sheet; right-click summary offers Properties and Go To Page
-src/Workbench.Editor/List/ListRowFormat.cs,386,12396,Page,Remove the runtime left-docked host. The page list stays in the upper left panel. The on-page item list fills the lower left panel. The vertical splitter divides the left column from the sheet. The horizontal splitter divides the two left panels
+src/Workbench.Editor/List/ListRowFormat.cs,392,12492,Page,Remove the runtime left-docked host. The page list stays in the upper left panel. The on-page item list fills the lower left panel. The vertical splitter divides the left column from the sheet. The horizontal splitter divides the two left panels
 src/Workbench.Editor/List/MainWindow.PageList.cs,31,730,GeometrySection,Page list shows the instances that have a section on this page
 src/Workbench.Editor/List/MainWindow.PageListLength.cs,28,701,GeometrySection,Page-list length is the sum of that instance's sections on the open page
 src/Workbench.Editor/MainWindow.Overlay.cs,104,2742,Overlay,
@@ -124,7 +124,7 @@ src/Workbench.Editor/MainWindow.PageTree.Menu.cs,142,3790,,
 src/Workbench.Editor/MainWindow.PageTree.Overlay.cs,577,16702,Page overlay child,
 src/Workbench.Editor/MainWindow.PageTree.OverlayHover.cs,105,2856,Overlay hover,
 src/Workbench.Editor/MainWindow.PageTree.OverlaySlot.cs,428,14234,Overlay indent slot,
-src/Workbench.Editor/MainWindow.PageTree.Select.cs,245,6266,,
+src/Workbench.Editor/MainWindow.PageTree.Select.cs,267,6879,,
 src/Workbench.Editor/MainWindow.PageTree.TabView.cs,326,9189,,
 src/Workbench.Editor/MainWindow.PageTree.cs,853,23543,Page,Split MainWindow.PageTree.cs by concern. No behavior changes.
 src/Workbench.Editor/MainWindow.StatusBar.cs,143,4529,Job,OK closes New Job after the folder is created.

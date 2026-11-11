@@ -1,4 +1,4 @@
-Last completed: 4 px space between badges and names.
+Last completed: Summary click selects every matching instance child. Does not arm or change page.
 Next allowed: wait for Jim
-Files: src/Workbench.Editor/MainWindow.PageTree.cs, src/Workbench.Editor/MainWindow.PageTree.OverlaySlot.cs, files.csv, .ai/HANDOFF.md, .ai/STATUS.md
+Files: src/Workbench.Editor/List/ListRowFormat.cs, src/Workbench.Editor/MainWindow.PageTree.Select.cs, files.csv, .ai/HANDOFF.md, .ai/STATUS.md
 Deviation: none
