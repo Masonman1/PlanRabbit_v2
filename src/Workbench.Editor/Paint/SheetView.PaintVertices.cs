@@ -21,6 +21,9 @@ public partial class SheetView
             if (section.Points.Count < 2)
                 continue;
 
+            if (InstanceHidden(section))
+                continue;
+
             var selected = Selection.Contains(section);
             var liveSection = DraggingSectionPoint(section);
             for (var i = 0; i < section.Points.Count; i++)

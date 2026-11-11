@@ -6,6 +6,6 @@
 
 ## Packet
 
-- A page node has a visibility toggle. Clicking it writes Visible = false for every overlay on that page and every per-page visibility row for instances that have sections on that page. The page-tree children and the painted sections update. A later click on an instance child or overlay child sets that one child visible again on the page. Last click wins. The summary stays job-wide. The page does not change.
-- Files: src/Workbench.Editor/MainWindow.PageTree.cs, src/Workbench.Editor/MainWindow.PageTree.Overlay.cs, src/Workbench.Editor/MainWindow.PageTree.Instance.cs, src/Workbench.Data/GeometryStore.WriteInstance.cs, files.csv, .ai/HANDOFF.md, .ai/STATUS.md
+- The page visibility button appears only on a page that has at least one child. When an instance is hidden on a page, both the line and the points of that instance on that page are hidden.
+- Files: src/Workbench.Editor/MainWindow.PageTree.cs, src/Workbench.Editor/Paint/SheetView.PaintVertices.cs, files.csv, .ai/HANDOFF.md, .ai/STATUS.md
 - Deviation: none

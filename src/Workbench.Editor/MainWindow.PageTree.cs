@@ -499,6 +499,11 @@ public partial class MainWindow
         var shown = PageChildrenShown(page);
         if (toggle.IsChecked != shown)
             toggle.IsChecked = shown;
+
+        var show = page.Children.Count > 0;
+        var visibility = show ? Visibility.Visible : Visibility.Collapsed;
+        if (toggle.Visibility != visibility)
+            toggle.Visibility = visibility;
     }
 
     private bool PageChildrenShown(PageTreeNode page)

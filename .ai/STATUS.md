@@ -1,4 +1,4 @@
-Last completed: A page node has a visibility button. Clicking it turns off all children on that page (overlays and instance sections). A later click on a child can turn that child back on for the page. Last click wins.
+Last completed: The page visibility button appears only on a page that has at least one child. When an instance is hidden on a page, both the line and the points of that instance on that page are hidden.
 Next allowed: wait for Jim
-Files: src/Workbench.Editor/MainWindow.PageTree.cs, src/Workbench.Editor/MainWindow.PageTree.Overlay.cs, src/Workbench.Editor/MainWindow.PageTree.Instance.cs, src/Workbench.Data/GeometryStore.WriteInstance.cs, files.csv, .ai/HANDOFF.md, .ai/STATUS.md
+Files: src/Workbench.Editor/MainWindow.PageTree.cs, src/Workbench.Editor/Paint/SheetView.PaintVertices.cs, files.csv, .ai/HANDOFF.md, .ai/STATUS.md
 Deviation: none
