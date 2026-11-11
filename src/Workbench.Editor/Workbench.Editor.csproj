@@ -17,4 +17,14 @@
     <UseWPF>true</UseWPF>
   </PropertyGroup>
 
+  <ItemGroup>
+    <Resource Include="Icons\Scaled16.png" />
+    <Resource Include="Icons\OnOffGreen16.png" />
+    <Resource Include="Icons\OnOffRed16.png" />
+    <Resource Include="Icons\Overlay16.png" />
+    <Resource Include="Icons\Linear16.png" />
+    <Resource Include="Icons\Lightbulb16.png" />
+    <Resource Include="Icons\Lightbulb16_Off.png" />
+  </ItemGroup>
+
 </Project>

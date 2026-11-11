@@ -3,14 +3,11 @@ using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Media;
-using System.Windows.Shapes;
 
 namespace Workbench.Editor;
 
 public partial class MainWindow
 {
-    private const double NodeSlotPad = 2;
-
     private const int ChildColumnIcon = 0;
 
     private const int ChildColumnName = 1;
@@ -125,12 +122,14 @@ public partial class MainWindow
             return;
 
         var slot = NamedChild<Canvas>(host, "NodeSlot");
-        var shared = UseChildColumns(host);
+        var shared = UseChildColumns(host, "Overlay16.png");
         if (slot is null || shared is null)
             return;
 
         var scale = new Button
         {
+            Width = 16,
+            Height = 16,
             MinWidth = 0,
             MinHeight = 0,
             Padding = new Thickness(0),
@@ -140,6 +139,7 @@ public partial class MainWindow
             VerticalContentAlignment = VerticalAlignment.Center,
             Focusable = false,
             Visibility = Visibility.Collapsed,
+            Content = ListRowFormat.Icon("Scaled16.png"),
             Tag = node
         };
         scale.Click += OverlayScaleRowClick;
@@ -165,19 +165,17 @@ public partial class MainWindow
             return;
 
         var slot = NamedChild<Canvas>(host, "NodeSlot");
-        var shared = UseChildColumns(host);
+        var shared = UseChildColumns(host, "Linear16.png");
         if (slot is null || shared is null)
             return;
 
-        var circle = new Ellipse
-        {
-            Tag = node,
-            Fill = InstanceStartBrush,
-            IsHitTestVisible = true
-        };
-        circle.AddHandler(PreviewMouseLeftButtonDownEvent, new MouseButtonEventHandler(OnInstanceCircleClick), true);
-        slot.Children.Add(circle);
-        instance.Circle = circle;
+        var mark = ListRowFormat.Icon("OnOffGreen16.png");
+        mark.Tag = node;
+        mark.IsHitTestVisible = true;
+        mark.HorizontalAlignment = HorizontalAlignment.Left;
+        mark.AddHandler(PreviewMouseLeftButtonDownEvent, new MouseButtonEventHandler(OnInstanceStartStopClick), true);
+        slot.Children.Add(mark);
+        instance.StartStop = mark;
         row.PreviewMouseLeftButtonDown += OnInstanceRowDown;
         FitSlotButton(slot, row);
         slot.IsHitTestVisible = true;
@@ -191,7 +189,7 @@ public partial class MainWindow
             ApplyInstanceFace(node, instance);
     }
 
-    private Grid? UseChildColumns(Grid host)
+    private Grid? UseChildColumns(Grid host, string iconFile)
     {
         var ready = ChildColumnGrid(host);
         if (ready is not null)
@@ -227,8 +225,9 @@ public partial class MainWindow
         {
             Background = Brushes.Transparent,
             IsHitTestVisible = false,
-            HorizontalAlignment = HorizontalAlignment.Center,
-            VerticalAlignment = VerticalAlignment.Center
+            HorizontalAlignment = HorizontalAlignment.Left,
+            VerticalAlignment = VerticalAlignment.Center,
+            Child = ListRowFormat.Icon(iconFile)
         };
         Grid.SetColumn(icon, ChildColumnIcon);
         shared.Children.Add(icon);
@@ -275,6 +274,7 @@ public partial class MainWindow
         var total = new TextBlock
         {
             Text = text,
+            HorizontalAlignment = HorizontalAlignment.Right,
             VerticalAlignment = VerticalAlignment.Center
         };
         Grid.SetColumn(total, ChildColumnTotal);
@@ -308,13 +308,19 @@ public partial class MainWindow
     {
         var toggle = new ToggleButton
         {
-            Content = "Visible",
+            Width = 16,
+            Height = 16,
+            MinWidth = 0,
+            MinHeight = 0,
             Margin = new Thickness(0),
-            Padding = new Thickness(4, 0, 4, 0),
+            Padding = new Thickness(0),
             VerticalAlignment = VerticalAlignment.Center,
             IsChecked = visible,
             Tag = node
         };
+        toggle.Checked += (_, _) => ListRowFormat.ApplyVisibleFace(toggle);
+        toggle.Unchecked += (_, _) => ListRowFormat.ApplyVisibleFace(toggle);
+        ListRowFormat.ApplyVisibleFace(toggle);
         toggle.Click += click;
         Grid.SetColumn(toggle, ChildColumnVisible);
         host.Children.Add(toggle);
@@ -351,27 +357,15 @@ public partial class MainWindow
         if (slot.Children.Count != 1 || slot.Children[0] is not FrameworkElement mark)
             return;
 
-        var width = Math.Max(0, slot.Width - NodeSlotPad * 2);
-        var height = Math.Max(0, row.ActualHeight - NodeSlotPad * 2);
-        if (mark is Ellipse)
-        {
-            mark.IsHitTestVisible = true;
-            slot.IsHitTestVisible = true;
-            var diameter = Math.Min(width, height);
-            mark.Width = diameter;
-            mark.Height = diameter;
-            Canvas.SetLeft(mark, NodeSlotPad + (width - diameter) / 2);
-            Canvas.SetTop(mark, NodeSlotPad + (height - diameter) / 2);
-            return;
-        }
+        mark.Width = 16;
+        mark.Height = 16;
+        Canvas.SetLeft(mark, 0);
+        var height = slot.Height;
+        if (double.IsNaN(height) || height <= 0)
+            height = row.ActualHeight;
 
-        if (mark is not Button)
-            return;
-
-        mark.Width = width;
-        mark.Height = height;
-        Canvas.SetLeft(mark, NodeSlotPad);
-        Canvas.SetTop(mark, NodeSlotPad);
+        var top = height > 16 ? (height - 16) / 2 : 0;
+        Canvas.SetTop(mark, top);
     }
 
     private static bool TryExpanderColumn(TreeViewItem item, out Grid column, out double width)

@@ -7,7 +7,6 @@ using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Media;
-using System.Windows.Shapes;
 using System.Windows.Threading;
 using Workbench.Data;
 using Workbench.Domain;
@@ -16,10 +15,6 @@ namespace Workbench.Editor;
 
 public partial class MainWindow
 {
-    private static readonly SolidColorBrush InstanceStartBrush = FrozenBrush(0x0A, 0x7A, 0x0A);
-
-    private static readonly SolidColorBrush InstanceStopBrush = FrozenBrush(0xC0, 0x00, 0x00);
-
     private readonly Dictionary<PageTreeNode, InstanceNodeInfo> _instanceNodes = new();
 
     private readonly Dictionary<string, string> _instanceToolNames = new(StringComparer.Ordinal);
@@ -147,8 +142,8 @@ public partial class MainWindow
             return;
 
         if (e.OriginalSource is DependencyObject source
-            && (source is Ellipse
-                || FindAncestor<Ellipse>(source) is not null
+            && (source is Image
+                || FindAncestor<Image>(source) is not null
                 || source is ButtonBase
                 || FindAncestor<ButtonBase>(source) is not null))
             return;
@@ -157,12 +152,12 @@ public partial class MainWindow
         e.Handled = true;
     }
 
-    private void OnInstanceCircleClick(object sender, MouseButtonEventArgs e)
+    private void OnInstanceStartStopClick(object sender, MouseButtonEventArgs e)
     {
         if (e.ChangedButton != MouseButton.Left)
             return;
 
-        if (sender is not Ellipse circle || circle.Tag is not PageTreeNode node)
+        if (sender is not Image mark || mark.Tag is not PageTreeNode node)
             return;
 
         if (!_instanceNodes.TryGetValue(node, out var info) || info.Instance is not GeometryInstance instance)
@@ -361,18 +356,17 @@ public partial class MainWindow
 
         PaintInstanceCluster(info, instance);
 
-        if (info.Circle is null)
+        if (info.StartStop is null)
             return;
 
-        info.Circle.IsHitTestVisible = true;
-        if (info.Circle.Parent is Canvas circleSlot)
-            circleSlot.IsHitTestVisible = true;
+        info.StartStop.IsHitTestVisible = true;
+        if (info.StartStop.Parent is Canvas slot)
+            slot.IsHitTestVisible = true;
 
-        var brush = ArmedOnPage(instance, info.PageId, ActiveInstancePage())
-            ? InstanceStopBrush
-            : InstanceStartBrush;
-        if (!ReferenceEquals(info.Circle.Fill, brush))
-            info.Circle.Fill = brush;
+        var file = ArmedOnPage(instance, info.PageId, ActiveInstancePage())
+            ? "OnOffRed16.png"
+            : "OnOffGreen16.png";
+        ListRowFormat.UseIcon(info.StartStop, file);
     }
 
     private void RevealInstancePage(PageTreeNode page)
@@ -780,13 +774,6 @@ public partial class MainWindow
         armed.Color = source.Color;
     }
 
-    private static SolidColorBrush FrozenBrush(byte red, byte green, byte blue)
-    {
-        var brush = new SolidColorBrush(Color.FromRgb(red, green, blue));
-        brush.Freeze();
-        return brush;
-    }
-
     private sealed class InstanceNodeInfo
     {
         public string InstanceId { get; init; } = "";
@@ -797,7 +784,7 @@ public partial class MainWindow
 
         public bool Visible { get; set; } = true;
 
-        public Ellipse? Circle { get; set; }
+        public Image? StartStop { get; set; }
 
         public TextBlock? Total { get; set; }
 

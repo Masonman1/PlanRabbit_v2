@@ -6,6 +6,7 @@ using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Media;
+using System.Windows.Media.Imaging;
 using Workbench.Data;
 using Workbench.Domain;
 
@@ -13,6 +14,8 @@ namespace Workbench.Editor;
 
 public static class ListRowFormat
 {
+    private static readonly Dictionary<string, BitmapImage> IconBits = new(StringComparer.Ordinal);
+
     public static string FormatLength(double feet)
     {
         if (!double.IsFinite(feet))
@@ -44,6 +47,46 @@ public static class ListRowFormat
         }
 
         return Brushes.Orange;
+    }
+
+    public static Image Icon(string file)
+    {
+        return new Image
+        {
+            Width = 16,
+            Height = 16,
+            Stretch = Stretch.Uniform,
+            IsHitTestVisible = false,
+            Source = IconSource(file)
+        };
+    }
+
+    public static void UseIcon(Image image, string file)
+    {
+        var source = IconSource(file);
+        if (!ReferenceEquals(image.Source, source))
+            image.Source = source;
+    }
+
+    public static void ApplyVisibleFace(ToggleButton toggle)
+    {
+        var file = toggle.IsChecked == true ? "Lightbulb16.png" : "Lightbulb16_Off.png";
+        toggle.Content = Icon(file);
+    }
+
+    private static BitmapImage IconSource(string file)
+    {
+        if (IconBits.TryGetValue(file, out var cached))
+            return cached;
+
+        var source = new BitmapImage();
+        source.BeginInit();
+        source.UriSource = new Uri("pack://application:,,,/Icons/" + file, UriKind.Absolute);
+        source.CacheOption = BitmapCacheOption.OnLoad;
+        source.EndInit();
+        source.Freeze();
+        IconBits[file] = source;
+        return source;
     }
 
     public static void Fill(
@@ -118,19 +161,26 @@ public static class ListRowFormat
         };
         var toggle = new ToggleButton
         {
-            Content = "Visible",
+            Width = 16,
+            Height = 16,
+            MinWidth = 0,
+            MinHeight = 0,
             Margin = new Thickness(8, 0, 0, 0),
-            Padding = new Thickness(4, 0, 4, 0),
+            Padding = new Thickness(0),
             VerticalAlignment = VerticalAlignment.Center,
             IsChecked = visible,
             Focusable = false,
             IsTabStop = false,
             Tag = instance
         };
+        toggle.Checked += (_, _) => ApplyVisibleFace(toggle);
+        toggle.Unchecked += (_, _) => ApplyVisibleFace(toggle);
+        ApplyVisibleFace(toggle);
         var length = new TextBlock
         {
             Text = FormatLength(feet),
             Margin = new Thickness(8, 0, 0, 0),
+            HorizontalAlignment = HorizontalAlignment.Right,
             VerticalAlignment = VerticalAlignment.Center
         };
         Grid.SetColumn(title, 1);
