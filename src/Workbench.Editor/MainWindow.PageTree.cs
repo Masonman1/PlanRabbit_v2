@@ -409,6 +409,7 @@ public partial class MainWindow
 
         var badge = ListRowFormat.Icon("PageSheet16.png");
         badge.Name = "PageSheet";
+        badge.Margin = new Thickness(0, 0, 4, 0);
         badge.HorizontalAlignment = HorizontalAlignment.Left;
         badge.VerticalAlignment = VerticalAlignment.Center;
         Grid.SetColumn(badge, 0);

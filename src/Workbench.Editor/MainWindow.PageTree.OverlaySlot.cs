@@ -229,6 +229,7 @@ public partial class MainWindow
         {
             Background = Brushes.Transparent,
             IsHitTestVisible = false,
+            Margin = new Thickness(0, 0, 4, 0),
             HorizontalAlignment = HorizontalAlignment.Left,
             VerticalAlignment = VerticalAlignment.Center,
             Child = ListRowFormat.Icon(iconFile)

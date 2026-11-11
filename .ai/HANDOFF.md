@@ -42,7 +42,7 @@ Folder rows receive `PinPageTreeRow` and an empty aligned `NodeSlot`. `FillTreeR
 
 `PlacePageVisible` runs after `FillTreeRow`. For a page, `FillTreeRow` returns, so `NodeCluster` and `NodeRight` stay in template column 2, and `NodeSlot` stays empty.
 
-The page badge is `Image` `PageSheet`, source `PageSheet16.png` from `ListRowFormat.Icon`, in column 0 of the name grid (the template's column-1 grid, parent of `NodeLabel`). `EnsurePageSheet` gives that grid an auto column and a star column, moves `NodeLabel` and `NodeEdit` to the star column, and puts `PageSheet` in the auto column.
+The page badge is `Image` `PageSheet`, source `PageSheet16.png` from `ListRowFormat.Icon`, in column 0 of the name grid (the template's column-1 grid, parent of `NodeLabel`). Its margin is `0,0,4,0`. `EnsurePageSheet` gives that grid an auto column and a star column, moves `NodeLabel` and `NodeEdit` to the star column, and puts `PageSheet` in the auto column.
 
 The name is `NodeLabel` in that star column. `NodeEdit` stays in the same cell and is shown when `IsEditing` is true.
 
@@ -63,7 +63,7 @@ The indent-slot control is the single child of `Canvas` `NodeSlot`. `AlignNodeSl
 - Overlay: a `Button`, 16 by 16, `ListRowFormat.PlainButton`, content `ListRowFormat.Icon("ScaledPage16.png")`, `Tag` the node, `Click` `OverlayScaleRowClick`. It is created collapsed. `ShowOverlayScale` sets it visible when the node is selected or `PageTreeHover.IsHot` is true, and then sets the slot `IsHitTestVisible` to that same flag. The slot `Tag` must already be a double, which `AlignNodeSlot` writes.
 - Instance: an `Image` from `ListRowFormat.Icon("OnOffGreen16.png")`, `Tag` the node, hit-test visible, `PreviewMouseLeftButtonDown` `OnInstanceStartStopClick`. `FillInstanceColumns` sets the slot `IsHitTestVisible` true. `ApplyInstanceFace` switches the source to `OnOffRed16.png` when `ArmedOnPage` is true, and back to `OnOffGreen16.png` otherwise.
 
-The badge is a `Border` in shared column 0, hit-test invisible, holding one image. Overlay uses `Overlay16.png`. Instance uses `Linear16.png`.
+The badge is a `Border` in shared column 0, hit-test invisible, margin `0,0,4,0`, holding one image. Overlay uses `Overlay16.png`. Instance uses `Linear16.png`.
 
 The name is `NodeLabel` in the original name grid, which `UseChildColumns` reparents into shared column 1. `NodeEdit` stays in that same grid. `PlacePageVisible` returns for these kinds, so `PageSheet` is not added.
 
@@ -104,6 +104,6 @@ The visibility button is a `ToggleButton` in shared column 4, 16 by 16, margin 0
 
 ## Packet
 
-- Remove empty trailing column from child rows. Summary shows the instance tool name.
-- Files: src/Workbench.Editor/MainWindow.PageTree.OverlaySlot.cs, src/Workbench.Editor/List/ListRowFormat.cs, files.csv, .ai/HANDOFF.md, .ai/STATUS.md
+- 4 px space between page and child badges and the name.
+- Files: src/Workbench.Editor/MainWindow.PageTree.cs, src/Workbench.Editor/MainWindow.PageTree.OverlaySlot.cs, files.csv, .ai/HANDOFF.md, .ai/STATUS.md
 - Deviation: none
