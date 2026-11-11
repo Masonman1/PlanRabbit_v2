@@ -365,6 +365,9 @@ public partial class MainWindow
             return;
 
         info.Circle.IsHitTestVisible = true;
+        if (info.Circle.Parent is Canvas circleSlot)
+            circleSlot.IsHitTestVisible = true;
+
         var brush = ArmedOnPage(instance, info.PageId, ActiveInstancePage())
             ? InstanceStopBrush
             : InstanceStartBrush;

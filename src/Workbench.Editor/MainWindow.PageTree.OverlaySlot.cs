@@ -9,19 +9,17 @@ namespace Workbench.Editor;
 
 public partial class MainWindow
 {
-    private const int ChildColumnScale = 0;
+    private const double NodeSlotPad = 2;
 
-    private const int ChildColumnIcon = 1;
+    private const int ChildColumnIcon = 0;
 
-    private const int ChildColumnName = 2;
+    private const int ChildColumnName = 1;
 
-    private const int ChildColumnTotal = 3;
+    private const int ChildColumnTotal = 2;
 
-    private const int ChildColumnColor = 4;
+    private const int ChildColumnColor = 3;
 
-    private const int ChildColumnVisible = 5;
-
-    private const string ChildScaleGroup = "ChildScale";
+    private const int ChildColumnVisible = 4;
 
     private const string ChildIconGroup = "ChildIcon";
 
@@ -69,7 +67,7 @@ public partial class MainWindow
         FillTreeRow(row);
         if (!_nodeSlotWatch.Add(row))
         {
-            if (AlignTreeRow(row))
+            if (AlignNodeSlot(row))
                 ShowSlotButton(row);
             return;
         }
@@ -78,7 +76,7 @@ public partial class MainWindow
         RoutedEventHandler? unload = null;
         align = (_, _) =>
         {
-            if (align is null || !AlignTreeRow(row))
+            if (align is null || !AlignNodeSlot(row))
                 return;
 
             row.LayoutUpdated -= align;
@@ -97,20 +95,11 @@ public partial class MainWindow
         };
         row.Unloaded += unload;
         row.LayoutUpdated += align;
-        if (AlignTreeRow(row))
+        if (AlignNodeSlot(row))
         {
             row.LayoutUpdated -= align;
             ShowSlotButton(row);
         }
-    }
-
-    private static bool AlignTreeRow(Border row)
-    {
-        if (row.DataContext is PageTreeNode node
-            && node.Kind is PageTreeKind.Overlay or PageTreeKind.Instance)
-            return FitChildMarks(row);
-
-        return AlignNodeSlot(row);
     }
 
     private void FillTreeRow(Border row)
@@ -132,7 +121,12 @@ public partial class MainWindow
 
     private void FillOverlayColumns(Border row, Grid host, PageTreeNode node)
     {
-        if (!_overlayNodes.TryGetValue(node, out var overlay) || !UseChildColumns(host))
+        if (!_overlayNodes.TryGetValue(node, out var overlay))
+            return;
+
+        var slot = NamedChild<Canvas>(host, "NodeSlot");
+        var shared = UseChildColumns(host);
+        if (slot is null || shared is null)
             return;
 
         var scale = new Button
@@ -140,74 +134,94 @@ public partial class MainWindow
             MinWidth = 0,
             MinHeight = 0,
             Padding = new Thickness(0),
-            HorizontalAlignment = HorizontalAlignment.Center,
-            VerticalAlignment = VerticalAlignment.Center,
+            HorizontalAlignment = HorizontalAlignment.Left,
+            VerticalAlignment = VerticalAlignment.Top,
             HorizontalContentAlignment = HorizontalAlignment.Center,
             VerticalContentAlignment = VerticalAlignment.Center,
             Focusable = false,
-            Visibility = Visibility.Hidden,
+            Visibility = Visibility.Collapsed,
             Tag = node
         };
         scale.Click += OverlayScaleRowClick;
-        Grid.SetColumn(scale, ChildColumnScale);
-        host.Children.Add(scale);
+        slot.Children.Add(scale);
+        FitSlotButton(slot, row);
         node.PropertyChanged += (_, args) =>
         {
             if (args.PropertyName == nameof(PageTreeNode.IsSelected))
                 ShowOverlayScale(scale, row, node);
         };
         row.PreviewMouseLeftButtonDown += OnOverlayRowDown;
+        if (slot.Tag is double)
+            ShowOverlayScale(scale, row, node);
 
-        AddChildTotal(host, "");
-        overlay.Swatch = AddChildSwatch(host, node, overlay.Color, OverlayColorClick);
-        AddChildVisible(host, node, overlay.Visible, OverlayVisibleClick);
+        AddChildTotal(shared, "");
+        overlay.Swatch = AddChildSwatch(shared, node, overlay.Color, OverlayColorClick);
+        AddChildVisible(shared, node, overlay.Visible, OverlayVisibleClick);
     }
 
     private void FillInstanceColumns(Border row, Grid host, PageTreeNode node)
     {
-        if (!_instanceNodes.TryGetValue(node, out var instance) || !UseChildColumns(host))
+        if (!_instanceNodes.TryGetValue(node, out var instance))
+            return;
+
+        var slot = NamedChild<Canvas>(host, "NodeSlot");
+        var shared = UseChildColumns(host);
+        if (slot is null || shared is null)
             return;
 
         var circle = new Ellipse
         {
             Tag = node,
             Fill = InstanceStartBrush,
-            IsHitTestVisible = true,
-            HorizontalAlignment = HorizontalAlignment.Center,
-            VerticalAlignment = VerticalAlignment.Center
+            IsHitTestVisible = true
         };
         circle.AddHandler(PreviewMouseLeftButtonDownEvent, new MouseButtonEventHandler(OnInstanceCircleClick), true);
-        Grid.SetColumn(circle, ChildColumnScale);
-        host.Children.Add(circle);
+        slot.Children.Add(circle);
         instance.Circle = circle;
         row.PreviewMouseLeftButtonDown += OnInstanceRowDown;
+        FitSlotButton(slot, row);
+        slot.IsHitTestVisible = true;
 
-        instance.Total = AddChildTotal(host, "");
+        instance.Total = AddChildTotal(shared, "");
         var color = instance.Instance?.Color ?? "";
-        instance.Swatch = AddChildSwatch(host, node, color, InstanceColorClick);
+        instance.Swatch = AddChildSwatch(shared, node, color, InstanceColorClick);
         instance.ShownColor = color;
-        instance.VisibleToggle = AddChildVisible(host, node, instance.Visible, InstanceVisibleClick);
+        instance.VisibleToggle = AddChildVisible(shared, node, instance.Visible, InstanceVisibleClick);
         if (instance.Instance is not null)
             ApplyInstanceFace(node, instance);
     }
 
-    private bool UseChildColumns(Grid host)
+    private Grid? UseChildColumns(Grid host)
     {
+        var ready = ChildColumnGrid(host);
+        if (ready is not null)
+            return ready;
+
         var label = NamedChild<TextBlock>(host, "NodeLabel");
         if (label?.Parent is not Grid nameCell || ReferenceEquals(nameCell, host))
-            return false;
+            return null;
+
+        if (NamedChild<Canvas>(host, "NodeSlot") is null)
+            return null;
 
         Grid.SetIsSharedSizeScope(PageTree, true);
         host.Children.Remove(nameCell);
-        host.Children.Clear();
-        host.ColumnDefinitions.Clear();
-        host.ColumnDefinitions.Add(AutoColumn(ChildScaleGroup));
-        host.ColumnDefinitions.Add(AutoColumn(ChildIconGroup));
-        host.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-        host.ColumnDefinitions.Add(AutoColumn(ChildTotalGroup));
-        host.ColumnDefinitions.Add(AutoColumn(ChildColorGroup));
-        host.ColumnDefinitions.Add(AutoColumn(ChildVisibleGroup));
-        host.HorizontalAlignment = HorizontalAlignment.Stretch;
+        var cluster = NamedChild<Grid>(host, "NodeCluster");
+        if (cluster is not null)
+            host.Children.Remove(cluster);
+
+        var shared = new Grid
+        {
+            HorizontalAlignment = HorizontalAlignment.Stretch,
+            VerticalAlignment = VerticalAlignment.Center
+        };
+        shared.ColumnDefinitions.Add(AutoColumn(ChildIconGroup));
+        shared.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+        shared.ColumnDefinitions.Add(AutoColumn(ChildTotalGroup));
+        shared.ColumnDefinitions.Add(AutoColumn(ChildColorGroup));
+        shared.ColumnDefinitions.Add(AutoColumn(ChildVisibleGroup));
+        Grid.SetColumn(shared, 1);
+        host.Children.Add(shared);
 
         var icon = new Border
         {
@@ -217,47 +231,34 @@ public partial class MainWindow
             VerticalAlignment = VerticalAlignment.Center
         };
         Grid.SetColumn(icon, ChildColumnIcon);
-        host.Children.Add(icon);
+        shared.Children.Add(icon);
 
         Grid.SetColumn(nameCell, ChildColumnName);
         nameCell.HorizontalAlignment = HorizontalAlignment.Stretch;
-        host.Children.Add(nameCell);
-        return true;
+        shared.Children.Add(nameCell);
+        return shared;
     }
 
     private static bool ChildColumnsReady(Grid host)
     {
-        return host.ColumnDefinitions.Count == 6
-            && host.ColumnDefinitions[ChildColumnScale].SharedSizeGroup == ChildScaleGroup
-            && host.ColumnDefinitions[ChildColumnIcon].SharedSizeGroup == ChildIconGroup
-            && host.ColumnDefinitions[ChildColumnTotal].SharedSizeGroup == ChildTotalGroup
-            && host.ColumnDefinitions[ChildColumnColor].SharedSizeGroup == ChildColorGroup
-            && host.ColumnDefinitions[ChildColumnVisible].SharedSizeGroup == ChildVisibleGroup;
+        return ChildColumnGrid(host) is not null;
     }
 
-    private static bool FitChildMarks(Border row)
+    private static Grid? ChildColumnGrid(Grid host)
     {
-        if (row.Child is not Grid grid || !ChildColumnsReady(grid))
-            return false;
-
-        var label = NamedChild<TextBlock>(row, "NodeLabel");
-        if (label is null || label.ActualHeight <= 0)
-            return false;
-
-        var side = label.ActualHeight;
-        foreach (UIElement child in grid.Children)
+        foreach (UIElement child in host.Children)
         {
-            if (child is not FrameworkElement mark || Grid.GetColumn(mark) != ChildColumnScale)
+            if (child is not Grid grid || grid.ColumnDefinitions.Count != 5)
                 continue;
 
-            if (mark.Width == side && mark.Height == side)
-                continue;
-
-            mark.Width = side;
-            mark.Height = side;
+            if (grid.ColumnDefinitions[ChildColumnIcon].SharedSizeGroup == ChildIconGroup
+                && grid.ColumnDefinitions[ChildColumnTotal].SharedSizeGroup == ChildTotalGroup
+                && grid.ColumnDefinitions[ChildColumnColor].SharedSizeGroup == ChildColorGroup
+                && grid.ColumnDefinitions[ChildColumnVisible].SharedSizeGroup == ChildVisibleGroup)
+                return grid;
         }
 
-        return true;
+        return null;
     }
 
     private static ColumnDefinition AutoColumn(string group)
@@ -340,8 +341,37 @@ public partial class MainWindow
         if (slot.Margin != margin)
             slot.Margin = margin;
 
+        FitSlotButton(slot, row);
         slot.Tag = width;
         return true;
+    }
+
+    private static void FitSlotButton(Canvas slot, Border row)
+    {
+        if (slot.Children.Count != 1 || slot.Children[0] is not FrameworkElement mark)
+            return;
+
+        var width = Math.Max(0, slot.Width - NodeSlotPad * 2);
+        var height = Math.Max(0, row.ActualHeight - NodeSlotPad * 2);
+        if (mark is Ellipse)
+        {
+            mark.IsHitTestVisible = true;
+            slot.IsHitTestVisible = true;
+            var diameter = Math.Min(width, height);
+            mark.Width = diameter;
+            mark.Height = diameter;
+            Canvas.SetLeft(mark, NodeSlotPad + (width - diameter) / 2);
+            Canvas.SetTop(mark, NodeSlotPad + (height - diameter) / 2);
+            return;
+        }
+
+        if (mark is not Button)
+            return;
+
+        mark.Width = width;
+        mark.Height = height;
+        Canvas.SetLeft(mark, NodeSlotPad);
+        Canvas.SetTop(mark, NodeSlotPad);
     }
 
     private static bool TryExpanderColumn(TreeViewItem item, out Grid column, out double width)

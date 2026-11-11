@@ -213,23 +213,11 @@ public partial class MainWindow
 
     private void ShowSlotButton(Border row)
     {
-        if (row.DataContext is not PageTreeNode node || node.Kind != PageTreeKind.Overlay)
+        var slot = NamedChild<Canvas>(row, "NodeSlot");
+        if (slot is null || slot.Children.Count != 1 || slot.Children[0] is not Button scale)
             return;
 
-        if (row.Child is not Grid grid)
-            return;
-
-        Button? scale = null;
-        foreach (UIElement child in grid.Children)
-        {
-            if (child is Button button && Grid.GetColumn(button) == ChildColumnScale)
-            {
-                scale = button;
-                break;
-            }
-        }
-
-        if (scale is null)
+        if (row.DataContext is not PageTreeNode node)
             return;
 
         ShowOverlayScale(scale, row, node);
@@ -237,8 +225,12 @@ public partial class MainWindow
 
     private static void ShowOverlayScale(Button scale, Border row, PageTreeNode node)
     {
+        if (scale.Parent is not Canvas slot || slot.Tag is not double)
+            return;
+
         var show = node.IsSelected || PageTreeHover.GetIsHot(row);
-        scale.Visibility = show ? Visibility.Visible : Visibility.Hidden;
+        scale.Visibility = show ? Visibility.Visible : Visibility.Collapsed;
+        slot.IsHitTestVisible = show;
     }
 
     private void OnOverlayRowDown(object sender, MouseButtonEventArgs e)
