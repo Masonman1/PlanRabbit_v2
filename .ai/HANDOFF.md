@@ -6,6 +6,6 @@
 
 ## Packet
 
-- A recording state machine on the sheet owns Idle, Armed, and Recording. Arm sets NextFinish and arms Linear. PlacePoint adds a point, and the second point is Recording. Stop and Esc commit when two or more points are placed, drop the rubberband, and return to Idle. Fewer than two points drop the rubberband and return to Idle with nothing written. Finish and cancel call those transitions.
-- Files: src/Workbench.Editor/Record/SheetView.RecordingState.cs, src/Workbench.Editor/Record/SheetView.GeometryFinishClick.cs, src/Workbench.Editor/Record/SheetView.GeometryRecordCancel.cs, files.csv, .ai/HANDOFF.md, .ai/STATUS.md
+- The start/stop circle, tool pick, and list arm call the recording state machine. Green calls Arm and turns red. Red calls Stop, which commits when two or more points are placed, drops the rubberband, disarms, and turns green. Circle color comes from the machine state. Stop and Esc are unchanged. The page does not change.
+- Files: src/Workbench.Editor/Record/SheetView.RecordingState.cs, src/Workbench.Editor/MainWindow.PageTree.Instance.cs, src/Workbench.Editor/Tool/MainWindow.ToolPick.cs, src/Workbench.Editor/List/ListArmInstance.cs, files.csv, .ai/HANDOFF.md, .ai/STATUS.md
 - Deviation: none

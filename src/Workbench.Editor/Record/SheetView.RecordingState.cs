@@ -32,7 +32,22 @@ public partial class SheetView
             return;
 
         host.ArmedToolId = LinearToolId;
-        host.ListArmInstance(instance);
+        host.NextFinish = instance;
+    }
+
+    public bool StopCircle(string instanceId)
+    {
+        if (string.IsNullOrEmpty(instanceId) || State() == RecordingState.Idle)
+            return false;
+
+        var finish = FinishInstance();
+        return finish is not null && string.Equals(finish.Id, instanceId, StringComparison.Ordinal);
+    }
+
+    public void ReleaseNextFinish()
+    {
+        if (Window.GetWindow(this) is MainWindow host)
+            host.NextFinish = null;
     }
 
     public void PlacePoint(double x, double y)

@@ -25,34 +25,7 @@ public partial class MainWindow
         if (instance is null)
             return;
 
-        ArmChosenTool(LinearToolList.IsDefault(chosen), chosen.Id);
-        NextFinish = instance;
-    }
-
-    private void ArmInstanceTool(GeometryInstance instance)
-    {
-        if (!PageHasScale())
-            return;
-
-        var toolId = instance.ToolId;
-        var defaultTool = string.IsNullOrEmpty(toolId)
-            || string.Equals(toolId, LinearToolId, StringComparison.OrdinalIgnoreCase)
-            || string.Equals(toolId, ToolTemplate.LinearDefaultId, StringComparison.OrdinalIgnoreCase);
-        ArmChosenTool(defaultTool, toolId);
-    }
-
-    private void ArmChosenTool(bool defaultTool, string toolId)
-    {
-        if (defaultTool)
-            ToolArm();
-        else
-        {
-            ArmedToolId = string.IsNullOrEmpty(toolId) ? LinearToolId : toolId;
-            Draft = new GeometryDraft();
-        }
-
-        // Record, snap, and guide treat the sheet tool as armed only when its id is Linear.
-        Sheet.ArmLinearDraft();
+        Sheet.Arm(instance);
     }
 
     private GeometryInstance? WriteArmedInstance(ToolTemplate chosen)

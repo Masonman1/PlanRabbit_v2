@@ -94,7 +94,7 @@ src/Workbench.Editor/Job/OverlayScalePick.xaml,25,852,Overlay scale,
 src/Workbench.Editor/Job/OverlayScalePick.xaml.cs,39,803,Overlay scale,
 src/Workbench.Editor/Job/PageWindow.xaml,21,808,Open page in window,
 src/Workbench.Editor/Job/PageWindow.xaml.cs,180,4400,Open page in window,
-src/Workbench.Editor/List/ListArmInstance.cs,46,1150,GeometryDraft,While Linear is armed a list-row click sets the next finish to that instance
+src/Workbench.Editor/List/ListArmInstance.cs,38,962,GeometryDraft,While Linear is armed a list-row click sets the next finish to that instance
 src/Workbench.Editor/List/ListOpenSheet.cs,217,6661,GeometryInstance,Double-click a list row opens the instance sheet; right-click summary offers Properties and Go To Page
 src/Workbench.Editor/List/ListRowFormat.cs,182,5276,Page,Remove the runtime left-docked host. The page list stays in the upper left panel. The on-page item list fills the lower left panel. The vertical splitter divides the left column from the sheet. The horizontal splitter divides the two left panels
 src/Workbench.Editor/List/MainWindow.PageList.cs,30,728,GeometrySection,Page list shows the instances that have a section on this page
@@ -106,7 +106,7 @@ src/Workbench.Editor/MainWindow.PageTree.DragMark.cs,115,3338,page-tree drop mar
 src/Workbench.Editor/MainWindow.PageTree.DragScroll.cs,120,2944,page-tree drag edge-scroll,
 src/Workbench.Editor/MainWindow.PageTree.Edit.cs,196,4957,,
 src/Workbench.Editor/MainWindow.PageTree.Expand.cs,74,1738,expand and collapse,
-src/Workbench.Editor/MainWindow.PageTree.Instance.cs,688,20344,Page instance child,
+src/Workbench.Editor/MainWindow.PageTree.Instance.cs,686,20168,Page instance child,
 src/Workbench.Editor/MainWindow.PageTree.Menu.cs,142,3790,,
 src/Workbench.Editor/MainWindow.PageTree.Overlay.cs,500,14468,Page overlay child,
 src/Workbench.Editor/MainWindow.PageTree.OverlayHover.cs,105,2856,Overlay hover,
@@ -178,7 +178,7 @@ src/Workbench.Editor/Record/SheetView.GeometryRecordCircle.cs,34,868,GeometryDra
 src/Workbench.Editor/Record/SheetView.GeometryRecordClick.cs,63,1663,GeometryDraft,Left-click on the sheet adds one point to the open draft
 src/Workbench.Editor/Record/SheetView.GeometryRecordMove.cs,75,2266,GeometryDraft,Pointer move while recording draws the rubber-band from the last point
 src/Workbench.Editor/Record/SheetView.GeometryRecordTyped.cs,223,6351,GeometryDraft,An arrow key opens Add Line; OK adds one point from the last point by the typed distance and angle
-src/Workbench.Editor/Record/SheetView.RecordingState.cs,138,3342,RecordingState,
+src/Workbench.Editor/Record/SheetView.RecordingState.cs,153,3784,RecordingState,
 src/Workbench.Editor/Scale/CalibrateDialog.cs,85,2276,calibrate dialog,
 src/Workbench.Editor/Scale/ScalePresets.cs,228,7505,PageScale,Scale menu lists Architectural Engineer and Ratio presets; calibrate dialog accepts digits and a fraction
 src/Workbench.Editor/Scale/SheetView.Scale.cs,42,1151,PageScale,Page scale is set on the current page only
@@ -217,7 +217,7 @@ src/Workbench.Editor/Snap/SheetView.SnapEdge.cs,83,2110,GeometrySection,A rubber
 src/Workbench.Editor/Snap/SheetView.SnapWinner.cs,408,12225,GeometryDraft,"One method owns the snap. Click, move, box, and arc call it."
 src/Workbench.Editor/Tool/MainWindow.ToolArm.cs,43,943,GeometryDraft,Linear tool arm sets the armed tool and starts a new draft
 src/Workbench.Editor/Tool/MainWindow.ToolDisarm.cs,53,1176,GeometryDraft,Esc while armed disarms the tool and drops the draft
-src/Workbench.Editor/Tool/MainWindow.ToolPick.cs,280,7808,GeometryDraft,The Linear button opens a pick of the default linear tool then custom linear tools by name; Cancel leaves the tool that was already armed and writes nothing
+src/Workbench.Editor/Tool/MainWindow.ToolPick.cs,253,6882,GeometryDraft,The Linear button opens a pick of the default linear tool then custom linear tools by name; Cancel leaves the tool that was already armed and writes nothing
 src/Workbench.Editor/Tool/SheetView.GeometryDraftKind.cs,26,536,GeometryDraft,Freehand and Box set the draft kind and drop the open points; the tool stays armed
 src/Workbench.Editor/View/InvertPage.cs,105,2878,Invert toggle,
 src/Workbench.Editor/Workbench.Editor.csproj,20,586,,

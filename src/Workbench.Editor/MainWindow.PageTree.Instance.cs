@@ -173,15 +173,14 @@ public partial class MainWindow
         e.Handled = true;
         if (ArmedOnPage(instance, info.PageId, ActiveInstancePage()))
         {
-            ToolDisarm();
+            Sheet.Stop();
             SyncInstanceStructure();
             return;
         }
 
-        if (ArmedToolId != LinearToolId && Sheet.ArmedToolId != LinearToolId)
-            ArmInstanceTool(instance);
+        if (PageHasScale())
+            Sheet.Arm(instance);
 
-        ListArmInstance(instance);
         SyncInstanceStructure();
     }
 
@@ -410,8 +409,7 @@ public partial class MainWindow
         if (!string.Equals(pageId, active, StringComparison.Ordinal))
             return false;
 
-        return NextFinish is GeometryInstance armed
-            && string.Equals(armed.Id, instance.Id, StringComparison.Ordinal);
+        return Sheet.StopCircle(instance.Id);
     }
 
     private static bool OnInstancePage(GeometryInstance instance, string pageId)

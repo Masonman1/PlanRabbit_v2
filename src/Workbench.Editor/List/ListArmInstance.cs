@@ -6,7 +6,7 @@ namespace Workbench.Editor;
 
 public partial class MainWindow
 {
-    public GeometryInstance? NextFinish { get; private set; }
+    public GeometryInstance? NextFinish { get; internal set; }
 
     private void AttachListArm(ListBox list)
     {
@@ -19,20 +19,12 @@ public partial class MainWindow
             if (instance is null)
                 return;
 
-            ListArmInstance(instance);
+            // Does not change the page.
+            if (!PageHasScale())
+                return;
+
+            Sheet.Arm(instance);
         };
-    }
-
-    public void ListArmInstance(GeometryInstance instance)
-    {
-        // Does not change the page.
-        if (instance is null)
-            return;
-
-        if (ArmedToolId != LinearToolId && Sheet.ArmedToolId != LinearToolId)
-            return;
-
-        NextFinish = instance;
     }
 
     private void ClearNextFinish()
@@ -41,6 +33,6 @@ public partial class MainWindow
         if (ArmedToolId.Length > 0)
             Sheet.CommitPlacedPoints();
 
-        NextFinish = null;
+        Sheet.ReleaseNextFinish();
     }
 }
