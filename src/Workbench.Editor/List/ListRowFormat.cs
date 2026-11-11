@@ -183,14 +183,28 @@ public static class ListRowFormat
         grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
         grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
 
+        var badge = Icon("Linear16.png");
+        var title = new TextBlock
+        {
+            Text = instance.Name ?? "",
+            VerticalAlignment = VerticalAlignment.Center,
+            TextTrimming = TextTrimming.CharacterEllipsis
+        };
+        var length = new TextBlock
+        {
+            Text = FormatLength(feet),
+            HorizontalAlignment = HorizontalAlignment.Right,
+            VerticalAlignment = VerticalAlignment.Center
+        };
         var swatch = new Button
         {
             Width = 14,
             Height = 14,
             MinWidth = 0,
             MinHeight = 0,
-            Margin = new Thickness(0, 0, 8, 0),
+            Margin = new Thickness(6, 0, 4, 0),
             Padding = new Thickness(0),
             BorderBrush = Brushes.Black,
             BorderThickness = new Thickness(1),
@@ -201,19 +215,13 @@ public static class ListRowFormat
             IsTabStop = false,
             Tag = instance
         };
-        var title = new TextBlock
-        {
-            Text = instance.Name ?? "",
-            VerticalAlignment = VerticalAlignment.Center,
-            TextTrimming = TextTrimming.CharacterEllipsis
-        };
         var toggle = new ToggleButton
         {
             Width = 16,
             Height = 16,
             MinWidth = 0,
             MinHeight = 0,
-            Margin = new Thickness(8, 0, 0, 0),
+            Margin = new Thickness(0),
             Padding = new Thickness(0),
             BorderThickness = new Thickness(0),
             BorderBrush = Brushes.Transparent,
@@ -228,20 +236,16 @@ public static class ListRowFormat
         toggle.Checked += (_, _) => ApplyVisibleFace(toggle);
         toggle.Unchecked += (_, _) => ApplyVisibleFace(toggle);
         ApplyVisibleFace(toggle);
-        var length = new TextBlock
-        {
-            Text = FormatLength(feet),
-            Margin = new Thickness(8, 0, 0, 0),
-            HorizontalAlignment = HorizontalAlignment.Right,
-            VerticalAlignment = VerticalAlignment.Center
-        };
+        Grid.SetColumn(badge, 0);
         Grid.SetColumn(title, 1);
-        Grid.SetColumn(toggle, 2);
-        Grid.SetColumn(length, 3);
-        grid.Children.Add(swatch);
+        Grid.SetColumn(length, 2);
+        Grid.SetColumn(swatch, 3);
+        Grid.SetColumn(toggle, 4);
+        grid.Children.Add(badge);
         grid.Children.Add(title);
-        grid.Children.Add(toggle);
         grid.Children.Add(length);
+        grid.Children.Add(swatch);
+        grid.Children.Add(toggle);
         return grid;
     }
 }

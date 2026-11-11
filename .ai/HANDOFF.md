@@ -90,12 +90,13 @@ Page and child rows share `ChildVisible`. `ChildIcon`, `ChildTotal`, and `ChildC
 
 `ListBox` `PageItems` is declared in `MainWindow.xaml` under the tree. It has no item template. `ListRowFormat.Fill` in `src/Workbench.Editor/List/ListRowFormat.cs` clears `PageItems.Items` and adds one `ListBoxItem` per instance. The item's `Tag` is the `GeometryInstance`, `HorizontalContentAlignment` is stretch, and `Content` is the grid from `Row`.
 
-`Row` builds a four-column `Grid`: auto, star, auto, auto. No `SharedSizeGroup`.
+`Row` builds a five-column `Grid`: auto, star, auto, auto, auto. No `SharedSizeGroup`.
 
-- Column 0. `Button` swatch, 14 by 14, right margin 8, black border thickness 1, `ListRowFormat.PlainButton`, background `ListRowFormat.Swatch(instance.Color)`, `Tag` the instance.
+- Column 0. `Image` from `ListRowFormat.Icon("Linear16.png")`, 16 by 16, hit-test invisible.
 - Column 1. `TextBlock` of `instance.Name`, character ellipsis.
-- Column 2. `ToggleButton`, 16 by 16, left margin 8, `ListRowFormat.IconToggle`, `IsChecked` from the visible flag, `Tag` the instance. `ApplyVisibleFace` sets `Lightbulb16.png` or `Lightbulb16_Off.png`.
-- Column 3. `TextBlock` of `ListRowFormat.FormatLength(feet)`, left margin 8, right aligned. `FormatLength` prints invariant `0.0` plus ` FT`.
+- Column 2. `TextBlock` of `ListRowFormat.FormatLength(feet)`, right and center aligned. `FormatLength` prints invariant `0.0` plus ` FT`.
+- Column 3. `Button` swatch, 14 by 14, margin 6,0,4,0, black border thickness 1, `ListRowFormat.PlainButton`, background `ListRowFormat.Swatch(instance.Color)`, `Tag` the instance.
+- Column 4. `ToggleButton`, 16 by 16, margin 0, `ListRowFormat.IconToggle`, `IsChecked` from the visible flag, `Tag` the instance. `ApplyVisibleFace` sets `Lightbulb16.png` or `Lightbulb16_Off.png`.
 
 `MainWindow.OnContentRendered` in the same file wires `PageItems` once: `OnSummaryChromeDown`, `OnSummaryChromeUp`, `ListOpenSheet.Attach` with `summary: false`, `AttachListArm`, and `ReloadInstanceLists` on `Activated` and immediately. `ReloadInstanceLists` loads `GeometryStore.LoadJob`, keeps one row per instance id through `PageList`, and calls `Fill` with `JobLength` (the sum of `section.Length`) and `InstanceShown`.
 
@@ -103,6 +104,6 @@ Page and child rows share `ChildVisible`. `ChildIcon`, `ChildTotal`, and `ChildC
 
 ## Packet
 
-- Overlay scale button uses ScaledPage16.png.
-- Files: src/Workbench.Editor/Icons/ScaledPage16.png, src/Workbench.Editor/Workbench.Editor.csproj, src/Workbench.Editor/MainWindow.PageTree.OverlaySlot.cs, files.csv, .ai/HANDOFF.md, .ai/STATUS.md
+- Summary row matches child pattern.
+- Files: src/Workbench.Editor/List/ListRowFormat.cs, files.csv, .ai/HANDOFF.md, .ai/STATUS.md
 - Deviation: none
