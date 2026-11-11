@@ -120,6 +120,7 @@ public partial class MainWindow
                     var child = new PageTreeNode
                     {
                         IsFolder = false,
+                        Kind = PageTreeKind.Overlay,
                         Name = row.SourceTitle + " overlay",
                         Parent = node,
                         ParentId = node.Id

@@ -343,6 +343,7 @@ public partial class MainWindow
             var child = new PageTreeNode
             {
                 IsFolder = false,
+                Kind = PageTreeKind.Instance,
                 Name = InstanceToolName(item.Instance),
                 Parent = item.Page,
                 ParentId = item.Page.Id

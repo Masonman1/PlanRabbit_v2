@@ -240,6 +240,7 @@ public partial class MainWindow
             folders[group.Id] = new PageTreeNode
             {
                 IsFolder = true,
+                Kind = PageTreeKind.Folder,
                 Id = group.Id,
                 Name = group.Name ?? "",
                 ParentId = group.ParentId ?? ""
@@ -269,6 +270,7 @@ public partial class MainWindow
             var node = new PageTreeNode
             {
                 IsFolder = false,
+                Kind = PageTreeKind.Page,
                 Id = page.Id,
                 Name = page.Title ?? "",
                 FilePath = page.FilePath ?? ""
@@ -350,6 +352,14 @@ public partial class MainWindow
     }
 }
 
+public enum PageTreeKind
+{
+    Page,
+    Folder,
+    Overlay,
+    Instance
+}
+
 public sealed class PageTreeNode : INotifyPropertyChanged
 {
     private string _name = "";
@@ -360,9 +370,29 @@ public sealed class PageTreeNode : INotifyPropertyChanged
 
     private bool _isSelected;
 
+    private bool _isFolder;
+
+    private PageTreeKind _kind = PageTreeKind.Page;
+
     public event PropertyChangedEventHandler? PropertyChanged;
 
-    public bool IsFolder { get; init; }
+    public bool IsFolder
+    {
+        get => _isFolder;
+        init
+        {
+            _isFolder = value;
+            // Kind later in the same initializer replaces this.
+            if (value)
+                _kind = PageTreeKind.Folder;
+        }
+    }
+
+    public PageTreeKind Kind
+    {
+        get => _kind;
+        init => _kind = value;
+    }
 
     public bool IsPending { get; set; }
 
