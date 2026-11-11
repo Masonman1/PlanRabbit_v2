@@ -70,13 +70,46 @@ public static class ListRowFormat
 
     public static readonly Style IconToggle = CreateIconToggle();
 
+    public static readonly Style PlainButton = CreatePlainButton();
+
     private static Style CreateIconToggle()
     {
+        var presenter = new FrameworkElementFactory(typeof(ContentPresenter));
+        var border = new FrameworkElementFactory(typeof(Border));
+        border.SetValue(Border.BackgroundProperty, Brushes.Transparent);
+        border.SetValue(Border.BorderThicknessProperty, new Thickness(0));
+        border.AppendChild(presenter);
         var template = new ControlTemplate(typeof(ToggleButton))
         {
-            VisualTree = new FrameworkElementFactory(typeof(ContentPresenter))
+            VisualTree = border
         };
         var style = new Style(typeof(ToggleButton));
+        style.Setters.Add(new Setter(Control.TemplateProperty, template));
+        style.Seal();
+        return style;
+    }
+
+    private static Style CreatePlainButton()
+    {
+        var presenter = new FrameworkElementFactory(typeof(ContentPresenter));
+        presenter.SetValue(
+            FrameworkElement.HorizontalAlignmentProperty,
+            new TemplateBindingExtension(Control.HorizontalContentAlignmentProperty));
+        presenter.SetValue(
+            FrameworkElement.VerticalAlignmentProperty,
+            new TemplateBindingExtension(Control.VerticalContentAlignmentProperty));
+        var border = new FrameworkElementFactory(typeof(Border));
+        border.SetValue(Border.BackgroundProperty, new TemplateBindingExtension(Control.BackgroundProperty));
+        border.SetValue(Border.BorderBrushProperty, new TemplateBindingExtension(Control.BorderBrushProperty));
+        border.SetValue(Border.BorderThicknessProperty, new TemplateBindingExtension(Control.BorderThicknessProperty));
+        border.SetValue(Border.PaddingProperty, new TemplateBindingExtension(Control.PaddingProperty));
+        border.SetValue(UIElement.SnapsToDevicePixelsProperty, true);
+        border.AppendChild(presenter);
+        var template = new ControlTemplate(typeof(Button))
+        {
+            VisualTree = border
+        };
+        var style = new Style(typeof(Button));
         style.Setters.Add(new Setter(Control.TemplateProperty, template));
         style.Seal();
         return style;
@@ -163,6 +196,7 @@ public static class ListRowFormat
             BorderThickness = new Thickness(1),
             VerticalAlignment = VerticalAlignment.Center,
             Background = Swatch(instance.Color),
+            Style = PlainButton,
             Focusable = false,
             IsTabStop = false,
             Tag = instance

@@ -6,6 +6,6 @@
 
 ## Packet
 
-- Remove the checked-state highlight from icon toggles on page, child, and summary rows.
-- Files: src/Workbench.Editor/MainWindow.PageTree.cs, src/Workbench.Editor/MainWindow.PageTree.OverlaySlot.cs, src/Workbench.Editor/List/ListRowFormat.cs, files.csv, .ai/HANDOFF.md, .ai/STATUS.md
+- Restore click on icon toggles. Suppress hover highlight on color swatch and scale button.
+- Files: src/Workbench.Editor/MainWindow.PageTree.OverlaySlot.cs, src/Workbench.Editor/List/ListRowFormat.cs, files.csv, .ai/HANDOFF.md, .ai/STATUS.md
 - Deviation: none

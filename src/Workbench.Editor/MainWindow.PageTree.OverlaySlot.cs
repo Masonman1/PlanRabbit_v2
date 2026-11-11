@@ -143,6 +143,7 @@ public partial class MainWindow
             Focusable = false,
             Visibility = Visibility.Collapsed,
             Content = ListRowFormat.Icon("Scaled16.png"),
+            Style = ListRowFormat.PlainButton,
             Tag = node
         };
         scale.Click += OverlayScaleRowClick;
@@ -299,6 +300,7 @@ public partial class MainWindow
             BorderThickness = new Thickness(1),
             Background = OverlaySwatchBrush(color),
             VerticalAlignment = VerticalAlignment.Center,
+            Style = ListRowFormat.PlainButton,
             Tag = node
         };
         swatch.Click += click;
