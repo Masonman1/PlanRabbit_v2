@@ -68,6 +68,20 @@ public static class ListRowFormat
             image.Source = source;
     }
 
+    public static readonly Style IconToggle = CreateIconToggle();
+
+    private static Style CreateIconToggle()
+    {
+        var template = new ControlTemplate(typeof(ToggleButton))
+        {
+            VisualTree = new FrameworkElementFactory(typeof(ContentPresenter))
+        };
+        var style = new Style(typeof(ToggleButton));
+        style.Setters.Add(new Setter(Control.TemplateProperty, template));
+        style.Seal();
+        return style;
+    }
+
     public static void ApplyVisibleFace(ToggleButton toggle)
     {
         var file = toggle.IsChecked == true ? "Lightbulb16.png" : "Lightbulb16_Off.png";
@@ -171,6 +185,7 @@ public static class ListRowFormat
             BorderBrush = Brushes.Transparent,
             Background = Brushes.Transparent,
             VerticalAlignment = VerticalAlignment.Center,
+            Style = IconToggle,
             IsChecked = visible,
             Focusable = false,
             IsTabStop = false,

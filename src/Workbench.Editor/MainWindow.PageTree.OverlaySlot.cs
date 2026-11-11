@@ -320,6 +320,7 @@ public partial class MainWindow
             BorderThickness = new Thickness(0),
             BorderBrush = Brushes.Transparent,
             Background = Brushes.Transparent,
+            Style = ListRowFormat.IconToggle,
             VerticalAlignment = VerticalAlignment.Center,
             IsChecked = visible,
             Tag = node

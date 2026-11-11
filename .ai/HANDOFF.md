@@ -6,6 +6,6 @@
 
 ## Packet
 
-- Remove borders from icon buttons on page rows, child rows, and the takeoff summary.
+- Remove the checked-state highlight from icon toggles on page, child, and summary rows.
 - Files: src/Workbench.Editor/MainWindow.PageTree.cs, src/Workbench.Editor/MainWindow.PageTree.OverlaySlot.cs, src/Workbench.Editor/List/ListRowFormat.cs, files.csv, .ai/HANDOFF.md, .ai/STATUS.md
 - Deviation: none
