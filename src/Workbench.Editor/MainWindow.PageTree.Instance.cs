@@ -359,15 +359,12 @@ public partial class MainWindow
         if (info.Total is not null && !string.Equals(info.Total.Text, text, StringComparison.Ordinal))
             info.Total.Text = text;
 
-        PaintInstanceCluster(node, info, instance);
+        PaintInstanceCluster(info, instance);
 
         if (info.Circle is null)
             return;
 
         info.Circle.IsHitTestVisible = true;
-        if (info.Circle.Parent is Canvas circleSlot)
-            circleSlot.IsHitTestVisible = true;
-
         var brush = ArmedOnPage(instance, info.PageId, ActiveInstancePage())
             ? InstanceStopBrush
             : InstanceStartBrush;
@@ -444,9 +441,8 @@ public partial class MainWindow
         return ToolTemplate.LinearName;
     }
 
-    private void PaintInstanceCluster(PageTreeNode node, InstanceNodeInfo info, GeometryInstance instance)
+    private static void PaintInstanceCluster(InstanceNodeInfo info, GeometryInstance instance)
     {
-        EnsureInstanceCluster(node, info);
         var color = instance.Color ?? "";
         if (info.Swatch is not null && !string.Equals(info.ShownColor, color, StringComparison.Ordinal))
         {
@@ -456,46 +452,6 @@ public partial class MainWindow
 
         if (info.VisibleToggle is not null && info.VisibleToggle.IsChecked != info.Visible)
             info.VisibleToggle.IsChecked = info.Visible;
-    }
-
-    private void EnsureInstanceCluster(PageTreeNode node, InstanceNodeInfo info)
-    {
-        if (info.Swatch is not null || info.Total?.Parent is not StackPanel right)
-            return;
-
-        var swatch = new Button
-        {
-            Width = 14,
-            Height = 14,
-            MinWidth = 0,
-            MinHeight = 0,
-            Margin = new Thickness(6, 0, 4, 0),
-            Padding = new Thickness(0),
-            BorderBrush = Brushes.Black,
-            BorderThickness = new Thickness(1),
-            VerticalAlignment = VerticalAlignment.Center,
-            Tag = node
-        };
-        swatch.Click += InstanceColorClick;
-
-        var toggle = new ToggleButton
-        {
-            Content = "Visible",
-            Margin = new Thickness(0),
-            Padding = new Thickness(4, 0, 4, 0),
-            VerticalAlignment = VerticalAlignment.Center,
-            Tag = node
-        };
-        toggle.Click += InstanceVisibleClick;
-
-        var index = right.Children.IndexOf(info.Total);
-        if (index < 0)
-            index = right.Children.Count;
-
-        right.Children.Insert(index, swatch);
-        right.Children.Insert(index + 1, toggle);
-        info.Swatch = swatch;
-        info.VisibleToggle = toggle;
     }
 
     private void InstanceColorClick(object sender, RoutedEventArgs e)

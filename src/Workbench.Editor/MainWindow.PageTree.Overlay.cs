@@ -11,8 +11,6 @@ namespace Workbench.Editor;
 
 public partial class MainWindow
 {
-    private const double OverlayClusterWidth = 112;
-
     private readonly Dictionary<PageTreeNode, OverlayNodeInfo> _overlayNodes = new();
 
     private bool _overlayTreeHooked;
@@ -215,11 +213,23 @@ public partial class MainWindow
 
     private void ShowSlotButton(Border row)
     {
-        var slot = NamedChild<Canvas>(row, "NodeSlot");
-        if (slot is null || slot.Children.Count != 1 || slot.Children[0] is not Button scale)
+        if (row.DataContext is not PageTreeNode node || node.Kind != PageTreeKind.Overlay)
             return;
 
-        if (row.DataContext is not PageTreeNode node)
+        if (row.Child is not Grid grid)
+            return;
+
+        Button? scale = null;
+        foreach (UIElement child in grid.Children)
+        {
+            if (child is Button button && Grid.GetColumn(button) == ChildColumnScale)
+            {
+                scale = button;
+                break;
+            }
+        }
+
+        if (scale is null)
             return;
 
         ShowOverlayScale(scale, row, node);
@@ -227,12 +237,8 @@ public partial class MainWindow
 
     private static void ShowOverlayScale(Button scale, Border row, PageTreeNode node)
     {
-        if (scale.Parent is not Canvas slot || slot.Tag is not double)
-            return;
-
         var show = node.IsSelected || PageTreeHover.GetIsHot(row);
-        scale.Visibility = show ? Visibility.Visible : Visibility.Collapsed;
-        slot.IsHitTestVisible = show;
+        scale.Visibility = show ? Visibility.Visible : Visibility.Hidden;
     }
 
     private void OnOverlayRowDown(object sender, MouseButtonEventArgs e)
