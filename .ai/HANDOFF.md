@@ -6,6 +6,6 @@
 
 ## Packet
 
-- A per-page visibility row (InstanceId + PageId + Visible) exists. Section paint reads it. A missing row is visible. Color is still job-wide on the instance and is used for the section pen. Existing child toggles write the per-page row.
-- Files: src/Workbench.Data/GeometryStore.WriteInstance.cs, src/Workbench.Editor/Paint/SheetView.PaintSections.cs, src/Workbench.Editor/MainWindow.PageTree.Instance.cs, files.csv, .ai/HANDOFF.md, .ai/STATUS.md
+- The bottom-left list is the job-wide summary. Each GeometryInstance appears once. Length is the sum of all sections of that instance. The row has a color picker and a Visible toggle. Color writes the GeometryInstance. Visibility writes the per-page row for every page that has sections of that instance. A later click on a page-tree child overrides that page. Page-tree children still show the per-page total and the per-page visibility. The page does not change.
+- Files: src/Workbench.Editor/List/MainWindow.PageList.cs, src/Workbench.Editor/List/ListRowFormat.cs, src/Workbench.Data/GeometryStore.WriteInstance.cs, src/Workbench.Editor/MainWindow.PageTree.Instance.cs, files.csv, .ai/HANDOFF.md, .ai/STATUS.md
 - Deviation: none

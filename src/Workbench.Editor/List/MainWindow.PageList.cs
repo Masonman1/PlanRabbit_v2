@@ -4,25 +4,26 @@ namespace Workbench.Editor;
 
 public partial class MainWindow
 {
-    public IReadOnlyList<GeometryInstance> PageList(IReadOnlyList<GeometrySection> sections, IReadOnlyList<GeometryInstance> instances)
+    public IReadOnlyList<GeometryInstance> PageList(IReadOnlyList<GeometryInstance> instances)
     {
         var listed = new List<GeometryInstance>();
-        if (sections.Count == 0)
-            return listed;
-
         foreach (var instance in instances)
         {
-            if (listed.Contains(instance))
+            if (instance.Id.Length == 0)
                 continue;
 
-            foreach (var owned in instance.Sections)
+            var seen = false;
+            foreach (var row in listed)
             {
-                if (!sections.Contains(owned))
+                if (!string.Equals(row.Id, instance.Id, StringComparison.Ordinal))
                     continue;
 
-                listed.Add(instance);
+                seen = true;
                 break;
             }
+
+            if (!seen)
+                listed.Add(instance);
         }
 
         return listed;

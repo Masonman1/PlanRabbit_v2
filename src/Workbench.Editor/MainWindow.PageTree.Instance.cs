@@ -502,12 +502,21 @@ public partial class MainWindow
         if (sender is not Button button || button.Tag is not PageTreeNode node)
             return;
 
-        if (!_instanceNodes.ContainsKey(node))
+        if (!_instanceNodes.TryGetValue(node, out var info) || info.Instance is not GeometryInstance instance)
+            return;
+
+        ShowInstanceColors(button, instance);
+        e.Handled = true;
+    }
+
+    private void ShowInstanceColors(FrameworkElement target, GeometryInstance instance)
+    {
+        if (instance.Id.Length == 0)
             return;
 
         var menu = new ContextMenu
         {
-            PlacementTarget = button,
+            PlacementTarget = target,
             Placement = PlacementMode.Bottom
         };
         foreach (var choice in OverlayColors)
@@ -517,19 +526,15 @@ public partial class MainWindow
                 Header = choice.Name,
                 Tag = choice.Hex
             };
-            item.Click += (_, _) => ApplyInstanceColor(node, choice.Hex);
+            item.Click += (_, _) => ApplyInstanceColor(instance, choice.Hex);
             menu.Items.Add(item);
         }
 
         menu.IsOpen = true;
-        e.Handled = true;
     }
 
-    private void ApplyInstanceColor(PageTreeNode node, string color)
+    private void ApplyInstanceColor(GeometryInstance instance, string color)
     {
-        if (!_instanceNodes.TryGetValue(node, out var info) || info.Instance is not GeometryInstance instance)
-            return;
-
         if (instance.Id.Length == 0)
             return;
 
@@ -550,6 +555,7 @@ public partial class MainWindow
         ShareInstanceFace(instance);
         PaintInstanceFaces();
         RepaintInstanceSections();
+        PaintSummaryColor(instance);
     }
 
     private void InstanceVisibleClick(object sender, RoutedEventArgs e)
@@ -578,8 +584,7 @@ public partial class MainWindow
             return;
         }
 
-        PaintInstanceFaces();
-        RepaintInstanceSections();
+        ApplyStoredVisibility(instance.Id);
         e.Handled = true;
     }
 
@@ -635,6 +640,87 @@ public partial class MainWindow
 
         var path = System.IO.Path.Combine(JobStore.OpenFolder, "project.sqlite");
         new GeometryStore(path).WritePageVisible(instanceId, pageId, visible);
+    }
+
+    private static void SaveInstanceVisible(string instanceId, bool visible)
+    {
+        if (!JobStore.IsOpen || string.IsNullOrWhiteSpace(JobStore.OpenFolder))
+            throw new InvalidOperationException("Job is not open.");
+
+        var path = System.IO.Path.Combine(JobStore.OpenFolder, "project.sqlite");
+        new GeometryStore(path).WriteInstanceVisible(instanceId, visible);
+    }
+
+    private void ApplyStoredVisibility(string instanceId)
+    {
+        var shown = ReadInstancePages();
+        if (shown is not null)
+        {
+            foreach (var pair in _instanceNodes)
+            {
+                if (!string.Equals(pair.Value.InstanceId, instanceId, StringComparison.Ordinal))
+                    continue;
+
+                if (pair.Value.Instance is not GeometryInstance instance || !OnInstancePage(instance, pair.Value.PageId))
+                    continue;
+
+                pair.Value.Visible = PageShown(shown, instanceId, pair.Value.PageId);
+            }
+
+            RefreshSummaryVisible(instanceId, shown);
+        }
+
+        PaintInstanceFaces();
+        RepaintInstanceSections();
+    }
+
+    private void RefreshSummaryVisible(string instanceId, Dictionary<string, bool> shown)
+    {
+        foreach (var entry in PageItems.Items)
+        {
+            if (entry is not ListBoxItem item || item.Tag is not GeometryInstance instance)
+                continue;
+
+            if (!string.Equals(instance.Id, instanceId, StringComparison.Ordinal))
+                continue;
+
+            var visible = InstanceShown(instance, shown);
+            if (item.Content is not Panel panel)
+                continue;
+
+            foreach (var child in panel.Children)
+            {
+                if (child is not ToggleButton toggle || toggle.IsChecked == visible)
+                    continue;
+
+                toggle.IsChecked = visible;
+            }
+        }
+    }
+
+    private void PaintSummaryColor(GeometryInstance source)
+    {
+        var color = source.Color ?? "";
+        foreach (var entry in PageItems.Items)
+        {
+            if (entry is not ListBoxItem item || item.Tag is not GeometryInstance instance)
+                continue;
+
+            if (!string.Equals(instance.Id, source.Id, StringComparison.Ordinal))
+                continue;
+
+            instance.Color = color;
+            if (item.Content is not Panel panel)
+                continue;
+
+            foreach (var child in panel.Children)
+            {
+                if (child is not Button button)
+                    continue;
+
+                button.Background = ListRowFormat.Swatch(color);
+            }
+        }
     }
 
     private void RepaintInstanceSections()

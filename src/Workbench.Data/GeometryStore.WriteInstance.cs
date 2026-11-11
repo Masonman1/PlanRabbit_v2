@@ -88,26 +88,36 @@ public partial class GeometryStore
         using var connection = Open();
         using var transaction = connection.BeginTransaction();
         EnsureInstancePage(connection, transaction);
-        var stored = connection.ExecuteScalar<long>(
-            "SELECT COUNT(*) FROM GeometryInstance WHERE Id = @instanceId",
-            new { instanceId },
-            transaction);
-        if (stored != 1)
+        RequireInstance(connection, transaction, instanceId);
+        UpsertPageVisible(connection, transaction, instanceId, pageId, visible);
+        transaction.Commit();
+    }
+
+    public void WriteInstanceVisible(string instanceId, bool visible)
+    {
+        if (string.IsNullOrEmpty(instanceId))
             throw new InvalidOperationException("Instance is not stored.");
 
-        connection.Execute(
+        using var connection = Open();
+        using var transaction = connection.BeginTransaction();
+        EnsureInstancePage(connection, transaction);
+        RequireInstance(connection, transaction, instanceId);
+        var pageIds = connection.Query<string>(
             """
-            INSERT INTO GeometryInstancePage (InstanceId, PageId, Visible)
-            VALUES (@instanceId, @pageId, @visible)
-            ON CONFLICT(InstanceId, PageId) DO UPDATE SET Visible = excluded.Visible
+            SELECT DISTINCT PageId
+            FROM GeometrySection
+            WHERE InstanceId = @instanceId
             """,
-            new
-            {
-                instanceId,
-                pageId,
-                visible = visible ? 1 : 0
-            },
-            transaction);
+            new { instanceId },
+            transaction).AsList();
+        foreach (var pageId in pageIds)
+        {
+            if (string.IsNullOrEmpty(pageId))
+                continue;
+
+            UpsertPageVisible(connection, transaction, instanceId, pageId, visible);
+        }
+
         transaction.Commit();
     }
 
@@ -129,6 +139,38 @@ public partial class GeometryStore
         }
 
         return list;
+    }
+
+    private static void RequireInstance(SqliteConnection connection, SqliteTransaction transaction, string instanceId)
+    {
+        var stored = connection.ExecuteScalar<long>(
+            "SELECT COUNT(*) FROM GeometryInstance WHERE Id = @instanceId",
+            new { instanceId },
+            transaction);
+        if (stored != 1)
+            throw new InvalidOperationException("Instance is not stored.");
+    }
+
+    private static void UpsertPageVisible(
+        SqliteConnection connection,
+        SqliteTransaction transaction,
+        string instanceId,
+        string pageId,
+        bool visible)
+    {
+        connection.Execute(
+            """
+            INSERT INTO GeometryInstancePage (InstanceId, PageId, Visible)
+            VALUES (@instanceId, @pageId, @visible)
+            ON CONFLICT(InstanceId, PageId) DO UPDATE SET Visible = excluded.Visible
+            """,
+            new
+            {
+                instanceId,
+                pageId,
+                visible = visible ? 1 : 0
+            },
+            transaction);
     }
 
     private static void EnsureInstancePage(SqliteConnection connection, SqliteTransaction transaction)

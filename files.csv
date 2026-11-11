@@ -17,7 +17,7 @@ src/Workbench.Data/GeometryStore.LoadJob.cs,63,1795,GeometryInstance,Load every 
 src/Workbench.Data/GeometryStore.LoadPage.cs,28,681,GeometrySection,Load all sections for one page id
 src/Workbench.Data/GeometryStore.Open.cs,20,505,,
 src/Workbench.Data/GeometryStore.ReadSection.cs,51,1396,,
-src/Workbench.Data/GeometryStore.WriteInstance.cs,159,5159,,
+src/Workbench.Data/GeometryStore.WriteInstance.cs,201,6568,,
 src/Workbench.Data/GeometryStore.WriteSection.cs,124,4029,GeometrySection,Write one finished section and create the instance plus bag if this is the first section
 src/Workbench.Data/Ingest.BlankPage.cs,145,4940,,
 src/Workbench.Data/Ingest.CopyPdf.cs,160,5272,Page,Source PDFs are copied into plans; content duplicates skipped; name collisions get _2 _3
@@ -96,8 +96,8 @@ src/Workbench.Editor/Job/PageWindow.xaml,21,808,Open page in window,
 src/Workbench.Editor/Job/PageWindow.xaml.cs,180,4400,Open page in window,
 src/Workbench.Editor/List/ListArmInstance.cs,38,962,GeometryDraft,While Linear is armed a list-row click sets the next finish to that instance
 src/Workbench.Editor/List/ListOpenSheet.cs,217,6661,GeometryInstance,Double-click a list row opens the instance sheet; right-click summary offers Properties and Go To Page
-src/Workbench.Editor/List/ListRowFormat.cs,182,5276,Page,Remove the runtime left-docked host. The page list stays in the upper left panel. The on-page item list fills the lower left panel. The vertical splitter divides the left column from the sheet. The horizontal splitter divides the two left panels
-src/Workbench.Editor/List/MainWindow.PageList.cs,30,728,GeometrySection,Page list shows the instances that have a section on this page
+src/Workbench.Editor/List/ListRowFormat.cs,277,8130,Page,Remove the runtime left-docked host. The page list stays in the upper left panel. The on-page item list fills the lower left panel. The vertical splitter divides the left column from the sheet. The horizontal splitter divides the two left panels
+src/Workbench.Editor/List/MainWindow.PageList.cs,31,730,GeometrySection,Page list shows the instances that have a section on this page
 src/Workbench.Editor/List/MainWindow.PageListLength.cs,28,701,GeometrySection,Page-list length is the sum of that instance's sections on the open page
 src/Workbench.Editor/MainWindow.Overlay.cs,104,2742,Overlay,
 src/Workbench.Editor/MainWindow.PageBanner.cs,151,4121,Tool owner banner,
@@ -106,7 +106,7 @@ src/Workbench.Editor/MainWindow.PageTree.DragMark.cs,115,3338,page-tree drop mar
 src/Workbench.Editor/MainWindow.PageTree.DragScroll.cs,120,2944,page-tree drag edge-scroll,
 src/Workbench.Editor/MainWindow.PageTree.Edit.cs,196,4957,,
 src/Workbench.Editor/MainWindow.PageTree.Expand.cs,74,1738,expand and collapse,
-src/Workbench.Editor/MainWindow.PageTree.Instance.cs,733,21972,Page instance child,
+src/Workbench.Editor/MainWindow.PageTree.Instance.cs,819,24775,Page instance child,
 src/Workbench.Editor/MainWindow.PageTree.Menu.cs,142,3790,,
 src/Workbench.Editor/MainWindow.PageTree.Overlay.cs,500,14468,Page overlay child,
 src/Workbench.Editor/MainWindow.PageTree.OverlayHover.cs,105,2856,Overlay hover,

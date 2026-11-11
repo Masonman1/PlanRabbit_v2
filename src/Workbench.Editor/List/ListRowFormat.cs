@@ -3,6 +3,8 @@ using System.Globalization;
 using System.IO;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
+using System.Windows.Input;
 using System.Windows.Media;
 using Workbench.Data;
 using Workbench.Domain;
@@ -44,51 +46,18 @@ public static class ListRowFormat
         return Brushes.Orange;
     }
 
-    public static UIElement Row(string? name, string? color, double feet)
-    {
-        var grid = new Grid();
-        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-
-        var swatch = new Border
-        {
-            Width = 14,
-            Height = 14,
-            Margin = new Thickness(0, 0, 8, 0),
-            VerticalAlignment = VerticalAlignment.Center,
-            Background = Swatch(color),
-            BorderBrush = Brushes.Black,
-            BorderThickness = new Thickness(1)
-        };
-        var title = new TextBlock
-        {
-            Text = name ?? "",
-            VerticalAlignment = VerticalAlignment.Center,
-            TextTrimming = TextTrimming.CharacterEllipsis
-        };
-        var length = new TextBlock
-        {
-            Text = FormatLength(feet),
-            Margin = new Thickness(8, 0, 0, 0),
-            VerticalAlignment = VerticalAlignment.Center
-        };
-        Grid.SetColumn(title, 1);
-        Grid.SetColumn(length, 2);
-        grid.Children.Add(swatch);
-        grid.Children.Add(title);
-        grid.Children.Add(length);
-        return grid;
-    }
-
-    public static void Fill(ListBox list, IReadOnlyList<GeometryInstance> instances, Func<GeometryInstance, double> length)
+    public static void Fill(
+        ListBox list,
+        IReadOnlyList<GeometryInstance> instances,
+        Func<GeometryInstance, double> length,
+        Func<GeometryInstance, bool> visible)
     {
         list.Items.Clear();
         foreach (var instance in instances)
         {
             list.Items.Add(new ListBoxItem
             {
-                Content = Row(instance.Name, instance.Color, length(instance)),
+                Content = Row(instance, length(instance), visible(instance)),
                 Tag = instance,
                 HorizontalContentAlignment = HorizontalAlignment.Stretch
             });
@@ -116,6 +85,63 @@ public static class ListRowFormat
     {
         return item?.Tag as GeometryInstance;
     }
+
+    private static UIElement Row(GeometryInstance instance, double feet, bool visible)
+    {
+        var grid = new Grid();
+        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+
+        var swatch = new Button
+        {
+            Width = 14,
+            Height = 14,
+            MinWidth = 0,
+            MinHeight = 0,
+            Margin = new Thickness(0, 0, 8, 0),
+            Padding = new Thickness(0),
+            BorderBrush = Brushes.Black,
+            BorderThickness = new Thickness(1),
+            VerticalAlignment = VerticalAlignment.Center,
+            Background = Swatch(instance.Color),
+            Focusable = false,
+            IsTabStop = false,
+            Tag = instance
+        };
+        var title = new TextBlock
+        {
+            Text = instance.Name ?? "",
+            VerticalAlignment = VerticalAlignment.Center,
+            TextTrimming = TextTrimming.CharacterEllipsis
+        };
+        var toggle = new ToggleButton
+        {
+            Content = "Visible",
+            Margin = new Thickness(8, 0, 0, 0),
+            Padding = new Thickness(4, 0, 4, 0),
+            VerticalAlignment = VerticalAlignment.Center,
+            IsChecked = visible,
+            Focusable = false,
+            IsTabStop = false,
+            Tag = instance
+        };
+        var length = new TextBlock
+        {
+            Text = FormatLength(feet),
+            Margin = new Thickness(8, 0, 0, 0),
+            VerticalAlignment = VerticalAlignment.Center
+        };
+        Grid.SetColumn(title, 1);
+        Grid.SetColumn(toggle, 2);
+        Grid.SetColumn(length, 3);
+        grid.Children.Add(swatch);
+        grid.Children.Add(title);
+        grid.Children.Add(toggle);
+        grid.Children.Add(length);
+        return grid;
+    }
 }
 
 public partial class MainWindow
@@ -129,21 +155,108 @@ public partial class MainWindow
             return;
 
         _pageItemsArmed = true;
+        PageItems.PreviewMouseLeftButtonDown += OnSummaryChromeDown;
+        PageItems.PreviewMouseLeftButtonUp += OnSummaryChromeUp;
         ListOpenSheet.Attach(PageItems, this, summary: false);
         AttachListArm(PageItems);
         Activated += (_, _) => ReloadInstanceLists();
         ReloadInstanceLists();
     }
 
+    private void OnSummaryChromeDown(object sender, MouseButtonEventArgs e)
+    {
+        if (SummaryChrome(e.OriginalSource) is null)
+            return;
+
+        e.Handled = true;
+    }
+
+    private void OnSummaryChromeUp(object sender, MouseButtonEventArgs e)
+    {
+        // The list arms on mouse up. The swatch and Visible toggle take the release instead.
+        var chrome = SummaryChrome(e.OriginalSource);
+        if (chrome is null)
+            return;
+
+        e.Handled = true;
+        if (e.ClickCount > 1)
+            return;
+
+        if (chrome is ToggleButton toggle)
+            CommitSummaryVisible(toggle);
+        else if (chrome is Button button && button.Tag is GeometryInstance instance)
+            ShowInstanceColors(button, instance);
+    }
+
+    private static ButtonBase? SummaryChrome(object? source)
+    {
+        if (source is not DependencyObject current)
+            return null;
+
+        if (current is ButtonBase button)
+            return button;
+
+        return FindAncestor<ButtonBase>(current);
+    }
+
     private void ReloadInstanceLists()
     {
         var instances = LoadListedInstances();
-        var sections = SectionsOnPage(instances, LastPage.ShownPage());
-        var pageRows = PageList(sections, instances);
-        ListRowFormat.Fill(PageItems, pageRows, instance => PageListLength(instance, sections));
+        var rows = PageList(instances);
+        var shown = ReadInstancePages();
+        ListRowFormat.Fill(
+            PageItems,
+            rows,
+            JobLength,
+            instance => InstanceShown(instance, shown));
     }
 
-    private static IReadOnlyList<GeometryInstance> LoadListedInstances()
+    private static double JobLength(GeometryInstance instance)
+    {
+        var sum = 0.0;
+        foreach (var section in instance.Sections)
+            sum += section.Length;
+
+        return sum;
+    }
+
+    private static bool InstanceShown(GeometryInstance instance, Dictionary<string, bool>? shown)
+    {
+        var seen = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var section in instance.Sections)
+        {
+            if (string.IsNullOrEmpty(section.PageId) || !seen.Add(section.PageId))
+                continue;
+
+            if (shown is not null && !PageShown(shown, instance.Id, section.PageId))
+                return false;
+        }
+
+        return true;
+    }
+
+    private void CommitSummaryVisible(ToggleButton toggle)
+    {
+        if (toggle.Tag is not GeometryInstance instance || instance.Id.Length == 0)
+            return;
+
+        var visible = toggle.IsChecked != true;
+        toggle.IsChecked = visible;
+        try
+        {
+            SaveInstanceVisible(instance.Id, visible);
+        }
+        catch (Exception error)
+        {
+            toggle.IsChecked = !visible;
+            MessageBox.Show(this, error.Message, "Instance", MessageBoxButton.OK, MessageBoxImage.Warning);
+            return;
+        }
+
+        ApplyStoredVisibility(instance.Id);
+    }
+
+    private IReadOnlyList<GeometryInstance> LoadListedInstances()
     {
         if (!JobStore.IsOpen || string.IsNullOrWhiteSpace(JobStore.OpenFolder))
             return Array.Empty<GeometryInstance>();
@@ -160,23 +273,5 @@ public partial class MainWindow
         {
             return Array.Empty<GeometryInstance>();
         }
-    }
-
-    private static List<GeometrySection> SectionsOnPage(IReadOnlyList<GeometryInstance> instances, string pageId)
-    {
-        var sections = new List<GeometrySection>();
-        if (string.IsNullOrEmpty(pageId))
-            return sections;
-
-        foreach (var instance in instances)
-        {
-            foreach (var section in instance.Sections)
-            {
-                if (section.PageId == pageId)
-                    sections.Add(section);
-            }
-        }
-
-        return sections;
     }
 }
