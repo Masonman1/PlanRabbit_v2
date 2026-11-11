@@ -6,6 +6,6 @@
 
 ## Packet
 
-- An instance child shows a color swatch and a Visible toggle beside its live total. Color and Visible live on the GeometryInstance. Changing either writes that instance, and every other child of the same instance, on every page, shows the stored color and visibility. Overlay color and visible stay on that overlay.
-- Files: src/Workbench.Domain/GeometryInstance.cs, src/Workbench.Data/GeometryStore.WriteInstance.cs, src/Workbench.Editor/MainWindow.PageTree.Instance.cs, files.csv, .ai/HANDOFF.md, .ai/STATUS.md
+- A recording state machine on the sheet owns Idle, Armed, and Recording. Arm sets NextFinish and arms Linear. PlacePoint adds a point, and the second point is Recording. Stop and Esc commit when two or more points are placed, drop the rubberband, and return to Idle. Fewer than two points drop the rubberband and return to Idle with nothing written. Finish and cancel call those transitions.
+- Files: src/Workbench.Editor/Record/SheetView.RecordingState.cs, src/Workbench.Editor/Record/SheetView.GeometryFinishClick.cs, src/Workbench.Editor/Record/SheetView.GeometryRecordCancel.cs, files.csv, .ai/HANDOFF.md, .ai/STATUS.md
 - Deviation: none

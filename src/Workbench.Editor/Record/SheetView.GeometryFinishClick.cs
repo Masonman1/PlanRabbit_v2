@@ -1,5 +1,3 @@
-using System.Data.Common;
-using System.IO;
 using System.Windows;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
@@ -13,60 +11,7 @@ public partial class SheetView
 
     public void GeometryFinishClick(GeometryInstance instance, string pageId, double? pageScale)
     {
-        if (Draft.Points.Count < 2)
-            return;
-
-        var section = new GeometrySection
-        {
-            PageId = pageId,
-            Closed = _circleClosed
-        };
-        if (DraftKind == BoxKind && Draft.Points.Count == 2)
-            AddBoxCorners(section);
-        else
-        {
-            foreach (var point in Draft.Points)
-                section.Points.Add(point);
-
-            AddArcEdgeFlags(section);
-        }
-
-        var store = JobGeometryStore();
-        if (store is null)
-            return;
-
-        try
-        {
-            store.WriteSection(instance, section, pageScale);
-        }
-        catch (Exception error) when (error is InvalidOperationException
-            or IOException
-            or ArgumentException
-            or DbException)
-        {
-            return;
-        }
-
-        if (!LoadStoredPage(pageId))
-        {
-            var listed = new List<GeometrySection>(Sections.Count + 1);
-            foreach (var item in Sections)
-                listed.Add(item);
-
-            listed.Add(section);
-            Sections = listed;
-        }
-
-        Draft.Points.Clear();
-        Draft.RubberBandEnd = null;
-        _openBox = null;
-        _arcPhase = 0;
-        _arcStartIndex = -1;
-        _arcEnds.Clear();
-        _circleClosed = false;
-        _pageStroke?.InvalidateVisual();
-        if (Window.GetWindow(this) is MainWindow host)
-            host.RefreshInstanceLists();
+        Stop();
     }
 
     private void AttachFinishInput()
@@ -174,13 +119,7 @@ public partial class SheetView
 
     public void FinishFreehandDraft()
     {
-        var instance = FinishInstance();
-        if (instance is null)
-            return;
-
-        var pageId = ScalePageId();
-        var rate = string.IsNullOrEmpty(pageId) ? 0 : FeetPerPaperInch(pageId);
-        GeometryFinishClick(instance, pageId, rate == 0 ? null : rate);
+        Stop();
     }
 
     private GeometryInstance? FinishInstance()
