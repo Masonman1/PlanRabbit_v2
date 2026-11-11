@@ -14,6 +14,10 @@ namespace Workbench.Editor;
 
 public partial class MainWindow
 {
+    private const double PageFaceButton = 16;
+
+    private const double PageFaceGap = 8;
+
     private bool _pageTreeFilling;
 
     private string _pageTreePlace = "";
@@ -379,9 +383,10 @@ public partial class MainWindow
             return;
 
         EnsurePageSheet(nameCell);
-        EnsurePageMarkup(right);
-        var toggle = EnsurePageVisible(right);
-        EnsurePageScale(right);
+        var face = EnsurePageFace(right);
+        EnsurePageMarkup(face);
+        var toggle = EnsurePageVisible(face);
+        EnsurePageScale(face);
         toggle.Tag = node;
         _pageVisible[node] = toggle;
         ShowPageVisible(node, toggle);
@@ -408,9 +413,33 @@ public partial class MainWindow
         nameCell.Children.Add(badge);
     }
 
-    private ToggleButton EnsurePageMarkup(StackPanel right)
+    private static Grid EnsurePageFace(StackPanel right)
     {
         foreach (var child in right.Children)
+        {
+            if (child is Grid face && face.Name == "PageFace")
+                return face;
+        }
+
+        var grid = new Grid
+        {
+            Name = "PageFace",
+            HorizontalAlignment = HorizontalAlignment.Right,
+            VerticalAlignment = VerticalAlignment.Center
+        };
+        grid.ColumnDefinitions.Add(new ColumnDefinition
+        {
+            Width = new GridLength(PageFaceGap + PageFaceButton)
+        });
+        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+        right.Children.Add(grid);
+        return grid;
+    }
+
+    private ToggleButton EnsurePageMarkup(Grid face)
+    {
+        foreach (var child in face.Children)
         {
             if (child is ToggleButton markup && markup.Name == "PageMarkup")
                 return markup;
@@ -418,15 +447,17 @@ public partial class MainWindow
 
         var toggle = PageFaceToggle("PageMarkup");
         toggle.IsChecked = false;
+        toggle.HorizontalAlignment = HorizontalAlignment.Left;
         toggle.PreviewMouseLeftButtonDown += PageMarkupDown;
         toggle.Click += PageMarkupClick;
-        right.Children.Add(toggle);
+        Grid.SetColumn(toggle, 0);
+        face.Children.Add(toggle);
         return toggle;
     }
 
-    private ToggleButton EnsurePageVisible(StackPanel right)
+    private ToggleButton EnsurePageVisible(Grid face)
     {
-        foreach (var child in right.Children)
+        foreach (var child in face.Children)
         {
             if (child is ToggleButton button && button.Name == "PageVisible")
                 return button;
@@ -435,13 +466,14 @@ public partial class MainWindow
         var toggle = PageFaceToggle("PageVisible");
         toggle.PreviewMouseLeftButtonDown += PageVisibleDown;
         toggle.Click += PageVisibleClick;
-        right.Children.Add(toggle);
+        Grid.SetColumn(toggle, 1);
+        face.Children.Add(toggle);
         return toggle;
     }
 
-    private static Image EnsurePageScale(StackPanel right)
+    private static Image EnsurePageScale(Grid face)
     {
-        foreach (var child in right.Children)
+        foreach (var child in face.Children)
         {
             if (child is Image scale && scale.Name == "PageScale")
                 return scale;
@@ -449,9 +481,10 @@ public partial class MainWindow
 
         var badge = ListRowFormat.Icon("Scaled16.png");
         badge.Name = "PageScale";
-        badge.Margin = new Thickness(8, 0, 0, 0);
+        badge.Margin = new Thickness(PageFaceGap, 0, 0, 0);
         badge.VerticalAlignment = VerticalAlignment.Center;
-        right.Children.Add(badge);
+        Grid.SetColumn(badge, 2);
+        face.Children.Add(badge);
         return badge;
     }
 
@@ -460,11 +493,11 @@ public partial class MainWindow
         return new ToggleButton
         {
             Name = name,
-            Width = 16,
-            Height = 16,
+            Width = PageFaceButton,
+            Height = PageFaceButton,
             MinWidth = 0,
             MinHeight = 0,
-            Margin = new Thickness(8, 0, 0, 0),
+            Margin = new Thickness(PageFaceGap, 0, 0, 0),
             Padding = new Thickness(0),
             VerticalAlignment = VerticalAlignment.Center
         };
@@ -605,6 +638,8 @@ public partial class MainWindow
     {
         var file = markup.IsChecked == true ? "Markup16.png" : "Markup16_Off.png";
         ApplyPageFace(markup, file);
+        if (markup.Visibility != Visibility.Collapsed)
+            markup.Visibility = Visibility.Collapsed;
     }
 
     private static void ShowPageScale(PageTreeNode page, Image scale)
