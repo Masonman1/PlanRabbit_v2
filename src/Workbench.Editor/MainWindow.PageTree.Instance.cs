@@ -2,7 +2,6 @@ using System.Collections.Specialized;
 using System.ComponentModel;
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Shapes;
@@ -23,33 +22,17 @@ public partial class MainWindow
 
     private List<GeometryInstance> _instanceRows = new();
 
-    private SheetView? _instanceLiveSheet;
-
-    private string _instanceLivePage = "";
-
-    private string _instanceLiveArmed = "";
-
-    private string _instanceLiveTool = "";
-
-    private string _instanceLiveWindowTool = "";
-
-    private int _instanceLivePoints = -1;
-
-    private double _instanceLiveBandX;
-
-    private double _instanceLiveBandY;
-
-    private bool _instanceLiveBand;
-
-    private bool _instanceSeen;
-
-    private bool _instanceReload = true;
-
     private bool _instanceApplying;
 
     private bool _instanceTreeHooked;
 
     private bool _instanceStructureQueued;
+
+    private bool _instanceStructureReady;
+
+    private string _instanceStructurePage = "";
+
+    private string _instanceStructureArmed = "";
 
     private void EnsureInstanceTree()
     {
@@ -60,40 +43,48 @@ public partial class MainWindow
         var descriptor = DependencyPropertyDescriptor.FromProperty(ItemsControl.ItemsSourceProperty, typeof(TreeView));
         descriptor.AddValueChanged(PageTree, OnInstanceTreeSource);
         ((INotifyCollectionChanged)PageItems.Items).CollectionChanged += OnInstanceRowsChanged;
-        AddHandler(ButtonBase.ClickEvent, new RoutedEventHandler(OnInstanceArmedClick), true);
-        PageItems.AddHandler(MouseLeftButtonUpEvent, new MouseButtonEventHandler(OnInstanceListArm), true);
         Activated += OnInstanceActivated;
-        QueueInstanceChildren();
+        Closed += (_, _) => CompositionTarget.Rendering -= OnInstanceFaceFrame;
+        CompositionTarget.Rendering += OnInstanceFaceFrame;
+        QueueInstanceStructure();
     }
 
     private void OnInstanceTreeSource(object? sender, EventArgs e)
     {
-        _instanceReload = true;
-        QueueInstanceChildren();
+        QueueInstanceStructure();
     }
 
     private void OnInstanceActivated(object? sender, EventArgs e)
     {
-        _instanceReload = true;
-        ShowInstanceChildren();
+        SyncInstanceStructure();
     }
 
     private void OnInstanceRowsChanged(object? sender, NotifyCollectionChangedEventArgs e)
     {
-        QueueInstanceChildren();
+        QueueInstanceStructure();
     }
 
-    private void OnInstanceArmedClick(object sender, RoutedEventArgs e)
+    private void OnInstanceFaceFrame(object? sender, EventArgs e)
     {
-        ShowInstanceChildren();
+        if (_instanceApplying)
+            return;
+
+        if (InstanceChildrenChanged())
+            SyncInstanceStructure();
+        else
+            PaintInstanceFaces();
     }
 
-    private void OnInstanceListArm(object sender, MouseButtonEventArgs e)
+    private bool InstanceChildrenChanged()
     {
-        ShowInstanceChildren();
+        if (!_instanceStructureReady)
+            return true;
+
+        return !string.Equals(ActiveInstancePage(), _instanceStructurePage, StringComparison.Ordinal)
+            || !string.Equals(NextFinish?.Id ?? "", _instanceStructureArmed, StringComparison.Ordinal);
     }
 
-    private void QueueInstanceChildren()
+    private void QueueInstanceStructure()
     {
         if (_instanceStructureQueued)
             return;
@@ -103,62 +94,22 @@ public partial class MainWindow
             new Action(() =>
             {
                 _instanceStructureQueued = false;
-                ShowInstanceChildren();
+                SyncInstanceStructure();
             }),
             DispatcherPriority.Loaded);
     }
 
-    private void ShowInstanceChildren()
+    private void SyncInstanceStructure()
     {
         if (_instanceApplying)
-            return;
-
-        var sheet = Sheet;
-        var page = ActiveInstancePage();
-        var armed = NextFinish?.Id ?? "";
-        var tool = sheet.ArmedToolId ?? "";
-        var windowTool = ArmedToolId ?? "";
-        var points = sheet.Draft.Points.Count;
-        var band = false;
-        var bandX = 0.0;
-        var bandY = 0.0;
-        if (sheet.Draft.RubberBandEnd is GeometryPoint rubber)
-        {
-            band = true;
-            bandX = rubber.X;
-            bandY = rubber.Y;
-        }
-
-        var structure = _instanceReload
-            || !_instanceSeen
-            || !string.Equals(page, _instanceLivePage, StringComparison.Ordinal)
-            || !string.Equals(armed, _instanceLiveArmed, StringComparison.Ordinal)
-            || (_instanceSeen && points < _instanceLivePoints);
-        var face = structure
-            || !ReferenceEquals(sheet, _instanceLiveSheet)
-            || !string.Equals(tool, _instanceLiveTool, StringComparison.Ordinal)
-            || !string.Equals(windowTool, _instanceLiveWindowTool, StringComparison.Ordinal)
-            || points != _instanceLivePoints
-            || band != _instanceLiveBand
-            || bandX != _instanceLiveBandX
-            || bandY != _instanceLiveBandY;
-        if (_instanceSeen && !face)
             return;
 
         _instanceApplying = true;
         try
         {
-            _instanceReload = false;
-            _instanceSeen = true;
-            _instanceLiveSheet = sheet;
-            _instanceLivePage = page;
-            _instanceLiveArmed = armed;
-            _instanceLiveTool = tool;
-            _instanceLiveWindowTool = windowTool;
-            _instanceLivePoints = points;
-            _instanceLiveBand = band;
-            _instanceLiveBandX = bandX;
-            _instanceLiveBandY = bandY;
+            _instanceStructureReady = true;
+            _instanceStructurePage = ActiveInstancePage();
+            _instanceStructureArmed = NextFinish?.Id ?? "";
 
             if (PageTree.ItemsSource is not IEnumerable<PageTreeNode> roots)
             {
@@ -167,13 +118,9 @@ public partial class MainWindow
                 return;
             }
 
-            if (structure)
-            {
-                _instanceRows = InstanceRows();
-                LoadInstanceToolNames();
-                SyncInstanceChildren(roots);
-            }
-
+            _instanceRows = InstanceRows();
+            LoadInstanceToolNames();
+            SyncInstanceChildren(roots);
             PaintInstanceFaces();
         }
         finally
@@ -223,7 +170,7 @@ public partial class MainWindow
             ArmInstanceTool(instance);
 
         ListArmInstance(instance);
-        ShowInstanceChildren();
+        SyncInstanceStructure();
     }
 
     private bool DraftOpenFor(GeometryInstance instance)
@@ -416,7 +363,7 @@ public partial class MainWindow
         if (info.Circle.Parent is Canvas circleSlot)
             circleSlot.IsHitTestVisible = true;
 
-        var brush = ArmedOnPage(instance, info.PageId, ActiveInstancePage())
+        var brush = InstanceDraftOpen(instance, info.PageId)
             ? InstanceStopBrush
             : InstanceStartBrush;
         if (!ReferenceEquals(info.Circle.Fill, brush))
@@ -463,6 +410,20 @@ public partial class MainWindow
 
         return NextFinish is GeometryInstance armed
             && string.Equals(armed.Id, instance.Id, StringComparison.Ordinal);
+    }
+
+    private bool InstanceDraftOpen(GeometryInstance instance, string pageId)
+    {
+        if (!ArmedOnPage(instance, pageId, ActiveInstancePage()))
+            return false;
+
+        var sheet = Sheet;
+        if (sheet.Draft.Points.Count == 0)
+            return false;
+
+        var draftPage = sheet.ScalePageId();
+        return draftPage.Length > 0
+            && string.Equals(draftPage, pageId, StringComparison.Ordinal);
     }
 
     private static bool OnInstancePage(GeometryInstance instance, string pageId)

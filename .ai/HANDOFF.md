@@ -6,6 +6,6 @@
 
 ## Packet
 
-- Any non-page child selects the node and does not open the page. Overlay and Instance selection returns without OpenClicked. Scale starts from the overlay slot and does not open the page. The instance circle finishes an open draft for that instance, then arms it on the active page. SelectInstanceChild and the overlay-dictionary selection skip are gone.
-- Files: src/Workbench.Editor/MainWindow.PageTree.cs, src/Workbench.Editor/MainWindow.PageTree.Select.cs, src/Workbench.Editor/MainWindow.PageTree.Overlay.cs, src/Workbench.Editor/MainWindow.PageTree.Instance.cs, files.csv, .ai/HANDOFF.md, .ai/STATUS.md
+- Structure rebuilds only when the child set changes: arm, finish, delete, page load, or activation. While drawing, the circle color and the live total paint the existing instance node. The button-click and list mouse-up rebuild hooks are gone.
+- Files: src/Workbench.Editor/MainWindow.PageTree.Instance.cs, files.csv, .ai/HANDOFF.md, .ai/STATUS.md
 - Deviation: none
