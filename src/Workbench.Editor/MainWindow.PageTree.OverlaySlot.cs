@@ -142,7 +142,7 @@ public partial class MainWindow
             VerticalContentAlignment = VerticalAlignment.Center,
             Focusable = false,
             Visibility = Visibility.Collapsed,
-            Content = ListRowFormat.Icon("Scaled16.png"),
+            Content = ListRowFormat.Icon("ScaledPage16.png"),
             Style = ListRowFormat.PlainButton,
             Tag = node
         };

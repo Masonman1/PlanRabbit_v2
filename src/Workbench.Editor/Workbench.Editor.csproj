@@ -19,6 +19,7 @@
 
   <ItemGroup>
     <Resource Include="Icons\Scaled16.png" />
+    <Resource Include="Icons\ScaledPage16.png" />
     <Resource Include="Icons\OnOffGreen16.png" />
     <Resource Include="Icons\OnOffRed16.png" />
     <Resource Include="Icons\Overlay16.png" />

@@ -60,7 +60,7 @@ Overlay and instance rows take the same column rebuild. `UseChildColumns` remove
 
 The indent-slot control is the single child of `Canvas` `NodeSlot`. `AlignNodeSlot` places that canvas on the parent `TreeViewItem`'s expander column (the row's own expander column when the row is a root).
 
-- Overlay: a `Button`, 16 by 16, `ListRowFormat.PlainButton`, content `ListRowFormat.Icon("Scaled16.png")`, `Tag` the node, `Click` `OverlayScaleRowClick`. It is created collapsed. `ShowOverlayScale` sets it visible when the node is selected or `PageTreeHover.IsHot` is true, and then sets the slot `IsHitTestVisible` to that same flag. The slot `Tag` must already be a double, which `AlignNodeSlot` writes.
+- Overlay: a `Button`, 16 by 16, `ListRowFormat.PlainButton`, content `ListRowFormat.Icon("ScaledPage16.png")`, `Tag` the node, `Click` `OverlayScaleRowClick`. It is created collapsed. `ShowOverlayScale` sets it visible when the node is selected or `PageTreeHover.IsHot` is true, and then sets the slot `IsHitTestVisible` to that same flag. The slot `Tag` must already be a double, which `AlignNodeSlot` writes.
 - Instance: an `Image` from `ListRowFormat.Icon("OnOffGreen16.png")`, `Tag` the node, hit-test visible, `PreviewMouseLeftButtonDown` `OnInstanceStartStopClick`. `FillInstanceColumns` sets the slot `IsHitTestVisible` true. `ApplyInstanceFace` switches the source to `OnOffRed16.png` when `ArmedOnPage` is true, and back to `OnOffGreen16.png` otherwise.
 
 The badge is a `Border` in shared column 0, hit-test invisible, holding one image. Overlay uses `Overlay16.png`. Instance uses `Linear16.png`.
@@ -103,6 +103,6 @@ Page and child rows share `ChildVisible`. `ChildIcon`, `ChildTotal`, and `ChildC
 
 ## Packet
 
-- Scan the page-tree construction and report it in HANDOFF.md. No behavior change.
-- Files: .ai/HANDOFF.md, .ai/STATUS.md, files.csv
+- Overlay scale button uses ScaledPage16.png.
+- Files: src/Workbench.Editor/Icons/ScaledPage16.png, src/Workbench.Editor/Workbench.Editor.csproj, src/Workbench.Editor/MainWindow.PageTree.OverlaySlot.cs, files.csv, .ai/HANDOFF.md, .ai/STATUS.md
 - Deviation: none
