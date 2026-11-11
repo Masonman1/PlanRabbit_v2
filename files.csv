@@ -17,7 +17,7 @@ src/Workbench.Data/GeometryStore.LoadJob.cs,63,1795,GeometryInstance,Load every 
 src/Workbench.Data/GeometryStore.LoadPage.cs,28,681,GeometrySection,Load all sections for one page id
 src/Workbench.Data/GeometryStore.Open.cs,20,505,,
 src/Workbench.Data/GeometryStore.ReadSection.cs,51,1396,,
-src/Workbench.Data/GeometryStore.WriteInstance.cs,137,4293,,
+src/Workbench.Data/GeometryStore.WriteInstance.cs,159,5159,,
 src/Workbench.Data/GeometryStore.WriteSection.cs,124,4029,GeometrySection,Write one finished section and create the instance plus bag if this is the first section
 src/Workbench.Data/Ingest.BlankPage.cs,145,4940,,
 src/Workbench.Data/Ingest.CopyPdf.cs,160,5272,Page,Source PDFs are copied into plans; content duplicates skipped; name collisions get _2 _3
@@ -106,7 +106,7 @@ src/Workbench.Editor/MainWindow.PageTree.DragMark.cs,115,3338,page-tree drop mar
 src/Workbench.Editor/MainWindow.PageTree.DragScroll.cs,120,2944,page-tree drag edge-scroll,
 src/Workbench.Editor/MainWindow.PageTree.Edit.cs,196,4957,,
 src/Workbench.Editor/MainWindow.PageTree.Expand.cs,74,1738,expand and collapse,
-src/Workbench.Editor/MainWindow.PageTree.Instance.cs,686,20168,Page instance child,
+src/Workbench.Editor/MainWindow.PageTree.Instance.cs,733,21972,Page instance child,
 src/Workbench.Editor/MainWindow.PageTree.Menu.cs,142,3790,,
 src/Workbench.Editor/MainWindow.PageTree.Overlay.cs,500,14468,Page overlay child,
 src/Workbench.Editor/MainWindow.PageTree.OverlayHover.cs,105,2856,Overlay hover,
@@ -151,7 +151,7 @@ src/Workbench.Editor/Paint/SheetView.PaintConstants.cs,10,194,Paint constants,
 src/Workbench.Editor/Paint/SheetView.PaintDraft.cs,195,5938,GeometryDraft,The open draft and rubber-band are painted while recording
 src/Workbench.Editor/Paint/SheetView.PaintHover.cs,118,3162,Edge hover,While recording is off a pointer within 8 view pixels of one stored edge paints a static orange dash on that segment
 src/Workbench.Editor/Paint/SheetView.PaintHoverNotes.cs,167,4968,Hover notes,
-src/Workbench.Editor/Paint/SheetView.PaintSections.cs,317,8892,GeometrySection,Stored sections are painted from the loaded Geometry rows
+src/Workbench.Editor/Paint/SheetView.PaintSections.cs,389,10960,GeometrySection,Stored sections are painted from the loaded Geometry rows
 src/Workbench.Editor/Paint/SheetView.PaintSelectWindow.cs,33,990,Selection window paint,
 src/Workbench.Editor/Paint/SheetView.PaintSnapNotes.cs,99,2773,Snap notes,
 src/Workbench.Editor/Paint/SheetView.PaintVertices.cs,42,1502,GeometrySection,Vertex marks are painted for every Geometry point

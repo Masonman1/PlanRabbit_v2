@@ -17,6 +17,19 @@ public partial class SheetView
 
     private Dictionary<GeometrySection, Brush>? _rowBrush;
 
+    private HashSet<GeometrySection>? _rowColored;
+
+    private HashSet<GeometrySection>? _rowHidden;
+
+    public void RepaintSections()
+    {
+        _rowSections = null;
+        _rowBrush = null;
+        _rowColored = null;
+        _rowHidden = null;
+        _pageStroke?.InvalidateVisual();
+    }
+
     public void PaintSections(DrawingContext drawingContext)
     {
         NotePaintedSections();
@@ -37,13 +50,17 @@ public partial class SheetView
             if (section.Points.Count < 2)
                 continue;
 
+            if (InstanceHidden(section))
+                continue;
+
+            var ink = InstanceColor(section);
             Pen pen;
             if (!Selection.Contains(section))
-                pen = plain;
+                pen = ink is null ? plain : InkPen(ink);
             else if (marching is DashStyle dash)
                 pen = MarchPen(section, dash);
             else
-                pen = chosen;
+                pen = ink is null ? chosen : InkPen(ink);
 
             var points = section.Points;
             foreach (var step in GeometryLength.Walk(points, section.EdgeFlags, section.Closed))
@@ -90,6 +107,35 @@ public partial class SheetView
         return pen;
     }
 
+    private static Pen InkPen(Brush brush)
+    {
+        var pen = new Pen(brush, 1);
+        pen.Freeze();
+        return pen;
+    }
+
+    private bool InstanceHidden(GeometrySection section)
+    {
+        if (!RowCacheCovers())
+            LoadRowBrushes();
+
+        return _rowHidden is not null && _rowHidden.Contains(section);
+    }
+
+    private Brush? InstanceColor(GeometrySection section)
+    {
+        if (!RowCacheCovers())
+            LoadRowBrushes();
+
+        if (_rowColored is null || !_rowColored.Contains(section))
+            return null;
+
+        if (_rowBrush is not null && _rowBrush.TryGetValue(section, out var brush))
+            return brush;
+
+        return null;
+    }
+
     private Brush RowBrush(GeometrySection section)
     {
         if (!RowCacheCovers())
@@ -103,7 +149,10 @@ public partial class SheetView
 
     private bool RowCacheCovers()
     {
-        return ReferenceEquals(_rowSections, Sections) && _rowBrush is not null;
+        return ReferenceEquals(_rowSections, Sections)
+            && _rowBrush is not null
+            && _rowColored is not null
+            && _rowHidden is not null;
     }
 
     private void LoadRowBrushes()
@@ -111,30 +160,36 @@ public partial class SheetView
         var store = JobGeometryStore();
         if (store is null)
         {
-            _rowSections = null;
-            _rowBrush = null;
+            ClearRowInk();
             return;
         }
 
         IReadOnlyList<GeometryInstance> instances;
+        IReadOnlyList<(string InstanceId, string PageId, bool Visible)> pages;
         try
         {
             instances = store.LoadJob();
+            pages = store.ReadPageVisible();
         }
         catch (Exception error) when (error is InvalidOperationException
             or IOException
             or ArgumentException
             or DbException)
         {
-            _rowSections = null;
-            _rowBrush = null;
+            ClearRowInk();
             return;
         }
 
+        var pageVisible = new Dictionary<string, bool>(StringComparer.Ordinal);
+        foreach (var row in pages)
+            pageVisible[row.InstanceId + "\n" + row.PageId] = row.Visible;
+
         var brushes = new Dictionary<GeometrySection, Brush>();
+        var colored = new HashSet<GeometrySection>();
+        var hidden = new HashSet<GeometrySection>();
         foreach (var section in Sections)
         {
-            Brush? brush = null;
+            GeometryInstance? owner = null;
             foreach (var instance in instances)
             {
                 foreach (var stored in instance.Sections)
@@ -142,22 +197,39 @@ public partial class SheetView
                     if (!SameStoredSection(stored, section))
                         continue;
 
-                    brush = string.IsNullOrWhiteSpace(instance.Color)
-                        ? Brushes.Green
-                        : ListRowFormat.Swatch(instance.Color);
+                    owner = instance;
                     break;
                 }
 
-                if (brush is not null)
+                if (owner is not null)
                     break;
             }
 
-            if (brush is not null)
-                brushes[section] = brush;
+            if (owner is null)
+                continue;
+
+            if (pageVisible.TryGetValue(owner.Id + "\n" + section.PageId, out var visible) && !visible)
+                hidden.Add(section);
+
+            brushes[section] = string.IsNullOrWhiteSpace(owner.Color)
+                ? Brushes.Green
+                : ListRowFormat.Swatch(owner.Color);
+            if (!string.IsNullOrWhiteSpace(owner.Color))
+                colored.Add(section);
         }
 
         _rowSections = Sections;
         _rowBrush = brushes;
+        _rowColored = colored;
+        _rowHidden = hidden;
+    }
+
+    private void ClearRowInk()
+    {
+        _rowSections = null;
+        _rowBrush = null;
+        _rowColored = null;
+        _rowHidden = null;
     }
 
     private void DriveMarch(bool march)

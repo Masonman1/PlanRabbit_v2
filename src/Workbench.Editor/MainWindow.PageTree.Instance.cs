@@ -123,9 +123,9 @@ public partial class MainWindow
             }
 
             _instanceRows = InstanceRows();
-            ReadInstanceVisible();
+            var shown = ReadInstancePages();
             LoadInstanceToolNames();
-            SyncInstanceChildren(roots);
+            SyncInstanceChildren(roots, shown);
             PaintInstanceFaces();
         }
         finally
@@ -220,7 +220,7 @@ public partial class MainWindow
         }
     }
 
-    private void SyncInstanceChildren(IEnumerable<PageTreeNode> roots)
+    private void SyncInstanceChildren(IEnumerable<PageTreeNode> roots, Dictionary<string, bool>? shown)
     {
         var wanted = WantedInstances(roots);
         foreach (var node in _instanceNodes.Keys.ToList())
@@ -241,6 +241,8 @@ public partial class MainWindow
                     continue;
 
                 info.Instance = item.Instance;
+                if (shown is not null)
+                    info.Visible = PageShown(shown, item.Instance.Id, item.Page.Id);
                 keep = true;
                 break;
             }
@@ -270,7 +272,8 @@ public partial class MainWindow
             {
                 InstanceId = item.Instance.Id,
                 PageId = item.Page.Id,
-                Instance = item.Instance
+                Instance = item.Instance,
+                Visible = shown is null || PageShown(shown, item.Instance.Id, item.Page.Id)
             };
             item.Page.Children.Add(child);
             RevealInstancePage(item.Page);
@@ -450,8 +453,8 @@ public partial class MainWindow
             info.ShownColor = color;
         }
 
-        if (info.VisibleToggle is not null && info.VisibleToggle.IsChecked != instance.Visible)
-            info.VisibleToggle.IsChecked = instance.Visible;
+        if (info.VisibleToggle is not null && info.VisibleToggle.IsChecked != info.Visible)
+            info.VisibleToggle.IsChecked = info.Visible;
     }
 
     private void EnsureInstanceCluster(PageTreeNode node, InstanceNodeInfo info)
@@ -546,6 +549,7 @@ public partial class MainWindow
 
         ShareInstanceFace(instance);
         PaintInstanceFaces();
+        RepaintInstanceSections();
     }
 
     private void InstanceVisibleClick(object sender, RoutedEventArgs e)
@@ -560,44 +564,59 @@ public partial class MainWindow
             return;
 
         var visible = toggle.IsChecked == true;
-        var previous = instance.Visible;
-        instance.Visible = visible;
+        var previous = info.Visible;
+        info.Visible = visible;
         try
         {
-            SaveInstanceFace(instance);
+            SaveInstancePage(instance.Id, info.PageId, visible);
         }
         catch (Exception error)
         {
-            instance.Visible = previous;
+            info.Visible = previous;
             toggle.IsChecked = previous;
             MessageBox.Show(this, error.Message, "Instance", MessageBoxButton.OK, MessageBoxImage.Warning);
             return;
         }
 
-        ShareInstanceFace(instance);
         PaintInstanceFaces();
+        RepaintInstanceSections();
         e.Handled = true;
     }
 
-    private void ReadInstanceVisible()
+    private Dictionary<string, bool>? ReadInstancePages()
     {
-        if (_instanceRows.Count == 0)
-            return;
-
         if (!JobStore.IsOpen || string.IsNullOrWhiteSpace(JobStore.OpenFolder))
-            return;
+            return null;
 
         try
         {
             var path = System.IO.Path.Combine(JobStore.OpenFolder, "project.sqlite");
-            new GeometryStore(path).ReadVisible(_instanceRows);
+            var shown = new Dictionary<string, bool>(StringComparer.Ordinal);
+            foreach (var row in new GeometryStore(path).ReadPageVisible())
+            {
+                if (row.InstanceId.Length == 0 || row.PageId.Length == 0)
+                    continue;
+
+                shown[row.InstanceId + "\n" + row.PageId] = row.Visible;
+            }
+
+            return shown;
         }
         catch (Exception error) when (error is IOException
             or ArgumentException
             or InvalidOperationException
             or DbException)
         {
+            return null;
         }
+    }
+
+    private static bool PageShown(Dictionary<string, bool> shown, string instanceId, string pageId)
+    {
+        if (shown.TryGetValue(instanceId + "\n" + pageId, out var visible))
+            return visible;
+
+        return true;
     }
 
     private static void SaveInstanceFace(GeometryInstance instance)
@@ -607,6 +626,35 @@ public partial class MainWindow
 
         var path = System.IO.Path.Combine(JobStore.OpenFolder, "project.sqlite");
         new GeometryStore(path).WriteInstance(instance);
+    }
+
+    private static void SaveInstancePage(string instanceId, string pageId, bool visible)
+    {
+        if (!JobStore.IsOpen || string.IsNullOrWhiteSpace(JobStore.OpenFolder))
+            throw new InvalidOperationException("Job is not open.");
+
+        var path = System.IO.Path.Combine(JobStore.OpenFolder, "project.sqlite");
+        new GeometryStore(path).WritePageVisible(instanceId, pageId, visible);
+    }
+
+    private void RepaintInstanceSections()
+    {
+        var painted = new HashSet<SheetView>();
+        PaintInstanceSheet(Sheet, painted);
+        PaintInstanceSheet(PageBannerSheet(), painted);
+        if (_pageBannerWindow is not null)
+            PaintInstanceSheet(_pageBannerWindow.View, painted);
+
+        foreach (var tab in _sheetTabsOpen)
+            PaintInstanceSheet(tab.View, painted);
+    }
+
+    private static void PaintInstanceSheet(SheetView? view, HashSet<SheetView> painted)
+    {
+        if (view is null || !painted.Add(view))
+            return;
+
+        view.RepaintSections();
     }
 
     private void ShareInstanceFace(GeometryInstance source)
@@ -620,7 +668,6 @@ public partial class MainWindow
                 continue;
 
             row.Color = source.Color;
-            row.Visible = source.Visible;
         }
 
         foreach (var pair in _instanceNodes)
@@ -633,7 +680,6 @@ public partial class MainWindow
                 continue;
 
             other.Color = source.Color;
-            other.Visible = source.Visible;
         }
 
         if (NextFinish is not GeometryInstance armed
@@ -642,7 +688,6 @@ public partial class MainWindow
             return;
 
         armed.Color = source.Color;
-        armed.Visible = source.Visible;
     }
 
     private static SolidColorBrush FrozenBrush(byte red, byte green, byte blue)
@@ -659,6 +704,8 @@ public partial class MainWindow
         public string PageId { get; init; } = "";
 
         public GeometryInstance? Instance { get; set; }
+
+        public bool Visible { get; set; } = true;
 
         public Ellipse? Circle { get; set; }
 

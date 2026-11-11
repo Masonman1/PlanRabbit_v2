@@ -6,6 +6,6 @@
 
 ## Packet
 
-- The start/stop circle, tool pick, and list arm call the recording state machine. Green calls Arm and turns red. Red calls Stop, which commits when two or more points are placed, drops the rubberband, disarms, and turns green. Circle color comes from the machine state. Stop and Esc are unchanged. The page does not change.
-- Files: src/Workbench.Editor/Record/SheetView.RecordingState.cs, src/Workbench.Editor/MainWindow.PageTree.Instance.cs, src/Workbench.Editor/Tool/MainWindow.ToolPick.cs, src/Workbench.Editor/List/ListArmInstance.cs, files.csv, .ai/HANDOFF.md, .ai/STATUS.md
+- A per-page visibility row (InstanceId + PageId + Visible) exists. Section paint reads it. A missing row is visible. Color is still job-wide on the instance and is used for the section pen. Existing child toggles write the per-page row.
+- Files: src/Workbench.Data/GeometryStore.WriteInstance.cs, src/Workbench.Editor/Paint/SheetView.PaintSections.cs, src/Workbench.Editor/MainWindow.PageTree.Instance.cs, files.csv, .ai/HANDOFF.md, .ai/STATUS.md
 - Deviation: none
