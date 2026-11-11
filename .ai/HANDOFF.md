@@ -6,6 +6,6 @@
 
 ## Packet
 
-- Hide page markup buttons unless the page has a markup. Keep them in their column.
-- Files: src/Workbench.Editor/MainWindow.PageTree.cs, files.csv, .ai/HANDOFF.md, .ai/STATUS.md
+- Remove borders from icon buttons on page rows, child rows, and the takeoff summary.
+- Files: src/Workbench.Editor/MainWindow.PageTree.cs, src/Workbench.Editor/MainWindow.PageTree.OverlaySlot.cs, src/Workbench.Editor/List/ListRowFormat.cs, files.csv, .ai/HANDOFF.md, .ai/STATUS.md
 - Deviation: none

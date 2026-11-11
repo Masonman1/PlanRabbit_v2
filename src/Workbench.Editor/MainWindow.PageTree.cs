@@ -6,6 +6,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
+using System.Windows.Media;
 using System.Windows.Threading;
 using Workbench.Data;
 using Workbench.Domain;
@@ -499,6 +500,9 @@ public partial class MainWindow
             MinHeight = 0,
             Margin = new Thickness(PageFaceGap, 0, 0, 0),
             Padding = new Thickness(0),
+            BorderThickness = new Thickness(0),
+            BorderBrush = Brushes.Transparent,
+            Background = Brushes.Transparent,
             VerticalAlignment = VerticalAlignment.Center
         };
     }
