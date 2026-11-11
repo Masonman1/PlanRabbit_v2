@@ -25,6 +25,11 @@
     <Resource Include="Icons\Linear16.png" />
     <Resource Include="Icons\Lightbulb16.png" />
     <Resource Include="Icons\Lightbulb16_Off.png" />
+    <Resource Include="Icons\PageSheet16.png" />
+    <Resource Include="Icons\Page_Visibility16.png" />
+    <Resource Include="Icons\Converted16_Off.png" />
+    <Resource Include="Icons\Markup16.png" />
+    <Resource Include="Icons\Markup16_Off.png" />
   </ItemGroup>
 
 </Project>

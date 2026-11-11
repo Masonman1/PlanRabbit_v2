@@ -1,5 +1,6 @@
 using System.Collections.ObjectModel;
 using System.ComponentModel;
+using System.Data.Common;
 using System.IO;
 using System.Windows;
 using System.Windows.Controls;
@@ -373,36 +374,100 @@ public partial class MainWindow
             return;
 
         var right = NamedChild<StackPanel>(row, "NodeRight");
-        if (right is null)
+        var label = NamedChild<TextBlock>(row, "NodeLabel");
+        if (right is null || label?.Parent is not Grid nameCell)
             return;
 
-        ToggleButton? toggle = null;
-        foreach (var child in right.Children)
-        {
-            if (child is not ToggleButton button)
-                continue;
-
-            toggle = button;
-            break;
-        }
-
-        if (toggle is null)
-        {
-            toggle = new ToggleButton
-            {
-                Content = "Visible",
-                Margin = new Thickness(0),
-                Padding = new Thickness(4, 0, 4, 0),
-                VerticalAlignment = VerticalAlignment.Center
-            };
-            toggle.PreviewMouseLeftButtonDown += PageVisibleDown;
-            toggle.Click += PageVisibleClick;
-            right.Children.Add(toggle);
-        }
-
+        EnsurePageSheet(nameCell);
+        EnsurePageMarkup(right);
+        var toggle = EnsurePageVisible(right);
+        EnsurePageScale(right);
         toggle.Tag = node;
         _pageVisible[node] = toggle;
         ShowPageVisible(node, toggle);
+    }
+
+    private static void EnsurePageSheet(Grid nameCell)
+    {
+        foreach (var child in nameCell.Children)
+        {
+            if (child is Image image && image.Name == "PageSheet")
+                return;
+        }
+
+        nameCell.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+        nameCell.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+        foreach (UIElement child in nameCell.Children)
+            Grid.SetColumn(child, 1);
+
+        var badge = ListRowFormat.Icon("PageSheet16.png");
+        badge.Name = "PageSheet";
+        badge.HorizontalAlignment = HorizontalAlignment.Left;
+        badge.VerticalAlignment = VerticalAlignment.Center;
+        Grid.SetColumn(badge, 0);
+        nameCell.Children.Add(badge);
+    }
+
+    private ToggleButton EnsurePageMarkup(StackPanel right)
+    {
+        foreach (var child in right.Children)
+        {
+            if (child is ToggleButton markup && markup.Name == "PageMarkup")
+                return markup;
+        }
+
+        var toggle = PageFaceToggle("PageMarkup");
+        toggle.IsChecked = false;
+        toggle.PreviewMouseLeftButtonDown += PageMarkupDown;
+        toggle.Click += PageMarkupClick;
+        right.Children.Add(toggle);
+        return toggle;
+    }
+
+    private ToggleButton EnsurePageVisible(StackPanel right)
+    {
+        foreach (var child in right.Children)
+        {
+            if (child is ToggleButton button && button.Name == "PageVisible")
+                return button;
+        }
+
+        var toggle = PageFaceToggle("PageVisible");
+        toggle.PreviewMouseLeftButtonDown += PageVisibleDown;
+        toggle.Click += PageVisibleClick;
+        right.Children.Add(toggle);
+        return toggle;
+    }
+
+    private static Image EnsurePageScale(StackPanel right)
+    {
+        foreach (var child in right.Children)
+        {
+            if (child is Image scale && scale.Name == "PageScale")
+                return scale;
+        }
+
+        var badge = ListRowFormat.Icon("Scaled16.png");
+        badge.Name = "PageScale";
+        badge.Margin = new Thickness(8, 0, 0, 0);
+        badge.VerticalAlignment = VerticalAlignment.Center;
+        right.Children.Add(badge);
+        return badge;
+    }
+
+    private static ToggleButton PageFaceToggle(string name)
+    {
+        return new ToggleButton
+        {
+            Name = name,
+            Width = 16,
+            Height = 16,
+            MinWidth = 0,
+            MinHeight = 0,
+            Margin = new Thickness(8, 0, 0, 0),
+            Padding = new Thickness(0),
+            VerticalAlignment = VerticalAlignment.Center
+        };
     }
 
     private void PageVisibleDown(object sender, MouseButtonEventArgs e)
@@ -468,6 +533,22 @@ public partial class MainWindow
         MessageBox.Show(this, failed, "Page", MessageBoxButton.OK, MessageBoxImage.Warning);
     }
 
+    private void PageMarkupDown(object sender, MouseButtonEventArgs e)
+    {
+        _pageTreePress = null;
+        _pageTreePressNode = null;
+    }
+
+    private void PageMarkupClick(object sender, RoutedEventArgs e)
+    {
+        if (sender is not ToggleButton toggle)
+            return;
+
+        e.Handled = true;
+        toggle.IsChecked = false;
+        ShowPageMarkup(toggle);
+    }
+
     private void ApplyPageChildren(string pageId)
     {
         ApplyPageInstances(pageId);
@@ -501,10 +582,59 @@ public partial class MainWindow
         if (toggle.IsChecked != shown)
             toggle.IsChecked = shown;
 
+        ApplyPageFace(toggle, shown ? "Page_Visibility16.png" : "Converted16_Off.png");
+
         var show = page.Children.Count > 0;
         var visibility = show ? Visibility.Visible : Visibility.Collapsed;
         if (toggle.Visibility != visibility)
             toggle.Visibility = visibility;
+
+        if (toggle.Parent is not Panel panel)
+            return;
+
+        foreach (var child in panel.Children)
+        {
+            if (child is ToggleButton markup && markup.Name == "PageMarkup")
+                ShowPageMarkup(markup);
+            else if (child is Image scale && scale.Name == "PageScale")
+                ShowPageScale(page, scale);
+        }
+    }
+
+    private static void ShowPageMarkup(ToggleButton markup)
+    {
+        var file = markup.IsChecked == true ? "Markup16.png" : "Markup16_Off.png";
+        ApplyPageFace(markup, file);
+    }
+
+    private static void ShowPageScale(PageTreeNode page, Image scale)
+    {
+        var visibility = PageRowScaled(page.Id) ? Visibility.Visible : Visibility.Collapsed;
+        if (scale.Visibility != visibility)
+            scale.Visibility = visibility;
+    }
+
+    private static bool PageRowScaled(string pageId)
+    {
+        try
+        {
+            return new PageStore().TryScale(pageId, out _, out _);
+        }
+        catch (Exception error) when (error is InvalidOperationException
+            or IOException
+            or ArgumentException
+            or DbException)
+        {
+            return false;
+        }
+    }
+
+    private static void ApplyPageFace(ToggleButton toggle, string file)
+    {
+        if (toggle.Content is Image image)
+            ListRowFormat.UseIcon(image, file);
+        else
+            toggle.Content = ListRowFormat.Icon(file);
     }
 
     private bool AnyPageChildVisible(PageTreeNode page)

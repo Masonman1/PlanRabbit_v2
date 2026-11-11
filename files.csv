@@ -69,12 +69,17 @@ src/Workbench.Editor/Catalog/CopyTool.cs,197,5727,ToolTemplate,Copy on a default
 src/Workbench.Editor/Catalog/SaveDefaultTool.cs,94,2950,ToolTemplate,Save on a default tool pushes only missing keys to custom tools of the same kind; formula save writes Definition and does not push to instances
 src/Workbench.Editor/Guide/SheetView.GeometryGuide.cs,160,4760,GeometrySection,Guidelines arm after a 400 ms dwell on a vertex while recording and Snap is on
 src/Workbench.Editor/Guide/SheetView.GeometryGuideLock.cs,42,1095,GeometryDraft,A green line locks the pointer onto that line
+src/Workbench.Editor/Icons/Converted16_Off.png,5,190,Page-row faces,
 src/Workbench.Editor/Icons/Lightbulb16.png,6,704,Child and summary faces,
 src/Workbench.Editor/Icons/Lightbulb16_Off.png,6,678,Child and summary faces,
 src/Workbench.Editor/Icons/Linear16.png,6,332,Child and summary faces,
+src/Workbench.Editor/Icons/Markup16.png,9,465,Page-row faces,
+src/Workbench.Editor/Icons/Markup16_Off.png,4,346,Page-row faces,
 src/Workbench.Editor/Icons/OnOffGreen16.png,8,428,Child and summary faces,
 src/Workbench.Editor/Icons/OnOffRed16.png,5,563,Child and summary faces,
 src/Workbench.Editor/Icons/Overlay16.png,5,173,Child and summary faces,
+src/Workbench.Editor/Icons/PageSheet16.png,6,296,Page-row faces,
+src/Workbench.Editor/Icons/Page_Visibility16.png,6,195,Page-row faces,
 src/Workbench.Editor/Icons/Scaled16.png,6,135,Child and summary faces,
 src/Workbench.Editor/Job/AddPages.xaml,64,2180,,
 src/Workbench.Editor/Job/AddPages.xaml.cs,256,5771,,
@@ -120,7 +125,7 @@ src/Workbench.Editor/MainWindow.PageTree.OverlayHover.cs,105,2856,Overlay hover,
 src/Workbench.Editor/MainWindow.PageTree.OverlaySlot.cs,418,13760,Overlay indent slot,
 src/Workbench.Editor/MainWindow.PageTree.Select.cs,245,6266,,
 src/Workbench.Editor/MainWindow.PageTree.TabView.cs,326,9189,,
-src/Workbench.Editor/MainWindow.PageTree.cs,673,17644,Page,Split MainWindow.PageTree.cs by concern. No behavior changes.
+src/Workbench.Editor/MainWindow.PageTree.cs,803,21804,Page,Split MainWindow.PageTree.cs by concern. No behavior changes.
 src/Workbench.Editor/MainWindow.StatusBar.cs,143,4529,Job,OK closes New Job after the folder is created.
 src/Workbench.Editor/MainWindow.Tabs.Drag.cs,215,5975,sheet-tab reorder,
 src/Workbench.Editor/MainWindow.Tabs.Load.cs,183,5277,,Page show loads the raw 8-bit palette sidecar beside the TIFF.
@@ -227,6 +232,6 @@ src/Workbench.Editor/Tool/MainWindow.ToolDisarm.cs,53,1176,GeometryDraft,Esc whi
 src/Workbench.Editor/Tool/MainWindow.ToolPick.cs,253,6882,GeometryDraft,The Linear button opens a pick of the default linear tool then custom linear tools by name; Cancel leaves the tool that was already armed and writes nothing
 src/Workbench.Editor/Tool/SheetView.GeometryDraftKind.cs,26,536,GeometryDraft,Freehand and Box set the draft kind and drop the open points; the tool stays armed
 src/Workbench.Editor/View/InvertPage.cs,105,2878,Invert toggle,
-src/Workbench.Editor/Workbench.Editor.csproj,30,965,,
+src/Workbench.Editor/Workbench.Editor.csproj,35,1223,,
 src/Workbench.Raster/Program.cs,11,181,Raster process,
 src/Workbench.Raster/Workbench.Raster.csproj,28,1088,Raster console exe,
