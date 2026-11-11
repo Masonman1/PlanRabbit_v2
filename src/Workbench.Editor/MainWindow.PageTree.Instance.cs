@@ -676,16 +676,16 @@ public partial class MainWindow
         ShowPageVisibleButtons();
     }
 
-    private static void SavePageInstancesHidden(string pageId)
+    private static void SavePageInstances(string pageId, bool visible)
     {
         if (!JobStore.IsOpen || string.IsNullOrWhiteSpace(JobStore.OpenFolder))
             throw new InvalidOperationException("Job is not open.");
 
         var path = System.IO.Path.Combine(JobStore.OpenFolder, "project.sqlite");
-        new GeometryStore(path).WritePageHidden(pageId);
+        new GeometryStore(path).WritePageSectionsVisible(pageId, visible);
     }
 
-    private void ApplyPageInstancesHidden(string pageId)
+    private void ApplyPageInstances(string pageId)
     {
         var shown = ReadInstancePages();
         if (shown is not null)

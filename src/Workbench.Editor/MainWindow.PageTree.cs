@@ -438,10 +438,11 @@ public partial class MainWindow
             return;
         }
 
+        var visible = !AnyPageChildVisible(page);
         string? failed = null;
         try
         {
-            SavePageInstancesHidden(page.Id);
+            SavePageInstances(page.Id, visible);
         }
         catch (Exception error)
         {
@@ -452,7 +453,7 @@ public partial class MainWindow
         {
             try
             {
-                SavePageOverlaysHidden(page.Id);
+                SavePageOverlays(page.Id, visible);
             }
             catch (Exception error)
             {
@@ -460,17 +461,17 @@ public partial class MainWindow
             }
         }
 
-        ApplyPageHidden(page.Id);
+        ApplyPageChildren(page.Id);
         if (failed is null)
             return;
 
         MessageBox.Show(this, failed, "Page", MessageBoxButton.OK, MessageBoxImage.Warning);
     }
 
-    private void ApplyPageHidden(string pageId)
+    private void ApplyPageChildren(string pageId)
     {
-        ApplyPageInstancesHidden(pageId);
-        ApplyPageOverlaysHidden(pageId);
+        ApplyPageInstances(pageId);
+        ApplyPageOverlays(pageId);
         ShowPageVisibleButtons();
     }
 
@@ -504,6 +505,32 @@ public partial class MainWindow
         var visibility = show ? Visibility.Visible : Visibility.Collapsed;
         if (toggle.Visibility != visibility)
             toggle.Visibility = visibility;
+    }
+
+    private bool AnyPageChildVisible(PageTreeNode page)
+    {
+        foreach (var pair in _overlayNodes)
+        {
+            if (!ReferenceEquals(pair.Key.Parent, page))
+                continue;
+
+            if (pair.Value.Visible)
+                return true;
+        }
+
+        foreach (var pair in _instanceNodes)
+        {
+            if (!string.Equals(pair.Value.PageId, page.Id, StringComparison.Ordinal))
+                continue;
+
+            if (pair.Value.Instance is not GeometryInstance instance || !OnInstancePage(instance, page.Id))
+                continue;
+
+            if (pair.Value.Visible)
+                return true;
+        }
+
+        return false;
     }
 
     private bool PageChildrenShown(PageTreeNode page)

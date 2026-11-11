@@ -1,4 +1,4 @@
-Last completed: The page visibility button appears only on a page that has at least one child. When an instance is hidden on a page, both the line and the points of that instance on that page are hidden.
+Last completed: The page visibility button toggles all children on that page. If any child is visible, click turns them all off. If all are off, click turns them all on. A later click on a child can override that one. The page does not change.
 Next allowed: wait for Jim
-Files: src/Workbench.Editor/MainWindow.PageTree.cs, src/Workbench.Editor/Paint/SheetView.PaintVertices.cs, files.csv, .ai/HANDOFF.md, .ai/STATUS.md
+Files: src/Workbench.Editor/MainWindow.PageTree.cs, src/Workbench.Editor/MainWindow.PageTree.Instance.cs, src/Workbench.Editor/MainWindow.PageTree.Overlay.cs, src/Workbench.Data/GeometryStore.WriteInstance.cs, files.csv, .ai/HANDOFF.md, .ai/STATUS.md
 Deviation: none

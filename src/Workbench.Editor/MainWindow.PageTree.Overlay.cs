@@ -409,7 +409,7 @@ public partial class MainWindow
         ShowPageVisibleButtons();
     }
 
-    private static void SavePageOverlaysHidden(string pageId)
+    private static void SavePageOverlays(string pageId, bool visible)
     {
         if (pageId.Length == 0)
             return;
@@ -419,11 +419,11 @@ public partial class MainWindow
             if (!string.Equals(row.HostPageId, pageId, StringComparison.Ordinal) || row.Id.Length == 0)
                 continue;
 
-            new PageOverlay().SetVisible(row.Id, false);
+            new PageOverlay().SetVisible(row.Id, visible);
         }
     }
 
-    private void ApplyPageOverlaysHidden(string pageId)
+    private void ApplyPageOverlays(string pageId)
     {
         Dictionary<string, bool> visible;
         try

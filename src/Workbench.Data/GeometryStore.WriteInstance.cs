@@ -121,7 +121,7 @@ public partial class GeometryStore
         transaction.Commit();
     }
 
-    public void WritePageHidden(string pageId)
+    public void WritePageSectionsVisible(string pageId, bool visible)
     {
         if (string.IsNullOrEmpty(pageId))
             throw new InvalidOperationException("Instance is not stored.");
@@ -143,7 +143,7 @@ public partial class GeometryStore
                 continue;
 
             RequireInstance(connection, transaction, instanceId);
-            UpsertPageVisible(connection, transaction, instanceId, pageId, false);
+            UpsertPageVisible(connection, transaction, instanceId, pageId, visible);
         }
 
         transaction.Commit();
