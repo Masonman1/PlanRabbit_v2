@@ -220,8 +220,8 @@ public partial class MainWindow
         shared.ColumnDefinitions.Add(AutoColumn(ChildIconGroup));
         shared.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
         shared.ColumnDefinitions.Add(AutoColumn(ChildTotalGroup));
-        shared.ColumnDefinitions.Add(AutoColumn(ChildColorGroup));
-        shared.ColumnDefinitions.Add(AutoColumn(ChildVisibleGroup));
+        shared.ColumnDefinitions.Add(FaceColumn(ChildColorGroup));
+        shared.ColumnDefinitions.Add(FaceColumn(ChildVisibleGroup));
         Grid.SetColumn(shared, 1);
         host.Children.Add(shared);
 
@@ -255,10 +255,13 @@ public partial class MainWindow
             if (child is not Grid grid || grid.ColumnDefinitions.Count != 5)
                 continue;
 
+            var face = new GridLength(PageFaceGap + PageFaceButton);
             if (grid.ColumnDefinitions[ChildColumnIcon].SharedSizeGroup == ChildIconGroup
                 && grid.ColumnDefinitions[ChildColumnTotal].SharedSizeGroup == ChildTotalGroup
                 && grid.ColumnDefinitions[ChildColumnColor].SharedSizeGroup == ChildColorGroup
-                && grid.ColumnDefinitions[ChildColumnVisible].SharedSizeGroup == ChildVisibleGroup)
+                && grid.ColumnDefinitions[ChildColumnColor].Width == face
+                && grid.ColumnDefinitions[ChildColumnVisible].SharedSizeGroup == ChildVisibleGroup
+                && grid.ColumnDefinitions[ChildColumnVisible].Width == face)
                 return grid;
         }
 
@@ -270,6 +273,15 @@ public partial class MainWindow
         return new ColumnDefinition
         {
             Width = GridLength.Auto,
+            SharedSizeGroup = group
+        };
+    }
+
+    private static ColumnDefinition FaceColumn(string group)
+    {
+        return new ColumnDefinition
+        {
+            Width = new GridLength(PageFaceGap + PageFaceButton),
             SharedSizeGroup = group
         };
     }
@@ -295,11 +307,12 @@ public partial class MainWindow
             Height = 14,
             MinWidth = 0,
             MinHeight = 0,
-            Margin = new Thickness(6, 0, 4, 0),
+            Margin = new Thickness(0),
             Padding = new Thickness(0),
             BorderBrush = Brushes.Black,
             BorderThickness = new Thickness(1),
             Background = OverlaySwatchBrush(color),
+            HorizontalAlignment = HorizontalAlignment.Center,
             VerticalAlignment = VerticalAlignment.Center,
             Style = ListRowFormat.PlainButton,
             Tag = node
@@ -324,6 +337,7 @@ public partial class MainWindow
             BorderBrush = Brushes.Transparent,
             Background = Brushes.Transparent,
             Style = ListRowFormat.IconToggle,
+            HorizontalAlignment = HorizontalAlignment.Center,
             VerticalAlignment = VerticalAlignment.Center,
             IsChecked = visible,
             Tag = node

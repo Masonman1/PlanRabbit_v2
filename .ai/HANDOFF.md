@@ -48,15 +48,15 @@ The name is `NodeLabel` in that star column. `NodeEdit` stays in the same cell a
 
 The markup button, visibility button, and scaled badge are children of `Grid` `PageFace`, the only child of `NodeRight`. `PageFace` has three columns.
 
-- Column 0, pixel width `PageFaceGap + PageFaceButton` (8 + 16). `ToggleButton` `PageMarkup`, 16 by 16, left margin 8, `ListRowFormat.IconToggle`, column 0, horizontally and vertically centered. `ShowPageMarkup` sets its content to `Markup16.png` when checked and `Markup16_Off.png` when unchecked, then sets `Visibility` to collapsed. `PageMarkupClick` sets `IsChecked` false and calls `ShowPageMarkup`. The column keeps its width while the button is collapsed.
-- Column 1, pixel width `PageFaceButton` (16), no shared-size group. `ToggleButton` `PageVisible`, 16 by 16, margin 0, `ListRowFormat.IconToggle`, column 1, horizontally and vertically centered. The button stays 16 px in the center of the column. `IconToggle` centers its `ContentPresenter`. `ShowPageVisible` checks it when `PageChildrenShown` is true, sets the content to `Page_Visibility16.png` when checked and `Converted16_Off.png` when unchecked, and sets `Visibility` to visible when `page.Children.Count > 0` and collapsed otherwise.
-- Column 2, pixel width `PageFaceGap + PageFaceButton` (8 + 16), no shared-size group. `Image` `PageScale`, source `Scaled16.png`, left margin 8, left aligned, column 2. `ShowPageScale` sets `Visibility` to visible when `PageStore.TryScale` returns true for the page id, and collapsed otherwise. The column keeps its width while the image is collapsed.
+- Column 0, pixel width `PageFaceGap + PageFaceButton` (24). `ToggleButton` `PageMarkup`, 16 by 16, margin 0, `ListRowFormat.IconToggle`, column 0, horizontally and vertically centered. The 16 px button is centered in the column. `ShowPageMarkup` sets its content to `Markup16.png` when checked and `Markup16_Off.png` when unchecked, then sets `Visibility` to collapsed. `PageMarkupClick` sets `IsChecked` false and calls `ShowPageMarkup`. The column keeps its width while the button is collapsed.
+- Column 1, pixel width `PageFaceGap + PageFaceButton` (24), no shared-size group. `ToggleButton` `PageVisible`, 16 by 16, margin 0, `ListRowFormat.IconToggle`, column 1, horizontally and vertically centered. The 16 px button is centered in the column. `IconToggle` centers its `ContentPresenter`. `ShowPageVisible` checks it when `PageChildrenShown` is true, sets the content to `Page_Visibility16.png` when checked and `Converted16_Off.png` when unchecked, and sets `Visibility` to visible when `page.Children.Count > 0` and collapsed otherwise.
+- Column 2, pixel width `PageFaceGap + PageFaceButton` (24), no shared-size group. `Image` `PageScale`, source `Scaled16.png`, 16 by 16, margin 0, horizontally and vertically centered, column 2. `ShowPageScale` sets `Visibility` to visible when `PageStore.TryScale` returns true for the page id, and collapsed otherwise. The column keeps its width while the image is collapsed.
 
 `NodeSlot` on a page row has no child. `AlignNodeSlot` still sizes it to the anchor expander column.
 
 ## Child row
 
-Overlay and instance rows take the same column rebuild. `UseChildColumns` removes the name grid and `NodeCluster` (and with it `NodeRight`) from the template host. It adds a new `Grid` in host column 1 with five columns: auto `ChildIcon`, star with no group, auto `ChildTotal`, auto `ChildColor`, and auto `ChildVisible`. The visibility toggle is the rightmost control. Host column 0 still holds `NodeSlot`. Host column 2 is empty after `NodeCluster` is removed.
+Overlay and instance rows take the same column rebuild. `UseChildColumns` removes the name grid and `NodeCluster` (and with it `NodeRight`) from the template host. It adds a new `Grid` in host column 1 with five columns: auto `ChildIcon`, star with no group, auto `ChildTotal`, 24 px `ChildColor`, and 24 px `ChildVisible`. The visibility toggle is the rightmost control. There is no empty trailing column. Host column 0 still holds `NodeSlot`. Host column 2 is empty after `NodeCluster` is removed.
 
 The indent-slot control is the single child of `Canvas` `NodeSlot`. `AlignNodeSlot` places that canvas on the parent `TreeViewItem`'s expander column (the row's own expander column when the row is a root).
 
@@ -69,9 +69,9 @@ The name is `NodeLabel` in the original name grid, which `UseChildColumns` repar
 
 The total is a `TextBlock` in shared column 2, right and center aligned. Overlay creates it with an empty string, and `OverlayNodeInfo` keeps no reference to it. Instance stores it on `InstanceNodeInfo.Total`. `ApplyInstanceFace` sets that text to `ListRowFormat.FormatLength` of `PageListLength` for the instance sections whose `PageId` is this row's page.
 
-The color swatch is a `Button` in shared column 3, 14 by 14, margin 6,0,4,0, black border thickness 1, `ListRowFormat.PlainButton`, background `OverlaySwatchBrush`. Overlay `Click` is `OverlayColorClick`. Instance `Click` is `InstanceColorClick`. `PaintInstanceCluster` writes a new brush when the instance color changes.
+The color swatch is a `Button` in shared column 3. The column is 24 px. The button is 14 by 14, margin 0, horizontally and vertically centered, black border thickness 1, `ListRowFormat.PlainButton`, background `OverlaySwatchBrush`. Overlay `Click` is `OverlayColorClick`. Instance `Click` is `InstanceColorClick`. `PaintInstanceCluster` writes a new brush when the instance color changes.
 
-The visibility button is a `ToggleButton` in shared column 4, 16 by 16, margin 0, `ListRowFormat.IconToggle`. `AddChildVisible` sets the content through `ListRowFormat.ApplyVisibleFace`: `Lightbulb16.png` when checked, `Lightbulb16_Off.png` when unchecked. Overlay `Click` is `OverlayVisibleClick`. Instance `Click` is `InstanceVisibleClick`. The toggle is the rightmost control on the child grid.
+The visibility button is a `ToggleButton` in shared column 4. The column is 24 px. The button is 16 by 16, margin 0, horizontally and vertically centered, `ListRowFormat.IconToggle`. `AddChildVisible` sets the content through `ListRowFormat.ApplyVisibleFace`: `Lightbulb16.png` when checked, `Lightbulb16_Off.png` when unchecked. Overlay `Click` is `OverlayVisibleClick`. Instance `Click` is `InstanceVisibleClick`. The toggle is the rightmost control on the child grid.
 
 ## SharedSizeGroups
 
@@ -90,13 +90,13 @@ The visibility button is a `ToggleButton` in shared column 4, 16 by 16, margin 0
 
 `ListBox` `PageItems` is declared in `MainWindow.xaml` under the tree. It has no item template. `ListRowFormat.Fill` in `src/Workbench.Editor/List/ListRowFormat.cs` clears `PageItems.Items` and adds one `ListBoxItem` per instance. The item's `Tag` is the `GeometryInstance`, `HorizontalContentAlignment` is stretch, and `Content` is the grid from `Row`.
 
-`Row` builds a five-column `Grid`: auto, star, auto, auto, auto. No `SharedSizeGroup`.
+`Row` builds a five-column `Grid`: auto, star, auto, 24 px, 24 px. No `SharedSizeGroup`. There is no empty trailing column.
 
 - Column 0. `Image` from `ListRowFormat.Icon("Linear16.png")`, 16 by 16, margin `0,0,4,0`, hit-test invisible.
 - Column 1. `TextBlock` of `InstanceToolName(instance)`, character ellipsis. `instance.Name` is not the display text.
 - Column 2. `TextBlock` of `ListRowFormat.FormatLength(feet)`, right and center aligned. `FormatLength` prints invariant `0.0` plus ` FT`.
-- Column 3. `Button` swatch, 14 by 14, margin 6,0,4,0, black border thickness 1, `ListRowFormat.PlainButton`, background `ListRowFormat.Swatch(instance.Color)`, `Tag` the instance.
-- Column 4. `ToggleButton`, 16 by 16, margin 0, `ListRowFormat.IconToggle`, `IsChecked` from the visible flag, `Tag` the instance. `ApplyVisibleFace` sets `Lightbulb16.png` or `Lightbulb16_Off.png`.
+- Column 3, 24 px. `Button` swatch, 14 by 14, margin 0, horizontally and vertically centered, black border thickness 1, `ListRowFormat.PlainButton`, background `ListRowFormat.Swatch(instance.Color)`, `Tag` the instance.
+- Column 4, 24 px. `ToggleButton`, 16 by 16, margin 0, horizontally and vertically centered, `ListRowFormat.IconToggle`, `IsChecked` from the visible flag, `Tag` the instance. `ApplyVisibleFace` sets `Lightbulb16.png` or `Lightbulb16_Off.png`.
 
 `MainWindow.OnContentRendered` in the same file wires `PageItems` once: `OnSummaryChromeDown`, `OnSummaryChromeUp`, `ListOpenSheet.Attach` with `summary: false`, and `ReloadInstanceLists` on `Activated` and immediately. A summary row click calls `SelectInstanceChildren` in `MainWindow.PageTree.Select.cs`. That clears every page-tree mark and selects each instance child whose instance id matches the row. The click does not arm a tool and does not change the active page. The swatch and Visible toggle still take their own clicks. `ReloadInstanceLists` loads `GeometryStore.LoadJob`, keeps one row per instance id through `PageList`, calls `LoadInstanceToolNames`, and calls `Fill` with `JobLength` (the sum of `section.Length`), `InstanceShown`, and `InstanceToolName`.
 
@@ -104,6 +104,6 @@ The visibility button is a `ToggleButton` in shared column 4, 16 by 16, margin 0
 
 ## Packet
 
-- Page visibility button is centered in its column. Summary Linear16 badge has 4 px between the icon and the name. Child badges keep their 4 px.
-- Files: src/Workbench.Editor/MainWindow.PageTree.cs, src/Workbench.Editor/List/ListRowFormat.cs, files.csv, .ai/HANDOFF.md, .ai/STATUS.md
+- Right-side columns are 24 px. The 16 px icons are centered. Color swatches stay 14 px and are centered in their columns. No empty trailing column.
+- Files: src/Workbench.Editor/MainWindow.PageTree.cs, src/Workbench.Editor/MainWindow.PageTree.OverlaySlot.cs, src/Workbench.Editor/List/ListRowFormat.cs, files.csv, .ai/HANDOFF.md, .ai/STATUS.md
 - Deviation: none

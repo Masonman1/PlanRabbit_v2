@@ -181,12 +181,13 @@ public static class ListRowFormat
 
     private static UIElement Row(GeometryInstance instance, double feet, bool visible, string toolName)
     {
+        var face = new GridLength(MainWindow.PageFaceGap + MainWindow.PageFaceButton);
         var grid = new Grid();
         grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
         grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = face });
+        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = face });
 
         var badge = Icon("Linear16.png");
         badge.Margin = new Thickness(0, 0, 4, 0);
@@ -208,10 +209,11 @@ public static class ListRowFormat
             Height = 14,
             MinWidth = 0,
             MinHeight = 0,
-            Margin = new Thickness(6, 0, 4, 0),
+            Margin = new Thickness(0),
             Padding = new Thickness(0),
             BorderBrush = Brushes.Black,
             BorderThickness = new Thickness(1),
+            HorizontalAlignment = HorizontalAlignment.Center,
             VerticalAlignment = VerticalAlignment.Center,
             Background = Swatch(instance.Color),
             Style = PlainButton,
@@ -230,6 +232,7 @@ public static class ListRowFormat
             BorderThickness = new Thickness(0),
             BorderBrush = Brushes.Transparent,
             Background = Brushes.Transparent,
+            HorizontalAlignment = HorizontalAlignment.Center,
             VerticalAlignment = VerticalAlignment.Center,
             Style = IconToggle,
             IsChecked = visible,

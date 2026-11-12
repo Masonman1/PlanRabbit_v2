@@ -15,9 +15,9 @@ namespace Workbench.Editor;
 
 public partial class MainWindow
 {
-    private const double PageFaceButton = 16;
+    internal const double PageFaceButton = 16;
 
-    private const double PageFaceGap = 8;
+    internal const double PageFaceGap = 8;
 
     private bool _pageTreeFilling;
 
@@ -436,7 +436,7 @@ public partial class MainWindow
         });
         grid.ColumnDefinitions.Add(new ColumnDefinition
         {
-            Width = new GridLength(PageFaceButton)
+            Width = new GridLength(PageFaceGap + PageFaceButton)
         });
         grid.ColumnDefinitions.Add(new ColumnDefinition
         {
@@ -474,7 +474,6 @@ public partial class MainWindow
         }
 
         var toggle = PageFaceToggle("PageVisible");
-        toggle.Margin = new Thickness(0);
         toggle.HorizontalAlignment = HorizontalAlignment.Center;
         toggle.VerticalAlignment = VerticalAlignment.Center;
         toggle.PreviewMouseLeftButtonDown += PageVisibleDown;
@@ -494,8 +493,8 @@ public partial class MainWindow
 
         var badge = ListRowFormat.Icon("Scaled16.png");
         badge.Name = "PageScale";
-        badge.Margin = new Thickness(PageFaceGap, 0, 0, 0);
-        badge.HorizontalAlignment = HorizontalAlignment.Left;
+        badge.Margin = new Thickness(0);
+        badge.HorizontalAlignment = HorizontalAlignment.Center;
         badge.VerticalAlignment = VerticalAlignment.Center;
         Grid.SetColumn(badge, 2);
         face.Children.Add(badge);
@@ -511,7 +510,7 @@ public partial class MainWindow
             Height = PageFaceButton,
             MinWidth = 0,
             MinHeight = 0,
-            Margin = new Thickness(PageFaceGap, 0, 0, 0),
+            Margin = new Thickness(0),
             Padding = new Thickness(0),
             BorderThickness = new Thickness(0),
             BorderBrush = Brushes.Transparent,
