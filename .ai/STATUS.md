@@ -1,4 +1,4 @@
-Last completed: ListRowFormat owns only format. Move the MainWindow partial (OnContentRendered, summary chrome handlers, ReloadInstanceLists, and the other summary-lifetime methods) out of ListRowFormat.cs into its own file. Remove any remaining quiet-chrome property sets on the child and summary toggles.
+Last completed: Add parent-to-child connecting lines to the page TreeView. A TreeViewItem style draws a vertical line from each expanded parent and a horizontal stub to each child in the indent area. The style is applied to PageTree.
 Next allowed: wait for Jim
-Files: src/Workbench.Editor/List/ListRowFormat.cs, src/Workbench.Editor/MainWindow.Summary.cs, src/Workbench.Editor/MainWindow.PageTree.OverlaySlot.cs, .ai/HANDOFF.md, .ai/STATUS.md, files.csv
+Files: src/Workbench.Editor/MainWindow.xaml, src/Workbench.Editor/PageTreeLines.xaml, .ai/HANDOFF.md, .ai/STATUS.md, files.csv
 Deviation: none

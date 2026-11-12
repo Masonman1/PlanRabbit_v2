@@ -18,7 +18,7 @@ Triggers on the template:
 
 `PageTree.Resources` replaces the highlight and inactive-selection brushes with transparent, and both highlight text brushes with `SystemColors.ControlTextColor`.
 
-The template declares no `SharedSizeGroup`. `PageTree.ItemContainerStyle` collapses a `TreeViewItem` when `SearchShown` is false. It does not change the header.
+The template declares no `SharedSizeGroup`. `PageTree.ItemContainerStyle` is the `PageTreeLines` style from `src/Workbench.Editor/PageTreeLines.xaml`. It collapses a `TreeViewItem` when `SearchShown` is false. The header template is unchanged. An expanded item draws a vertical line down the center of its expander column, from the expander center through its children. Each item whose parent is a `TreeViewItem` draws a horizontal stub from that line to the center of its own expander. The lines sit in the indent column, behind the expander.
 
 ## Sites that change a TreeViewItem after the template is applied
 
@@ -147,6 +147,6 @@ The summary grid is a second construction of that column pattern.
 
 ## Packet
 
-- ListRowFormat owns only format. The MainWindow partial (OnContentRendered, summary chrome handlers, ReloadInstanceLists, and the other summary-lifetime methods) lives in MainWindow.Summary.cs. Child and summary toggles no longer set Padding, BorderThickness, BorderBrush, or Background.
-- Files: src/Workbench.Editor/List/ListRowFormat.cs, src/Workbench.Editor/MainWindow.Summary.cs, src/Workbench.Editor/MainWindow.PageTree.OverlaySlot.cs, .ai/HANDOFF.md, .ai/STATUS.md, files.csv. files.csv was refreshed from src/ with bin/ and obj/ skipped. Unstaged icon bytes outside the allow list were left at their committed inventory rows.
+- Page tree connecting lines. PageTree.ItemContainerStyle is PageTreeLines. An expanded parent draws a vertical line down the center of its expander column. Each child draws a horizontal stub from that line to the center of its own expander. Search collapse and the header template are unchanged.
+- Files: src/Workbench.Editor/MainWindow.xaml, src/Workbench.Editor/PageTreeLines.xaml, .ai/HANDOFF.md, .ai/STATUS.md, files.csv. files.csv was refreshed from src/ with bin/ and obj/ skipped. Unstaged icon bytes outside the allow list were left at their existing inventory rows.
 - Deviation: none

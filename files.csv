@@ -144,7 +144,7 @@ src/Workbench.Editor/MainWindow.Tabs.Load.cs,183,5277,,Page show loads the raw 8
 src/Workbench.Editor/MainWindow.Tabs.New.cs,38,939,,
 src/Workbench.Editor/MainWindow.Tabs.Paste.cs,82,2470,paste between sheets,
 src/Workbench.Editor/MainWindow.Tabs.cs,447,11901,,
-src/Workbench.Editor/MainWindow.xaml,474,27390,Page,Remove the Page Groups dialog and its menu item. The tree is the only tool.
+src/Workbench.Editor/MainWindow.xaml,473,27326,Page,Remove the Page Groups dialog and its menu item. The tree is the only tool.
 src/Workbench.Editor/MainWindow.xaml.cs,179,4501,,
 src/Workbench.Editor/Ortho/SheetView.Ortho.cs,83,2277,GeometryDraft,Ortho locks the rubber-band to 90 degrees and any checked extra angles
 src/Workbench.Editor/Page/DeletePage.cs,240,6480,Page,Delete Page removes the page row its sections and a last-section instance bag; TIFF deleted only on confirm and only under pages
@@ -163,6 +163,7 @@ src/Workbench.Editor/Page/SheetView.PageOpen.cs,67,1656,GeometryStore.LoadPage,S
 src/Workbench.Editor/Page/SheetView.PageStroke.cs,57,1803,page outline,
 src/Workbench.Editor/Page/SheetView.PageTransform.cs,339,9797,PageViewTransform,Zoom and pan are a transform of the pixels already in memory
 src/Workbench.Editor/Page/TitleBand.cs,234,6450,Page,While Rename is open the view frames the lower-right quadrant of the page. The page is divided into four equal quadrants. The framed region is the lower right: half the page width and half the page height
+src/Workbench.Editor/PageTreeLines.xaml,168,10349,Page tree lines,
 src/Workbench.Editor/Paint/OverlayPlacement.cs,188,7176,Overlay placement,
 src/Workbench.Editor/Paint/SheetView.Crosshair.cs,132,3292,GeometryDraft,Crosshairs follow the pointer while it is over the sheet and stay in view pixels
 src/Workbench.Editor/Paint/SheetView.MeasureCard.cs,261,7287,GeometryDraft,While the linear tool is armed a measure card follows the pointer and shows the draft kind point count and length
