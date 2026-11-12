@@ -99,7 +99,7 @@ The visibility button is a `ToggleButton` in shared column 4. The column is 24 p
 - Column 3, 24 px. `Button` swatch, 14 by 14, margin 0, horizontally and vertically centered, black border thickness 1, `ListRowFormat.PlainButton`, background `ListRowFormat.Swatch(instance.Color)`, `Tag` the instance.
 - Column 4, 24 px. `ToggleButton`, 16 by 16, margin 0, horizontally and vertically centered, `ListRowFormat.IconToggle`, `IsChecked` from the visible flag, `Tag` the instance. `ApplyVisibleFace` sets `Lightbulb16.png` or `Lightbulb16_Off.png`.
 
-`MainWindow.OnContentRendered` in the same file wires `PageItems` once: `OnSummaryChromeDown`, `OnSummaryChromeUp`, `ListOpenSheet.Attach` with `summary: false`, and `ReloadInstanceLists` on `Activated` and immediately. A summary row click calls `SelectInstanceChildren` in `MainWindow.PageTree.Select.cs`. That clears every page-tree mark and selects each instance child whose instance id matches the row. The click does not arm a tool and does not change the active page. The swatch and Visible toggle still take their own clicks. `ReloadInstanceLists` loads `GeometryStore.LoadJob`, keeps one row per instance id through `PageList`, calls `LoadInstanceToolNames`, and calls `Fill` with `JobLength` (the sum of `section.Length`), `InstanceShown`, and `InstanceToolName`.
+`MainWindow.OnContentRendered` in `src/Workbench.Editor/MainWindow.Summary.cs` wires `PageItems` once: `OnSummaryChromeDown`, `OnSummaryChromeUp`, `ListOpenSheet.Attach` with `summary: false`, and `ReloadInstanceLists` on `Activated` and immediately. A summary row click calls `SelectInstanceChildren` in `MainWindow.PageTree.Select.cs`. That clears every page-tree mark and selects each instance child whose instance id matches the row. The click does not arm a tool and does not change the active page. The swatch and Visible toggle still take their own clicks. `ReloadInstanceLists` loads `GeometryStore.LoadJob`, keeps one row per instance id through `PageList`, calls `LoadInstanceToolNames`, and calls `Fill` with `JobLength` (the sum of `section.Length`), `InstanceShown`, and `InstanceToolName`.
 
 `RefreshSummaryVisible` in `MainWindow.PageTree.Instance.cs` sets the existing toggle's `IsChecked`. `PaintSummaryColor` sets the existing swatch's background through `ListRowFormat.Swatch`. Neither method rebuilds the grid.
 
@@ -129,21 +129,11 @@ Scan of the page-tree files changed since the three compatibility scans. The sha
 
 The summary grid is a second construction of that column pattern.
 
-## Quiet-chrome properties left on IconToggle buttons
-
-`ListRowFormat.IconToggle` templates a `ToggleButton` as a `Border` with a transparent background and a border thickness of 0. The template supplies those values itself.
-
-`AddChildVisible` in `MainWindow.PageTree.OverlaySlot.cs` and the summary toggle in `ListRowFormat.Row` assign `IconToggle` and also set `BorderThickness` 0, `BorderBrush` transparent, `Background` transparent, and `Padding` 0. The style is the face. Those property sets are the earlier borderless-button construction, and this template ignores them. `PageFaceToggle` in `MainWindow.PageTree.cs` assigns `IconToggle` and does not set those properties.
-
 ## Start/stop icon page falls through to ScalePageId
 
 `ActiveInstancePage` in `MainWindow.PageTree.Instance.cs` returns `LastPage.ShownPage()` when that string is non-empty, and otherwise returns `Sheet.ScalePageId()`. `ArmedOnPage` uses that id. `ApplyInstanceFace` uses `ArmedOnPage` to choose `OnOffRed16.png` or `OnOffGreen16.png`.
 
 `ScalePageId` returns `LastPage.ShownPage()` when that string is non-empty, and otherwise the page id stored at the front of the open place. The `ShownPage` branch in `ActiveInstancePage` repeats that read. The empty branch keeps the place-derived page as the page that colors the start/stop icon.
-
-## Format file also owns the summary window
-
-`ListRowFormat` in `src/Workbench.Editor/List/ListRowFormat.cs` holds length text, the swatch brush, icon load, `IconToggle`, `PlainButton`, and `Row`. The same file holds a `MainWindow` partial: `OnContentRendered`, `OnSummaryChromeDown`, `OnSummaryChromeUp`, `ReloadInstanceLists`, `CommitSummaryVisible`, and `LoadListedInstances`. That partial opens `project.sqlite`, fills `PageItems`, and commits summary visibility. The row format and the window lifetime are two concerns in one file.
 
 ## Files with no second column or badge builder
 
@@ -157,6 +147,6 @@ The summary grid is a second construction of that column pattern.
 
 ## Packet
 
-- Slot aligner does not start the instance painter. WatchNodeSlot no longer calls EnsureInstanceTree. OnInitialized in MainWindow.PageTree.Instance.cs starts the instance painter.
-- Files: src/Workbench.Editor/MainWindow.PageTree.OverlaySlot.cs, src/Workbench.Editor/MainWindow.PageTree.Instance.cs, .ai/HANDOFF.md, .ai/STATUS.md, files.csv. files.csv was refreshed from src/ with bin/ and obj/ skipped. Unstaged icon bytes outside the allow list were left at their committed inventory rows.
+- ListRowFormat owns only format. The MainWindow partial (OnContentRendered, summary chrome handlers, ReloadInstanceLists, and the other summary-lifetime methods) lives in MainWindow.Summary.cs. Child and summary toggles no longer set Padding, BorderThickness, BorderBrush, or Background.
+- Files: src/Workbench.Editor/List/ListRowFormat.cs, src/Workbench.Editor/MainWindow.Summary.cs, src/Workbench.Editor/MainWindow.PageTree.OverlaySlot.cs, .ai/HANDOFF.md, .ai/STATUS.md, files.csv. files.csv was refreshed from src/ with bin/ and obj/ skipped. Unstaged icon bytes outside the allow list were left at their committed inventory rows.
 - Deviation: none
