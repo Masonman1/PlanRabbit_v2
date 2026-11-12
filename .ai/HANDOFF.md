@@ -28,11 +28,11 @@ The template declares no `SharedSizeGroup`. `PageTree.ItemContainerStyle` collap
 
 `AlignNodeSlot` finds `NodeSlot` and the row's `TreeViewItem`. The anchor is that item's parent `TreeViewItem`, or the item itself when it has no parent item. `TryExpanderColumn` reads the template part named `Expander` and takes column 0 of that expander's parent grid. The slot width becomes that column's `ActualWidth`, the slot height becomes the row height, and the slot's left margin becomes the expander column's X in the row's coordinates. `Tag` becomes that width. `FitSlotButton`, when the slot has one child, sets that child to 16 by 16, `Canvas.Left` 0, and `Canvas.Top` so the 16-pixel child is centered in the slot. These methods add nothing and remove nothing.
 
-`FillTreeRow` returns unless the node kind is overlay or instance and the five-column grid is absent. `FillOverlayColumns` and `FillInstanceColumns` then build the child row. `UseChildColumns` removes the name `Grid` and `NodeCluster` from the template host and adds the five-column grid described below. `AddChildTotal`, `AddChildSwatch`, and `AddChildVisible` add the total, swatch, and visibility toggle. The visibility toggle is the rightmost control. The overlay path adds one `Button` to `NodeSlot`. The instance path adds one `Image` to `NodeSlot`.
+`FillTreeRow` returns unless the node kind is overlay or instance and the five-column grid is absent. `FillOverlayColumns` and `FillInstanceColumns` then build the child row. `UseChildColumns` removes the name `Grid` and `NodeCluster` from the template host and adds the five-column grid described below. `AddChildTotal`, `AddChildSwatch`, and `AddChildVisible` add the total, swatch, and visibility toggle. `FillOverlayColumns` stores the swatch and the toggle on `OverlayNodeInfo`. `FillInstanceColumns` stores them on `InstanceNodeInfo`. The visibility toggle is the rightmost control. The overlay path adds one `Button` to `NodeSlot`. The instance path adds one `Image` to `NodeSlot`.
 
 `PlacePageVisible` in `src/Workbench.Editor/MainWindow.PageTree.cs` returns unless the kind is page and `Id` is non-empty. `EnsurePageSheet` adds two column definitions and the `PageSheet` image to the name grid. `EnsurePageFace` adds `Grid` `PageFace` to `NodeRight`. `EnsurePageVisible` adds `ToggleButton` `PageVisible` to `PageFace`. `EnsurePageScale` adds `Image` `PageScale` to `PageFace`. Each `Ensure*` returns the existing named element on a later pass, so the second pass adds nothing.
 
-`ShowPageVisible`, `ShowPageScale`, and `ApplyPageFace` change checked state, icon content, and visibility. `ShowSlotButton` and `ShowOverlayScale` change the overlay slot button's visibility and the slot's `IsHitTestVisible`. `ApplyInstanceFace` and `PaintInstanceCluster` change the instance name, total text, swatch brush, visibility checked state, and start-stop icon. Those methods add nothing and remove nothing.
+`ShowPageVisible`, `ShowPageScale`, and `ApplyPageFace` change checked state, icon content, and visibility. `ShowSlotButton` and `ShowOverlayScale` change the overlay slot button's visibility and the slot's `IsHitTestVisible`. `ApplyInstanceFace` and `PaintInstanceCluster` change the instance name, total text, swatch brush, visibility checked state, and start-stop icon. `ApplyPageOverlays` sets `OverlayNodeInfo.VisibleToggle.IsChecked` from `Visible`. `ApplyOverlayColor` sets the overlay swatch through `ListRowFormat.Swatch`. Those methods add nothing and remove nothing.
 
 `MainWindow.PageTree.Drag.cs`, `MainWindow.PageTree.DragMark.cs`, `MainWindow.PageTree.Edit.cs`, `MainWindow.PageTree.Expand.cs`, `MainWindow.PageTree.Select.cs`, `MainWindow.PageTree.TabView.cs`, and `MainWindow.PageTree.Menu.cs` read `TreeViewItem` containers or set `IsExpanded`. They do not add or remove header elements. `MainWindow.PageTree.OverlayHover.cs` sets `PageTreeHover.IsHot` and calls `ShowSlotButton`. It adds nothing and removes nothing.
 
@@ -68,9 +68,9 @@ The name is `NodeLabel` in the original name grid, which `UseChildColumns` repar
 
 The total is a `TextBlock` in shared column 2, right and center aligned. Overlay creates it with an empty string, and `OverlayNodeInfo` keeps no reference to it. Instance stores it on `InstanceNodeInfo.Total`. `ApplyInstanceFace` sets that text to `ListRowFormat.FormatLength` of `PageListLength` for the instance sections whose `PageId` is this row's page.
 
-The color swatch is a `Button` in shared column 3. The column is 24 px. The button is 14 by 14, margin 0, horizontally and vertically centered, black border thickness 1, `ListRowFormat.PlainButton`, background `OverlaySwatchBrush`. Overlay `Click` is `OverlayColorClick`. Instance `Click` is `InstanceColorClick`. `PaintInstanceCluster` writes a new brush when the instance color changes.
+The color swatch is a `Button` in shared column 3. The column is 24 px. The button is 14 by 14, margin 0, horizontally and vertically centered, black border thickness 1, `ListRowFormat.PlainButton`, background `ListRowFormat.Swatch`. Overlay `Click` is `OverlayColorClick`. Instance `Click` is `InstanceColorClick`. `ApplyOverlayColor` and `PaintInstanceCluster` write that brush when the color changes.
 
-The visibility button is a `ToggleButton` in shared column 4. The column is 24 px. The button is 16 by 16, margin 0, horizontally and vertically centered, `ListRowFormat.IconToggle`. `AddChildVisible` sets the content through `ListRowFormat.ApplyVisibleFace`: `Lightbulb16.png` when checked, `Lightbulb16_Off.png` when unchecked. Overlay `Click` is `OverlayVisibleClick`. Instance `Click` is `InstanceVisibleClick`. The toggle is the rightmost control on the child grid.
+The visibility button is a `ToggleButton` in shared column 4. The column is 24 px. The button is 16 by 16, margin 0, horizontally and vertically centered, `ListRowFormat.IconToggle`. `AddChildVisible` sets the content through `ListRowFormat.ApplyVisibleFace`: `Lightbulb16.png` when checked, `Lightbulb16_Off.png` when unchecked. `FillOverlayColumns` stores the toggle on `OverlayNodeInfo.VisibleToggle`. `FillInstanceColumns` stores it on `InstanceNodeInfo.VisibleToggle`. `ApplyPageOverlays` sets the overlay toggle's `IsChecked` from `Visible`. `PaintInstanceCluster` sets the instance toggle's `IsChecked` from `Visible`. Overlay `Click` is `OverlayVisibleClick`. Instance `Click` is `InstanceVisibleClick`. The toggle is the rightmost control on the child grid.
 
 ## SharedSizeGroups
 
@@ -118,22 +118,6 @@ The search row is a grid under the toolbar with margin `4,4,4,4`: `TextBlock` "S
 # Page-tree cleanup
 
 Scan of the page-tree files changed since the three compatibility scans. The shared-column grid and the 16px icon faces are the current construction. The sites below still keep a second shape, a dead branch of the previous face, or a second apply of the same effect.
-
-## Child visibility toggle is stored and also searched
-
-`PaintInstanceCluster` in `MainWindow.PageTree.Instance.cs` sets `InstanceNodeInfo.VisibleToggle.IsChecked` from `Visible`.
-
-`ApplyPageOverlays` in `MainWindow.PageTree.Overlay.cs` calls `SetVisibleToggle` on the overlay row. `SetVisibleToggle` walks the visual tree, sets `IsChecked` on the first `ToggleButton` whose `Tag` is a `PageTreeNode`, and returns. `OverlayNodeInfo` stores `Id`, `SourcePageId`, `Color`, `Visible`, and `Swatch`.
-
-The instance row names its toggle. The overlay row searches for the first tagged toggle. The search is a second apply of the same checked state.
-
-## Two swatch brushes
-
-`OverlaySwatchBrush` in `MainWindow.PageTree.Overlay.cs` converts the color string and returns `Brushes.Transparent` when the conversion fails. `AddChildSwatch` in `MainWindow.PageTree.OverlaySlot.cs` uses it for the child swatch. `PaintInstanceCluster` uses it when the instance color changes.
-
-`ListRowFormat.Swatch` in `src/Workbench.Editor/List/ListRowFormat.cs` returns `Brushes.Orange` when the string is blank or the conversion fails. `ListRowFormat.Row` uses it for the summary swatch. `PaintSummaryColor` in `MainWindow.PageTree.Instance.cs` uses it for that same summary swatch.
-
-The child column and the summary row each convert the color with their own method, and the failure color differs. A copied helper with a second failure result is a second path.
 
 ## Summary grid repeats the child columns
 
@@ -183,6 +167,6 @@ The summary grid is a second construction of that column pattern.
 
 ## Packet
 
-- Page-face dead chrome leaves. The markup column, toggle, `EnsurePageMarkup`, `ShowPageMarkup`, icon choice, and both click handlers are gone. The remaining page-face toggle does not set `BorderThickness`, `BorderBrush`, `Background`, or `Padding`.
-- Files: src/Workbench.Editor/MainWindow.PageTree.cs, .ai/HANDOFF.md, .ai/STATUS.md, files.csv. files.csv was refreshed from src/ with bin/ and obj/ skipped. Unstaged icon bytes outside the allow list were left at their committed inventory rows.
+- One visibility-toggle apply and one swatch brush. Overlay rows store `VisibleToggle` on `OverlayNodeInfo`. `ApplyPageOverlays` sets that toggle's `IsChecked`. `SetVisibleToggle` is gone. `OverlaySwatchBrush` is gone. Child and summary swatches use `ListRowFormat.Swatch`.
+- Files: src/Workbench.Editor/MainWindow.PageTree.Overlay.cs, src/Workbench.Editor/MainWindow.PageTree.OverlaySlot.cs, src/Workbench.Editor/MainWindow.PageTree.Instance.cs, .ai/HANDOFF.md, .ai/STATUS.md, files.csv. files.csv was refreshed from src/ with bin/ and obj/ skipped. Unstaged icon bytes outside the allow list were left at their committed inventory rows.
 - Deviation: none

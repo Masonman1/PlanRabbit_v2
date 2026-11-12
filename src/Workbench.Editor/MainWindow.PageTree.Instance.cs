@@ -442,7 +442,7 @@ public partial class MainWindow
         var color = instance.Color ?? "";
         if (info.Swatch is not null && !string.Equals(info.ShownColor, color, StringComparison.Ordinal))
         {
-            info.Swatch.Background = OverlaySwatchBrush(color);
+            info.Swatch.Background = ListRowFormat.Swatch(color);
             info.ShownColor = color;
         }
 

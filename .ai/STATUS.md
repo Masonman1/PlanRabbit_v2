@@ -1,4 +1,4 @@
-Last completed: Page-face dead chrome leaves. Remove the always-collapsed markup button (its column, EnsurePageMarkup, ShowPageMarkup, icon choice, and both click handlers). Remove the redundant quiet-chrome property sets on the remaining page-face toggles. IconToggle already supplies the face.
+Last completed: One visibility-toggle apply and one swatch brush. Overlay rows store the toggle the same way instance rows do; remove the visual-tree search. ListRowFormat.Swatch is the single color converter; delete OverlaySwatchBrush and update every caller.
 Next allowed: wait for Jim
-Files: src/Workbench.Editor/MainWindow.PageTree.cs, .ai/HANDOFF.md, .ai/STATUS.md, files.csv
+Files: src/Workbench.Editor/MainWindow.PageTree.Overlay.cs, src/Workbench.Editor/MainWindow.PageTree.OverlaySlot.cs, src/Workbench.Editor/MainWindow.PageTree.Instance.cs, .ai/HANDOFF.md, .ai/STATUS.md, files.csv
 Deviation: none

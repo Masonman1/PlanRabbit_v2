@@ -3,7 +3,6 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
-using System.Windows.Media;
 using System.Windows.Threading;
 using Workbench.Data;
 
@@ -375,7 +374,7 @@ public partial class MainWindow
 
         info.Color = color.ToUpperInvariant();
         if (info.Swatch is not null)
-            info.Swatch.Background = OverlaySwatchBrush(info.Color);
+            info.Swatch.Background = ListRowFormat.Swatch(info.Color);
 
         ShowStoredOverlays(node.Parent?.Id ?? "");
     }
@@ -450,36 +449,11 @@ public partial class MainWindow
                 continue;
 
             pair.Value.Visible = shown;
-            var item = ContainerOf(PageTree, pair.Key);
-            if (item is null)
-                continue;
-
-            var row = NamedChild<Border>(item, "NodeRow");
-            if (row is not null)
-                SetVisibleToggle(row, shown);
+            if (pair.Value.VisibleToggle is not null && pair.Value.VisibleToggle.IsChecked != shown)
+                pair.Value.VisibleToggle.IsChecked = shown;
         }
 
         ShowStoredOverlays(pageId);
-    }
-
-    private static bool SetVisibleToggle(DependencyObject parent, bool visible)
-    {
-        var count = VisualTreeHelper.GetChildrenCount(parent);
-        for (var i = 0; i < count; i++)
-        {
-            var child = VisualTreeHelper.GetChild(parent, i);
-            if (child is ToggleButton toggle && toggle.Tag is PageTreeNode)
-            {
-                if (toggle.IsChecked != visible)
-                    toggle.IsChecked = visible;
-                return true;
-            }
-
-            if (SetVisibleToggle(child, visible))
-                return true;
-        }
-
-        return false;
     }
 
     private void OnOverlayNodeSelected(object? sender, PropertyChangedEventArgs e)
@@ -526,24 +500,6 @@ public partial class MainWindow
         return false;
     }
 
-    private static Brush OverlaySwatchBrush(string hex)
-    {
-        try
-        {
-            if (ColorConverter.ConvertFromString(hex) is Color color)
-            {
-                var brush = new SolidColorBrush(color);
-                brush.Freeze();
-                return brush;
-            }
-        }
-        catch (FormatException)
-        {
-        }
-
-        return Brushes.Transparent;
-    }
-
     private static readonly OverlayColor[] OverlayColors =
     {
         new("Red", "#C00000"),
@@ -565,6 +521,8 @@ public partial class MainWindow
         public bool Visible { get; set; } = true;
 
         public Button? Swatch { get; set; }
+
+        public ToggleButton? VisibleToggle { get; set; }
     }
 
     private sealed class OverlayColor(string name, string hex)

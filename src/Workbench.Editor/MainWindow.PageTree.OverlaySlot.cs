@@ -158,7 +158,7 @@ public partial class MainWindow
 
         AddChildTotal(shared, "");
         overlay.Swatch = AddChildSwatch(shared, node, overlay.Color, OverlayColorClick);
-        AddChildVisible(shared, node, overlay.Visible, OverlayVisibleClick);
+        overlay.VisibleToggle = AddChildVisible(shared, node, overlay.Visible, OverlayVisibleClick);
     }
 
     private void FillInstanceColumns(Border row, Grid host, PageTreeNode node)
@@ -309,7 +309,7 @@ public partial class MainWindow
             Padding = new Thickness(0),
             BorderBrush = Brushes.Black,
             BorderThickness = new Thickness(1),
-            Background = OverlaySwatchBrush(color),
+            Background = ListRowFormat.Swatch(color),
             HorizontalAlignment = HorizontalAlignment.Center,
             VerticalAlignment = VerticalAlignment.Center,
             Style = ListRowFormat.PlainButton,
