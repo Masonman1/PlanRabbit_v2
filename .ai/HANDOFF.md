@@ -18,7 +18,7 @@ Triggers on the template:
 
 `PageTree.Resources` replaces the highlight and inactive-selection brushes with transparent, and both highlight text brushes with `SystemColors.ControlTextColor`.
 
-The template declares no `SharedSizeGroup`. There is no `ItemContainerStyle` in the tree.
+The template declares no `SharedSizeGroup`. `PageTree.ItemContainerStyle` collapses a `TreeViewItem` when `SearchShown` is false. It does not change the header.
 
 ## Sites that change a TreeViewItem after the template is applied
 
@@ -102,8 +102,22 @@ The visibility button is a `ToggleButton` in shared column 4. The column is 24 p
 
 `RefreshSummaryVisible` in `MainWindow.PageTree.Instance.cs` sets the existing toggle's `IsChecked`. `PaintSummaryColor` sets the existing swatch's background through `ListRowFormat.Swatch`. Neither method rebuilds the grid.
 
+## Page pane chrome
+
+The left column is `PagePaneColumn`. Its width is 208 so the nine 16 px toolbar buttons and the eight 8 px gaps fit. The column grid has two rows. Row 0 is the header: `TextBlock` "Pages" on the left, and a 16 px button on the right whose image is `Collapse16.png`. That button is `PagePaneCollapseClick`. Row 1 is `PagePane`, the grid that holds the toolbar, the search row, the tree, the row splitter, and `PageItems`.
+
+`PagePaneCollapseClick` hides `PagePane` and `PagePaneSplitter` and sets `PagePaneColumn` to Auto, which leaves the header. The same button shows them again and restores the column width from before the hide.
+
+The toolbar is the horizontal `StackPanel` above the tree. Its buttons are 16 px, with an 8 px right margin on every button except the last. Left to right: `New_Folder16.png` (`NewFolderClick`), `Add_Pages16.png` (`AddPagesClick`), `Delete16.png` (`DeletePageClick`), `Properties16.png` (disabled), `Sort16.png` (disabled), `Expand16.png` (`ExpandFoldersClick`), `Collapse16.png` (`CollapseFoldersClick`), `New_Tab16.png` (`NewTabClick`), `New_Window16.png` (`NewWindowClick`). `NewWindowClick` calls `OpenPageInWindow` with the selected node, the same method the page right-click uses.
+
+`Collapse16.png` is `icons/Page Icons/Collapse.png`. The other nine names match that folder: `New_Folder16.png`, `Add_Pages16.png`, `Delete16.png`, `Properties16.png`, `Sort16.png`, `Expand16.png`, `New_Tab16.png`, `New_Window16.png`, and `Cancel16.png`.
+
+The search row is under the toolbar: `TextBlock` "Search:", `TextBox` `PageTreeSearch`, and a button whose image is `Cancel16.png`. `PageTreeSearchChanged` stores the text and calls `ApplyPageTreeQuery`. The cancel button clears the box, which runs that same method with an empty query.
+
+`ApplyPageTreeQuery` sets `PageTreeNode.SearchShown`. A node is shown when the query is empty, when its name contains the query (ordinal, case-insensitive), or when a descendant's name does. `PageTree.ItemContainerStyle` collapses a `TreeViewItem` whose `SearchShown` is false. The header template, the shared-size groups, and the selection handlers are unchanged.
+
 ## Packet
 
-- Right-side columns are 24 px. The 16 px icons are centered. Color swatches stay 14 px and are centered in their columns. No empty trailing column.
-- Files: src/Workbench.Editor/MainWindow.PageTree.cs, src/Workbench.Editor/MainWindow.PageTree.OverlaySlot.cs, src/Workbench.Editor/List/ListRowFormat.cs, files.csv, .ai/HANDOFF.md, .ai/STATUS.md
+- Pages header, icon toolbar, and search bar added. The collapse button hides and restores the grid that holds the tree and the summary. Search filters by name. Cancel clears it. `Collapse16.png` is `icons/Page Icons/Collapse.png`.
+- Files: src/Workbench.Editor/MainWindow.xaml, src/Workbench.Editor/MainWindow.PageTree.cs, src/Workbench.Editor/Icons/New_Folder16.png, src/Workbench.Editor/Icons/Add_Pages16.png, src/Workbench.Editor/Icons/Delete16.png, src/Workbench.Editor/Icons/Properties16.png, src/Workbench.Editor/Icons/Sort16.png, src/Workbench.Editor/Icons/Expand16.png, src/Workbench.Editor/Icons/Collapse16.png, src/Workbench.Editor/Icons/New_Tab16.png, src/Workbench.Editor/Icons/New_Window16.png, src/Workbench.Editor/Icons/Cancel16.png, src/Workbench.Editor/Workbench.Editor.csproj, files.csv, .ai/HANDOFF.md, .ai/STATUS.md
 - Deviation: none

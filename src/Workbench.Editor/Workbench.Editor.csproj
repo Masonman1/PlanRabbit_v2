@@ -31,6 +31,16 @@
     <Resource Include="Icons\Converted16_Off.png" />
     <Resource Include="Icons\Markup16.png" />
     <Resource Include="Icons\Markup16_Off.png" />
+    <Resource Include="Icons\New_Folder16.png" />
+    <Resource Include="Icons\Add_Pages16.png" />
+    <Resource Include="Icons\Delete16.png" />
+    <Resource Include="Icons\Properties16.png" />
+    <Resource Include="Icons\Sort16.png" />
+    <Resource Include="Icons\Expand16.png" />
+    <Resource Include="Icons\Collapse16.png" />
+    <Resource Include="Icons\New_Tab16.png" />
+    <Resource Include="Icons\New_Window16.png" />
+    <Resource Include="Icons\Cancel16.png" />
   </ItemGroup>
 
 </Project>

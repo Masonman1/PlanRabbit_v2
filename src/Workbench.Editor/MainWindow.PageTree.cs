@@ -23,6 +23,12 @@ public partial class MainWindow
 
     private string _pageTreePlace = "";
 
+    private string _pageTreeQuery = "";
+
+    private GridLength _pagePaneWidth = new(208);
+
+    private bool _pagePaneOpen = true;
+
     private readonly Dictionary<PageTreeNode, ToggleButton> _pageVisible = new();
 
     public void LoadPagePane()
@@ -49,6 +55,7 @@ public partial class MainWindow
         _pageTreeFilling = true;
         _pageVisible.Clear();
         PageTree.ItemsSource = roots;
+        ApplyPageTreeQuery();
         if (shown is not null)
             SelectPageNode(shown);
 
@@ -741,6 +748,75 @@ public partial class MainWindow
 
         return true;
     }
+
+    private void PagePaneCollapseClick(object sender, RoutedEventArgs e)
+    {
+        if (_pagePaneOpen)
+        {
+            _pagePaneWidth = PagePaneColumn.Width;
+            PagePane.Visibility = Visibility.Collapsed;
+            PagePaneSplitter.Visibility = Visibility.Collapsed;
+            PagePaneColumn.Width = GridLength.Auto;
+            _pagePaneOpen = false;
+            return;
+        }
+
+        PagePaneColumn.Width = _pagePaneWidth;
+        PagePane.Visibility = Visibility.Visible;
+        PagePaneSplitter.Visibility = Visibility.Visible;
+        _pagePaneOpen = true;
+    }
+
+    private void PageTreeSearchChanged(object sender, TextChangedEventArgs e)
+    {
+        _pageTreeQuery = PageTreeSearch.Text ?? "";
+        ApplyPageTreeQuery();
+    }
+
+    private void PageTreeSearchClear(object sender, RoutedEventArgs e)
+    {
+        PageTreeSearch.Text = "";
+    }
+
+    private void NewWindowClick(object sender, RoutedEventArgs e)
+    {
+        if (PageTree.SelectedItem is PageTreeNode node)
+            OpenPageInWindow(node);
+    }
+
+    private void ApplyPageTreeQuery()
+    {
+        if (PageTree.ItemsSource is not IEnumerable<PageTreeNode> roots)
+            return;
+
+        var filling = _pageTreeFilling;
+        _pageTreeFilling = true;
+        try
+        {
+            foreach (var node in roots)
+                ApplyPageTreeQuery(node);
+        }
+        finally
+        {
+            _pageTreeFilling = filling;
+        }
+    }
+
+    private bool ApplyPageTreeQuery(PageTreeNode node)
+    {
+        var descendant = false;
+        foreach (var child in node.Children)
+        {
+            if (ApplyPageTreeQuery(child))
+                descendant = true;
+        }
+
+        var shown = _pageTreeQuery.Length == 0
+            || node.Name.Contains(_pageTreeQuery, StringComparison.OrdinalIgnoreCase)
+            || descendant;
+        node.SearchShown = shown;
+        return shown;
+    }
 }
 
 public enum PageTreeKind
@@ -760,6 +836,8 @@ public sealed class PageTreeNode : INotifyPropertyChanged
     private bool _isEditing;
 
     private bool _isSelected;
+
+    private bool _searchShown = true;
 
     private bool _isFolder;
 
@@ -846,6 +924,19 @@ public sealed class PageTreeNode : INotifyPropertyChanged
 
             _isSelected = value;
             OnChanged(nameof(IsSelected));
+        }
+    }
+
+    public bool SearchShown
+    {
+        get => _searchShown;
+        set
+        {
+            if (_searchShown == value)
+                return;
+
+            _searchShown = value;
+            OnChanged(nameof(SearchShown));
         }
     }
 

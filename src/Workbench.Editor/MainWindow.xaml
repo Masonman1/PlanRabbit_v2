@@ -146,11 +146,39 @@
         </StatusBar>
         <Grid>
             <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="200" />
+                <ColumnDefinition x:Name="PagePaneColumn" Width="208" />
                 <ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="*" />
             </Grid.ColumnDefinitions>
             <Grid Grid.Column="0">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+                <Grid Grid.Row="0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="Pages"
+                               VerticalAlignment="Center" />
+                    <Button Grid.Column="1"
+                            Width="16"
+                            Height="16"
+                            MinWidth="0"
+                            MinHeight="0"
+                            Padding="0"
+                            BorderThickness="0"
+                            Background="Transparent"
+                            HorizontalContentAlignment="Center"
+                            VerticalContentAlignment="Center"
+                            Style="{x:Static editor:ListRowFormat.PlainButton}"
+                            Click="PagePaneCollapseClick">
+                        <Image Source="pack://application:,,,/Icons/Collapse16.png" Width="16" Height="16" />
+                    </Button>
+                </Grid>
+                <Grid x:Name="PagePane"
+                      Grid.Row="1">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="*" />
                     <RowDefinition Height="Auto" />
@@ -159,25 +187,168 @@
                 <Grid Grid.Row="0">
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
                         <RowDefinition Height="*" />
                     </Grid.RowDefinitions>
                     <StackPanel Grid.Row="0"
                                 Orientation="Horizontal">
-                        <Button Content="New Folder"
-                                Click="NewFolderClick" />
-                        <Button Content="Add Page"
-                                Click="AddPagesClick" />
-                        <Button Content="Delete"
-                                Click="DeletePageClick" />
-                        <Button Content="Expand"
-                                Click="ExpandFoldersClick" />
-                        <Button Content="Collapse"
-                                Click="CollapseFoldersClick" />
-                        <Button Content="New Tab"
-                                Click="NewTabClick" />
+                        <Button Width="16"
+                                Height="16"
+                                MinWidth="0"
+                                MinHeight="0"
+                                Padding="0"
+                                Margin="0,0,8,0"
+                                BorderThickness="0"
+                                Background="Transparent"
+                                HorizontalContentAlignment="Center"
+                                VerticalContentAlignment="Center"
+                                Style="{x:Static editor:ListRowFormat.PlainButton}"
+                                Click="NewFolderClick">
+                            <Image Source="pack://application:,,,/Icons/New_Folder16.png" Width="16" Height="16" />
+                        </Button>
+                        <Button Width="16"
+                                Height="16"
+                                MinWidth="0"
+                                MinHeight="0"
+                                Padding="0"
+                                Margin="0,0,8,0"
+                                BorderThickness="0"
+                                Background="Transparent"
+                                HorizontalContentAlignment="Center"
+                                VerticalContentAlignment="Center"
+                                Style="{x:Static editor:ListRowFormat.PlainButton}"
+                                Click="AddPagesClick">
+                            <Image Source="pack://application:,,,/Icons/Add_Pages16.png" Width="16" Height="16" />
+                        </Button>
+                        <Button Width="16"
+                                Height="16"
+                                MinWidth="0"
+                                MinHeight="0"
+                                Padding="0"
+                                Margin="0,0,8,0"
+                                BorderThickness="0"
+                                Background="Transparent"
+                                HorizontalContentAlignment="Center"
+                                VerticalContentAlignment="Center"
+                                Style="{x:Static editor:ListRowFormat.PlainButton}"
+                                Click="DeletePageClick">
+                            <Image Source="pack://application:,,,/Icons/Delete16.png" Width="16" Height="16" />
+                        </Button>
+                        <Button Width="16"
+                                Height="16"
+                                MinWidth="0"
+                                MinHeight="0"
+                                Padding="0"
+                                Margin="0,0,8,0"
+                                BorderThickness="0"
+                                Background="Transparent"
+                                HorizontalContentAlignment="Center"
+                                VerticalContentAlignment="Center"
+                                Style="{x:Static editor:ListRowFormat.PlainButton}"
+                                IsEnabled="False">
+                            <Image Source="pack://application:,,,/Icons/Properties16.png" Width="16" Height="16" />
+                        </Button>
+                        <Button Width="16"
+                                Height="16"
+                                MinWidth="0"
+                                MinHeight="0"
+                                Padding="0"
+                                Margin="0,0,8,0"
+                                BorderThickness="0"
+                                Background="Transparent"
+                                HorizontalContentAlignment="Center"
+                                VerticalContentAlignment="Center"
+                                Style="{x:Static editor:ListRowFormat.PlainButton}"
+                                IsEnabled="False">
+                            <Image Source="pack://application:,,,/Icons/Sort16.png" Width="16" Height="16" />
+                        </Button>
+                        <Button Width="16"
+                                Height="16"
+                                MinWidth="0"
+                                MinHeight="0"
+                                Padding="0"
+                                Margin="0,0,8,0"
+                                BorderThickness="0"
+                                Background="Transparent"
+                                HorizontalContentAlignment="Center"
+                                VerticalContentAlignment="Center"
+                                Style="{x:Static editor:ListRowFormat.PlainButton}"
+                                Click="ExpandFoldersClick">
+                            <Image Source="pack://application:,,,/Icons/Expand16.png" Width="16" Height="16" />
+                        </Button>
+                        <Button Width="16"
+                                Height="16"
+                                MinWidth="0"
+                                MinHeight="0"
+                                Padding="0"
+                                Margin="0,0,8,0"
+                                BorderThickness="0"
+                                Background="Transparent"
+                                HorizontalContentAlignment="Center"
+                                VerticalContentAlignment="Center"
+                                Style="{x:Static editor:ListRowFormat.PlainButton}"
+                                Click="CollapseFoldersClick">
+                            <Image Source="pack://application:,,,/Icons/Collapse16.png" Width="16" Height="16" />
+                        </Button>
+                        <Button Width="16"
+                                Height="16"
+                                MinWidth="0"
+                                MinHeight="0"
+                                Padding="0"
+                                Margin="0,0,8,0"
+                                BorderThickness="0"
+                                Background="Transparent"
+                                HorizontalContentAlignment="Center"
+                                VerticalContentAlignment="Center"
+                                Style="{x:Static editor:ListRowFormat.PlainButton}"
+                                Click="NewTabClick">
+                            <Image Source="pack://application:,,,/Icons/New_Tab16.png" Width="16" Height="16" />
+                        </Button>
+                        <Button Width="16"
+                                Height="16"
+                                MinWidth="0"
+                                MinHeight="0"
+                                Padding="0"
+                                BorderThickness="0"
+                                Background="Transparent"
+                                HorizontalContentAlignment="Center"
+                                VerticalContentAlignment="Center"
+                                Style="{x:Static editor:ListRowFormat.PlainButton}"
+                                Click="NewWindowClick">
+                            <Image Source="pack://application:,,,/Icons/New_Window16.png" Width="16" Height="16" />
+                        </Button>
                     </StackPanel>
+                    <Grid Grid.Row="1">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0"
+                                   Text="Search:"
+                                   VerticalAlignment="Center" />
+                        <TextBox x:Name="PageTreeSearch"
+                                 Grid.Column="1"
+                                 MinWidth="0"
+                                 VerticalAlignment="Center"
+                                 TextChanged="PageTreeSearchChanged" />
+                        <Button Grid.Column="2"
+                                Width="16"
+                                Height="16"
+                                MinWidth="0"
+                                MinHeight="0"
+                                Padding="0"
+                                BorderThickness="0"
+                                Background="Transparent"
+                                HorizontalContentAlignment="Center"
+                                VerticalContentAlignment="Center"
+                                Style="{x:Static editor:ListRowFormat.PlainButton}"
+                                Click="PageTreeSearchClear">
+                            <Image Source="pack://application:,,,/Icons/Cancel16.png" Width="16" Height="16" />
+                        </Button>
+                    </Grid>
                     <TreeView x:Name="PageTree"
-                              Grid.Row="1"
+                              Grid.Row="2"
                               AllowDrop="True"
                               ScrollViewer.HorizontalScrollBarVisibility="Disabled"
                               VirtualizingStackPanel.IsVirtualizing="False"
@@ -197,6 +368,15 @@
                             <SolidColorBrush x:Key="{x:Static SystemColors.HighlightTextBrushKey}" Color="{x:Static SystemColors.ControlTextColor}" />
                             <SolidColorBrush x:Key="{x:Static SystemColors.InactiveSelectionHighlightTextBrushKey}" Color="{x:Static SystemColors.ControlTextColor}" />
                         </TreeView.Resources>
+                        <TreeView.ItemContainerStyle>
+                            <Style TargetType="TreeViewItem" BasedOn="{StaticResource {x:Type TreeViewItem}}">
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding SearchShown}" Value="False">
+                                        <Setter Property="Visibility" Value="Collapsed" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TreeView.ItemContainerStyle>
                         <TreeView.ItemTemplate>
                             <HierarchicalDataTemplate ItemsSource="{Binding Children}">
                                 <Border x:Name="NodeRow"
@@ -273,8 +453,10 @@
                 <ListBox x:Name="PageItems"
                          Grid.Row="2"
                          HorizontalContentAlignment="Stretch" />
+                </Grid>
             </Grid>
-            <GridSplitter Grid.Column="1"
+            <GridSplitter x:Name="PagePaneSplitter"
+                          Grid.Column="1"
                           Width="5"
                           HorizontalAlignment="Stretch"
                           VerticalAlignment="Stretch"
