@@ -1,4 +1,4 @@
-Last completed: Scaled badge appears immediately after scale is set.
+Last completed: Focused cleanup scan of the page-tree work done since the three compatibility scans.
 Next allowed: wait for Jim
-Files: src/Workbench.Editor/Scale/SheetView.Scale.cs, src/Workbench.Editor/MainWindow.PageTree.cs, files.csv, .ai/HANDOFF.md, .ai/STATUS.md
+Files: .ai/HANDOFF.md, .ai/STATUS.md
 Deviation: none
