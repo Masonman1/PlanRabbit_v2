@@ -161,8 +161,30 @@
                         <ColumnDefinition Width="*" />
                         <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
-                    <TextBlock Text="Pages"
-                               VerticalAlignment="Center" />
+                    <StackPanel Orientation="Horizontal"
+                                VerticalAlignment="Center">
+                        <Button Content="Pages"
+                                MinWidth="0"
+                                MinHeight="0"
+                                Padding="0"
+                                Margin="0,0,8,0"
+                                BorderThickness="0"
+                                Background="Transparent"
+                                HorizontalContentAlignment="Center"
+                                VerticalContentAlignment="Center"
+                                Style="{x:Static editor:ListRowFormat.PlainButton}"
+                                Click="PagesPaneClick" />
+                        <Button Content="Takeoff Summary"
+                                MinWidth="0"
+                                MinHeight="0"
+                                Padding="0"
+                                BorderThickness="0"
+                                Background="Transparent"
+                                HorizontalContentAlignment="Center"
+                                VerticalContentAlignment="Center"
+                                Style="{x:Static editor:ListRowFormat.PlainButton}"
+                                Click="TakeoffSummaryPaneClick" />
+                    </StackPanel>
                     <Button Grid.Column="1"
                             Width="16"
                             Height="16"
@@ -180,12 +202,7 @@
                 </Grid>
                 <Grid x:Name="PagePane"
                       Grid.Row="1">
-                <Grid.RowDefinitions>
-                    <RowDefinition Height="*" />
-                    <RowDefinition Height="Auto" />
-                    <RowDefinition Height="*" />
-                </Grid.RowDefinitions>
-                <Grid Grid.Row="0">
+                <Grid x:Name="PageTreePane">
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto" />
                         <RowDefinition Height="Auto" />
@@ -446,14 +463,8 @@
                         </TreeView.ItemTemplate>
                     </TreeView>
                 </Grid>
-                <GridSplitter Grid.Row="1"
-                              Height="5"
-                              HorizontalAlignment="Stretch"
-                              VerticalAlignment="Stretch"
-                              ResizeDirection="Rows"
-                              ResizeBehavior="PreviousAndNext" />
                 <ListBox x:Name="PageItems"
-                         Grid.Row="2"
+                         Visibility="Collapsed"
                          HorizontalContentAlignment="Stretch" />
                 </Grid>
             </Grid>

@@ -720,6 +720,28 @@ public partial class MainWindow
         _pagePaneOpen = true;
     }
 
+    private enum LeftPaneView
+    {
+        Pages,
+        TakeoffSummary,
+    }
+
+    private void PagesPaneClick(object sender, RoutedEventArgs e)
+    {
+        ShowLeftPane(LeftPaneView.Pages);
+    }
+
+    private void TakeoffSummaryPaneClick(object sender, RoutedEventArgs e)
+    {
+        ShowLeftPane(LeftPaneView.TakeoffSummary);
+    }
+
+    private void ShowLeftPane(LeftPaneView view)
+    {
+        PageTreePane.Visibility = view == LeftPaneView.Pages ? Visibility.Visible : Visibility.Collapsed;
+        PageItems.Visibility = view == LeftPaneView.TakeoffSummary ? Visibility.Visible : Visibility.Collapsed;
+    }
+
     private void PageTreeSearchChanged(object sender, TextChangedEventArgs e)
     {
         _pageTreeQuery = PageTreeSearch.Text ?? "";

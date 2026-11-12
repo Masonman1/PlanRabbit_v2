@@ -89,7 +89,7 @@ The visibility button is a `ToggleButton` in shared column 4. The column is 24 p
 
 ## Summary list
 
-`ListBox` `PageItems` is declared in `MainWindow.xaml` under the tree. It has no item template. `ListRowFormat.Fill` in `src/Workbench.Editor/List/ListRowFormat.cs` clears `PageItems.Items` and adds one `ListBoxItem` per instance. The item's `Tag` is the `GeometryInstance`, `HorizontalContentAlignment` is stretch, and `Content` is the grid from `Row`.
+`ListBox` `PageItems` is declared in `MainWindow.xaml` in the same cell as `PageTreePane`. `ShowLeftPane` shows one of them. `PageItems` has no item template. `ListRowFormat.Fill` in `src/Workbench.Editor/List/ListRowFormat.cs` clears `PageItems.Items` and adds one `ListBoxItem` per instance. The item's `Tag` is the `GeometryInstance`, `HorizontalContentAlignment` is stretch, and `Content` is the grid from `Row`.
 
 `Row` builds a five-column `Grid`: auto, star, auto, 24 px, 24 px. No `SharedSizeGroup`. There is no empty trailing column.
 
@@ -105,9 +105,11 @@ The visibility button is a `ToggleButton` in shared column 4. The column is 24 p
 
 ## Page pane chrome
 
-The left column is `PagePaneColumn`. Its width is 208. The column grid has two rows. Row 0 is the header grid: `TextBlock` "Pages" on the left, and a 16 px button on the right whose image is `Collapse16.png`. The header grid margin is `4,4,4,0`. That button is `PagePaneCollapseClick`. Row 1 is `PagePane`, the grid that holds the toolbar, the search row, the tree, the row splitter, and `PageItems`.
+The left column is `PagePaneColumn`. Its width is 208. The column grid has two rows. Row 0 is the header grid. A horizontal `StackPanel` on the left holds `Button` "Pages" (`PagesPaneClick`) and `Button` "Takeoff Summary" (`TakeoffSummaryPaneClick`). The Pages button has an 8 px right margin. Both use `ListRowFormat.PlainButton`, a transparent background, and no border. A 16 px button on the right uses `Collapse16.png`. The header grid margin is `4,4,4,0`. That button is `PagePaneCollapseClick`. Row 1 is `PagePane`. It holds `PageTreePane` and `PageItems` in one cell. `PageTreePane` holds the toolbar, the search row, and the tree. `PageItems` starts collapsed. That is the Pages view. `PagePane` has no row splitter.
 
-`PagePaneCollapseClick` hides `PagePane` and `PagePaneSplitter` and sets `PagePaneColumn` to Auto, which leaves the header. The same button shows them again and restores the column width from before the hide.
+`PagesPaneClick` and `TakeoffSummaryPaneClick` call `ShowLeftPane` in `MainWindow.PageTree.cs`. That method is the one apply point. It sets `PageTreePane.Visibility` and `PageItems.Visibility`. Pages shows `PageTreePane` and collapses `PageItems`. Takeoff Summary shows `PageItems` and collapses `PageTreePane`. `ShowLeftPane` leaves `PageTree.ItemsSource`, the selected page, and `PageItems.Items` as they are.
+
+`PagePaneCollapseClick` hides `PagePane` and `PagePaneSplitter` and sets `PagePaneColumn` to Auto, which leaves the header. The same button shows them again and restores the column width from before the hide. Collapse leaves the `ShowLeftPane` visibility as it is.
 
 The toolbar is the horizontal `StackPanel` above the tree. Its margin is `4,4,4,0`. Its buttons are 16 px, with an 8 px right margin on every button except the last. Left to right: `New_Folder16.png` (`NewFolderClick`), `Add_Pages16.png` (`AddPagesClick`), `Delete16.png` (`DeletePageClick`), `Properties16.png` (disabled), `Sort16.png` (disabled), `Expand16.png` (`ExpandFoldersClick`), `Collapse16.png` (`CollapseFoldersClick`), `New_Tab16.png` (`NewTabClick`), `New_Window16.png` (`NewWindowClick`). `NewWindowClick` calls `OpenPageInWindow` with the selected node, the same method the page right-click uses.
 
@@ -147,6 +149,6 @@ The summary grid is a second construction of that column pattern.
 
 ## Packet
 
-- Saved the rough draft of the Estimating tab design in docs/EstimatingTab-RoughDraft.md.
-- Files: docs/EstimatingTab-RoughDraft.md, .ai/HANDOFF.md, .ai/STATUS.md, files.csv. files.csv was refreshed from src/ with bin/ and obj/ skipped and already matched. Unstaged icon bytes outside the allow list were left at their existing inventory rows.
+- Left panel has no vertical splitter. Pages and Takeoff Summary buttons switch the left panel between the page tree and the existing summary list. ShowLeftPane changes visibility only, so the page selection and the summary items stay.
+- Files: src/Workbench.Editor/MainWindow.xaml, src/Workbench.Editor/MainWindow.PageTree.cs, .ai/HANDOFF.md, .ai/STATUS.md, files.csv. files.csv was refreshed from src/ with bin/ and obj/ skipped. Unstaged icon bytes outside the allow list were left at their existing inventory rows.
 - Deviation: none
