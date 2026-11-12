@@ -147,6 +147,6 @@ The summary grid is a second construction of that column pattern.
 
 ## Packet
 
-- Page tree connecting lines. PageTree.ItemContainerStyle is PageTreeLines. An expanded parent draws a vertical line down the center of its expander column. Each child draws a horizontal stub from that line to the center of its own expander. Search collapse and the header template are unchanged.
-- Files: src/Workbench.Editor/MainWindow.xaml, src/Workbench.Editor/PageTreeLines.xaml, .ai/HANDOFF.md, .ai/STATUS.md, files.csv. files.csv was refreshed from src/ with bin/ and obj/ skipped. Unstaged icon bytes outside the allow list were left at their existing inventory rows.
+- Saved the rough draft of the Estimating tab design in docs/EstimatingTab-RoughDraft.md.
+- Files: docs/EstimatingTab-RoughDraft.md, .ai/HANDOFF.md, .ai/STATUS.md, files.csv. files.csv was refreshed from src/ with bin/ and obj/ skipped and already matched. Unstaged icon bytes outside the allow list were left at their existing inventory rows.
 - Deviation: none
