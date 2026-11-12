@@ -1,4 +1,4 @@
-Last completed: Overlay scale button has one show hook. Keep the selection PropertyChanged path that calls ShowOverlayScale. Remove the second hook through ShowSlotButton and the hover path.
+Last completed: Slot aligner does not start the instance painter. Move EnsureInstanceTree off the slot path. The indent-slot concern stops calling the instance rebuild and the per-frame face painter.
 Next allowed: wait for Jim
-Files: src/Workbench.Editor/MainWindow.PageTree.OverlaySlot.cs, src/Workbench.Editor/MainWindow.PageTree.Overlay.cs, src/Workbench.Editor/MainWindow.PageTree.OverlayHover.cs, .ai/HANDOFF.md, .ai/STATUS.md, files.csv
+Files: src/Workbench.Editor/MainWindow.PageTree.OverlaySlot.cs, src/Workbench.Editor/MainWindow.PageTree.Instance.cs, .ai/HANDOFF.md, .ai/STATUS.md, files.csv
 Deviation: none

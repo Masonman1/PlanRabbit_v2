@@ -24,7 +24,9 @@ The template declares no `SharedSizeGroup`. `PageTree.ItemContainerStyle` collap
 
 `PinPageTreeRow` in `src/Workbench.Editor/MainWindow.PageTree.OverlaySlot.cs` walks from `NodeRow` to its `TreeViewItem`. On each `Border` named `Bd` it sets `Grid.ColumnSpan` to 2. On each `ContentPresenter` it sets `HorizontalAlignment` to stretch. On the item's first visual child, when that child is a `Grid` with at least three columns, it sets column 1 to star and column 2 to 0. It adds nothing and removes nothing.
 
-`WatchNodeSlot` in the same file calls `EnsureInstanceTree`, then `FillTreeRow`. The first time it sees a row it stores the row, subscribes `LayoutUpdated` and `Unloaded`, and calls `AlignNodeSlot`. A later pass calls `AlignNodeSlot` again.
+`WatchNodeSlot` in the same file calls `FillTreeRow`. The first time it sees a row it stores the row, subscribes `LayoutUpdated` and `Unloaded`, and calls `AlignNodeSlot`. A later pass calls `AlignNodeSlot` again. It does not call `EnsureInstanceTree`.
+
+`EnsureInstanceTree` in `src/Workbench.Editor/MainWindow.PageTree.Instance.cs` runs from `OnInitialized` in that file. It hooks the tree source, `PageItems` collection changes, activation, and `CompositionTarget.Rendering`, then queues `SyncInstanceStructure`.
 
 `AlignNodeSlot` finds `NodeSlot` and the row's `TreeViewItem`. The anchor is that item's parent `TreeViewItem`, or the item itself when it has no parent item. `TryExpanderColumn` reads the template part named `Expander` and takes column 0 of that expander's parent grid. The slot width becomes that column's `ActualWidth`, the slot height becomes the row height, and the slot's left margin becomes the expander column's X in the row's coordinates. `Tag` becomes that width. `FitSlotButton`, when the slot has one child, sets that child to 16 by 16, `Canvas.Left` 0, and `Canvas.Top` so the 16-pixel child is centered in the slot. These methods add nothing and remove nothing.
 
@@ -139,10 +141,6 @@ The summary grid is a second construction of that column pattern.
 
 `ScalePageId` returns `LastPage.ShownPage()` when that string is non-empty, and otherwise the page id stored at the front of the open place. The `ShownPage` branch in `ActiveInstancePage` repeats that read. The empty branch keeps the place-derived page as the page that colors the start/stop icon.
 
-## Slot aligner starts the instance painter
-
-`WatchNodeSlot` in `MainWindow.PageTree.OverlaySlot.cs` calls `EnsureInstanceTree` before it fills the row. `EnsureInstanceTree` in `MainWindow.PageTree.Instance.cs` hooks the tree source, `PageItems` collection changes, activation, and `CompositionTarget.Rendering`, then queues `SyncInstanceStructure`. The indent-slot method starts the instance rebuild and the per-frame face painter. Those are a second concern on the slot path.
-
 ## Format file also owns the summary window
 
 `ListRowFormat` in `src/Workbench.Editor/List/ListRowFormat.cs` holds length text, the swatch brush, icon load, `IconToggle`, `PlainButton`, and `Row`. The same file holds a `MainWindow` partial: `OnContentRendered`, `OnSummaryChromeDown`, `OnSummaryChromeUp`, `ReloadInstanceLists`, `CommitSummaryVisible`, and `LoadListedInstances`. That partial opens `project.sqlite`, fills `PageItems`, and commits summary visibility. The row format and the window lifetime are two concerns in one file.
@@ -159,6 +157,6 @@ The summary grid is a second construction of that column pattern.
 
 ## Packet
 
-- Overlay scale button has one show hook. The selection PropertyChanged path calls ShowOverlayScale. ShowSlotButton is gone. Hover does not call it.
-- Files: src/Workbench.Editor/MainWindow.PageTree.OverlaySlot.cs, src/Workbench.Editor/MainWindow.PageTree.Overlay.cs, src/Workbench.Editor/MainWindow.PageTree.OverlayHover.cs, .ai/HANDOFF.md, .ai/STATUS.md, files.csv. files.csv was refreshed from src/ with bin/ and obj/ skipped. Unstaged icon bytes outside the allow list were left at their committed inventory rows.
+- Slot aligner does not start the instance painter. WatchNodeSlot no longer calls EnsureInstanceTree. OnInitialized in MainWindow.PageTree.Instance.cs starts the instance painter.
+- Files: src/Workbench.Editor/MainWindow.PageTree.OverlaySlot.cs, src/Workbench.Editor/MainWindow.PageTree.Instance.cs, .ai/HANDOFF.md, .ai/STATUS.md, files.csv. files.csv was refreshed from src/ with bin/ and obj/ skipped. Unstaged icon bytes outside the allow list were left at their committed inventory rows.
 - Deviation: none

@@ -58,7 +58,6 @@ public partial class MainWindow
 
     private void WatchNodeSlot(Border row)
     {
-        EnsureInstanceTree();
         FillTreeRow(row);
         if (!_nodeSlotWatch.Add(row))
         {

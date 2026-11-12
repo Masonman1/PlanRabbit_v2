@@ -33,6 +33,12 @@ public partial class MainWindow
 
     private string _instanceStructureArmed = "";
 
+    protected override void OnInitialized(EventArgs e)
+    {
+        base.OnInitialized(e);
+        EnsureInstanceTree();
+    }
+
     private void EnsureInstanceTree()
     {
         if (_instanceTreeHooked)
