@@ -1,4 +1,4 @@
-Last completed: Kind is the only discriminator. Eliminate the IsFolder flag. Every writer and every reader uses Kind only. No adapter remains.
+Last completed: Page-face dead chrome leaves. Remove the always-collapsed markup button (its column, EnsurePageMarkup, ShowPageMarkup, icon choice, and both click handlers). Remove the redundant quiet-chrome property sets on the remaining page-face toggles. IconToggle already supplies the face.
 Next allowed: wait for Jim
-Files: src/Workbench.Editor/MainWindow.PageTree.cs, src/Workbench.Editor/MainWindow.PageTree.Edit.cs, src/Workbench.Editor/MainWindow.PageTree.Instance.cs, src/Workbench.Editor/MainWindow.PageTree.Select.cs, src/Workbench.Editor/MainWindow.PageTree.Menu.cs, src/Workbench.Editor/MainWindow.PageTree.Expand.cs, src/Workbench.Editor/MainWindow.PageTree.TabView.cs, src/Workbench.Editor/MainWindow.PageTree.Drag.cs, src/Workbench.Editor/MainWindow.PageTree.Overlay.cs, src/Workbench.Editor/MainWindow.Tabs.New.cs, src/Workbench.Editor/Page/RotatePage.cs, .ai/HANDOFF.md, .ai/STATUS.md, files.csv
+Files: src/Workbench.Editor/MainWindow.PageTree.cs, .ai/HANDOFF.md, .ai/STATUS.md, files.csv
 Deviation: none

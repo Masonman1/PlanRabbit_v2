@@ -136,7 +136,7 @@ src/Workbench.Editor/MainWindow.PageTree.OverlayHover.cs,105,2856,Overlay hover,
 src/Workbench.Editor/MainWindow.PageTree.OverlaySlot.cs,440,14665,Overlay indent slot,
 src/Workbench.Editor/MainWindow.PageTree.Select.cs,267,6915,,
 src/Workbench.Editor/MainWindow.PageTree.TabView.cs,326,9244,,
-src/Workbench.Editor/MainWindow.PageTree.cs,941,26099,Page,Split MainWindow.PageTree.cs by concern. No behavior changes.
+src/Workbench.Editor/MainWindow.PageTree.cs,886,24255,Page,Split MainWindow.PageTree.cs by concern. No behavior changes.
 src/Workbench.Editor/MainWindow.StatusBar.cs,143,4529,Job,OK closes New Job after the folder is created.
 src/Workbench.Editor/MainWindow.Tabs.Drag.cs,215,5975,sheet-tab reorder,
 src/Workbench.Editor/MainWindow.Tabs.Load.cs,183,5277,,Page show loads the raw 8-bit palette sidecar beside the TIFF.

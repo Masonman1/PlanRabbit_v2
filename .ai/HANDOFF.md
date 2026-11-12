@@ -30,9 +30,9 @@ The template declares no `SharedSizeGroup`. `PageTree.ItemContainerStyle` collap
 
 `FillTreeRow` returns unless the node kind is overlay or instance and the five-column grid is absent. `FillOverlayColumns` and `FillInstanceColumns` then build the child row. `UseChildColumns` removes the name `Grid` and `NodeCluster` from the template host and adds the five-column grid described below. `AddChildTotal`, `AddChildSwatch`, and `AddChildVisible` add the total, swatch, and visibility toggle. The visibility toggle is the rightmost control. The overlay path adds one `Button` to `NodeSlot`. The instance path adds one `Image` to `NodeSlot`.
 
-`PlacePageVisible` in `src/Workbench.Editor/MainWindow.PageTree.cs` returns unless the kind is page and `Id` is non-empty. `EnsurePageSheet` adds two column definitions and the `PageSheet` image to the name grid. `EnsurePageFace` adds `Grid` `PageFace` to `NodeRight`. `EnsurePageMarkup` adds `ToggleButton` `PageMarkup` to `PageFace`. `EnsurePageVisible` adds `ToggleButton` `PageVisible` to `PageFace`. `EnsurePageScale` adds `Image` `PageScale` to `PageFace`. Each `Ensure*` returns the existing named element on a later pass, so the second pass adds nothing.
+`PlacePageVisible` in `src/Workbench.Editor/MainWindow.PageTree.cs` returns unless the kind is page and `Id` is non-empty. `EnsurePageSheet` adds two column definitions and the `PageSheet` image to the name grid. `EnsurePageFace` adds `Grid` `PageFace` to `NodeRight`. `EnsurePageVisible` adds `ToggleButton` `PageVisible` to `PageFace`. `EnsurePageScale` adds `Image` `PageScale` to `PageFace`. Each `Ensure*` returns the existing named element on a later pass, so the second pass adds nothing.
 
-`ShowPageVisible`, `ShowPageMarkup`, `ShowPageScale`, and `ApplyPageFace` change checked state, icon content, and visibility. `ShowSlotButton` and `ShowOverlayScale` change the overlay slot button's visibility and the slot's `IsHitTestVisible`. `ApplyInstanceFace` and `PaintInstanceCluster` change the instance name, total text, swatch brush, visibility checked state, and start-stop icon. Those methods add nothing and remove nothing.
+`ShowPageVisible`, `ShowPageScale`, and `ApplyPageFace` change checked state, icon content, and visibility. `ShowSlotButton` and `ShowOverlayScale` change the overlay slot button's visibility and the slot's `IsHitTestVisible`. `ApplyInstanceFace` and `PaintInstanceCluster` change the instance name, total text, swatch brush, visibility checked state, and start-stop icon. Those methods add nothing and remove nothing.
 
 `MainWindow.PageTree.Drag.cs`, `MainWindow.PageTree.DragMark.cs`, `MainWindow.PageTree.Edit.cs`, `MainWindow.PageTree.Expand.cs`, `MainWindow.PageTree.Select.cs`, `MainWindow.PageTree.TabView.cs`, and `MainWindow.PageTree.Menu.cs` read `TreeViewItem` containers or set `IsExpanded`. They do not add or remove header elements. `MainWindow.PageTree.OverlayHover.cs` sets `PageTreeHover.IsHot` and calls `ShowSlotButton`. It adds nothing and removes nothing.
 
@@ -46,11 +46,10 @@ The page badge is `Image` `PageSheet`, source `PageSheet16.png` from `ListRowFor
 
 The name is `NodeLabel` in that star column. `NodeEdit` stays in the same cell and is shown when `IsEditing` is true.
 
-The markup button, visibility button, and scaled badge are children of `Grid` `PageFace`, the only child of `NodeRight`. `PageFace` has three columns.
+The visibility button and scaled badge are children of `Grid` `PageFace`, the only child of `NodeRight`. `PageFace` has two columns.
 
-- Column 0, pixel width `PageFaceGap + PageFaceButton` (24). `ToggleButton` `PageMarkup`, 16 by 16, margin 0, `ListRowFormat.IconToggle`, column 0, horizontally and vertically centered. The 16 px button is centered in the column. `ShowPageMarkup` sets its content to `Markup16.png` when checked and `Markup16_Off.png` when unchecked, then sets `Visibility` to collapsed. `PageMarkupClick` sets `IsChecked` false and calls `ShowPageMarkup`. The column keeps its width while the button is collapsed.
-- Column 1, pixel width `PageFaceGap + PageFaceButton` (24), no shared-size group. `ToggleButton` `PageVisible`, 16 by 16, margin 0, `ListRowFormat.IconToggle`, column 1, horizontally and vertically centered. The 16 px button is centered in the column. `IconToggle` centers its `ContentPresenter`. `ShowPageVisible` checks it when `PageChildrenShown` is true, sets the content to `Page_Visibility16.png` when checked and `Converted16_Off.png` when unchecked, and sets `Visibility` to visible when `page.Children.Count > 0` and collapsed otherwise.
-- Column 2, pixel width `PageFaceGap + PageFaceButton` (24), no shared-size group. `Image` `PageScale`, source `Scaled16.png`, 16 by 16, margin 0, horizontally and vertically centered, column 2. `ShowPageScale` sets `Visibility` to visible when `PageStore.TryScale` returns true for the page id, and collapsed otherwise. The column keeps its width while the image is collapsed. After `SheetView.Scale` writes `PageScale`, it calls `ShowPageVisible` for that page id, which runs `ShowPageScale`.
+- Column 0, pixel width `PageFaceGap + PageFaceButton` (24), no shared-size group. `ToggleButton` `PageVisible`, 16 by 16, margin 0, `ListRowFormat.IconToggle`, column 0, horizontally and vertically centered. The 16 px button is centered in the column. `IconToggle` centers its `ContentPresenter` and supplies the borderless face. `ShowPageVisible` checks it when `PageChildrenShown` is true, sets the content to `Page_Visibility16.png` when checked and `Converted16_Off.png` when unchecked, and sets `Visibility` to visible when `page.Children.Count > 0` and collapsed otherwise.
+- Column 1, pixel width `PageFaceGap + PageFaceButton` (24), no shared-size group. `Image` `PageScale`, source `Scaled16.png`, 16 by 16, margin 0, horizontally and vertically centered, column 1. `ShowPageScale` sets `Visibility` to visible when `PageStore.TryScale` returns true for the page id, and collapsed otherwise. The column keeps its width while the image is collapsed. After `SheetView.Scale` writes `PageScale`, it calls `ShowPageVisible` for that page id, which runs `ShowPageScale`.
 
 `NodeSlot` on a page row has no child. `AlignNodeSlot` still sizes it to the anchor expander column.
 
@@ -120,12 +119,6 @@ The search row is a grid under the toolbar with margin `4,4,4,4`: `TextBlock` "S
 
 Scan of the page-tree files changed since the three compatibility scans. The shared-column grid and the 16px icon faces are the current construction. The sites below still keep a second shape, a dead branch of the previous face, or a second apply of the same effect.
 
-## Markup icon and click handlers on a collapsed button
-
-`ShowPageMarkup` in `MainWindow.PageTree.cs` chooses `Markup16.png` or `Markup16_Off.png`, passes that file to `ApplyPageFace`, and then sets the toggle's `Visibility` to collapsed. `ShowPageVisible` calls `ShowPageMarkup` for the `PageMarkup` toggle on every page-face refresh. `EnsurePageMarkup` wires `PageMarkupDown` and `PageMarkupClick`. `PageMarkupClick` sets `IsChecked` false and calls `ShowPageMarkup`. `PageMarkupDown` clears the page-tree press.
-
-The markup column stays `PageFaceGap + PageFaceButton`. Every refresh leaves the toggle collapsed, so the on/off icon stays hidden and the two handlers receive no input. The handlers and the icon choice are the visible markup button. That dead path is still in the file.
-
 ## Child visibility toggle is stored and also searched
 
 `PaintInstanceCluster` in `MainWindow.PageTree.Instance.cs` sets `InstanceNodeInfo.VisibleToggle.IsChecked` from `Visible`.
@@ -154,7 +147,7 @@ The summary grid is a second construction of that column pattern.
 
 `ListRowFormat.IconToggle` templates a `ToggleButton` as a `Border` with a transparent background and a border thickness of 0. The template supplies those values itself.
 
-`PageFaceToggle` in `MainWindow.PageTree.cs`, `AddChildVisible` in `MainWindow.PageTree.OverlaySlot.cs`, and the summary toggle in `ListRowFormat.Row` assign `IconToggle` and also set `BorderThickness` 0, `BorderBrush` transparent, `Background` transparent, and `Padding` 0. The style is the face. Those property sets are the earlier borderless-button construction, and this template ignores them.
+`AddChildVisible` in `MainWindow.PageTree.OverlaySlot.cs` and the summary toggle in `ListRowFormat.Row` assign `IconToggle` and also set `BorderThickness` 0, `BorderBrush` transparent, `Background` transparent, and `Padding` 0. The style is the face. Those property sets are the earlier borderless-button construction, and this template ignores them. `PageFaceToggle` in `MainWindow.PageTree.cs` assigns `IconToggle` and does not set those properties.
 
 ## Overlay scale button has two show hooks
 
@@ -190,6 +183,6 @@ The summary grid is a second construction of that column pattern.
 
 ## Packet
 
-- Kind is the only discriminator. `IsFolder` is removed. Page, folder, overlay, and instance are classified with `PageTreeKind`.
-- Files: src/Workbench.Editor/MainWindow.PageTree.cs, src/Workbench.Editor/MainWindow.PageTree.Edit.cs, src/Workbench.Editor/MainWindow.PageTree.Instance.cs, src/Workbench.Editor/MainWindow.PageTree.Select.cs, src/Workbench.Editor/MainWindow.PageTree.Menu.cs, src/Workbench.Editor/MainWindow.PageTree.Expand.cs, src/Workbench.Editor/MainWindow.PageTree.TabView.cs, src/Workbench.Editor/MainWindow.PageTree.Drag.cs, src/Workbench.Editor/MainWindow.PageTree.Overlay.cs, src/Workbench.Editor/MainWindow.Tabs.New.cs, src/Workbench.Editor/Page/RotatePage.cs, .ai/HANDOFF.md, .ai/STATUS.md, files.csv. files.csv was refreshed from src/ with bin/ and obj/ skipped. Unstaged icon bytes outside the allow list were left at their committed inventory rows.
+- Page-face dead chrome leaves. The markup column, toggle, `EnsurePageMarkup`, `ShowPageMarkup`, icon choice, and both click handlers are gone. The remaining page-face toggle does not set `BorderThickness`, `BorderBrush`, `Background`, or `Padding`.
+- Files: src/Workbench.Editor/MainWindow.PageTree.cs, .ai/HANDOFF.md, .ai/STATUS.md, files.csv. files.csv was refreshed from src/ with bin/ and obj/ skipped. Unstaged icon bytes outside the allow list were left at their committed inventory rows.
 - Deviation: none

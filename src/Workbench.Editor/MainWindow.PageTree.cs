@@ -6,7 +6,6 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
-using System.Windows.Media;
 using System.Windows.Threading;
 using Workbench.Data;
 using Workbench.Domain;
@@ -389,7 +388,6 @@ public partial class MainWindow
 
         EnsurePageSheet(nameCell);
         var face = EnsurePageFace(right);
-        EnsurePageMarkup(face);
         var toggle = EnsurePageVisible(face);
         EnsurePageScale(face);
         toggle.Tag = node;
@@ -441,31 +439,8 @@ public partial class MainWindow
         {
             Width = new GridLength(PageFaceGap + PageFaceButton)
         });
-        grid.ColumnDefinitions.Add(new ColumnDefinition
-        {
-            Width = new GridLength(PageFaceGap + PageFaceButton)
-        });
         right.Children.Add(grid);
         return grid;
-    }
-
-    private ToggleButton EnsurePageMarkup(Grid face)
-    {
-        foreach (var child in face.Children)
-        {
-            if (child is ToggleButton markup && markup.Name == "PageMarkup")
-                return markup;
-        }
-
-        var toggle = PageFaceToggle("PageMarkup");
-        toggle.IsChecked = false;
-        toggle.HorizontalAlignment = HorizontalAlignment.Center;
-        toggle.VerticalAlignment = VerticalAlignment.Center;
-        toggle.PreviewMouseLeftButtonDown += PageMarkupDown;
-        toggle.Click += PageMarkupClick;
-        Grid.SetColumn(toggle, 0);
-        face.Children.Add(toggle);
-        return toggle;
     }
 
     private ToggleButton EnsurePageVisible(Grid face)
@@ -481,7 +456,7 @@ public partial class MainWindow
         toggle.VerticalAlignment = VerticalAlignment.Center;
         toggle.PreviewMouseLeftButtonDown += PageVisibleDown;
         toggle.Click += PageVisibleClick;
-        Grid.SetColumn(toggle, 1);
+        Grid.SetColumn(toggle, 0);
         face.Children.Add(toggle);
         return toggle;
     }
@@ -499,7 +474,7 @@ public partial class MainWindow
         badge.Margin = new Thickness(0);
         badge.HorizontalAlignment = HorizontalAlignment.Center;
         badge.VerticalAlignment = VerticalAlignment.Center;
-        Grid.SetColumn(badge, 2);
+        Grid.SetColumn(badge, 1);
         face.Children.Add(badge);
         return badge;
     }
@@ -514,10 +489,6 @@ public partial class MainWindow
             MinWidth = 0,
             MinHeight = 0,
             Margin = new Thickness(0),
-            Padding = new Thickness(0),
-            BorderThickness = new Thickness(0),
-            BorderBrush = Brushes.Transparent,
-            Background = Brushes.Transparent,
             Style = ListRowFormat.IconToggle,
             HorizontalAlignment = HorizontalAlignment.Center,
             VerticalAlignment = VerticalAlignment.Center
@@ -587,22 +558,6 @@ public partial class MainWindow
         MessageBox.Show(this, failed, "Page", MessageBoxButton.OK, MessageBoxImage.Warning);
     }
 
-    private void PageMarkupDown(object sender, MouseButtonEventArgs e)
-    {
-        _pageTreePress = null;
-        _pageTreePressNode = null;
-    }
-
-    private void PageMarkupClick(object sender, RoutedEventArgs e)
-    {
-        if (sender is not ToggleButton toggle)
-            return;
-
-        e.Handled = true;
-        toggle.IsChecked = false;
-        ShowPageMarkup(toggle);
-    }
-
     private void ApplyPageChildren(string pageId)
     {
         ApplyPageInstances(pageId);
@@ -660,19 +615,9 @@ public partial class MainWindow
 
         foreach (var child in panel.Children)
         {
-            if (child is ToggleButton markup && markup.Name == "PageMarkup")
-                ShowPageMarkup(markup);
-            else if (child is Image scale && scale.Name == "PageScale")
+            if (child is Image scale && scale.Name == "PageScale")
                 ShowPageScale(page, scale);
         }
-    }
-
-    private static void ShowPageMarkup(ToggleButton markup)
-    {
-        var file = markup.IsChecked == true ? "Markup16.png" : "Markup16_Off.png";
-        ApplyPageFace(markup, file);
-        if (markup.Visibility != Visibility.Collapsed)
-            markup.Visibility = Visibility.Collapsed;
     }
 
     private static void ShowPageScale(PageTreeNode page, Image scale)
