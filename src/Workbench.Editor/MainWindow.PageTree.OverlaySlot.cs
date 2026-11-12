@@ -54,8 +54,6 @@ public partial class MainWindow
             grid.ColumnDefinitions[1].Width = new GridLength(1, GridUnitType.Star);
             grid.ColumnDefinitions[2].Width = new GridLength(0);
         }
-        else if (grid.ColumnDefinitions.Count == 2)
-            grid.ColumnDefinitions[1].Width = new GridLength(1, GridUnitType.Star);
     }
 
     private void WatchNodeSlot(Border row)

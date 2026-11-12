@@ -1,4 +1,4 @@
-Last completed: Focused cleanup scan of the page-tree work done since the three compatibility scans.
+Last completed: One item-grid shape and one shared-size-scope apply.
 Next allowed: wait for Jim
-Files: .ai/HANDOFF.md, .ai/STATUS.md
+Files: src/Workbench.Editor/MainWindow.PageTree.OverlaySlot.cs, src/Workbench.Editor/MainWindow.PageTree.cs, files.csv, .ai/HANDOFF.md, .ai/STATUS.md
 Deviation: none

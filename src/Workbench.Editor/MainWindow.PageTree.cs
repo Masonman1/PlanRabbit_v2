@@ -391,7 +391,6 @@ public partial class MainWindow
             return;
 
         EnsurePageSheet(nameCell);
-        Grid.SetIsSharedSizeScope(PageTree, true);
         var face = EnsurePageFace(right);
         EnsurePageMarkup(face);
         var toggle = EnsurePageVisible(face);

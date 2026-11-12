@@ -22,7 +22,7 @@ The template declares no `SharedSizeGroup`. `PageTree.ItemContainerStyle` collap
 
 ## Sites that change a TreeViewItem after the template is applied
 
-`PinPageTreeRow` in `src/Workbench.Editor/MainWindow.PageTree.OverlaySlot.cs` walks from `NodeRow` to its `TreeViewItem`. On each `Border` named `Bd` it sets `Grid.ColumnSpan` to 2. On each `ContentPresenter` it sets `HorizontalAlignment` to stretch. On the item's first visual child, when that child is a `Grid` with at least three columns, it sets column 1 to star and column 2 to 0. When that grid has two columns, it sets column 1 to star. It adds nothing and removes nothing.
+`PinPageTreeRow` in `src/Workbench.Editor/MainWindow.PageTree.OverlaySlot.cs` walks from `NodeRow` to its `TreeViewItem`. On each `Border` named `Bd` it sets `Grid.ColumnSpan` to 2. On each `ContentPresenter` it sets `HorizontalAlignment` to stretch. On the item's first visual child, when that child is a `Grid` with at least three columns, it sets column 1 to star and column 2 to 0. It adds nothing and removes nothing.
 
 `WatchNodeSlot` in the same file calls `EnsureInstanceTree`, then `FillTreeRow`. The first time it sees a row it stores the row, subscribes `LayoutUpdated` and `Unloaded`, and calls `AlignNodeSlot`. A later pass calls `AlignNodeSlot` again and, when that returns true, `ShowSlotButton`.
 
@@ -75,7 +75,7 @@ The visibility button is a `ToggleButton` in shared column 4. The column is 24 p
 
 ## SharedSizeGroups
 
-`Grid.SetIsSharedSizeScope` is set true on the `PageTree` element in `PlacePageVisible` and in `UseChildColumns`. The group names are `ChildIcon`, `ChildTotal`, `ChildColor`, and `ChildVisible`.
+`Grid.SetIsSharedSizeScope` is set true on the `PageTree` element in `UseChildColumns`. The group names are `ChildIcon`, `ChildTotal`, `ChildColor`, and `ChildVisible`.
 
 | Group | Who participates |
 | --- | --- |
@@ -120,12 +120,6 @@ The search row is a grid under the toolbar with margin `4,4,4,4`: `TextBlock` "S
 
 Scan of the page-tree files changed since the three compatibility scans. The shared-column grid and the 16px icon faces are the current construction. The sites below still keep a second shape, a dead branch of the previous face, or a second apply of the same effect.
 
-## Two item-grid shapes
-
-`PinPageTreeRow` in `src/Workbench.Editor/MainWindow.PageTree.OverlaySlot.cs` walks from `NodeRow` to the `TreeViewItem`. On each `Border` named `Bd` it sets `Grid.ColumnSpan` to 2. When the item's first child is a `Grid` with three or more columns, it sets column 1 to star and column 2 to 0. When that grid has two columns, it sets column 1 to star.
-
-The span is the three-column header reshape. The two-column branch is a second reshape of the same item. Both stay in this method. A fallback that keeps a second column shape is a compatibility layer under the clean-code rules.
-
 ## Folder flag writes Kind
 
 `PageTreeNode.IsFolder` in `src/Workbench.Editor/MainWindow.PageTree.cs` stores the folder flag and, when the value is true, assigns `PageTreeKind.Folder`. `Kind` is the discriminator for page, folder, overlay, and instance. The initializer comment states that a later `Kind` assignment in the same initializer replaces that write.
@@ -162,10 +156,6 @@ The instance row names its toggle. The overlay row searches for the first tagged
 `ListRowFormat.Swatch` in `src/Workbench.Editor/List/ListRowFormat.cs` returns `Brushes.Orange` when the string is blank or the conversion fails. `ListRowFormat.Row` uses it for the summary swatch. `PaintSummaryColor` in `MainWindow.PageTree.Instance.cs` uses it for that same summary swatch.
 
 The child column and the summary row each convert the color with their own method, and the failure color differs. A copied helper with a second failure result is a second path.
-
-## Shared-size scope is set in two methods
-
-`PlacePageVisible` in `MainWindow.PageTree.cs` sets `Grid.IsSharedSizeScope` true on `PageTree` before it builds `PageFace`. `UseChildColumns` in `MainWindow.PageTree.OverlaySlot.cs` sets the same property true on `PageTree` before it builds the child grid. One effect has two apply points.
 
 ## Summary grid repeats the child columns
 
@@ -215,6 +205,6 @@ The summary grid is a second construction of that column pattern.
 
 ## Packet
 
-- Focused cleanup scan of the page-tree work done since the three compatibility scans. The findings are under Page-tree cleanup.
-- Files: .ai/HANDOFF.md, .ai/STATUS.md. files.csv was refreshed from src/ with bin/ and obj/ skipped. Committed src rows already matched. Unstaged icon bytes outside the allow list were left out of the inventory, and files.csv was not part of the commit.
+- One item-grid shape and one shared-size-scope apply. `PinPageTreeRow` keeps the three-column header reshape. `Grid.IsSharedSizeScope` is set on `PageTree` only in `UseChildColumns`.
+- Files: src/Workbench.Editor/MainWindow.PageTree.OverlaySlot.cs, src/Workbench.Editor/MainWindow.PageTree.cs, files.csv, .ai/HANDOFF.md, .ai/STATUS.md. files.csv was refreshed from src/ with bin/ and obj/ skipped. Unstaged icon bytes outside the allow list were left at their committed inventory rows.
 - Deviation: none
