@@ -155,7 +155,8 @@
                     <RowDefinition Height="Auto" />
                     <RowDefinition Height="*" />
                 </Grid.RowDefinitions>
-                <Grid Grid.Row="0">
+                <Grid Grid.Row="0"
+                      Margin="4,4,4,0">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*" />
                         <ColumnDefinition Width="Auto" />
@@ -191,7 +192,8 @@
                         <RowDefinition Height="*" />
                     </Grid.RowDefinitions>
                     <StackPanel Grid.Row="0"
-                                Orientation="Horizontal">
+                                Orientation="Horizontal"
+                                Margin="4,4,4,0">
                         <Button Width="16"
                                 Height="16"
                                 MinWidth="0"
@@ -318,7 +320,8 @@
                             <Image Source="pack://application:,,,/Icons/New_Window16.png" Width="16" Height="16" />
                         </Button>
                     </StackPanel>
-                    <Grid Grid.Row="1">
+                    <Grid Grid.Row="1"
+                          Margin="4,4,4,4">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="Auto" />
                             <ColumnDefinition Width="*" />
