@@ -59,7 +59,7 @@ public partial class MainWindow
         if (item?.DataContext is not PageTreeNode node || node.IsPending || node.Id.Length == 0)
             return;
 
-        if (node.IsFolder && node.Name.Trim().Length == 0)
+        if (node.Kind == PageTreeKind.Folder && node.Name.Trim().Length == 0)
             return;
 
         var modifiers = Keyboard.Modifiers;
@@ -200,7 +200,7 @@ public partial class MainWindow
         if (node.IsPending || node.Id.Length == 0)
             return false;
 
-        return !node.IsFolder || node.Name.Trim().Length > 0;
+        return node.Kind != PageTreeKind.Folder || node.Name.Trim().Length > 0;
     }
 
     private void MoveDragged(PageTreeNode node, PageTreeNode? parent)
@@ -208,7 +208,7 @@ public partial class MainWindow
         if (SamePlace(node, parent))
             return;
 
-        if (node.IsFolder)
+        if (node.Kind == PageTreeKind.Folder)
         {
             if (node.Name.Trim().Length == 0)
                 return;
@@ -219,7 +219,7 @@ public partial class MainWindow
 
         try
         {
-            if (node.IsFolder)
+            if (node.Kind == PageTreeKind.Folder)
                 new PageGroup().Save(node.Id, node.Name, parent?.Id ?? "");
             else if (parent is null)
                 new PageGroup().ClearPage(node.Id);
@@ -249,7 +249,7 @@ public partial class MainWindow
         if (localY < 0)
             return RootDrop();
 
-        if (node.IsFolder && !node.IsPending && node.Id.Length > 0 && (localY > row || InFolderBody(localY, row)))
+        if (node.Kind == PageTreeKind.Folder && !node.IsPending && node.Id.Length > 0 && (localY > row || InFolderBody(localY, row)))
         {
             return new PageDrop
             {
@@ -315,7 +315,7 @@ public partial class MainWindow
             return false;
 
         var parent = drop.Parent;
-        if (parent is not null && (!parent.IsFolder || parent.IsPending || parent.Id.Length == 0))
+        if (parent is not null && (parent.Kind != PageTreeKind.Folder || parent.IsPending || parent.Id.Length == 0))
             return false;
 
         foreach (var node in drag.Nodes)
@@ -323,7 +323,7 @@ public partial class MainWindow
             if (node.IsPending || node.Id.Length == 0)
                 return false;
 
-            if (!node.IsFolder)
+            if (node.Kind != PageTreeKind.Folder)
                 continue;
 
             if (node.Name.Trim().Length == 0)
@@ -348,7 +348,7 @@ public partial class MainWindow
         if (siblings is null)
             return;
 
-        var index = node.IsFolder ? FolderInsertIndex(siblings) : siblings.Count;
+        var index = node.Kind == PageTreeKind.Folder ? FolderInsertIndex(siblings) : siblings.Count;
         if (index > siblings.Count)
             index = siblings.Count;
 

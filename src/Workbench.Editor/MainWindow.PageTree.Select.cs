@@ -148,7 +148,7 @@ public partial class MainWindow
     private void AddVisible(PageTreeNode node, List<PageTreeNode> list)
     {
         list.Add(node);
-        if (!node.IsFolder || node.Children.Count == 0)
+        if (node.Kind != PageTreeKind.Folder || node.Children.Count == 0)
             return;
 
         var item = ContainerOf(PageTree, node);
@@ -209,7 +209,7 @@ public partial class MainWindow
     {
         foreach (var node in nodes)
         {
-            if (!node.IsFolder && node.IsSelected && node.Id.Length > 0)
+            if (node.Kind != PageTreeKind.Folder && node.IsSelected && node.Id.Length > 0)
                 pages.Add(node);
 
             if (node.Children.Count > 0)

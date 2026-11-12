@@ -110,7 +110,7 @@ public partial class MainWindow
     {
         foreach (var node in nodes)
         {
-            if (!node.IsFolder
+            if (node.Kind != PageTreeKind.Folder
                 && node.Id.Length > 0
                 && pending.TryGetValue(node.Id, out var rows))
             {
@@ -118,7 +118,6 @@ public partial class MainWindow
                 {
                     var child = new PageTreeNode
                     {
-                        IsFolder = false,
                         Kind = PageTreeKind.Overlay,
                         Name = row.SourceTitle + " overlay",
                         Parent = node,
@@ -145,7 +144,7 @@ public partial class MainWindow
     {
         foreach (var node in nodes)
         {
-            if (!node.IsFolder && node.Id.Length > 0 && !_overlayNodes.ContainsKey(node))
+            if (node.Kind != PageTreeKind.Folder && node.Id.Length > 0 && !_overlayNodes.ContainsKey(node))
             {
                 node.PropertyChanged -= OnPageNameChanged;
                 node.PropertyChanged += OnPageNameChanged;
@@ -161,7 +160,7 @@ public partial class MainWindow
         if (e.PropertyName != nameof(PageTreeNode.Name) || sender is not PageTreeNode page)
             return;
 
-        if (page.IsFolder || page.Id.Length == 0 || _overlayNodes.ContainsKey(page))
+        if (page.Kind == PageTreeKind.Folder || page.Id.Length == 0 || _overlayNodes.ContainsKey(page))
             return;
 
         if (PageTree.ItemsSource is not IEnumerable<PageTreeNode> roots)
@@ -258,7 +257,7 @@ public partial class MainWindow
             return;
 
         SelectOnly(child);
-        if (child.Parent is not PageTreeNode parent || parent.IsFolder || parent.Id.Length == 0)
+        if (child.Parent is not PageTreeNode parent || parent.Kind == PageTreeKind.Folder || parent.Id.Length == 0)
             return;
 
         var fullPath = TiffPath(parent.FilePath);

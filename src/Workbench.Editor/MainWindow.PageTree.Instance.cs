@@ -258,7 +258,6 @@ public partial class MainWindow
 
             var child = new PageTreeNode
             {
-                IsFolder = false,
                 Kind = PageTreeKind.Instance,
                 Name = InstanceToolName(item.Instance),
                 Parent = item.Page,
@@ -315,7 +314,7 @@ public partial class MainWindow
     {
         foreach (var node in nodes)
         {
-            if (!node.IsFolder && node.Id.Length > 0)
+            if (node.Kind != PageTreeKind.Folder && node.Id.Length > 0)
                 pages.Add(node);
 
             if (node.Children.Count > 0)

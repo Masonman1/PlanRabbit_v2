@@ -155,7 +155,7 @@ public partial class MainWindow
     {
         foreach (var node in nodes)
         {
-            if (node.IsFolder && node.Id == id)
+            if (node.Kind == PageTreeKind.Folder && node.Id == id)
                 return node;
 
             if (node.Children.Count == 0)
@@ -264,7 +264,7 @@ public partial class MainWindow
         parent.UpdateLayout();
         foreach (var item in parent.Items)
         {
-            if (item is not PageTreeNode node || !node.IsFolder || node.Id.Length == 0)
+            if (item is not PageTreeNode node || node.Kind != PageTreeKind.Folder || node.Id.Length == 0)
                 continue;
 
             if (parent.ItemContainerGenerator.ContainerFromItem(item) is not TreeViewItem container)
@@ -299,7 +299,7 @@ public partial class MainWindow
         parent.UpdateLayout();
         foreach (var item in parent.Items)
         {
-            if (item is not PageTreeNode node || !node.IsFolder)
+            if (item is not PageTreeNode node || node.Kind != PageTreeKind.Folder)
                 continue;
 
             if (parent.ItemContainerGenerator.ContainerFromItem(item) is not TreeViewItem container)

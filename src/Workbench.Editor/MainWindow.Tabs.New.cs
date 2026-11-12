@@ -24,7 +24,7 @@ public partial class MainWindow
 
     internal void OpenPageInNewTab(PageTreeNode node)
     {
-        if (node is null || node.IsFolder || node.IsPending || string.IsNullOrEmpty(node.Id))
+        if (node is null || node.Kind == PageTreeKind.Folder || node.IsPending || string.IsNullOrEmpty(node.Id))
             return;
 
         var fullPath = TiffPath(node.FilePath);

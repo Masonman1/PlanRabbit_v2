@@ -30,7 +30,7 @@ The template declares no `SharedSizeGroup`. `PageTree.ItemContainerStyle` collap
 
 `FillTreeRow` returns unless the node kind is overlay or instance and the five-column grid is absent. `FillOverlayColumns` and `FillInstanceColumns` then build the child row. `UseChildColumns` removes the name `Grid` and `NodeCluster` from the template host and adds the five-column grid described below. `AddChildTotal`, `AddChildSwatch`, and `AddChildVisible` add the total, swatch, and visibility toggle. The visibility toggle is the rightmost control. The overlay path adds one `Button` to `NodeSlot`. The instance path adds one `Image` to `NodeSlot`.
 
-`PlacePageVisible` in `src/Workbench.Editor/MainWindow.PageTree.cs` returns unless the kind is page, the node is not a folder, and `Id` is non-empty. `EnsurePageSheet` adds two column definitions and the `PageSheet` image to the name grid. `EnsurePageFace` adds `Grid` `PageFace` to `NodeRight`. `EnsurePageMarkup` adds `ToggleButton` `PageMarkup` to `PageFace`. `EnsurePageVisible` adds `ToggleButton` `PageVisible` to `PageFace`. `EnsurePageScale` adds `Image` `PageScale` to `PageFace`. Each `Ensure*` returns the existing named element on a later pass, so the second pass adds nothing.
+`PlacePageVisible` in `src/Workbench.Editor/MainWindow.PageTree.cs` returns unless the kind is page and `Id` is non-empty. `EnsurePageSheet` adds two column definitions and the `PageSheet` image to the name grid. `EnsurePageFace` adds `Grid` `PageFace` to `NodeRight`. `EnsurePageMarkup` adds `ToggleButton` `PageMarkup` to `PageFace`. `EnsurePageVisible` adds `ToggleButton` `PageVisible` to `PageFace`. `EnsurePageScale` adds `Image` `PageScale` to `PageFace`. Each `Ensure*` returns the existing named element on a later pass, so the second pass adds nothing.
 
 `ShowPageVisible`, `ShowPageMarkup`, `ShowPageScale`, and `ApplyPageFace` change checked state, icon content, and visibility. `ShowSlotButton` and `ShowOverlayScale` change the overlay slot button's visibility and the slot's `IsHitTestVisible`. `ApplyInstanceFace` and `PaintInstanceCluster` change the instance name, total text, swatch brush, visibility checked state, and start-stop icon. Those methods add nothing and remove nothing.
 
@@ -120,21 +120,6 @@ The search row is a grid under the toolbar with margin `4,4,4,4`: `TextBlock` "S
 
 Scan of the page-tree files changed since the three compatibility scans. The shared-column grid and the 16px icon faces are the current construction. The sites below still keep a second shape, a dead branch of the previous face, or a second apply of the same effect.
 
-## Folder flag writes Kind
-
-`PageTreeNode.IsFolder` in `src/Workbench.Editor/MainWindow.PageTree.cs` stores the folder flag and, when the value is true, assigns `PageTreeKind.Folder`. `Kind` is the discriminator for page, folder, overlay, and instance. The initializer comment states that a later `Kind` assignment in the same initializer replaces that write.
-
-`BeginNewFolder` in `src/Workbench.Editor/MainWindow.PageTree.Edit.cs` sets `IsFolder` true, `IsPending` true, and the parent fields. The new folder's `Kind` becomes `Folder` only through that initializer.
-
-These readers still classify a row with the flag:
-
-- `FindPage` in `MainWindow.PageTree.cs` returns the first node whose `IsFolder` is false and whose `Id` equals the page id.
-- `CollectInstancePages` in `MainWindow.PageTree.Instance.cs` adds every node whose `IsFolder` is false and whose `Id` is non-empty.
-- `CollectMarkedPages` in `MainWindow.PageTree.Select.cs` adds every selected node whose `IsFolder` is false and whose `Id` is non-empty.
-- `PageTreeRightClick` in `MainWindow.PageTree.Menu.cs` builds the folder menu when `IsFolder` is true. Overlay and instance rows take the other menu: Open in new tab, Open in window, Ungroup.
-
-`PlacePageVisible` and `PageVisibleClick` require both `Kind == Page` and `IsFolder` false. The flag and the enum are both written and both read. That is a dual write, and the flag remains the adapter that produces `Kind` for a folder built with the flag alone.
-
 ## Markup icon and click handlers on a collapsed button
 
 `ShowPageMarkup` in `MainWindow.PageTree.cs` chooses `Markup16.png` or `Markup16_Off.png`, passes that file to `ApplyPageFace`, and then sets the toggle's `Visibility` to collapsed. `ShowPageVisible` calls `ShowPageMarkup` for the `PageMarkup` toggle on every page-face refresh. `EnsurePageMarkup` wires `PageMarkupDown` and `PageMarkupClick`. `PageMarkupClick` sets `IsChecked` false and calls `ShowPageMarkup`. `PageMarkupDown` clears the page-tree press.
@@ -197,7 +182,7 @@ The summary grid is a second construction of that column pattern.
 
 `MainWindow.PageTree.Drag.cs` and `MainWindow.PageTree.DragMark.cs` read the item header and draw the drop mark.
 
-`MainWindow.PageTree.Expand.cs` and `MainWindow.PageTree.TabView.cs` expand and restore folders through `IsFolder`.
+`MainWindow.PageTree.Expand.cs` and `MainWindow.PageTree.TabView.cs` expand and restore folders whose `Kind` is `Folder`.
 
 `MainWindow.PageTree.OverlayHover.cs` sets `PageTreeHover.IsHot` and calls `ShowSlotButton`.
 
@@ -205,6 +190,6 @@ The summary grid is a second construction of that column pattern.
 
 ## Packet
 
-- One item-grid shape and one shared-size-scope apply. `PinPageTreeRow` keeps the three-column header reshape. `Grid.IsSharedSizeScope` is set on `PageTree` only in `UseChildColumns`.
-- Files: src/Workbench.Editor/MainWindow.PageTree.OverlaySlot.cs, src/Workbench.Editor/MainWindow.PageTree.cs, files.csv, .ai/HANDOFF.md, .ai/STATUS.md. files.csv was refreshed from src/ with bin/ and obj/ skipped. Unstaged icon bytes outside the allow list were left at their committed inventory rows.
+- Kind is the only discriminator. `IsFolder` is removed. Page, folder, overlay, and instance are classified with `PageTreeKind`.
+- Files: src/Workbench.Editor/MainWindow.PageTree.cs, src/Workbench.Editor/MainWindow.PageTree.Edit.cs, src/Workbench.Editor/MainWindow.PageTree.Instance.cs, src/Workbench.Editor/MainWindow.PageTree.Select.cs, src/Workbench.Editor/MainWindow.PageTree.Menu.cs, src/Workbench.Editor/MainWindow.PageTree.Expand.cs, src/Workbench.Editor/MainWindow.PageTree.TabView.cs, src/Workbench.Editor/MainWindow.PageTree.Drag.cs, src/Workbench.Editor/MainWindow.PageTree.Overlay.cs, src/Workbench.Editor/MainWindow.Tabs.New.cs, src/Workbench.Editor/Page/RotatePage.cs, .ai/HANDOFF.md, .ai/STATUS.md, files.csv. files.csv was refreshed from src/ with bin/ and obj/ skipped. Unstaged icon bytes outside the allow list were left at their committed inventory rows.
 - Deviation: none

@@ -126,7 +126,7 @@ public partial class MainWindow
 
     private void OpenClicked(PageTreeNode node)
     {
-        if (node.IsFolder || node.IsPending || string.IsNullOrEmpty(node.Id))
+        if (node.Kind == PageTreeKind.Folder || node.IsPending || string.IsNullOrEmpty(node.Id))
             return;
 
         var tab = SelectedSheetTab();
@@ -224,7 +224,7 @@ public partial class MainWindow
     private static int FolderInsertIndex(ObservableCollection<PageTreeNode> siblings)
     {
         var index = 0;
-        while (index < siblings.Count && siblings[index].IsFolder)
+        while (index < siblings.Count && siblings[index].Kind == PageTreeKind.Folder)
             index++;
 
         return index;
@@ -265,7 +265,6 @@ public partial class MainWindow
         {
             folders[group.Id] = new PageTreeNode
             {
-                IsFolder = true,
                 Kind = PageTreeKind.Folder,
                 Id = group.Id,
                 Name = group.Name ?? "",
@@ -295,7 +294,6 @@ public partial class MainWindow
         {
             var node = new PageTreeNode
             {
-                IsFolder = false,
                 Kind = PageTreeKind.Page,
                 Id = page.Id,
                 Name = page.Title ?? "",
@@ -321,7 +319,7 @@ public partial class MainWindow
     {
         foreach (var node in nodes)
         {
-            if (!node.IsFolder && node.Id == id)
+            if (node.Kind != PageTreeKind.Folder && node.Id == id)
                 return node;
 
             if (node.Children.Count == 0)
@@ -381,7 +379,6 @@ public partial class MainWindow
     {
         if (row.DataContext is not PageTreeNode node
             || node.Kind != PageTreeKind.Page
-            || node.IsFolder
             || node.Id.Length == 0)
             return;
 
@@ -554,7 +551,7 @@ public partial class MainWindow
             return;
 
         e.Handled = true;
-        if (page.Kind != PageTreeKind.Page || page.IsFolder || page.Id.Length == 0 || _pageTreeEdit is not null)
+        if (page.Kind != PageTreeKind.Page || page.Id.Length == 0 || _pageTreeEdit is not null)
         {
             ShowPageVisible(page, toggle);
             return;
@@ -850,23 +847,9 @@ public sealed class PageTreeNode : INotifyPropertyChanged
 
     private bool _searchShown = true;
 
-    private bool _isFolder;
-
     private PageTreeKind _kind = PageTreeKind.Page;
 
     public event PropertyChangedEventHandler? PropertyChanged;
-
-    public bool IsFolder
-    {
-        get => _isFolder;
-        init
-        {
-            _isFolder = value;
-            // Kind later in the same initializer replaces this.
-            if (value)
-                _kind = PageTreeKind.Folder;
-        }
-    }
 
     public PageTreeKind Kind
     {

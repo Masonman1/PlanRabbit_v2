@@ -126,7 +126,7 @@ public partial class MainWindow
         {
             foreach (var page in pages)
             {
-                if (page.IsFolder || page.Id.Length == 0)
+                if (page.Kind == PageTreeKind.Folder || page.Id.Length == 0)
                     continue;
 
                 int rotation;

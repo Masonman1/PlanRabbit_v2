@@ -124,23 +124,23 @@ src/Workbench.Editor/List/MainWindow.PageList.cs,31,730,GeometrySection,Page lis
 src/Workbench.Editor/List/MainWindow.PageListLength.cs,28,701,GeometrySection,Page-list length is the sum of that instance's sections on the open page
 src/Workbench.Editor/MainWindow.Overlay.cs,104,2742,Overlay,
 src/Workbench.Editor/MainWindow.PageBanner.cs,151,4121,Tool owner banner,
-src/Workbench.Editor/MainWindow.PageTree.Drag.cs,499,13898,,
+src/Workbench.Editor/MainWindow.PageTree.Drag.cs,499,14047,,
 src/Workbench.Editor/MainWindow.PageTree.DragMark.cs,115,3338,page-tree drop marker,
 src/Workbench.Editor/MainWindow.PageTree.DragScroll.cs,120,2944,page-tree drag edge-scroll,
-src/Workbench.Editor/MainWindow.PageTree.Edit.cs,196,4957,,
-src/Workbench.Editor/MainWindow.PageTree.Expand.cs,74,1738,expand and collapse,
-src/Workbench.Editor/MainWindow.PageTree.Instance.cs,810,24519,Page instance child,
-src/Workbench.Editor/MainWindow.PageTree.Menu.cs,142,3790,,
-src/Workbench.Editor/MainWindow.PageTree.Overlay.cs,577,16702,Page overlay child,
+src/Workbench.Editor/MainWindow.PageTree.Edit.cs,196,5041,,
+src/Workbench.Editor/MainWindow.PageTree.Expand.cs,74,1774,expand and collapse,
+src/Workbench.Editor/MainWindow.PageTree.Instance.cs,809,24503,Page instance child,
+src/Workbench.Editor/MainWindow.PageTree.Menu.cs,142,3884,,
+src/Workbench.Editor/MainWindow.PageTree.Overlay.cs,576,16734,Page overlay child,
 src/Workbench.Editor/MainWindow.PageTree.OverlayHover.cs,105,2856,Overlay hover,
 src/Workbench.Editor/MainWindow.PageTree.OverlaySlot.cs,440,14665,Overlay indent slot,
-src/Workbench.Editor/MainWindow.PageTree.Select.cs,267,6879,,
-src/Workbench.Editor/MainWindow.PageTree.TabView.cs,326,9189,,
-src/Workbench.Editor/MainWindow.PageTree.cs,958,26446,Page,Split MainWindow.PageTree.cs by concern. No behavior changes.
+src/Workbench.Editor/MainWindow.PageTree.Select.cs,267,6915,,
+src/Workbench.Editor/MainWindow.PageTree.TabView.cs,326,9244,,
+src/Workbench.Editor/MainWindow.PageTree.cs,941,26099,Page,Split MainWindow.PageTree.cs by concern. No behavior changes.
 src/Workbench.Editor/MainWindow.StatusBar.cs,143,4529,Job,OK closes New Job after the folder is created.
 src/Workbench.Editor/MainWindow.Tabs.Drag.cs,215,5975,sheet-tab reorder,
 src/Workbench.Editor/MainWindow.Tabs.Load.cs,183,5277,,Page show loads the raw 8-bit palette sidecar beside the TIFF.
-src/Workbench.Editor/MainWindow.Tabs.New.cs,38,920,,
+src/Workbench.Editor/MainWindow.Tabs.New.cs,38,939,,
 src/Workbench.Editor/MainWindow.Tabs.Paste.cs,82,2470,paste between sheets,
 src/Workbench.Editor/MainWindow.Tabs.cs,447,11901,,
 src/Workbench.Editor/MainWindow.xaml,474,27390,Page,Remove the Page Groups dialog and its menu item. The tree is the only tool.
@@ -154,7 +154,7 @@ src/Workbench.Editor/Page/LevelPage.cs,249,6475,,
 src/Workbench.Editor/Page/PageFitPan.cs,258,6458,Page,Opening a page fits the raster; middle mouse pans; double-click fits only for pan or no session; left button does not scroll
 src/Workbench.Editor/Page/Quarter.cs,16,321,Quarter,
 src/Workbench.Editor/Page/RenamePages.cs,228,6410,Page,"After a rename the page list shows the new title. The bottom-right frame is zoomed out by half. The dialog opens at the top left of the sheet, not the main window."
-src/Workbench.Editor/Page/RotatePage.cs,178,4684,Rotate and Batch Rotate,
+src/Workbench.Editor/Page/RotatePage.cs,178,4703,Rotate and Batch Rotate,
 src/Workbench.Editor/Page/SheetView.Invert.cs,62,1496,Invert on the page image,
 src/Workbench.Editor/Page/SheetView.LegendToggle.cs,72,1825,Page,The legend starts off
 src/Workbench.Editor/Page/SheetView.LevelStore.cs,35,766,Level angle store,

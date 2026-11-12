@@ -14,7 +14,7 @@ public partial class MainWindow
             return;
 
         var menu = new ContextMenu { PlacementTarget = item };
-        if (node.IsFolder)
+        if (node.Kind == PageTreeKind.Folder)
         {
             item.IsSelected = true;
             var add = new MenuItem { Header = "New Folder" };
@@ -47,7 +47,7 @@ public partial class MainWindow
 
     private void OpenPageInWindow(PageTreeNode node)
     {
-        if (node.IsFolder || node.IsPending || string.IsNullOrEmpty(node.Id))
+        if (node.Kind == PageTreeKind.Folder || node.IsPending || string.IsNullOrEmpty(node.Id))
             return;
 
         var frame = DecodeSheetFrame(TiffPath(node.FilePath));
@@ -59,7 +59,7 @@ public partial class MainWindow
 
     private void DeleteFolder(PageTreeNode node)
     {
-        if (!node.IsFolder)
+        if (node.Kind != PageTreeKind.Folder)
             return;
 
         if (!node.IsPending && node.Id.Length > 0)
@@ -81,7 +81,7 @@ public partial class MainWindow
         {
             foreach (var child in children)
             {
-                if (child.IsFolder)
+                if (child.Kind == PageTreeKind.Folder)
                     PlaceMoved(child, parent);
                 else
                     PlaceMoved(child, null);
@@ -97,7 +97,7 @@ public partial class MainWindow
 
     private void UngroupPage(PageTreeNode node)
     {
-        if (node.IsFolder || node.IsPending || node.Id.Length == 0)
+        if (node.Kind == PageTreeKind.Folder || node.IsPending || node.Id.Length == 0)
             return;
 
         try

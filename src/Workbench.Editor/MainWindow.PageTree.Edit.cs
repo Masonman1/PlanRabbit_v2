@@ -16,7 +16,7 @@ public partial class MainWindow
     {
         PageTreeNode? parent = null;
         if (PageTree.SelectedItem is PageTreeNode selected
-            && selected.IsFolder
+            && selected.Kind == PageTreeKind.Folder
             && !selected.IsPending)
         {
             parent = selected;
@@ -58,12 +58,12 @@ public partial class MainWindow
         if (PageTree.ItemsSource is not ObservableCollection<PageTreeNode> roots)
             return;
 
-        if (parent is not null && (!parent.IsFolder || parent.IsPending || parent.Id.Length == 0))
+        if (parent is not null && (parent.Kind != PageTreeKind.Folder || parent.IsPending || parent.Id.Length == 0))
             return;
 
         var node = new PageTreeNode
         {
-            IsFolder = true,
+            Kind = PageTreeKind.Folder,
             IsPending = true,
             Parent = parent,
             ParentId = parent?.Id ?? "",
@@ -90,7 +90,7 @@ public partial class MainWindow
 
     private void BeginRename(PageTreeNode node)
     {
-        if (!node.IsFolder)
+        if (node.Kind != PageTreeKind.Folder)
             return;
 
         if (_pageTreeEdit is not null && !ReferenceEquals(_pageTreeEdit, node))
@@ -107,7 +107,7 @@ public partial class MainWindow
 
     private void CommitEdit(PageTreeNode node)
     {
-        if (!node.IsFolder || !node.IsEditing)
+        if (node.Kind != PageTreeKind.Folder || !node.IsEditing)
             return;
 
         var name = (node.EditText ?? "").Trim();
