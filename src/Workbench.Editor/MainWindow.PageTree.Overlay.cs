@@ -209,24 +209,12 @@ public partial class MainWindow
         PlacePageVisible(row);
     }
 
-    private void ShowSlotButton(Border row)
-    {
-        var slot = NamedChild<Canvas>(row, "NodeSlot");
-        if (slot is null || slot.Children.Count != 1 || slot.Children[0] is not Button scale)
-            return;
-
-        if (row.DataContext is not PageTreeNode node)
-            return;
-
-        ShowOverlayScale(scale, row, node);
-    }
-
-    private static void ShowOverlayScale(Button scale, Border row, PageTreeNode node)
+    private static void ShowOverlayScale(Button scale, PageTreeNode node)
     {
         if (scale.Parent is not Canvas slot || slot.Tag is not double)
             return;
 
-        var show = node.IsSelected || PageTreeHover.GetIsHot(row);
+        var show = node.IsSelected;
         scale.Visibility = show ? Visibility.Visible : Visibility.Collapsed;
         slot.IsHitTestVisible = show;
     }

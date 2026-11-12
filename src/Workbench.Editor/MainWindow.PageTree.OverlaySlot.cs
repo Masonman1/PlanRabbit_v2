@@ -62,8 +62,7 @@ public partial class MainWindow
         FillTreeRow(row);
         if (!_nodeSlotWatch.Add(row))
         {
-            if (AlignNodeSlot(row))
-                ShowSlotButton(row);
+            AlignNodeSlot(row);
             return;
         }
 
@@ -75,7 +74,6 @@ public partial class MainWindow
                 return;
 
             row.LayoutUpdated -= align;
-            ShowSlotButton(row);
         };
         unload = (_, _) =>
         {
@@ -91,10 +89,7 @@ public partial class MainWindow
         row.Unloaded += unload;
         row.LayoutUpdated += align;
         if (AlignNodeSlot(row))
-        {
             row.LayoutUpdated -= align;
-            ShowSlotButton(row);
-        }
     }
 
     private void FillTreeRow(Border row)
@@ -150,11 +145,9 @@ public partial class MainWindow
         node.PropertyChanged += (_, args) =>
         {
             if (args.PropertyName == nameof(PageTreeNode.IsSelected))
-                ShowOverlayScale(scale, row, node);
+                ShowOverlayScale(scale, node);
         };
         row.PreviewMouseLeftButtonDown += OnOverlayRowDown;
-        if (slot.Tag is double)
-            ShowOverlayScale(scale, row, node);
 
         AddChildTotal(shared, "");
         overlay.Swatch = AddChildSwatch(shared, node, overlay.Color, OverlayColorClick);

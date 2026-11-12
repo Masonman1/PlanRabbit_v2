@@ -25,12 +25,6 @@ public partial class MainWindow
 
         if (row is not null)
             PageTreeHover.SetIsHot(row, true);
-
-        if (previous is not null)
-            ShowSlotButton(previous);
-
-        if (row is not null)
-            ShowSlotButton(row);
     }
 
     private Border? RowAtHover(Point point)

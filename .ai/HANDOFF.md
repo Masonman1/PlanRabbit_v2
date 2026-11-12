@@ -24,7 +24,7 @@ The template declares no `SharedSizeGroup`. `PageTree.ItemContainerStyle` collap
 
 `PinPageTreeRow` in `src/Workbench.Editor/MainWindow.PageTree.OverlaySlot.cs` walks from `NodeRow` to its `TreeViewItem`. On each `Border` named `Bd` it sets `Grid.ColumnSpan` to 2. On each `ContentPresenter` it sets `HorizontalAlignment` to stretch. On the item's first visual child, when that child is a `Grid` with at least three columns, it sets column 1 to star and column 2 to 0. It adds nothing and removes nothing.
 
-`WatchNodeSlot` in the same file calls `EnsureInstanceTree`, then `FillTreeRow`. The first time it sees a row it stores the row, subscribes `LayoutUpdated` and `Unloaded`, and calls `AlignNodeSlot`. A later pass calls `AlignNodeSlot` again and, when that returns true, `ShowSlotButton`.
+`WatchNodeSlot` in the same file calls `EnsureInstanceTree`, then `FillTreeRow`. The first time it sees a row it stores the row, subscribes `LayoutUpdated` and `Unloaded`, and calls `AlignNodeSlot`. A later pass calls `AlignNodeSlot` again.
 
 `AlignNodeSlot` finds `NodeSlot` and the row's `TreeViewItem`. The anchor is that item's parent `TreeViewItem`, or the item itself when it has no parent item. `TryExpanderColumn` reads the template part named `Expander` and takes column 0 of that expander's parent grid. The slot width becomes that column's `ActualWidth`, the slot height becomes the row height, and the slot's left margin becomes the expander column's X in the row's coordinates. `Tag` becomes that width. `FitSlotButton`, when the slot has one child, sets that child to 16 by 16, `Canvas.Left` 0, and `Canvas.Top` so the 16-pixel child is centered in the slot. These methods add nothing and remove nothing.
 
@@ -32,9 +32,9 @@ The template declares no `SharedSizeGroup`. `PageTree.ItemContainerStyle` collap
 
 `PlacePageVisible` in `src/Workbench.Editor/MainWindow.PageTree.cs` returns unless the kind is page and `Id` is non-empty. `EnsurePageSheet` adds two column definitions and the `PageSheet` image to the name grid. `EnsurePageFace` adds `Grid` `PageFace` to `NodeRight`. `EnsurePageVisible` adds `ToggleButton` `PageVisible` to `PageFace`. `EnsurePageScale` adds `Image` `PageScale` to `PageFace`. Each `Ensure*` returns the existing named element on a later pass, so the second pass adds nothing.
 
-`ShowPageVisible`, `ShowPageScale`, and `ApplyPageFace` change checked state, icon content, and visibility. `ShowSlotButton` and `ShowOverlayScale` change the overlay slot button's visibility and the slot's `IsHitTestVisible`. `ApplyInstanceFace` and `PaintInstanceCluster` change the instance name, total text, swatch brush, visibility checked state, and start-stop icon. `ApplyPageOverlays` sets `OverlayNodeInfo.VisibleToggle.IsChecked` from `Visible`. `ApplyOverlayColor` sets the overlay swatch through `ListRowFormat.Swatch`. Those methods add nothing and remove nothing.
+`ShowPageVisible`, `ShowPageScale`, and `ApplyPageFace` change checked state, icon content, and visibility. `ShowOverlayScale` changes the overlay slot button's visibility and the slot's `IsHitTestVisible`. `ApplyInstanceFace` and `PaintInstanceCluster` change the instance name, total text, swatch brush, visibility checked state, and start-stop icon. `ApplyPageOverlays` sets `OverlayNodeInfo.VisibleToggle.IsChecked` from `Visible`. `ApplyOverlayColor` sets the overlay swatch through `ListRowFormat.Swatch`. Those methods add nothing and remove nothing.
 
-`MainWindow.PageTree.Drag.cs`, `MainWindow.PageTree.DragMark.cs`, `MainWindow.PageTree.Edit.cs`, `MainWindow.PageTree.Expand.cs`, `MainWindow.PageTree.Select.cs`, `MainWindow.PageTree.TabView.cs`, and `MainWindow.PageTree.Menu.cs` read `TreeViewItem` containers or set `IsExpanded`. They do not add or remove header elements. `MainWindow.PageTree.OverlayHover.cs` sets `PageTreeHover.IsHot` and calls `ShowSlotButton`. It adds nothing and removes nothing.
+`MainWindow.PageTree.Drag.cs`, `MainWindow.PageTree.DragMark.cs`, `MainWindow.PageTree.Edit.cs`, `MainWindow.PageTree.Expand.cs`, `MainWindow.PageTree.Select.cs`, `MainWindow.PageTree.TabView.cs`, and `MainWindow.PageTree.Menu.cs` read `TreeViewItem` containers or set `IsExpanded`. They do not add or remove header elements. `MainWindow.PageTree.OverlayHover.cs` sets `PageTreeHover.IsHot`. It adds nothing and removes nothing.
 
 Folder rows receive `PinPageTreeRow` and an empty aligned `NodeSlot`. `FillTreeRow` and `PlacePageVisible` both return, so the header stays the template.
 
@@ -59,7 +59,7 @@ Overlay and instance rows take the same column rebuild. `UseChildColumns` remove
 
 The indent-slot control is the single child of `Canvas` `NodeSlot`. `AlignNodeSlot` places that canvas on the parent `TreeViewItem`'s expander column (the row's own expander column when the row is a root).
 
-- Overlay: a `Button`, 16 by 16, `ListRowFormat.PlainButton`, content `ListRowFormat.Icon("ScaledPage16.png")`, `Tag` the node, `Click` `OverlayScaleRowClick`. It is created collapsed. `ShowOverlayScale` sets it visible when the node is selected or `PageTreeHover.IsHot` is true, and then sets the slot `IsHitTestVisible` to that same flag. The slot `Tag` must already be a double, which `AlignNodeSlot` writes.
+- Overlay: a `Button`, 16 by 16, `ListRowFormat.PlainButton`, content `ListRowFormat.Icon("ScaledPage16.png")`, `Tag` the node, `Click` `OverlayScaleRowClick`. It is created collapsed. `FillOverlayColumns` calls `ShowOverlayScale` from the node's `PropertyChanged` when `IsSelected` changes. That is the only caller. `ShowOverlayScale` sets the button visible when the node is selected, and then sets the slot `IsHitTestVisible` to that same flag. The slot `Tag` must already be a double, which `AlignNodeSlot` writes.
 - Instance: an `Image` from `ListRowFormat.Icon("OnOffGreen16.png")`, `Tag` the node, hit-test visible, `PreviewMouseLeftButtonDown` `OnInstanceStartStopClick`. `FillInstanceColumns` sets the slot `IsHitTestVisible` true. `ApplyInstanceFace` switches the source to `OnOffRed16.png` when `ArmedOnPage` is true, and back to `OnOffGreen16.png` otherwise.
 
 The badge is a `Border` in shared column 0, hit-test invisible, margin `0,0,4,0`, holding one image. Overlay uses `Overlay16.png`. Instance uses `Linear16.png`.
@@ -133,14 +133,6 @@ The summary grid is a second construction of that column pattern.
 
 `AddChildVisible` in `MainWindow.PageTree.OverlaySlot.cs` and the summary toggle in `ListRowFormat.Row` assign `IconToggle` and also set `BorderThickness` 0, `BorderBrush` transparent, `Background` transparent, and `Padding` 0. The style is the face. Those property sets are the earlier borderless-button construction, and this template ignores them. `PageFaceToggle` in `MainWindow.PageTree.cs` assigns `IconToggle` and does not set those properties.
 
-## Overlay scale button has two show hooks
-
-`FillOverlayColumns` in `MainWindow.PageTree.OverlaySlot.cs` subscribes to the node's `PropertyChanged` and, when `IsSelected` changes, calls `ShowOverlayScale`.
-
-`ShowSlotButton` in `MainWindow.PageTree.Overlay.cs` calls `ShowOverlayScale` when the slot's single child is a `Button`. `WatchNodeSlot` calls `ShowSlotButton` after the slot aligns. `SetHotRow` in `MainWindow.PageTree.OverlayHover.cs` calls `ShowSlotButton` for the previous hot row and the new hot row.
-
-`ShowOverlayScale` shows the button when the node is selected or the row is hot. Selection reaches that method from the property handler. Hover reaches it from `ShowSlotButton`. That is a second hook for one visibility effect.
-
 ## Start/stop icon page falls through to ScalePageId
 
 `ActiveInstancePage` in `MainWindow.PageTree.Instance.cs` returns `LastPage.ShownPage()` when that string is non-empty, and otherwise returns `Sheet.ScalePageId()`. `ArmedOnPage` uses that id. `ApplyInstanceFace` uses `ArmedOnPage` to choose `OnOffRed16.png` or `OnOffGreen16.png`.
@@ -161,12 +153,12 @@ The summary grid is a second construction of that column pattern.
 
 `MainWindow.PageTree.Expand.cs` and `MainWindow.PageTree.TabView.cs` expand and restore folders whose `Kind` is `Folder`.
 
-`MainWindow.PageTree.OverlayHover.cs` sets `PageTreeHover.IsHot` and calls `ShowSlotButton`.
+`MainWindow.PageTree.OverlayHover.cs` sets `PageTreeHover.IsHot`.
 
 `src/Workbench.Editor/Scale/SheetView.Scale.cs` writes `PageScale` and calls `ShowPageVisible` for that page id. `ShowPageVisible` runs `ShowPageScale`.
 
 ## Packet
 
-- One visibility-toggle apply and one swatch brush. Overlay rows store `VisibleToggle` on `OverlayNodeInfo`. `ApplyPageOverlays` sets that toggle's `IsChecked`. `SetVisibleToggle` is gone. `OverlaySwatchBrush` is gone. Child and summary swatches use `ListRowFormat.Swatch`.
-- Files: src/Workbench.Editor/MainWindow.PageTree.Overlay.cs, src/Workbench.Editor/MainWindow.PageTree.OverlaySlot.cs, src/Workbench.Editor/MainWindow.PageTree.Instance.cs, .ai/HANDOFF.md, .ai/STATUS.md, files.csv. files.csv was refreshed from src/ with bin/ and obj/ skipped. Unstaged icon bytes outside the allow list were left at their committed inventory rows.
+- Overlay scale button has one show hook. The selection PropertyChanged path calls ShowOverlayScale. ShowSlotButton is gone. Hover does not call it.
+- Files: src/Workbench.Editor/MainWindow.PageTree.OverlaySlot.cs, src/Workbench.Editor/MainWindow.PageTree.Overlay.cs, src/Workbench.Editor/MainWindow.PageTree.OverlayHover.cs, .ai/HANDOFF.md, .ai/STATUS.md, files.csv. files.csv was refreshed from src/ with bin/ and obj/ skipped. Unstaged icon bytes outside the allow list were left at their committed inventory rows.
 - Deviation: none
