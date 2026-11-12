@@ -50,7 +50,7 @@ The markup button, visibility button, and scaled badge are children of `Grid` `P
 
 - Column 0, pixel width `PageFaceGap + PageFaceButton` (24). `ToggleButton` `PageMarkup`, 16 by 16, margin 0, `ListRowFormat.IconToggle`, column 0, horizontally and vertically centered. The 16 px button is centered in the column. `ShowPageMarkup` sets its content to `Markup16.png` when checked and `Markup16_Off.png` when unchecked, then sets `Visibility` to collapsed. `PageMarkupClick` sets `IsChecked` false and calls `ShowPageMarkup`. The column keeps its width while the button is collapsed.
 - Column 1, pixel width `PageFaceGap + PageFaceButton` (24), no shared-size group. `ToggleButton` `PageVisible`, 16 by 16, margin 0, `ListRowFormat.IconToggle`, column 1, horizontally and vertically centered. The 16 px button is centered in the column. `IconToggle` centers its `ContentPresenter`. `ShowPageVisible` checks it when `PageChildrenShown` is true, sets the content to `Page_Visibility16.png` when checked and `Converted16_Off.png` when unchecked, and sets `Visibility` to visible when `page.Children.Count > 0` and collapsed otherwise.
-- Column 2, pixel width `PageFaceGap + PageFaceButton` (24), no shared-size group. `Image` `PageScale`, source `Scaled16.png`, 16 by 16, margin 0, horizontally and vertically centered, column 2. `ShowPageScale` sets `Visibility` to visible when `PageStore.TryScale` returns true for the page id, and collapsed otherwise. The column keeps its width while the image is collapsed.
+- Column 2, pixel width `PageFaceGap + PageFaceButton` (24), no shared-size group. `Image` `PageScale`, source `Scaled16.png`, 16 by 16, margin 0, horizontally and vertically centered, column 2. `ShowPageScale` sets `Visibility` to visible when `PageStore.TryScale` returns true for the page id, and collapsed otherwise. The column keeps its width while the image is collapsed. After `SheetView.Scale` writes `PageScale`, it calls `ShowPageVisible` for that page id, which runs `ShowPageScale`.
 
 `NodeSlot` on a page row has no child. `AlignNodeSlot` still sizes it to the anchor expander column.
 
@@ -118,6 +118,6 @@ The search row is a grid under the toolbar with margin `4,4,4,4`: `TextBlock` "S
 
 ## Packet
 
-- Padding added to Pages header, toolbar, and search. The header grid margin is `4,4,4,0`. The toolbar margin is `4,4,4,0`. The search grid margin is `4,4,4,4`. The 8 px gaps between toolbar buttons stay.
-- Files: src/Workbench.Editor/MainWindow.xaml, files.csv, .ai/HANDOFF.md, .ai/STATUS.md
+- Scaled badge appears immediately after scale is set. After the PageScale write succeeds, SheetView.Scale calls ShowPageVisible for that page id, and that runs ShowPageScale.
+- Files: src/Workbench.Editor/Scale/SheetView.Scale.cs, src/Workbench.Editor/MainWindow.PageTree.cs, files.csv, .ai/HANDOFF.md, .ai/STATUS.md
 - Deviation: none

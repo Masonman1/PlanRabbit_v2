@@ -1,4 +1,4 @@
-Last completed: Padding added to Pages header, toolbar, and search.
+Last completed: Scaled badge appears immediately after scale is set.
 Next allowed: wait for Jim
-Files: src/Workbench.Editor/MainWindow.xaml, files.csv, .ai/HANDOFF.md, .ai/STATUS.md
+Files: src/Workbench.Editor/Scale/SheetView.Scale.cs, src/Workbench.Editor/MainWindow.PageTree.cs, files.csv, .ai/HANDOFF.md, .ai/STATUS.md
 Deviation: none

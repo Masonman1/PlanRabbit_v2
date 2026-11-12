@@ -634,6 +634,18 @@ public partial class MainWindow
         }
     }
 
+    internal void ShowPageVisible(string pageId)
+    {
+        if (pageId.Length == 0 || PageTree.ItemsSource is not IEnumerable<PageTreeNode> roots)
+            return;
+
+        var page = FindPage(roots, pageId);
+        if (page is null || page.Kind != PageTreeKind.Page || !_pageVisible.TryGetValue(page, out var toggle))
+            return;
+
+        ShowPageVisible(page, toggle);
+    }
+
     private void ShowPageVisible(PageTreeNode page, ToggleButton toggle)
     {
         var shown = PageChildrenShown(page);

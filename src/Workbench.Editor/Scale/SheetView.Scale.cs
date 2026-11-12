@@ -1,3 +1,4 @@
+using System.Windows;
 using Workbench.Data;
 
 namespace Workbench.Editor;
@@ -10,6 +11,8 @@ public partial class SheetView
     {
         new PageStore().Scale(currentPageId, feetPerPaperInch, ScaleCaption(currentPageId));
         _feetPerPaperInchByPage[currentPageId] = feetPerPaperInch;
+        if (Application.Current?.MainWindow is MainWindow host)
+            host.ShowPageVisible(currentPageId);
     }
 
     public double FeetPerPaperInch(string pageId)

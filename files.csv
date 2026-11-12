@@ -136,7 +136,7 @@ src/Workbench.Editor/MainWindow.PageTree.OverlayHover.cs,105,2856,Overlay hover,
 src/Workbench.Editor/MainWindow.PageTree.OverlaySlot.cs,442,14801,Overlay indent slot,
 src/Workbench.Editor/MainWindow.PageTree.Select.cs,267,6879,,
 src/Workbench.Editor/MainWindow.PageTree.TabView.cs,326,9189,,
-src/Workbench.Editor/MainWindow.PageTree.cs,947,26104,Page,Split MainWindow.PageTree.cs by concern. No behavior changes.
+src/Workbench.Editor/MainWindow.PageTree.cs,959,26497,Page,Split MainWindow.PageTree.cs by concern. No behavior changes.
 src/Workbench.Editor/MainWindow.StatusBar.cs,143,4529,Job,OK closes New Job after the folder is created.
 src/Workbench.Editor/MainWindow.Tabs.Drag.cs,215,5975,sheet-tab reorder,
 src/Workbench.Editor/MainWindow.Tabs.Load.cs,183,5277,,Page show loads the raw 8-bit palette sidecar beside the TIFF.
@@ -204,7 +204,7 @@ src/Workbench.Editor/Record/SheetView.GeometryRecordTyped.cs,223,6351,GeometryDr
 src/Workbench.Editor/Record/SheetView.RecordingState.cs,153,3784,RecordingState,
 src/Workbench.Editor/Scale/CalibrateDialog.cs,85,2276,calibrate dialog,
 src/Workbench.Editor/Scale/ScalePresets.cs,228,7505,PageScale,Scale menu lists Architectural Engineer and Ratio presets; calibrate dialog accepts digits and a fraction
-src/Workbench.Editor/Scale/SheetView.Scale.cs,42,1151,PageScale,Page scale is set on the current page only
+src/Workbench.Editor/Scale/SheetView.Scale.cs,45,1286,PageScale,Page scale is set on the current page only
 src/Workbench.Editor/Scale/SheetView.ScaleCalibrate.cs,112,3067,PageScale,Calibrate is two clicks then an entered length; stored rate is entered feet divided by paper inches
 src/Workbench.Editor/Scale/SheetView.ScaleStore.cs,19,491,Page rate store,
 src/Workbench.Editor/Select/SheetView.ClosestOnEdge.cs,26,621,ClosestOnEdge,
