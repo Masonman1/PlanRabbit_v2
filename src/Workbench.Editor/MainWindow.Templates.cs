@@ -1,3 +1,4 @@
+using System.Collections;
 using System.Data.Common;
 using System.IO;
 using System.Windows;
@@ -16,6 +17,8 @@ public partial class MainWindow
     private string _templateRenameName = "";
 
     private TabItem? _templateRenameItem;
+
+    private bool _templateTabsApplied;
 
     private void TemplatesRibbonChanged(object sender, SelectionChangedEventArgs e)
     {
@@ -37,10 +40,7 @@ public partial class MainWindow
 
     private void TemplatesLinearClick(object sender, RoutedEventArgs e)
     {
-        var item = TemplateTabs.SelectedItem as TabItem;
-        if (item is null)
-            item = AddTemplateTab();
-
+        var item = CustomTemplateTab();
         if (item.Content is not SlotTreeView tree)
             return;
 
@@ -49,10 +49,7 @@ public partial class MainWindow
         {
             copy = new AppCatalog().CopyDefaultLinear();
         }
-        catch (Exception error) when (error is InvalidOperationException
-            or IOException
-            or ArgumentException
-            or DbException)
+        catch (Exception error) when (TemplateCatalogFault(error))
         {
             return;
         }
@@ -63,11 +60,41 @@ public partial class MainWindow
             Id = copy.Id,
             Tag = copy
         });
+        TemplateTabs.SelectedItem = item;
+        SaveCustomTemplateTabs();
     }
 
     private void TemplateTabsLoaded(object sender, RoutedEventArgs e)
     {
-        if (TemplateTabs.Items.Count == 0)
+        if (_templateTabsApplied)
+            return;
+
+        _templateTabsApplied = true;
+        ApplyTemplateTabs();
+    }
+
+    private void ApplyTemplateTabs()
+    {
+        TemplateTabsState state;
+        try
+        {
+            state = new AppCatalog().ReadTemplateTabs();
+        }
+        catch (Exception error) when (TemplateCatalogFault(error))
+        {
+            return;
+        }
+
+        TemplateTabs.Items.Clear();
+        foreach (var tab in state.Tabs)
+        {
+            if (tab.IsDefaults && !state.ShowDefaults)
+                continue;
+
+            TemplateTabs.Items.Add(MakeTemplateTab(tab));
+        }
+
+        if (!HasCustomTemplateTab())
             AddTemplateTab();
     }
 
@@ -108,10 +135,17 @@ public partial class MainWindow
         };
         var add = new MenuItem { Header = "New tab" };
         add.Click += (_, _) => AddTemplateTab();
-        var rename = new MenuItem { Header = "Rename" };
-        rename.Click += (_, _) => _templateRenameItem = item;
         menu.Items.Add(add);
-        menu.Items.Add(rename);
+        if (!IsDefaultsTab(item))
+        {
+            var rename = new MenuItem { Header = "Rename" };
+            rename.Click += (_, _) => _templateRenameItem = item;
+            var delete = new MenuItem { Header = "Delete" };
+            delete.Click += (_, _) => DeleteTemplateTab(item);
+            menu.Items.Add(rename);
+            menu.Items.Add(delete);
+        }
+
         menu.Closed += (_, _) =>
         {
             if (_templateRenameItem is null)
@@ -126,19 +160,29 @@ public partial class MainWindow
 
     private TabItem AddTemplateTab()
     {
-        var item = new TabItem
+        var item = MakeTemplateTab(new TemplateTabRecord
         {
-            Header = TemplateTitle("Templates"),
-            Content = new SlotTreeView()
-        };
+            Id = Guid.NewGuid().ToString("N"),
+            Name = "Templates"
+        });
         TemplateTabs.Items.Add(item);
         TemplateTabs.SelectedItem = item;
+        SaveCustomTemplateTabs();
         return item;
+    }
+
+    private void DeleteTemplateTab(TabItem item)
+    {
+        if (IsDefaultsTab(item))
+            return;
+
+        TemplateTabs.Items.Remove(item);
+        SaveCustomTemplateTabs();
     }
 
     private void BeginTemplateRename(TabItem item)
     {
-        if (item.Header is TextBox)
+        if (IsDefaultsTab(item) || item.Header is TextBox)
             return;
 
         _templateRenameName = TemplateHeaderText(item);
@@ -185,11 +229,196 @@ public partial class MainWindow
         if (box.Tag is not TabItem item || !ReferenceEquals(item.Header, box))
             return;
 
+        if (IsDefaultsTab(item))
+        {
+            item.Header = TemplateTitle(AppCatalog.DefaultsTabName);
+            return;
+        }
+
         var name = cancel ? _templateRenameName : (box.Text ?? "").Trim();
         if (name.Length == 0)
             name = _templateRenameName;
 
         item.Header = TemplateTitle(name);
+        SaveCustomTemplateTabs();
+    }
+
+    private TabItem CustomTemplateTab()
+    {
+        if (TemplateTabs.SelectedItem is TabItem selected && !IsDefaultsTab(selected))
+            return selected;
+
+        foreach (TabItem item in TemplateTabs.Items)
+        {
+            if (!IsDefaultsTab(item))
+                return item;
+        }
+
+        return AddTemplateTab();
+    }
+
+    private bool HasCustomTemplateTab()
+    {
+        foreach (TabItem item in TemplateTabs.Items)
+        {
+            if (!IsDefaultsTab(item))
+                return true;
+        }
+
+        return false;
+    }
+
+    private TabItem MakeTemplateTab(TemplateTabRecord tab)
+    {
+        var defaults = tab.IsDefaults;
+        var tree = new SlotTreeView();
+        FillTemplateTree(tree, tab.Items);
+        if (!defaults)
+            tree.Moved += TemplateItemsMoved;
+
+        return new TabItem
+        {
+            Header = TemplateTitle(defaults ? AppCatalog.DefaultsTabName : tab.Name),
+            Tag = new TemplateTabMark { Id = tab.Id, IsDefaults = defaults },
+            Content = tree
+        };
+    }
+
+    private void TemplateItemsMoved(object? sender, SlotMoveArgs e)
+    {
+        SaveCustomTemplateTabs();
+    }
+
+    private void SaveCustomTemplateTabs()
+    {
+        var tabs = new List<TemplateTabRecord>();
+        var order = 1;
+        foreach (TabItem item in TemplateTabs.Items)
+        {
+            if (item.Tag is not TemplateTabMark mark || mark.IsDefaults)
+                continue;
+
+            var record = new TemplateTabRecord
+            {
+                Id = mark.Id,
+                Name = TemplateHeaderText(item),
+                SortOrder = order
+            };
+            if (item.Content is SlotTreeView tree)
+                CollectTemplateItems(tree.Items, "", record.Items);
+
+            tabs.Add(record);
+            order++;
+        }
+
+        try
+        {
+            new AppCatalog().SaveCustomTemplateTabs(tabs);
+        }
+        catch (Exception error) when (TemplateCatalogFault(error))
+        {
+        }
+    }
+
+    private static void FillTemplateTree(SlotTreeView tree, IReadOnlyList<TemplateTabItemRecord> items)
+    {
+        var nodes = new Dictionary<string, SlotItem>(StringComparer.Ordinal);
+        var rows = new List<TemplateTabItemRecord>();
+        foreach (var item in items)
+        {
+            var id = item.ToolId.Length > 0 ? item.ToolId : item.FolderId;
+            if (id.Length == 0 || nodes.ContainsKey(id))
+                continue;
+
+            if (item.ToolId.Length > 0 && item.Tool is null)
+                continue;
+
+            var node = new SlotItem { Id = id };
+            if (item.ToolId.Length > 0)
+            {
+                node.Name = item.Tool!.Name;
+                node.Tag = item.Tool;
+            }
+            else
+            {
+                node.Folder = true;
+                node.Name = item.Name ?? "";
+            }
+
+            nodes.Add(id, node);
+            rows.Add(item);
+        }
+
+        rows.Sort(CompareTemplateItem);
+        foreach (var item in rows)
+        {
+            var id = item.ToolId.Length > 0 ? item.ToolId : item.FolderId;
+            if (!nodes.TryGetValue(id, out var node))
+                continue;
+
+            if (item.ParentId.Length > 0 && nodes.TryGetValue(item.ParentId, out var parent))
+            {
+                node.Parent = parent;
+                parent.Children.Add(node);
+                continue;
+            }
+
+            if (item.ParentId.Length > 0)
+                continue;
+
+            tree.Items.Add(node);
+        }
+    }
+
+    private static void CollectTemplateItems(IList nodes, string parentId, List<TemplateTabItemRecord> into)
+    {
+        var order = 0;
+        foreach (var entry in nodes)
+        {
+            if (entry is not SlotItem node || node.IsPending || node.Id.Length == 0)
+                continue;
+
+            var row = new TemplateTabItemRecord
+            {
+                ParentId = parentId,
+                SortOrder = order
+            };
+            if (node.Folder)
+            {
+                row.FolderId = node.Id;
+                row.Name = node.Name ?? "";
+            }
+            else
+            {
+                row.ToolId = node.Id;
+            }
+
+            into.Add(row);
+            order++;
+            CollectTemplateItems(node.Children, node.Id, into);
+        }
+    }
+
+    private static int CompareTemplateItem(TemplateTabItemRecord left, TemplateTabItemRecord right)
+    {
+        var parent = string.Compare(left.ParentId, right.ParentId, StringComparison.Ordinal);
+        if (parent != 0)
+            return parent;
+
+        return left.SortOrder.CompareTo(right.SortOrder);
+    }
+
+    private static bool IsDefaultsTab(TabItem item)
+    {
+        return item.Tag is TemplateTabMark mark && mark.IsDefaults;
+    }
+
+    private static bool TemplateCatalogFault(Exception error)
+    {
+        return error is InvalidOperationException
+            or IOException
+            or ArgumentException
+            or DbException;
     }
 
     private static string TemplateHeaderText(TabItem item)
@@ -223,5 +452,12 @@ public partial class MainWindow
         }
 
         return null;
+    }
+
+    private sealed class TemplateTabMark
+    {
+        public string Id { get; set; } = "";
+
+        public bool IsDefaults { get; set; }
     }
 }

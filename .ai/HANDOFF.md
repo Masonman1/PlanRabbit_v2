@@ -155,6 +155,6 @@ The summary grid is a second construction of that column pattern.
 
 ## Packet
 
-- Instance start/stop and overlay scale marks in the left-tree indent slot stay hidden until the row is hovered, using the same ShowOnHover path the right-panel custom-tool start button already uses.
-- Files: src/Workbench.Editor/MainWindow.PageTree.OverlaySlot.cs, src/Workbench.Editor/MainWindow.PageTree.Instance.cs, files.csv, .ai/STATUS.md, .ai/HANDOFF.md
+- Persist Templates sub-tabs. One protected Defaults tab cannot be renamed or deleted and is hidden unless the Preference show-defaults-tab is 1. Factory Linear is seeded on first run and appears in the Defaults tab when that tab is shown. Custom tabs, their titles, order, and the tools under them survive restart. Owner is src/Workbench.Data/AppCatalog.cs. Callers in src/Workbench.Editor/MainWindow.Templates.cs are ApplyTemplateTabs, AddTemplateTab, FinishTemplateRename, DeleteTemplateTab, TemplatesLinearClick, and TemplateItemsMoved. TemplatesLinearClick calls CopyDefaultLinear in src/Workbench.Data/AppCatalog.Scaffold.cs.
+- Files: SCHEMA.md, src/Workbench.Data/AppCatalog.cs, src/Workbench.Editor/MainWindow.Templates.cs, files.csv, .ai/STATUS.md, .ai/HANDOFF.md
 - Deviation: none

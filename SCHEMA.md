@@ -237,6 +237,7 @@ A missing key uses the hard-coded default and does not insert a row.
 Snap key is snap-points. Missing or any text other than 0 means on.
 Invert key is invert. Missing or any text other than 1 means off.
 Last store key is last-store. A missing key means %LocalAppData%\PlanRabbit\Jobs.
+Show defaults tab key is show-defaults-tab. Missing or any text other than 1 means off.
 
 ## Store
 
@@ -266,6 +267,31 @@ First finish copies these rows once into GeometryBag. No live push. A later edit
 - PropertyKey TEXT NOT NULL
 - Value TEXT NOT NULL
 - PRIMARY KEY (ToolId, PropertyKey)
+
+## TemplateTab
+
+Templates sub-tabs. Id stays the same for the life of the tab. IsDefaults is 1 on the Defaults tab and 0 on a custom tab. The Defaults name is Defaults. That tab is not renamed or deleted. It is shown only when Preference show-defaults-tab is 1. SortOrder is the tab order.
+
+- Id TEXT NOT NULL PRIMARY KEY
+- Name TEXT NOT NULL
+- IsDefaults INTEGER NOT NULL
+- SortOrder INTEGER NOT NULL
+
+The Defaults tab is inserted when no IsDefaults row exists. Id is defaults. Name is Defaults. IsDefaults is 1. SortOrder is 0.
+
+## TemplateTabItem
+
+One tool or one folder under a TemplateTab. A tool row sets ToolId and leaves FolderId empty. A folder row sets FolderId and leaves ToolId empty. Name is the folder title and is empty on a tool row. The tool title is ToolTemplate.Name. ParentId empty is a root. A child sets ParentId to its parent FolderId. SortOrder is the order among siblings.
+
+- TabId TEXT NOT NULL
+- ToolId TEXT NOT NULL
+- FolderId TEXT NOT NULL
+- Name TEXT NOT NULL
+- ParentId TEXT NOT NULL
+- SortOrder INTEGER NOT NULL
+- PRIMARY KEY (TabId, ToolId, FolderId)
+
+The factory Linear tool is placed on the Defaults tab when that ToolId is missing there. ToolId is linear. No second default tool is inserted.
 
 ## ProjectTemplate
 
