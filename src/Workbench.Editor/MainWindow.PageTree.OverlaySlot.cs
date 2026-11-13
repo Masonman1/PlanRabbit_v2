@@ -73,14 +73,10 @@ public partial class MainWindow
             Style = ListRowFormat.PlainButton,
             Tag = node
         };
+        SlotTreeView.SetShowOnHover(scale, true);
         scale.Click += OverlayScaleRowClick;
         slot.Children.Add(scale);
         SlotTreeView.FitSlot(slot, row);
-        node.PropertyChanged += (_, args) =>
-        {
-            if (args.PropertyName == nameof(PageTreeNode.IsSelected))
-                ShowOverlayScale(scale, node);
-        };
         row.PreviewMouseLeftButtonDown += OnOverlayRowDown;
 
         AddChildTotal(shared, "");
@@ -102,12 +98,13 @@ public partial class MainWindow
         mark.Tag = node;
         mark.IsHitTestVisible = true;
         mark.HorizontalAlignment = HorizontalAlignment.Left;
+        mark.Visibility = Visibility.Collapsed;
+        SlotTreeView.SetShowOnHover(mark, true);
         mark.AddHandler(PreviewMouseLeftButtonDownEvent, new MouseButtonEventHandler(OnInstanceStartStopClick), true);
         slot.Children.Add(mark);
         instance.StartStop = mark;
         row.PreviewMouseLeftButtonDown += OnInstanceRowDown;
         SlotTreeView.FitSlot(slot, row);
-        slot.IsHitTestVisible = true;
 
         instance.Total = AddChildTotal(shared, "");
         var color = instance.Instance?.Color ?? "";

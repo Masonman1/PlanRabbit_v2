@@ -364,10 +364,6 @@ public partial class MainWindow
         if (info.StartStop is null)
             return;
 
-        info.StartStop.IsHitTestVisible = true;
-        if (info.StartStop.Parent is Canvas slot)
-            slot.IsHitTestVisible = true;
-
         var file = ArmedOnPage(instance, info.PageId, ActiveInstancePage())
             ? "OnOffRed16.png"
             : "OnOffGreen16.png";
