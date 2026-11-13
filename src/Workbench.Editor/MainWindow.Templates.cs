@@ -40,6 +40,25 @@ public partial class MainWindow
 
     private void TemplatesLinearClick(object sender, RoutedEventArgs e)
     {
+        IReadOnlyList<PropertyKey> keys;
+        Dictionary<string, string> values;
+        var refusal = "";
+        try
+        {
+            var catalog = new AppCatalog();
+            keys = catalog.LoadScaffoldingProperties();
+            values = PropertyValues(keys, catalog.LoadScaffoldBag());
+        }
+        catch (Exception error) when (TemplateCatalogFault(error))
+        {
+            keys = Array.Empty<PropertyKey>();
+            values = new Dictionary<string, string>(StringComparer.Ordinal);
+            refusal = error.Message;
+        }
+
+        if (!FormDialog.Show(this, FormOrder(keys), values, refusal))
+            return;
+
         var item = CustomTemplateTab();
         if (item.Content is not SlotTreeView tree)
             return;
@@ -47,7 +66,7 @@ public partial class MainWindow
         ToolTemplate copy;
         try
         {
-            copy = new AppCatalog().CopyDefaultLinear();
+            copy = new AppCatalog().CopyLinear(values);
         }
         catch (Exception error) when (TemplateCatalogFault(error))
         {
