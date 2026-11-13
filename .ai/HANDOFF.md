@@ -149,6 +149,6 @@ The summary grid is a second construction of that column pattern.
 
 ## Packet
 
-- Left panel has no vertical splitter. Pages and Takeoff Summary buttons switch the left panel between the page tree and the existing summary list. ShowLeftPane changes visibility only, so the page selection and the summary items stay.
-- Files: src/Workbench.Editor/MainWindow.xaml, src/Workbench.Editor/MainWindow.PageTree.cs, .ai/HANDOFF.md, .ai/STATUS.md, files.csv. files.csv was refreshed from src/ with bin/ and obj/ skipped. Unstaged icon bytes outside the allow list were left at their existing inventory rows.
+- Templates ribbon tab shows a tab control below the ribbon. The control starts with one sub-tab. Right-click, double-click, and F2 on a sub-tab offer New tab and Rename. Each sub-tab hosts an empty TreeView. Pages and Takeoff Summary switching is unchanged.
+- Files: src/Workbench.Editor/MainWindow.xaml, src/Workbench.Editor/MainWindow.Templates.cs, .ai/HANDOFF.md, .ai/STATUS.md, files.csv. files.csv was refreshed from src/ with bin/ and obj/ skipped. Unstaged icon bytes outside the allow list were left at their existing inventory rows.
 - Deviation: none

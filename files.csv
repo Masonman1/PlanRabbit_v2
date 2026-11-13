@@ -144,7 +144,8 @@ src/Workbench.Editor/MainWindow.Tabs.Load.cs,183,5277,,Page show loads the raw 8
 src/Workbench.Editor/MainWindow.Tabs.New.cs,38,939,,
 src/Workbench.Editor/MainWindow.Tabs.Paste.cs,82,2470,paste between sheets,
 src/Workbench.Editor/MainWindow.Tabs.cs,447,11901,,
-src/Workbench.Editor/MainWindow.xaml,484,28058,Page,Remove the Page Groups dialog and its menu item. The tree is the only tool.
+src/Workbench.Editor/MainWindow.Templates.cs,193,5560,Templates workspace,
+src/Workbench.Editor/MainWindow.xaml,497,28756,Page,Remove the Page Groups dialog and its menu item. The tree is the only tool.
 src/Workbench.Editor/MainWindow.xaml.cs,179,4501,,
 src/Workbench.Editor/Ortho/SheetView.Ortho.cs,83,2277,GeometryDraft,Ortho locks the rubber-band to 90 degrees and any checked extra angles
 src/Workbench.Editor/Page/DeletePage.cs,240,6480,Page,Delete Page removes the page row its sections and a last-section instance bag; TIFF deleted only on confirm and only under pages

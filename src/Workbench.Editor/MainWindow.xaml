@@ -7,7 +7,9 @@
         mc:Ignorable="d"
         Title="Plan Workbench Editor" Height="450" Width="800" WindowState="Maximized">
     <DockPanel>
-        <Ribbon DockPanel.Dock="Top">
+        <Ribbon x:Name="EditorRibbon"
+                DockPanel.Dock="Top"
+                SelectionChanged="TemplatesRibbonChanged">
             <RibbonTab Header="Home">
                 <RibbonGroup Header="Job">
                     <RibbonButton x:Name="NewJobItem"
@@ -93,6 +95,7 @@
                 </RibbonGroup>
             </RibbonTab>
             <RibbonTab Header="Catalog" />
+            <RibbonTab x:Name="TemplatesRibbonTab" Header="Templates" />
         </Ribbon>
         <StackPanel x:Name="PageBanner"
                     DockPanel.Dock="Top"
@@ -145,6 +148,7 @@
             </StatusBarItem>
         </StatusBar>
         <Grid>
+            <Grid x:Name="WorkbenchBody">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition x:Name="PagePaneColumn" Width="208" />
                 <ColumnDefinition Width="Auto" />
@@ -479,6 +483,15 @@
                             Grid.Column="2"
                             HorizontalContentAlignment="Stretch"
                             VerticalContentAlignment="Stretch" />
+            </Grid>
+            <TabControl x:Name="TemplateTabs"
+                        Visibility="Collapsed"
+                        HorizontalAlignment="Stretch"
+                        VerticalAlignment="Stretch"
+                        Loaded="TemplateTabsLoaded"
+                        PreviewMouseRightButtonUp="TemplateTabMenuClick"
+                        PreviewMouseDoubleClick="TemplateTabMenuClick"
+                        PreviewKeyDown="TemplateTabKey" />
         </Grid>
     </DockPanel>
 </Window>
