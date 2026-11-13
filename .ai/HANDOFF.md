@@ -66,7 +66,7 @@ The indent-slot control is the single child of `Canvas` `NodeSlot`. `AlignRow` p
 
 The badge is a `Border` in shared column 0, hit-test invisible, margin `0,0,4,0`, holding one image. Overlay uses `Overlay16.png`. Instance uses `Linear16.png`.
 
-The name is `NodeLabel` in the original name grid, which `UseChildColumns` reparents into shared column 1. `NodeEdit` stays in that same grid. `PlacePageVisible` returns for these kinds, so `PageSheet` is not added.
+The name is `NodeLabel` in the original name grid, which `UseChildColumns` reparents into shared column 1. `NodeEdit` stays in that same grid. `PlacePageVisible` returns for these kinds, so `PageSheet` is not added. `ApplyInstanceFace` sets an instance node's `Name` through `InstanceFaceName`. That text is `GeometryInstance.Name` when the string is non-empty, and `InstanceToolName` when it is empty. `SyncInstanceChildren` still assigns `InstanceToolName` when it adds the node. `PaintInstanceFaces` replaces that text in the same pass.
 
 The total is a `TextBlock` in shared column 2, right and center aligned. Overlay creates it with an empty string, and `OverlayNodeInfo` keeps no reference to it. Instance stores it on `InstanceNodeInfo.Total`. `ApplyInstanceFace` sets that text to `ListRowFormat.FormatLength` of `PageListLength` for the instance sections whose `PageId` is this row's page.
 
@@ -94,12 +94,12 @@ The visibility button is a `ToggleButton` in shared column 4. The column is 24 p
 `Row` builds a five-column `Grid`: auto, star, auto, 24 px, 24 px. No `SharedSizeGroup`. There is no empty trailing column.
 
 - Column 0. `Image` from `ListRowFormat.Icon("Linear16.png")`, 16 by 16, margin `0,0,4,0`, hit-test invisible.
-- Column 1. `TextBlock` of `InstanceToolName(instance)`, character ellipsis. `instance.Name` is not the display text.
+- Column 1. `TextBlock` from `MainWindow.InstanceFaceName(instance, toolName)`, character ellipsis. The text is `GeometryInstance.Name` when that name is non-empty, and the tool name otherwise.
 - Column 2. `TextBlock` of `ListRowFormat.FormatLength(feet)`, right and center aligned. `FormatLength` prints invariant `0.0` plus ` FT`.
 - Column 3, 24 px. `Button` swatch, 14 by 14, margin 0, horizontally and vertically centered, black border thickness 1, `ListRowFormat.PlainButton`, background `ListRowFormat.Swatch(instance.Color)`, `Tag` the instance.
 - Column 4, 24 px. `ToggleButton`, 16 by 16, margin 0, horizontally and vertically centered, `ListRowFormat.IconToggle`, `IsChecked` from the visible flag, `Tag` the instance. `ApplyVisibleFace` sets `Lightbulb16.png` or `Lightbulb16_Off.png`.
 
-`MainWindow.OnContentRendered` in `src/Workbench.Editor/MainWindow.Summary.cs` wires `PageItems` once: `OnSummaryChromeDown`, `OnSummaryChromeUp`, `ListOpenSheet.Attach` with `summary: false`, and `ReloadInstanceLists` on `Activated` and immediately. A summary row click calls `SelectInstanceChildren` in `MainWindow.PageTree.Select.cs`. That clears every page-tree mark and selects each instance child whose instance id matches the row. The click does not arm a tool and does not change the active page. The swatch and Visible toggle still take their own clicks. `ReloadInstanceLists` loads `GeometryStore.LoadJob`, keeps one row per instance id through `PageList`, calls `LoadInstanceToolNames`, and calls `Fill` with `JobLength` (the sum of `section.Length`), `InstanceShown`, and `InstanceToolName`.
+`MainWindow.OnContentRendered` in `src/Workbench.Editor/MainWindow.Summary.cs` wires `PageItems` once: `OnSummaryChromeDown`, `OnSummaryChromeUp`, `ListOpenSheet.Attach` with `summary: false`, and `ReloadInstanceLists` on `Activated` and immediately. A summary row click calls `SelectInstanceChildren` in `MainWindow.PageTree.Select.cs`. That clears every page-tree mark and selects each instance child whose instance id matches the row. The click does not arm a tool and does not change the active page. The swatch and Visible toggle still take their own clicks. `ReloadInstanceLists` loads `GeometryStore.LoadJob`, keeps one row per instance id through `PageList`, calls `LoadInstanceToolNames`, and calls `Fill` with `JobLength` (the sum of `section.Length`), `InstanceShown`, and `InstanceToolName`. `Row` passes that tool name to `InstanceFaceName`. A restart reads `GeometryInstance.Name` with the instance, so the page tree and the summary both show the stored name.
 
 `RefreshSummaryVisible` in `MainWindow.PageTree.Instance.Face.cs` sets the existing toggle's `IsChecked`. `PaintSummaryColor` sets the existing swatch's background through `ListRowFormat.Swatch`. Neither method rebuilds the grid.
 
@@ -157,7 +157,7 @@ Preference key `custom-tool-tab` stores the last selected tab id. A missing key 
 
 ## Packet
 
-- The right-panel start button opens FormDialog before a GeometryInstance is written. ReadFormText supplies the form text. Confirm writes a new instance whose Name and GeometryBag match the dialog, then arms it. An empty name uses the tool name. Cancel writes nothing. Existing instances are not rewritten.
-- Apply point is CreateToolInstance in MainWindow.CustomTools.cs. CustomToolStartClick calls it.
-- Files: src/Workbench.Data/AppCatalog.Scaffold.cs, src/Workbench.Editor/MainWindow.CustomTools.cs, files.csv, .ai/HANDOFF.md, .ai/STATUS.md
+- Page-tree instance rows and the summary list show GeometryInstance.Name when that name is non-empty. An empty name shows the tool name. Restart loads Name with the instance, and both views show it.
+- Apply point is ApplyInstanceFace in MainWindow.PageTree.Instance.Face.cs. ListRowFormat.Row calls InstanceFaceName.
+- Files: src/Workbench.Editor/MainWindow.PageTree.Instance.Face.cs, src/Workbench.Editor/List/ListRowFormat.cs, files.csv, .ai/HANDOFF.md, .ai/STATUS.md
 - Deviation: none

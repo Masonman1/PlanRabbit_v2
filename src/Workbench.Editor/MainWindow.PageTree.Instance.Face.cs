@@ -26,7 +26,7 @@ public partial class MainWindow
         if (info.Instance is not GeometryInstance instance)
             return;
 
-        var name = InstanceToolName(instance);
+        var name = InstanceFaceName(instance, InstanceToolName(instance));
         if (!string.Equals(node.Name, name, StringComparison.Ordinal))
             node.Name = name;
 
@@ -43,6 +43,14 @@ public partial class MainWindow
 
         PaintInstanceCluster(info, instance);
         ApplyInstanceMark(info);
+    }
+
+    internal static string InstanceFaceName(GeometryInstance instance, string toolName)
+    {
+        if (instance.Name.Length > 0)
+            return instance.Name;
+
+        return toolName;
     }
 
     private static void PaintInstanceCluster(InstanceNodeInfo info, GeometryInstance instance)

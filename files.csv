@@ -121,7 +121,7 @@ src/Workbench.Editor/Job/PageWindow.xaml,21,808,Open page in window,
 src/Workbench.Editor/Job/PageWindow.xaml.cs,180,4400,Open page in window,
 src/Workbench.Editor/List/ListArmInstance.cs,38,962,GeometryDraft,While Linear is armed a list-row click sets the next finish to that instance
 src/Workbench.Editor/List/ListOpenSheet.cs,217,6661,GeometryInstance,Double-click a list row opens the instance sheet; right-click summary offers Properties and Go To Page
-src/Workbench.Editor/List/ListRowFormat.cs,250,8622,Page,Remove the runtime left-docked host. The page list stays in the upper left panel. The on-page item list fills the lower left panel. The vertical splitter divides the left column from the sheet. The horizontal splitter divides the two left panels
+src/Workbench.Editor/List/ListRowFormat.cs,250,8661,Page,Remove the runtime left-docked host. The page list stays in the upper left panel. The on-page item list fills the lower left panel. The vertical splitter divides the left column from the sheet. The horizontal splitter divides the two left panels
 src/Workbench.Editor/List/MainWindow.PageList.cs,31,730,GeometrySection,Page list shows the instances that have a section on this page
 src/Workbench.Editor/List/MainWindow.PageListLength.cs,28,701,GeometrySection,Page-list length is the sum of that instance's sections on the open page
 src/Workbench.Editor/MainWindow.CustomTools.cs,255,7262,Custom tools,
@@ -130,7 +130,7 @@ src/Workbench.Editor/MainWindow.PageBanner.cs,151,4121,Tool owner banner,
 src/Workbench.Editor/MainWindow.PageTree.Edit.cs,49,1120,,
 src/Workbench.Editor/MainWindow.PageTree.Expand.cs,111,2672,expand and collapse,
 src/Workbench.Editor/MainWindow.PageTree.Face.cs,346,10263,Page faces and scale badges,
-src/Workbench.Editor/MainWindow.PageTree.Instance.Face.cs,383,12135,Instance face,
+src/Workbench.Editor/MainWindow.PageTree.Instance.Face.cs,391,12362,Instance face,
 src/Workbench.Editor/MainWindow.PageTree.Instance.Mark.cs,47,1265,Instance start stop,
 src/Workbench.Editor/MainWindow.PageTree.Instance.Sync.cs,248,6952,Instance structure,
 src/Workbench.Editor/MainWindow.PageTree.Instance.Tick.cs,53,1602,Instance render tick,

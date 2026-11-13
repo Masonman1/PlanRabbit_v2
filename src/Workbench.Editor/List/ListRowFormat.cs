@@ -189,7 +189,7 @@ public static class ListRowFormat
         badge.Margin = new Thickness(0, 0, 4, 0);
         var title = new TextBlock
         {
-            Text = toolName,
+            Text = MainWindow.InstanceFaceName(instance, toolName),
             VerticalAlignment = VerticalAlignment.Center,
             TextTrimming = TextTrimming.CharacterEllipsis
         };
