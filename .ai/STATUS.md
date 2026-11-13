@@ -1,4 +1,4 @@
-Last completed: Add Syncfusion.SfGrid.WPF 35.1.x to the Editor project so the existing license registration compiles. Do not hard-code, log, or commit the license key.
+Last completed: Templates ribbon has a button that adds a folder to the root of the active tab's tree, and a button that adds a subfolder under the selected folder. If nothing is selected, the subfolder button creates a root folder. New folders persist with the tab.
 Next allowed: wait for Jim
-Files: src/Workbench.Editor/Workbench.Editor.csproj, src/Workbench.Editor/App.xaml.cs, files.csv, .ai/STATUS.md, .ai/HANDOFF.md
+Files: src/Workbench.Editor/MainWindow.xaml, src/Workbench.Editor/MainWindow.Templates.cs, files.csv, .ai/STATUS.md, .ai/HANDOFF.md
 Deviation: none

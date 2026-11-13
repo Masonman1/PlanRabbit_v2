@@ -64,6 +64,48 @@ public partial class MainWindow
         SaveCustomTemplateTabs();
     }
 
+    private void TemplateFolderClick(object sender, RoutedEventArgs e)
+    {
+        ActiveCustomTemplateTree()?.BeginFolder(null);
+    }
+
+    private void TemplateSubfolderClick(object sender, RoutedEventArgs e)
+    {
+        var tree = ActiveCustomTemplateTree();
+        if (tree is null)
+            return;
+
+        SlotNode? parent = null;
+        if (tree.SelectedItem is SlotItem selected
+            && selected.Folder
+            && !selected.IsPending
+            && selected.Id.Length > 0)
+        {
+            parent = selected;
+        }
+
+        tree.BeginFolder(parent);
+    }
+
+    private SlotTreeView? ActiveCustomTemplateTree()
+    {
+        if (TemplateTabs.SelectedItem is not TabItem item || IsDefaultsTab(item))
+            return null;
+
+        return item.Content as SlotTreeView;
+    }
+
+    private void TemplateFolderCommit(object? sender, SlotFolderCommit e)
+    {
+        if (e.Node is not SlotItem node || !node.Folder)
+        {
+            e.Cancel = true;
+            return;
+        }
+
+        Dispatcher.BeginInvoke(new Action(SaveCustomTemplateTabs));
+    }
+
     private void TemplateTabsLoaded(object sender, RoutedEventArgs e)
     {
         if (_templateTabsApplied)
@@ -274,7 +316,10 @@ public partial class MainWindow
         var tree = new SlotTreeView();
         FillTemplateTree(tree, tab.Items);
         if (!defaults)
+        {
             tree.Moved += TemplateItemsMoved;
+            tree.FolderCommit += TemplateFolderCommit;
+        }
 
         return new TabItem
         {
