@@ -1,3 +1,4 @@
+using System.Text;
 using Dapper;
 using Microsoft.Data.Sqlite;
 using Workbench.Domain;
@@ -48,6 +49,143 @@ public partial class AppCatalog
         return rows;
     }
 
+    public Dictionary<string, ScaffoldBag> LoadScaffoldBag()
+    {
+        using var connection = Open();
+        var stored = ReadScaffoldBag(connection, null);
+        var bag = new Dictionary<string, ScaffoldBag>(StringComparer.Ordinal);
+        foreach (var seed in Seeds())
+        {
+            if (stored.TryGetValue(seed.Key, out var text) && TryUnpack(text, out var row))
+                bag[seed.Key] = row;
+            else
+                bag[seed.Key] = new ScaffoldBag();
+        }
+
+        return bag;
+    }
+
+    public void SaveToolBag(IReadOnlyDictionary<string, ScaffoldBag> rows)
+    {
+        if (rows is null)
+            throw new ArgumentNullException(nameof(rows));
+
+        using var connection = Open();
+        using var transaction = connection.BeginTransaction();
+        foreach (var seed in Seeds())
+        {
+            rows.TryGetValue(seed.Key, out var row);
+            connection.Execute(
+                """
+                INSERT INTO ToolBag (ToolId, PropertyKey, Value)
+                VALUES (@ToolId, @PropertyKey, @Value)
+                ON CONFLICT(ToolId, PropertyKey) DO UPDATE SET Value = excluded.Value
+                """,
+                new
+                {
+                    ToolId = ToolTemplate.LinearDefaultId,
+                    PropertyKey = seed.Key,
+                    Value = Pack(row)
+                },
+                transaction);
+        }
+
+        transaction.Commit();
+    }
+
+    private static Dictionary<string, string> ReadScaffoldBag(
+        SqliteConnection connection,
+        SqliteTransaction? transaction)
+    {
+        var stored = new Dictionary<string, string>(StringComparer.Ordinal);
+        foreach (var row in connection.Query<ToolBagRow>(
+            """
+            SELECT PropertyKey, Value
+            FROM ToolBag
+            WHERE ToolId = @ToolId
+            """,
+            new { ToolId = ToolTemplate.LinearDefaultId },
+            transaction))
+        {
+            if (IsScaffoldKey(row.PropertyKey))
+                stored[row.PropertyKey] = row.Value ?? "";
+        }
+
+        return stored;
+    }
+
+    private static bool IsScaffoldKey(string key)
+    {
+        foreach (var seed in Seeds())
+        {
+            if (string.Equals(seed.Key, key, StringComparison.Ordinal))
+                return true;
+        }
+
+        return false;
+    }
+
+    // ToolBag stores one text value per key. The form text, unit, and form-visibility flag share that value.
+    private static string Pack(ScaffoldBag? row)
+    {
+        row ??= new ScaffoldBag();
+        return string.Concat(
+            "v=",
+            Escape(row.Value),
+            "\n",
+            "u=",
+            Escape(row.Unit),
+            "\n",
+            "f=",
+            row.FormVisibility ? "1" : "0");
+    }
+
+    private static bool TryUnpack(string stored, out ScaffoldBag row)
+    {
+        row = new ScaffoldBag();
+        var parts = stored.Split('\n');
+        if (parts.Length != 3
+            || !parts[0].StartsWith("v=", StringComparison.Ordinal)
+            || !parts[1].StartsWith("u=", StringComparison.Ordinal)
+            || !parts[2].StartsWith("f=", StringComparison.Ordinal))
+            return false;
+
+        if (parts[2].Length != 3 || (parts[2][2] != '0' && parts[2][2] != '1'))
+            return false;
+
+        row.Value = Unescape(parts[0][2..]);
+        row.Unit = Unescape(parts[1][2..]);
+        row.FormVisibility = parts[2][2] == '1';
+        return true;
+    }
+
+    private static string Escape(string? text)
+    {
+        if (string.IsNullOrEmpty(text))
+            return "";
+
+        return text.Replace("\\", "\\\\", StringComparison.Ordinal)
+            .Replace("\n", "\\n", StringComparison.Ordinal);
+    }
+
+    private static string Unescape(string text)
+    {
+        var built = new StringBuilder(text.Length);
+        for (var index = 0; index < text.Length; index++)
+        {
+            if (text[index] != '\\' || index + 1 >= text.Length)
+            {
+                built.Append(text[index]);
+                continue;
+            }
+
+            index++;
+            built.Append(text[index] == 'n' ? '\n' : text[index]);
+        }
+
+        return built.ToString();
+    }
+
     private static IEnumerable<PropertyKey> Seeds()
     {
         yield return Seed(ScaffoldName, "Name", "text");
@@ -66,5 +204,14 @@ public partial class AppCatalog
             ValueType = valueType,
             Unit = ""
         };
+    }
+
+    public sealed class ScaffoldBag
+    {
+        public string Value { get; set; } = "";
+
+        public string Unit { get; set; } = "";
+
+        public bool FormVisibility { get; set; }
     }
 }

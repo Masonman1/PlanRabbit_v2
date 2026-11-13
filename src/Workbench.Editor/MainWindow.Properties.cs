@@ -2,7 +2,6 @@ using System.Data.Common;
 using System.IO;
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Controls.Ribbon;
 using Workbench.Data;
 using Workbench.Domain;
 
@@ -10,8 +9,6 @@ namespace Workbench.Editor;
 
 public partial class MainWindow
 {
-    private readonly Dictionary<string, string> _propertyTemporary = new(StringComparer.Ordinal);
-
     private readonly List<string> _formOrder = new();
 
     private object? _propertiesReturnTab;
@@ -101,10 +98,13 @@ public partial class MainWindow
     private void ShowPropertyForm()
     {
         IReadOnlyList<PropertyKey> keys;
+        Dictionary<string, AppCatalog.ScaffoldBag> bag;
         var refusal = "";
         try
         {
-            keys = new AppCatalog().LoadScaffoldingProperties();
+            var catalog = new AppCatalog();
+            keys = catalog.LoadScaffoldingProperties();
+            bag = catalog.LoadScaffoldBag();
         }
         catch (Exception error) when (error is InvalidOperationException
             or IOException
@@ -112,18 +112,37 @@ public partial class MainWindow
             or DbException)
         {
             keys = Array.Empty<PropertyKey>();
+            bag = new Dictionary<string, AppCatalog.ScaffoldBag>(StringComparer.Ordinal);
             refusal = error.Message;
         }
 
-        var values = PropertyValues(keys);
+        var values = PropertyValues(keys, bag);
         if (!FormDialog.Show(this, FormOrder(keys), values, refusal))
             return;
 
-        _propertyTemporary.Clear();
-        foreach (var pair in values)
-            _propertyTemporary[pair.Key] = pair.Value;
+        try
+        {
+            var catalog = new AppCatalog();
+            var stored = catalog.LoadScaffoldBag();
+            foreach (var pair in values)
+            {
+                if (!stored.TryGetValue(pair.Key, out var row))
+                {
+                    row = new AppCatalog.ScaffoldBag();
+                    stored[pair.Key] = row;
+                }
 
-        ApplyArmed(values);
+                row.Value = pair.Value;
+            }
+
+            catalog.SaveToolBag(stored);
+        }
+        catch (Exception error) when (error is InvalidOperationException
+            or IOException
+            or ArgumentException
+            or DbException)
+        {
+        }
     }
 
     private void ShowPropertySurface()
@@ -141,9 +160,12 @@ public partial class MainWindow
         WorkbenchBody.Visibility = Visibility.Collapsed;
         TemplateTabs.Visibility = Visibility.Collapsed;
         IReadOnlyList<PropertyKey> keys;
+        Dictionary<string, AppCatalog.ScaffoldBag> bag;
         try
         {
-            keys = new AppCatalog().LoadScaffoldingProperties();
+            var catalog = new AppCatalog();
+            keys = catalog.LoadScaffoldingProperties();
+            bag = catalog.LoadScaffoldBag();
         }
         catch (Exception error) when (error is InvalidOperationException
             or IOException
@@ -151,11 +173,11 @@ public partial class MainWindow
             or DbException)
         {
             keys = Array.Empty<PropertyKey>();
+            bag = new Dictionary<string, AppCatalog.ScaffoldBag>(StringComparer.Ordinal);
         }
 
-        var values = PropertyValues(keys);
         if (advanced)
-            _advancedView.Reload(keys, values);
+            _advancedView.Reload(keys, bag);
         else
             _formBuilderView.Reload(keys);
     }
@@ -188,76 +210,20 @@ public partial class MainWindow
         return ordered;
     }
 
-    private Dictionary<string, string> PropertyValues(IReadOnlyList<PropertyKey> keys)
+    private static Dictionary<string, string> PropertyValues(
+        IReadOnlyList<PropertyKey> keys,
+        IReadOnlyDictionary<string, AppCatalog.ScaffoldBag> bag)
     {
         var values = new Dictionary<string, string>(StringComparer.Ordinal);
         foreach (var key in keys)
-            values[key.Key] = "";
-
-        try
         {
-            foreach (var pair in new AppCatalog().LoadBag(BagToolId()))
-            {
-                if (values.ContainsKey(pair.Key))
-                    values[pair.Key] = pair.Value;
-            }
-        }
-        catch (Exception error) when (error is InvalidOperationException
-            or IOException
-            or ArgumentException
-            or DbException)
-        {
-        }
-
-        if (NextFinish is GeometryInstance instance)
-            CopyInstance(values, instance);
-
-        foreach (var pair in _propertyTemporary)
-        {
-            if (values.ContainsKey(pair.Key))
-                values[pair.Key] = pair.Value;
+            if (bag.TryGetValue(key.Key, out var row))
+                values[key.Key] = row.Value;
+            else
+                values[key.Key] = "";
         }
 
         return values;
-    }
-
-    private static void CopyInstance(Dictionary<string, string> values, GeometryInstance instance)
-    {
-        if (values.ContainsKey(AppCatalog.ScaffoldName) && instance.Name.Length > 0)
-            values[AppCatalog.ScaffoldName] = instance.Name;
-
-        if (values.ContainsKey(AppCatalog.ScaffoldColor) && instance.Color.Length > 0)
-            values[AppCatalog.ScaffoldColor] = instance.Color;
-
-        foreach (var pair in instance.Bag.Values)
-        {
-            if (values.ContainsKey(pair.Key) && pair.Value.Length > 0)
-                values[pair.Key] = pair.Value;
-        }
-    }
-
-    private void ApplyArmed(IReadOnlyDictionary<string, string> values)
-    {
-        if (NextFinish is not GeometryInstance instance)
-            return;
-
-        if (values.TryGetValue(AppCatalog.ScaffoldName, out var name))
-            instance.Name = name;
-
-        if (values.TryGetValue(AppCatalog.ScaffoldColor, out var color))
-            instance.Color = color;
-
-        foreach (var pair in values)
-            instance.Bag.Values[pair.Key] = pair.Value;
-    }
-
-    private string BagToolId()
-    {
-        var id = NextFinish?.ToolId ?? "";
-        if (id.Length == 0 || string.Equals(id, LinearToolId, StringComparison.Ordinal))
-            return ToolTemplate.LinearDefaultId;
-
-        return id;
     }
 
     private bool IsPropertyTab(object? item)

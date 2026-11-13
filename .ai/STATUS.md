@@ -1,4 +1,4 @@
-Last completed: Scaffolding for Properties UI: Form dialog shell + hidden Advanced ribbon tab + hidden Form builder ribbon tab + return paths, wired to the minimal real properties (Name, Color, Takeoff/Qty, Include on Proposal, Is Alternate?) so click-through shows live data from the catalog.
+Last completed: Persist Form edits for the five scaffolding properties to the linear ToolBag so changes survive dialog close and appear on reopen, and fill the Advanced right-panel placeholder with units and form-visibility flags for those five keys.
 Next allowed: wait for Jim
-Files: src/Workbench.Data/AppCatalog.Open.cs, src/Workbench.Data/AppCatalog.Scaffold.cs, src/Workbench.Editor/MainWindow.xaml, src/Workbench.Editor/MainWindow.Properties.cs, src/Workbench.Editor/Properties/FormDialog.xaml, src/Workbench.Editor/Properties/FormDialog.xaml.cs, src/Workbench.Editor/Properties/AdvancedView.xaml, src/Workbench.Editor/Properties/AdvancedView.xaml.cs, src/Workbench.Editor/Properties/FormBuilderView.xaml, src/Workbench.Editor/Properties/FormBuilderView.xaml.cs, files.csv, .ai/HANDOFF.md, .ai/STATUS.md
+Files: src/Workbench.Data/AppCatalog.Scaffold.cs, src/Workbench.Editor/MainWindow.Properties.cs, src/Workbench.Editor/Properties/AdvancedView.xaml, src/Workbench.Editor/Properties/AdvancedView.xaml.cs, files.csv, .ai/STATUS.md, .ai/HANDOFF.md
 Deviation: none

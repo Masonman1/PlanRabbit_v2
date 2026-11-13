@@ -13,7 +13,8 @@
                   AutoGenerateColumns="False"
                   CanUserAddRows="False"
                   IsReadOnly="True"
-                  HeadersVisibility="Column">
+                  HeadersVisibility="Column"
+                  SelectionChanged="PropertyGridSelectionChanged">
             <DataGrid.Columns>
                 <DataGridTextColumn Header="Label" Binding="{Binding Label}" Width="*" />
                 <DataGridTextColumn Header="Type" Binding="{Binding ValueType}" Width="80" />
@@ -29,9 +30,18 @@
                       ResizeBehavior="PreviousAndNext" />
         <Border x:Name="PropertyEditorPlaceholder"
                 Grid.Column="2">
-            <TextBlock Margin="8"
-                       TextWrapping="Wrap"
-                       Text="formula, units, list/database link, form-visibility flags" />
+            <StackPanel Margin="8">
+                <TextBlock Text="Unit" />
+                <TextBox x:Name="UnitBox"
+                         Margin="0,4,0,8"
+                         IsEnabled="False"
+                         LostFocus="DetailLostFocus" />
+                <CheckBox x:Name="FormVisibilityBox"
+                          Content="FormVisibility"
+                          IsEnabled="False"
+                          Checked="DetailChanged"
+                          Unchecked="DetailChanged" />
+            </StackPanel>
         </Border>
     </Grid>
 </UserControl>
