@@ -149,6 +149,6 @@ The summary grid is a second construction of that column pattern.
 
 ## Packet
 
-- Templates ribbon tab shows a tab control below the ribbon. The control starts with one sub-tab. Right-click, double-click, and F2 on a sub-tab offer New tab and Rename. Each sub-tab hosts an empty TreeView. Pages and Takeoff Summary switching is unchanged.
-- Files: src/Workbench.Editor/MainWindow.xaml, src/Workbench.Editor/MainWindow.Templates.cs, .ai/HANDOFF.md, .ai/STATUS.md, files.csv. files.csv was refreshed from src/ with bin/ and obj/ skipped. Unstaged icon bytes outside the allow list were left at their existing inventory rows.
+- Saved the rough draft of the properties UI and related model decisions in docs/PropertiesUI-RoughDraft.md.
+- Files: docs/PropertiesUI-RoughDraft.md, .ai/HANDOFF.md, .ai/STATUS.md, files.csv. files.csv was refreshed from src/ with bin/ and obj/ skipped and already matched. Unstaged icon bytes outside the allow list were left at their existing inventory rows.
 - Deviation: none
