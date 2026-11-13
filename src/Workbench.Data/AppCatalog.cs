@@ -21,6 +21,8 @@ public sealed class TemplateTabRecord
 
     public int SortOrder { get; set; }
 
+    public bool Exclude { get; set; }
+
     public List<TemplateTabItemRecord> Items { get; set; } = new();
 }
 
@@ -90,14 +92,15 @@ public partial class AppCatalog
 
             connection.Execute(
                 """
-                INSERT INTO TemplateTab (Id, Name, IsDefaults, SortOrder)
-                VALUES (@Id, @Name, 0, @SortOrder)
+                INSERT INTO TemplateTab (Id, Name, IsDefaults, SortOrder, Exclude)
+                VALUES (@Id, @Name, 0, @SortOrder, @Exclude)
                 """,
                 new
                 {
                     Id = id,
                     Name = name,
-                    SortOrder = tab.SortOrder
+                    SortOrder = tab.SortOrder,
+                    Exclude = tab.Exclude ? 1 : 0
                 },
                 transaction);
             WriteTemplateItems(connection, transaction, id, tab.Items);
@@ -170,7 +173,8 @@ public partial class AppCatalog
                 Id TEXT NOT NULL PRIMARY KEY,
                 Name TEXT NOT NULL,
                 IsDefaults INTEGER NOT NULL,
-                SortOrder INTEGER NOT NULL
+                SortOrder INTEGER NOT NULL,
+                Exclude INTEGER NOT NULL DEFAULT 0
             )
             """);
         connection.Execute(
@@ -185,7 +189,15 @@ public partial class AppCatalog
                 PRIMARY KEY (TabId, ToolId, FolderId)
             )
             """);
-        RequireColumns(connection, null, "TemplateTab", "Id", "Name", "IsDefaults", "SortOrder");
+        var exclude = connection.ExecuteScalar<long>(
+            "SELECT COUNT(*) FROM pragma_table_info('TemplateTab') WHERE name = 'Exclude'");
+        if (exclude == 0)
+        {
+            connection.Execute(
+                "ALTER TABLE TemplateTab ADD COLUMN Exclude INTEGER NOT NULL DEFAULT 0");
+        }
+
+        RequireColumns(connection, null, "TemplateTab", "Id", "Name", "IsDefaults", "SortOrder", "Exclude");
         RequireColumns(
             connection,
             null,
@@ -214,8 +226,8 @@ public partial class AppCatalog
             defaultsId = DefaultsTabId;
             connection.Execute(
                 """
-                INSERT INTO TemplateTab (Id, Name, IsDefaults, SortOrder)
-                VALUES (@Id, @Name, 1, 0)
+                INSERT INTO TemplateTab (Id, Name, IsDefaults, SortOrder, Exclude)
+                VALUES (@Id, @Name, 1, 0, 0)
                 """,
                 new { Id = DefaultsTabId, Name = DefaultsTabName },
                 transaction);
@@ -275,7 +287,7 @@ public partial class AppCatalog
             transaction);
         var tabs = connection.Query<TabRow>(
             """
-            SELECT Id, Name, IsDefaults, SortOrder
+            SELECT Id, Name, IsDefaults, SortOrder, Exclude
             FROM TemplateTab
             ORDER BY SortOrder, Id
             """,
@@ -349,7 +361,8 @@ public partial class AppCatalog
                 Id = id,
                 Name = tab.IsDefaults != 0 ? DefaultsTabName : (tab.Name ?? ""),
                 IsDefaults = tab.IsDefaults != 0,
-                SortOrder = (int)tab.SortOrder
+                SortOrder = (int)tab.SortOrder,
+                Exclude = tab.Exclude == 1
             };
             if (byTab.TryGetValue(id, out var tabItems))
                 record.Items = tabItems;
@@ -413,6 +426,8 @@ public partial class AppCatalog
         public long IsDefaults { get; set; }
 
         public long SortOrder { get; set; }
+
+        public long Exclude { get; set; }
     }
 
     private sealed class ItemRow

@@ -5,7 +5,7 @@ src/Workbench.Data/AppCatalog.Open.cs,142,5026,Store,Default store is %LocalAppD
 src/Workbench.Data/AppCatalog.Project.cs,80,2250,ProjectTemplate,ProjectTemplate and ProjectTemplatePrice; New Job copies once; save pushes missing keys only
 src/Workbench.Data/AppCatalog.Scaffold.cs,259,7719,PropertyKey,Seeds the five scaffolding property keys when missing
 src/Workbench.Data/AppCatalog.Tools.cs,68,1893,ToolTemplate,ToolTemplate and ToolBag; one default per kind; custom is a named copy; first finish copies ToolBag once into GeometryBag
-src/Workbench.Data/AppCatalog.cs,440,13567,Templates tab persistence,
+src/Workbench.Data/AppCatalog.cs,455,14163,Templates tab persistence,
 src/Workbench.Data/AppPreference.Invert.cs,22,389,Invert preference,
 src/Workbench.Data/AppPreference.Snap.cs,22,402,Preference,Snap on/off is a Preference key; missing or non-zero means on
 src/Workbench.Data/AppPreference.cs,61,1472,Preference,Preference holds snap slop dwell last store and last job; missing key uses the hard-coded default
@@ -124,7 +124,7 @@ src/Workbench.Editor/List/ListOpenSheet.cs,217,6661,GeometryInstance,Double-clic
 src/Workbench.Editor/List/ListRowFormat.cs,250,8622,Page,Remove the runtime left-docked host. The page list stays in the upper left panel. The on-page item list fills the lower left panel. The vertical splitter divides the left column from the sheet. The horizontal splitter divides the two left panels
 src/Workbench.Editor/List/MainWindow.PageList.cs,31,730,GeometrySection,Page list shows the instances that have a section on this page
 src/Workbench.Editor/List/MainWindow.PageListLength.cs,28,701,GeometrySection,Page-list length is the sum of that instance's sections on the open page
-src/Workbench.Editor/MainWindow.CustomTools.cs,138,4103,Custom tools,
+src/Workbench.Editor/MainWindow.CustomTools.cs,192,5173,Custom tools,
 src/Workbench.Editor/MainWindow.Overlay.cs,104,2742,Overlay,
 src/Workbench.Editor/MainWindow.PageBanner.cs,151,4121,Tool owner banner,
 src/Workbench.Editor/MainWindow.PageTree.Edit.cs,49,1120,,
@@ -154,8 +154,8 @@ src/Workbench.Editor/MainWindow.Tabs.Load.cs,183,5277,,Page show loads the raw 8
 src/Workbench.Editor/MainWindow.Tabs.New.cs,38,939,,
 src/Workbench.Editor/MainWindow.Tabs.Paste.cs,82,2470,paste between sheets,
 src/Workbench.Editor/MainWindow.Tabs.cs,447,11901,,
-src/Workbench.Editor/MainWindow.Templates.cs,527,14624,Templates workspace,
-src/Workbench.Editor/MainWindow.xaml,464,24971,Page,Remove the Page Groups dialog and its menu item. The tree is the only tool.
+src/Workbench.Editor/MainWindow.Templates.cs,535,14802,Templates workspace,
+src/Workbench.Editor/MainWindow.xaml,475,25480,Page,Remove the Page Groups dialog and its menu item. The tree is the only tool.
 src/Workbench.Editor/MainWindow.xaml.cs,179,4501,,
 src/Workbench.Editor/Ortho/SheetView.Ortho.cs,83,2277,GeometryDraft,Ortho locks the rubber-band to 90 degrees and any checked extra angles
 src/Workbench.Editor/Page/DeletePage.cs,240,6480,Page,Delete Page removes the page row its sections and a last-section instance bag; TIFF deleted only on confirm and only under pages

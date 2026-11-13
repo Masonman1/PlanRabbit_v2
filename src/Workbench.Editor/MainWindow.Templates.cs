@@ -343,7 +343,12 @@ public partial class MainWindow
         return new TabItem
         {
             Header = TemplateTitle(defaults ? AppCatalog.DefaultsTabName : tab.Name),
-            Tag = new TemplateTabMark { Id = tab.Id, IsDefaults = defaults },
+            Tag = new TemplateTabMark
+            {
+                Id = tab.Id,
+                IsDefaults = defaults,
+                Exclude = tab.Exclude
+            },
             Content = tree
         };
     }
@@ -366,7 +371,8 @@ public partial class MainWindow
             {
                 Id = mark.Id,
                 Name = TemplateHeaderText(item),
-                SortOrder = order
+                SortOrder = order,
+                Exclude = mark.Exclude
             };
             if (item.Content is SlotTreeView tree)
                 CollectTemplateItems(tree.Items, "", record.Items);
@@ -523,5 +529,7 @@ public partial class MainWindow
         public string Id { get; set; } = "";
 
         public bool IsDefaults { get; set; }
+
+        public bool Exclude { get; set; }
     }
 }

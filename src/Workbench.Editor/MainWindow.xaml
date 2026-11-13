@@ -446,10 +446,21 @@
                           VerticalAlignment="Stretch"
                           ResizeDirection="Columns"
                           ResizeBehavior="PreviousAndNext" />
-            <editor:SlotTreeView x:Name="CustomToolTree"
-                                  Grid.Column="4"
-                                  Loaded="CustomToolTreeLoaded"
-                                  RowReady="CustomToolRowReady" />
+            <Grid Grid.Column="4">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+                <ComboBox x:Name="CustomToolTabs"
+                          Grid.Row="0"
+                          Margin="4,4,4,0"
+                          DisplayMemberPath="Name"
+                          SelectionChanged="CustomToolTabChanged" />
+                <editor:SlotTreeView x:Name="CustomToolTree"
+                                      Grid.Row="1"
+                                      Loaded="CustomToolTreeLoaded"
+                                      RowReady="CustomToolRowReady" />
+            </Grid>
             </Grid>
             <TabControl x:Name="TemplateTabs"
                         Visibility="Collapsed"

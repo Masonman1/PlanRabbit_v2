@@ -238,6 +238,7 @@ Snap key is snap-points. Missing or any text other than 0 means on.
 Invert key is invert. Missing or any text other than 1 means off.
 Last store key is last-store. A missing key means %LocalAppData%\PlanRabbit\Jobs.
 Show defaults tab key is show-defaults-tab. Missing or any text other than 1 means off.
+Custom tool tab key is custom-tool-tab. It stores the last selected Templates sub-tab id for the right-panel list. A missing key does not insert a row.
 
 ## Store
 
@@ -276,8 +277,11 @@ Templates sub-tabs. Id stays the same for the life of the tab. IsDefaults is 1 o
 - Name TEXT NOT NULL
 - IsDefaults INTEGER NOT NULL
 - SortOrder INTEGER NOT NULL
+- Exclude INTEGER NOT NULL
 
-The Defaults tab is inserted when no IsDefaults row exists. Id is defaults. Name is Defaults. IsDefaults is 1. SortOrder is 0.
+Exclude is 1 when the tab is omitted from the custom-tool ComboBox. Any other value means the tab is listed. When the column is missing it is added with default 0, so a tab with no flag stays listed. The Defaults tab is omitted from that ComboBox either way.
+
+The Defaults tab is inserted when no IsDefaults row exists. Id is defaults. Name is Defaults. IsDefaults is 1. SortOrder is 0. Exclude is 0.
 
 ## TemplateTabItem
 

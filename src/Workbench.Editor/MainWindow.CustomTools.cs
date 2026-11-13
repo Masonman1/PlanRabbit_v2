@@ -1,9 +1,6 @@
-using System.Collections.ObjectModel;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
-using Dapper;
-using Microsoft.Data.Sqlite;
 using Workbench.Data;
 using Workbench.Domain;
 
@@ -11,7 +8,11 @@ namespace Workbench.Editor;
 
 public partial class MainWindow
 {
+    private const string CustomToolTabKey = "custom-tool-tab";
+
     private bool _customToolHooked;
+
+    private bool _customToolFilling;
 
     private void CustomToolTreeLoaded(object sender, RoutedEventArgs e)
     {
@@ -29,31 +30,119 @@ public partial class MainWindow
         if (!ReferenceEquals(e.OriginalSource, EditorRibbon))
             return;
 
-        if (WorkbenchBody is null || WorkbenchBody.Visibility != Visibility.Visible)
+        if (ReferenceEquals(EditorRibbon.SelectedItem, TemplatesRibbonTab))
             return;
 
         ReloadCustomTools();
     }
 
-    private void ReloadCustomTools()
+    private void CustomToolTabChanged(object sender, SelectionChangedEventArgs e)
     {
-        var nodes = new ObservableCollection<SlotItem>();
-        foreach (var tool in ReadCustomTools())
+        if (_customToolFilling)
+            return;
+
+        if (CustomToolTabs.SelectedItem is not TemplateTabRecord tab || string.IsNullOrEmpty(tab.Id))
         {
-            nodes.Add(new SlotItem
-            {
-                Name = tool.Name,
-                Id = tool.Id,
-                Tag = tool
-            });
+            ApplyCustomToolTree(null);
+            return;
         }
 
-        CustomToolTree.ItemsSource = nodes;
+        WriteCustomToolTab(tab.Id);
+        ApplyCustomToolTree(tab);
+    }
+
+    private void ReloadCustomTools()
+    {
+        var tabs = new List<TemplateTabRecord>();
+        try
+        {
+            foreach (var tab in new AppCatalog().ReadTemplateTabs().Tabs)
+            {
+                if (tab.IsDefaults || tab.Exclude)
+                    continue;
+
+                tabs.Add(tab);
+            }
+        }
+        catch (Exception error) when (TemplateCatalogFault(error))
+        {
+        }
+
+        var prefer = "";
+        if (CustomToolTabs.SelectedItem is TemplateTabRecord selected && !string.IsNullOrEmpty(selected.Id))
+            prefer = selected.Id;
+        else
+            prefer = ReadCustomToolTabId();
+
+        TemplateTabRecord? match = null;
+        foreach (var tab in tabs)
+        {
+            if (string.Equals(tab.Id, prefer, StringComparison.Ordinal))
+            {
+                match = tab;
+                break;
+            }
+        }
+
+        if (match is null && tabs.Count > 0)
+            match = tabs[0];
+
+        _customToolFilling = true;
+        try
+        {
+            CustomToolTabs.ItemsSource = tabs;
+            CustomToolTabs.SelectedItem = match;
+        }
+        finally
+        {
+            _customToolFilling = false;
+        }
+
+        ApplyCustomToolTree(match);
+    }
+
+    private void ApplyCustomToolTree(TemplateTabRecord? tab)
+    {
+        CustomToolTree.Items.Clear();
+        if (tab is null)
+            return;
+
+        FillTemplateTree(CustomToolTree, tab.Items);
+    }
+
+    private static string ReadCustomToolTabId()
+    {
+        try
+        {
+            return (new AppPreference().Read(CustomToolTabKey).Value ?? "").Trim();
+        }
+        catch (Exception error) when (TemplateCatalogFault(error))
+        {
+            return "";
+        }
+    }
+
+    private static void WriteCustomToolTab(string id)
+    {
+        try
+        {
+            new AppPreference().Write(new Preference
+            {
+                Key = CustomToolTabKey,
+                Value = id
+            });
+        }
+        catch (Exception error) when (TemplateCatalogFault(error))
+        {
+        }
     }
 
     private void CustomToolRowReady(object sender, SlotRowArgs e)
     {
-        if (e.Row.DataContext is not SlotItem node || node.Tag is not ToolTemplate tool || string.IsNullOrEmpty(tool.Id))
+        if (e.Row.DataContext is not SlotItem node
+            || node.Folder
+            || node.Tag is not ToolTemplate tool
+            || string.IsNullOrEmpty(tool.Id))
             return;
 
         var slot = SlotTreeView.NamedChild<Canvas>(e.Row, "NodeSlot");
@@ -99,40 +188,5 @@ public partial class MainWindow
             return;
 
         Sheet.Arm(instance);
-    }
-
-    private static List<ToolTemplate> ReadCustomTools()
-    {
-        try
-        {
-            var builder = new SqliteConnectionStringBuilder
-            {
-                DataSource = AppCatalog.DefaultPath(),
-                Mode = SqliteOpenMode.ReadOnly
-            };
-            using var connection = new SqliteConnection(builder.ConnectionString);
-            connection.Open();
-            var rows = connection.Query<ToolTemplate>(
-                """
-                SELECT Id, Kind, Name, SourceId, IsDefault
-                FROM ToolTemplate
-                WHERE IsDefault = 0
-                """).ToList();
-            rows.Sort(CompareCustomTool);
-            return rows;
-        }
-        catch (Exception)
-        {
-            return new List<ToolTemplate>();
-        }
-    }
-
-    private static int CompareCustomTool(ToolTemplate left, ToolTemplate right)
-    {
-        var name = string.Compare(left.Name, right.Name, StringComparison.OrdinalIgnoreCase);
-        if (name != 0)
-            return name;
-
-        return string.Compare(left.Id, right.Id, StringComparison.Ordinal);
     }
 }
