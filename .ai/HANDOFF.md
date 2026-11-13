@@ -147,8 +147,14 @@ The summary grid is a second construction of that column pattern.
 
 `src/Workbench.Editor/Scale/SheetView.Scale.cs` writes `PageScale` and calls `ShowPageVisible` for that page id. `ShowPageVisible` runs `ShowPageScale`.
 
+## Custom tool panel
+
+`CustomToolColumn` is the right column of `WorkbenchBody`, width 208. `CustomToolSplitter` sits between the sheet and that column. `CustomToolTree` in `src/Workbench.Editor/MainWindow.xaml` uses the page-pane row cell: column 0 is `NodeSlot`, column 1 is `NodeLabel`, column 2 is an empty `NodeCluster`. There is no quantity column.
+
+`MainWindow.CustomTools.cs` loads `ToolTemplate` rows where `IsDefault` is 0 and lists them at the root of `CustomToolTree`. There are no folders. The start button is the one child of `NodeSlot`, `OnOffGreen16.png`, and it is visible only while the pointer is over that row. Click calls `WriteArmedInstance` for that template, so the instance `ToolId` is that template's `Id`, then `Sheet.Arm`. There is no stop button.
+
 ## Packet
 
-- Catalog open inserts the default Linear ToolTemplate (Id linear, Kind linear, Name Linear, SourceId empty, IsDefault 1) when that id is missing, and inserts the five scaffolding ToolBag rows when those keys are missing. The Templates Linear button copies that default into a new tool (new Id, Kind linear, SourceId linear, IsDefault 0) with those five bag rows and adds the tool at the root of the selected Templates sub-tab. Home Linear is unchanged.
-- Files: src/Workbench.Data/AppCatalog.Open.cs, src/Workbench.Data/AppCatalog.Scaffold.cs, src/Workbench.Editor/MainWindow.xaml, src/Workbench.Editor/MainWindow.Templates.cs, files.csv, .ai/STATUS.md, .ai/HANDOFF.md
+- Right panel TreeView lists ToolTemplate rows where IsDefault is 0, flat at the root. Each row uses the page-pane cell. The start button is in the indent slot, visible only while the row is hovered, and arms that tool id. No quantity column and no stop button.
+- Files: src/Workbench.Editor/MainWindow.xaml, src/Workbench.Editor/MainWindow.CustomTools.cs, files.csv, .ai/STATUS.md, .ai/HANDOFF.md
 - Deviation: none

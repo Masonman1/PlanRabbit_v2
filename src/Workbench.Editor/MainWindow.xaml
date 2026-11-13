@@ -175,6 +175,8 @@
                 <ColumnDefinition x:Name="PagePaneColumn" Width="208" />
                 <ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition x:Name="CustomToolColumn" Width="208" />
             </Grid.ColumnDefinitions>
             <Grid Grid.Column="0">
                 <Grid.RowDefinitions>
@@ -505,6 +507,63 @@
                             Grid.Column="2"
                             HorizontalContentAlignment="Stretch"
                             VerticalContentAlignment="Stretch" />
+            <GridSplitter x:Name="CustomToolSplitter"
+                          Grid.Column="3"
+                          Width="5"
+                          HorizontalAlignment="Stretch"
+                          VerticalAlignment="Stretch"
+                          ResizeDirection="Columns"
+                          ResizeBehavior="PreviousAndNext" />
+            <TreeView x:Name="CustomToolTree"
+                      Grid.Column="4"
+                      ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                      VirtualizingStackPanel.IsVirtualizing="False"
+                      Loaded="CustomToolTreeLoaded">
+                <TreeView.ItemTemplate>
+                    <DataTemplate>
+                        <Border x:Name="NodeRow"
+                                Background="Transparent"
+                                HorizontalAlignment="Stretch"
+                                Loaded="CustomToolRowLoaded">
+                            <Grid HorizontalAlignment="Stretch">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="0" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <Canvas x:Name="NodeSlot"
+                                        Grid.Column="0"
+                                        Width="19"
+                                        Height="0"
+                                        HorizontalAlignment="Left"
+                                        VerticalAlignment="Top"
+                                        Background="Transparent"
+                                        IsHitTestVisible="False"
+                                        ClipToBounds="False" />
+                                <Grid Grid.Column="1"
+                                      HorizontalAlignment="Stretch"
+                                      VerticalAlignment="Center">
+                                    <TextBlock x:Name="NodeLabel"
+                                               Text="{Binding Name}"
+                                               TextTrimming="CharacterEllipsis"
+                                               TextWrapping="NoWrap"
+                                               HorizontalAlignment="Stretch"
+                                               VerticalAlignment="Center" />
+                                </Grid>
+                                <Grid x:Name="NodeCluster"
+                                      Grid.Column="2"
+                                      HorizontalAlignment="Right"
+                                      VerticalAlignment="Center">
+                                    <StackPanel x:Name="NodeRight"
+                                                Orientation="Horizontal"
+                                                HorizontalAlignment="Right"
+                                                VerticalAlignment="Center" />
+                                </Grid>
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </TreeView.ItemTemplate>
+            </TreeView>
             </Grid>
             <TabControl x:Name="TemplateTabs"
                         Visibility="Collapsed"
