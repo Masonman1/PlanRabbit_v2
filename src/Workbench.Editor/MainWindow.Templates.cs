@@ -1,9 +1,13 @@
+using System.Data.Common;
+using System.IO;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Threading;
+using Workbench.Data;
+using Workbench.Domain;
 
 namespace Workbench.Editor;
 
@@ -29,6 +33,35 @@ public partial class MainWindow
         var templates = ReferenceEquals(EditorRibbon.SelectedItem, TemplatesRibbonTab);
         WorkbenchBody.Visibility = templates ? Visibility.Collapsed : Visibility.Visible;
         TemplateTabs.Visibility = templates ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    private void TemplatesLinearClick(object sender, RoutedEventArgs e)
+    {
+        var item = TemplateTabs.SelectedItem as TabItem;
+        if (item is null)
+            item = AddTemplateTab();
+
+        if (item.Content is not TreeView tree)
+            return;
+
+        ToolTemplate copy;
+        try
+        {
+            copy = new AppCatalog().CopyDefaultLinear();
+        }
+        catch (Exception error) when (error is InvalidOperationException
+            or IOException
+            or ArgumentException
+            or DbException)
+        {
+            return;
+        }
+
+        tree.Items.Add(new TreeViewItem
+        {
+            Header = copy.Name,
+            Tag = copy.Id
+        });
     }
 
     private void TemplateTabsLoaded(object sender, RoutedEventArgs e)

@@ -1,4 +1,4 @@
-Last completed: Persist Form edits for the five scaffolding properties to the linear ToolBag so changes survive dialog close and appear on reopen, and fill the Advanced right-panel placeholder with units and form-visibility flags for those five keys.
+Last completed: Seed the default Linear ToolTemplate (Id=linear, Kind=linear, Name=Linear, SourceId empty, IsDefault=1) and its five scaffolding ToolBag rows if missing. Then Templates ribbon Linear button creates a copy of that default and inserts the custom tool at the root of the active Templates sub-tab TreeView.
 Next allowed: wait for Jim
-Files: src/Workbench.Data/AppCatalog.Scaffold.cs, src/Workbench.Editor/MainWindow.Properties.cs, src/Workbench.Editor/Properties/AdvancedView.xaml, src/Workbench.Editor/Properties/AdvancedView.xaml.cs, files.csv, .ai/STATUS.md, .ai/HANDOFF.md
+Files: src/Workbench.Data/AppCatalog.Open.cs, src/Workbench.Data/AppCatalog.Scaffold.cs, src/Workbench.Editor/MainWindow.xaml, src/Workbench.Editor/MainWindow.Templates.cs, files.csv, .ai/STATUS.md, .ai/HANDOFF.md
 Deviation: none

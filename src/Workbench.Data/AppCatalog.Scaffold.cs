@@ -93,6 +93,48 @@ public partial class AppCatalog
         transaction.Commit();
     }
 
+    public ToolTemplate CopyDefaultLinear()
+    {
+        using var connection = Open();
+        var copy = new ToolTemplate
+        {
+            Id = Guid.NewGuid().ToString("N"),
+            Kind = ToolTemplate.LinearKind,
+            Name = ToolTemplate.LinearName,
+            SourceId = ToolTemplate.LinearDefaultId,
+            IsDefault = 0
+        };
+
+        using var transaction = connection.BeginTransaction();
+        connection.Execute(
+            """
+            INSERT INTO ToolTemplate (Id, Kind, Name, SourceId, IsDefault)
+            VALUES (@Id, @Kind, @Name, @SourceId, @IsDefault)
+            """,
+            copy,
+            transaction);
+        foreach (var seed in Seeds())
+        {
+            connection.Execute(
+                """
+                INSERT INTO ToolBag (ToolId, PropertyKey, Value)
+                SELECT @Id, PropertyKey, Value
+                FROM ToolBag
+                WHERE ToolId = @SourceId AND PropertyKey = @PropertyKey
+                """,
+                new
+                {
+                    copy.Id,
+                    SourceId = ToolTemplate.LinearDefaultId,
+                    PropertyKey = seed.Key
+                },
+                transaction);
+        }
+
+        transaction.Commit();
+        return copy;
+    }
+
     private static Dictionary<string, string> ReadScaffoldBag(
         SqliteConnection connection,
         SqliteTransaction? transaction)

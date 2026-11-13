@@ -149,6 +149,6 @@ The summary grid is a second construction of that column pattern.
 
 ## Packet
 
-- Form OK writes Name, Color, Takeoff, Include on Proposal, and Is Alternate? to the linear default ToolBag. Reopening Form or selecting Advanced reads those rows. The Advanced right panel shows Unit and FormVisibility for the selected key, and editing either writes that key back to the same bag. Each of the five values stores the form text, the unit, and the form-visibility flag together. No other keys are written.
-- Files: src/Workbench.Data/AppCatalog.Scaffold.cs, src/Workbench.Editor/MainWindow.Properties.cs, src/Workbench.Editor/Properties/AdvancedView.xaml, src/Workbench.Editor/Properties/AdvancedView.xaml.cs, files.csv, .ai/STATUS.md, .ai/HANDOFF.md
+- Catalog open inserts the default Linear ToolTemplate (Id linear, Kind linear, Name Linear, SourceId empty, IsDefault 1) when that id is missing, and inserts the five scaffolding ToolBag rows when those keys are missing. The Templates Linear button copies that default into a new tool (new Id, Kind linear, SourceId linear, IsDefault 0) with those five bag rows and adds the tool at the root of the selected Templates sub-tab. Home Linear is unchanged.
+- Files: src/Workbench.Data/AppCatalog.Open.cs, src/Workbench.Data/AppCatalog.Scaffold.cs, src/Workbench.Editor/MainWindow.xaml, src/Workbench.Editor/MainWindow.Templates.cs, files.csv, .ai/STATUS.md, .ai/HANDOFF.md
 - Deviation: none

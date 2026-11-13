@@ -40,8 +40,8 @@ public partial class AppCatalog
         connection.Open();
         RequireCatalog(connection);
         RequireDefaultStore(connection);
-        RequireLinearDefault(connection);
         EnsureScaffoldingProperties(connection);
+        EnsureLinearDefault(connection);
         return connection;
     }
 
@@ -78,17 +78,48 @@ public partial class AppCatalog
         }
     }
 
-    private static void RequireLinearDefault(SqliteConnection connection)
+    private static void EnsureLinearDefault(SqliteConnection connection)
     {
-        var count = connection.ExecuteScalar<long>(
+        using var transaction = connection.BeginTransaction();
+        connection.Execute(
             """
-            SELECT COUNT(*)
-            FROM ToolTemplate
-            WHERE Id = @Id AND Kind = @Kind AND IsDefault <> 0
+            INSERT INTO ToolTemplate (Id, Kind, Name, SourceId, IsDefault)
+            SELECT @Id, @Kind, @Name, @SourceId, @IsDefault
+            WHERE NOT EXISTS (
+                SELECT 1 FROM ToolTemplate WHERE Id = @Id
+            )
             """,
-            new { Id = ToolTemplate.LinearDefaultId, Kind = ToolTemplate.LinearKind });
-        if (count == 0)
-            throw new InvalidOperationException("ToolTemplate is missing.");
+            new
+            {
+                Id = ToolTemplate.LinearDefaultId,
+                Kind = ToolTemplate.LinearKind,
+                Name = ToolTemplate.LinearName,
+                SourceId = "",
+                IsDefault = 1
+            },
+            transaction);
+        var empty = Pack(new ScaffoldBag());
+        foreach (var seed in Seeds())
+        {
+            connection.Execute(
+                """
+                INSERT INTO ToolBag (ToolId, PropertyKey, Value)
+                SELECT @ToolId, @PropertyKey, @Value
+                WHERE NOT EXISTS (
+                    SELECT 1 FROM ToolBag
+                    WHERE ToolId = @ToolId AND PropertyKey = @PropertyKey
+                )
+                """,
+                new
+                {
+                    ToolId = ToolTemplate.LinearDefaultId,
+                    PropertyKey = seed.Key,
+                    Value = empty
+                },
+                transaction);
+        }
+
+        transaction.Commit();
     }
 
     private static void RequireDefaultStore(SqliteConnection connection)

@@ -96,7 +96,12 @@
                 </RibbonGroup>
             </RibbonTab>
             <RibbonTab Header="Catalog" />
-            <RibbonTab x:Name="TemplatesRibbonTab" Header="Templates" />
+            <RibbonTab x:Name="TemplatesRibbonTab" Header="Templates">
+                <RibbonGroup>
+                    <RibbonButton Label="Linear"
+                                  Click="TemplatesLinearClick" />
+                </RibbonGroup>
+            </RibbonTab>
             <RibbonTab x:Name="AdvancedRibbonTab"
                        Header="Advanced"
                        Visibility="Collapsed">
