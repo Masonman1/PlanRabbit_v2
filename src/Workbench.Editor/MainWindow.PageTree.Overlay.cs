@@ -190,16 +190,6 @@ public partial class MainWindow
         PlacePageVisible(e.Row);
     }
 
-    private static void ShowOverlayScale(Button scale, PageTreeNode node)
-    {
-        if (scale.Parent is not Canvas slot || slot.Tag is not double)
-            return;
-
-        var show = node.IsSelected;
-        scale.Visibility = show ? Visibility.Visible : Visibility.Collapsed;
-        slot.IsHitTestVisible = show;
-    }
-
     private void OnOverlayRowDown(object sender, MouseButtonEventArgs e)
     {
         if (e.ChangedButton != MouseButton.Left)

@@ -1,6 +1,6 @@
 # Page-tree construction
 
-One `HierarchicalDataTemplate` on `SlotTreeView` in `src/Workbench.Editor/Tree/SlotTreeView.xaml` is the header for every node. `PageTree`, `CustomToolTree`, and each Templates sub-tab host that tree. Kind-specific chrome is added when `RowReady` runs. `PageRowReady` in `src/Workbench.Editor/MainWindow.PageTree.Overlay.cs` calls `FillTreeRow`, then `PlacePageVisible`. The row pin, indent-slot align, hover, folder edit, and drag reparent run in `src/Workbench.Editor/Tree/SlotTreeView.cs`.
+One `HierarchicalDataTemplate` on `SlotTreeView` in `src/Workbench.Editor/Tree/SlotTreeView.xaml` is the header for every node. `PageTree`, `CustomToolTree`, and each Templates sub-tab host that tree. Kind-specific chrome is added when `RowReady` runs. `PageRowReady` in `src/Workbench.Editor/MainWindow.PageTree.Overlay.cs` calls `FillTreeRow`, then `PlacePageVisible`. The row pin and indent-slot align run in `src/Workbench.Editor/Tree/SlotTreeView.Align.cs`. Hover runs in `src/Workbench.Editor/Tree/SlotTreeView.Hover.cs`. Folder edit runs in `src/Workbench.Editor/Tree/SlotTreeView.Edit.cs`. Drag reparent runs in `src/Workbench.Editor/Tree/SlotTreeView.Drag.cs`. The row pipeline and shared tree helpers stay in `src/Workbench.Editor/Tree/SlotTreeView.cs`.
 
 ## ItemTemplate
 
@@ -22,9 +22,9 @@ The template declares no `SharedSizeGroup`. `PageTree.ItemContainerStyle` is the
 
 ## Sites that change a TreeViewItem after the template is applied
 
-`Pin` in `src/Workbench.Editor/Tree/SlotTreeView.cs` walks from `NodeRow` to its `TreeViewItem`. On each `Border` named `Bd` it sets `Grid.ColumnSpan` to 2. On each `ContentPresenter` it sets `HorizontalAlignment` to stretch. On the item's first visual child, when that child is a `Grid` with at least three columns, it sets column 1 to star and column 2 to 0. It adds nothing and removes nothing.
+`Pin` in `src/Workbench.Editor/Tree/SlotTreeView.Align.cs` walks from `NodeRow` to its `TreeViewItem`. On each `Border` named `Bd` it sets `Grid.ColumnSpan` to 2. On each `ContentPresenter` it sets `HorizontalAlignment` to stretch. On the item's first visual child, when that child is a `Grid` with at least three columns, it sets column 1 to star and column 2 to 0. It adds nothing and removes nothing.
 
-`WatchRow` in the same file runs after `RowReady`. The first time it sees a row it stores the row, subscribes `LayoutUpdated` and `Unloaded`, and calls `AlignRow`. A later pass calls `AlignRow` again. It does not call `EnsureInstanceTree`. The host fills the slot in `RowReady` before that align.
+`WatchRow` in `src/Workbench.Editor/Tree/SlotTreeView.Align.cs` runs after `RowReady`. The first time it sees a row it stores the row through `TrackRow` in `src/Workbench.Editor/Tree/SlotTreeView.Hover.cs`, subscribes `LayoutUpdated` and `Unloaded`, and calls `AlignRow`. A later pass calls `AlignRow` again. It does not call `EnsureInstanceTree`. The host fills the slot in `RowReady` before that align.
 
 `EnsureInstanceTree` in `src/Workbench.Editor/MainWindow.PageTree.Instance.cs` runs from `OnInitialized` in that file. It hooks the tree source, `PageItems` collection changes, activation, and `CompositionTarget.Rendering`, then queues `SyncInstanceStructure`.
 
@@ -34,9 +34,9 @@ The template declares no `SharedSizeGroup`. `PageTree.ItemContainerStyle` is the
 
 `PlacePageVisible` in `src/Workbench.Editor/MainWindow.PageTree.cs` returns unless the kind is page and `Id` is non-empty. `EnsurePageSheet` adds two column definitions and the `PageSheet` image to the name grid. `EnsurePageFace` adds `Grid` `PageFace` to `NodeRight`. `EnsurePageVisible` adds `ToggleButton` `PageVisible` to `PageFace`. `EnsurePageScale` adds `Image` `PageScale` to `PageFace`. Each `Ensure*` returns the existing named element on a later pass, so the second pass adds nothing.
 
-`ShowPageVisible`, `ShowPageScale`, and `ApplyPageFace` change checked state, icon content, and visibility. `ApplyHot` shows an indent-slot child that has `ShowOnHover` and sets that slot's `IsHitTestVisible` while the row is hot. `ApplyInstanceFace` and `PaintInstanceCluster` change the instance name, total text, swatch brush, visibility checked state, and start-stop icon. `ApplyPageOverlays` sets `OverlayNodeInfo.VisibleToggle.IsChecked` from `Visible`. `ApplyOverlayColor` sets the overlay swatch through `ListRowFormat.Swatch`. Those methods add nothing and remove nothing.
+`ShowPageVisible`, `ShowPageScale`, and `ApplyPageFace` change checked state, icon content, and visibility. `ApplyHot` in `src/Workbench.Editor/Tree/SlotTreeView.Hover.cs` shows an indent-slot child that has `ShowOnHover` and sets that slot's `IsHitTestVisible` while the row is hot. `ApplyInstanceFace` and `PaintInstanceCluster` change the instance name, total text, swatch brush, visibility checked state, and start-stop icon. `ApplyPageOverlays` sets `OverlayNodeInfo.VisibleToggle.IsChecked` from `Visible`. `ApplyOverlayColor` sets the overlay swatch through `ListRowFormat.Swatch`. Those methods add nothing and remove nothing.
 
-`SlotTreeView` owns the drag mark, the folder editor, and `IsHot`. `MainWindow.PageTree.Edit.cs` stores a new folder name through `PageGroup`. `MainWindow.PageTree.Expand.cs`, `MainWindow.PageTree.Select.cs`, `MainWindow.PageTree.TabView.cs`, and `MainWindow.PageTree.Menu.cs` read `TreeViewItem` containers or set `IsExpanded`. They do not add or remove header elements.
+`SlotTreeView` owns the drag mark in `src/Workbench.Editor/Tree/SlotTreeView.Drag.cs`, the folder editor in `src/Workbench.Editor/Tree/SlotTreeView.Edit.cs`, and `IsHot` in `src/Workbench.Editor/Tree/SlotTreeView.Hover.cs`. `MainWindow.PageTree.Edit.cs` stores a new folder name through `PageGroup`. `MainWindow.PageTree.Expand.cs`, `MainWindow.PageTree.Select.cs`, `MainWindow.PageTree.TabView.cs`, and `MainWindow.PageTree.Menu.cs` read `TreeViewItem` containers or set `IsExpanded`. They do not add or remove header elements.
 
 Folder rows receive `Pin` and an empty aligned `NodeSlot`. `FillTreeRow` and `PlacePageVisible` both return, so the header stays the template.
 
@@ -155,6 +155,8 @@ The summary grid is a second construction of that column pattern.
 
 ## Packet
 
-- Templates Linear button opens the Form dialog first. The dialog shows the factory default’s properties in Form view. Confirm creates the custom tool with the dialog’s name and bag values and drops it in the active tab. Empty name falls back to Linear. Cancel creates nothing.
-- Files: src/Workbench.Editor/MainWindow.Templates.cs, src/Workbench.Data/AppCatalog.cs, files.csv, .ai/STATUS.md, .ai/HANDOFF.md
+- Compatibility scan: the files touched since the SlotTreeView extraction have no dual path, no shim, no fallback that keeps a previous behavior, and no feature flag that leaves two implementations live.
+- Dead-code scan: removed unused ShowOverlayScale from MainWindow.PageTree.Overlay.cs, the selection-show path left after ShowOnHover, and unused GetIsHot, which had no caller. No unused field or removed-behavior branch remains in the allowed files.
+- Size scan: SlotTreeView.cs keeps the row pipeline and shared tree helpers, and hover, drag, edit, and pin/align each live in their own partial under src/Workbench.Editor/Tree/. No signature moved, so callers were not changed.
+- Files: src/Workbench.Editor/Tree/SlotTreeView.cs, src/Workbench.Editor/Tree/SlotTreeView.Align.cs, src/Workbench.Editor/Tree/SlotTreeView.Drag.cs, src/Workbench.Editor/Tree/SlotTreeView.Edit.cs, src/Workbench.Editor/Tree/SlotTreeView.Hover.cs, src/Workbench.Editor/MainWindow.PageTree.Overlay.cs, files.csv, .ai/HANDOFF.md, .ai/STATUS.md
 - Deviation: none

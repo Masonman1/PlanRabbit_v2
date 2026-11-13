@@ -131,7 +131,7 @@ src/Workbench.Editor/MainWindow.PageTree.Edit.cs,49,1120,,
 src/Workbench.Editor/MainWindow.PageTree.Expand.cs,74,1774,expand and collapse,
 src/Workbench.Editor/MainWindow.PageTree.Instance.cs,811,24495,Page instance child,
 src/Workbench.Editor/MainWindow.PageTree.Menu.cs,122,3539,,
-src/Workbench.Editor/MainWindow.PageTree.Overlay.cs,503,14748,Page overlay child,
+src/Workbench.Editor/MainWindow.PageTree.Overlay.cs,493,14418,Page overlay child,
 src/Workbench.Editor/MainWindow.PageTree.OverlaySlot.cs,285,9980,Overlay indent slot,
 src/Workbench.Editor/MainWindow.PageTree.Select.cs,259,6652,,
 src/Workbench.Editor/MainWindow.PageTree.TabView.cs,326,9242,,
@@ -251,7 +251,11 @@ src/Workbench.Editor/Tool/MainWindow.ToolArm.cs,43,943,GeometryDraft,Linear tool
 src/Workbench.Editor/Tool/MainWindow.ToolDisarm.cs,53,1176,GeometryDraft,Esc while armed disarms the tool and drops the draft
 src/Workbench.Editor/Tool/MainWindow.ToolPick.cs,253,6882,GeometryDraft,The Linear button opens a pick of the default linear tool then custom linear tools by name; Cancel leaves the tool that was already armed and writes nothing
 src/Workbench.Editor/Tool/SheetView.GeometryDraftKind.cs,26,536,GeometryDraft,Freehand and Box set the draft kind and drop the open points; the tool stays armed
-src/Workbench.Editor/Tree/SlotTreeView.cs,1508,38637,Slot tree,
+src/Workbench.Editor/Tree/SlotTreeView.Align.cs,143,4086,Slot pin,
+src/Workbench.Editor/Tree/SlotTreeView.Drag.cs,742,19464,Slot drag,
+src/Workbench.Editor/Tree/SlotTreeView.Edit.cs,182,4585,Slot folder edit,
+src/Workbench.Editor/Tree/SlotTreeView.Hover.cs,157,3995,Slot hover,
+src/Workbench.Editor/Tree/SlotTreeView.cs,325,7231,Slot tree,
 src/Workbench.Editor/Tree/SlotTreeView.xaml,80,4385,Slot tree,
 src/Workbench.Editor/View/InvertPage.cs,105,2878,Invert toggle,
 src/Workbench.Editor/Workbench.Editor.csproj,47,1836,,

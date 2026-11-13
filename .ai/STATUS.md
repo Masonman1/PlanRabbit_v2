@@ -1,4 +1,4 @@
-Last completed: Templates Linear button opens the Form dialog first. The dialog shows the factory default’s properties in Form view. Confirm creates the custom tool with the dialog’s name and bag values and drops it in the active tab. Empty name falls back to Linear. Cancel creates nothing.
+Last completed: Run the three clean-code scans on the files touched since the SlotTreeView extraction and split SlotTreeView.cs by concern. No behavior change.
 Next allowed: wait for Jim
-Files: src/Workbench.Editor/MainWindow.Templates.cs, src/Workbench.Data/AppCatalog.cs, files.csv, .ai/STATUS.md, .ai/HANDOFF.md
+Files: src/Workbench.Editor/Tree/SlotTreeView.cs, src/Workbench.Editor/Tree/SlotTreeView.Align.cs, src/Workbench.Editor/Tree/SlotTreeView.Drag.cs, src/Workbench.Editor/Tree/SlotTreeView.Edit.cs, src/Workbench.Editor/Tree/SlotTreeView.Hover.cs, src/Workbench.Editor/MainWindow.PageTree.Overlay.cs, files.csv, .ai/HANDOFF.md, .ai/STATUS.md
 Deviation: none
