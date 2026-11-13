@@ -64,7 +64,7 @@ src/Workbench.Domain/Store.cs,10,177,,
 src/Workbench.Domain/ToolTemplate.cs,20,426,,
 src/Workbench.Domain/Workbench.Domain.csproj,13,325,,
 src/Workbench.Editor/App.xaml,8,343,,
-src/Workbench.Editor/App.xaml.cs,19,416,,
+src/Workbench.Editor/App.xaml.cs,27,674,,
 src/Workbench.Editor/AssemblyInfo.cs,10,643,,
 src/Workbench.Editor/Catalog/AddProperty.cs,228,6807,PropertyKey,Add property asks for key label type and unit; writes PropertyKey and that tool bag only
 src/Workbench.Editor/Catalog/CopyTool.cs,197,5727,ToolTemplate,Copy on a default tool asks for a name and copies kind and ToolBag; kind is fixed
@@ -254,6 +254,6 @@ src/Workbench.Editor/Tool/SheetView.GeometryDraftKind.cs,26,536,GeometryDraft,Fr
 src/Workbench.Editor/Tree/SlotTreeView.cs,1508,38637,Slot tree,
 src/Workbench.Editor/Tree/SlotTreeView.xaml,80,4385,Slot tree,
 src/Workbench.Editor/View/InvertPage.cs,105,2878,Invert toggle,
-src/Workbench.Editor/Workbench.Editor.csproj,46,1760,,
+src/Workbench.Editor/Workbench.Editor.csproj,47,1836,,
 src/Workbench.Raster/Program.cs,11,181,Raster process,
 src/Workbench.Raster/Workbench.Raster.csproj,28,1088,Raster console exe,
