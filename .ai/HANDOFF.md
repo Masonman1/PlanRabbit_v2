@@ -151,13 +151,13 @@ The summary grid is a second construction of that column pattern.
 
 `CustomToolColumn` is the right column of `WorkbenchBody`, width 208. `CustomToolSplitter` sits between the sheet and that column. `ComboBox` `CustomToolTabs` sits above `CustomToolTree`. The combo lists every Templates sub-tab whose `Exclude` value is not 1. The Defaults tab is not listed. Any other `Exclude` value lists the tab. The row cell is the shared template: column 0 is `NodeSlot`, column 1 is `NodeLabel`, column 2 is an empty `NodeCluster`. There is no quantity column.
 
-`ApplyCustomToolTree` in `MainWindow.CustomTools.cs` is the apply point. `ReloadCustomTools` reads `AppCatalog.ReadTemplateTabs`, fills the combo, and calls `FillTemplateTree`, so the tree has that tab's folders, tools, order, and nesting. It runs when the tree loads and when the ribbon selection leaves Templates. `CustomToolRowReady` adds the start button on a tool row only. A folder row returns before the button is added. The icon is `OnOffGreen16.png`, with `ShowOnHover` set. Click calls `WriteArmedInstance` for that template, so the instance `ToolId` is that template's `Id`, then `Sheet.Arm`. There is no stop button.
+`ApplyCustomToolTree` in `MainWindow.CustomTools.cs` is the apply point for the tree. `ReloadCustomTools` reads `AppCatalog.ReadTemplateTabs`, fills the combo, and calls `FillTemplateTree`, so the tree has that tab's folders, tools, order, and nesting. It runs when the tree loads and when the ribbon selection leaves Templates. `CustomToolRowReady` adds the start button on a tool row only. A folder row returns before the button is added. The icon is `OnOffGreen16.png`, with `ShowOnHover` set. Click calls `CreateToolInstance`. That opens FormDialog before any instance is written. The dialog is pre-filled from the tool name and from `ReadFormText` in `AppCatalog.Scaffold.cs`. Confirm writes a new GeometryInstance whose Name and GeometryBag match the dialog, then `Sheet.Arm`. An empty name uses the tool name. Cancel writes nothing. There is no stop button.
 
 Preference key `custom-tool-tab` stores the last selected tab id. A missing key does not insert a row. On open the combo selects that tab when it still exists.
 
 ## Packet
 
-- The right-panel custom-tool tree has a ComboBox of Templates sub-tabs. Exclude 1 omits a tab. Any other Exclude value lists it. Defaults is omitted. The selected tab's folders, tools, order, and nesting fill the tree through FillTemplateTree. A tool row has the hover start button. A folder does not. Preference custom-tool-tab restores the last selected tab id.
-- Apply point is ApplyCustomToolTree in MainWindow.CustomTools.cs. ReloadCustomTools fills the combo and calls it on open and when the ribbon leaves Templates.
-- Files: src/Workbench.Editor/MainWindow.xaml, src/Workbench.Editor/MainWindow.CustomTools.cs, src/Workbench.Editor/MainWindow.Templates.cs, src/Workbench.Data/AppCatalog.cs, SCHEMA.md, files.csv, .ai/HANDOFF.md, .ai/STATUS.md
+- The right-panel start button opens FormDialog before a GeometryInstance is written. ReadFormText supplies the form text. Confirm writes a new instance whose Name and GeometryBag match the dialog, then arms it. An empty name uses the tool name. Cancel writes nothing. Existing instances are not rewritten.
+- Apply point is CreateToolInstance in MainWindow.CustomTools.cs. CustomToolStartClick calls it.
+- Files: src/Workbench.Data/AppCatalog.Scaffold.cs, src/Workbench.Editor/MainWindow.CustomTools.cs, files.csv, .ai/HANDOFF.md, .ai/STATUS.md
 - Deviation: none

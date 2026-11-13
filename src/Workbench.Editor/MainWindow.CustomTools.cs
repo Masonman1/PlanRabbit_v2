@@ -1,3 +1,5 @@
+using System.Data.Common;
+using System.IO;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
@@ -183,10 +185,71 @@ public partial class MainWindow
         if (!PageHasScale())
             return;
 
-        var instance = WriteArmedInstance(tool);
+        var instance = CreateToolInstance(tool);
         if (instance is null)
             return;
 
         Sheet.Arm(instance);
+    }
+
+    private GeometryInstance? CreateToolInstance(ToolTemplate tool)
+    {
+        if (!JobStore.IsOpen || string.IsNullOrWhiteSpace(JobStore.OpenFolder))
+            return null;
+
+        IReadOnlyList<PropertyKey> keys;
+        Dictionary<string, string> values;
+        var refusal = "";
+        try
+        {
+            var catalog = new AppCatalog();
+            keys = catalog.LoadScaffoldingProperties();
+            values = catalog.ReadFormText(tool.Id);
+        }
+        catch (Exception error) when (TemplateCatalogFault(error))
+        {
+            keys = Array.Empty<PropertyKey>();
+            values = new Dictionary<string, string>(StringComparer.Ordinal);
+            refusal = error.Message;
+        }
+
+        var toolName = tool.Name ?? "";
+        if (toolName.Trim().Length > 0)
+            values[AppCatalog.ScaffoldName] = toolName;
+
+        if (!FormDialog.Show(this, FormOrder(keys), values, refusal))
+            return null;
+
+        values.TryGetValue(AppCatalog.ScaffoldName, out var entered);
+        var typed = (entered ?? "").Trim();
+        var instanceName = typed.Length == 0 ? toolName : typed;
+        var instance = new GeometryInstance
+        {
+            Id = Guid.NewGuid().ToString("D"),
+            ToolId = LinearToolList.IsDefault(tool) || string.IsNullOrEmpty(tool.Id)
+                ? LinearToolId
+                : tool.Id,
+            Name = instanceName
+        };
+        if (values.TryGetValue(AppCatalog.ScaffoldColor, out var color))
+            instance.Color = color ?? "";
+
+        foreach (var pair in values)
+            instance.Bag.Values[pair.Key] = pair.Value ?? "";
+
+        try
+        {
+            var path = Path.Combine(JobStore.OpenFolder, "project.sqlite");
+            new GeometryStore(path).WriteInstance(instance);
+        }
+        catch (Exception error) when (error is InvalidOperationException
+            or IOException
+            or ArgumentException
+            or DbException)
+        {
+            return null;
+        }
+
+        return instance;
     }
 }

@@ -65,6 +65,25 @@ public partial class AppCatalog
         return bag;
     }
 
+    public Dictionary<string, string> ReadFormText(string toolId)
+    {
+        var text = new Dictionary<string, string>(StringComparer.Ordinal);
+        foreach (var seed in Seeds())
+            text[seed.Key] = "";
+
+        if (string.IsNullOrEmpty(toolId))
+            return text;
+
+        using var connection = Open();
+        foreach (var pair in ReadScaffoldBag(connection, null, toolId))
+        {
+            if (TryUnpack(pair.Value, out var row))
+                text[pair.Key] = row.Value ?? "";
+        }
+
+        return text;
+    }
+
     public void SaveToolBag(IReadOnlyDictionary<string, ScaffoldBag> rows)
     {
         if (rows is null)
@@ -137,8 +156,12 @@ public partial class AppCatalog
 
     private static Dictionary<string, string> ReadScaffoldBag(
         SqliteConnection connection,
-        SqliteTransaction? transaction)
+        SqliteTransaction? transaction,
+        string? toolId = null)
     {
+        if (string.IsNullOrEmpty(toolId))
+            toolId = ToolTemplate.LinearDefaultId;
+
         var stored = new Dictionary<string, string>(StringComparer.Ordinal);
         foreach (var row in connection.Query<ToolBagRow>(
             """
@@ -146,7 +169,7 @@ public partial class AppCatalog
             FROM ToolBag
             WHERE ToolId = @ToolId
             """,
-            new { ToolId = ToolTemplate.LinearDefaultId },
+            new { ToolId = toolId },
             transaction))
         {
             if (IsScaffoldKey(row.PropertyKey))
