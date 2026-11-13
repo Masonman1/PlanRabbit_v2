@@ -119,4 +119,10 @@ public partial class MainWindow
 
         RemoveNode(node);
     }
+
+    private void NewWindowClick(object sender, RoutedEventArgs e)
+    {
+        if (PageTree.SelectedItem is PageTreeNode node)
+            OpenPageInWindow(node);
+    }
 }

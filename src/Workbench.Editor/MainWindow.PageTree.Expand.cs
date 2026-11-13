@@ -71,4 +71,41 @@ public partial class MainWindow
             container.IsExpanded = false;
         }
     }
+
+    private void PageExpandNode(object sender, SlotNodeArgs e)
+    {
+        if (e.Node is PageTreeNode node)
+            Reveal(node);
+    }
+
+    private void Reveal(PageTreeNode node)
+    {
+        _openTabWriteLock++;
+        try
+        {
+            Reveal(node, new HashSet<PageTreeNode>());
+        }
+        finally
+        {
+            _openTabWriteLock--;
+        }
+    }
+
+    private void Reveal(PageTreeNode node, HashSet<PageTreeNode> guard)
+    {
+        if (!guard.Add(node))
+            return;
+
+        if (node.Parent is null)
+            return;
+
+        Reveal(node.Parent, guard);
+        var parentItem = PageTree.ContainerOf(node.Parent);
+        if (parentItem is null || parentItem.IsExpanded)
+            return;
+
+        // A layout of the whole tree drops IsExpanded on the other folders.
+        parentItem.IsExpanded = true;
+        parentItem.UpdateLayout();
+    }
 }

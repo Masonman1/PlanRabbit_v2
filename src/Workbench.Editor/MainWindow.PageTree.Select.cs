@@ -1,3 +1,6 @@
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 
 namespace Workbench.Editor;
@@ -255,5 +258,42 @@ public partial class MainWindow
         {
             _pageTreeHoldOpen = false;
         }
+    }
+
+    private void PageNodeSelected(object sender, SlotNodeArgs e)
+    {
+        if (e.Node is PageTreeNode node)
+            _pageTreeAnchor = node;
+    }
+
+    private void SelectPageNode(PageTreeNode node)
+    {
+        SelectOnly(node);
+        Reveal(node);
+        var item = PageTree.ContainerOf(node);
+        if (item is not null)
+            item.IsSelected = true;
+    }
+
+    private void OnInstanceRowDown(object sender, MouseButtonEventArgs e)
+    {
+        if (e.ChangedButton != MouseButton.Left)
+            return;
+
+        if (sender is not Border row || row.DataContext is not PageTreeNode node)
+            return;
+
+        if (node.Kind != PageTreeKind.Instance || PageTree.Editing is not null)
+            return;
+
+        if (e.OriginalSource is DependencyObject source
+            && (source is Image
+                || FindAncestor<Image>(source) is not null
+                || source is ButtonBase
+                || FindAncestor<ButtonBase>(source) is not null))
+            return;
+
+        QueueTreeClick(node);
+        e.Handled = true;
     }
 }
