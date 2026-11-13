@@ -1,8 +1,9 @@
 Path,Lines,Size,Owns,Job
 src/Workbench.Data/AppCatalog.Items.cs,132,4206,ItemTemplate,ItemTemplate and ItemTemplateBag; a change pushes to every live Item with that TemplateId
 src/Workbench.Data/AppCatalog.Keys.cs,95,2777,PropertyKey,PropertyKey and Definition tables live in the app catalog; definitions are looked up not copied
-src/Workbench.Data/AppCatalog.Open.cs,110,4015,Store,Default store is %LocalAppData%\PlanRabbit\Jobs; created on catalog open; cannot be removed
+src/Workbench.Data/AppCatalog.Open.cs,111,4064,Store,Default store is %LocalAppData%\PlanRabbit\Jobs; created on catalog open; cannot be removed
 src/Workbench.Data/AppCatalog.Project.cs,80,2250,ProjectTemplate,ProjectTemplate and ProjectTemplatePrice; New Job copies once; save pushes missing keys only
+src/Workbench.Data/AppCatalog.Scaffold.cs,70,2021,PropertyKey,Seeds the five scaffolding property keys when missing
 src/Workbench.Data/AppCatalog.Tools.cs,68,1893,ToolTemplate,ToolTemplate and ToolBag; one default per kind; custom is a named copy; first finish copies ToolBag once into GeometryBag
 src/Workbench.Data/AppPreference.Invert.cs,22,389,Invert preference,
 src/Workbench.Data/AppPreference.Snap.cs,22,402,Preference,Snap on/off is a Preference key; missing or non-zero means on
@@ -137,6 +138,7 @@ src/Workbench.Editor/MainWindow.PageTree.OverlaySlot.cs,428,14268,Overlay indent
 src/Workbench.Editor/MainWindow.PageTree.Select.cs,267,6915,,
 src/Workbench.Editor/MainWindow.PageTree.TabView.cs,326,9244,,
 src/Workbench.Editor/MainWindow.PageTree.cs,908,24877,Page,Split MainWindow.PageTree.cs by concern. No behavior changes.
+src/Workbench.Editor/MainWindow.Properties.cs,268,8138,Properties,Shows and hides Advanced and Form builder and restores the previous ribbon tab
 src/Workbench.Editor/MainWindow.StatusBar.cs,143,4529,Job,OK closes New Job after the folder is created.
 src/Workbench.Editor/MainWindow.Summary.cs,150,4267,Summary list,
 src/Workbench.Editor/MainWindow.Tabs.Drag.cs,215,5975,sheet-tab reorder,
@@ -145,7 +147,7 @@ src/Workbench.Editor/MainWindow.Tabs.New.cs,38,939,,
 src/Workbench.Editor/MainWindow.Tabs.Paste.cs,82,2470,paste between sheets,
 src/Workbench.Editor/MainWindow.Tabs.cs,447,11901,,
 src/Workbench.Editor/MainWindow.Templates.cs,193,5560,Templates workspace,
-src/Workbench.Editor/MainWindow.xaml,497,28756,Page,Remove the Page Groups dialog and its menu item. The tree is the only tool.
+src/Workbench.Editor/MainWindow.xaml,514,29549,Page,Remove the Page Groups dialog and its menu item. The tree is the only tool.
 src/Workbench.Editor/MainWindow.xaml.cs,179,4501,,
 src/Workbench.Editor/Ortho/SheetView.Ortho.cs,83,2277,GeometryDraft,Ortho locks the rubber-band to 90 degrees and any checked extra angles
 src/Workbench.Editor/Page/DeletePage.cs,240,6480,Page,Delete Page removes the page row its sections and a last-section instance bag; TIFF deleted only on confirm and only under pages
@@ -192,6 +194,12 @@ src/Workbench.Editor/Paste/SheetView.GeometryPasteNew.cs,55,1481,GeometryStore.W
 src/Workbench.Editor/Paste/SheetView.GeometryPastePage.cs,83,2017,GeometryPaste,Changing pages leaves the paste armed and the placed copy uses the open page
 src/Workbench.Editor/Paste/SheetView.GeometryPasteSame.cs,37,988,GeometryStore.WriteSection,Same-instance paste adds the copied sections under the source instance and does not copy the bag
 src/Workbench.Editor/Paste/SheetView.PasteLoop.cs,41,1024,PasteLoop,
+src/Workbench.Editor/Properties/AdvancedView.xaml,37,1709,Advanced,
+src/Workbench.Editor/Properties/AdvancedView.xaml.cs,41,1000,Advanced,Lists the five scaffolding properties
+src/Workbench.Editor/Properties/FormBuilderView.xaml,23,878,Form builder,
+src/Workbench.Editor/Properties/FormBuilderView.xaml.cs,81,2109,Form builder,Orders the five scaffolding properties
+src/Workbench.Editor/Properties/FormDialog.xaml,101,3471,Form,
+src/Workbench.Editor/Properties/FormDialog.xaml.cs,133,4052,Form,Edits the five scaffolding properties
 src/Workbench.Editor/Properties/InstanceSheet.Length.cs,39,780,GeometryBag,The first row of the instance sheet is Length; its value and formula are blank and cannot be edited; its result is the stored length
 src/Workbench.Editor/Properties/InstanceSheet.Save.cs,12,241,GeometryBag,Save writes the bag values only; it does not write the catalog and does not change the section points or edges
 src/Workbench.Editor/Properties/InstanceSheet.cs,45,1018,GeometryBag,Instance sheet shows bag values as editable and definition formulas as display-only

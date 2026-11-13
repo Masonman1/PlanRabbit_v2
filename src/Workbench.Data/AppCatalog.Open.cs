@@ -41,6 +41,7 @@ public partial class AppCatalog
         RequireCatalog(connection);
         RequireDefaultStore(connection);
         RequireLinearDefault(connection);
+        EnsureScaffoldingProperties(connection);
         return connection;
     }
 

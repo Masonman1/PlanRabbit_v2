@@ -9,6 +9,7 @@
     <DockPanel>
         <Ribbon x:Name="EditorRibbon"
                 DockPanel.Dock="Top"
+                Loaded="PropertiesLoaded"
                 SelectionChanged="TemplatesRibbonChanged">
             <RibbonTab Header="Home">
                 <RibbonGroup Header="Job">
@@ -28,7 +29,7 @@
                 </RibbonGroup>
                 <RibbonGroup Header="Tools">
                     <RibbonButton Label="Linear"
-                                  Click="ToolPick" />
+                                  Click="LinearToolClick" />
                 </RibbonGroup>
                 <RibbonGroup Header="Scale">
                     <RibbonMenuButton Label="Scale">
@@ -96,6 +97,22 @@
             </RibbonTab>
             <RibbonTab Header="Catalog" />
             <RibbonTab x:Name="TemplatesRibbonTab" Header="Templates" />
+            <RibbonTab x:Name="AdvancedRibbonTab"
+                       Header="Advanced"
+                       Visibility="Collapsed">
+                <RibbonGroup Header="Properties">
+                    <RibbonButton Label="Return"
+                                  Click="PropertiesReturnClick" />
+                </RibbonGroup>
+            </RibbonTab>
+            <RibbonTab x:Name="FormBuilderRibbonTab"
+                       Header="Form builder"
+                       Visibility="Collapsed">
+                <RibbonGroup Header="Properties">
+                    <RibbonButton Label="Return"
+                                  Click="PropertiesReturnClick" />
+                </RibbonGroup>
+            </RibbonTab>
         </Ribbon>
         <StackPanel x:Name="PageBanner"
                     DockPanel.Dock="Top"

@@ -149,6 +149,6 @@ The summary grid is a second construction of that column pattern.
 
 ## Packet
 
-- Saved the rough draft of the properties UI and related model decisions in docs/PropertiesUI-RoughDraft.md.
-- Files: docs/PropertiesUI-RoughDraft.md, .ai/HANDOFF.md, .ai/STATUS.md, files.csv. files.csv was refreshed from src/ with bin/ and obj/ skipped and already matched. Unstaged icon bytes outside the allow list were left at their existing inventory rows.
+- Scaffolding for the properties UI. Catalog open inserts Name, Color, Takeoff / Qty, Include on Proposal, and Is Alternate? when that PropertyKey is missing. The first Linear click picks and arms the tool, then opens the Form dialog. A later Linear click while a tool is armed opens the same dialog and leaves that tool armed. Advanced and Form builder start collapsed. Selecting one shows the five catalog rows. Return collapses both tabs, restores the previous ribbon tab, and leaves the tool armed.
+- Files: src/Workbench.Data/AppCatalog.Open.cs, src/Workbench.Data/AppCatalog.Scaffold.cs, src/Workbench.Editor/MainWindow.xaml, src/Workbench.Editor/MainWindow.Properties.cs, src/Workbench.Editor/Properties/FormDialog.xaml, src/Workbench.Editor/Properties/FormDialog.xaml.cs, src/Workbench.Editor/Properties/AdvancedView.xaml, src/Workbench.Editor/Properties/AdvancedView.xaml.cs, src/Workbench.Editor/Properties/FormBuilderView.xaml, src/Workbench.Editor/Properties/FormBuilderView.xaml.cs, files.csv, .ai/HANDOFF.md, .ai/STATUS.md. Unstaged icon bytes outside the allow list were left at their existing inventory rows.
 - Deviation: none
