@@ -1,34 +1,34 @@
 # Page-tree construction
 
-One `HierarchicalDataTemplate` on `PageTree` in `src/Workbench.Editor/MainWindow.xaml` is the header for every node. Kind-specific chrome is added after `NodeRow` loads. `OverlayRowLoaded` and `OverlayRowContext` in `src/Workbench.Editor/MainWindow.PageTree.Overlay.cs` both call `ApplyPageTreeRow`. That method runs `PinPageTreeRow`, then `WatchNodeSlot`, then `PlacePageVisible`.
+One `HierarchicalDataTemplate` on `SlotTreeView` in `src/Workbench.Editor/Tree/SlotTreeView.xaml` is the header for every node. `PageTree`, `CustomToolTree`, and each Templates sub-tab host that tree. Kind-specific chrome is added when `RowReady` runs. `PageRowReady` in `src/Workbench.Editor/MainWindow.PageTree.Overlay.cs` calls `FillTreeRow`, then `PlacePageVisible`. The row pin, indent-slot align, hover, folder edit, and drag reparent run in `src/Workbench.Editor/Tree/SlotTreeView.cs`.
 
 ## ItemTemplate
 
 `NodeRow` is a `Border`. Its child is an unnamed `Grid` with three columns.
 
 - Column 0, width 0. `Canvas` `NodeSlot`, width 19, height 0, left and top aligned, transparent background, `IsHitTestVisible` false, `ClipToBounds` false. The template leaves it empty.
-- Column 1, star. An unnamed `Grid` with no column definitions. It holds `TextBlock` `NodeLabel` (`Text` bound to `Name`, character ellipsis, no wrap) and `TextBox` `NodeEdit` (`Text` bound to `EditText`, `Visibility` collapsed, `IsVisibleChanged` `PageTreeEditVisible`, `PreviewKeyDown` `PageTreeEditKeyDown`). The two overlap in the same cell.
+- Column 1, star. An unnamed `Grid` with no column definitions. It holds `TextBlock` `NodeLabel` (`Text` bound to `Name`, character ellipsis, no wrap) and `TextBox` `NodeEdit` (`Text` bound to `EditText`, `Visibility` collapsed, `IsVisibleChanged` `EditVisible`, `PreviewKeyDown` `EditKey`). The two overlap in the same cell.
 - Column 2, auto. `Grid` `NodeCluster`, right and center aligned. Its only child is horizontal `StackPanel` `NodeRight`, right and center aligned. The template leaves `NodeRight` empty.
 
 Triggers on the template:
 
 - `IsEditing` true collapses `NodeLabel` and shows `NodeEdit`.
-- `PageTreeHover.IsHot` on `NodeRow` sets the row background to `SystemColors.InactiveSelectionHighlightBrush` and the label foreground to `SystemColors.InactiveSelectionHighlightTextBrush`.
+- `SlotTreeView.IsHot` on `NodeRow` sets the row background to `SystemColors.InactiveSelectionHighlightBrush` and the label foreground to `SystemColors.InactiveSelectionHighlightTextBrush`.
 - `IsSelected` true sets the row background to `SystemColors.HighlightBrush` and the label foreground to `SystemColors.HighlightTextBrush`.
 
-`PageTree.Resources` replaces the highlight and inactive-selection brushes with transparent, and both highlight text brushes with `SystemColors.ControlTextColor`.
+`SlotTreeView` replaces the highlight and inactive-selection brushes with transparent when it loads, and both highlight text brushes with `SystemColors.ControlTextColor`.
 
 The template declares no `SharedSizeGroup`. `PageTree.ItemContainerStyle` is the `PageTreeLines` style from `src/Workbench.Editor/PageTreeLines.xaml`. It collapses a `TreeViewItem` when `SearchShown` is false. The header template is unchanged. An expanded item draws a vertical line down the center of its expander column, from the expander center through its children. Each item whose parent is a `TreeViewItem` draws a horizontal stub from that line to the center of its own expander. The lines sit in the indent column, behind the expander.
 
 ## Sites that change a TreeViewItem after the template is applied
 
-`PinPageTreeRow` in `src/Workbench.Editor/MainWindow.PageTree.OverlaySlot.cs` walks from `NodeRow` to its `TreeViewItem`. On each `Border` named `Bd` it sets `Grid.ColumnSpan` to 2. On each `ContentPresenter` it sets `HorizontalAlignment` to stretch. On the item's first visual child, when that child is a `Grid` with at least three columns, it sets column 1 to star and column 2 to 0. It adds nothing and removes nothing.
+`Pin` in `src/Workbench.Editor/Tree/SlotTreeView.cs` walks from `NodeRow` to its `TreeViewItem`. On each `Border` named `Bd` it sets `Grid.ColumnSpan` to 2. On each `ContentPresenter` it sets `HorizontalAlignment` to stretch. On the item's first visual child, when that child is a `Grid` with at least three columns, it sets column 1 to star and column 2 to 0. It adds nothing and removes nothing.
 
-`WatchNodeSlot` in the same file calls `FillTreeRow`. The first time it sees a row it stores the row, subscribes `LayoutUpdated` and `Unloaded`, and calls `AlignNodeSlot`. A later pass calls `AlignNodeSlot` again. It does not call `EnsureInstanceTree`.
+`WatchRow` in the same file runs after `RowReady`. The first time it sees a row it stores the row, subscribes `LayoutUpdated` and `Unloaded`, and calls `AlignRow`. A later pass calls `AlignRow` again. It does not call `EnsureInstanceTree`. The host fills the slot in `RowReady` before that align.
 
 `EnsureInstanceTree` in `src/Workbench.Editor/MainWindow.PageTree.Instance.cs` runs from `OnInitialized` in that file. It hooks the tree source, `PageItems` collection changes, activation, and `CompositionTarget.Rendering`, then queues `SyncInstanceStructure`.
 
-`AlignNodeSlot` finds `NodeSlot` and the row's `TreeViewItem`. The anchor is that item's parent `TreeViewItem`, or the item itself when it has no parent item. `TryExpanderColumn` reads the template part named `Expander` and takes column 0 of that expander's parent grid. The slot width becomes that column's `ActualWidth`, the slot height becomes the row height, and the slot's left margin becomes the expander column's X in the row's coordinates. `Tag` becomes that width. `FitSlotButton`, when the slot has one child, sets that child to 16 by 16, `Canvas.Left` 0, and `Canvas.Top` so the 16-pixel child is centered in the slot. These methods add nothing and remove nothing.
+`AlignRow` finds `NodeSlot` and the row's `TreeViewItem`. The anchor is that item's parent `TreeViewItem`, or the item itself when it has no parent item. `TryExpanderColumn` reads the template part named `Expander` and takes column 0 of that expander's parent grid. The slot width becomes that column's `ActualWidth`, the slot height becomes the row height, and the slot's left margin becomes the expander column's X in the row's coordinates. `Tag` becomes that width. `FitSlotButton`, when the slot has one child, sets that child to 16 by 16, `Canvas.Left` 0, and `Canvas.Top` so the 16-pixel child is centered in the slot. These methods add nothing and remove nothing.
 
 `FillTreeRow` returns unless the node kind is overlay or instance and the five-column grid is absent. `FillOverlayColumns` and `FillInstanceColumns` then build the child row. `UseChildColumns` removes the name `Grid` and `NodeCluster` from the template host and adds the five-column grid described below. `AddChildTotal`, `AddChildSwatch`, and `AddChildVisible` add the total, swatch, and visibility toggle. `FillOverlayColumns` stores the swatch and the toggle on `OverlayNodeInfo`. `FillInstanceColumns` stores them on `InstanceNodeInfo`. The visibility toggle is the rightmost control. The overlay path adds one `Button` to `NodeSlot`. The instance path adds one `Image` to `NodeSlot`.
 
@@ -36,9 +36,9 @@ The template declares no `SharedSizeGroup`. `PageTree.ItemContainerStyle` is the
 
 `ShowPageVisible`, `ShowPageScale`, and `ApplyPageFace` change checked state, icon content, and visibility. `ShowOverlayScale` changes the overlay slot button's visibility and the slot's `IsHitTestVisible`. `ApplyInstanceFace` and `PaintInstanceCluster` change the instance name, total text, swatch brush, visibility checked state, and start-stop icon. `ApplyPageOverlays` sets `OverlayNodeInfo.VisibleToggle.IsChecked` from `Visible`. `ApplyOverlayColor` sets the overlay swatch through `ListRowFormat.Swatch`. Those methods add nothing and remove nothing.
 
-`MainWindow.PageTree.Drag.cs`, `MainWindow.PageTree.DragMark.cs`, `MainWindow.PageTree.Edit.cs`, `MainWindow.PageTree.Expand.cs`, `MainWindow.PageTree.Select.cs`, `MainWindow.PageTree.TabView.cs`, and `MainWindow.PageTree.Menu.cs` read `TreeViewItem` containers or set `IsExpanded`. They do not add or remove header elements. `MainWindow.PageTree.OverlayHover.cs` sets `PageTreeHover.IsHot`. It adds nothing and removes nothing.
+`SlotTreeView` owns the drag mark, the folder editor, and `IsHot`. `MainWindow.PageTree.Edit.cs` stores a new folder name through `PageGroup`. `MainWindow.PageTree.Expand.cs`, `MainWindow.PageTree.Select.cs`, `MainWindow.PageTree.TabView.cs`, and `MainWindow.PageTree.Menu.cs` read `TreeViewItem` containers or set `IsExpanded`. They do not add or remove header elements.
 
-Folder rows receive `PinPageTreeRow` and an empty aligned `NodeSlot`. `FillTreeRow` and `PlacePageVisible` both return, so the header stays the template.
+Folder rows receive `Pin` and an empty aligned `NodeSlot`. `FillTreeRow` and `PlacePageVisible` both return, so the header stays the template.
 
 ## Page row
 
@@ -53,15 +53,15 @@ The visibility button and scaled badge are children of `Grid` `PageFace`, the on
 - Column 0, pixel width `PageFaceGap + PageFaceButton` (24), no shared-size group. `ToggleButton` `PageVisible`, 16 by 16, margin 0, `ListRowFormat.IconToggle`, column 0, horizontally and vertically centered. The 16 px button is centered in the column. `IconToggle` centers its `ContentPresenter` and supplies the borderless face. `ShowPageVisible` checks it when `PageChildrenShown` is true, sets the content to `Page_Visibility16.png` when checked and `Converted16_Off.png` when unchecked, and sets `Visibility` to visible when `page.Children.Count > 0` and collapsed otherwise.
 - Column 1, pixel width `PageFaceGap + PageFaceButton` (24), no shared-size group. `Image` `PageScale`, source `Scaled16.png`, 16 by 16, margin 0, horizontally and vertically centered, column 1. `ShowPageScale` sets `Visibility` to visible when `PageStore.TryScale` returns true for the page id, and collapsed otherwise. The column keeps its width while the image is collapsed. After `SheetView.Scale` writes `PageScale`, it calls `ShowPageVisible` for that page id, which runs `ShowPageScale`.
 
-`NodeSlot` on a page row has no child. `AlignNodeSlot` still sizes it to the anchor expander column.
+`NodeSlot` on a page row has no child. `AlignRow` still sizes it to the anchor expander column.
 
 ## Child row
 
 Overlay and instance rows take the same column rebuild. `UseChildColumns` removes the name grid and `NodeCluster` (and with it `NodeRight`) from the template host. It adds a new `Grid` in host column 1 with five columns: auto `ChildIcon`, star with no group, auto `ChildTotal`, 24 px `ChildColor`, and 24 px `ChildVisible`. The visibility toggle is the rightmost control. There is no empty trailing column. Host column 0 still holds `NodeSlot`. Host column 2 is empty after `NodeCluster` is removed.
 
-The indent-slot control is the single child of `Canvas` `NodeSlot`. `AlignNodeSlot` places that canvas on the parent `TreeViewItem`'s expander column (the row's own expander column when the row is a root).
+The indent-slot control is the single child of `Canvas` `NodeSlot`. `AlignRow` places that canvas on the parent `TreeViewItem`'s expander column (the row's own expander column when the row is a root).
 
-- Overlay: a `Button`, 16 by 16, `ListRowFormat.PlainButton`, content `ListRowFormat.Icon("ScaledPage16.png")`, `Tag` the node, `Click` `OverlayScaleRowClick`. It is created collapsed. `FillOverlayColumns` calls `ShowOverlayScale` from the node's `PropertyChanged` when `IsSelected` changes. That is the only caller. `ShowOverlayScale` sets the button visible when the node is selected, and then sets the slot `IsHitTestVisible` to that same flag. The slot `Tag` must already be a double, which `AlignNodeSlot` writes.
+- Overlay: a `Button`, 16 by 16, `ListRowFormat.PlainButton`, content `ListRowFormat.Icon("ScaledPage16.png")`, `Tag` the node, `Click` `OverlayScaleRowClick`. It is created collapsed. `FillOverlayColumns` calls `ShowOverlayScale` from the node's `PropertyChanged` when `IsSelected` changes. That is the only caller. `ShowOverlayScale` sets the button visible when the node is selected, and then sets the slot `IsHitTestVisible` to that same flag. The slot `Tag` must already be a double, which `AlignRow` writes.
 - Instance: an `Image` from `ListRowFormat.Icon("OnOffGreen16.png")`, `Tag` the node, hit-test visible, `PreviewMouseLeftButtonDown` `OnInstanceStartStopClick`. `FillInstanceColumns` sets the slot `IsHitTestVisible` true. `ApplyInstanceFace` switches the source to `OnOffRed16.png` when `ArmedOnPage` is true, and back to `OnOffGreen16.png` otherwise.
 
 The badge is a `Border` in shared column 0, hit-test invisible, margin `0,0,4,0`, holding one image. Overlay uses `Overlay16.png`. Instance uses `Linear16.png`.
@@ -139,22 +139,22 @@ The summary grid is a second construction of that column pattern.
 
 ## Files with no second column or badge builder
 
-`MainWindow.PageTree.Drag.cs` and `MainWindow.PageTree.DragMark.cs` read the item header and draw the drop mark.
+`SlotTreeView` reads the item header and draws the drop mark. Page moves are stored from `PageTreeMoving`.
 
 `MainWindow.PageTree.Expand.cs` and `MainWindow.PageTree.TabView.cs` expand and restore folders whose `Kind` is `Folder`.
 
-`MainWindow.PageTree.OverlayHover.cs` sets `PageTreeHover.IsHot`.
+`SlotTreeView` sets `IsHot` and shows a slot child only when that child has `ShowOnHover`.
 
 `src/Workbench.Editor/Scale/SheetView.Scale.cs` writes `PageScale` and calls `ShowPageVisible` for that page id. `ShowPageVisible` runs `ShowPageScale`.
 
 ## Custom tool panel
 
-`CustomToolColumn` is the right column of `WorkbenchBody`, width 208. `CustomToolSplitter` sits between the sheet and that column. `CustomToolTree` in `src/Workbench.Editor/MainWindow.xaml` uses the page-pane row cell: column 0 is `NodeSlot`, column 1 is `NodeLabel`, column 2 is an empty `NodeCluster`. There is no quantity column.
+`CustomToolColumn` is the right column of `WorkbenchBody`, width 208. `CustomToolSplitter` sits between the sheet and that column. `CustomToolTree` is a `SlotTreeView`. The row cell is the shared template: column 0 is `NodeSlot`, column 1 is `NodeLabel`, column 2 is an empty `NodeCluster`. There is no quantity column.
 
-`MainWindow.CustomTools.cs` loads `ToolTemplate` rows where `IsDefault` is 0 and lists them at the root of `CustomToolTree`. There are no folders. The start button is the one child of `NodeSlot`, `OnOffGreen16.png`, and it is visible only while the pointer is over that row. Click calls `WriteArmedInstance` for that template, so the instance `ToolId` is that template's `Id`, then `Sheet.Arm`. There is no stop button.
+`MainWindow.CustomTools.cs` loads `ToolTemplate` rows where `IsDefault` is 0 and lists them at the root of `CustomToolTree`. `CustomToolRowReady` adds the start button as the one child of `NodeSlot`, with `ShowOnHover` set. The icon is `OnOffGreen16.png`. Click calls `WriteArmedInstance` for that template, so the instance `ToolId` is that template's `Id`, then `Sheet.Arm`. There is no stop button.
 
 ## Packet
 
-- Right panel TreeView lists ToolTemplate rows where IsDefault is 0, flat at the root. Each row uses the page-pane cell. The start button is in the indent slot, visible only while the row is hovered, and arms that tool id. No quantity column and no stop button.
-- Files: src/Workbench.Editor/MainWindow.xaml, src/Workbench.Editor/MainWindow.CustomTools.cs, files.csv, .ai/STATUS.md, .ai/HANDOFF.md
+- PageTree, CustomToolTree, and each Templates sub-tab host SlotTreeView. Row chrome, indent-slot hover, folder create, and drag-and-drop reparent live in that tree. Page and tool buttons still drop into the slot. No quantity column, no stop button, and no sub-tab filtering.
+- Files: src/Workbench.Editor/Tree/SlotTreeView.cs, src/Workbench.Editor/Tree/SlotTreeView.xaml, src/Workbench.Editor/MainWindow.PageTree.cs, src/Workbench.Editor/MainWindow.PageTree.Edit.cs, src/Workbench.Editor/MainWindow.PageTree.Menu.cs, src/Workbench.Editor/MainWindow.PageTree.Select.cs, src/Workbench.Editor/MainWindow.PageTree.Overlay.cs, src/Workbench.Editor/MainWindow.PageTree.OverlaySlot.cs, src/Workbench.Editor/MainWindow.PageTree.Instance.cs, src/Workbench.Editor/MainWindow.PageTree.TabView.cs, src/Workbench.Editor/MainWindow.CustomTools.cs, src/Workbench.Editor/MainWindow.Templates.cs, src/Workbench.Editor/MainWindow.xaml, files.csv, .ai/STATUS.md, .ai/HANDOFF.md. Deleted: src/Workbench.Editor/MainWindow.PageTree.Drag.cs, src/Workbench.Editor/MainWindow.PageTree.DragMark.cs, src/Workbench.Editor/MainWindow.PageTree.DragScroll.cs, src/Workbench.Editor/MainWindow.PageTree.OverlayHover.cs.
 - Deviation: none

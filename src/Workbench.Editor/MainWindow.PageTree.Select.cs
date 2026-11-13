@@ -15,14 +15,10 @@ public partial class MainWindow
         if (e.ChangedButton != MouseButton.Left)
             return;
 
-        var node = _pageTreePressNode;
-        var control = _pageTreePressControl;
-        var shift = _pageTreePressShift;
-        var dragged = _pageTreeDragged;
-        _pageTreePress = null;
-        _pageTreePressNode = null;
-        _pageTreeDragged = false;
-        if (dragged || node is null || _pageTreeEdit is not null)
+        var press = PageTree.TakePress();
+        var control = press.Control;
+        var shift = press.Shift;
+        if (press.Dragged || press.Node is not PageTreeNode node || PageTree.Editing is not null)
             return;
 
         if (node.Kind is PageTreeKind.Overlay or PageTreeKind.Instance)
@@ -49,11 +45,7 @@ public partial class MainWindow
 
     private void QueueTreeClick(PageTreeNode node)
     {
-        _pageTreePress = null;
-        _pageTreePressNode = node;
-        _pageTreePressControl = false;
-        _pageTreePressShift = false;
-        _pageTreeDragged = false;
+        PageTree.ArmClick(node);
     }
 
     private void SelectOnly(PageTreeNode node)
@@ -117,7 +109,7 @@ public partial class MainWindow
     private void ChooseTreeItem(PageTreeNode node)
     {
         PageTree.UpdateLayout();
-        var item = ContainerOf(PageTree, node);
+        var item = PageTree.ContainerOf(node);
         if (item is null || item.IsSelected)
             return;
 
@@ -151,7 +143,7 @@ public partial class MainWindow
         if (node.Kind != PageTreeKind.Folder || node.Children.Count == 0)
             return;
 
-        var item = ContainerOf(PageTree, node);
+        var item = PageTree.ContainerOf(node);
         if (item is null || !item.IsExpanded)
             return;
 
@@ -173,7 +165,7 @@ public partial class MainWindow
 
     internal bool PageRenameIsClosed()
     {
-        return _pageTreeEdit is null;
+        return PageTree.Editing is null;
     }
 
     internal List<PageTreeNode> MarkedPages()

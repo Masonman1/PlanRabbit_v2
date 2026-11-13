@@ -76,22 +76,22 @@ src/Workbench.Editor/Icons/Collapse16.png,5,158,Pages pane chrome,
 src/Workbench.Editor/Icons/Converted16_Off.png,5,190,Page-row faces,
 src/Workbench.Editor/Icons/Delete16.png,6,194,Pages pane chrome,
 src/Workbench.Editor/Icons/Expand16.png,4,176,Pages pane chrome,
-src/Workbench.Editor/Icons/Lightbulb16.png,6,704,Child and summary faces,
-src/Workbench.Editor/Icons/Lightbulb16_Off.png,6,678,Child and summary faces,
-src/Workbench.Editor/Icons/Linear16.png,6,332,Child and summary faces,
-src/Workbench.Editor/Icons/Markup16.png,9,465,Page-row faces,
-src/Workbench.Editor/Icons/Markup16_Off.png,4,346,Page-row faces,
+src/Workbench.Editor/Icons/Lightbulb16.png,7,214,Child and summary faces,
+src/Workbench.Editor/Icons/Lightbulb16_Off.png,4,209,Child and summary faces,
+src/Workbench.Editor/Icons/Linear16.png,4,128,Child and summary faces,
+src/Workbench.Editor/Icons/Markup16.png,5,163,Page-row faces,
+src/Workbench.Editor/Icons/Markup16_Off.png,4,163,Page-row faces,
 src/Workbench.Editor/Icons/New_Folder16.png,4,147,Pages pane chrome,
 src/Workbench.Editor/Icons/New_Tab16.png,6,200,Pages pane chrome,
 src/Workbench.Editor/Icons/New_Window16.png,5,168,Pages pane chrome,
-src/Workbench.Editor/Icons/OnOffGreen16.png,8,428,Child and summary faces,
-src/Workbench.Editor/Icons/OnOffRed16.png,5,563,Child and summary faces,
-src/Workbench.Editor/Icons/Overlay16.png,5,173,Child and summary faces,
-src/Workbench.Editor/Icons/PageSheet16.png,6,296,Page-row faces,
+src/Workbench.Editor/Icons/OnOffGreen16.png,5,173,Child and summary faces,
+src/Workbench.Editor/Icons/OnOffRed16.png,5,174,Child and summary faces,
+src/Workbench.Editor/Icons/Overlay16.png,4,171,Child and summary faces,
+src/Workbench.Editor/Icons/PageSheet16.png,5,203,Page-row faces,
 src/Workbench.Editor/Icons/Page_Visibility16.png,6,195,Page-row faces,
 src/Workbench.Editor/Icons/Properties16.png,6,174,Pages pane chrome,
 src/Workbench.Editor/Icons/Scaled16.png,6,135,Child and summary faces,
-src/Workbench.Editor/Icons/ScaledPage16.png,7,211,Overlay scale button,
+src/Workbench.Editor/Icons/ScaledPage16.png,6,173,Overlay scale button,
 src/Workbench.Editor/Icons/Sort16.png,4,178,Pages pane chrome,
 src/Workbench.Editor/Job/AddPages.xaml,64,2180,,
 src/Workbench.Editor/Job/AddPages.xaml.cs,256,5771,,
@@ -123,22 +123,18 @@ src/Workbench.Editor/List/ListOpenSheet.cs,217,6661,GeometryInstance,Double-clic
 src/Workbench.Editor/List/ListRowFormat.cs,250,8622,Page,Remove the runtime left-docked host. The page list stays in the upper left panel. The on-page item list fills the lower left panel. The vertical splitter divides the left column from the sheet. The horizontal splitter divides the two left panels
 src/Workbench.Editor/List/MainWindow.PageList.cs,31,730,GeometrySection,Page list shows the instances that have a section on this page
 src/Workbench.Editor/List/MainWindow.PageListLength.cs,28,701,GeometrySection,Page-list length is the sum of that instance's sections on the open page
-src/Workbench.Editor/MainWindow.CustomTools.cs,233,6977,Custom tools,
+src/Workbench.Editor/MainWindow.CustomTools.cs,138,4103,Custom tools,
 src/Workbench.Editor/MainWindow.Overlay.cs,104,2742,Overlay,
 src/Workbench.Editor/MainWindow.PageBanner.cs,151,4121,Tool owner banner,
-src/Workbench.Editor/MainWindow.PageTree.Drag.cs,499,14047,,
-src/Workbench.Editor/MainWindow.PageTree.DragMark.cs,115,3338,page-tree drop marker,
-src/Workbench.Editor/MainWindow.PageTree.DragScroll.cs,120,2944,page-tree drag edge-scroll,
-src/Workbench.Editor/MainWindow.PageTree.Edit.cs,196,5041,,
+src/Workbench.Editor/MainWindow.PageTree.Edit.cs,49,1120,,
 src/Workbench.Editor/MainWindow.PageTree.Expand.cs,74,1774,expand and collapse,
-src/Workbench.Editor/MainWindow.PageTree.Instance.cs,815,24634,Page instance child,
-src/Workbench.Editor/MainWindow.PageTree.Menu.cs,142,3884,,
-src/Workbench.Editor/MainWindow.PageTree.Overlay.cs,522,15269,Page overlay child,
-src/Workbench.Editor/MainWindow.PageTree.OverlayHover.cs,99,2720,Overlay hover,
-src/Workbench.Editor/MainWindow.PageTree.OverlaySlot.cs,428,14268,Overlay indent slot,
-src/Workbench.Editor/MainWindow.PageTree.Select.cs,267,6915,,
-src/Workbench.Editor/MainWindow.PageTree.TabView.cs,326,9244,,
-src/Workbench.Editor/MainWindow.PageTree.cs,908,24877,Page,Split MainWindow.PageTree.cs by concern. No behavior changes.
+src/Workbench.Editor/MainWindow.PageTree.Instance.cs,815,24636,Page instance child,
+src/Workbench.Editor/MainWindow.PageTree.Menu.cs,122,3539,,
+src/Workbench.Editor/MainWindow.PageTree.Overlay.cs,503,14748,Page overlay child,
+src/Workbench.Editor/MainWindow.PageTree.OverlaySlot.cs,288,10054,Overlay indent slot,
+src/Workbench.Editor/MainWindow.PageTree.Select.cs,259,6652,,
+src/Workbench.Editor/MainWindow.PageTree.TabView.cs,326,9242,,
+src/Workbench.Editor/MainWindow.PageTree.cs,883,24528,Page,Split MainWindow.PageTree.cs by concern. No behavior changes.
 src/Workbench.Editor/MainWindow.Properties.cs,234,7147,Properties,Shows and hides Advanced and Form builder and restores the previous ribbon tab
 src/Workbench.Editor/MainWindow.StatusBar.cs,143,4529,Job,OK closes New Job after the folder is created.
 src/Workbench.Editor/MainWindow.Summary.cs,150,4267,Summary list,
@@ -147,8 +143,8 @@ src/Workbench.Editor/MainWindow.Tabs.Load.cs,183,5277,,Page show loads the raw 8
 src/Workbench.Editor/MainWindow.Tabs.New.cs,38,939,,
 src/Workbench.Editor/MainWindow.Tabs.Paste.cs,82,2470,paste between sheets,
 src/Workbench.Editor/MainWindow.Tabs.cs,447,11901,,
-src/Workbench.Editor/MainWindow.Templates.cs,226,6361,Templates workspace,
-src/Workbench.Editor/MainWindow.xaml,578,33220,Page,Remove the Page Groups dialog and its menu item. The tree is the only tool.
+src/Workbench.Editor/MainWindow.Templates.cs,227,6386,Templates workspace,
+src/Workbench.Editor/MainWindow.xaml,460,24733,Page,Remove the Page Groups dialog and its menu item. The tree is the only tool.
 src/Workbench.Editor/MainWindow.xaml.cs,179,4501,,
 src/Workbench.Editor/Ortho/SheetView.Ortho.cs,83,2277,GeometryDraft,Ortho locks the rubber-band to 90 degrees and any checked extra angles
 src/Workbench.Editor/Page/DeletePage.cs,240,6480,Page,Delete Page removes the page row its sections and a last-section instance bag; TIFF deleted only on confirm and only under pages
@@ -254,6 +250,8 @@ src/Workbench.Editor/Tool/MainWindow.ToolArm.cs,43,943,GeometryDraft,Linear tool
 src/Workbench.Editor/Tool/MainWindow.ToolDisarm.cs,53,1176,GeometryDraft,Esc while armed disarms the tool and drops the draft
 src/Workbench.Editor/Tool/MainWindow.ToolPick.cs,253,6882,GeometryDraft,The Linear button opens a pick of the default linear tool then custom linear tools by name; Cancel leaves the tool that was already armed and writes nothing
 src/Workbench.Editor/Tool/SheetView.GeometryDraftKind.cs,26,536,GeometryDraft,Freehand and Box set the draft kind and drop the open points; the tool stays armed
+src/Workbench.Editor/Tree/SlotTreeView.cs,1508,38637,Slot tree,
+src/Workbench.Editor/Tree/SlotTreeView.xaml,80,4385,Slot tree,
 src/Workbench.Editor/View/InvertPage.cs,105,2878,Invert toggle,
 src/Workbench.Editor/Workbench.Editor.csproj,46,1760,,
 src/Workbench.Raster/Program.cs,11,181,Raster process,

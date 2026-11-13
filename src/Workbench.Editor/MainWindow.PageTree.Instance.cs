@@ -144,7 +144,7 @@ public partial class MainWindow
         if (sender is not Border row || row.DataContext is not PageTreeNode node)
             return;
 
-        if (node.Kind != PageTreeKind.Instance || _pageTreeEdit is not null)
+        if (node.Kind != PageTreeKind.Instance || PageTree.Editing is not null)
             return;
 
         if (e.OriginalSource is DependencyObject source
@@ -377,7 +377,7 @@ public partial class MainWindow
     private void RevealInstancePage(PageTreeNode page)
     {
         Reveal(page);
-        var item = ContainerOf(PageTree, page);
+        var item = PageTree.ContainerOf(page);
         if (item is null || item.IsExpanded)
             return;
 

@@ -20,8 +20,7 @@ public partial class MainWindow
             return;
 
         _overlayTreeHooked = true;
-        PageTree.PreviewMouseMove += PageTreePointerHover;
-        PageTree.MouseLeave += PageTreePointerHover;
+        PageTree.FolderFactory = PageFolderNode;
         var descriptor = DependencyPropertyDescriptor.FromProperty(ItemsControl.ItemsSourceProperty, typeof(TreeView));
         descriptor.AddValueChanged(PageTree, OnOverlayTreeSource);
         FillOverlayChildren();
@@ -44,7 +43,7 @@ public partial class MainWindow
 
         Reveal(host);
         PageTree.UpdateLayout();
-        var item = ContainerOf(PageTree, host);
+        var item = PageTree.ContainerOf(host);
         if (item is null)
             return;
 
@@ -182,31 +181,13 @@ public partial class MainWindow
         }
     }
 
-    private void OverlayRowLoaded(object sender, RoutedEventArgs e)
+    private void PageRowReady(object sender, SlotRowArgs e)
     {
-        if (sender is not Border row)
+        if (e.Row.DataContext is not PageTreeNode)
             return;
 
-        if (row.DataContext is not PageTreeNode)
-            row.DataContextChanged += OverlayRowContext;
-
-        ApplyPageTreeRow(row);
-    }
-
-    private void OverlayRowContext(object sender, DependencyPropertyChangedEventArgs e)
-    {
-        if (sender is not Border row)
-            return;
-
-        row.DataContextChanged -= OverlayRowContext;
-        ApplyPageTreeRow(row);
-    }
-
-    private void ApplyPageTreeRow(Border row)
-    {
-        PinPageTreeRow(row);
-        WatchNodeSlot(row);
-        PlacePageVisible(row);
+        FillTreeRow(e.Row);
+        PlacePageVisible(e.Row);
     }
 
     private static void ShowOverlayScale(Button scale, PageTreeNode node)
@@ -227,7 +208,7 @@ public partial class MainWindow
         if (sender is not Border row || row.DataContext is not PageTreeNode node)
             return;
 
-        if (node.Kind != PageTreeKind.Overlay || _pageTreeEdit is not null)
+        if (node.Kind != PageTreeKind.Overlay || PageTree.Editing is not null)
             return;
 
         if (e.OriginalSource is DependencyObject source
@@ -240,7 +221,7 @@ public partial class MainWindow
 
     private void ShowParentPage(PageTreeNode child)
     {
-        if (_pageTreeEdit is not null)
+        if (PageTree.Editing is not null)
             return;
 
         SelectOnly(child);

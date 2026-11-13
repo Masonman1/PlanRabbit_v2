@@ -1,5 +1,5 @@
+using System.Collections;
 using System.Collections.ObjectModel;
-using System.ComponentModel;
 using System.Data.Common;
 using System.IO;
 using System.Windows;
@@ -20,6 +20,8 @@ public partial class MainWindow
 
     private bool _pageTreeFilling;
 
+    private int _pageTreeFillHold;
+
     private string _pageTreePlace = "";
 
     private string _pageTreeQuery = "";
@@ -33,11 +35,10 @@ public partial class MainWindow
     public void LoadPagePane()
     {
         SyncSheetJob();
-        _pageTreeEdit = null;
+        PageTree.ClearEdit();
+        PageTree.ClearPress();
         _pageTreeAnchor = null;
         _shownHighlightPage = "";
-        _pageTreePress = null;
-        _pageTreePressNode = null;
         var roots = BuildPageTree();
         EnsurePageTreeToggleHook();
         IReadOnlyList<OpenTabRow>? stored = null;
@@ -77,11 +78,10 @@ public partial class MainWindow
     {
         SyncSheetJob();
         _pageTreeFilling = true;
-        _pageTreeEdit = null;
+        PageTree.ClearEdit();
+        PageTree.ClearPress();
         _pageTreeAnchor = null;
         _shownHighlightPage = "";
-        _pageTreePress = null;
-        _pageTreePressNode = null;
         _pageVisible.Clear();
         PageTree.ItemsSource = null;
         _pageTreeFilling = false;
@@ -192,7 +192,7 @@ public partial class MainWindow
             return;
 
         Reveal(node.Parent, guard);
-        var parentItem = ContainerOf(PageTree, node.Parent);
+        var parentItem = PageTree.ContainerOf(node.Parent);
         if (parentItem is null || parentItem.IsExpanded)
             return;
 
@@ -215,18 +215,84 @@ public partial class MainWindow
     {
         SelectOnly(node);
         Reveal(node);
-        var item = ContainerOf(PageTree, node);
+        var item = PageTree.ContainerOf(node);
         if (item is not null)
             item.IsSelected = true;
     }
 
-    private static int FolderInsertIndex(ObservableCollection<PageTreeNode> siblings)
+    private void HoldPageFill()
     {
-        var index = 0;
-        while (index < siblings.Count && siblings[index].Kind == PageTreeKind.Folder)
-            index++;
+        _pageTreeFillHold++;
+        _pageTreeFilling = true;
+    }
 
-        return index;
+    private void ReleasePageFill()
+    {
+        if (_pageTreeFillHold > 0)
+            _pageTreeFillHold--;
+
+        if (_pageTreeFillHold == 0)
+            _pageTreeFilling = false;
+    }
+
+    private SlotNode PageFolderNode()
+    {
+        return new PageTreeNode { Kind = PageTreeKind.Folder };
+    }
+
+    private void PageTreeMoving(object sender, SlotMoveArgs e)
+    {
+        HoldPageFill();
+        if (e.Node is not PageTreeNode node)
+            return;
+
+        try
+        {
+            if (node.IsFolder)
+            {
+                if (node.Name.Trim().Length == 0)
+                {
+                    e.Cancel = true;
+                    return;
+                }
+
+                var parentId = e.Parent is PageTreeNode parent ? parent.Id : "";
+                new PageGroup().Save(node.Id, node.Name, parentId);
+            }
+            else if (e.Parent is null)
+            {
+                new PageGroup().ClearPage(node.Id);
+            }
+            else if (e.Parent is PageTreeNode parent)
+            {
+                new PageGroup().MovePage(node.Id, parent.Id);
+            }
+            else
+            {
+                e.Cancel = true;
+            }
+        }
+        catch (Exception)
+        {
+            e.Cancel = true;
+        }
+    }
+
+    private void PageTreeMoved(object sender, SlotMoveArgs e)
+    {
+        ReleasePageFill();
+    }
+
+    private void PageNodeSelected(object sender, SlotNodeArgs e)
+    {
+        if (e.Node is PageTreeNode node)
+            _pageTreeAnchor = node;
+    }
+
+    private void PageExpandNode(object sender, SlotNodeArgs e)
+    {
+        if (e.Node is PageTreeNode node)
+            Reveal(node);
     }
 
     private static ObservableCollection<PageTreeNode> BuildPageTree()
@@ -332,24 +398,6 @@ public partial class MainWindow
         return null;
     }
 
-    private static TreeViewItem? ContainerOf(ItemsControl parent, PageTreeNode target)
-    {
-        foreach (var item in parent.Items)
-        {
-            if (parent.ItemContainerGenerator.ContainerFromItem(item) is not TreeViewItem container)
-                continue;
-
-            if (ReferenceEquals(item, target))
-                return container;
-
-            var nested = ContainerOf(container, target);
-            if (nested is not null)
-                return nested;
-        }
-
-        return null;
-    }
-
     private static string TiffPath(string? filePath)
     {
         if (string.IsNullOrWhiteSpace(filePath))
@@ -381,8 +429,8 @@ public partial class MainWindow
             || node.Id.Length == 0)
             return;
 
-        var right = NamedChild<StackPanel>(row, "NodeRight");
-        var label = NamedChild<TextBlock>(row, "NodeLabel");
+        var right = SlotTreeView.NamedChild<StackPanel>(row, "NodeRight");
+        var label = SlotTreeView.NamedChild<TextBlock>(row, "NodeLabel");
         if (right is null || label?.Parent is not Grid nameCell)
             return;
 
@@ -497,8 +545,7 @@ public partial class MainWindow
 
     private void PageVisibleDown(object sender, MouseButtonEventArgs e)
     {
-        _pageTreePress = null;
-        _pageTreePressNode = null;
+        PageTree.ClearPress();
         if (sender is not ToggleButton toggle || toggle.Tag is not PageTreeNode page)
             return;
 
@@ -522,7 +569,7 @@ public partial class MainWindow
             return;
 
         e.Handled = true;
-        if (page.Kind != PageTreeKind.Page || page.Id.Length == 0 || _pageTreeEdit is not null)
+        if (page.Kind != PageTreeKind.Page || page.Id.Length == 0 || PageTree.Editing is not null)
         {
             ShowPageVisible(page, toggle);
             return;
@@ -802,31 +849,15 @@ public enum PageTreeKind
     Instance
 }
 
-public sealed class PageTreeNode : INotifyPropertyChanged
+public sealed class PageTreeNode : SlotNode
 {
-    private string _name = "";
-
-    private string _editText = "";
-
-    private bool _isEditing;
-
-    private bool _isSelected;
-
-    private bool _searchShown = true;
-
     private PageTreeKind _kind = PageTreeKind.Page;
-
-    public event PropertyChangedEventHandler? PropertyChanged;
 
     public PageTreeKind Kind
     {
         get => _kind;
         init => _kind = value;
     }
-
-    public bool IsPending { get; set; }
-
-    public string Id { get; set; } = "";
 
     public string ParentId { get; set; } = "";
 
@@ -836,73 +867,17 @@ public sealed class PageTreeNode : INotifyPropertyChanged
 
     public ObservableCollection<PageTreeNode> Children { get; } = new();
 
-    public string Name
+    public override bool IsFolder => Kind == PageTreeKind.Folder;
+
+    public override IList ChildItems => Children;
+
+    public override SlotNode? ParentItem
     {
-        get => _name;
+        get => Parent;
         set
         {
-            if (_name == value)
-                return;
-
-            _name = value;
-            OnChanged(nameof(Name));
+            Parent = value as PageTreeNode;
+            ParentId = Parent?.Id ?? "";
         }
-    }
-
-    public string EditText
-    {
-        get => _editText;
-        set
-        {
-            if (_editText == value)
-                return;
-
-            _editText = value;
-            OnChanged(nameof(EditText));
-        }
-    }
-
-    public bool IsEditing
-    {
-        get => _isEditing;
-        set
-        {
-            if (_isEditing == value)
-                return;
-
-            _isEditing = value;
-            OnChanged(nameof(IsEditing));
-        }
-    }
-
-    public bool IsSelected
-    {
-        get => _isSelected;
-        set
-        {
-            if (_isSelected == value)
-                return;
-
-            _isSelected = value;
-            OnChanged(nameof(IsSelected));
-        }
-    }
-
-    public bool SearchShown
-    {
-        get => _searchShown;
-        set
-        {
-            if (_searchShown == value)
-                return;
-
-            _searchShown = value;
-            OnChanged(nameof(SearchShown));
-        }
-    }
-
-    private void OnChanged(string propertyName)
-    {
-        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
     }
 }

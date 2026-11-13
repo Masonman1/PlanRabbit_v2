@@ -9,7 +9,7 @@ public partial class MainWindow
 {
     private void PageTreeRightClick(object sender, MouseButtonEventArgs e)
     {
-        var item = HitFolder(e.OriginalSource as DependencyObject);
+        var item = PageTree.HitItem(e.OriginalSource as DependencyObject);
         if (item?.DataContext is not PageTreeNode node)
             return;
 
@@ -20,7 +20,7 @@ public partial class MainWindow
             var add = new MenuItem { Header = "New Folder" };
             add.Click += (_, _) => BeginNewFolder(node);
             var rename = new MenuItem { Header = "Rename" };
-            rename.Click += (_, _) => BeginRename(node);
+            rename.Click += (_, _) => PageTree.BeginRename(node);
             var delete = new MenuItem { Header = "Delete" };
             delete.Click += (_, _) => DeleteFolder(node);
             menu.Items.Add(add);
@@ -76,22 +76,22 @@ public partial class MainWindow
 
         var parent = node.Parent;
         var children = node.Children.ToList();
-        _pageTreeFilling = true;
+        HoldPageFill();
         try
         {
             foreach (var child in children)
             {
-                if (child.Kind == PageTreeKind.Folder)
-                    PlaceMoved(child, parent);
+                if (child.IsFolder)
+                    PageTree.TryMove(child, parent);
                 else
-                    PlaceMoved(child, null);
+                    PageTree.TryMove(child, null);
             }
 
             RemoveFolder(node);
         }
         finally
         {
-            _pageTreeFilling = false;
+            ReleasePageFill();
         }
     }
 
@@ -100,42 +100,22 @@ public partial class MainWindow
         if (node.Kind == PageTreeKind.Folder || node.IsPending || node.Id.Length == 0)
             return;
 
-        try
-        {
-            new PageGroup().ClearPage(node.Id);
-        }
-        catch (Exception)
-        {
-            return;
-        }
-
         if (node.Parent is null)
             return;
 
-        _pageTreeFilling = true;
-        try
-        {
-            PlaceMoved(node, null);
-        }
-        finally
-        {
-            _pageTreeFilling = false;
-        }
+        PageTree.TryMove(node, null);
     }
 
     private void RemoveFolder(PageTreeNode node)
     {
-        if (ReferenceEquals(_pageTreeEdit, node))
-            _pageTreeEdit = null;
+        if (ReferenceEquals(PageTree.Editing, node))
+            PageTree.ClearEdit();
 
         if (ReferenceEquals(_pageTreeAnchor, node))
             _pageTreeAnchor = null;
 
-        if (ReferenceEquals(_pageTreePressNode, node))
-        {
-            _pageTreePressNode = null;
-            _pageTreePress = null;
-        }
+        if (ReferenceEquals(PageTree.PressedNode, node))
+            PageTree.ClearPress();
 
         RemoveNode(node);
     }

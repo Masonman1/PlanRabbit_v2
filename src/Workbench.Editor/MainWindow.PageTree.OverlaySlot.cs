@@ -26,71 +26,6 @@ public partial class MainWindow
 
     private const string ChildVisibleGroup = "ChildVisible";
 
-    private readonly HashSet<Border> _nodeSlotWatch = new();
-
-    private static void PinPageTreeRow(Border row)
-    {
-        row.HorizontalAlignment = HorizontalAlignment.Stretch;
-        var current = VisualTreeHelper.GetParent(row);
-        while (current is not null && current is not TreeViewItem)
-        {
-            if (current is Border band && band.Name == "Bd")
-                Grid.SetColumnSpan(band, 2);
-
-            if (current is ContentPresenter header)
-                header.HorizontalAlignment = HorizontalAlignment.Stretch;
-
-            current = VisualTreeHelper.GetParent(current);
-        }
-
-        if (current is not TreeViewItem item || VisualTreeHelper.GetChildrenCount(item) == 0)
-            return;
-
-        if (VisualTreeHelper.GetChild(item, 0) is not Grid grid)
-            return;
-
-        if (grid.ColumnDefinitions.Count >= 3)
-        {
-            grid.ColumnDefinitions[1].Width = new GridLength(1, GridUnitType.Star);
-            grid.ColumnDefinitions[2].Width = new GridLength(0);
-        }
-    }
-
-    private void WatchNodeSlot(Border row)
-    {
-        FillTreeRow(row);
-        if (!_nodeSlotWatch.Add(row))
-        {
-            AlignNodeSlot(row);
-            return;
-        }
-
-        EventHandler? align = null;
-        RoutedEventHandler? unload = null;
-        align = (_, _) =>
-        {
-            if (align is null || !AlignNodeSlot(row))
-                return;
-
-            row.LayoutUpdated -= align;
-        };
-        unload = (_, _) =>
-        {
-            row.LayoutUpdated -= align;
-            row.Unloaded -= unload;
-            _nodeSlotWatch.Remove(row);
-            if (!ReferenceEquals(_hotPageRow, row))
-                return;
-
-            PageTreeHover.SetIsHot(row, false);
-            _hotPageRow = null;
-        };
-        row.Unloaded += unload;
-        row.LayoutUpdated += align;
-        if (AlignNodeSlot(row))
-            row.LayoutUpdated -= align;
-    }
-
     private void FillTreeRow(Border row)
     {
         if (row.DataContext is not PageTreeNode node)
@@ -113,7 +48,7 @@ public partial class MainWindow
         if (!_overlayNodes.TryGetValue(node, out var overlay))
             return;
 
-        var slot = NamedChild<Canvas>(host, "NodeSlot");
+        var slot = SlotTreeView.NamedChild<Canvas>(host, "NodeSlot");
         var shared = UseChildColumns(host, "Overlay16.png");
         if (slot is null || shared is null)
             return;
@@ -140,7 +75,7 @@ public partial class MainWindow
         };
         scale.Click += OverlayScaleRowClick;
         slot.Children.Add(scale);
-        FitSlotButton(slot, row);
+        SlotTreeView.FitSlot(slot, row);
         node.PropertyChanged += (_, args) =>
         {
             if (args.PropertyName == nameof(PageTreeNode.IsSelected))
@@ -158,7 +93,7 @@ public partial class MainWindow
         if (!_instanceNodes.TryGetValue(node, out var instance))
             return;
 
-        var slot = NamedChild<Canvas>(host, "NodeSlot");
+        var slot = SlotTreeView.NamedChild<Canvas>(host, "NodeSlot");
         var shared = UseChildColumns(host, "Linear16.png");
         if (slot is null || shared is null)
             return;
@@ -171,7 +106,7 @@ public partial class MainWindow
         slot.Children.Add(mark);
         instance.StartStop = mark;
         row.PreviewMouseLeftButtonDown += OnInstanceRowDown;
-        FitSlotButton(slot, row);
+        SlotTreeView.FitSlot(slot, row);
         slot.IsHitTestVisible = true;
 
         instance.Total = AddChildTotal(shared, "");
@@ -189,16 +124,16 @@ public partial class MainWindow
         if (ready is not null)
             return ready;
 
-        var label = NamedChild<TextBlock>(host, "NodeLabel");
+        var label = SlotTreeView.NamedChild<TextBlock>(host, "NodeLabel");
         if (label?.Parent is not Grid nameCell || ReferenceEquals(nameCell, host))
             return null;
 
-        if (NamedChild<Canvas>(host, "NodeSlot") is null)
+        if (SlotTreeView.NamedChild<Canvas>(host, "NodeSlot") is null)
             return null;
 
         Grid.SetIsSharedSizeScope(PageTree, true);
         host.Children.Remove(nameCell);
-        var cluster = NamedChild<Grid>(host, "NodeCluster");
+        var cluster = SlotTreeView.NamedChild<Grid>(host, "NodeCluster");
         if (cluster is not null)
             host.Children.Remove(cluster);
 
@@ -335,81 +270,6 @@ public partial class MainWindow
         Grid.SetColumn(toggle, ChildColumnVisible);
         host.Children.Add(toggle);
         return toggle;
-    }
-
-    private static bool AlignNodeSlot(Border row)
-    {
-        var slot = NamedChild<Canvas>(row, "NodeSlot");
-        var item = FindAncestor<TreeViewItem>(row);
-        if (slot is null || item is null || row.ActualHeight <= 0)
-            return false;
-
-        var parent = FindAncestor<TreeViewItem>(item);
-        var anchor = parent ?? item;
-        if (!TryExpanderColumn(anchor, out var column, out var width))
-            return false;
-
-        var left = column.TranslatePoint(new Point(0, 0), row).X;
-        slot.Width = width;
-        slot.Height = row.ActualHeight;
-        slot.HorizontalAlignment = HorizontalAlignment.Left;
-        var margin = new Thickness(left, 0, 0, 0);
-        if (slot.Margin != margin)
-            slot.Margin = margin;
-
-        FitSlotButton(slot, row);
-        slot.Tag = width;
-        return true;
-    }
-
-    private static void FitSlotButton(Canvas slot, Border row)
-    {
-        if (slot.Children.Count != 1 || slot.Children[0] is not FrameworkElement mark)
-            return;
-
-        mark.Width = 16;
-        mark.Height = 16;
-        Canvas.SetLeft(mark, 0);
-        var height = slot.Height;
-        if (double.IsNaN(height) || height <= 0)
-            height = row.ActualHeight;
-
-        var top = height > 16 ? (height - 16) / 2 : 0;
-        Canvas.SetTop(mark, top);
-    }
-
-    private static bool TryExpanderColumn(TreeViewItem item, out Grid column, out double width)
-    {
-        column = null!;
-        width = 0;
-        if (item.Template?.FindName("Expander", item) is not FrameworkElement expander)
-            return false;
-
-        if (expander.Parent is not Grid grid || grid.ColumnDefinitions.Count == 0)
-            return false;
-
-        width = grid.ColumnDefinitions[0].ActualWidth;
-        if (width <= 0)
-            return false;
-
-        column = grid;
-        return true;
-    }
-
-    private static T? NamedChild<T>(DependencyObject parent, string name) where T : FrameworkElement
-    {
-        if (parent is T element && element.Name == name)
-            return element;
-
-        var count = VisualTreeHelper.GetChildrenCount(parent);
-        for (var i = 0; i < count; i++)
-        {
-            var found = NamedChild<T>(VisualTreeHelper.GetChild(parent, i), name);
-            if (found is not null)
-                return found;
-        }
-
-        return null;
     }
 
     private static T? FindAncestor<T>(DependencyObject start) where T : DependencyObject

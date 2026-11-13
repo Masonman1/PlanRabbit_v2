@@ -41,7 +41,7 @@ public partial class MainWindow
         if (item is null)
             item = AddTemplateTab();
 
-        if (item.Content is not TreeView tree)
+        if (item.Content is not SlotTreeView tree)
             return;
 
         ToolTemplate copy;
@@ -57,10 +57,11 @@ public partial class MainWindow
             return;
         }
 
-        tree.Items.Add(new TreeViewItem
+        tree.Items.Add(new SlotItem
         {
-            Header = copy.Name,
-            Tag = copy.Id
+            Name = copy.Name,
+            Id = copy.Id,
+            Tag = copy
         });
     }
 
@@ -128,7 +129,7 @@ public partial class MainWindow
         var item = new TabItem
         {
             Header = TemplateTitle("Templates"),
-            Content = new TreeView()
+            Content = new SlotTreeView()
         };
         TemplateTabs.Items.Add(item);
         TemplateTabs.SelectedItem = item;

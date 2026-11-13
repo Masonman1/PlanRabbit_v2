@@ -223,7 +223,7 @@ public partial class MainWindow
             if (!AncestorsExpanded(node))
                 return;
 
-            var item = ContainerOf(PageTree, node);
+            var item = PageTree.ContainerOf(node);
             if (item is not null)
                 item.IsSelected = true;
         }
@@ -238,7 +238,7 @@ public partial class MainWindow
         var parent = node.Parent;
         while (parent is not null)
         {
-            var item = ContainerOf(PageTree, parent);
+            var item = PageTree.ContainerOf(parent);
             if (item is null || !item.IsExpanded)
                 return false;
 

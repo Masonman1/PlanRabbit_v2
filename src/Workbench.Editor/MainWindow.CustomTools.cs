@@ -1,6 +1,6 @@
+using System.Collections.ObjectModel;
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Input;
 using System.Windows.Media;
 using Dapper;
 using Microsoft.Data.Sqlite;
@@ -13,16 +13,12 @@ public partial class MainWindow
 {
     private bool _customToolHooked;
 
-    private TreeViewItem? _customToolHot;
-
     private void CustomToolTreeLoaded(object sender, RoutedEventArgs e)
     {
         if (!_customToolHooked)
         {
             _customToolHooked = true;
             EditorRibbon.SelectionChanged += CustomToolRibbonChanged;
-            CustomToolTree.PreviewMouseMove += CustomToolTreeHover;
-            CustomToolTree.MouseLeave += CustomToolTreeLeave;
         }
 
         ReloadCustomTools();
@@ -41,16 +37,26 @@ public partial class MainWindow
 
     private void ReloadCustomTools()
     {
-        _customToolHot = null;
-        CustomToolTree.ItemsSource = ReadCustomTools();
+        var nodes = new ObservableCollection<SlotItem>();
+        foreach (var tool in ReadCustomTools())
+        {
+            nodes.Add(new SlotItem
+            {
+                Name = tool.Name,
+                Id = tool.Id,
+                Tag = tool
+            });
+        }
+
+        CustomToolTree.ItemsSource = nodes;
     }
 
-    private void CustomToolRowLoaded(object sender, RoutedEventArgs e)
+    private void CustomToolRowReady(object sender, SlotRowArgs e)
     {
-        if (sender is not Border row || row.DataContext is not ToolTemplate tool || string.IsNullOrEmpty(tool.Id))
+        if (e.Row.DataContext is not SlotItem node || node.Tag is not ToolTemplate tool || string.IsNullOrEmpty(tool.Id))
             return;
 
-        var slot = NamedChild<Canvas>(row, "NodeSlot");
+        var slot = SlotTreeView.NamedChild<Canvas>(e.Row, "NodeSlot");
         if (slot is null || slot.Children.Count > 0)
             return;
 
@@ -74,9 +80,9 @@ public partial class MainWindow
             Style = ListRowFormat.PlainButton,
             Tag = tool
         };
+        SlotTreeView.SetShowOnHover(start, true);
         start.Click += CustomToolStartClick;
         slot.Children.Add(start);
-        WatchCustomToolRow(row);
     }
 
     private void CustomToolStartClick(object sender, RoutedEventArgs e)
@@ -93,107 +99,6 @@ public partial class MainWindow
             return;
 
         Sheet.Arm(instance);
-    }
-
-    private void CustomToolTreeHover(object sender, MouseEventArgs e)
-    {
-        ShowCustomToolStart(CustomToolRowAt(e.GetPosition(CustomToolTree)));
-    }
-
-    private void CustomToolTreeLeave(object sender, MouseEventArgs e)
-    {
-        ShowCustomToolStart(null);
-    }
-
-    private void ShowCustomToolStart(TreeViewItem? item)
-    {
-        if (ReferenceEquals(_customToolHot, item))
-            return;
-
-        ApplyCustomToolStart(_customToolHot, false);
-        _customToolHot = item;
-        ApplyCustomToolStart(item, true);
-    }
-
-    private static void ApplyCustomToolStart(TreeViewItem? item, bool shown)
-    {
-        if (item is null)
-            return;
-
-        var row = NamedChild<Border>(item, "NodeRow");
-        if (row is not null && shown)
-            AlignNodeSlot(row);
-
-        var slot = NamedChild<Canvas>(item, "NodeSlot");
-        if (slot is null || slot.Children.Count != 1 || slot.Children[0] is not Button start)
-            return;
-
-        start.Visibility = shown ? Visibility.Visible : Visibility.Collapsed;
-        slot.IsHitTestVisible = shown;
-    }
-
-    private TreeViewItem? CustomToolRowAt(Point point)
-    {
-        TreeViewItem? found = null;
-        foreach (var entry in CustomToolTree.Items)
-        {
-            if (CustomToolTree.ItemContainerGenerator.ContainerFromItem(entry) is not TreeViewItem item)
-                continue;
-
-            if (!CustomToolRowContains(item, point))
-                continue;
-
-            found = item;
-        }
-
-        return found;
-    }
-
-    private bool CustomToolRowContains(TreeViewItem item, Point point)
-    {
-        if (!item.IsVisible || item.ActualHeight <= 0 || item.ActualWidth <= 0)
-            return false;
-
-        if (PresentationSource.FromVisual(item) is null)
-            return false;
-
-        var origin = item.TranslatePoint(new Point(0, 0), CustomToolTree);
-        var top = origin.Y;
-        var bottom = top + item.ActualHeight;
-        if (point.Y < top || point.Y >= bottom)
-            return false;
-
-        var left = origin.X;
-        var right = origin.X + item.ActualWidth;
-        return point.X >= left && point.X < right;
-    }
-
-    private void WatchCustomToolRow(Border row)
-    {
-        EventHandler? align = null;
-        RoutedEventHandler? unload = null;
-        align = (_, _) =>
-        {
-            PinPageTreeRow(row);
-            if (align is null || !AlignNodeSlot(row))
-                return;
-
-            row.LayoutUpdated -= align;
-        };
-        unload = (_, _) =>
-        {
-            if (align is not null)
-                row.LayoutUpdated -= align;
-
-            row.Unloaded -= unload;
-            if (FindAncestor<TreeViewItem>(row) is TreeViewItem item && ReferenceEquals(_customToolHot, item))
-                _customToolHot = null;
-        };
-        row.Unloaded += unload;
-        row.LayoutUpdated += align;
-        PinPageTreeRow(row);
-        if (AlignNodeSlot(row))
-            row.LayoutUpdated -= align;
     }
 
     private static List<ToolTemplate> ReadCustomTools()

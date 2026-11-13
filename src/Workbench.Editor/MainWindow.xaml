@@ -395,101 +395,29 @@
                             <Image Source="pack://application:,,,/Icons/Cancel16.png" Width="16" Height="16" />
                         </Button>
                     </Grid>
-                    <TreeView x:Name="PageTree"
-                              Grid.Row="2"
-                              AllowDrop="True"
-                              ScrollViewer.HorizontalScrollBarVisibility="Disabled"
-                              VirtualizingStackPanel.IsVirtualizing="False"
-                              PreviewMouseLeftButtonDown="PageTreeDragArm"
-                              PreviewMouseLeftButtonUp="PageTreeClick"
-                              PreviewMouseMove="PageTreeDragStart"
-                              DragOver="PageTreeDragOver"
-                              DragLeave="PageTreeDragLeave"
-                              Drop="PageTreeDrop"
-                              GiveFeedback="PageTreeDragScroll"
-                              PreviewMouseRightButtonUp="PageTreeRightClick"
-                              SelectedItemChanged="PageTreeSelected"
-                              Loaded="OverlayTreeLoaded">
-                        <TreeView.Resources>
+                    <editor:SlotTreeView x:Name="PageTree"
+                                          Grid.Row="2"
+                                          PreviewMouseLeftButtonUp="PageTreeClick"
+                                          PreviewMouseRightButtonUp="PageTreeRightClick"
+                                          SelectedItemChanged="PageTreeSelected"
+                                          Loaded="OverlayTreeLoaded"
+                                          RowReady="PageRowReady"
+                                          Moving="PageTreeMoving"
+                                          Moved="PageTreeMoved"
+                                          FolderCommit="PageFolderCommit"
+                                          NodeSelected="PageNodeSelected"
+                                          ExpandNode="PageExpandNode">
+                        <editor:SlotTreeView.Resources>
                             <ResourceDictionary>
                                 <ResourceDictionary.MergedDictionaries>
                                     <ResourceDictionary Source="PageTreeLines.xaml" />
                                 </ResourceDictionary.MergedDictionaries>
-                                <SolidColorBrush x:Key="{x:Static SystemColors.HighlightBrushKey}" Color="Transparent" />
-                                <SolidColorBrush x:Key="{x:Static SystemColors.InactiveSelectionHighlightBrushKey}" Color="Transparent" />
-                                <SolidColorBrush x:Key="{x:Static SystemColors.HighlightTextBrushKey}" Color="{x:Static SystemColors.ControlTextColor}" />
-                                <SolidColorBrush x:Key="{x:Static SystemColors.InactiveSelectionHighlightTextBrushKey}" Color="{x:Static SystemColors.ControlTextColor}" />
                             </ResourceDictionary>
-                        </TreeView.Resources>
-                        <TreeView.ItemContainerStyle>
+                        </editor:SlotTreeView.Resources>
+                        <editor:SlotTreeView.ItemContainerStyle>
                             <StaticResource ResourceKey="PageTreeLines" />
-                        </TreeView.ItemContainerStyle>
-                        <TreeView.ItemTemplate>
-                            <HierarchicalDataTemplate ItemsSource="{Binding Children}">
-                                <Border x:Name="NodeRow"
-                                        Background="Transparent"
-                                        HorizontalAlignment="Stretch"
-                                        Loaded="OverlayRowLoaded">
-                                    <Grid HorizontalAlignment="Stretch">
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="0" />
-                                            <ColumnDefinition Width="*" />
-                                            <ColumnDefinition Width="Auto" />
-                                        </Grid.ColumnDefinitions>
-                                        <Canvas x:Name="NodeSlot"
-                                                Grid.Column="0"
-                                                Width="19"
-                                                Height="0"
-                                                HorizontalAlignment="Left"
-                                                VerticalAlignment="Top"
-                                                Background="Transparent"
-                                                IsHitTestVisible="False"
-                                                ClipToBounds="False" />
-                                        <Grid Grid.Column="1"
-                                              HorizontalAlignment="Stretch"
-                                              VerticalAlignment="Center">
-                                            <TextBlock x:Name="NodeLabel"
-                                                       Text="{Binding Name}"
-                                                       TextTrimming="CharacterEllipsis"
-                                                       TextWrapping="NoWrap"
-                                                       HorizontalAlignment="Stretch"
-                                                       VerticalAlignment="Center" />
-                                            <TextBox x:Name="NodeEdit"
-                                                     MinWidth="0"
-                                                     HorizontalAlignment="Stretch"
-                                                     Text="{Binding EditText, UpdateSourceTrigger=PropertyChanged}"
-                                                     Visibility="Collapsed"
-                                                     IsVisibleChanged="PageTreeEditVisible"
-                                                     PreviewKeyDown="PageTreeEditKeyDown" />
-                                        </Grid>
-                                        <Grid x:Name="NodeCluster"
-                                              Grid.Column="2"
-                                              HorizontalAlignment="Right"
-                                              VerticalAlignment="Center">
-                                            <StackPanel x:Name="NodeRight"
-                                                        Orientation="Horizontal"
-                                                        HorizontalAlignment="Right"
-                                                        VerticalAlignment="Center" />
-                                        </Grid>
-                                    </Grid>
-                                </Border>
-                                <HierarchicalDataTemplate.Triggers>
-                                    <DataTrigger Binding="{Binding IsEditing}" Value="True">
-                                        <Setter TargetName="NodeLabel" Property="Visibility" Value="Collapsed" />
-                                        <Setter TargetName="NodeEdit" Property="Visibility" Value="Visible" />
-                                    </DataTrigger>
-                                    <Trigger SourceName="NodeRow" Property="editor:PageTreeHover.IsHot" Value="True">
-                                        <Setter TargetName="NodeRow" Property="Background" Value="{x:Static SystemColors.InactiveSelectionHighlightBrush}" />
-                                        <Setter TargetName="NodeLabel" Property="Foreground" Value="{x:Static SystemColors.InactiveSelectionHighlightTextBrush}" />
-                                    </Trigger>
-                                    <DataTrigger Binding="{Binding IsSelected}" Value="True">
-                                        <Setter TargetName="NodeRow" Property="Background" Value="{x:Static SystemColors.HighlightBrush}" />
-                                        <Setter TargetName="NodeLabel" Property="Foreground" Value="{x:Static SystemColors.HighlightTextBrush}" />
-                                    </DataTrigger>
-                                </HierarchicalDataTemplate.Triggers>
-                            </HierarchicalDataTemplate>
-                        </TreeView.ItemTemplate>
-                    </TreeView>
+                        </editor:SlotTreeView.ItemContainerStyle>
+                    </editor:SlotTreeView>
                 </Grid>
                 <ListBox x:Name="PageItems"
                          Visibility="Collapsed"
@@ -514,56 +442,10 @@
                           VerticalAlignment="Stretch"
                           ResizeDirection="Columns"
                           ResizeBehavior="PreviousAndNext" />
-            <TreeView x:Name="CustomToolTree"
-                      Grid.Column="4"
-                      ScrollViewer.HorizontalScrollBarVisibility="Disabled"
-                      VirtualizingStackPanel.IsVirtualizing="False"
-                      Loaded="CustomToolTreeLoaded">
-                <TreeView.ItemTemplate>
-                    <DataTemplate>
-                        <Border x:Name="NodeRow"
-                                Background="Transparent"
-                                HorizontalAlignment="Stretch"
-                                Loaded="CustomToolRowLoaded">
-                            <Grid HorizontalAlignment="Stretch">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="0" />
-                                    <ColumnDefinition Width="*" />
-                                    <ColumnDefinition Width="Auto" />
-                                </Grid.ColumnDefinitions>
-                                <Canvas x:Name="NodeSlot"
-                                        Grid.Column="0"
-                                        Width="19"
-                                        Height="0"
-                                        HorizontalAlignment="Left"
-                                        VerticalAlignment="Top"
-                                        Background="Transparent"
-                                        IsHitTestVisible="False"
-                                        ClipToBounds="False" />
-                                <Grid Grid.Column="1"
-                                      HorizontalAlignment="Stretch"
-                                      VerticalAlignment="Center">
-                                    <TextBlock x:Name="NodeLabel"
-                                               Text="{Binding Name}"
-                                               TextTrimming="CharacterEllipsis"
-                                               TextWrapping="NoWrap"
-                                               HorizontalAlignment="Stretch"
-                                               VerticalAlignment="Center" />
-                                </Grid>
-                                <Grid x:Name="NodeCluster"
-                                      Grid.Column="2"
-                                      HorizontalAlignment="Right"
-                                      VerticalAlignment="Center">
-                                    <StackPanel x:Name="NodeRight"
-                                                Orientation="Horizontal"
-                                                HorizontalAlignment="Right"
-                                                VerticalAlignment="Center" />
-                                </Grid>
-                            </Grid>
-                        </Border>
-                    </DataTemplate>
-                </TreeView.ItemTemplate>
-            </TreeView>
+            <editor:SlotTreeView x:Name="CustomToolTree"
+                                  Grid.Column="4"
+                                  Loaded="CustomToolTreeLoaded"
+                                  RowReady="CustomToolRowReady" />
             </Grid>
             <TabControl x:Name="TemplateTabs"
                         Visibility="Collapsed"

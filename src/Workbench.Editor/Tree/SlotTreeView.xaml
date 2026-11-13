@@ -1,0 +1,80 @@
+<TreeView x:Class="Workbench.Editor.SlotTreeView"
+          xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+          xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+          xmlns:editor="clr-namespace:Workbench.Editor"
+          AllowDrop="True"
+          ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+          VirtualizingStackPanel.IsVirtualizing="False"
+          PreviewMouseLeftButtonDown="DragArm"
+          PreviewMouseMove="TreeHover"
+          DragOver="TreeDragOver"
+          DragLeave="TreeDragLeave"
+          Drop="TreeDrop"
+          GiveFeedback="TreeDragScroll"
+          MouseLeave="TreeHover">
+    <TreeView.ItemTemplate>
+        <HierarchicalDataTemplate ItemsSource="{Binding Children}">
+            <Border x:Name="NodeRow"
+                    Background="Transparent"
+                    HorizontalAlignment="Stretch"
+                    Loaded="RowLoaded">
+                <Grid HorizontalAlignment="Stretch">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="0" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <Canvas x:Name="NodeSlot"
+                            Grid.Column="0"
+                            Width="19"
+                            Height="0"
+                            HorizontalAlignment="Left"
+                            VerticalAlignment="Top"
+                            Background="Transparent"
+                            IsHitTestVisible="False"
+                            ClipToBounds="False" />
+                    <Grid Grid.Column="1"
+                          HorizontalAlignment="Stretch"
+                          VerticalAlignment="Center">
+                        <TextBlock x:Name="NodeLabel"
+                                   Text="{Binding Name}"
+                                   TextTrimming="CharacterEllipsis"
+                                   TextWrapping="NoWrap"
+                                   HorizontalAlignment="Stretch"
+                                   VerticalAlignment="Center" />
+                        <TextBox x:Name="NodeEdit"
+                                 MinWidth="0"
+                                 HorizontalAlignment="Stretch"
+                                 Text="{Binding EditText, UpdateSourceTrigger=PropertyChanged}"
+                                 Visibility="Collapsed"
+                                 IsVisibleChanged="EditVisible"
+                                 PreviewKeyDown="EditKey" />
+                    </Grid>
+                    <Grid x:Name="NodeCluster"
+                          Grid.Column="2"
+                          HorizontalAlignment="Right"
+                          VerticalAlignment="Center">
+                        <StackPanel x:Name="NodeRight"
+                                    Orientation="Horizontal"
+                                    HorizontalAlignment="Right"
+                                    VerticalAlignment="Center" />
+                    </Grid>
+                </Grid>
+            </Border>
+            <HierarchicalDataTemplate.Triggers>
+                <DataTrigger Binding="{Binding IsEditing}" Value="True">
+                    <Setter TargetName="NodeLabel" Property="Visibility" Value="Collapsed" />
+                    <Setter TargetName="NodeEdit" Property="Visibility" Value="Visible" />
+                </DataTrigger>
+                <Trigger SourceName="NodeRow" Property="editor:SlotTreeView.IsHot" Value="True">
+                    <Setter TargetName="NodeRow" Property="Background" Value="{x:Static SystemColors.InactiveSelectionHighlightBrush}" />
+                    <Setter TargetName="NodeLabel" Property="Foreground" Value="{x:Static SystemColors.InactiveSelectionHighlightTextBrush}" />
+                </Trigger>
+                <DataTrigger Binding="{Binding IsSelected}" Value="True">
+                    <Setter TargetName="NodeRow" Property="Background" Value="{x:Static SystemColors.HighlightBrush}" />
+                    <Setter TargetName="NodeLabel" Property="Foreground" Value="{x:Static SystemColors.HighlightTextBrush}" />
+                </DataTrigger>
+            </HierarchicalDataTemplate.Triggers>
+        </HierarchicalDataTemplate>
+    </TreeView.ItemTemplate>
+</TreeView>
