@@ -89,8 +89,7 @@ public static class LinearToolList
 
     public static bool IsDefault(ToolTemplate tool)
     {
-        return tool.IsDefault != 0
-            || string.Equals(tool.Id, ToolTemplate.LinearDefaultId, StringComparison.Ordinal);
+        return tool.IsDefault != 0;
     }
 
     private static List<ToolTemplate> Read()
@@ -126,10 +125,6 @@ public static class LinearToolList
     private static ToolTemplate PreferDefault(ToolTemplate? current, ToolTemplate candidate)
     {
         if (current is null)
-            return candidate;
-
-        if (string.Equals(candidate.Id, ToolTemplate.LinearDefaultId, StringComparison.Ordinal)
-            && !string.Equals(current.Id, ToolTemplate.LinearDefaultId, StringComparison.Ordinal))
             return candidate;
 
         return current;

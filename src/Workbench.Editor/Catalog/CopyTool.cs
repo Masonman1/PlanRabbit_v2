@@ -97,8 +97,7 @@ public static class CopyTool
 
     private static bool IsDefault(ToolTemplate tool)
     {
-        return tool.IsDefault != 0
-            || string.Equals(tool.Id, ToolTemplate.LinearDefaultId, StringComparison.Ordinal);
+        return tool.IsDefault != 0;
     }
 
     private sealed class AskDialog : Window

@@ -157,6 +157,6 @@ Preference key `custom-tool-tab` stores the last selected tab id. A missing key 
 
 ## Packet
 
-- Move the visibility methods out of GeometryStore.WriteInstance.cs into their own file so the instance-write file holds one concern.
-- Files: src/Workbench.Data/GeometryStore.WriteInstance.cs, src/Workbench.Data/GeometryStore.Visibility.cs, files.csv, .ai/STATUS.md, .ai/HANDOFF.md
+- Collapse the dual IsDefault rule. A tool is default only when the IsDefault flag is set. Delete the linear-id fallback.
+- Files: src/Workbench.Editor/Catalog/CopyTool.cs, src/Workbench.Editor/Catalog/SaveDefaultTool.cs, src/Workbench.Editor/Tool/MainWindow.ToolPick.cs, files.csv, .ai/STATUS.md, .ai/HANDOFF.md
 - Deviation: none

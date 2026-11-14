@@ -69,8 +69,8 @@ src/Workbench.Editor/App.xaml,8,343,,,1,
 src/Workbench.Editor/App.xaml.cs,27,674,,,1,
 src/Workbench.Editor/AssemblyInfo.cs,10,643,,,1,
 src/Workbench.Editor/Catalog/AddProperty.cs,204,6148,PropertyKey,Add property asks for key label type and unit; writes PropertyKey and that tool bag only,1,
-src/Workbench.Editor/Catalog/CopyTool.cs,173,5068,ToolTemplate,Copy on a default tool asks for a name and copies kind and ToolBag; kind is fixed,1,
-src/Workbench.Editor/Catalog/SaveDefaultTool.cs,70,2350,ToolTemplate,Save on a default tool pushes only missing keys to custom tools of the same kind; formula save writes Definition and does not push to instances,1,
+src/Workbench.Editor/Catalog/CopyTool.cs,172,4974,ToolTemplate,Copy on a default tool asks for a name and copies kind and ToolBag; kind is fixed,1,
+src/Workbench.Editor/Catalog/SaveDefaultTool.cs,69,2256,ToolTemplate,Save on a default tool pushes only missing keys to custom tools of the same kind; formula save writes Definition and does not push to instances,1,
 src/Workbench.Editor/Guide/SheetView.GeometryGuide.cs,160,4760,GeometrySection,Guidelines arm after a 400 ms dwell on a vertex while recording and Snap is on,1,SheetView
 src/Workbench.Editor/Guide/SheetView.GeometryGuideLock.cs,42,1095,GeometryDraft,A green line locks the pointer onto that line,1,SheetView
 src/Workbench.Editor/Icons/Add_Pages16.png,5,110,Pages pane chrome,,1,
@@ -262,7 +262,7 @@ src/Workbench.Editor/Snap/SheetView.SnapEdge.cs,83,2110,GeometrySection,A rubber
 src/Workbench.Editor/Snap/SheetView.SnapWinner.cs,408,12225,GeometryDraft,"One method owns the snap. Click, move, box, and arc call it.",1,SheetView
 src/Workbench.Editor/Tool/MainWindow.ToolArm.cs,43,943,GeometryDraft,Linear tool arm sets the armed tool and starts a new draft,1,MainWindow
 src/Workbench.Editor/Tool/MainWindow.ToolDisarm.cs,53,1176,GeometryDraft,Esc while armed disarms the tool and drops the draft,1,MainWindow
-src/Workbench.Editor/Tool/MainWindow.ToolPick.cs,253,6882,GeometryDraft,The Linear button opens a pick of the default linear tool then custom linear tools by name; Cancel leaves the tool that was already armed and writes nothing,1,MainWindow
+src/Workbench.Editor/Tool/MainWindow.ToolPick.cs,248,6562,GeometryDraft,The Linear button opens a pick of the default linear tool then custom linear tools by name; Cancel leaves the tool that was already armed and writes nothing,1,MainWindow
 src/Workbench.Editor/Tool/SheetView.GeometryDraftKind.cs,26,536,GeometryDraft,Freehand and Box set the draft kind and drop the open points; the tool stays armed,1,SheetView
 src/Workbench.Editor/Tree/SlotTreeView.Align.cs,143,4086,Slot pin,,1,SlotTreeView
 src/Workbench.Editor/Tree/SlotTreeView.Drag.cs,742,19464,Slot drag,,1,SlotTreeView
