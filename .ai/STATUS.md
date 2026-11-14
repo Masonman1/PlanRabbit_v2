@@ -1,4 +1,4 @@
-Last completed: Metrics tool now performs a real free-Roslyn walk of src/ and writes findings.
+Last completed: Ran metrics tool and appended findings as additional scan.
 Next allowed: wait for Jim
-Files: tools/Metrics/Program.cs, tools/Metrics/Metrics.csproj, .ai/STATUS.md, .ai/HANDOFF.md
+Files: .ai/CLEANUP-REPORT.md, .ai/STATUS.md, .ai/HANDOFF.md, .ai/metrics.json
 Deviation: none

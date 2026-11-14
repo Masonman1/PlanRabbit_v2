@@ -157,6 +157,6 @@ Preference key `custom-tool-tab` stores the last selected tab id. A missing key 
 
 ## Packet
 
-- Metrics tool now performs a real free-Roslyn walk of src/ and writes findings.
-- Files: tools/Metrics/Program.cs, tools/Metrics/Metrics.csproj, .ai/STATUS.md, .ai/HANDOFF.md
+- Ran metrics tool and appended findings as additional scan.
+- Files: .ai/CLEANUP-REPORT.md, .ai/STATUS.md, .ai/HANDOFF.md, .ai/metrics.json
 - Deviation: none
