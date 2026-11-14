@@ -1,4 +1,5 @@
 using System.Windows;
+using Workbench.Data;
 
 namespace Workbench.Editor;
 
@@ -27,7 +28,7 @@ public partial class MainWindow
         if (node is null || node.Kind == PageTreeKind.Folder || node.IsPending || string.IsNullOrEmpty(node.Id))
             return;
 
-        var fullPath = TiffPath(node.FilePath);
+        var fullPath = JobStore.JobFile(node.FilePath);
         var place = SheetPlace(node.Id, fullPath);
         if (place is null)
             return;

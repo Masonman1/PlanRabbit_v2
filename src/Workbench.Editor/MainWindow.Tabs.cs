@@ -325,7 +325,7 @@ public partial class MainWindow
             return;
 
         var text = SheetTabTitle(title);
-        var place = SheetPlace(pageId, TiffPath(filePath)) ?? "";
+        var place = SheetPlace(pageId, JobStore.JobFile(filePath)) ?? "";
         foreach (var tab in _sheetTabsOpen)
         {
             if (tab.PageId != pageId)
@@ -420,7 +420,7 @@ public partial class MainWindow
             return null;
         }
 
-        return SheetPlace(pageId, TiffPath(filePath));
+        return SheetPlace(pageId, JobStore.JobFile(filePath));
     }
 
     private sealed partial class SheetTab

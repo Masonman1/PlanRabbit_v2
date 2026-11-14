@@ -1,7 +1,5 @@
 using System.Collections;
 using System.Collections.ObjectModel;
-using System.IO;
-using Workbench.Data;
 
 namespace Workbench.Editor;
 
@@ -38,30 +36,6 @@ public partial class MainWindow
         }
 
         return null;
-    }
-
-    private static string TiffPath(string? filePath)
-    {
-        if (string.IsNullOrWhiteSpace(filePath))
-            return "";
-
-        var folder = JobStore.OpenFolder;
-        if (string.IsNullOrWhiteSpace(folder))
-            return "";
-
-        try
-        {
-            return Path.IsPathRooted(filePath)
-                ? Path.GetFullPath(filePath)
-                : Path.GetFullPath(Path.Combine(folder, filePath));
-        }
-        catch (Exception error) when (error is ArgumentException
-            or NotSupportedException
-            or PathTooLongException
-            or IOException)
-        {
-            return "";
-        }
     }
 }
 

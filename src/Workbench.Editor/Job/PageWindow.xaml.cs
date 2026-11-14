@@ -1,4 +1,3 @@
-using System.IO;
 using System.Reflection;
 using System.Windows;
 using System.Windows.Media.Imaging;
@@ -151,30 +150,6 @@ public partial class PageWindow : Window
             return null;
         }
 
-        return MainWindow.SheetPlace(pageId, PagePath(filePath));
-    }
-
-    private static string PagePath(string? filePath)
-    {
-        if (string.IsNullOrWhiteSpace(filePath))
-            return "";
-
-        var folder = JobStore.OpenFolder;
-        if (string.IsNullOrWhiteSpace(folder))
-            return "";
-
-        try
-        {
-            return Path.IsPathRooted(filePath)
-                ? Path.GetFullPath(filePath)
-                : Path.GetFullPath(Path.Combine(folder, filePath));
-        }
-        catch (Exception error) when (error is ArgumentException
-            or NotSupportedException
-            or PathTooLongException
-            or IOException)
-        {
-            return "";
-        }
+        return MainWindow.SheetPlace(pageId, JobStore.JobFile(filePath));
     }
 }

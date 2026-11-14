@@ -1,4 +1,3 @@
-using System.IO;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
@@ -182,7 +181,7 @@ public static class RenamePages
             _refusal.Text = "";
             _title.SelectAll();
             _title.Focus();
-            var fullPath = Full(page.FilePath);
+            var fullPath = JobStore.JobFile(page.FilePath);
             _sheet.FrameTitleBand(page.Id, fullPath, page.PixelWidth, page.PixelHeight);
             _sheet.Prefetch(Neighbors());
         }
@@ -201,28 +200,7 @@ public static class RenamePages
 
         private static TitleNeighbor Neighbor(PageRenameRow page)
         {
-            return new TitleNeighbor(page.Id, Full(page.FilePath));
-        }
-
-        private static string Full(string? filePath)
-        {
-            if (string.IsNullOrWhiteSpace(filePath))
-                return "";
-
-            var folder = JobStore.OpenFolder;
-            if (string.IsNullOrWhiteSpace(folder))
-                return "";
-
-            try
-            {
-                return Path.IsPathRooted(filePath)
-                    ? Path.GetFullPath(filePath)
-                    : Path.GetFullPath(Path.Combine(folder, filePath));
-            }
-            catch (Exception error) when (error is ArgumentException or NotSupportedException or PathTooLongException or IOException)
-            {
-                return "";
-            }
+            return new TitleNeighbor(page.Id, JobStore.JobFile(page.FilePath));
         }
     }
 }

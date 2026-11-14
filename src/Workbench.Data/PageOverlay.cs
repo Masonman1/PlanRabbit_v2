@@ -328,7 +328,7 @@ public sealed class PageOverlay
             HostPageId = record.HostPageId ?? "",
             SourcePageId = record.SourcePageId ?? "",
             Color = record.Color ?? "",
-            SourcePath = Absolute(record.FilePath),
+            SourcePath = JobStore.JobFile(record.FilePath),
             OverlayX1 = record.OverlayX1,
             OverlayY1 = record.OverlayY1,
             SheetX1 = record.SheetX1,
@@ -378,30 +378,6 @@ public sealed class PageOverlay
             turns += 360.0;
 
         return turns;
-    }
-
-    private static string Absolute(string? filePath)
-    {
-        if (string.IsNullOrWhiteSpace(filePath))
-            return "";
-
-        var folder = JobStore.OpenFolder;
-        if (string.IsNullOrWhiteSpace(folder))
-            return "";
-
-        try
-        {
-            return Path.IsPathRooted(filePath)
-                ? Path.GetFullPath(filePath)
-                : Path.GetFullPath(Path.Combine(folder, filePath));
-        }
-        catch (Exception error) when (error is ArgumentException
-            or NotSupportedException
-            or PathTooLongException
-            or IOException)
-        {
-            return "";
-        }
     }
 
     private static string RequiredPage(string? pageId)

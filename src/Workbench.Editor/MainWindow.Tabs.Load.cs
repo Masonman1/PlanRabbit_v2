@@ -117,7 +117,7 @@ public partial class MainWindow
         var full = Path.GetFullPath(tiffPath);
         foreach (var page in new PageStore().List())
         {
-            var stored = TiffPath(page.FilePath);
+            var stored = JobStore.JobFile(page.FilePath);
             if (stored.Length == 0)
                 continue;
 

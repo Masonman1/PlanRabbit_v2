@@ -1,5 +1,6 @@
 using System.Windows;
 using System.Windows.Threading;
+using Workbench.Data;
 
 namespace Workbench.Editor;
 
@@ -62,7 +63,7 @@ public partial class MainWindow
 
     private void OpenListed(PageTreeNode page)
     {
-        var fullPath = TiffPath(page.FilePath);
+        var fullPath = JobStore.JobFile(page.FilePath);
         var place = SheetPlace(page.Id, fullPath);
         if (place is null)
             return;

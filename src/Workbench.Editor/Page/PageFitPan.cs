@@ -1,4 +1,3 @@
-using System.IO;
 using System.Windows;
 using System.Windows.Input;
 using Workbench.Data;
@@ -234,25 +233,11 @@ public partial class SheetView
             return;
         }
 
-        var fullPath = AbsoluteTiff(filePath);
+        var fullPath = JobStore.JobFile(filePath, required: true);
         var place = MainWindow.SheetPlace(pageId, fullPath);
         if (place is null || place == _openPlace)
             return;
 
         OpenPage(pageId, fullPath);
-    }
-
-    private static string AbsoluteTiff(string? filePath)
-    {
-        if (string.IsNullOrWhiteSpace(filePath))
-            throw new InvalidOperationException("Page file is missing.");
-
-        var folder = JobStore.OpenFolder;
-        if (string.IsNullOrWhiteSpace(folder))
-            throw new InvalidOperationException("A job is not open.");
-
-        return Path.IsPathRooted(filePath)
-            ? Path.GetFullPath(filePath)
-            : Path.GetFullPath(Path.Combine(folder, filePath));
     }
 }

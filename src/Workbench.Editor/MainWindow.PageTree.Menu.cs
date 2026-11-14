@@ -60,7 +60,7 @@ public partial class MainWindow
         if (node.Kind == PageTreeKind.Folder || node.IsPending || string.IsNullOrEmpty(node.Id))
             return;
 
-        var frame = DecodeSheetFrame(TiffPath(node.FilePath));
+        var frame = DecodeSheetFrame(JobStore.JobFile(node.FilePath));
         if (frame is null)
             return;
 
