@@ -20,7 +20,7 @@ public partial class SheetView
     private int LegendMark()
     {
         ReadLegendView(out var scale, out var offsetX, out var offsetY);
-        var pageId = LegendPageId();
+        var pageId = ScalePageId();
         var hash = new HashCode();
         hash.Add(pageId);
         hash.Add(_frameWidth);

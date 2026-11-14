@@ -212,7 +212,7 @@ public partial class SheetView
             return;
         }
 
-        var pageId = LegendPageId();
+        var pageId = ScalePageId();
         var rows = CurrentLegendRows(pageId);
         EnsureLegend(grid);
         if (_legend is null || _legendText is null)
@@ -334,25 +334,5 @@ public partial class SheetView
             offsetX = _view.OffsetX;
             offsetY = _view.OffsetY;
         }
-    }
-
-    private string LegendPageId()
-    {
-        if (!string.IsNullOrEmpty(LastPage.ShownPage()))
-            return LastPage.ShownPage();
-
-        return LegendPageIdFromPlace(_openPlace);
-    }
-
-    private static string LegendPageIdFromPlace(string? place)
-    {
-        if (string.IsNullOrEmpty(place))
-            return "";
-
-        var split = place.IndexOf('\n');
-        if (split <= 0)
-            return "";
-
-        return place.Substring(0, split);
     }
 }

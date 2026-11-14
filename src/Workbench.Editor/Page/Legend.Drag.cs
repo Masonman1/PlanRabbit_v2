@@ -56,7 +56,7 @@ public partial class SheetView
         if (_legend is not null && _legend.IsMouseCaptured)
             _legend.ReleaseMouseCapture();
 
-        var pageId = LegendPageId();
+        var pageId = ScalePageId();
         if (string.IsNullOrEmpty(pageId) || _legendPage == _legendDragPage)
             return;
 

@@ -157,6 +157,6 @@ Preference key `custom-tool-tab` stores the last selected tab id. A missing key 
 
 ## Packet
 
-- Instance-lookup-by-section lives in one owner. Local copies deleted.
-- Files: src/Workbench.Editor/Select/SheetView.GeometryContext.cs, src/Workbench.Editor/Select/SheetView.GeometryEdgeContext.cs, src/Workbench.Editor/Select/SheetView.GeometryPointEdit.cs, src/Workbench.Editor/Select/SheetView.GeometryPointInsert.cs, src/Workbench.Editor/Select/SheetView.GeometryVertexDrag.cs, files.csv, .ai/STATUS.md, .ai/HANDOFF.md
+- Callers use the existing ScalePageId / ScalePageIdFromPlace owners. Delete the local copies in Legend.
+- Files: src/Workbench.Editor/Page/Legend.cs, src/Workbench.Editor/Page/Legend.Drag.cs, src/Workbench.Editor/Page/Legend.Rows.cs, files.csv, .ai/STATUS.md, .ai/HANDOFF.md
 - Deviation: none

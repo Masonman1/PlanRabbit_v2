@@ -160,9 +160,9 @@ src/Workbench.Editor/MainWindow.xaml,479,25753,Page,Remove the Page Groups dialo
 src/Workbench.Editor/MainWindow.xaml.cs,179,4501,,,1,MainWindow
 src/Workbench.Editor/Ortho/SheetView.Ortho.cs,83,2277,GeometryDraft,Ortho locks the rubber-band to 90 degrees and any checked extra angles,1,SheetView
 src/Workbench.Editor/Page/DeletePage.cs,240,6480,Page,Delete Page removes the page row its sections and a last-section instance bag; TIFF deleted only on confirm and only under pages,1,
-src/Workbench.Editor/Page/Legend.Drag.cs,66,1776,legend-box drag,,1,SheetView
-src/Workbench.Editor/Page/Legend.Rows.cs,104,2835,legend rows,,1,SheetView
-src/Workbench.Editor/Page/Legend.cs,358,9639,Page,Legend lists linear rows on the page; drag saves box on the page; font clamped; not burned,1,SheetView
+src/Workbench.Editor/Page/Legend.Drag.cs,66,1775,legend-box drag,,1,SheetView
+src/Workbench.Editor/Page/Legend.Rows.cs,104,2834,legend rows,,1,SheetView
+src/Workbench.Editor/Page/Legend.cs,338,9170,Page,Legend lists linear rows on the page; drag saves box on the page; font clamped; not burned,1,SheetView
 src/Workbench.Editor/Page/LevelPage.cs,249,6475,,,1,MainWindow;SheetView
 src/Workbench.Editor/Page/PageFitPan.cs,243,5958,Page,Opening a page fits the raster; middle mouse pans; double-click fits only for pan or no session; left button does not scroll,1,SheetView
 src/Workbench.Editor/Page/Quarter.cs,16,321,Quarter,,1,

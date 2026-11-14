@@ -1,4 +1,4 @@
-Last completed: Instance-lookup-by-section lives in one owner. Local copies deleted.
+Last completed: Legend uses ScalePageId owners. Local copies deleted.
 Next allowed: wait for Jim
-Files: src/Workbench.Editor/Select/SheetView.GeometryContext.cs, src/Workbench.Editor/Select/SheetView.GeometryEdgeContext.cs, src/Workbench.Editor/Select/SheetView.GeometryPointEdit.cs, src/Workbench.Editor/Select/SheetView.GeometryPointInsert.cs, src/Workbench.Editor/Select/SheetView.GeometryVertexDrag.cs, files.csv, .ai/STATUS.md, .ai/HANDOFF.md
+Files: src/Workbench.Editor/Page/Legend.cs, src/Workbench.Editor/Page/Legend.Drag.cs, src/Workbench.Editor/Page/Legend.Rows.cs, src/Workbench.Editor/Scale/ScalePresets.cs, files.csv, .ai/STATUS.md, .ai/HANDOFF.md
 Deviation: none
