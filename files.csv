@@ -20,7 +20,8 @@ src/Workbench.Data/GeometryStore.LoadJob.cs,63,1795,GeometryInstance,Load every 
 src/Workbench.Data/GeometryStore.LoadPage.cs,28,681,GeometrySection,Load all sections for one page id,1,GeometryStore
 src/Workbench.Data/GeometryStore.Open.cs,20,505,,,1,GeometryStore
 src/Workbench.Data/GeometryStore.ReadSection.cs,51,1396,,,1,GeometryStore
-src/Workbench.Data/GeometryStore.WriteInstance.cs,227,7454,,,1,GeometryStore
+src/Workbench.Data/GeometryStore.Visibility.cs,137,4567,GeometryInstancePage visibility,,1,GeometryStore
+src/Workbench.Data/GeometryStore.WriteInstance.cs,97,2996,,,1,GeometryStore
 src/Workbench.Data/GeometryStore.WriteSection.cs,124,4029,GeometrySection,Write one finished section and create the instance plus bag if this is the first section,1,GeometryStore
 src/Workbench.Data/Ingest.BlankPage.cs,130,4542,,,1,Ingest
 src/Workbench.Data/Ingest.CopyPdf.cs,160,5272,Page,Source PDFs are copied into plans; content duplicates skipped; name collisions get _2 _3,1,Ingest

@@ -157,6 +157,6 @@ Preference key `custom-tool-tab` stores the last selected tab id. A missing key 
 
 ## Packet
 
-- Move CopyLinear out of AppCatalog.cs into its own file so the template-tab file holds one concern.
-- Files: src/Workbench.Data/AppCatalog.cs, src/Workbench.Data/AppCatalog.CopyLinear.cs, files.csv, .ai/STATUS.md, .ai/HANDOFF.md
+- Move the visibility methods out of GeometryStore.WriteInstance.cs into their own file so the instance-write file holds one concern.
+- Files: src/Workbench.Data/GeometryStore.WriteInstance.cs, src/Workbench.Data/GeometryStore.Visibility.cs, files.csv, .ai/STATUS.md, .ai/HANDOFF.md
 - Deviation: none
