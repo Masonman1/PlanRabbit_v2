@@ -26,3 +26,70 @@ src/Workbench.Editor/Job/BlankPage.xaml.cs Presets stores Architectural 1/8" = 1
 src/Workbench.Editor/Page/Legend.cs LegendRows adds one Linear row per on-sheet section when LoadLegendInstances returns null, a fallback that keeps that legend beside the instance legend.
 src/Workbench.Editor/Properties/FormDialog.xaml.cs Checked reads a stored true as checked, and AcceptClick writes 1 or 0.
 src/Workbench.Editor/Tool/MainWindow.ToolPick.cs IsDefault treats a tool as a default when IsDefault is not 0 or when its id is linear, and PreferDefault keeps that id when another default is present, so the id rule stays live beside the flag.
+
+## Dead code
+
+src/Workbench.Data/AppCatalog.Items.cs SaveItemTemplate is an unused method.
+src/Workbench.Data/AppCatalog.Items.cs PushLive is an unused method.
+src/Workbench.Data/AppCatalog.Items.cs PushJob is an unused method.
+src/Workbench.Data/AppCatalog.Items.cs The ItemBagRow.PropertyKey getter is an unused method.
+src/Workbench.Data/AppCatalog.Items.cs The ItemBagRow.PropertyKey setter is an unused method.
+src/Workbench.Data/AppCatalog.Keys.cs SavePropertyKey is an unused method.
+src/Workbench.Data/AppCatalog.Keys.cs SaveDefinition is an unused method.
+src/Workbench.Data/AppCatalog.Keys.cs LookupDefinition is an unused method.
+src/Workbench.Data/AppCatalog.Keys.cs IsDefinitionKind is an unused method.
+src/Workbench.Data/AppCatalog.Project.cs Save is an unused method.
+src/Workbench.Data/AppCatalog.Project.cs Upsert is an unused method.
+src/Workbench.Data/AppCatalog.Scaffold.cs CopyDefaultLinear is an unused method.
+src/Workbench.Data/AppCatalog.Tools.cs CopyDefault is an unused method.
+src/Workbench.Data/AppCatalog.Tools.cs LoadBag is an unused method.
+src/Workbench.Data/AppStore.Registry.cs Remove is an unused method.
+src/Workbench.Data/Assembly.Write.cs The Assembly constructor is an unused method.
+src/Workbench.Data/Assembly.Write.cs Write is an unused method.
+src/Workbench.Data/Assembly.Write.cs Open is an unused method.
+src/Workbench.Data/Assembly.Write.cs RequireColumns is an unused method.
+src/Workbench.Data/Item.Write.cs The Item constructor is an unused method.
+src/Workbench.Data/Item.Write.cs Write is an unused method.
+src/Workbench.Data/Item.Write.cs Open is an unused method.
+src/Workbench.Data/Item.Write.cs RequireColumns is an unused method.
+src/Workbench.Data/JobStore.WriteBag.cs PushMissing is an unused method.
+src/Workbench.Data/PageGroup.Move.cs The PageGroupPageRow.Title getter is an unused method.
+src/Workbench.Data/PageGroup.Move.cs The PageGroupPageRow.GroupName getter is an unused method.
+src/Workbench.Domain/GeometryInstance.cs The Visible getter is an unused method.
+src/Workbench.Domain/GeometryInstance.cs The Visible setter is an unused method.
+src/Workbench.Domain/Store.cs The IsDefault getter is an unused method.
+src/Workbench.Editor/Catalog/AddProperty.cs Show is an unused method.
+src/Workbench.Editor/Catalog/AddProperty.cs TryAdd is an unused method.
+src/Workbench.Editor/Catalog/AddProperty.cs Write is an unused method.
+src/Workbench.Editor/Catalog/AddProperty.cs Resolve is an unused method.
+src/Workbench.Editor/Catalog/AddProperty.cs Open is an unused method.
+src/Workbench.Editor/Catalog/AddProperty.cs The AskDialog constructor is an unused method.
+src/Workbench.Editor/Catalog/AddProperty.cs AskDialog.Body is an unused method.
+src/Workbench.Editor/Catalog/AddProperty.cs AskDialog.Caption is an unused method.
+src/Workbench.Editor/Catalog/AddProperty.cs AskDialog.AcceptClick is an unused method.
+src/Workbench.Editor/Catalog/CopyTool.cs Show is an unused method.
+src/Workbench.Editor/Catalog/CopyTool.cs Copy is an unused method.
+src/Workbench.Editor/Catalog/CopyTool.cs InsertCopy is an unused method.
+src/Workbench.Editor/Catalog/CopyTool.cs IsDefault is an unused method.
+src/Workbench.Editor/Catalog/CopyTool.cs Resolve is an unused method.
+src/Workbench.Editor/Catalog/CopyTool.cs Open is an unused method.
+src/Workbench.Editor/Catalog/CopyTool.cs The AskDialog constructor is an unused method.
+src/Workbench.Editor/Catalog/CopyTool.cs The AskDialog.Copied getter is an unused method.
+src/Workbench.Editor/Catalog/CopyTool.cs The AskDialog.Copied setter is an unused method.
+src/Workbench.Editor/Catalog/CopyTool.cs AskDialog.Body is an unused method.
+src/Workbench.Editor/Catalog/CopyTool.cs AskDialog.AcceptClick is an unused method.
+src/Workbench.Editor/Catalog/SaveDefaultTool.cs Save is an unused method.
+src/Workbench.Editor/Catalog/SaveDefaultTool.cs SaveFormula is an unused method.
+src/Workbench.Editor/Catalog/SaveDefaultTool.cs PushMissing is an unused method.
+src/Workbench.Editor/Catalog/SaveDefaultTool.cs IsDefault is an unused method.
+src/Workbench.Editor/Catalog/SaveDefaultTool.cs Resolve is an unused method.
+src/Workbench.Editor/Catalog/SaveDefaultTool.cs Open is an unused method.
+src/Workbench.Editor/Guide/SheetView.GeometryGuide.cs _openBox is an unused field.
+src/Workbench.Editor/Job/LastPage.cs Read is an unused method.
+src/Workbench.Editor/List/ListArmInstance.cs AttachListArm is an unused method.
+src/Workbench.Editor/MainWindow.PageTree.Open.cs _pageTreePlace is an unused field.
+src/Workbench.Editor/Page/SheetView.PageTransform.cs The ViewTransform getter is an unused method.
+src/Workbench.Editor/Record/SheetView.GeometryFinishClick.cs GeometryFinishClick is an unused method.
+src/Workbench.Editor/Record/SheetView.RecordingState.cs PlacePoint is an unused method.
+src/Workbench.Editor/Tool/MainWindow.ToolArm.cs The Draft getter is an unused method.
+src/Workbench.Editor/Tool/MainWindow.ToolArm.cs ToolArm is an unused method.

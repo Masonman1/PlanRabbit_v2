@@ -157,7 +157,7 @@ Preference key `custom-tool-tab` stores the last selected tab id. A missing key 
 
 ## Packet
 
-- Scan for Compatibility/dual path. Append findings only.
-- Findings appended for AppCatalog.cs, CopyTool.cs, SaveDefaultTool.cs, BlankPage.xaml.cs, Legend.cs, FormDialog.xaml.cs, and MainWindow.ToolPick.cs.
-- Files: .ai/CLEANUP-REPORT.md, .ai/STATUS.md, .ai/HANDOFF.md
+- Scan for Dead code. Append findings only.
+- Findings appended for unused methods and fields in AppCatalog.Items.cs, AppCatalog.Keys.cs, AppCatalog.Project.cs, AppCatalog.Scaffold.cs, AppCatalog.Tools.cs, AppStore.Registry.cs, Assembly.Write.cs, Item.Write.cs, JobStore.WriteBag.cs, PageGroup.Move.cs, GeometryInstance.cs, Store.cs, AddProperty.cs, CopyTool.cs, SaveDefaultTool.cs, SheetView.GeometryGuide.cs, LastPage.cs, ListArmInstance.cs, MainWindow.PageTree.Open.cs, SheetView.PageTransform.cs, SheetView.GeometryFinishClick.cs, SheetView.RecordingState.cs, and MainWindow.ToolArm.cs.
+- Files: .ai/CLEANUP-REPORT.md, .ai/STATUS.md, .ai/HANDOFF.md, .ai/metrics.json
 - Deviation: none
