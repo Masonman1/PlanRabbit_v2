@@ -157,7 +157,7 @@ Preference key `custom-tool-tab` stores the last selected tab id. A missing key 
 
 ## Packet
 
-- Create the master cleanup plan and an empty report file. Add Concerns and Partial columns to files.csv. Add a minimal free-Roslyn metrics tool that writes .ai/metrics.json. No scan is run.
-- .ai/CLEANUP-PLAN.md locks the seven scans. Results go in .ai/CLEANUP-REPORT.md, which is a one-line header. files.csv header is Path,Lines,Size,Owns,Job,Concerns,Partial. Concerns is 1. Partial names the known partial type. tools/Metrics owns the metrics write. Callers: none. It builds. It was not run.
-- Files: .ai/CLEANUP-PLAN.md, .ai/CLEANUP-REPORT.md, files.csv, AGENTS.md, tools/Metrics/Metrics.csproj, tools/Metrics/Program.cs, .ai/STATUS.md, .ai/HANDOFF.md
+- Scan for Cross-host behavior. Append findings only.
+- src/Workbench.Editor/MainWindow.PageTree.OverlaySlot.cs calls FitSlot from FillOverlayColumns and FillInstanceColumns, a second apply of the slot fit on the page tree. AlignRow remains the apply for every host.
+- Files: .ai/CLEANUP-REPORT.md, .ai/STATUS.md, .ai/HANDOFF.md
 - Deviation: none
