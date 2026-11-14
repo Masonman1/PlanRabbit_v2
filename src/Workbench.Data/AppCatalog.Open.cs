@@ -47,35 +47,16 @@ public partial class AppCatalog
 
     private static void RequireCatalog(SqliteConnection connection)
     {
-        RequireColumns(connection, null, "PropertyKey", "Key", "Label", "ValueType", "Unit");
-        RequireColumns(connection, null, "Definition", "Key", "Kind", "Expression");
-        RequireColumns(connection, null, "Preference", "Key", "Value");
-        RequireColumns(connection, null, "Store", "Path", "IsDefault", "SortOrder");
-        RequireColumns(connection, null, "ToolTemplate", "Id", "Kind", "Name", "SourceId", "IsDefault");
-        RequireColumns(connection, null, "ToolBag", "ToolId", "PropertyKey", "Value");
-        RequireColumns(connection, null, "ProjectTemplate", "Key", "Value");
-        RequireColumns(connection, null, "ProjectTemplatePrice", "Key", "Value");
-        RequireColumns(connection, null, "ItemTemplate", "Id");
-        RequireColumns(connection, null, "ItemTemplateBag", "TemplateId", "PropertyKey", "Value");
-    }
-
-    private static void RequireColumns(
-        SqliteConnection connection,
-        SqliteTransaction? transaction,
-        string table,
-        params string[] columns)
-    {
-        if (!JobSqlite.TableExists(connection, transaction, table))
-            throw new InvalidOperationException(table + " is missing.");
-
-        foreach (var column in columns)
-        {
-            var present = connection.ExecuteScalar<long>(
-                "SELECT COUNT(*) FROM pragma_table_info('" + table + "') WHERE name = '" + column + "'",
-                transaction: transaction);
-            if (present == 0)
-                throw new InvalidOperationException(table + " is missing " + column + ".");
-        }
+        JobSqlite.RequireColumns(connection, null, "PropertyKey", "Key", "Label", "ValueType", "Unit");
+        JobSqlite.RequireColumns(connection, null, "Definition", "Key", "Kind", "Expression");
+        JobSqlite.RequireColumns(connection, null, "Preference", "Key", "Value");
+        JobSqlite.RequireColumns(connection, null, "Store", "Path", "IsDefault", "SortOrder");
+        JobSqlite.RequireColumns(connection, null, "ToolTemplate", "Id", "Kind", "Name", "SourceId", "IsDefault");
+        JobSqlite.RequireColumns(connection, null, "ToolBag", "ToolId", "PropertyKey", "Value");
+        JobSqlite.RequireColumns(connection, null, "ProjectTemplate", "Key", "Value");
+        JobSqlite.RequireColumns(connection, null, "ProjectTemplatePrice", "Key", "Value");
+        JobSqlite.RequireColumns(connection, null, "ItemTemplate", "Id");
+        JobSqlite.RequireColumns(connection, null, "ItemTemplateBag", "TemplateId", "PropertyKey", "Value");
     }
 
     private static void EnsureLinearDefault(SqliteConnection connection)

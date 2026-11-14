@@ -153,7 +153,7 @@ public partial class GeometryStore
             )
             """);
 
-        RequireColumns(
+        JobSqlite.RequireColumns(
             connection,
             null,
             "Page",
@@ -171,8 +171,8 @@ public partial class GeometryStore
             "WidthInches",
             "HeightInches",
             "LevelDegrees");
-        RequireColumns(connection, null, "PageScale", "PageId", "FeetPerPaperInch", "Caption");
-        RequireColumns(
+        JobSqlite.RequireColumns(connection, null, "PageScale", "PageId", "FeetPerPaperInch", "Caption");
+        JobSqlite.RequireColumns(
             connection,
             null,
             "PageOverlay",
@@ -191,34 +191,15 @@ public partial class GeometryStore
             "Mode",
             "Angle",
             "Visible");
-        RequireColumns(connection, null, "PageGroup", "Id", "Name", "ParentId");
-        RequireColumns(connection, null, "PageGroupPage", "PageId", "GroupId");
-        RequireColumns(connection, null, "UiState", "Key", "Value");
-        RequireColumns(connection, null, "OpenTab", "Ordinal", "PageId", "Active");
-        RequireColumns(connection, null, "OpenTabExpand", "Ordinal", "FolderId");
-        RequireColumns(connection, null, "GeometryInstance", "Id", "ToolId", "Name", "Color", "Type");
-        RequireColumns(connection, null, "GeometryBag", "InstanceId", "PropertyKey", "Value");
-        RequireColumns(connection, null, "GeometrySection", "Id", "InstanceId", "PageId", "Length", "Closed");
-        RequireColumns(connection, null, "GeometryPoint", "SectionId", "Ordinal", "X", "Y");
-        RequireColumns(connection, null, "GeometryEdgeFlag", "SectionId", "Ordinal", "Flag");
-    }
-
-    private static void RequireColumns(
-        SqliteConnection connection,
-        SqliteTransaction? transaction,
-        string table,
-        params string[] columns)
-    {
-        if (!JobSqlite.TableExists(connection, transaction, table))
-            throw new InvalidOperationException(table + " is missing.");
-
-        foreach (var column in columns)
-        {
-            var present = connection.ExecuteScalar<long>(
-                "SELECT COUNT(*) FROM pragma_table_info('" + table + "') WHERE name = '" + column + "'",
-                transaction: transaction);
-            if (present == 0)
-                throw new InvalidOperationException(table + " is missing " + column + ".");
-        }
+        JobSqlite.RequireColumns(connection, null, "PageGroup", "Id", "Name", "ParentId");
+        JobSqlite.RequireColumns(connection, null, "PageGroupPage", "PageId", "GroupId");
+        JobSqlite.RequireColumns(connection, null, "UiState", "Key", "Value");
+        JobSqlite.RequireColumns(connection, null, "OpenTab", "Ordinal", "PageId", "Active");
+        JobSqlite.RequireColumns(connection, null, "OpenTabExpand", "Ordinal", "FolderId");
+        JobSqlite.RequireColumns(connection, null, "GeometryInstance", "Id", "ToolId", "Name", "Color", "Type");
+        JobSqlite.RequireColumns(connection, null, "GeometryBag", "InstanceId", "PropertyKey", "Value");
+        JobSqlite.RequireColumns(connection, null, "GeometrySection", "Id", "InstanceId", "PageId", "Length", "Closed");
+        JobSqlite.RequireColumns(connection, null, "GeometryPoint", "SectionId", "Ordinal", "X", "Y");
+        JobSqlite.RequireColumns(connection, null, "GeometryEdgeFlag", "SectionId", "Ordinal", "Flag");
     }
 }

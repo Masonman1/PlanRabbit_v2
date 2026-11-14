@@ -94,7 +94,7 @@ public static partial class Ingest
     private static void InsertBlankScale(string jobPath, string pageId, BlankScale scale)
     {
         using var connection = OpenJob(jobPath);
-        RequireColumns(connection, null, "PageScale", "PageId", "FeetPerPaperInch", "Caption");
+        JobSqlite.RequireColumns(connection, null, "PageScale", "PageId", "FeetPerPaperInch", "Caption");
         connection.Execute(
             """
             INSERT INTO PageScale (PageId, FeetPerPaperInch, Caption)

@@ -271,7 +271,7 @@ public sealed class PageOverlay
 
     private static bool PagesStored(SqliteConnection connection, SqliteTransaction transaction, string host, string source)
     {
-        RequireColumns(
+        JobSqlite.RequireColumns(
             connection,
             transaction,
             "Page",
@@ -299,7 +299,7 @@ public sealed class PageOverlay
 
     private static void RequireOverlay(SqliteConnection connection, SqliteTransaction transaction)
     {
-        RequireColumns(
+        JobSqlite.RequireColumns(
             connection,
             transaction,
             "PageOverlay",
@@ -318,25 +318,6 @@ public sealed class PageOverlay
             "Mode",
             "Angle",
             "Visible");
-    }
-
-    private static void RequireColumns(
-        SqliteConnection connection,
-        SqliteTransaction? transaction,
-        string table,
-        params string[] columns)
-    {
-        if (!JobSqlite.TableExists(connection, transaction, table))
-            throw new InvalidOperationException(table + " is missing.");
-
-        foreach (var column in columns)
-        {
-            var present = connection.ExecuteScalar<long>(
-                "SELECT COUNT(*) FROM pragma_table_info('" + table + "') WHERE name = '" + column + "'",
-                transaction: transaction);
-            if (present == 0)
-                throw new InvalidOperationException(table + " is missing " + column + ".");
-        }
     }
 
     private static PageOverlayRow ToRow(OverlayRecord record)

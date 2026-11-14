@@ -104,8 +104,8 @@ public partial class AppCatalog
         using var connection = new SqliteConnection(builder.ConnectionString);
         connection.Open();
         using var transaction = connection.BeginTransaction();
-        RequireColumns(connection, transaction, "Item", "Id", "AssemblyId", "TemplateId");
-        RequireColumns(connection, transaction, "ItemBag", "ItemId", "PropertyKey", "Value");
+        JobSqlite.RequireColumns(connection, transaction, "Item", "Id", "AssemblyId", "TemplateId");
+        JobSqlite.RequireColumns(connection, transaction, "ItemBag", "ItemId", "PropertyKey", "Value");
         foreach (var row in rows)
         {
             connection.Execute(

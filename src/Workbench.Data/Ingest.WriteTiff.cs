@@ -323,25 +323,6 @@ public static partial class Ingest
         return Math.Max(1, pixels);
     }
 
-    private static void RequireColumns(
-        SqliteConnection connection,
-        SqliteTransaction? transaction,
-        string table,
-        params string[] columns)
-    {
-        if (!JobSqlite.TableExists(connection, transaction, table))
-            throw new InvalidOperationException(table + " is missing.");
-
-        foreach (var column in columns)
-        {
-            var present = connection.ExecuteScalar<long>(
-                "SELECT COUNT(*) FROM pragma_table_info('" + table + "') WHERE name = '" + column + "'",
-                transaction: transaction);
-            if (present == 0)
-                throw new InvalidOperationException(table + " is missing " + column + ".");
-        }
-    }
-
     private readonly record struct SourcePage(int Number, double WidthPoints, double HeightPoints);
 
     private readonly record struct PageRow(

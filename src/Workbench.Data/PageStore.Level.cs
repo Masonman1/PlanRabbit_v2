@@ -58,7 +58,7 @@ public partial class PageStore
 
     private static void RequirePage(SqliteConnection connection, SqliteTransaction transaction)
     {
-        RequireColumns(
+        JobSqlite.RequireColumns(
             connection,
             transaction,
             "Page",
@@ -76,25 +76,6 @@ public partial class PageStore
             "WidthInches",
             "HeightInches",
             "LevelDegrees");
-    }
-
-    private static void RequireColumns(
-        SqliteConnection connection,
-        SqliteTransaction? transaction,
-        string table,
-        params string[] columns)
-    {
-        if (!JobSqlite.TableExists(connection, transaction, table))
-            throw new InvalidOperationException(table + " is missing.");
-
-        foreach (var column in columns)
-        {
-            var present = connection.ExecuteScalar<long>(
-                "SELECT COUNT(*) FROM pragma_table_info('" + table + "') WHERE name = '" + column + "'",
-                transaction: transaction);
-            if (present == 0)
-                throw new InvalidOperationException(table + " is missing " + column + ".");
-        }
     }
 
     private static double? FindLevel(SqliteConnection connection, SqliteTransaction transaction, string pageId)

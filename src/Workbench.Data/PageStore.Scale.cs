@@ -81,7 +81,7 @@ public partial class PageStore
 
     private static void RequirePageScale(SqliteConnection connection, SqliteTransaction transaction)
     {
-        RequireColumns(connection, transaction, "PageScale", "PageId", "FeetPerPaperInch", "Caption");
+        JobSqlite.RequireColumns(connection, transaction, "PageScale", "PageId", "FeetPerPaperInch", "Caption");
     }
 
     private sealed class ScaleRow

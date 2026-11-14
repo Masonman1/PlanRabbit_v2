@@ -13,7 +13,7 @@ public partial class JobStore
         if (string.IsNullOrEmpty(key))
             throw new ArgumentException("Key is required.");
 
-        RequireColumns(_held, null, "UiState", "Key", "Value");
+        JobSqlite.RequireColumns(_held, null, "UiState", "Key", "Value");
         _held.Execute(
             """
             INSERT INTO UiState (Key, Value)
@@ -28,7 +28,7 @@ public partial class JobStore
         if (_held is null)
             throw new InvalidOperationException("A job is not open.");
 
-        RequireColumns(_held, null, "UiState", "Key", "Value");
+        JobSqlite.RequireColumns(_held, null, "UiState", "Key", "Value");
         return _held.QuerySingleOrDefault<string>(
             "SELECT Value FROM UiState WHERE Key = @Key",
             new { Key = key });

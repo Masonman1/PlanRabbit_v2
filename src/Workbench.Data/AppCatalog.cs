@@ -193,8 +193,8 @@ public partial class AppCatalog
                 "ALTER TABLE TemplateTab ADD COLUMN Exclude INTEGER NOT NULL DEFAULT 0");
         }
 
-        RequireColumns(connection, null, "TemplateTab", "Id", "Name", "IsDefaults", "SortOrder", "Exclude");
-        RequireColumns(
+        JobSqlite.RequireColumns(connection, null, "TemplateTab", "Id", "Name", "IsDefaults", "SortOrder", "Exclude");
+        JobSqlite.RequireColumns(
             connection,
             null,
             "TemplateTabItem",
