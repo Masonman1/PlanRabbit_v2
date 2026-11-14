@@ -13,6 +13,16 @@ public partial class MainWindow
         if (item?.DataContext is not PageTreeNode node)
             return;
 
+        if (node.Kind == PageTreeKind.Instance)
+        {
+            item.IsSelected = true;
+            if (item.ContextMenu is not null)
+                item.ContextMenu.IsOpen = true;
+
+            e.Handled = true;
+            return;
+        }
+
         var menu = new ContextMenu { PlacementTarget = item };
         if (node.Kind == PageTreeKind.Folder)
         {
@@ -26,13 +36,6 @@ public partial class MainWindow
             menu.Items.Add(add);
             menu.Items.Add(rename);
             menu.Items.Add(delete);
-        }
-        else if (node.Kind == PageTreeKind.Instance)
-        {
-            item.IsSelected = true;
-            var properties = new MenuItem { Header = "Properties" };
-            properties.Click += (_, _) => EditInstanceProperties(node);
-            menu.Items.Add(properties);
         }
         else
         {

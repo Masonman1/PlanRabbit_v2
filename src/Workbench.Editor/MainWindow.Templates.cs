@@ -379,6 +379,7 @@ public partial class MainWindow
     {
         var defaults = tab.IsDefaults;
         var tree = new SlotTreeView();
+        tree.RowReady += TemplateToolRowReady;
         FillTemplateTree(tree, tab.Items);
         tree.PreviewMouseRightButtonUp += TemplateTreeRightClick;
         if (!defaults)
@@ -554,13 +555,29 @@ public partial class MainWindow
         return true;
     }
 
+    private void TemplateToolRowReady(object? sender, SlotRowArgs e)
+    {
+        if (e.Row.DataContext is not SlotItem node
+            || node.Folder
+            || node.Tag is not ToolTemplate tool
+            || string.IsNullOrEmpty(tool.Id))
+        {
+            ToolRow.Apply(e.Row, null, null);
+            return;
+        }
+
+        Action? properties = tool.IsDefault == 0 ? () => EditCustomTool(node) : null;
+        ToolRow.Apply(e.Row, () => StartCustomTool(tool), properties);
+    }
+
     private void TemplateTreeRightClick(object sender, MouseButtonEventArgs e)
     {
         if (sender is not SlotTreeView tree)
             return;
 
         var source = e.OriginalSource as DependencyObject;
-        if (tree.HitItem(source) is null)
+        var item = tree.HitItem(source);
+        if (item is null)
             return;
 
         var tab = TemplateTabFrom(source);
@@ -568,32 +585,8 @@ public partial class MainWindow
             return;
 
         e.Handled = true;
-        OfferCustomToolProperties(tab, source);
-    }
-
-    private bool OfferCustomToolProperties(TabItem tab, DependencyObject? source)
-    {
-        if (tab.Content is not SlotTreeView tree)
-            return false;
-
-        var item = tree.HitItem(source);
-        if (item?.DataContext is not SlotItem node
-            || node.Folder
-            || node.Tag is not ToolTemplate tool
-            || tool.IsDefault != 0
-            || string.IsNullOrEmpty(tool.Id))
-            return false;
-
-        var menu = new ContextMenu
-        {
-            PlacementTarget = item,
-            Placement = PlacementMode.MousePoint
-        };
-        var properties = new MenuItem { Header = "Properties" };
-        properties.Click += (_, _) => EditCustomTool(node);
-        menu.Items.Add(properties);
-        menu.IsOpen = true;
-        return true;
+        if (item.ContextMenu is not null)
+            item.ContextMenu.IsOpen = true;
     }
 
     private void EditCustomTool(SlotItem node)

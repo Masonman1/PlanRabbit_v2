@@ -2,9 +2,7 @@ using System.Data.Common;
 using System.IO;
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Controls.Primitives;
 using System.Windows.Input;
-using System.Windows.Media;
 using Workbench.Data;
 using Workbench.Domain;
 
@@ -148,65 +146,30 @@ public partial class MainWindow
             || node.Folder
             || node.Tag is not ToolTemplate tool
             || string.IsNullOrEmpty(tool.Id))
-            return;
-
-        var slot = SlotTreeView.NamedChild<Canvas>(e.Row, "NodeSlot");
-        if (slot is null || slot.Children.Count > 0)
-            return;
-
-        var start = new Button
         {
-            Width = 16,
-            Height = 16,
-            MinWidth = 0,
-            MinHeight = 0,
-            Padding = new Thickness(0),
-            BorderThickness = new Thickness(0),
-            BorderBrush = Brushes.Transparent,
-            Background = Brushes.Transparent,
-            HorizontalAlignment = HorizontalAlignment.Left,
-            VerticalAlignment = VerticalAlignment.Top,
-            HorizontalContentAlignment = HorizontalAlignment.Center,
-            VerticalContentAlignment = VerticalAlignment.Center,
-            Focusable = false,
-            Visibility = Visibility.Collapsed,
-            Content = ListRowFormat.Icon("OnOffGreen16.png"),
-            Style = ListRowFormat.PlainButton,
-            Tag = tool
-        };
-        SlotTreeView.SetShowOnHover(start, true);
-        start.Click += CustomToolStartClick;
-        slot.Children.Add(start);
+            ToolRow.Apply(e.Row, null, null);
+            return;
+        }
+
+        Action? properties = tool.IsDefault == 0 ? () => EditCustomTool(node) : null;
+        ToolRow.Apply(e.Row, () => StartCustomTool(tool), properties);
     }
 
     private void CustomToolRightClick(object sender, MouseButtonEventArgs e)
     {
         var item = CustomToolTree.HitItem(e.OriginalSource as DependencyObject);
-        if (item?.DataContext is not SlotItem node
-            || node.Folder
-            || node.Tag is not ToolTemplate tool
-            || tool.IsDefault != 0
-            || string.IsNullOrEmpty(tool.Id))
+        if (item?.ContextMenu is null)
             return;
 
-        var menu = new ContextMenu
-        {
-            PlacementTarget = item,
-            Placement = PlacementMode.MousePoint
-        };
-        var properties = new MenuItem { Header = "Properties" };
-        properties.Click += (_, _) => EditCustomTool(node);
-        menu.Items.Add(properties);
-        menu.IsOpen = true;
+        item.ContextMenu.IsOpen = true;
         e.Handled = true;
     }
 
-    private void CustomToolStartClick(object sender, RoutedEventArgs e)
+    private void StartCustomTool(ToolTemplate tool)
     {
-        if (sender is not Button button || button.Tag is not ToolTemplate tool || string.IsNullOrEmpty(tool.Id))
+        if (string.IsNullOrEmpty(tool.Id))
             return;
 
-        e.Handled = true;
         if (!PageHasScale())
             return;
 

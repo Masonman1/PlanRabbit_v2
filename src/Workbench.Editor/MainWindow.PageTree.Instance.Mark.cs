@@ -1,26 +1,17 @@
-using System.Windows.Controls;
-using System.Windows.Input;
 using Workbench.Domain;
 
 namespace Workbench.Editor;
 
 public partial class MainWindow
 {
-    private void OnInstanceStartStopClick(object sender, MouseButtonEventArgs e)
+    private void StartInstance(PageTreeNode node)
     {
-        if (e.ChangedButton != MouseButton.Left)
-            return;
-
-        if (sender is not Image mark || mark.Tag is not PageTreeNode node)
-            return;
-
         if (!_instanceNodes.TryGetValue(node, out var info) || info.Instance is not GeometryInstance instance)
             return;
 
         if (instance.Id.Length == 0)
             return;
 
-        e.Handled = true;
         if (ArmedOnPage(instance, info.PageId, ActiveInstancePage()))
         {
             Sheet.Stop();

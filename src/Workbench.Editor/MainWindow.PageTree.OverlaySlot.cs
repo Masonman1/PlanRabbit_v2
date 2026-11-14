@@ -1,7 +1,6 @@
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
-using System.Windows.Input;
 using System.Windows.Media;
 
 namespace Workbench.Editor;
@@ -94,15 +93,7 @@ public partial class MainWindow
         if (slot is null || shared is null)
             return;
 
-        var mark = ListRowFormat.Icon("OnOffGreen16.png");
-        mark.Tag = node;
-        mark.IsHitTestVisible = true;
-        mark.HorizontalAlignment = HorizontalAlignment.Left;
-        mark.Visibility = Visibility.Collapsed;
-        SlotTreeView.SetShowOnHover(mark, true);
-        mark.AddHandler(PreviewMouseLeftButtonDownEvent, new MouseButtonEventHandler(OnInstanceStartStopClick), true);
-        slot.Children.Add(mark);
-        instance.StartStop = mark;
+        instance.StartStop = ToolRow.Apply(row, () => StartInstance(node), () => EditInstanceProperties(node));
         row.PreviewMouseLeftButtonDown += OnInstanceRowDown;
         SlotTreeView.FitSlot(slot, row);
 
