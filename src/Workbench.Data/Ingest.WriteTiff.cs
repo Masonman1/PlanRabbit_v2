@@ -233,18 +233,9 @@ public static partial class Ingest
 
     private static void InsertPages(string jobPath, List<PageRow> rows)
     {
-        var builder = new SqliteConnectionStringBuilder
-        {
-            DataSource = Path.Combine(jobPath, "project.sqlite"),
-            Mode = SqliteOpenMode.ReadWriteCreate,
-            ForeignKeys = true,
-            Pooling = false,
-            DefaultTimeout = 1
-        };
-        using var connection = new SqliteConnection(builder.ConnectionString);
         try
         {
-            connection.Open();
+            using var connection = JobSqlite.Open(jobPath, SqliteOpenMode.ReadWriteCreate);
             GeometryStore.RequireSchema(connection);
 
             using var transaction = connection.BeginTransaction();

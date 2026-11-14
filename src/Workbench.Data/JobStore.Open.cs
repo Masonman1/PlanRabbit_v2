@@ -43,7 +43,7 @@ public partial class JobStore
             throw new ArgumentException("Incomplete job folder is refused.");
 
         var full = Path.GetFullPath(jobPath);
-        var connection = Connect(full);
+        var connection = JobSqlite.Open(full, SqliteOpenMode.ReadWrite);
         try
         {
             JobSqlite.RequireColumns(connection, null, "Job", "Number", "Name", "Description", "CreatedUtc", "FolderPath");
@@ -293,7 +293,7 @@ public partial class JobStore
     private static List<JobRecord> ReadJobs(string jobPath)
     {
         var rows = new List<JobRecord>();
-        using var connection = Connect(jobPath, write: false);
+        using var connection = JobSqlite.Open(jobPath, SqliteOpenMode.ReadOnly);
         JobSqlite.RequireColumns(connection, null, "Job", "Number", "Name", "Description", "CreatedUtc", "FolderPath");
 
         foreach (var row in connection.Query<JobRecord>(
@@ -367,16 +367,6 @@ public partial class JobStore
 
     private static SqliteConnection Connect(string jobFolder, bool write = true)
     {
-        var builder = new SqliteConnectionStringBuilder
-        {
-            DataSource = Path.Combine(jobFolder, "project.sqlite"),
-            Mode = write ? SqliteOpenMode.ReadWrite : SqliteOpenMode.ReadOnly,
-            ForeignKeys = true,
-            Pooling = false,
-            DefaultTimeout = 1
-        };
-        var connection = new SqliteConnection(builder.ConnectionString);
-        connection.Open();
-        return connection;
+        return JobSqlite.Open(jobFolder, write ? SqliteOpenMode.ReadWrite : SqliteOpenMode.ReadOnly);
     }
 }

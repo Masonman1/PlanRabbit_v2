@@ -333,21 +333,6 @@ public partial class PageGroup
         if (!JobStore.IsComplete(folder))
             throw new ArgumentException("Incomplete job folder is refused.");
 
-        return Connect(folder);
-    }
-
-    private static SqliteConnection Connect(string jobFolder)
-    {
-        var builder = new SqliteConnectionStringBuilder
-        {
-            DataSource = Path.Combine(jobFolder, "project.sqlite"),
-            Mode = SqliteOpenMode.ReadWrite,
-            ForeignKeys = true,
-            Pooling = false,
-            DefaultTimeout = 1
-        };
-        var connection = new SqliteConnection(builder.ConnectionString);
-        connection.Open();
-        return connection;
+        return JobSqlite.Open(folder, SqliteOpenMode.ReadWrite);
     }
 }

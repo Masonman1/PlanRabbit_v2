@@ -157,6 +157,6 @@ Preference key `custom-tool-tab` stores the last selected tab id. A missing key 
 
 ## Packet
 
-- RequireColumns lives in JobSqlite. Local copies deleted.
-- Files: src/Workbench.Data/JobSqlite.cs, src/Workbench.Data/AppCatalog.Open.cs, src/Workbench.Data/AppCatalog.cs, src/Workbench.Data/AppCatalog.Items.cs, src/Workbench.Data/Assembly.Write.cs, src/Workbench.Data/GeometryStore.EnsureSchema.cs, src/Workbench.Data/Ingest.WriteTiff.cs, src/Workbench.Data/Ingest.BlankPage.cs, src/Workbench.Data/Item.Write.cs, src/Workbench.Data/JobStore.Open.cs, src/Workbench.Data/JobStore.State.cs, src/Workbench.Data/JobStore.WriteBag.cs, src/Workbench.Data/OpenTab.cs, src/Workbench.Data/PageGroup.Move.cs, src/Workbench.Data/PageOverlay.cs, src/Workbench.Data/PageStore.Level.cs, src/Workbench.Data/PageStore.Delete.cs, src/Workbench.Data/PageStore.Scale.cs, files.csv, .ai/STATUS.md, .ai/HANDOFF.md
+- Job-database open lives in JobSqlite. Local copies deleted.
+- Files: src/Workbench.Data/JobSqlite.cs, src/Workbench.Data/JobStore.Open.cs, src/Workbench.Data/AppCatalog.Items.cs, src/Workbench.Data/Ingest.BlankPage.cs, src/Workbench.Data/Ingest.WriteTiff.cs, src/Workbench.Data/JobFolder.Ensure.cs, src/Workbench.Data/JobStore.WriteBag.cs, src/Workbench.Data/OpenTab.cs, src/Workbench.Data/PageGroup.Move.cs, src/Workbench.Data/PageOverlay.cs, src/Workbench.Data/PageStore.Rename.cs, files.csv, .ai/STATUS.md, .ai/HANDOFF.md
 - Deviation: none

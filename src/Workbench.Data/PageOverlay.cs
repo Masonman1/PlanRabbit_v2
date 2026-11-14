@@ -77,7 +77,7 @@ public sealed class PageOverlay
         if (!JobStore.IsComplete(folder))
             return Array.Empty<PageOverlayRow>();
 
-        using var connection = Open(folder);
+        using var connection = JobSqlite.Open(folder, SqliteOpenMode.ReadWrite);
         using var transaction = connection.BeginTransaction();
         RequireOverlay(connection, transaction);
         var records = connection.Query<OverlayRecord>(
@@ -451,22 +451,7 @@ public sealed class PageOverlay
         if (!JobStore.IsComplete(folder))
             throw new ArgumentException("Incomplete job folder is refused.");
 
-        return Open(folder);
-    }
-
-    private static SqliteConnection Open(string folder)
-    {
-        var builder = new SqliteConnectionStringBuilder
-        {
-            DataSource = Path.Combine(folder, "project.sqlite"),
-            Mode = SqliteOpenMode.ReadWrite,
-            ForeignKeys = true,
-            Pooling = false,
-            DefaultTimeout = 1
-        };
-        var connection = new SqliteConnection(builder.ConnectionString);
-        connection.Open();
-        return connection;
+        return JobSqlite.Open(folder, SqliteOpenMode.ReadWrite);
     }
 
     private sealed class OverlayRecord

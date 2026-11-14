@@ -76,16 +76,7 @@ public partial class JobStore
 
     private static void InsertMissing(string jobPath, JobBag template)
     {
-        var builder = new SqliteConnectionStringBuilder
-        {
-            DataSource = Path.Combine(jobPath, "project.sqlite"),
-            Mode = SqliteOpenMode.ReadWriteCreate,
-            ForeignKeys = true,
-            Pooling = false,
-            DefaultTimeout = 1
-        };
-        using var connection = new SqliteConnection(builder.ConnectionString);
-        connection.Open();
+        using var connection = JobSqlite.Open(jobPath, SqliteOpenMode.ReadWriteCreate);
         JobSqlite.RequireColumns(connection, null, "JobBag", "Key", "Value");
         JobSqlite.RequireColumns(connection, null, "JobPrice", "Key", "Value");
 

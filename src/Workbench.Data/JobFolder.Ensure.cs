@@ -30,16 +30,7 @@ public static class JobFolder
 
     private static void WriteJob(string folder, int number, string name)
     {
-        var builder = new SqliteConnectionStringBuilder
-        {
-            DataSource = Path.Combine(folder, "project.sqlite"),
-            Mode = SqliteOpenMode.ReadWriteCreate,
-            ForeignKeys = true,
-            Pooling = false,
-            DefaultTimeout = 1
-        };
-        using var connection = new SqliteConnection(builder.ConnectionString);
-        connection.Open();
+        using var connection = JobSqlite.Open(folder, SqliteOpenMode.ReadWriteCreate);
         if (!JobSqlite.TableExists(connection, "Job"))
         {
             connection.Execute(

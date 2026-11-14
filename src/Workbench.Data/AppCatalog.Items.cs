@@ -93,16 +93,7 @@ public partial class AppCatalog
 
     private static void PushJob(string jobPath, string templateId, List<ItemBagRow> rows)
     {
-        var builder = new SqliteConnectionStringBuilder
-        {
-            DataSource = Path.Combine(jobPath, "project.sqlite"),
-            Mode = SqliteOpenMode.ReadWrite,
-            ForeignKeys = true,
-            Pooling = false,
-            DefaultTimeout = 1
-        };
-        using var connection = new SqliteConnection(builder.ConnectionString);
-        connection.Open();
+        using var connection = JobSqlite.Open(jobPath, SqliteOpenMode.ReadWrite);
         using var transaction = connection.BeginTransaction();
         JobSqlite.RequireColumns(connection, transaction, "Item", "Id", "AssemblyId", "TemplateId");
         JobSqlite.RequireColumns(connection, transaction, "ItemBag", "ItemId", "PropertyKey", "Value");

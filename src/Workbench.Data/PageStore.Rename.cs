@@ -368,17 +368,7 @@ public partial class PageStore
         if (!JobStore.IsComplete(folder))
             throw new ArgumentException("Incomplete job folder is refused.");
 
-        var builder = new SqliteConnectionStringBuilder
-        {
-            DataSource = Path.Combine(folder, "project.sqlite"),
-            Mode = SqliteOpenMode.ReadWrite,
-            ForeignKeys = true,
-            Pooling = false,
-            DefaultTimeout = 1
-        };
-        var connection = new SqliteConnection(builder.ConnectionString);
-        connection.Open();
-        return connection;
+        return JobSqlite.Open(folder, SqliteOpenMode.ReadWrite);
     }
 
     private sealed class PathRow

@@ -93,7 +93,7 @@ public static partial class Ingest
 
     private static void InsertBlankScale(string jobPath, string pageId, BlankScale scale)
     {
-        using var connection = OpenJob(jobPath);
+        using var connection = JobSqlite.Open(jobPath, SqliteOpenMode.ReadWriteCreate);
         JobSqlite.RequireColumns(connection, null, "PageScale", "PageId", "FeetPerPaperInch", "Caption");
         connection.Execute(
             """
@@ -112,7 +112,7 @@ public static partial class Ingest
     {
         try
         {
-            using var connection = OpenJob(jobPath);
+            using var connection = JobSqlite.Open(jobPath, SqliteOpenMode.ReadWriteCreate);
             try
             {
                 connection.Execute("DELETE FROM PageScale WHERE PageId = @Id", new { Id = pageId });
@@ -126,20 +126,5 @@ public static partial class Ingest
         catch (Exception error) when (error is SqliteException or IOException or UnauthorizedAccessException)
         {
         }
-    }
-
-    private static SqliteConnection OpenJob(string jobPath)
-    {
-        var builder = new SqliteConnectionStringBuilder
-        {
-            DataSource = Path.Combine(jobPath, "project.sqlite"),
-            Mode = SqliteOpenMode.ReadWriteCreate,
-            ForeignKeys = true,
-            Pooling = false,
-            DefaultTimeout = 1
-        };
-        var connection = new SqliteConnection(builder.ConnectionString);
-        connection.Open();
-        return connection;
     }
 }

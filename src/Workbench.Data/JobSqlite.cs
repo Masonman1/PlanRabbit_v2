@@ -37,4 +37,27 @@ public static class JobSqlite
                 throw new InvalidOperationException(table + " is missing " + column + ".");
         }
     }
+
+    public static SqliteConnection Open(string jobFolder, SqliteOpenMode mode)
+    {
+        var builder = new SqliteConnectionStringBuilder
+        {
+            DataSource = Path.Combine(jobFolder, "project.sqlite"),
+            Mode = mode,
+            ForeignKeys = true,
+            Pooling = false,
+            DefaultTimeout = 1
+        };
+        var connection = new SqliteConnection(builder.ConnectionString);
+        try
+        {
+            connection.Open();
+            return connection;
+        }
+        catch
+        {
+            connection.Dispose();
+            throw;
+        }
+    }
 }
