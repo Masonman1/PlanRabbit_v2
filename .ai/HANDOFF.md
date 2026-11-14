@@ -157,6 +157,6 @@ Preference key `custom-tool-tab` stores the last selected tab id. A missing key 
 
 ## Packet
 
-- Ran metrics tool and appended findings as additional scan.
-- Files: .ai/CLEANUP-REPORT.md, .ai/STATUS.md, .ai/HANDOFF.md, .ai/metrics.json
+- Scan for Copied helper. Append findings only.
+- Files: .ai/CLEANUP-REPORT.md, .ai/STATUS.md, .ai/HANDOFF.md
 - Deviation: none

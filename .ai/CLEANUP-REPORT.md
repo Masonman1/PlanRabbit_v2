@@ -170,3 +170,62 @@ src/Workbench.Editor/Page/SheetView.PageTransform.cs ViewTransform is an unused 
 src/Workbench.Editor/Record/SheetView.GeometryFinishClick.cs GeometryFinishClick is an unused method.
 src/Workbench.Editor/Record/SheetView.RecordingState.cs PlacePoint is an unused method.
 src/Workbench.Editor/Tool/MainWindow.ToolArm.cs ToolArm is an unused method.
+
+## Copied helper
+
+src/Workbench.Data/AppCatalog.Items.cs PushJob copies the job-database open helper.
+src/Workbench.Data/AppCatalog.Open.cs RequireColumns copies the column-check helper.
+src/Workbench.Data/AppCatalog.Project.cs Upsert copies the bag-row execute helper.
+src/Workbench.Data/Assembly.Write.cs RequireColumns copies the column-check helper.
+src/Workbench.Data/GeometryStore.EnsureSchema.cs RequireColumns copies the column-check helper.
+src/Workbench.Data/Ingest.BlankPage.cs OpenJob copies the job-database open helper.
+src/Workbench.Data/Ingest.WriteTiff.cs InsertPages copies the job-database open helper.
+src/Workbench.Data/Ingest.WriteTiff.cs RequireColumns copies the column-check helper.
+src/Workbench.Data/Item.Write.cs RequireColumns copies the column-check helper.
+src/Workbench.Data/JobFolder.Ensure.cs WriteJob copies the job-database open helper.
+src/Workbench.Data/JobNumber.Next.cs IsJob copies CanOpen.
+src/Workbench.Data/JobStore.Open.cs RequireColumns copies the column-check helper.
+src/Workbench.Data/JobStore.WriteBag.cs The InsertMissing overload that opens project.sqlite copies the job-database open helper.
+src/Workbench.Data/JobStore.WriteBag.cs The InsertMissing overload that runs one statement per bag row copies the bag-row execute helper.
+src/Workbench.Data/OpenTab.cs Open copies the job-database open helper.
+src/Workbench.Data/OpenTab.cs RequireColumns copies the column-check helper.
+src/Workbench.Data/PageGroup.Move.cs Connect copies the job-database open helper.
+src/Workbench.Data/PageGroup.Move.cs RequireColumns copies the column-check helper.
+src/Workbench.Data/PageGroup.Move.cs RequirePage copies the page-column helper.
+src/Workbench.Data/PageOverlay.cs Absolute copies the job-file path helper.
+src/Workbench.Data/PageOverlay.cs Open copies the job-database open helper.
+src/Workbench.Data/PageOverlay.cs RequireColumns copies the column-check helper.
+src/Workbench.Data/PageStore.Level.cs RequireColumns copies the column-check helper.
+src/Workbench.Data/PageStore.Level.cs RequirePage copies the page-column helper.
+src/Workbench.Data/PageStore.Rename.cs OpenRename copies the job-database open helper.
+src/Workbench.Editor/Catalog/AddProperty.cs Caption copies the dialog-label helper.
+src/Workbench.Editor/Catalog/AddProperty.cs Open copies the catalog connection helper.
+src/Workbench.Editor/Catalog/AddProperty.cs Resolve copies the catalog-path helper.
+src/Workbench.Editor/Catalog/CopyTool.cs IsDefault copies the default-tool helper.
+src/Workbench.Editor/Catalog/CopyTool.cs Open copies the catalog connection helper.
+src/Workbench.Editor/Catalog/CopyTool.cs Resolve copies the catalog-path helper.
+src/Workbench.Editor/Catalog/SaveDefaultTool.cs IsDefault copies the default-tool helper.
+src/Workbench.Editor/Catalog/SaveDefaultTool.cs Open copies the catalog connection helper.
+src/Workbench.Editor/Catalog/SaveDefaultTool.cs Resolve copies the catalog-path helper.
+src/Workbench.Editor/Job/OverlayPick.xaml.cs LoadChoices copies the overlay color list.
+src/Workbench.Editor/Job/PageWindow.xaml.cs PagePath copies the job-file path helper.
+src/Workbench.Editor/MainWindow.CustomTools.cs CustomToolRowReady copies the tool-row ready helper.
+src/Workbench.Editor/MainWindow.PageTree.Instance.cs ActiveInstancePage copies the shown-page read in ScalePageId.
+src/Workbench.Editor/MainWindow.PageTree.cs TiffPath copies the job-file path helper.
+src/Workbench.Editor/MainWindow.Templates.cs TemplateToolRowReady copies the tool-row ready helper.
+src/Workbench.Editor/Page/Legend.cs LegendPageId copies ScalePageId.
+src/Workbench.Editor/Page/Legend.cs LegendPageIdFromPlace copies ScalePageIdFromPlace.
+src/Workbench.Editor/Page/Legend.cs ReadLegendView copies ReadCalibrateView.
+src/Workbench.Editor/Page/PageFitPan.cs AbsoluteTiff copies the job-file path helper.
+src/Workbench.Editor/Page/RenamePages.cs Full copies the job-file path helper.
+src/Workbench.Editor/Paint/SheetView.Crosshair.cs CrosshairInside copies the view-bounds helper.
+src/Workbench.Editor/Paint/SheetView.MeasureCard.cs MeasureInside copies the view-bounds helper.
+src/Workbench.Editor/Record/SheetView.GeometryRecordTyped.cs Caption copies the dialog-label helper.
+src/Workbench.Editor/Select/SheetView.GeometryContext.cs InstanceForContext copies the instance lookup by stored section.
+src/Workbench.Editor/Select/SheetView.GeometryEdgeContext.cs InstanceForEdge copies the instance lookup by stored section.
+src/Workbench.Editor/Select/SheetView.GeometryPointEdit.cs InstanceForEdit copies the instance lookup by stored section.
+src/Workbench.Editor/Select/SheetView.GeometryPointInsert.cs InsertPointFinite copies Finite.
+src/Workbench.Editor/Select/SheetView.GeometryPointInsert.cs InstanceForInsert copies the instance lookup by stored section.
+src/Workbench.Editor/Select/SheetView.GeometrySectionMove.cs MoveFinite copies the two-value finite check.
+src/Workbench.Editor/Select/SheetView.GeometryVertexDrag.cs Finite copies the two-value finite check.
+src/Workbench.Editor/Select/SheetView.GeometryVertexDrag.cs InstanceForDrag copies the instance lookup by stored section.
