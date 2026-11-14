@@ -189,7 +189,7 @@ src/Workbench.Editor/Paint/SheetView.PaintConstants.cs,10,194,Paint constants,,1
 src/Workbench.Editor/Paint/SheetView.PaintDraft.cs,195,6015,GeometryDraft,The open draft and rubber-band are painted while recording,1,SheetView
 src/Workbench.Editor/Paint/SheetView.PaintHover.cs,118,3170,Edge hover,While recording is off a pointer within 8 view pixels of one stored edge paints a static orange dash on that segment,1,SheetView
 src/Workbench.Editor/Paint/SheetView.PaintHoverNotes.cs,167,4968,Hover notes,,1,SheetView
-src/Workbench.Editor/Paint/SheetView.PaintSections.cs,393,11246,GeometrySection,Stored sections are painted from the loaded Geometry rows,1,SheetView
+src/Workbench.Editor/Paint/SheetView.PaintSections.cs,383,10903,GeometrySection,Stored sections are painted from the loaded Geometry rows,1,SheetView
 src/Workbench.Editor/Paint/SheetView.PaintSelectWindow.cs,33,990,Selection window paint,,1,SheetView
 src/Workbench.Editor/Paint/SheetView.PaintSnapNotes.cs,99,2773,Snap notes,,1,SheetView
 src/Workbench.Editor/Paint/SheetView.PaintVertices.cs,45,1570,GeometrySection,Vertex marks are painted for every Geometry point,1,SheetView

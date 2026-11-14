@@ -157,6 +157,6 @@ Preference key `custom-tool-tab` stores the last selected tab id. A missing key 
 
 ## Packet
 
-- Marching ants (the selection dash) are constant in view pixels, independent of zoom. Dash lengths and the march pen thickness are compensated so the on-screen pattern does not change with zoom. Line Width continues to apply only to the solid stroke.
+- Selected strokes draw a PlanSwift-style overlay on top of the stroke: a 3 view-pixel solid #FF0000 line with a 1 view-pixel white marching-ant line centered on it. Both stay the same size on screen when zooming. The stroke keeps its Form color and Line Width. Draft has no overlay.
 - Files: src/Workbench.Editor/Paint/SheetView.PaintSections.cs, files.csv, .ai/STATUS.md, .ai/HANDOFF.md
 - Deviation: none

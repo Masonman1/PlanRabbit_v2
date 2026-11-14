@@ -37,16 +37,22 @@ public partial class SheetView
         NotePaintedHover();
         var scale = ViewScale();
         var width = new AppPreference().ReadLineWidth() / scale;
-        var marchWidth = 1 / scale;
         var plain = new Pen(Brushes.Black, width);
         plain.Freeze();
-        var chosen = new Pen(Brushes.Green, width);
-        chosen.Freeze();
-        var march = ArmedToolId.Length == 0 && Selection.Count > 0;
-        DashStyle? marching = null;
-        if (march)
+        Pen? band = null;
+        Pen? ants = null;
+        if (Selection.Count > 0)
         {
-            marching = MarchingDash(scale, marchWidth);
+            var red = new SolidColorBrush(Color.FromRgb(0xFF, 0x00, 0x00));
+            red.Freeze();
+            band = new Pen(red, 3 / scale);
+            band.Freeze();
+            var antWidth = 1 / scale;
+            ants = new Pen(Brushes.White, antWidth)
+            {
+                DashStyle = MarchingDash(scale, antWidth)
+            };
+            ants.Freeze();
         }
 
         foreach (var section in Sections)
@@ -58,36 +64,38 @@ public partial class SheetView
                 continue;
 
             var ink = InstanceColor(section);
-            Pen pen;
-            if (!Selection.Contains(section))
-                pen = ink is null ? plain : InkPen(ink, width);
-            else if (marching is DashStyle dash)
-                pen = MarchPen(section, dash, marchWidth);
-            else
-                pen = ink is null ? chosen : InkPen(ink, width);
-
-            var points = section.Points;
-            foreach (var step in GeometryLength.Walk(points, section.EdgeFlags, section.Closed))
+            DrawSection(drawingContext, section, ink is null ? plain : InkPen(ink, width));
+            if (band is not null && ants is not null && Selection.Contains(section))
             {
-                if (step.Arc)
-                {
-                    var arcStart = DragPoint(section, step.Edge);
-                    var arcThrough = DragPoint(section, step.Edge + 1);
-                    var arcEnd = DragPoint(section, step.Edge + 2);
-                    DrawArcEdge(drawingContext, pen, arcStart, arcThrough, arcEnd);
-                    continue;
-                }
-
-                var endIndex = step.Edge + 1 < points.Count ? step.Edge + 1 : 0;
-                var start = DragPoint(section, step.Edge);
-                var end = DragPoint(section, endIndex);
-                drawingContext.DrawLine(pen, new Point(start.X, start.Y), new Point(end.X, end.Y));
+                DrawSection(drawingContext, section, band);
+                DrawSection(drawingContext, section, ants);
             }
         }
 
         PaintHover(drawingContext);
         PaintSelectWindow(drawingContext);
-        DriveMarch(march);
+        DriveMarch(band is not null);
+    }
+
+    private void DrawSection(DrawingContext drawingContext, GeometrySection section, Pen pen)
+    {
+        var points = section.Points;
+        foreach (var step in GeometryLength.Walk(points, section.EdgeFlags, section.Closed))
+        {
+            if (step.Arc)
+            {
+                var arcStart = DragPoint(section, step.Edge);
+                var arcThrough = DragPoint(section, step.Edge + 1);
+                var arcEnd = DragPoint(section, step.Edge + 2);
+                DrawArcEdge(drawingContext, pen, arcStart, arcThrough, arcEnd);
+                continue;
+            }
+
+            var endIndex = step.Edge + 1 < points.Count ? step.Edge + 1 : 0;
+            var start = DragPoint(section, step.Edge);
+            var end = DragPoint(section, endIndex);
+            drawingContext.DrawLine(pen, new Point(start.X, start.Y), new Point(end.X, end.Y));
+        }
     }
 
     private static DashStyle MarchingDash(double scale, double thickness)
@@ -102,13 +110,6 @@ public partial class SheetView
         var style = new DashStyle(new DoubleCollection { dash, gap }, offset);
         style.Freeze();
         return style;
-    }
-
-    private Pen MarchPen(GeometrySection section, DashStyle dash, double width)
-    {
-        var pen = new Pen(RowBrush(section), width) { DashStyle = dash };
-        pen.Freeze();
-        return pen;
     }
 
     private static Pen InkPen(Brush brush, double width)
@@ -138,17 +139,6 @@ public partial class SheetView
             return brush;
 
         return null;
-    }
-
-    private Brush RowBrush(GeometrySection section)
-    {
-        if (!RowCacheCovers())
-            LoadRowBrushes();
-
-        if (_rowBrush is not null && _rowBrush.TryGetValue(section, out var brush))
-            return brush;
-
-        return Brushes.Black;
     }
 
     private bool RowCacheCovers()
@@ -215,11 +205,11 @@ public partial class SheetView
             if (pageVisible.TryGetValue(owner.Id + "\n" + section.PageId, out var visible) && !visible)
                 hidden.Add(section);
 
-            brushes[section] = string.IsNullOrWhiteSpace(owner.Color)
-                ? Brushes.Green
-                : ListRowFormat.Swatch(owner.Color);
-            if (!string.IsNullOrWhiteSpace(owner.Color))
-                colored.Add(section);
+            if (string.IsNullOrWhiteSpace(owner.Color))
+                continue;
+
+            brushes[section] = ListRowFormat.Swatch(owner.Color);
+            colored.Add(section);
         }
 
         _rowSections = Sections;
@@ -258,7 +248,7 @@ public partial class SheetView
             };
             _march.Tick += (_, _) =>
             {
-                if (ArmedToolId.Length > 0 || Selection.Count == 0)
+                if (Selection.Count == 0)
                 {
                     _march.Stop();
                     _pageStroke?.InvalidateVisual();
