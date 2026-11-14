@@ -18,7 +18,7 @@ public partial class SheetView
 
         if (VertexSnap && Guidelines.Count > 0 && _frameWidth > 0 && _frameHeight > 0)
         {
-            var guidePen = new Pen(Brushes.Green, new AppPreference().ReadLineWidth());
+            var guidePen = new Pen(Brushes.Green, new AppPreference().ReadLineWidth() / ViewScale());
             guidePen.Freeze();
             foreach (var vertex in Guidelines)
             {
@@ -40,13 +40,12 @@ public partial class SheetView
             return;
         }
 
-        var pen = new Pen(Brushes.Black, new AppPreference().ReadLineWidth());
+        var scale = ViewScale();
+        var pen = new Pen(Brushes.Black, new AppPreference().ReadLineWidth() / scale);
         pen.Freeze();
         PaintWalk(drawingContext, pen, DraftStroke());
 
-        var scale = ViewScale();
-
-        var markPen = new Pen(Brushes.Black, 1 / scale);
+        var markPen = new Pen(Brushes.Black, new AppPreference().ReadLineWidth() / scale);
         markPen.Freeze();
         var size = VertexSquareViewPixels / scale;
         var half = size / 2;
@@ -80,7 +79,7 @@ public partial class SheetView
 
         var scale = ViewScale();
 
-        var markPen = new Pen(Brushes.Black, 1 / scale);
+        var markPen = new Pen(Brushes.Black, new AppPreference().ReadLineWidth() / scale);
         markPen.Freeze();
         var size = VertexSquareViewPixels / scale;
         var half = size / 2;

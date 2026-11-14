@@ -1,5 +1,6 @@
 using System.Windows;
 using System.Windows.Media;
+using Workbench.Data;
 
 namespace Workbench.Editor;
 
@@ -9,7 +10,7 @@ public partial class SheetView
     {
         var scale = ViewScale();
 
-        var pen = new Pen(Brushes.Black, 1 / scale);
+        var pen = new Pen(Brushes.Black, new AppPreference().ReadLineWidth() / scale);
         pen.Freeze();
         var size = VertexSquareViewPixels / scale;
         var half = size / 2;

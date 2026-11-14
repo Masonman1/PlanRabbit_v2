@@ -104,9 +104,6 @@ public partial class AppPreference
         if (width < 0.5)
             return 0.5;
 
-        if (width > 8)
-            return 8;
-
         return width;
     }
 
@@ -117,9 +114,6 @@ public partial class AppPreference
 
         if (width < 0.5)
             width = 0.5;
-
-        if (width > 8)
-            width = 8;
 
         Write(new Preference
         {

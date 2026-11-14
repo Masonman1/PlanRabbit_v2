@@ -4,6 +4,6 @@
     <Slider x:Name="LineWidthSlider"
             Width="120"
             Minimum="0.5"
-            Maximum="8"
+            Maximum="16"
             Value="1" />
 </UserControl>

@@ -35,7 +35,8 @@ public partial class SheetView
     {
         NotePaintedSections();
         NotePaintedHover();
-        var width = new AppPreference().ReadLineWidth();
+        var scale = ViewScale();
+        var width = new AppPreference().ReadLineWidth() / scale;
         var plain = new Pen(Brushes.Black, width);
         plain.Freeze();
         var chosen = new Pen(Brushes.Green, width);
@@ -44,7 +45,7 @@ public partial class SheetView
         DashStyle? marching = null;
         if (march)
         {
-            marching = MarchingDash(ViewScale());
+            marching = MarchingDash(scale);
         }
 
         foreach (var section in Sections)

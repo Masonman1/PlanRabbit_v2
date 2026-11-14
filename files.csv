@@ -9,7 +9,7 @@ src/Workbench.Data/AppCatalog.Tools.cs,31,764,ToolTemplate,ToolTemplate and Tool
 src/Workbench.Data/AppCatalog.cs,388,11934,Templates tab persistence,,1,AppCatalog
 src/Workbench.Data/AppPreference.Invert.cs,22,389,Invert preference,,1,
 src/Workbench.Data/AppPreference.Snap.cs,22,402,Preference,Snap on/off is a Preference key; missing or non-zero means on,1,
-src/Workbench.Data/AppPreference.cs,130,3019,Preference,Preference holds snap slop dwell last store and last job; missing key uses the hard-coded default,1,
+src/Workbench.Data/AppPreference.cs,124,2926,Preference,Preference holds snap slop dwell last store and last job; missing key uses the hard-coded default,1,
 src/Workbench.Data/AppStore.Registry.cs,123,3909,Store,Store list and last store live in the app catalog; Documents store is default and cannot be removed; cloud-sync paths are refused,1,
 src/Workbench.Data/Assembly.Write.cs,5,61,Assembly,Assembly is a child of GeometryInstance and owns AssemblyBag; bag is copied once,0,
 src/Workbench.Data/Class1.cs,6,61,,,1,
@@ -186,13 +186,13 @@ src/Workbench.Editor/Paint/SheetView.OverlayCard.cs,104,3328,Overlay card,,1,She
 src/Workbench.Editor/Paint/SheetView.OverlayScale.cs,514,14489,Overlay scale,,1,SheetView
 src/Workbench.Editor/Paint/SheetView.OverlayStretch.cs,247,7645,Overlay stretch,,1,SheetView
 src/Workbench.Editor/Paint/SheetView.PaintConstants.cs,10,194,Paint constants,,1,SheetView
-src/Workbench.Editor/Paint/SheetView.PaintDraft.cs,196,6028,GeometryDraft,The open draft and rubber-band are painted while recording,1,SheetView
-src/Workbench.Editor/Paint/SheetView.PaintHover.cs,118,3162,Edge hover,While recording is off a pointer within 8 view pixels of one stored edge paints a static orange dash on that segment,1,SheetView
+src/Workbench.Editor/Paint/SheetView.PaintDraft.cs,195,6117,GeometryDraft,The open draft and rubber-band are painted while recording,1,SheetView
+src/Workbench.Editor/Paint/SheetView.PaintHover.cs,119,3226,Edge hover,While recording is off a pointer within 8 view pixels of one stored edge paints a static orange dash on that segment,1,SheetView
 src/Workbench.Editor/Paint/SheetView.PaintHoverNotes.cs,167,4968,Hover notes,,1,SheetView
-src/Workbench.Editor/Paint/SheetView.PaintSections.cs,391,11104,GeometrySection,Stored sections are painted from the loaded Geometry rows,1,SheetView
+src/Workbench.Editor/Paint/SheetView.PaintSections.cs,392,11139,GeometrySection,Stored sections are painted from the loaded Geometry rows,1,SheetView
 src/Workbench.Editor/Paint/SheetView.PaintSelectWindow.cs,33,990,Selection window paint,,1,SheetView
 src/Workbench.Editor/Paint/SheetView.PaintSnapNotes.cs,99,2773,Snap notes,,1,SheetView
-src/Workbench.Editor/Paint/SheetView.PaintVertices.cs,45,1570,GeometrySection,Vertex marks are painted for every Geometry point,1,SheetView
+src/Workbench.Editor/Paint/SheetView.PaintVertices.cs,46,1626,GeometrySection,Vertex marks are painted for every Geometry point,1,SheetView
 src/Workbench.Editor/Paste/CopyDialog.cs,188,5043,GeometryInstance,Copy or Ctrl+C with sections selected opens same-instance or new-instance; Cancel writes nothing,1,SheetView
 src/Workbench.Editor/Paste/GeometryPaste.Place.cs,28,783,Paste section build,,1,
 src/Workbench.Editor/Paste/SheetView.GeometryPasteCancel.cs,23,452,GeometryPaste,Esc drops the ghost and writes nothing; sections already placed stay,1,SheetView
@@ -251,7 +251,7 @@ src/Workbench.Editor/Select/SheetView.SectionCopy.cs,19,537,SectionCopy,,1,Sheet
 src/Workbench.Editor/Select/SheetView.SectionDrop.cs,12,274,SectionDrop,,1,SheetView
 src/Workbench.Editor/Select/SheetView.ViewPixels.cs,15,383,ViewPixels,,1,SheetView
 src/Workbench.Editor/Select/SheetView.ViewScale.cs,13,259,ViewScale,,1,SheetView
-src/Workbench.Editor/Settings/SettingsView.xaml,9,352,Line width,,1,
+src/Workbench.Editor/Settings/SettingsView.xaml,9,353,Line width,,1,
 src/Workbench.Editor/Settings/SettingsView.xaml.cs,58,1391,Line width,,1,
 src/Workbench.Editor/SheetView.Box.cs,53,1506,Box helpers,,1,SheetView
 src/Workbench.Editor/SheetView.TabMenu.cs,87,2553,,,1,SheetView
