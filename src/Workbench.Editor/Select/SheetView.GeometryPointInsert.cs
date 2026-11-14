@@ -238,7 +238,7 @@ public partial class SheetView
             return false;
 
         kept = InsertPointAt(centerX, centerY, radius, startAngle, (from + to) / 2, clockwise);
-        return InsertPointFinite(kept)
+        return Finite(kept.X, kept.Y)
             && !SameInsertPoint(kept, spanStart)
             && !SameInsertPoint(kept, spanEnd);
     }
@@ -324,11 +324,6 @@ public partial class SheetView
     private static bool SameInsertPoint(GeometryPoint left, GeometryPoint right)
     {
         return left.X == right.X && left.Y == right.Y;
-    }
-
-    private static bool InsertPointFinite(GeometryPoint point)
-    {
-        return double.IsFinite(point.X) && double.IsFinite(point.Y);
     }
 
     private bool CommitInsertSection(GeometrySection section, GeometrySection snapshot)

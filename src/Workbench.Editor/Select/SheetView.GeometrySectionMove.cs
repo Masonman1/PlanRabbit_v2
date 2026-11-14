@@ -15,7 +15,7 @@ public partial class SheetView
 
     public bool GeometrySectionMove(double startX, double startY, double endX, double endY, bool alt)
     {
-        if (!alt || !MoveFinite(startX, startY) || !MoveFinite(endX, endY))
+        if (!alt || !Finite(startX, startY) || !Finite(endX, endY))
             return false;
 
         var dx = endX - startX;
@@ -148,10 +148,5 @@ public partial class SheetView
     private static void CopyMoveOnto(GeometrySection target, GeometrySection source)
     {
         SectionCopy(target, source);
-    }
-
-    private static bool MoveFinite(double x, double y)
-    {
-        return double.IsFinite(x) && double.IsFinite(y);
     }
 }
