@@ -145,7 +145,7 @@ src/Workbench.Editor/MainWindow.PageTree.Overlay.cs,463,13693,Page overlay child
 src/Workbench.Editor/MainWindow.PageTree.OverlaySlot.cs,276,9597,Overlay indent slot,,1,MainWindow
 src/Workbench.Editor/MainWindow.PageTree.Pane.cs,50,1397,Page pane show and hide,,1,MainWindow
 src/Workbench.Editor/MainWindow.PageTree.Search.cs,54,1318,Page tree search,,1,MainWindow
-src/Workbench.Editor/MainWindow.PageTree.Select.cs,299,7818,,,1,MainWindow
+src/Workbench.Editor/MainWindow.PageTree.Select.cs,301,7891,,,1,MainWindow
 src/Workbench.Editor/MainWindow.PageTree.TabView.cs,326,9242,,,1,MainWindow
 src/Workbench.Editor/MainWindow.PageTree.cs,81,1796,Page,Split MainWindow.PageTree.cs by concern. No behavior changes.,1,MainWindow
 src/Workbench.Editor/MainWindow.Properties.cs,182,5582,Properties,Shows and hides Advanced and Form builder and restores the previous ribbon tab,1,MainWindow

@@ -295,5 +295,7 @@ public partial class MainWindow
 
         QueueTreeClick(node);
         e.Handled = true;
+        if (e.ClickCount == 2)
+            EditInstanceProperties(node);
     }
 }
