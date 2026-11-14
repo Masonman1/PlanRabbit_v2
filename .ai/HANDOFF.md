@@ -157,6 +157,6 @@ Preference key `custom-tool-tab` stores the last selected tab id. A missing key 
 
 ## Packet
 
-- Collapse the dual IsDefault rule. A tool is default only when the IsDefault flag is set. Delete the linear-id fallback.
-- Files: src/Workbench.Editor/Catalog/CopyTool.cs, src/Workbench.Editor/Catalog/SaveDefaultTool.cs, src/Workbench.Editor/Tool/MainWindow.ToolPick.cs, files.csv, .ai/STATUS.md, .ai/HANDOFF.md
+- Delete only the unused catalog methods and properties that have no remaining callers. Leave LoadBag and SaveDefinition.
+- Files: src/Workbench.Data/AppCatalog.Items.cs, src/Workbench.Data/AppCatalog.Keys.cs, src/Workbench.Data/AppCatalog.Project.cs, src/Workbench.Data/AppCatalog.Scaffold.cs, src/Workbench.Data/AppCatalog.Tools.cs, files.csv, .ai/STATUS.md, .ai/HANDOFF.md
 - Deviation: none

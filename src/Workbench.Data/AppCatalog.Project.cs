@@ -1,5 +1,4 @@
 using Dapper;
-using Microsoft.Data.Sqlite;
 using Workbench.Domain;
 
 namespace Workbench.Data;
@@ -19,56 +18,6 @@ public partial class AppCatalog
             template.Prices[row.Key] = row.Value;
 
         return template;
-    }
-
-    public void Save(JobBag template)
-    {
-        if (template is null)
-            throw new ArgumentNullException(nameof(template));
-
-        using (var connection = Open())
-        {
-            using var transaction = connection.BeginTransaction();
-            Upsert(
-                connection,
-                transaction,
-                """
-                INSERT INTO ProjectTemplate (Key, Value)
-                VALUES (@Key, @Value)
-                ON CONFLICT(Key) DO UPDATE SET Value = excluded.Value
-                """,
-                template.Values);
-            Upsert(
-                connection,
-                transaction,
-                """
-                INSERT INTO ProjectTemplatePrice (Key, Value)
-                VALUES (@Key, @Value)
-                ON CONFLICT(Key) DO UPDATE SET Value = excluded.Value
-                """,
-                template.Prices);
-            transaction.Commit();
-        }
-
-        new JobStore(this).PushMissing();
-    }
-
-    private static void Upsert(
-        SqliteConnection connection,
-        SqliteTransaction transaction,
-        string sql,
-        Dictionary<string, string> rows)
-    {
-        foreach (var entry in rows)
-        {
-            if (string.IsNullOrEmpty(entry.Key) || entry.Value is null)
-                continue;
-
-            connection.Execute(
-                sql,
-                new { Key = entry.Key, Value = entry.Value },
-                transaction);
-        }
     }
 
     private sealed class ProjectRow

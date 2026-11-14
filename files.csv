@@ -1,11 +1,11 @@
 Path,Lines,Size,Owns,Job,Concerns,Partial
 src/Workbench.Data/AppCatalog.CopyLinear.cs,63,1950,Copy linear tool,,1,AppCatalog
-src/Workbench.Data/AppCatalog.Items.cs,123,3922,ItemTemplate,ItemTemplate and ItemTemplateBag; a change pushes to every live Item with that TemplateId,1,AppCatalog
-src/Workbench.Data/AppCatalog.Keys.cs,95,2777,PropertyKey,PropertyKey and Definition tables live in the app catalog; definitions are looked up not copied,1,AppCatalog
+src/Workbench.Data/AppCatalog.Items.cs,5,63,ItemTemplate,ItemTemplate and ItemTemplateBag; a change pushes to every live Item with that TemplateId,0,AppCatalog
+src/Workbench.Data/AppCatalog.Keys.cs,57,1644,PropertyKey,PropertyKey and Definition tables live in the app catalog; definitions are looked up not copied,1,AppCatalog
 src/Workbench.Data/AppCatalog.Open.cs,123,4409,Store,Default store is %LocalAppData%\PlanRabbit\Jobs; created on catalog open; cannot be removed,1,AppCatalog
-src/Workbench.Data/AppCatalog.Project.cs,80,2250,ProjectTemplate,ProjectTemplate and ProjectTemplatePrice; New Job copies once; save pushes missing keys only,1,AppCatalog
-src/Workbench.Data/AppCatalog.Scaffold.cs,430,13440,PropertyKey,Seeds the five scaffolding property keys when missing,1,AppCatalog
-src/Workbench.Data/AppCatalog.Tools.cs,68,1893,ToolTemplate,ToolTemplate and ToolBag; one default per kind; custom is a named copy; first finish copies ToolBag once into GeometryBag,1,AppCatalog
+src/Workbench.Data/AppCatalog.Project.cs,29,751,ProjectTemplate,ProjectTemplate and ProjectTemplatePrice; New Job copies once; save pushes missing keys only,1,AppCatalog
+src/Workbench.Data/AppCatalog.Scaffold.cs,388,12151,PropertyKey,Seeds the five scaffolding property keys when missing,1,AppCatalog
+src/Workbench.Data/AppCatalog.Tools.cs,31,764,ToolTemplate,ToolTemplate and ToolBag; one default per kind; custom is a named copy; first finish copies ToolBag once into GeometryBag,1,AppCatalog
 src/Workbench.Data/AppCatalog.cs,388,11934,Templates tab persistence,,1,AppCatalog
 src/Workbench.Data/AppPreference.Invert.cs,22,389,Invert preference,,1,
 src/Workbench.Data/AppPreference.Snap.cs,22,402,Preference,Snap on/off is a Preference key; missing or non-zero means on,1,

@@ -13,32 +13,6 @@ public partial class AppCatalog
         return rows.ToList();
     }
 
-    public void SavePropertyKey(PropertyKey propertyKey)
-    {
-        using var connection = Open();
-        var count = connection.ExecuteScalar<long>(
-            "SELECT COUNT(*) FROM PropertyKey WHERE Key = @Key",
-            propertyKey);
-        if (count == 0)
-        {
-            connection.Execute(
-                """
-                INSERT INTO PropertyKey (Key, Label, ValueType, Unit)
-                VALUES (@Key, @Label, @ValueType, @Unit)
-                """,
-                propertyKey);
-            return;
-        }
-
-        connection.Execute(
-            """
-            UPDATE PropertyKey
-            SET Label = @Label, ValueType = @ValueType, Unit = @Unit
-            WHERE Key = @Key
-            """,
-            propertyKey);
-    }
-
     public IReadOnlyList<Definition> LoadDefinitions()
     {
         using var connection = Open();
@@ -74,18 +48,6 @@ public partial class AppCatalog
             WHERE Key = @Key AND Kind = @Kind
             """,
             definition);
-    }
-
-    public Definition? LookupDefinition(string key, string kind)
-    {
-        using var connection = Open();
-        return connection.QuerySingleOrDefault<Definition>(
-            """
-            SELECT Key, Kind, Expression
-            FROM Definition
-            WHERE Key = @Key AND Kind = @Kind
-            """,
-            new { Key = key, Kind = kind });
     }
 
     private static bool IsDefinitionKind(string kind)
