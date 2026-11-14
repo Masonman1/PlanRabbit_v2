@@ -337,7 +337,7 @@ public partial class SheetView
         GeometryInstance? instance = null;
         try
         {
-            instance = InstanceForInsert(store, snapshot);
+            instance = InstanceForSection(store, snapshot);
             if (instance is null)
                 return false;
 
@@ -359,20 +359,6 @@ public partial class SheetView
     private static void DropInsertRow(GeometryStore store, string instanceId, GeometrySection section)
     {
         SectionDrop(store, instanceId, section);
-    }
-
-    private static GeometryInstance? InstanceForInsert(GeometryStore store, GeometrySection section)
-    {
-        foreach (var instance in store.LoadJob())
-        {
-            foreach (var stored in instance.Sections)
-            {
-                if (SameStoredSection(stored, section))
-                    return instance;
-            }
-        }
-
-        return null;
     }
 
     private static GeometrySection CopyInsertSection(GeometrySection section)

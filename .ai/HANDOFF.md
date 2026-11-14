@@ -157,6 +157,6 @@ Preference key `custom-tool-tab` stores the last selected tab id. A missing key 
 
 ## Packet
 
-- Two-value finite check lives in one owner. Local copies deleted.
-- Files: src/Workbench.Editor/Select/SheetView.GeometryPointInsert.cs, src/Workbench.Editor/Select/SheetView.GeometrySectionMove.cs, src/Workbench.Editor/Select/SheetView.GeometryVertexDrag.cs, files.csv, .ai/STATUS.md, .ai/HANDOFF.md
+- Instance-lookup-by-section lives in one owner. Local copies deleted.
+- Files: src/Workbench.Editor/Select/SheetView.GeometryContext.cs, src/Workbench.Editor/Select/SheetView.GeometryEdgeContext.cs, src/Workbench.Editor/Select/SheetView.GeometryPointEdit.cs, src/Workbench.Editor/Select/SheetView.GeometryPointInsert.cs, src/Workbench.Editor/Select/SheetView.GeometryVertexDrag.cs, files.csv, .ai/STATUS.md, .ai/HANDOFF.md
 - Deviation: none

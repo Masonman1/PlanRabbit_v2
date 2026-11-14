@@ -109,7 +109,7 @@ public partial class SheetView
         GeometryInstance? instance = null;
         try
         {
-            instance = InstanceForEdge(store, snapshot);
+            instance = InstanceForSection(store, snapshot);
             if (instance is null)
                 return false;
 
@@ -131,20 +131,6 @@ public partial class SheetView
     private static void DropEdgeRow(GeometryStore store, string instanceId, GeometrySection section)
     {
         SectionDrop(store, instanceId, section);
-    }
-
-    private static GeometryInstance? InstanceForEdge(GeometryStore store, GeometrySection section)
-    {
-        foreach (var instance in store.LoadJob())
-        {
-            foreach (var stored in instance.Sections)
-            {
-                if (SameStoredSection(stored, section))
-                    return instance;
-            }
-        }
-
-        return null;
     }
 
     private static GeometrySection CopyEdgeSection(GeometrySection section)

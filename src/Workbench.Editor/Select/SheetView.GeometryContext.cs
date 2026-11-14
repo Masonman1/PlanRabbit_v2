@@ -62,7 +62,7 @@ public partial class SheetView
         GeometryInstance? instance = null;
         try
         {
-            instance = InstanceForContext(store, snapshot);
+            instance = InstanceForSection(store, snapshot);
             if (instance is null)
                 return false;
 
@@ -152,7 +152,7 @@ public partial class SheetView
         return piece;
     }
 
-    private static GeometryInstance? InstanceForContext(GeometryStore store, GeometrySection section)
+    private static GeometryInstance? InstanceForSection(GeometryStore store, GeometrySection section)
     {
         foreach (var instance in store.LoadJob())
         {

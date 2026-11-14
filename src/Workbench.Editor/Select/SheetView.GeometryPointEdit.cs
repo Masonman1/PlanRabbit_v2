@@ -103,7 +103,7 @@ public partial class SheetView
 
         try
         {
-            var instance = InstanceForEdit(store, section);
+            var instance = InstanceForSection(store, section);
             if (instance is null)
                 return false;
 
@@ -140,7 +140,7 @@ public partial class SheetView
         GeometryInstance? instance = null;
         try
         {
-            instance = InstanceForEdit(store, snapshot);
+            instance = InstanceForSection(store, snapshot);
             if (instance is null)
                 return false;
 
@@ -162,20 +162,6 @@ public partial class SheetView
     private static void DropEditRow(GeometryStore store, string instanceId, GeometrySection section)
     {
         SectionDrop(store, instanceId, section);
-    }
-
-    private static GeometryInstance? InstanceForEdit(GeometryStore store, GeometrySection section)
-    {
-        foreach (var instance in store.LoadJob())
-        {
-            foreach (var stored in instance.Sections)
-            {
-                if (SameStoredSection(stored, section))
-                    return instance;
-            }
-        }
-
-        return null;
     }
 
     private static GeometrySection CopyEditSection(GeometrySection section)
