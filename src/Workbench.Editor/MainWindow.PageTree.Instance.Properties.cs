@@ -14,6 +14,11 @@ public partial class MainWindow
         if (!_instanceNodes.TryGetValue(node, out var info) || info.Instance is not GeometryInstance instance)
             return;
 
+        EditInstanceProperties(instance);
+    }
+
+    private void EditInstanceProperties(GeometryInstance instance)
+    {
         if (instance.Id.Length == 0)
             return;
 

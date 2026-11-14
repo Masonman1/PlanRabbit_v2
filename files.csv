@@ -122,7 +122,6 @@ src/Workbench.Editor/Job/OverlayScalePick.xaml.cs,39,803,Overlay scale,,1,
 src/Workbench.Editor/Job/PageWindow.xaml,21,808,Open page in window,,1,
 src/Workbench.Editor/Job/PageWindow.xaml.cs,155,3738,Open page in window,,1,
 src/Workbench.Editor/List/ListArmInstance.cs,38,962,GeometryDraft,While Linear is armed a list-row click sets the next finish to that instance,1,MainWindow
-src/Workbench.Editor/List/ListOpenSheet.cs,217,6661,GeometryInstance,Double-click a list row opens the instance sheet; right-click summary offers Properties and Go To Page,1,
 src/Workbench.Editor/List/ListRowFormat.cs,250,8661,Page,Remove the runtime left-docked host. The page list stays in the upper left panel. The on-page item list fills the lower left panel. The vertical splitter divides the left column from the sheet. The horizontal splitter divides the two left panels,1,
 src/Workbench.Editor/List/MainWindow.PageList.cs,31,730,GeometrySection,Page list shows the instances that have a section on this page,1,MainWindow
 src/Workbench.Editor/List/MainWindow.PageListLength.cs,28,701,GeometrySection,Page-list length is the sum of that instance's sections on the open page,1,MainWindow
@@ -134,7 +133,7 @@ src/Workbench.Editor/MainWindow.PageTree.Expand.cs,111,2672,expand and collapse,
 src/Workbench.Editor/MainWindow.PageTree.Face.cs,346,10263,Page faces and scale badges,,1,MainWindow
 src/Workbench.Editor/MainWindow.PageTree.Instance.Face.cs,379,12068,Instance face,,1,MainWindow
 src/Workbench.Editor/MainWindow.PageTree.Instance.Mark.cs,38,983,Instance start stop,,1,MainWindow
-src/Workbench.Editor/MainWindow.PageTree.Instance.Properties.cs,130,4340,Instance properties,Right-click Properties writes the instance name and bag,1,MainWindow
+src/Workbench.Editor/MainWindow.PageTree.Instance.Properties.cs,135,4462,Instance properties,Right-click Properties writes the instance name and bag,1,MainWindow
 src/Workbench.Editor/MainWindow.PageTree.Instance.Sync.cs,248,6952,Instance structure,,1,MainWindow
 src/Workbench.Editor/MainWindow.PageTree.Instance.Tick.cs,53,1602,Instance render tick,,1,MainWindow
 src/Workbench.Editor/MainWindow.PageTree.Instance.cs,91,2530,Page instance child,,1,MainWindow
@@ -151,7 +150,7 @@ src/Workbench.Editor/MainWindow.PageTree.TabView.cs,326,9242,,,1,MainWindow
 src/Workbench.Editor/MainWindow.PageTree.cs,81,1796,Page,Split MainWindow.PageTree.cs by concern. No behavior changes.,1,MainWindow
 src/Workbench.Editor/MainWindow.Properties.cs,182,5582,Properties,Shows and hides Advanced and Form builder and restores the previous ribbon tab,1,MainWindow
 src/Workbench.Editor/MainWindow.StatusBar.cs,143,4529,Job,OK closes New Job after the folder is created.,1,MainWindow
-src/Workbench.Editor/MainWindow.Summary.cs,150,4267,Summary list,,1,MainWindow
+src/Workbench.Editor/MainWindow.Summary.cs,183,5345,Summary list,,1,MainWindow
 src/Workbench.Editor/MainWindow.Tabs.Drag.cs,215,5975,sheet-tab reorder,,1,MainWindow
 src/Workbench.Editor/MainWindow.Tabs.Load.cs,183,5285,,Page show loads the raw 8-bit palette sidecar beside the TIFF.,1,MainWindow
 src/Workbench.Editor/MainWindow.Tabs.New.cs,39,969,,,1,MainWindow

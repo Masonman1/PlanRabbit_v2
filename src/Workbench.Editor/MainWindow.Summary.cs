@@ -22,7 +22,8 @@ public partial class MainWindow
         _pageItemsArmed = true;
         PageItems.PreviewMouseLeftButtonDown += OnSummaryChromeDown;
         PageItems.PreviewMouseLeftButtonUp += OnSummaryChromeUp;
-        ListOpenSheet.Attach(PageItems, this, summary: false);
+        PageItems.MouseDoubleClick += OnSummaryOpen;
+        PageItems.PreviewMouseRightButtonUp += OnSummaryProperties;
         Activated += (_, _) => ReloadInstanceLists();
         ReloadInstanceLists();
     }
@@ -57,6 +58,38 @@ public partial class MainWindow
             return;
 
         SelectInstanceChildren(row.Id);
+    }
+
+    private void OnSummaryOpen(object sender, MouseButtonEventArgs e)
+    {
+        if (SummaryChrome(e.OriginalSource) is not null)
+            return;
+
+        var instance = ListRowFormat.InstanceOf(ListRowFormat.RowItem(e.OriginalSource));
+        if (instance is null)
+            return;
+
+        EditInstanceProperties(instance);
+    }
+
+    private void OnSummaryProperties(object sender, MouseButtonEventArgs e)
+    {
+        var item = ListRowFormat.RowItem(e.OriginalSource);
+        var instance = ListRowFormat.InstanceOf(item);
+        if (item is null || instance is null)
+            return;
+
+        item.IsSelected = true;
+        var properties = new MenuItem { Header = "Properties" };
+        properties.Click += (_, _) => EditInstanceProperties(instance);
+        var menu = new ContextMenu
+        {
+            PlacementTarget = PageItems,
+            Placement = PlacementMode.MousePoint
+        };
+        menu.Items.Add(properties);
+        menu.IsOpen = true;
+        e.Handled = true;
     }
 
     private static ButtonBase? SummaryChrome(object? source)
