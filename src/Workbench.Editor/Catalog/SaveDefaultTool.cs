@@ -1,6 +1,4 @@
-using System.IO;
 using Dapper;
-using Microsoft.Data.Sqlite;
 using Workbench.Data;
 using Workbench.Domain;
 
@@ -13,7 +11,7 @@ public static class SaveDefaultTool
         if (tool is null || string.IsNullOrWhiteSpace(tool.Id) || !IsDefault(tool))
             return;
 
-        var path = Resolve(catalogPath);
+        var path = string.IsNullOrWhiteSpace(catalogPath) ? AppCatalog.DefaultPath() : catalogPath;
         new AppCatalog(path).LoadBag(tool.Id);
         PushMissing(path, tool.Id);
     }
@@ -23,13 +21,13 @@ public static class SaveDefaultTool
         if (definition is null)
             throw new ArgumentNullException(nameof(definition));
 
-        var path = Resolve(catalogPath);
+        var path = string.IsNullOrWhiteSpace(catalogPath) ? AppCatalog.DefaultPath() : catalogPath;
         new AppCatalog(path).SaveDefinition(definition);
     }
 
     private static void PushMissing(string path, string toolId)
     {
-        using var connection = Open(path);
+        using var connection = new AppCatalog(path).Open();
         var stored = connection.QuerySingleOrDefault<ToolTemplate>(
             """
             SELECT Id, Kind, Name, SourceId, IsDefault
@@ -68,27 +66,5 @@ public static class SaveDefaultTool
     {
         return tool.IsDefault != 0
             || string.Equals(tool.Id, ToolTemplate.LinearDefaultId, StringComparison.Ordinal);
-    }
-
-    private static string Resolve(string? catalogPath)
-    {
-        return string.IsNullOrWhiteSpace(catalogPath) ? AppCatalog.DefaultPath() : catalogPath;
-    }
-
-    private static SqliteConnection Open(string path)
-    {
-        var folder = Path.GetDirectoryName(path);
-        if (!string.IsNullOrEmpty(folder))
-            Directory.CreateDirectory(folder);
-
-        var builder = new SqliteConnectionStringBuilder
-        {
-            DataSource = path,
-            Mode = SqliteOpenMode.ReadWriteCreate,
-            ForeignKeys = true
-        };
-        var connection = new SqliteConnection(builder.ConnectionString);
-        connection.Open();
-        return connection;
     }
 }

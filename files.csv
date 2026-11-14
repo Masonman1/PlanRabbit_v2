@@ -1,7 +1,7 @@
 Path,Lines,Size,Owns,Job,Concerns,Partial
 src/Workbench.Data/AppCatalog.Items.cs,123,3922,ItemTemplate,ItemTemplate and ItemTemplateBag; a change pushes to every live Item with that TemplateId,1,AppCatalog
 src/Workbench.Data/AppCatalog.Keys.cs,95,2777,PropertyKey,PropertyKey and Definition tables live in the app catalog; definitions are looked up not copied,1,AppCatalog
-src/Workbench.Data/AppCatalog.Open.cs,123,4411,Store,Default store is %LocalAppData%\PlanRabbit\Jobs; created on catalog open; cannot be removed,1,AppCatalog
+src/Workbench.Data/AppCatalog.Open.cs,123,4409,Store,Default store is %LocalAppData%\PlanRabbit\Jobs; created on catalog open; cannot be removed,1,AppCatalog
 src/Workbench.Data/AppCatalog.Project.cs,80,2250,ProjectTemplate,ProjectTemplate and ProjectTemplatePrice; New Job copies once; save pushes missing keys only,1,AppCatalog
 src/Workbench.Data/AppCatalog.Scaffold.cs,430,13440,PropertyKey,Seeds the five scaffolding property keys when missing,1,AppCatalog
 src/Workbench.Data/AppCatalog.Tools.cs,68,1893,ToolTemplate,ToolTemplate and ToolBag; one default per kind; custom is a named copy; first finish copies ToolBag once into GeometryBag,1,AppCatalog
@@ -66,9 +66,9 @@ src/Workbench.Domain/Workbench.Domain.csproj,13,325,,,1,
 src/Workbench.Editor/App.xaml,8,343,,,1,
 src/Workbench.Editor/App.xaml.cs,27,674,,,1,
 src/Workbench.Editor/AssemblyInfo.cs,10,643,,,1,
-src/Workbench.Editor/Catalog/AddProperty.cs,228,6807,PropertyKey,Add property asks for key label type and unit; writes PropertyKey and that tool bag only,1,
-src/Workbench.Editor/Catalog/CopyTool.cs,197,5727,ToolTemplate,Copy on a default tool asks for a name and copies kind and ToolBag; kind is fixed,1,
-src/Workbench.Editor/Catalog/SaveDefaultTool.cs,94,2950,ToolTemplate,Save on a default tool pushes only missing keys to custom tools of the same kind; formula save writes Definition and does not push to instances,1,
+src/Workbench.Editor/Catalog/AddProperty.cs,204,6148,PropertyKey,Add property asks for key label type and unit; writes PropertyKey and that tool bag only,1,
+src/Workbench.Editor/Catalog/CopyTool.cs,173,5068,ToolTemplate,Copy on a default tool asks for a name and copies kind and ToolBag; kind is fixed,1,
+src/Workbench.Editor/Catalog/SaveDefaultTool.cs,70,2350,ToolTemplate,Save on a default tool pushes only missing keys to custom tools of the same kind; formula save writes Definition and does not push to instances,1,
 src/Workbench.Editor/Guide/SheetView.GeometryGuide.cs,160,4760,GeometrySection,Guidelines arm after a 400 ms dwell on a vertex while recording and Snap is on,1,SheetView
 src/Workbench.Editor/Guide/SheetView.GeometryGuideLock.cs,42,1095,GeometryDraft,A green line locks the pointer onto that line,1,SheetView
 src/Workbench.Editor/Icons/Add_Pages16.png,5,110,Pages pane chrome,,1,

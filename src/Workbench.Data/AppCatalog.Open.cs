@@ -24,7 +24,7 @@ public partial class AppCatalog
         return Path.Combine(root, "PlanRabbit", "catalog.sqlite");
     }
 
-    internal SqliteConnection Open()
+    public SqliteConnection Open()
     {
         var folder = Path.GetDirectoryName(_databasePath);
         if (!string.IsNullOrEmpty(folder))

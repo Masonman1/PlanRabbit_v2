@@ -1,8 +1,6 @@
-using System.IO;
 using System.Windows;
 using System.Windows.Controls;
 using Dapper;
-using Microsoft.Data.Sqlite;
 using Workbench.Data;
 using Workbench.Domain;
 
@@ -40,14 +38,14 @@ public static class AddProperty
         if (string.IsNullOrWhiteSpace(toolId) || string.IsNullOrWhiteSpace(key))
             return false;
 
-        var path = Resolve(catalogPath);
+        var path = string.IsNullOrWhiteSpace(catalogPath) ? AppCatalog.DefaultPath() : catalogPath;
         new AppCatalog(path).LoadBag(toolId);
         return Write(path, toolId, key, label ?? "", type ?? "", unit ?? "");
     }
 
     private static bool Write(string path, string toolId, string key, string label, string type, string unit)
     {
-        using var connection = Open(path);
+        using var connection = new AppCatalog(path).Open();
         using var transaction = connection.BeginTransaction();
         var onTool = connection.ExecuteScalar<long>(
             """
@@ -105,28 +103,6 @@ public static class AddProperty
             transaction);
         transaction.Commit();
         return true;
-    }
-
-    private static string Resolve(string? catalogPath)
-    {
-        return string.IsNullOrWhiteSpace(catalogPath) ? AppCatalog.DefaultPath() : catalogPath;
-    }
-
-    private static SqliteConnection Open(string path)
-    {
-        var folder = Path.GetDirectoryName(path);
-        if (!string.IsNullOrEmpty(folder))
-            Directory.CreateDirectory(folder);
-
-        var builder = new SqliteConnectionStringBuilder
-        {
-            DataSource = path,
-            Mode = SqliteOpenMode.ReadWriteCreate,
-            ForeignKeys = true
-        };
-        var connection = new SqliteConnection(builder.ConnectionString);
-        connection.Open();
-        return connection;
     }
 
     private sealed class AskDialog : Window
