@@ -9,6 +9,8 @@ public partial class AppPreference
 
     public const string LastJobKey = "last-job";
 
+    public const string ShowDefaultsTabKey = "show-defaults-tab";
+
     private readonly AppCatalog _catalog;
 
     public AppPreference(AppCatalog catalog)
@@ -57,5 +59,26 @@ public partial class AppPreference
             WHERE Key = @Key
             """,
             preference);
+    }
+
+    public bool ReadShowDefaultsTab()
+    {
+        try
+        {
+            return Read(ShowDefaultsTabKey).Value == "1";
+        }
+        catch (InvalidOperationException error) when (error.Message == "Preference is missing.")
+        {
+            return false;
+        }
+    }
+
+    public void WriteShowDefaultsTab(bool on)
+    {
+        Write(new Preference
+        {
+            Key = ShowDefaultsTabKey,
+            Value = on ? "1" : "0"
+        });
     }
 }

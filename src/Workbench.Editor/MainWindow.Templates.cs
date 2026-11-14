@@ -20,6 +20,8 @@ public partial class MainWindow
 
     private bool _templateTabsApplied;
 
+    private bool _showDefaultsReady;
+
     private void TemplatesRibbonChanged(object sender, SelectionChangedEventArgs e)
     {
         if (!ReferenceEquals(e.OriginalSource, EditorRibbon))
@@ -134,12 +136,49 @@ public partial class MainWindow
         ApplyTemplateTabs();
     }
 
+    private void ShowDefaultsTabLoaded(object sender, RoutedEventArgs e)
+    {
+        if (_showDefaultsReady || ShowDefaultsTabItem is null)
+            return;
+
+        _showDefaultsReady = true;
+        var on = false;
+        try
+        {
+            on = new AppPreference().ReadShowDefaultsTab();
+        }
+        catch (Exception error) when (TemplateCatalogFault(error))
+        {
+        }
+
+        if (ShowDefaultsTabItem.IsChecked != on)
+            ShowDefaultsTabItem.IsChecked = on;
+    }
+
+    private void ShowDefaultsTabClick(object sender, RoutedEventArgs e)
+    {
+        var on = ShowDefaultsTabItem.IsChecked == true;
+        try
+        {
+            new AppPreference().WriteShowDefaultsTab(on);
+        }
+        catch (Exception error) when (TemplateCatalogFault(error))
+        {
+            ShowDefaultsTabItem.IsChecked = !on;
+            return;
+        }
+
+        ApplyTemplateTabs();
+    }
+
     private void ApplyTemplateTabs()
     {
         TemplateTabsState state;
+        var showDefaults = false;
         try
         {
             state = new AppCatalog().ReadTemplateTabs();
+            showDefaults = new AppPreference().ReadShowDefaultsTab();
         }
         catch (Exception error) when (TemplateCatalogFault(error))
         {
@@ -149,7 +188,7 @@ public partial class MainWindow
         TemplateTabs.Items.Clear();
         foreach (var tab in state.Tabs)
         {
-            if (tab.IsDefaults && !state.ShowDefaults)
+            if (tab.IsDefaults && !showDefaults)
                 continue;
 
             TemplateTabs.Items.Add(MakeTemplateTab(tab));

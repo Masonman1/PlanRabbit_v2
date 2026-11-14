@@ -149,7 +149,7 @@ The summary grid is a second construction of that column pattern.
 
 ## Custom tool panel
 
-`CustomToolColumn` is the right column of `WorkbenchBody`, width 208. `CustomToolSplitter` sits between the sheet and that column. `ComboBox` `CustomToolTabs` sits above `CustomToolTree`. The combo lists every Templates sub-tab whose `Exclude` value is not 1. The Defaults tab is not listed. Any other `Exclude` value lists the tab. The row cell is the shared template: column 0 is `NodeSlot`, column 1 is `NodeLabel`, column 2 is an empty `NodeCluster`. There is no quantity column.
+`CustomToolColumn` is the right column of `WorkbenchBody`, width 208. `CustomToolSplitter` sits between the sheet and that column. `ComboBox` `CustomToolTabs` sits above `CustomToolTree`. The combo lists every Templates sub-tab whose `Exclude` value is not 1. The Defaults tab is not listed. Any other `Exclude` value lists the tab. The Templates ribbon Defaults toggle is the only control that sets Preference `show-defaults-tab`. `ApplyTemplateTabs` shows that sub-tab only when the value is 1. The row cell is the shared template: column 0 is `NodeSlot`, column 1 is `NodeLabel`, column 2 is an empty `NodeCluster`. There is no quantity column.
 
 `ApplyCustomToolTree` in `MainWindow.CustomTools.cs` is the apply point for the tree. `ReloadCustomTools` reads `AppCatalog.ReadTemplateTabs`, fills the combo, and calls `FillTemplateTree`, so the tree has that tab's folders, tools, order, and nesting. It runs when the tree loads and when the ribbon selection leaves Templates. `CustomToolRowReady` adds the start button on a tool row only. A folder row returns before the button is added. The icon is `OnOffGreen16.png`, with `ShowOnHover` set. Click calls `CreateToolInstance`. That opens FormDialog before any instance is written. The dialog is pre-filled from the tool name and from `ReadFormText` in `AppCatalog.Scaffold.cs`. Confirm writes a new GeometryInstance whose Name and GeometryBag match the dialog, then `Sheet.Arm`. An empty name uses the tool name. Cancel writes nothing. There is no stop button.
 
@@ -157,7 +157,7 @@ Preference key `custom-tool-tab` stores the last selected tab id. A missing key 
 
 ## Packet
 
-- Page-tree instance rows and the summary list show GeometryInstance.Name when that name is non-empty. An empty name shows the tool name. Restart loads Name with the instance, and both views show it.
-- Apply point is ApplyInstanceFace in MainWindow.PageTree.Instance.Face.cs. ListRowFormat.Row calls InstanceFaceName.
-- Files: src/Workbench.Editor/MainWindow.PageTree.Instance.Face.cs, src/Workbench.Editor/List/ListRowFormat.cs, files.csv, .ai/HANDOFF.md, .ai/STATUS.md
+- Preference show-defaults-tab is off by default. Missing or any text other than 1 means off, and a missing key does not insert a row. The Templates ribbon Defaults toggle writes 1 or 0 through AppPreference. When the key is 1, ApplyTemplateTabs shows the Defaults tab. That tab cannot be renamed or deleted and shows the factory Linear default. When the key is 0 the tab is not shown. The right-panel ComboBox still omits it.
+- Apply point is ApplyTemplateTabs in MainWindow.Templates.cs. ShowDefaultsTabClick calls AppPreference.WriteShowDefaultsTab and then ApplyTemplateTabs.
+- Files: src/Workbench.Editor/MainWindow.xaml, src/Workbench.Editor/MainWindow.Templates.cs, src/Workbench.Data/AppCatalog.cs, src/Workbench.Data/AppPreference.cs, SCHEMA.md, files.csv, .ai/HANDOFF.md, .ai/STATUS.md
 - Deviation: none

@@ -237,7 +237,7 @@ A missing key uses the hard-coded default and does not insert a row.
 Snap key is snap-points. Missing or any text other than 0 means on.
 Invert key is invert. Missing or any text other than 1 means off.
 Last store key is last-store. A missing key means %LocalAppData%\PlanRabbit\Jobs.
-Show defaults tab key is show-defaults-tab. Missing or any text other than 1 means off.
+Show defaults tab key is show-defaults-tab. The default is 0. Missing or any text other than 1 means off. A missing key does not insert a row.
 Custom tool tab key is custom-tool-tab. It stores the last selected Templates sub-tab id for the right-panel list. A missing key does not insert a row.
 
 ## Store

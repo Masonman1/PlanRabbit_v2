@@ -6,8 +6,6 @@ namespace Workbench.Data;
 
 public sealed class TemplateTabsState
 {
-    public bool ShowDefaults { get; set; }
-
     public List<TemplateTabRecord> Tabs { get; set; } = new();
 }
 
@@ -43,8 +41,6 @@ public sealed class TemplateTabItemRecord
 
 public partial class AppCatalog
 {
-    public const string ShowDefaultsTabKey = "show-defaults-tab";
-
     public const string DefaultsTabId = "defaults";
 
     public const string DefaultsTabName = "Defaults";
@@ -281,10 +277,6 @@ public partial class AppCatalog
         SqliteConnection connection,
         SqliteTransaction transaction)
     {
-        var show = connection.QuerySingleOrDefault<string>(
-            "SELECT Value FROM Preference WHERE Key = @Key",
-            new { Key = ShowDefaultsTabKey },
-            transaction);
         var tabs = connection.Query<TabRow>(
             """
             SELECT Id, Name, IsDefaults, SortOrder, Exclude
@@ -349,10 +341,7 @@ public partial class AppCatalog
             list.Add(record);
         }
 
-        var state = new TemplateTabsState
-        {
-            ShowDefaults = string.Equals(show, "1", StringComparison.Ordinal)
-        };
+        var state = new TemplateTabsState();
         foreach (var tab in tabs)
         {
             var id = tab.Id ?? "";

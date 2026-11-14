@@ -104,6 +104,10 @@
                                   Click="TemplateFolderClick" />
                     <RibbonButton Label="Subfolder"
                                   Click="TemplateSubfolderClick" />
+                    <RibbonToggleButton x:Name="ShowDefaultsTabItem"
+                                        Label="Defaults"
+                                        Loaded="ShowDefaultsTabLoaded"
+                                        Click="ShowDefaultsTabClick" />
                 </RibbonGroup>
             </RibbonTab>
             <RibbonTab x:Name="AdvancedRibbonTab"
