@@ -15,10 +15,10 @@ The report contains only: the exact instruction it cannot satisfy, the file or t
 No suggested fix, no alternative design.
 
 A packet no longer needs an outline row. The Goal line is the concern.
-At the end of every packet, refresh files.csv from src/ and skip bin/ and obj/. The header stays Path,Lines,Size,Owns,Job. One row per file under src/ outside bin/ and obj/. Each file is listed once. Lines is the line count of that file. Size is the file size in bytes. A deleted file is absent. Rows are sorted by path. Owns and Job stay on a path that remains. A new file's Owns cell is filled in the packet that creates it. Job may stay empty. A future packet cannot put build output back in the inventory.
+Every packet refreshes files.csv from src/, skips bin/ and obj/, and sets Concerns and Partial on every file it creates or changes. The header stays Path,Lines,Size,Owns,Job,Concerns,Partial. One row per file under src/ outside bin/ and obj/. Each file is listed once. Lines is the line count of that file. Size is the file size in bytes. A deleted file is absent. Rows are sorted by path. Owns and Job stay on a path that remains. Concerns and Partial stay on a path the packet does not change. A new file's Owns cell is filled in the packet that creates it. Job may stay empty. Concerns is the number of concerns in that file. Partial names each of MainWindow, SlotTreeView, SheetView, AppCatalog, GeometryStore, JobStore, PageStore, and Ingest that the file is part of, in that order, separated by a semicolon, and is empty when the file is part of none of them. A future packet cannot put build output back in the inventory.
 
 When finished:
-- Refresh files.csv from src/ and skip bin/ and obj/.
+- Refresh files.csv from src/ and skip bin/ and obj/. Set Concerns and Partial on every file the packet creates or changes.
 - Overwrite .ai/STATUS.md with exactly four lines:
   Last completed: <one line>
   Next allowed: <one line>

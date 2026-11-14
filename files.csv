@@ -1,275 +1,275 @@
-Path,Lines,Size,Owns,Job
-src/Workbench.Data/AppCatalog.Items.cs,132,4206,ItemTemplate,ItemTemplate and ItemTemplateBag; a change pushes to every live Item with that TemplateId
-src/Workbench.Data/AppCatalog.Keys.cs,95,2777,PropertyKey,PropertyKey and Definition tables live in the app catalog; definitions are looked up not copied
-src/Workbench.Data/AppCatalog.Open.cs,142,5026,Store,Default store is %LocalAppData%\PlanRabbit\Jobs; created on catalog open; cannot be removed
-src/Workbench.Data/AppCatalog.Project.cs,80,2250,ProjectTemplate,ProjectTemplate and ProjectTemplatePrice; New Job copies once; save pushes missing keys only
-src/Workbench.Data/AppCatalog.Scaffold.cs,430,13440,PropertyKey,Seeds the five scaffolding property keys when missing
-src/Workbench.Data/AppCatalog.Tools.cs,68,1893,ToolTemplate,ToolTemplate and ToolBag; one default per kind; custom is a named copy; first finish copies ToolBag once into GeometryBag
-src/Workbench.Data/AppCatalog.cs,444,13763,Templates tab persistence,
-src/Workbench.Data/AppPreference.Invert.cs,22,389,Invert preference,
-src/Workbench.Data/AppPreference.Snap.cs,22,402,Preference,Snap on/off is a Preference key; missing or non-zero means on
-src/Workbench.Data/AppPreference.cs,84,2006,Preference,Preference holds snap slop dwell last store and last job; missing key uses the hard-coded default
-src/Workbench.Data/AppStore.Registry.cs,123,3909,Store,Store list and last store live in the app catalog; Documents store is default and cannot be removed; cloud-sync paths are refused
-src/Workbench.Data/Assembly.Write.cs,103,3252,Assembly,Assembly is a child of GeometryInstance and owns AssemblyBag; bag is copied once
-src/Workbench.Data/Class1.cs,6,61,,
-src/Workbench.Data/FileNameSanitizer.cs,66,1824,Job,Sanitized names drop illegal characters and reserved device names; folder leaf is number space sanitized name
-src/Workbench.Data/GeometryStore.DeleteSection.cs,130,3936,GeometrySection,Delete one section; delete the instance and bag if it was the last section
-src/Workbench.Data/GeometryStore.EnsureSchema.cs,224,8105,,
-src/Workbench.Data/GeometryStore.LoadJob.cs,63,1795,GeometryInstance,Load every instance and its sections for the job
-src/Workbench.Data/GeometryStore.LoadPage.cs,28,681,GeometrySection,Load all sections for one page id
-src/Workbench.Data/GeometryStore.Open.cs,20,505,,
-src/Workbench.Data/GeometryStore.ReadSection.cs,51,1396,,
-src/Workbench.Data/GeometryStore.WriteInstance.cs,227,7454,,
-src/Workbench.Data/GeometryStore.WriteSection.cs,124,4029,GeometrySection,Write one finished section and create the instance plus bag if this is the first section
-src/Workbench.Data/Ingest.BlankPage.cs,145,4940,,
-src/Workbench.Data/Ingest.CopyPdf.cs,160,5272,Page,Source PDFs are copied into plans; content duplicates skipped; name collisions get _2 _3
-src/Workbench.Data/Ingest.PdfTokens.cs,104,2926,PDF token helpers,
-src/Workbench.Data/Ingest.RasterChild.cs,90,2923,Raster child,
-src/Workbench.Data/Ingest.SplitBookmarks.cs,340,11428,Page,Exactly one multi-page PDF with usable bookmarks is split into sheet-range PDFs under plans/sheets; otherwise file-name paging
-src/Workbench.Data/Ingest.TiffEncode.cs,382,12047,PackBits TIFF encode,
-src/Workbench.Data/Ingest.WriteParallel.cs,362,10980,Parallel page raster,
-src/Workbench.Data/Ingest.WriteTiff.cs,359,12039,Page,Each page is written as one 200 DPI TIFF under pages; single-strip PackBits; 8-bit palette; raw palette sidecar; white flatten; rotation stored not reapplied; scale unset
-src/Workbench.Data/Item.Write.cs,98,3105,Item,Item is a child of Assembly; TemplateId points at ItemTemplate; ItemBag holds live values
-src/Workbench.Data/JobFolder.Ensure.cs,86,2971,Job,A job is one folder with project.sqlite plus plans and pages; stamps and exports are created but not required to open
-src/Workbench.Data/JobNumber.Next.cs,97,2695,Job,Job numbers are global across stores; first is 1000; next is one past the highest positive; gaps stay unused
-src/Workbench.Data/JobSqlite.cs,21,594,TableExists,
-src/Workbench.Data/JobStore.Cloud.cs,106,3147,cloud-path checks,
-src/Workbench.Data/JobStore.Move.cs,370,10993,,
-src/Workbench.Data/JobStore.Open.cs,401,11688,,
-src/Workbench.Data/JobStore.Restore.cs,249,7163,restore,
-src/Workbench.Data/JobStore.SoftDelete.cs,77,2233,soft-delete,
-src/Workbench.Data/JobStore.State.cs,36,1040,UiState,
-src/Workbench.Data/JobStore.WriteBag.cs,131,3809,JobBag,New Job copies the project template bag once
-src/Workbench.Data/OpenTab.cs,163,5285,OpenTab and OpenTabExpand,
-src/Workbench.Data/PageGroup.Move.cs,372,12000,PageGroup,Page groups are a ParentId tree; moving a page or deleting a group does not move or delete the TIFF
-src/Workbench.Data/PageOverlay.cs,527,15609,PageOverlay,
-src/Workbench.Data/PageStore.Delete.cs,141,4970,,
-src/Workbench.Data/PageStore.Level.cs,116,3703,Page.LevelDegrees,
-src/Workbench.Data/PageStore.Rename.cs,390,11965,,
-src/Workbench.Data/PageStore.Rotate.cs,91,2786,,
-src/Workbench.Data/PageStore.Scale.cs,93,3271,PageScale,
-src/Workbench.Data/Workbench.Data.csproj,21,696,,
-src/Workbench.Domain/Class1.cs,6,63,,
-src/Workbench.Domain/Definition.cs,10,193,,
-src/Workbench.Domain/GeometryBag.cs,6,121,,
-src/Workbench.Domain/GeometryBagCopy.cs,13,323,GeometryBag,First finish of an instance copies the tool bag once into the instance bag
-src/Workbench.Domain/GeometryDraft.cs,8,171,,
-src/Workbench.Domain/GeometryInstance.cs,20,442,,
-src/Workbench.Domain/GeometryLength.cs,361,10858,,
-src/Workbench.Domain/GeometrySection.cs,16,359,,
-src/Workbench.Domain/JobBag.cs,8,180,JobBag,Job bag holds header values and the unit-price table
-src/Workbench.Domain/Preference.cs,8,144,,
-src/Workbench.Domain/PropertyKey.cs,12,238,,
-src/Workbench.Domain/Store.cs,10,177,,
-src/Workbench.Domain/ToolTemplate.cs,20,426,,
-src/Workbench.Domain/Workbench.Domain.csproj,13,325,,
-src/Workbench.Editor/App.xaml,8,343,,
-src/Workbench.Editor/App.xaml.cs,27,674,,
-src/Workbench.Editor/AssemblyInfo.cs,10,643,,
-src/Workbench.Editor/Catalog/AddProperty.cs,228,6807,PropertyKey,Add property asks for key label type and unit; writes PropertyKey and that tool bag only
-src/Workbench.Editor/Catalog/CopyTool.cs,197,5727,ToolTemplate,Copy on a default tool asks for a name and copies kind and ToolBag; kind is fixed
-src/Workbench.Editor/Catalog/SaveDefaultTool.cs,94,2950,ToolTemplate,Save on a default tool pushes only missing keys to custom tools of the same kind; formula save writes Definition and does not push to instances
-src/Workbench.Editor/Guide/SheetView.GeometryGuide.cs,160,4760,GeometrySection,Guidelines arm after a 400 ms dwell on a vertex while recording and Snap is on
-src/Workbench.Editor/Guide/SheetView.GeometryGuideLock.cs,42,1095,GeometryDraft,A green line locks the pointer onto that line
-src/Workbench.Editor/Icons/Add_Pages16.png,5,110,Pages pane chrome,
-src/Workbench.Editor/Icons/Cancel16.png,7,362,Pages pane chrome,
-src/Workbench.Editor/Icons/Collapse16.png,5,158,Pages pane chrome,
-src/Workbench.Editor/Icons/Converted16_Off.png,5,190,Page-row faces,
-src/Workbench.Editor/Icons/Delete16.png,6,194,Pages pane chrome,
-src/Workbench.Editor/Icons/Expand16.png,4,176,Pages pane chrome,
-src/Workbench.Editor/Icons/Lightbulb16.png,7,214,Child and summary faces,
-src/Workbench.Editor/Icons/Lightbulb16_Off.png,4,209,Child and summary faces,
-src/Workbench.Editor/Icons/Linear16.png,4,128,Child and summary faces,
-src/Workbench.Editor/Icons/Markup16.png,5,163,Page-row faces,
-src/Workbench.Editor/Icons/Markup16_Off.png,4,163,Page-row faces,
-src/Workbench.Editor/Icons/New_Folder16.png,4,147,Pages pane chrome,
-src/Workbench.Editor/Icons/New_Tab16.png,6,200,Pages pane chrome,
-src/Workbench.Editor/Icons/New_Window16.png,5,168,Pages pane chrome,
-src/Workbench.Editor/Icons/OnOffGreen16.png,5,173,Child and summary faces,
-src/Workbench.Editor/Icons/OnOffRed16.png,5,174,Child and summary faces,
-src/Workbench.Editor/Icons/Overlay16.png,4,171,Child and summary faces,
-src/Workbench.Editor/Icons/PageSheet16.png,5,203,Page-row faces,
-src/Workbench.Editor/Icons/Page_Visibility16.png,6,195,Page-row faces,
-src/Workbench.Editor/Icons/Properties16.png,6,174,Pages pane chrome,
-src/Workbench.Editor/Icons/Scaled16.png,6,135,Child and summary faces,
-src/Workbench.Editor/Icons/ScaledPage16.png,6,173,Overlay scale button,
-src/Workbench.Editor/Icons/Sort16.png,4,178,Pages pane chrome,
-src/Workbench.Editor/Job/AddPages.xaml,64,2180,,
-src/Workbench.Editor/Job/AddPages.xaml.cs,256,5771,,
-src/Workbench.Editor/Job/BlankPage.xaml,85,2856,,
-src/Workbench.Editor/Job/BlankPage.xaml.cs,70,2008,,
-src/Workbench.Editor/Job/IngestProgress.xaml,60,2283,Ingest progress,
-src/Workbench.Editor/Job/IngestProgress.xaml.cs,263,6281,Ingest progress,
-src/Workbench.Editor/Job/JobFolder.Ops.cs,41,1024,Job,A failed new folder is deleted.
-src/Workbench.Editor/Job/JobProperties.xaml,77,2630,,
-src/Workbench.Editor/Job/JobProperties.xaml.cs,91,2346,,
-src/Workbench.Editor/Job/LastPage.cs,80,1829,ShownPage,Owns ShownPage
-src/Workbench.Editor/Job/MoveJob.AddStore.cs,44,1075,,
-src/Workbench.Editor/Job/MoveJob.Checks.cs,75,1795,checked jobs,
-src/Workbench.Editor/Job/MoveJob.xaml,84,2943,,
-src/Workbench.Editor/Job/MoveJob.xaml.cs,335,9158,,
-src/Workbench.Editor/Job/NewJob.AddStore.cs,40,911,Job,New Job Add Store button registers a non-cloud folder and refreshes the list
-src/Workbench.Editor/Job/NewJob.xaml,110,3717,,
-src/Workbench.Editor/Job/NewJob.xaml.cs,178,4787,,
-src/Workbench.Editor/Job/OpenJob.xaml,142,5294,,
-src/Workbench.Editor/Job/OpenJob.xaml.cs,379,9853,,
-src/Workbench.Editor/Job/OverlayPick.xaml,69,2388,Overlay pick,
-src/Workbench.Editor/Job/OverlayPick.xaml.cs,101,2931,Overlay pick,
-src/Workbench.Editor/Job/OverlayScalePick.xaml,25,852,Overlay scale,
-src/Workbench.Editor/Job/OverlayScalePick.xaml.cs,39,803,Overlay scale,
-src/Workbench.Editor/Job/PageWindow.xaml,21,808,Open page in window,
-src/Workbench.Editor/Job/PageWindow.xaml.cs,180,4400,Open page in window,
-src/Workbench.Editor/List/ListArmInstance.cs,38,962,GeometryDraft,While Linear is armed a list-row click sets the next finish to that instance
-src/Workbench.Editor/List/ListOpenSheet.cs,217,6661,GeometryInstance,Double-click a list row opens the instance sheet; right-click summary offers Properties and Go To Page
-src/Workbench.Editor/List/ListRowFormat.cs,250,8661,Page,Remove the runtime left-docked host. The page list stays in the upper left panel. The on-page item list fills the lower left panel. The vertical splitter divides the left column from the sheet. The horizontal splitter divides the two left panels
-src/Workbench.Editor/List/MainWindow.PageList.cs,31,730,GeometrySection,Page list shows the instances that have a section on this page
-src/Workbench.Editor/List/MainWindow.PageListLength.cs,28,701,GeometrySection,Page-list length is the sum of that instance's sections on the open page
-src/Workbench.Editor/MainWindow.CustomTools.cs,243,6676,Custom tools,
-src/Workbench.Editor/MainWindow.Overlay.cs,104,2742,Overlay,
-src/Workbench.Editor/MainWindow.PageBanner.cs,151,4121,Tool owner banner,
-src/Workbench.Editor/MainWindow.PageTree.Edit.cs,49,1120,,
-src/Workbench.Editor/MainWindow.PageTree.Expand.cs,111,2672,expand and collapse,
-src/Workbench.Editor/MainWindow.PageTree.Face.cs,346,10263,Page faces and scale badges,
-src/Workbench.Editor/MainWindow.PageTree.Instance.Face.cs,391,12362,Instance face,
-src/Workbench.Editor/MainWindow.PageTree.Instance.Mark.cs,38,983,Instance start stop,
-src/Workbench.Editor/MainWindow.PageTree.Instance.Properties.cs,126,4134,Instance properties,Right-click Properties writes the instance name and bag
-src/Workbench.Editor/MainWindow.PageTree.Instance.Sync.cs,248,6952,Instance structure,
-src/Workbench.Editor/MainWindow.PageTree.Instance.Tick.cs,53,1602,Instance render tick,
-src/Workbench.Editor/MainWindow.PageTree.Instance.cs,91,2530,Page instance child,
-src/Workbench.Editor/MainWindow.PageTree.Load.cs,187,5284,Page tree load,
-src/Workbench.Editor/MainWindow.PageTree.Menu.cs,138,3960,,
-src/Workbench.Editor/MainWindow.PageTree.Move.cs,49,1163,Page tree move,
-src/Workbench.Editor/MainWindow.PageTree.Open.cs,73,1828,Page open,
-src/Workbench.Editor/MainWindow.PageTree.Overlay.cs,493,14418,Page overlay child,
-src/Workbench.Editor/MainWindow.PageTree.OverlaySlot.cs,276,9597,Overlay indent slot,
-src/Workbench.Editor/MainWindow.PageTree.Pane.cs,50,1397,Page pane show and hide,
-src/Workbench.Editor/MainWindow.PageTree.Search.cs,54,1318,Page tree search,
-src/Workbench.Editor/MainWindow.PageTree.Select.cs,299,7818,,
-src/Workbench.Editor/MainWindow.PageTree.TabView.cs,326,9242,,
-src/Workbench.Editor/MainWindow.PageTree.cs,107,2488,Page,Split MainWindow.PageTree.cs by concern. No behavior changes.
-src/Workbench.Editor/MainWindow.Properties.cs,209,6460,Properties,Shows and hides Advanced and Form builder and restores the previous ribbon tab
-src/Workbench.Editor/MainWindow.StatusBar.cs,143,4529,Job,OK closes New Job after the folder is created.
-src/Workbench.Editor/MainWindow.Summary.cs,150,4267,Summary list,
-src/Workbench.Editor/MainWindow.Tabs.Drag.cs,215,5975,sheet-tab reorder,
-src/Workbench.Editor/MainWindow.Tabs.Load.cs,183,5277,,Page show loads the raw 8-bit palette sidecar beside the TIFF.
-src/Workbench.Editor/MainWindow.Tabs.New.cs,38,939,,
-src/Workbench.Editor/MainWindow.Tabs.Paste.cs,82,2470,paste between sheets,
-src/Workbench.Editor/MainWindow.Tabs.cs,447,11901,,
-src/Workbench.Editor/MainWindow.Templates.cs,745,21136,Templates workspace,
-src/Workbench.Editor/MainWindow.xaml,479,25753,Page,Remove the Page Groups dialog and its menu item. The tree is the only tool.
-src/Workbench.Editor/MainWindow.xaml.cs,179,4501,,
-src/Workbench.Editor/Ortho/SheetView.Ortho.cs,83,2277,GeometryDraft,Ortho locks the rubber-band to 90 degrees and any checked extra angles
-src/Workbench.Editor/Page/DeletePage.cs,240,6480,Page,Delete Page removes the page row its sections and a last-section instance bag; TIFF deleted only on confirm and only under pages
-src/Workbench.Editor/Page/Legend.Drag.cs,66,1776,legend-box drag,
-src/Workbench.Editor/Page/Legend.Rows.cs,104,2835,legend rows,
-src/Workbench.Editor/Page/Legend.cs,358,9639,Page,Legend lists linear rows on the page; drag saves box on the page; font clamped; not burned
-src/Workbench.Editor/Page/LevelPage.cs,249,6475,,
-src/Workbench.Editor/Page/PageFitPan.cs,258,6458,Page,Opening a page fits the raster; middle mouse pans; double-click fits only for pan or no session; left button does not scroll
-src/Workbench.Editor/Page/Quarter.cs,16,321,Quarter,
-src/Workbench.Editor/Page/RenamePages.cs,228,6410,Page,"After a rename the page list shows the new title. The bottom-right frame is zoomed out by half. The dialog opens at the top left of the sheet, not the main window."
-src/Workbench.Editor/Page/RotatePage.cs,178,4703,Rotate and Batch Rotate,
-src/Workbench.Editor/Page/SheetView.Invert.cs,62,1496,Invert on the page image,
-src/Workbench.Editor/Page/SheetView.LegendToggle.cs,72,1825,Page,The legend starts off
-src/Workbench.Editor/Page/SheetView.LevelStore.cs,35,766,Level angle store,
-src/Workbench.Editor/Page/SheetView.PageOpen.cs,67,1656,GeometryStore.LoadPage,Selecting a page loads its sections and shows the 200 DPI TIFF
-src/Workbench.Editor/Page/SheetView.PageStroke.cs,57,1803,page outline,
-src/Workbench.Editor/Page/SheetView.PageTransform.cs,339,9797,PageViewTransform,Zoom and pan are a transform of the pixels already in memory
-src/Workbench.Editor/Page/TitleBand.cs,234,6450,Page,While Rename is open the view frames the lower-right quadrant of the page. The page is divided into four equal quadrants. The framed region is the lower right: half the page width and half the page height
-src/Workbench.Editor/PageTreeLines.xaml,168,10349,Page tree lines,
-src/Workbench.Editor/Paint/OverlayPlacement.cs,188,7176,Overlay placement,
-src/Workbench.Editor/Paint/SheetView.Crosshair.cs,132,3292,GeometryDraft,Crosshairs follow the pointer while it is over the sheet and stay in view pixels
-src/Workbench.Editor/Paint/SheetView.MeasureCard.cs,261,7287,GeometryDraft,While the linear tool is armed a measure card follows the pointer and shows the draft kind point count and length
-src/Workbench.Editor/Paint/SheetView.Overlay.cs,490,15759,Page overlay,Overlay source bitmaps come from page show.
-src/Workbench.Editor/Paint/SheetView.OverlayCache.cs,99,2538,Overlay resident cache,
-src/Workbench.Editor/Paint/SheetView.OverlayCard.cs,104,3328,Overlay card,
-src/Workbench.Editor/Paint/SheetView.OverlayScale.cs,514,14489,Overlay scale,
-src/Workbench.Editor/Paint/SheetView.OverlayStretch.cs,247,7645,Overlay stretch,
-src/Workbench.Editor/Paint/SheetView.PaintConstants.cs,10,194,Paint constants,
-src/Workbench.Editor/Paint/SheetView.PaintDraft.cs,195,5938,GeometryDraft,The open draft and rubber-band are painted while recording
-src/Workbench.Editor/Paint/SheetView.PaintHover.cs,118,3162,Edge hover,While recording is off a pointer within 8 view pixels of one stored edge paints a static orange dash on that segment
-src/Workbench.Editor/Paint/SheetView.PaintHoverNotes.cs,167,4968,Hover notes,
-src/Workbench.Editor/Paint/SheetView.PaintSections.cs,389,10960,GeometrySection,Stored sections are painted from the loaded Geometry rows
-src/Workbench.Editor/Paint/SheetView.PaintSelectWindow.cs,33,990,Selection window paint,
-src/Workbench.Editor/Paint/SheetView.PaintSnapNotes.cs,99,2773,Snap notes,
-src/Workbench.Editor/Paint/SheetView.PaintVertices.cs,45,1570,GeometrySection,Vertex marks are painted for every Geometry point
-src/Workbench.Editor/Paste/CopyDialog.cs,188,5043,GeometryInstance,Copy or Ctrl+C with sections selected opens same-instance or new-instance; Cancel writes nothing
-src/Workbench.Editor/Paste/GeometryPaste.Place.cs,28,783,Paste section build,
-src/Workbench.Editor/Paste/SheetView.GeometryPasteCancel.cs,23,452,GeometryPaste,Esc drops the ghost and writes nothing; sections already placed stay
-src/Workbench.Editor/Paste/SheetView.GeometryPasteClick.cs,92,2466,GeometryPaste,A left click pastes and drops the ghost. Ctrl+click pastes and keeps the ghost armed.
-src/Workbench.Editor/Paste/SheetView.GeometryPasteCorner.cs,55,1162,GeometryPaste,Ctrl cycles the paste corner; a held Ctrl does not cycle
-src/Workbench.Editor/Paste/SheetView.GeometryPasteGhost.cs,328,9614,GeometryPaste,The ghost follows the pointer and is not stored
-src/Workbench.Editor/Paste/SheetView.GeometryPasteKey.cs,64,1606,GeometryPaste,Ctrl+V writes one paste at the pointer and leaves the ghost armed
-src/Workbench.Editor/Paste/SheetView.GeometryPasteNew.cs,55,1481,GeometryStore.WriteInstance,"New-instance paste creates an instance copies the bag once and names it the source name plus "" copy"""
-src/Workbench.Editor/Paste/SheetView.GeometryPastePage.cs,83,2017,GeometryPaste,Changing pages leaves the paste armed and the placed copy uses the open page
-src/Workbench.Editor/Paste/SheetView.GeometryPasteSame.cs,37,988,GeometryStore.WriteSection,Same-instance paste adds the copied sections under the source instance and does not copy the bag
-src/Workbench.Editor/Paste/SheetView.PasteLoop.cs,41,1024,PasteLoop,
-src/Workbench.Editor/Properties/AdvancedView.xaml,47,2147,Advanced,
-src/Workbench.Editor/Properties/AdvancedView.xaml.cs,123,3308,Advanced,Lists the five scaffolding properties
-src/Workbench.Editor/Properties/FormBuilderView.xaml,23,878,Form builder,
-src/Workbench.Editor/Properties/FormBuilderView.xaml.cs,81,2109,Form builder,Orders the five scaffolding properties
-src/Workbench.Editor/Properties/FormDialog.xaml,101,3471,Form,
-src/Workbench.Editor/Properties/FormDialog.xaml.cs,133,4052,Form,Edits the five scaffolding properties
-src/Workbench.Editor/Properties/InstanceSheet.Length.cs,39,780,GeometryBag,The first row of the instance sheet is Length; its value and formula are blank and cannot be edited; its result is the stored length
-src/Workbench.Editor/Properties/InstanceSheet.Save.cs,12,241,GeometryBag,Save writes the bag values only; it does not write the catalog and does not change the section points or edges
-src/Workbench.Editor/Properties/InstanceSheet.cs,45,1018,GeometryBag,Instance sheet shows bag values as editable and definition formulas as display-only
-src/Workbench.Editor/Record/SheetView.GeometryFinishClick.cs,133,3654,GeometryStore.WriteSection,Double-click or Enter finishes the draft and writes one section
-src/Workbench.Editor/Record/SheetView.GeometryFinishLastPoint.cs,53,1650,GeometryDraft,Double-click drops one last point that sits within 5 view pixels of the point before it unless that point ends an arc
-src/Workbench.Editor/Record/SheetView.GeometryRecordArc.cs,135,3276,GeometryDraft,Press A while freehand and at least one vertex is stored; the next click is an arc through-point and the click after that is the end
-src/Workbench.Editor/Record/SheetView.GeometryRecordBox.cs,56,1432,GeometryDraft,A box stores the first click as one corner; the next click stores the opposite corner and finishes; a flat box is refused
-src/Workbench.Editor/Record/SheetView.GeometryRecordCancel.cs,15,239,GeometryDraft,Esc disarms the tool and drops the open draft with no write
-src/Workbench.Editor/Record/SheetView.GeometryRecordCircle.cs,34,868,GeometryDraft,An end on the start stores a full circle and finishes
-src/Workbench.Editor/Record/SheetView.GeometryRecordClick.cs,63,1663,GeometryDraft,Left-click on the sheet adds one point to the open draft
-src/Workbench.Editor/Record/SheetView.GeometryRecordMove.cs,75,2266,GeometryDraft,Pointer move while recording draws the rubber-band from the last point
-src/Workbench.Editor/Record/SheetView.GeometryRecordTyped.cs,223,6351,GeometryDraft,An arrow key opens Add Line; OK adds one point from the last point by the typed distance and angle
-src/Workbench.Editor/Record/SheetView.RecordingState.cs,153,3784,RecordingState,
-src/Workbench.Editor/Scale/CalibrateDialog.cs,85,2276,calibrate dialog,
-src/Workbench.Editor/Scale/ScalePresets.cs,228,7505,PageScale,Scale menu lists Architectural Engineer and Ratio presets; calibrate dialog accepts digits and a fraction
-src/Workbench.Editor/Scale/SheetView.Scale.cs,45,1286,PageScale,Page scale is set on the current page only
-src/Workbench.Editor/Scale/SheetView.ScaleCalibrate.cs,112,3067,PageScale,Calibrate is two clicks then an entered length; stored rate is entered feet divided by paper inches
-src/Workbench.Editor/Scale/SheetView.ScaleStore.cs,19,491,Page rate store,
-src/Workbench.Editor/Select/SheetView.ClosestOnEdge.cs,26,621,ClosestOnEdge,
-src/Workbench.Editor/Select/SheetView.ContextMenu.cs,19,511,OpenContextMenu,
-src/Workbench.Editor/Select/SheetView.EdgeHit.cs,22,559,EdgeHit,
-src/Workbench.Editor/Select/SheetView.FlagSplit.cs,27,697,FlagSplit,
-src/Workbench.Editor/Select/SheetView.GeometryContext.cs,181,5356,GeometrySection,Right-click a vertex and choose Delete point or Break; Break splits the section into two pieces that share that point
-src/Workbench.Editor/Select/SheetView.GeometryDeleteKey.cs,158,4338,GeometryStore.DeleteSection,Delete key removes all selected sections
-src/Workbench.Editor/Select/SheetView.GeometryEdgeContext.cs,162,4815,GeometrySection,Right-click an edge and choose Add point or Add arc point
-src/Workbench.Editor/Select/SheetView.GeometryPointEdit.cs,193,5163,GeometrySection,Double-click a vertex deletes that point; a section left with fewer than two points is removed
-src/Workbench.Editor/Select/SheetView.GeometryPointInsert.cs,395,11764,GeometrySection,Double-click an edge inserts a point
-src/Workbench.Editor/Select/SheetView.GeometrySectionMove.cs,157,4371,GeometrySection,Alt and a left drag on a selected section move every selected section by the same page-pixel amount
-src/Workbench.Editor/Select/SheetView.GeometrySelectClear.cs,13,257,GeometrySection,A click on empty sheet clears the selection; Control or Shift on empty sheet leaves the selection
-src/Workbench.Editor/Select/SheetView.GeometrySelectClick.cs,234,6927,GeometrySection,Left-click on a section selects only that section
-src/Workbench.Editor/Select/SheetView.GeometrySelectControlClick.cs,58,1641,GeometrySection,Control-click on a section adds it to the selection
-src/Workbench.Editor/Select/SheetView.GeometrySelectShiftClick.cs,58,1585,GeometrySection,Shift-click on a section removes it from the selection
-src/Workbench.Editor/Select/SheetView.GeometrySelectWindow.cs,120,3464,GeometrySection,Left-drag on empty glass adds the sections the window crosses; already-selected stay
-src/Workbench.Editor/Select/SheetView.GeometryVertexDrag.cs,421,11874,GeometrySection,Drag a vertex past 5 view pixels and release to store the new point; release inside 5 view pixels writes nothing
-src/Workbench.Editor/Select/SheetView.RectFromCorners.cs,13,327,RectFromCorners,
-src/Workbench.Editor/Select/SheetView.SectionCommit.cs,21,596,SectionCommit,
-src/Workbench.Editor/Select/SheetView.SectionCopy.cs,19,537,SectionCopy,
-src/Workbench.Editor/Select/SheetView.SectionDrop.cs,12,274,SectionDrop,
-src/Workbench.Editor/Select/SheetView.ViewPixels.cs,15,383,ViewPixels,
-src/Workbench.Editor/Select/SheetView.ViewScale.cs,13,259,ViewScale,
-src/Workbench.Editor/SheetView.Box.cs,53,1506,Box helpers,
-src/Workbench.Editor/SheetView.TabMenu.cs,87,2553,,
-src/Workbench.Editor/SheetView.xaml,12,505,,
-src/Workbench.Editor/SheetView.xaml.cs,11,176,,
-src/Workbench.Editor/Snap/SheetView.Snap.cs,6,112,GeometrySection,Vertex snap is on or off; when on a click near a vertex lands on that vertex
-src/Workbench.Editor/Snap/SheetView.SnapCandidates.cs,126,3406,Snap candidates,The list is the geometry the stroke just drew
-src/Workbench.Editor/Snap/SheetView.SnapCrossing.cs,22,472,GeometrySection,If no vertex is inside range two green guidelines that cross inside it store the crossing
-src/Workbench.Editor/Snap/SheetView.SnapEdge.cs,83,2110,GeometrySection,A rubber-band or green guideline that meets a stored edge inside the range stores that meeting
-src/Workbench.Editor/Snap/SheetView.SnapWinner.cs,408,12225,GeometryDraft,"One method owns the snap. Click, move, box, and arc call it."
-src/Workbench.Editor/Tool/MainWindow.ToolArm.cs,43,943,GeometryDraft,Linear tool arm sets the armed tool and starts a new draft
-src/Workbench.Editor/Tool/MainWindow.ToolDisarm.cs,53,1176,GeometryDraft,Esc while armed disarms the tool and drops the draft
-src/Workbench.Editor/Tool/MainWindow.ToolPick.cs,253,6882,GeometryDraft,The Linear button opens a pick of the default linear tool then custom linear tools by name; Cancel leaves the tool that was already armed and writes nothing
-src/Workbench.Editor/Tool/SheetView.GeometryDraftKind.cs,26,536,GeometryDraft,Freehand and Box set the draft kind and drop the open points; the tool stays armed
-src/Workbench.Editor/Tree/SlotTreeView.Align.cs,143,4086,Slot pin,
-src/Workbench.Editor/Tree/SlotTreeView.Drag.cs,742,19464,Slot drag,
-src/Workbench.Editor/Tree/SlotTreeView.Edit.cs,182,4585,Slot folder edit,
-src/Workbench.Editor/Tree/SlotTreeView.Hover.cs,157,3995,Slot hover,
-src/Workbench.Editor/Tree/SlotTreeView.cs,325,7231,Slot tree,
-src/Workbench.Editor/Tree/SlotTreeView.xaml,80,4385,Slot tree,
-src/Workbench.Editor/Tree/ToolRow.cs,137,3753,Tool row,
-src/Workbench.Editor/View/InvertPage.cs,105,2878,Invert toggle,
-src/Workbench.Editor/Workbench.Editor.csproj,47,1836,,
-src/Workbench.Raster/Program.cs,11,181,Raster process,
-src/Workbench.Raster/Workbench.Raster.csproj,28,1088,Raster console exe,
+Path,Lines,Size,Owns,Job,Concerns,Partial
+src/Workbench.Data/AppCatalog.Items.cs,132,4206,ItemTemplate,ItemTemplate and ItemTemplateBag; a change pushes to every live Item with that TemplateId,1,AppCatalog
+src/Workbench.Data/AppCatalog.Keys.cs,95,2777,PropertyKey,PropertyKey and Definition tables live in the app catalog; definitions are looked up not copied,1,AppCatalog
+src/Workbench.Data/AppCatalog.Open.cs,142,5026,Store,Default store is %LocalAppData%\PlanRabbit\Jobs; created on catalog open; cannot be removed,1,AppCatalog
+src/Workbench.Data/AppCatalog.Project.cs,80,2250,ProjectTemplate,ProjectTemplate and ProjectTemplatePrice; New Job copies once; save pushes missing keys only,1,AppCatalog
+src/Workbench.Data/AppCatalog.Scaffold.cs,430,13440,PropertyKey,Seeds the five scaffolding property keys when missing,1,AppCatalog
+src/Workbench.Data/AppCatalog.Tools.cs,68,1893,ToolTemplate,ToolTemplate and ToolBag; one default per kind; custom is a named copy; first finish copies ToolBag once into GeometryBag,1,AppCatalog
+src/Workbench.Data/AppCatalog.cs,444,13763,Templates tab persistence,,1,AppCatalog
+src/Workbench.Data/AppPreference.Invert.cs,22,389,Invert preference,,1,
+src/Workbench.Data/AppPreference.Snap.cs,22,402,Preference,Snap on/off is a Preference key; missing or non-zero means on,1,
+src/Workbench.Data/AppPreference.cs,84,2006,Preference,Preference holds snap slop dwell last store and last job; missing key uses the hard-coded default,1,
+src/Workbench.Data/AppStore.Registry.cs,123,3909,Store,Store list and last store live in the app catalog; Documents store is default and cannot be removed; cloud-sync paths are refused,1,
+src/Workbench.Data/Assembly.Write.cs,103,3252,Assembly,Assembly is a child of GeometryInstance and owns AssemblyBag; bag is copied once,1,
+src/Workbench.Data/Class1.cs,6,61,,,1,
+src/Workbench.Data/FileNameSanitizer.cs,66,1824,Job,Sanitized names drop illegal characters and reserved device names; folder leaf is number space sanitized name,1,
+src/Workbench.Data/GeometryStore.DeleteSection.cs,130,3936,GeometrySection,Delete one section; delete the instance and bag if it was the last section,1,GeometryStore
+src/Workbench.Data/GeometryStore.EnsureSchema.cs,224,8105,,,1,GeometryStore
+src/Workbench.Data/GeometryStore.LoadJob.cs,63,1795,GeometryInstance,Load every instance and its sections for the job,1,GeometryStore
+src/Workbench.Data/GeometryStore.LoadPage.cs,28,681,GeometrySection,Load all sections for one page id,1,GeometryStore
+src/Workbench.Data/GeometryStore.Open.cs,20,505,,,1,GeometryStore
+src/Workbench.Data/GeometryStore.ReadSection.cs,51,1396,,,1,GeometryStore
+src/Workbench.Data/GeometryStore.WriteInstance.cs,227,7454,,,1,GeometryStore
+src/Workbench.Data/GeometryStore.WriteSection.cs,124,4029,GeometrySection,Write one finished section and create the instance plus bag if this is the first section,1,GeometryStore
+src/Workbench.Data/Ingest.BlankPage.cs,145,4940,,,1,Ingest
+src/Workbench.Data/Ingest.CopyPdf.cs,160,5272,Page,Source PDFs are copied into plans; content duplicates skipped; name collisions get _2 _3,1,Ingest
+src/Workbench.Data/Ingest.PdfTokens.cs,104,2926,PDF token helpers,,1,Ingest
+src/Workbench.Data/Ingest.RasterChild.cs,90,2923,Raster child,,1,Ingest
+src/Workbench.Data/Ingest.SplitBookmarks.cs,340,11428,Page,Exactly one multi-page PDF with usable bookmarks is split into sheet-range PDFs under plans/sheets; otherwise file-name paging,1,Ingest
+src/Workbench.Data/Ingest.TiffEncode.cs,382,12047,PackBits TIFF encode,,1,Ingest
+src/Workbench.Data/Ingest.WriteParallel.cs,362,10980,Parallel page raster,,1,Ingest
+src/Workbench.Data/Ingest.WriteTiff.cs,359,12039,Page,Each page is written as one 200 DPI TIFF under pages; single-strip PackBits; 8-bit palette; raw palette sidecar; white flatten; rotation stored not reapplied; scale unset,1,Ingest
+src/Workbench.Data/Item.Write.cs,98,3105,Item,Item is a child of Assembly; TemplateId points at ItemTemplate; ItemBag holds live values,1,
+src/Workbench.Data/JobFolder.Ensure.cs,86,2971,Job,A job is one folder with project.sqlite plus plans and pages; stamps and exports are created but not required to open,1,
+src/Workbench.Data/JobNumber.Next.cs,97,2695,Job,Job numbers are global across stores; first is 1000; next is one past the highest positive; gaps stay unused,1,
+src/Workbench.Data/JobSqlite.cs,21,594,TableExists,,1,
+src/Workbench.Data/JobStore.Cloud.cs,106,3147,cloud-path checks,,1,JobStore
+src/Workbench.Data/JobStore.Move.cs,370,10993,,,1,JobStore
+src/Workbench.Data/JobStore.Open.cs,401,11688,,,1,JobStore
+src/Workbench.Data/JobStore.Restore.cs,249,7163,restore,,1,JobStore
+src/Workbench.Data/JobStore.SoftDelete.cs,77,2233,soft-delete,,1,JobStore
+src/Workbench.Data/JobStore.State.cs,36,1040,UiState,,1,JobStore
+src/Workbench.Data/JobStore.WriteBag.cs,131,3809,JobBag,New Job copies the project template bag once,1,JobStore
+src/Workbench.Data/OpenTab.cs,163,5285,OpenTab and OpenTabExpand,,1,
+src/Workbench.Data/PageGroup.Move.cs,372,12000,PageGroup,Page groups are a ParentId tree; moving a page or deleting a group does not move or delete the TIFF,1,
+src/Workbench.Data/PageOverlay.cs,527,15609,PageOverlay,,1,
+src/Workbench.Data/PageStore.Delete.cs,141,4970,,,1,PageStore
+src/Workbench.Data/PageStore.Level.cs,116,3703,Page.LevelDegrees,,1,PageStore
+src/Workbench.Data/PageStore.Rename.cs,390,11965,,,1,PageStore
+src/Workbench.Data/PageStore.Rotate.cs,91,2786,,,1,PageStore
+src/Workbench.Data/PageStore.Scale.cs,93,3271,PageScale,,1,PageStore
+src/Workbench.Data/Workbench.Data.csproj,21,696,,,1,
+src/Workbench.Domain/Class1.cs,6,63,,,1,
+src/Workbench.Domain/Definition.cs,10,193,,,1,
+src/Workbench.Domain/GeometryBag.cs,6,121,,,1,
+src/Workbench.Domain/GeometryBagCopy.cs,13,323,GeometryBag,First finish of an instance copies the tool bag once into the instance bag,1,
+src/Workbench.Domain/GeometryDraft.cs,8,171,,,1,
+src/Workbench.Domain/GeometryInstance.cs,20,442,,,1,
+src/Workbench.Domain/GeometryLength.cs,361,10858,,,1,
+src/Workbench.Domain/GeometrySection.cs,16,359,,,1,
+src/Workbench.Domain/JobBag.cs,8,180,JobBag,Job bag holds header values and the unit-price table,1,
+src/Workbench.Domain/Preference.cs,8,144,,,1,
+src/Workbench.Domain/PropertyKey.cs,12,238,,,1,
+src/Workbench.Domain/Store.cs,10,177,,,1,
+src/Workbench.Domain/ToolTemplate.cs,20,426,,,1,
+src/Workbench.Domain/Workbench.Domain.csproj,13,325,,,1,
+src/Workbench.Editor/App.xaml,8,343,,,1,
+src/Workbench.Editor/App.xaml.cs,27,674,,,1,
+src/Workbench.Editor/AssemblyInfo.cs,10,643,,,1,
+src/Workbench.Editor/Catalog/AddProperty.cs,228,6807,PropertyKey,Add property asks for key label type and unit; writes PropertyKey and that tool bag only,1,
+src/Workbench.Editor/Catalog/CopyTool.cs,197,5727,ToolTemplate,Copy on a default tool asks for a name and copies kind and ToolBag; kind is fixed,1,
+src/Workbench.Editor/Catalog/SaveDefaultTool.cs,94,2950,ToolTemplate,Save on a default tool pushes only missing keys to custom tools of the same kind; formula save writes Definition and does not push to instances,1,
+src/Workbench.Editor/Guide/SheetView.GeometryGuide.cs,160,4760,GeometrySection,Guidelines arm after a 400 ms dwell on a vertex while recording and Snap is on,1,SheetView
+src/Workbench.Editor/Guide/SheetView.GeometryGuideLock.cs,42,1095,GeometryDraft,A green line locks the pointer onto that line,1,SheetView
+src/Workbench.Editor/Icons/Add_Pages16.png,5,110,Pages pane chrome,,1,
+src/Workbench.Editor/Icons/Cancel16.png,7,362,Pages pane chrome,,1,
+src/Workbench.Editor/Icons/Collapse16.png,5,158,Pages pane chrome,,1,
+src/Workbench.Editor/Icons/Converted16_Off.png,5,190,Page-row faces,,1,
+src/Workbench.Editor/Icons/Delete16.png,6,194,Pages pane chrome,,1,
+src/Workbench.Editor/Icons/Expand16.png,4,176,Pages pane chrome,,1,
+src/Workbench.Editor/Icons/Lightbulb16.png,7,214,Child and summary faces,,1,
+src/Workbench.Editor/Icons/Lightbulb16_Off.png,4,209,Child and summary faces,,1,
+src/Workbench.Editor/Icons/Linear16.png,4,128,Child and summary faces,,1,
+src/Workbench.Editor/Icons/Markup16.png,5,163,Page-row faces,,1,
+src/Workbench.Editor/Icons/Markup16_Off.png,4,163,Page-row faces,,1,
+src/Workbench.Editor/Icons/New_Folder16.png,4,147,Pages pane chrome,,1,
+src/Workbench.Editor/Icons/New_Tab16.png,6,200,Pages pane chrome,,1,
+src/Workbench.Editor/Icons/New_Window16.png,5,168,Pages pane chrome,,1,
+src/Workbench.Editor/Icons/OnOffGreen16.png,5,173,Child and summary faces,,1,
+src/Workbench.Editor/Icons/OnOffRed16.png,5,174,Child and summary faces,,1,
+src/Workbench.Editor/Icons/Overlay16.png,4,171,Child and summary faces,,1,
+src/Workbench.Editor/Icons/PageSheet16.png,5,203,Page-row faces,,1,
+src/Workbench.Editor/Icons/Page_Visibility16.png,6,195,Page-row faces,,1,
+src/Workbench.Editor/Icons/Properties16.png,6,174,Pages pane chrome,,1,
+src/Workbench.Editor/Icons/Scaled16.png,6,135,Child and summary faces,,1,
+src/Workbench.Editor/Icons/ScaledPage16.png,6,173,Overlay scale button,,1,
+src/Workbench.Editor/Icons/Sort16.png,4,178,Pages pane chrome,,1,
+src/Workbench.Editor/Job/AddPages.xaml,64,2180,,,1,
+src/Workbench.Editor/Job/AddPages.xaml.cs,256,5771,,,1,
+src/Workbench.Editor/Job/BlankPage.xaml,85,2856,,,1,
+src/Workbench.Editor/Job/BlankPage.xaml.cs,70,2008,,,1,
+src/Workbench.Editor/Job/IngestProgress.xaml,60,2283,Ingest progress,,1,
+src/Workbench.Editor/Job/IngestProgress.xaml.cs,263,6281,Ingest progress,,1,
+src/Workbench.Editor/Job/JobFolder.Ops.cs,41,1024,Job,A failed new folder is deleted.,1,MainWindow
+src/Workbench.Editor/Job/JobProperties.xaml,77,2630,,,1,
+src/Workbench.Editor/Job/JobProperties.xaml.cs,91,2346,,,1,
+src/Workbench.Editor/Job/LastPage.cs,80,1829,ShownPage,Owns ShownPage,1,
+src/Workbench.Editor/Job/MoveJob.AddStore.cs,44,1075,,,1,
+src/Workbench.Editor/Job/MoveJob.Checks.cs,75,1795,checked jobs,,1,
+src/Workbench.Editor/Job/MoveJob.xaml,84,2943,,,1,
+src/Workbench.Editor/Job/MoveJob.xaml.cs,335,9158,,,1,
+src/Workbench.Editor/Job/NewJob.AddStore.cs,40,911,Job,New Job Add Store button registers a non-cloud folder and refreshes the list,1,
+src/Workbench.Editor/Job/NewJob.xaml,110,3717,,,1,
+src/Workbench.Editor/Job/NewJob.xaml.cs,178,4787,,,1,
+src/Workbench.Editor/Job/OpenJob.xaml,142,5294,,,1,
+src/Workbench.Editor/Job/OpenJob.xaml.cs,379,9853,,,1,
+src/Workbench.Editor/Job/OverlayPick.xaml,69,2388,Overlay pick,,1,
+src/Workbench.Editor/Job/OverlayPick.xaml.cs,101,2931,Overlay pick,,1,
+src/Workbench.Editor/Job/OverlayScalePick.xaml,25,852,Overlay scale,,1,
+src/Workbench.Editor/Job/OverlayScalePick.xaml.cs,39,803,Overlay scale,,1,
+src/Workbench.Editor/Job/PageWindow.xaml,21,808,Open page in window,,1,
+src/Workbench.Editor/Job/PageWindow.xaml.cs,180,4400,Open page in window,,1,
+src/Workbench.Editor/List/ListArmInstance.cs,38,962,GeometryDraft,While Linear is armed a list-row click sets the next finish to that instance,1,MainWindow
+src/Workbench.Editor/List/ListOpenSheet.cs,217,6661,GeometryInstance,Double-click a list row opens the instance sheet; right-click summary offers Properties and Go To Page,1,
+src/Workbench.Editor/List/ListRowFormat.cs,250,8661,Page,Remove the runtime left-docked host. The page list stays in the upper left panel. The on-page item list fills the lower left panel. The vertical splitter divides the left column from the sheet. The horizontal splitter divides the two left panels,1,
+src/Workbench.Editor/List/MainWindow.PageList.cs,31,730,GeometrySection,Page list shows the instances that have a section on this page,1,MainWindow
+src/Workbench.Editor/List/MainWindow.PageListLength.cs,28,701,GeometrySection,Page-list length is the sum of that instance's sections on the open page,1,MainWindow
+src/Workbench.Editor/MainWindow.CustomTools.cs,243,6676,Custom tools,,1,MainWindow
+src/Workbench.Editor/MainWindow.Overlay.cs,104,2742,Overlay,,1,MainWindow
+src/Workbench.Editor/MainWindow.PageBanner.cs,151,4121,Tool owner banner,,1,MainWindow
+src/Workbench.Editor/MainWindow.PageTree.Edit.cs,49,1120,,,1,MainWindow
+src/Workbench.Editor/MainWindow.PageTree.Expand.cs,111,2672,expand and collapse,,1,MainWindow
+src/Workbench.Editor/MainWindow.PageTree.Face.cs,346,10263,Page faces and scale badges,,1,MainWindow
+src/Workbench.Editor/MainWindow.PageTree.Instance.Face.cs,391,12362,Instance face,,1,MainWindow
+src/Workbench.Editor/MainWindow.PageTree.Instance.Mark.cs,38,983,Instance start stop,,1,MainWindow
+src/Workbench.Editor/MainWindow.PageTree.Instance.Properties.cs,126,4134,Instance properties,Right-click Properties writes the instance name and bag,1,MainWindow
+src/Workbench.Editor/MainWindow.PageTree.Instance.Sync.cs,248,6952,Instance structure,,1,MainWindow
+src/Workbench.Editor/MainWindow.PageTree.Instance.Tick.cs,53,1602,Instance render tick,,1,MainWindow
+src/Workbench.Editor/MainWindow.PageTree.Instance.cs,91,2530,Page instance child,,1,MainWindow
+src/Workbench.Editor/MainWindow.PageTree.Load.cs,187,5284,Page tree load,,1,MainWindow
+src/Workbench.Editor/MainWindow.PageTree.Menu.cs,138,3960,,,1,MainWindow
+src/Workbench.Editor/MainWindow.PageTree.Move.cs,49,1163,Page tree move,,1,MainWindow
+src/Workbench.Editor/MainWindow.PageTree.Open.cs,73,1828,Page open,,1,MainWindow
+src/Workbench.Editor/MainWindow.PageTree.Overlay.cs,493,14418,Page overlay child,,1,MainWindow
+src/Workbench.Editor/MainWindow.PageTree.OverlaySlot.cs,276,9597,Overlay indent slot,,1,MainWindow
+src/Workbench.Editor/MainWindow.PageTree.Pane.cs,50,1397,Page pane show and hide,,1,MainWindow
+src/Workbench.Editor/MainWindow.PageTree.Search.cs,54,1318,Page tree search,,1,MainWindow
+src/Workbench.Editor/MainWindow.PageTree.Select.cs,299,7818,,,1,MainWindow
+src/Workbench.Editor/MainWindow.PageTree.TabView.cs,326,9242,,,1,MainWindow
+src/Workbench.Editor/MainWindow.PageTree.cs,107,2488,Page,Split MainWindow.PageTree.cs by concern. No behavior changes.,1,MainWindow
+src/Workbench.Editor/MainWindow.Properties.cs,209,6460,Properties,Shows and hides Advanced and Form builder and restores the previous ribbon tab,1,MainWindow
+src/Workbench.Editor/MainWindow.StatusBar.cs,143,4529,Job,OK closes New Job after the folder is created.,1,MainWindow
+src/Workbench.Editor/MainWindow.Summary.cs,150,4267,Summary list,,1,MainWindow
+src/Workbench.Editor/MainWindow.Tabs.Drag.cs,215,5975,sheet-tab reorder,,1,MainWindow
+src/Workbench.Editor/MainWindow.Tabs.Load.cs,183,5277,,Page show loads the raw 8-bit palette sidecar beside the TIFF.,1,MainWindow
+src/Workbench.Editor/MainWindow.Tabs.New.cs,38,939,,,1,MainWindow
+src/Workbench.Editor/MainWindow.Tabs.Paste.cs,82,2470,paste between sheets,,1,MainWindow
+src/Workbench.Editor/MainWindow.Tabs.cs,447,11901,,,1,MainWindow
+src/Workbench.Editor/MainWindow.Templates.cs,745,21136,Templates workspace,,1,MainWindow
+src/Workbench.Editor/MainWindow.xaml,479,25753,Page,Remove the Page Groups dialog and its menu item. The tree is the only tool.,1,MainWindow
+src/Workbench.Editor/MainWindow.xaml.cs,179,4501,,,1,MainWindow
+src/Workbench.Editor/Ortho/SheetView.Ortho.cs,83,2277,GeometryDraft,Ortho locks the rubber-band to 90 degrees and any checked extra angles,1,SheetView
+src/Workbench.Editor/Page/DeletePage.cs,240,6480,Page,Delete Page removes the page row its sections and a last-section instance bag; TIFF deleted only on confirm and only under pages,1,
+src/Workbench.Editor/Page/Legend.Drag.cs,66,1776,legend-box drag,,1,SheetView
+src/Workbench.Editor/Page/Legend.Rows.cs,104,2835,legend rows,,1,SheetView
+src/Workbench.Editor/Page/Legend.cs,358,9639,Page,Legend lists linear rows on the page; drag saves box on the page; font clamped; not burned,1,SheetView
+src/Workbench.Editor/Page/LevelPage.cs,249,6475,,,1,MainWindow;SheetView
+src/Workbench.Editor/Page/PageFitPan.cs,258,6458,Page,Opening a page fits the raster; middle mouse pans; double-click fits only for pan or no session; left button does not scroll,1,SheetView
+src/Workbench.Editor/Page/Quarter.cs,16,321,Quarter,,1,
+src/Workbench.Editor/Page/RenamePages.cs,228,6410,Page,"After a rename the page list shows the new title. The bottom-right frame is zoomed out by half. The dialog opens at the top left of the sheet, not the main window.",1,
+src/Workbench.Editor/Page/RotatePage.cs,178,4703,Rotate and Batch Rotate,,1,MainWindow
+src/Workbench.Editor/Page/SheetView.Invert.cs,62,1496,Invert on the page image,,1,SheetView
+src/Workbench.Editor/Page/SheetView.LegendToggle.cs,72,1825,Page,The legend starts off,1,SheetView
+src/Workbench.Editor/Page/SheetView.LevelStore.cs,35,766,Level angle store,,1,SheetView
+src/Workbench.Editor/Page/SheetView.PageOpen.cs,67,1656,GeometryStore.LoadPage,Selecting a page loads its sections and shows the 200 DPI TIFF,1,SheetView
+src/Workbench.Editor/Page/SheetView.PageStroke.cs,57,1803,page outline,,1,SheetView
+src/Workbench.Editor/Page/SheetView.PageTransform.cs,339,9797,PageViewTransform,Zoom and pan are a transform of the pixels already in memory,1,SheetView
+src/Workbench.Editor/Page/TitleBand.cs,234,6450,Page,While Rename is open the view frames the lower-right quadrant of the page. The page is divided into four equal quadrants. The framed region is the lower right: half the page width and half the page height,1,SheetView
+src/Workbench.Editor/PageTreeLines.xaml,168,10349,Page tree lines,,1,
+src/Workbench.Editor/Paint/OverlayPlacement.cs,188,7176,Overlay placement,,1,
+src/Workbench.Editor/Paint/SheetView.Crosshair.cs,132,3292,GeometryDraft,Crosshairs follow the pointer while it is over the sheet and stay in view pixels,1,SheetView
+src/Workbench.Editor/Paint/SheetView.MeasureCard.cs,261,7287,GeometryDraft,While the linear tool is armed a measure card follows the pointer and shows the draft kind point count and length,1,SheetView
+src/Workbench.Editor/Paint/SheetView.Overlay.cs,490,15759,Page overlay,Overlay source bitmaps come from page show.,1,SheetView
+src/Workbench.Editor/Paint/SheetView.OverlayCache.cs,99,2538,Overlay resident cache,,1,SheetView
+src/Workbench.Editor/Paint/SheetView.OverlayCard.cs,104,3328,Overlay card,,1,SheetView
+src/Workbench.Editor/Paint/SheetView.OverlayScale.cs,514,14489,Overlay scale,,1,SheetView
+src/Workbench.Editor/Paint/SheetView.OverlayStretch.cs,247,7645,Overlay stretch,,1,SheetView
+src/Workbench.Editor/Paint/SheetView.PaintConstants.cs,10,194,Paint constants,,1,SheetView
+src/Workbench.Editor/Paint/SheetView.PaintDraft.cs,195,5938,GeometryDraft,The open draft and rubber-band are painted while recording,1,SheetView
+src/Workbench.Editor/Paint/SheetView.PaintHover.cs,118,3162,Edge hover,While recording is off a pointer within 8 view pixels of one stored edge paints a static orange dash on that segment,1,SheetView
+src/Workbench.Editor/Paint/SheetView.PaintHoverNotes.cs,167,4968,Hover notes,,1,SheetView
+src/Workbench.Editor/Paint/SheetView.PaintSections.cs,389,10960,GeometrySection,Stored sections are painted from the loaded Geometry rows,1,SheetView
+src/Workbench.Editor/Paint/SheetView.PaintSelectWindow.cs,33,990,Selection window paint,,1,SheetView
+src/Workbench.Editor/Paint/SheetView.PaintSnapNotes.cs,99,2773,Snap notes,,1,SheetView
+src/Workbench.Editor/Paint/SheetView.PaintVertices.cs,45,1570,GeometrySection,Vertex marks are painted for every Geometry point,1,SheetView
+src/Workbench.Editor/Paste/CopyDialog.cs,188,5043,GeometryInstance,Copy or Ctrl+C with sections selected opens same-instance or new-instance; Cancel writes nothing,1,SheetView
+src/Workbench.Editor/Paste/GeometryPaste.Place.cs,28,783,Paste section build,,1,
+src/Workbench.Editor/Paste/SheetView.GeometryPasteCancel.cs,23,452,GeometryPaste,Esc drops the ghost and writes nothing; sections already placed stay,1,SheetView
+src/Workbench.Editor/Paste/SheetView.GeometryPasteClick.cs,92,2466,GeometryPaste,A left click pastes and drops the ghost. Ctrl+click pastes and keeps the ghost armed.,1,SheetView
+src/Workbench.Editor/Paste/SheetView.GeometryPasteCorner.cs,55,1162,GeometryPaste,Ctrl cycles the paste corner; a held Ctrl does not cycle,1,SheetView
+src/Workbench.Editor/Paste/SheetView.GeometryPasteGhost.cs,328,9614,GeometryPaste,The ghost follows the pointer and is not stored,1,SheetView
+src/Workbench.Editor/Paste/SheetView.GeometryPasteKey.cs,64,1606,GeometryPaste,Ctrl+V writes one paste at the pointer and leaves the ghost armed,1,MainWindow;SheetView
+src/Workbench.Editor/Paste/SheetView.GeometryPasteNew.cs,55,1481,GeometryStore.WriteInstance,"New-instance paste creates an instance copies the bag once and names it the source name plus "" copy""",1,SheetView
+src/Workbench.Editor/Paste/SheetView.GeometryPastePage.cs,83,2017,GeometryPaste,Changing pages leaves the paste armed and the placed copy uses the open page,1,SheetView
+src/Workbench.Editor/Paste/SheetView.GeometryPasteSame.cs,37,988,GeometryStore.WriteSection,Same-instance paste adds the copied sections under the source instance and does not copy the bag,1,SheetView
+src/Workbench.Editor/Paste/SheetView.PasteLoop.cs,41,1024,PasteLoop,,1,SheetView
+src/Workbench.Editor/Properties/AdvancedView.xaml,47,2147,Advanced,,1,
+src/Workbench.Editor/Properties/AdvancedView.xaml.cs,123,3308,Advanced,Lists the five scaffolding properties,1,
+src/Workbench.Editor/Properties/FormBuilderView.xaml,23,878,Form builder,,1,
+src/Workbench.Editor/Properties/FormBuilderView.xaml.cs,81,2109,Form builder,Orders the five scaffolding properties,1,
+src/Workbench.Editor/Properties/FormDialog.xaml,101,3471,Form,,1,
+src/Workbench.Editor/Properties/FormDialog.xaml.cs,133,4052,Form,Edits the five scaffolding properties,1,
+src/Workbench.Editor/Properties/InstanceSheet.Length.cs,39,780,GeometryBag,The first row of the instance sheet is Length; its value and formula are blank and cannot be edited; its result is the stored length,1,
+src/Workbench.Editor/Properties/InstanceSheet.Save.cs,12,241,GeometryBag,Save writes the bag values only; it does not write the catalog and does not change the section points or edges,1,
+src/Workbench.Editor/Properties/InstanceSheet.cs,45,1018,GeometryBag,Instance sheet shows bag values as editable and definition formulas as display-only,1,
+src/Workbench.Editor/Record/SheetView.GeometryFinishClick.cs,133,3654,GeometryStore.WriteSection,Double-click or Enter finishes the draft and writes one section,1,SheetView
+src/Workbench.Editor/Record/SheetView.GeometryFinishLastPoint.cs,53,1650,GeometryDraft,Double-click drops one last point that sits within 5 view pixels of the point before it unless that point ends an arc,1,SheetView
+src/Workbench.Editor/Record/SheetView.GeometryRecordArc.cs,135,3276,GeometryDraft,Press A while freehand and at least one vertex is stored; the next click is an arc through-point and the click after that is the end,1,SheetView
+src/Workbench.Editor/Record/SheetView.GeometryRecordBox.cs,56,1432,GeometryDraft,A box stores the first click as one corner; the next click stores the opposite corner and finishes; a flat box is refused,1,SheetView
+src/Workbench.Editor/Record/SheetView.GeometryRecordCancel.cs,15,239,GeometryDraft,Esc disarms the tool and drops the open draft with no write,1,SheetView
+src/Workbench.Editor/Record/SheetView.GeometryRecordCircle.cs,34,868,GeometryDraft,An end on the start stores a full circle and finishes,1,SheetView
+src/Workbench.Editor/Record/SheetView.GeometryRecordClick.cs,63,1663,GeometryDraft,Left-click on the sheet adds one point to the open draft,1,SheetView
+src/Workbench.Editor/Record/SheetView.GeometryRecordMove.cs,75,2266,GeometryDraft,Pointer move while recording draws the rubber-band from the last point,1,SheetView
+src/Workbench.Editor/Record/SheetView.GeometryRecordTyped.cs,223,6351,GeometryDraft,An arrow key opens Add Line; OK adds one point from the last point by the typed distance and angle,1,SheetView
+src/Workbench.Editor/Record/SheetView.RecordingState.cs,153,3784,RecordingState,,1,SheetView
+src/Workbench.Editor/Scale/CalibrateDialog.cs,85,2276,calibrate dialog,,1,
+src/Workbench.Editor/Scale/ScalePresets.cs,228,7505,PageScale,Scale menu lists Architectural Engineer and Ratio presets; calibrate dialog accepts digits and a fraction,1,SheetView
+src/Workbench.Editor/Scale/SheetView.Scale.cs,45,1286,PageScale,Page scale is set on the current page only,1,SheetView
+src/Workbench.Editor/Scale/SheetView.ScaleCalibrate.cs,112,3067,PageScale,Calibrate is two clicks then an entered length; stored rate is entered feet divided by paper inches,1,SheetView
+src/Workbench.Editor/Scale/SheetView.ScaleStore.cs,19,491,Page rate store,,1,SheetView
+src/Workbench.Editor/Select/SheetView.ClosestOnEdge.cs,26,621,ClosestOnEdge,,1,SheetView
+src/Workbench.Editor/Select/SheetView.ContextMenu.cs,19,511,OpenContextMenu,,1,SheetView
+src/Workbench.Editor/Select/SheetView.EdgeHit.cs,22,559,EdgeHit,,1,SheetView
+src/Workbench.Editor/Select/SheetView.FlagSplit.cs,27,697,FlagSplit,,1,SheetView
+src/Workbench.Editor/Select/SheetView.GeometryContext.cs,181,5356,GeometrySection,Right-click a vertex and choose Delete point or Break; Break splits the section into two pieces that share that point,1,SheetView
+src/Workbench.Editor/Select/SheetView.GeometryDeleteKey.cs,158,4338,GeometryStore.DeleteSection,Delete key removes all selected sections,1,SheetView
+src/Workbench.Editor/Select/SheetView.GeometryEdgeContext.cs,162,4815,GeometrySection,Right-click an edge and choose Add point or Add arc point,1,SheetView
+src/Workbench.Editor/Select/SheetView.GeometryPointEdit.cs,193,5163,GeometrySection,Double-click a vertex deletes that point; a section left with fewer than two points is removed,1,SheetView
+src/Workbench.Editor/Select/SheetView.GeometryPointInsert.cs,395,11764,GeometrySection,Double-click an edge inserts a point,1,SheetView
+src/Workbench.Editor/Select/SheetView.GeometrySectionMove.cs,157,4371,GeometrySection,Alt and a left drag on a selected section move every selected section by the same page-pixel amount,1,SheetView
+src/Workbench.Editor/Select/SheetView.GeometrySelectClear.cs,13,257,GeometrySection,A click on empty sheet clears the selection; Control or Shift on empty sheet leaves the selection,1,SheetView
+src/Workbench.Editor/Select/SheetView.GeometrySelectClick.cs,234,6927,GeometrySection,Left-click on a section selects only that section,1,SheetView
+src/Workbench.Editor/Select/SheetView.GeometrySelectControlClick.cs,58,1641,GeometrySection,Control-click on a section adds it to the selection,1,SheetView
+src/Workbench.Editor/Select/SheetView.GeometrySelectShiftClick.cs,58,1585,GeometrySection,Shift-click on a section removes it from the selection,1,SheetView
+src/Workbench.Editor/Select/SheetView.GeometrySelectWindow.cs,120,3464,GeometrySection,Left-drag on empty glass adds the sections the window crosses; already-selected stay,1,SheetView
+src/Workbench.Editor/Select/SheetView.GeometryVertexDrag.cs,421,11874,GeometrySection,Drag a vertex past 5 view pixels and release to store the new point; release inside 5 view pixels writes nothing,1,SheetView
+src/Workbench.Editor/Select/SheetView.RectFromCorners.cs,13,327,RectFromCorners,,1,SheetView
+src/Workbench.Editor/Select/SheetView.SectionCommit.cs,21,596,SectionCommit,,1,SheetView
+src/Workbench.Editor/Select/SheetView.SectionCopy.cs,19,537,SectionCopy,,1,SheetView
+src/Workbench.Editor/Select/SheetView.SectionDrop.cs,12,274,SectionDrop,,1,SheetView
+src/Workbench.Editor/Select/SheetView.ViewPixels.cs,15,383,ViewPixels,,1,SheetView
+src/Workbench.Editor/Select/SheetView.ViewScale.cs,13,259,ViewScale,,1,SheetView
+src/Workbench.Editor/SheetView.Box.cs,53,1506,Box helpers,,1,SheetView
+src/Workbench.Editor/SheetView.TabMenu.cs,87,2553,,,1,SheetView
+src/Workbench.Editor/SheetView.xaml,12,505,,,1,SheetView
+src/Workbench.Editor/SheetView.xaml.cs,11,176,,,1,SheetView
+src/Workbench.Editor/Snap/SheetView.Snap.cs,6,112,GeometrySection,Vertex snap is on or off; when on a click near a vertex lands on that vertex,1,SheetView
+src/Workbench.Editor/Snap/SheetView.SnapCandidates.cs,126,3406,Snap candidates,The list is the geometry the stroke just drew,1,SheetView
+src/Workbench.Editor/Snap/SheetView.SnapCrossing.cs,22,472,GeometrySection,If no vertex is inside range two green guidelines that cross inside it store the crossing,1,SheetView
+src/Workbench.Editor/Snap/SheetView.SnapEdge.cs,83,2110,GeometrySection,A rubber-band or green guideline that meets a stored edge inside the range stores that meeting,1,SheetView
+src/Workbench.Editor/Snap/SheetView.SnapWinner.cs,408,12225,GeometryDraft,"One method owns the snap. Click, move, box, and arc call it.",1,SheetView
+src/Workbench.Editor/Tool/MainWindow.ToolArm.cs,43,943,GeometryDraft,Linear tool arm sets the armed tool and starts a new draft,1,MainWindow
+src/Workbench.Editor/Tool/MainWindow.ToolDisarm.cs,53,1176,GeometryDraft,Esc while armed disarms the tool and drops the draft,1,MainWindow
+src/Workbench.Editor/Tool/MainWindow.ToolPick.cs,253,6882,GeometryDraft,The Linear button opens a pick of the default linear tool then custom linear tools by name; Cancel leaves the tool that was already armed and writes nothing,1,MainWindow
+src/Workbench.Editor/Tool/SheetView.GeometryDraftKind.cs,26,536,GeometryDraft,Freehand and Box set the draft kind and drop the open points; the tool stays armed,1,SheetView
+src/Workbench.Editor/Tree/SlotTreeView.Align.cs,143,4086,Slot pin,,1,SlotTreeView
+src/Workbench.Editor/Tree/SlotTreeView.Drag.cs,742,19464,Slot drag,,1,SlotTreeView
+src/Workbench.Editor/Tree/SlotTreeView.Edit.cs,182,4585,Slot folder edit,,1,SlotTreeView
+src/Workbench.Editor/Tree/SlotTreeView.Hover.cs,157,3995,Slot hover,,1,SlotTreeView
+src/Workbench.Editor/Tree/SlotTreeView.cs,325,7231,Slot tree,,1,SlotTreeView
+src/Workbench.Editor/Tree/SlotTreeView.xaml,80,4385,Slot tree,,1,SlotTreeView
+src/Workbench.Editor/Tree/ToolRow.cs,137,3753,Tool row,,1,
+src/Workbench.Editor/View/InvertPage.cs,105,2878,Invert toggle,,1,MainWindow
+src/Workbench.Editor/Workbench.Editor.csproj,47,1836,,,1,
+src/Workbench.Raster/Program.cs,11,181,Raster process,,1,
+src/Workbench.Raster/Workbench.Raster.csproj,28,1088,Raster console exe,,1,

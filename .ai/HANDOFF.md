@@ -157,7 +157,7 @@ Preference key `custom-tool-tab` stores the last selected tab id. A missing key 
 
 ## Packet
 
-- One class owns the tool-row indent-slot start mark and the Properties context menu. Templates, the right panel, and the page tree call it. Overlay rows are unchanged.
-- ToolRow fills the indent slot and attaches Properties. FillInstanceColumns no longer builds the instance start mark. The factory default does not offer Properties outside the Defaults tab.
-- Files: src/Workbench.Editor/Tree/ToolRow.cs, src/Workbench.Editor/MainWindow.Templates.cs, src/Workbench.Editor/MainWindow.CustomTools.cs, src/Workbench.Editor/MainWindow.PageTree.Instance.Mark.cs, src/Workbench.Editor/MainWindow.PageTree.Menu.cs, src/Workbench.Editor/MainWindow.PageTree.OverlaySlot.cs, files.csv, .ai/HANDOFF.md, .ai/STATUS.md
+- Create the master cleanup plan and an empty report file. Add Concerns and Partial columns to files.csv. Add a minimal free-Roslyn metrics tool that writes .ai/metrics.json. No scan is run.
+- .ai/CLEANUP-PLAN.md locks the seven scans. Results go in .ai/CLEANUP-REPORT.md, which is a one-line header. files.csv header is Path,Lines,Size,Owns,Job,Concerns,Partial. Concerns is 1. Partial names the known partial type. tools/Metrics owns the metrics write. Callers: none. It builds. It was not run.
+- Files: .ai/CLEANUP-PLAN.md, .ai/CLEANUP-REPORT.md, files.csv, AGENTS.md, tools/Metrics/Metrics.csproj, tools/Metrics/Program.cs, .ai/STATUS.md, .ai/HANDOFF.md
 - Deviation: none

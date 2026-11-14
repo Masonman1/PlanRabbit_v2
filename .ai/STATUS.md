@@ -1,4 +1,4 @@
-Last completed: One class owns the tool-row indent-slot start mark and the Properties context menu. Templates, the right panel, and the page tree call it. Overlay rows are unchanged.
+Last completed: Create the master cleanup plan and an empty report file. Add Concerns and Partial columns to files.csv. Add a minimal free-Roslyn metrics tool that writes .ai/metrics.json. No scan is run.
 Next allowed: wait for Jim
-Files: src/Workbench.Editor/Tree/ToolRow.cs, src/Workbench.Editor/MainWindow.Templates.cs, src/Workbench.Editor/MainWindow.CustomTools.cs, src/Workbench.Editor/MainWindow.PageTree.Instance.Mark.cs, src/Workbench.Editor/MainWindow.PageTree.Menu.cs, src/Workbench.Editor/MainWindow.PageTree.OverlaySlot.cs, files.csv, .ai/HANDOFF.md, .ai/STATUS.md
+Files: .ai/CLEANUP-PLAN.md, .ai/CLEANUP-REPORT.md, files.csv, AGENTS.md, tools/Metrics/Metrics.csproj, tools/Metrics/Program.cs, .ai/STATUS.md, .ai/HANDOFF.md
 Deviation: none
