@@ -292,27 +292,14 @@ public partial class MainWindow
         if (sender is not Button button || button.Tag is not PageTreeNode node)
             return;
 
-        if (!_overlayNodes.ContainsKey(node))
+        if (!_overlayNodes.TryGetValue(node, out var info))
             return;
 
         ShowParentPage(node);
-        var menu = new ContextMenu
-        {
-            PlacementTarget = button,
-            Placement = PlacementMode.Bottom
-        };
-        foreach (var choice in OverlayColors)
-        {
-            var item = new MenuItem
-            {
-                Header = choice.Name,
-                Tag = choice.Hex
-            };
-            item.Click += (_, _) => ApplyOverlayColor(node, choice.Hex);
-            menu.Items.Add(item);
-        }
+        var owner = Window.GetWindow(button) ?? this;
+        if (ColorDialog.TryPick(owner, info.Color, out var hex))
+            ApplyOverlayColor(node, hex);
 
-        menu.IsOpen = true;
         e.Handled = true;
     }
 
@@ -459,16 +446,6 @@ public partial class MainWindow
         return false;
     }
 
-    private static readonly OverlayColor[] OverlayColors =
-    {
-        new("Red", "#C00000"),
-        new("Green", "#0A7A0A"),
-        new("Blue", "#0047AB"),
-        new("Orange", "#D45500"),
-        new("Magenta", "#A000A0"),
-        new("Cyan", "#007A8A")
-    };
-
     private sealed class OverlayNodeInfo
     {
         public string Id { get; init; } = "";
@@ -482,12 +459,5 @@ public partial class MainWindow
         public Button? Swatch { get; set; }
 
         public ToggleButton? VisibleToggle { get; set; }
-    }
-
-    private sealed class OverlayColor(string name, string hex)
-    {
-        public string Name { get; } = name;
-
-        public string Hex { get; } = hex;
     }
 }

@@ -1,5 +1,6 @@
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Input;
 using Workbench.Data;
 using Workbench.Domain;
 
@@ -111,6 +112,15 @@ public partial class FormDialog : Window
         Write(AppCatalog.ScaffoldIncludeOnProposal, IncludeBox.IsChecked == true ? "1" : "0");
         Write(AppCatalog.ScaffoldIsAlternate, AlternateBox.IsChecked == true ? "1" : "0");
         DialogResult = true;
+    }
+
+    private void ColorClick(object sender, MouseButtonEventArgs e)
+    {
+        e.Handled = true;
+        if (!ColorDialog.TryPick(this, ColorBox.Text, out var hex))
+            return;
+
+        ColorBox.Text = hex;
     }
 
     private string Read(string key)

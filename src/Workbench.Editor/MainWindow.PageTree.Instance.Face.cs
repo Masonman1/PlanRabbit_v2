@@ -83,23 +83,11 @@ public partial class MainWindow
         if (instance.Id.Length == 0)
             return;
 
-        var menu = new ContextMenu
-        {
-            PlacementTarget = target,
-            Placement = PlacementMode.Bottom
-        };
-        foreach (var choice in OverlayColors)
-        {
-            var item = new MenuItem
-            {
-                Header = choice.Name,
-                Tag = choice.Hex
-            };
-            item.Click += (_, _) => ApplyInstanceColor(instance, choice.Hex);
-            menu.Items.Add(item);
-        }
+        var owner = Window.GetWindow(target) ?? this;
+        if (!ColorDialog.TryPick(owner, instance.Color, out var hex))
+            return;
 
-        menu.IsOpen = true;
+        ApplyInstanceColor(instance, hex);
     }
 
     private void ApplyInstanceColor(GeometryInstance instance, string color)

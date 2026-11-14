@@ -40,7 +40,9 @@
         <TextBox x:Name="ColorBox"
                  Grid.Row="1"
                  Grid.Column="1"
-                 Margin="0,4" />
+                 Margin="0,4"
+                 IsReadOnly="True"
+                 PreviewMouseLeftButtonDown="ColorClick" />
 
         <TextBlock x:Name="TakeoffCaption"
                    Grid.Row="2"
