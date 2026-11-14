@@ -1,7 +1,6 @@
 using System.Windows;
 using System.Windows.Input;
 using System.Windows.Media;
-using Workbench.Data;
 using Workbench.Domain;
 
 namespace Workbench.Editor;
@@ -112,7 +111,7 @@ public partial class SheetView
     {
         var style = new DashStyle(new DoubleCollection { DashOn / scale, DashOff / scale }, 0);
         style.Freeze();
-        var pen = new Pen(Brushes.Orange, new AppPreference().ReadLineWidth() / scale) { DashStyle = style };
+        var pen = new Pen(Brushes.Orange, 1 / scale) { DashStyle = style };
         pen.Freeze();
         return pen;
     }

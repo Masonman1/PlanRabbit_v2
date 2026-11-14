@@ -45,7 +45,7 @@ public partial class SheetView
         pen.Freeze();
         PaintWalk(drawingContext, pen, DraftStroke());
 
-        var markPen = new Pen(Brushes.Black, new AppPreference().ReadLineWidth() / scale);
+        var markPen = new Pen(Brushes.Black, 1 / scale);
         markPen.Freeze();
         var size = VertexSquareViewPixels / scale;
         var half = size / 2;
@@ -79,7 +79,7 @@ public partial class SheetView
 
         var scale = ViewScale();
 
-        var markPen = new Pen(Brushes.Black, new AppPreference().ReadLineWidth() / scale);
+        var markPen = new Pen(Brushes.Black, 1 / scale);
         markPen.Freeze();
         var size = VertexSquareViewPixels / scale;
         var half = size / 2;

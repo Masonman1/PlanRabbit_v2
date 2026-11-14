@@ -157,6 +157,6 @@ Preference key `custom-tool-tab` stores the last selected tab id. A missing key 
 
 ## Packet
 
-- Line width is zoom-invariant; max 16. The slider maximum is 16. Preference read and write no longer clamp line-width at 8. Stroke, point-border, and hover pens use line-width divided by ViewScale. A slider change still writes the key and calls RepaintSections.
-- Files: src/Workbench.Editor/Settings/SettingsView.xaml, src/Workbench.Data/AppPreference.cs, src/Workbench.Editor/Paint/SheetView.PaintSections.cs, src/Workbench.Editor/Paint/SheetView.PaintDraft.cs, src/Workbench.Editor/Paint/SheetView.PaintHover.cs, src/Workbench.Editor/Paint/SheetView.PaintVertices.cs, files.csv, .ai/STATUS.md, .ai/HANDOFF.md
+- Line Width applies only to the stroke. Committed section pens and the draft stroke pen stay line-width divided by ViewScale. Green guidelines stay on that same stroke width. Point-border pens and the hover highlight stay 1 divided by ViewScale.
+- Files: src/Workbench.Editor/Paint/SheetView.PaintVertices.cs, src/Workbench.Editor/Paint/SheetView.PaintHover.cs, src/Workbench.Editor/Paint/SheetView.PaintDraft.cs, files.csv, .ai/STATUS.md, .ai/HANDOFF.md
 - Deviation: none
