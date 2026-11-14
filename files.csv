@@ -149,7 +149,7 @@ src/Workbench.Editor/MainWindow.PageTree.Search.cs,54,1318,Page tree search,,1,M
 src/Workbench.Editor/MainWindow.PageTree.Select.cs,299,7818,,,1,MainWindow
 src/Workbench.Editor/MainWindow.PageTree.TabView.cs,326,9242,,,1,MainWindow
 src/Workbench.Editor/MainWindow.PageTree.cs,81,1796,Page,Split MainWindow.PageTree.cs by concern. No behavior changes.,1,MainWindow
-src/Workbench.Editor/MainWindow.Properties.cs,209,6460,Properties,Shows and hides Advanced and Form builder and restores the previous ribbon tab,1,MainWindow
+src/Workbench.Editor/MainWindow.Properties.cs,182,5582,Properties,Shows and hides Advanced and Form builder and restores the previous ribbon tab,1,MainWindow
 src/Workbench.Editor/MainWindow.StatusBar.cs,143,4529,Job,OK closes New Job after the folder is created.,1,MainWindow
 src/Workbench.Editor/MainWindow.Summary.cs,150,4267,Summary list,,1,MainWindow
 src/Workbench.Editor/MainWindow.Tabs.Drag.cs,215,5975,sheet-tab reorder,,1,MainWindow
@@ -262,7 +262,7 @@ src/Workbench.Editor/Snap/SheetView.SnapEdge.cs,83,2110,GeometrySection,A rubber
 src/Workbench.Editor/Snap/SheetView.SnapWinner.cs,408,12225,GeometryDraft,"One method owns the snap. Click, move, box, and arc call it.",1,SheetView
 src/Workbench.Editor/Tool/MainWindow.ToolArm.cs,43,943,GeometryDraft,Linear tool arm sets the armed tool and starts a new draft,1,MainWindow
 src/Workbench.Editor/Tool/MainWindow.ToolDisarm.cs,53,1176,GeometryDraft,Esc while armed disarms the tool and drops the draft,1,MainWindow
-src/Workbench.Editor/Tool/MainWindow.ToolPick.cs,248,6562,GeometryDraft,The Linear button opens a pick of the default linear tool then custom linear tools by name; Cancel leaves the tool that was already armed and writes nothing,1,MainWindow
+src/Workbench.Editor/Tool/MainWindow.ToolPick.cs,216,5647,GeometryDraft,The Linear button opens a pick of the default linear tool then custom linear tools by name; Cancel leaves the tool that was already armed and writes nothing,1,MainWindow
 src/Workbench.Editor/Tool/SheetView.GeometryDraftKind.cs,26,536,GeometryDraft,Freehand and Box set the draft kind and drop the open points; the tool stays armed,1,SheetView
 src/Workbench.Editor/Tree/SlotTreeView.Align.cs,143,4086,Slot pin,,1,SlotTreeView
 src/Workbench.Editor/Tree/SlotTreeView.Drag.cs,742,19464,Slot drag,,1,SlotTreeView

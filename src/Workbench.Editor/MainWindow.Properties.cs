@@ -40,7 +40,6 @@ public partial class MainWindow
         if (ToolIsArmed())
         {
             RevealPropertyTabs();
-            ShowPropertyForm();
             return;
         }
 
@@ -50,7 +49,6 @@ public partial class MainWindow
             return;
 
         RevealPropertyTabs();
-        ShowPropertyForm();
     }
 
     private void PropertiesRibbonChanged(object sender, SelectionChangedEventArgs e)
@@ -93,31 +91,6 @@ public partial class MainWindow
 
         AdvancedRibbonTab.Visibility = Visibility.Visible;
         FormBuilderRibbonTab.Visibility = Visibility.Visible;
-    }
-
-    private void ShowPropertyForm()
-    {
-        IReadOnlyList<PropertyKey> keys;
-        Dictionary<string, AppCatalog.ScaffoldBag> bag;
-        var refusal = "";
-        try
-        {
-            var catalog = new AppCatalog();
-            keys = catalog.LoadScaffoldingProperties();
-            bag = catalog.LoadScaffoldBag();
-        }
-        catch (Exception error) when (error is InvalidOperationException
-            or IOException
-            or ArgumentException
-            or DbException)
-        {
-            keys = Array.Empty<PropertyKey>();
-            bag = new Dictionary<string, AppCatalog.ScaffoldBag>(StringComparer.Ordinal);
-            refusal = error.Message;
-        }
-
-        var values = PropertyValues(keys, bag);
-        FormDialog.Show(this, FormOrder(keys), values, refusal);
     }
 
     private void ShowPropertySurface()

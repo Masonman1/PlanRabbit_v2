@@ -1,4 +1,4 @@
-Last completed: Unused Assembly/Item/write and dialog surface deleted.
+Last completed: Color from Form on Linear arm wired to instance paint
 Next allowed: wait for Jim
-Files: src/Workbench.Data/Assembly.Write.cs, src/Workbench.Data/Item.Write.cs, src/Workbench.Editor/Catalog/AddProperty.cs, src/Workbench.Editor/Catalog/CopyTool.cs, files.csv, .ai/STATUS.md, .ai/HANDOFF.md
+Files: src/Workbench.Editor/Tool/MainWindow.ToolPick.cs, src/Workbench.Editor/MainWindow.Properties.cs, files.csv, .ai/STATUS.md, .ai/HANDOFF.md
 Deviation: none

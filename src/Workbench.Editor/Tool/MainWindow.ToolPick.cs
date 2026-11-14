@@ -1,5 +1,3 @@
-using System.Data.Common;
-using System.IO;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
@@ -21,41 +19,11 @@ public partial class MainWindow
         if (chosen is null)
             return;
 
-        var instance = WriteArmedInstance(chosen);
+        var instance = CreateToolInstance(chosen);
         if (instance is null)
             return;
 
         Sheet.Arm(instance);
-    }
-
-    private GeometryInstance? WriteArmedInstance(ToolTemplate chosen)
-    {
-        if (!JobStore.IsOpen || string.IsNullOrWhiteSpace(JobStore.OpenFolder))
-            return null;
-
-        var toolId = LinearToolList.IsDefault(chosen) || string.IsNullOrEmpty(chosen.Id)
-            ? LinearToolId
-            : chosen.Id;
-        var instance = new GeometryInstance
-        {
-            Id = Guid.NewGuid().ToString("D"),
-            ToolId = toolId
-        };
-
-        try
-        {
-            var path = Path.Combine(JobStore.OpenFolder, "project.sqlite");
-            new GeometryStore(path).WriteInstance(instance);
-        }
-        catch (Exception error) when (error is InvalidOperationException
-            or IOException
-            or ArgumentException
-            or DbException)
-        {
-            return null;
-        }
-
-        return instance;
     }
 }
 
