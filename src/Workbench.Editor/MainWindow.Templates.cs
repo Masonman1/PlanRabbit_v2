@@ -204,12 +204,13 @@ public partial class MainWindow
         if (item is null || item.Header is TextBox)
             return;
 
+        var source = e.OriginalSource as DependencyObject;
         var atMouse = e.ChangedButton == MouseButton.Right;
-        e.Handled = true;
-        if (!atMouse && EditDefaultTool(item, e.OriginalSource as DependencyObject))
+        if (atMouse && item.Content is SlotTreeView tree && tree.HitItem(source) is not null)
             return;
 
-        if (atMouse && OfferCustomToolProperties(item, e.OriginalSource as DependencyObject))
+        e.Handled = true;
+        if (!atMouse && EditDefaultTool(item, source))
             return;
 
         Dispatcher.BeginInvoke(new Action(() =>
@@ -379,6 +380,7 @@ public partial class MainWindow
         var defaults = tab.IsDefaults;
         var tree = new SlotTreeView();
         FillTemplateTree(tree, tab.Items);
+        tree.PreviewMouseRightButtonUp += TemplateTreeRightClick;
         if (!defaults)
         {
             tree.Moved += TemplateItemsMoved;
@@ -550,6 +552,23 @@ public partial class MainWindow
 
         node.Name = tool.Name ?? "";
         return true;
+    }
+
+    private void TemplateTreeRightClick(object sender, MouseButtonEventArgs e)
+    {
+        if (sender is not SlotTreeView tree)
+            return;
+
+        var source = e.OriginalSource as DependencyObject;
+        if (tree.HitItem(source) is null)
+            return;
+
+        var tab = TemplateTabFrom(source);
+        if (tab is null || !ReferenceEquals(tab.Content, tree))
+            return;
+
+        e.Handled = true;
+        OfferCustomToolProperties(tab, source);
     }
 
     private bool OfferCustomToolProperties(TabItem tab, DependencyObject? source)
