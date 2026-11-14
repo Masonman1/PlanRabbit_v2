@@ -157,6 +157,6 @@ Preference key `custom-tool-tab` stores the last selected tab id. A missing key 
 
 ## Packet
 
-- Scan for Copied helper. Append findings only.
+- Scan for Owner-column drift. Append findings only.
 - Files: .ai/CLEANUP-REPORT.md, .ai/STATUS.md, .ai/HANDOFF.md
 - Deviation: none

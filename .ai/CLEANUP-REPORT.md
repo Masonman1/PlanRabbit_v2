@@ -229,3 +229,37 @@ src/Workbench.Editor/Select/SheetView.GeometryPointInsert.cs InstanceForInsert c
 src/Workbench.Editor/Select/SheetView.GeometrySectionMove.cs MoveFinite copies the two-value finite check.
 src/Workbench.Editor/Select/SheetView.GeometryVertexDrag.cs Finite copies the two-value finite check.
 src/Workbench.Editor/Select/SheetView.GeometryVertexDrag.cs InstanceForDrag copies the instance lookup by stored section.
+
+## Owner-column drift
+
+src/Workbench.Data/Ingest.CopyPdf.cs The Owns cell is Page, and the file owns copying source PDFs into the plans folder.
+src/Workbench.Data/Ingest.SplitBookmarks.cs The Owns cell is Page, and the file owns splitting one multi-page PDF into sheet-range PDFs from bookmarks.
+src/Workbench.Editor/Guide/SheetView.GeometryGuide.cs The Owns cell is GeometrySection, and the file owns guideline dwell.
+src/Workbench.Editor/Guide/SheetView.GeometryGuideLock.cs The Owns cell is GeometryDraft, and the file owns the guide-lock meeting on a guideline axis.
+src/Workbench.Editor/Icons/Scaled16.png The Owns cell is Child and summary faces, and the file is the page-row scale badge.
+src/Workbench.Editor/Job/NewJob.AddStore.cs The Owns cell is Job, and the file owns registering a store folder from New Job.
+src/Workbench.Editor/List/ListArmInstance.cs The Owns cell is GeometryDraft, and the file owns arming an instance from a list-row click.
+src/Workbench.Editor/List/ListOpenSheet.cs The Owns cell is GeometryInstance, and the file owns the instance-sheet window opened from a list row.
+src/Workbench.Editor/List/ListRowFormat.cs The Owns cell is Page, and the file owns list-row length, swatch, and icon formatting.
+src/Workbench.Editor/List/MainWindow.PageList.cs The Owns cell is GeometrySection, and the file owns the page list of instances.
+src/Workbench.Editor/MainWindow.StatusBar.cs The Owns cell is Job, and the file owns the status-bar scale caption and the freehand, box, snap, and ortho toggles.
+src/Workbench.Editor/MainWindow.xaml The Owns cell is Page, and the file owns the editor window shell.
+src/Workbench.Editor/Page/Legend.cs The Owns cell is Page, and the file owns the on-sheet legend.
+src/Workbench.Editor/Page/PageFitPan.cs The Owns cell is Page, and the file owns fit and pan of the page raster.
+src/Workbench.Editor/Page/SheetView.LegendToggle.cs The Owns cell is Page, and the file owns the legend on/off toggle.
+src/Workbench.Editor/Page/SheetView.PageOpen.cs The Owns cell is GeometryStore.LoadPage, and the file owns loading stored sections onto the sheet.
+src/Workbench.Editor/Page/TitleBand.cs The Owns cell is Page, and the file owns title-band framing of the lower-right quadrant.
+src/Workbench.Editor/Paint/SheetView.Crosshair.cs The Owns cell is GeometryDraft, and the file owns the crosshair that follows the pointer.
+src/Workbench.Editor/Paint/SheetView.MeasureCard.cs The Owns cell is GeometryDraft, and the file owns the measure card.
+src/Workbench.Editor/Paste/CopyDialog.cs The Owns cell is GeometryInstance, and the file owns the copy dialog.
+src/Workbench.Editor/Paste/SheetView.GeometryPasteNew.cs The Owns cell is GeometryStore.WriteInstance, and the file owns new-instance paste.
+src/Workbench.Editor/Paste/SheetView.GeometryPasteSame.cs The Owns cell is GeometryStore.WriteSection, and the file owns same-instance paste.
+src/Workbench.Editor/Properties/InstanceSheet.Length.cs The Owns cell is GeometryBag, and the file owns the instance-sheet length row.
+src/Workbench.Editor/Record/SheetView.GeometryFinishClick.cs The Owns cell is GeometryStore.WriteSection, and the file owns the finish gesture.
+src/Workbench.Editor/Scale/SheetView.ScaleStore.cs The Owns cell is Page rate store, and the file owns applying a scale preset.
+src/Workbench.Editor/Select/SheetView.GeometryDeleteKey.cs The Owns cell is GeometryStore.DeleteSection, and the file owns the Delete-key gesture.
+src/Workbench.Editor/Snap/SheetView.Snap.cs The Owns cell is GeometrySection, and the file owns the vertex-snap switch.
+src/Workbench.Editor/Snap/SheetView.SnapCrossing.cs The Owns cell is GeometrySection, and the file owns crossing snap.
+src/Workbench.Editor/Snap/SheetView.SnapEdge.cs The Owns cell is GeometrySection, and the file owns edge snap.
+src/Workbench.Editor/Snap/SheetView.SnapWinner.cs The Owns cell is GeometryDraft, and the file owns the snap winner.
+src/Workbench.Editor/Tool/MainWindow.ToolPick.cs The Owns cell is GeometryDraft, and the file owns the linear tool pick.
