@@ -157,7 +157,6 @@ Preference key `custom-tool-tab` stores the last selected tab id. A missing key 
 
 ## Packet
 
-- Scan for Dead code. Append findings only.
-- Findings appended for unused methods and fields in AppCatalog.Items.cs, AppCatalog.Keys.cs, AppCatalog.Project.cs, AppCatalog.Scaffold.cs, AppCatalog.Tools.cs, AppStore.Registry.cs, Assembly.Write.cs, Item.Write.cs, JobStore.WriteBag.cs, PageGroup.Move.cs, GeometryInstance.cs, Store.cs, AddProperty.cs, CopyTool.cs, SaveDefaultTool.cs, SheetView.GeometryGuide.cs, LastPage.cs, ListArmInstance.cs, MainWindow.PageTree.Open.cs, SheetView.PageTransform.cs, SheetView.GeometryFinishClick.cs, SheetView.RecordingState.cs, and MainWindow.ToolArm.cs.
-- Files: .ai/CLEANUP-REPORT.md, .ai/STATUS.md, .ai/HANDOFF.md, .ai/metrics.json
+- Metrics tool now performs a real free-Roslyn walk of src/ and writes findings.
+- Files: tools/Metrics/Program.cs, tools/Metrics/Metrics.csproj, .ai/STATUS.md, .ai/HANDOFF.md
 - Deviation: none
