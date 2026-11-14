@@ -157,6 +157,6 @@ Preference key `custom-tool-tab` stores the last selected tab id. A missing key 
 
 ## Packet
 
-- Guidelines are exempt from Line Width. They stay a fixed view-pixel thickness (1 / ViewScale()). Line Width continues to apply only to the takeoff stroke (committed and draft).
-- Files: src/Workbench.Editor/Paint/SheetView.PaintDraft.cs, files.csv, .ai/STATUS.md, .ai/HANDOFF.md
+- Marching ants (the selection dash) are constant in view pixels, independent of zoom. Dash lengths and the march pen thickness are compensated so the on-screen pattern does not change with zoom. Line Width continues to apply only to the solid stroke.
+- Files: src/Workbench.Editor/Paint/SheetView.PaintSections.cs, files.csv, .ai/STATUS.md, .ai/HANDOFF.md
 - Deviation: none

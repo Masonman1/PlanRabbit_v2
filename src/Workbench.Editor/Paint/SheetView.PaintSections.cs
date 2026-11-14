@@ -37,6 +37,7 @@ public partial class SheetView
         NotePaintedHover();
         var scale = ViewScale();
         var width = new AppPreference().ReadLineWidth() / scale;
+        var marchWidth = 1 / scale;
         var plain = new Pen(Brushes.Black, width);
         plain.Freeze();
         var chosen = new Pen(Brushes.Green, width);
@@ -45,7 +46,7 @@ public partial class SheetView
         DashStyle? marching = null;
         if (march)
         {
-            marching = MarchingDash(scale);
+            marching = MarchingDash(scale, marchWidth);
         }
 
         foreach (var section in Sections)
@@ -61,7 +62,7 @@ public partial class SheetView
             if (!Selection.Contains(section))
                 pen = ink is null ? plain : InkPen(ink, width);
             else if (marching is DashStyle dash)
-                pen = MarchPen(section, dash, width);
+                pen = MarchPen(section, dash, marchWidth);
             else
                 pen = ink is null ? chosen : InkPen(ink, width);
 
@@ -89,12 +90,12 @@ public partial class SheetView
         DriveMarch(march);
     }
 
-    private static DashStyle MarchingDash(double scale)
+    private static DashStyle MarchingDash(double scale, double thickness)
     {
-        var dash = DashOn / scale;
-        var gap = DashOff / scale;
+        var dash = DashOn / scale / thickness;
+        var gap = DashOff / scale / thickness;
         var period = dash + gap;
-        var offset = (Environment.TickCount64 / 1000.0) * (48 / scale) % period;
+        var offset = (Environment.TickCount64 / 1000.0) * (48 / scale / thickness) % period;
         if (offset < 0)
             offset += period;
 
