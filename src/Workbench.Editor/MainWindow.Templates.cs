@@ -206,6 +206,9 @@ public partial class MainWindow
 
         var atMouse = e.ChangedButton == MouseButton.Right;
         e.Handled = true;
+        if (!atMouse && EditDefaultTool(item, e.OriginalSource as DependencyObject))
+            return;
+
         Dispatcher.BeginInvoke(new Action(() =>
         {
             if (item.Header is TextBox)
@@ -515,6 +518,73 @@ public partial class MainWindow
             return parent;
 
         return left.SortOrder.CompareTo(right.SortOrder);
+    }
+
+    private bool EditDefaultTool(TabItem tab, DependencyObject? source)
+    {
+        if (TemplateTabs.Visibility != Visibility.Visible || !IsDefaultsTab(tab))
+            return false;
+
+        if (!ReferenceEquals(TemplateTabs.SelectedItem, tab))
+            return false;
+
+        var node = TemplateToolRow(source);
+        if (node is null || node.Folder || node.Tag is not ToolTemplate tool || tool.IsDefault == 0)
+            return false;
+
+        IReadOnlyList<PropertyKey> keys;
+        Dictionary<string, string> values;
+        var refusal = "";
+        try
+        {
+            var catalog = new AppCatalog();
+            keys = catalog.LoadScaffoldingProperties();
+            var text = catalog.ReadFormText(tool.Id);
+            values = new Dictionary<string, string>(StringComparer.Ordinal);
+            foreach (var key in keys)
+                values[key.Key] = text.TryGetValue(key.Key, out var value) ? value ?? "" : "";
+
+            var toolName = (tool.Name ?? "").Trim();
+            if (toolName.Length > 0)
+                values[AppCatalog.ScaffoldName] = toolName;
+        }
+        catch (Exception error) when (TemplateCatalogFault(error))
+        {
+            keys = Array.Empty<PropertyKey>();
+            values = new Dictionary<string, string>(StringComparer.Ordinal);
+            refusal = error.Message;
+        }
+
+        if (!FormDialog.Show(this, FormOrder(keys), values, refusal))
+            return true;
+
+        try
+        {
+            new AppCatalog().SaveToolBag(tool, values);
+        }
+        catch (Exception error) when (TemplateCatalogFault(error))
+        {
+            return true;
+        }
+
+        node.Name = tool.Name ?? "";
+        return true;
+    }
+
+    private static SlotItem? TemplateToolRow(DependencyObject? source)
+    {
+        while (source is not null)
+        {
+            if (source is FrameworkElement element && element.DataContext is SlotItem item)
+                return item;
+
+            if (source is Visual || source is System.Windows.Media.Media3D.Visual3D)
+                source = VisualTreeHelper.GetParent(source);
+            else
+                source = LogicalTreeHelper.GetParent(source);
+        }
+
+        return null;
     }
 
     private static bool IsDefaultsTab(TabItem item)

@@ -117,32 +117,7 @@ public partial class MainWindow
         }
 
         var values = PropertyValues(keys, bag);
-        if (!FormDialog.Show(this, FormOrder(keys), values, refusal))
-            return;
-
-        try
-        {
-            var catalog = new AppCatalog();
-            var stored = catalog.LoadScaffoldBag();
-            foreach (var pair in values)
-            {
-                if (!stored.TryGetValue(pair.Key, out var row))
-                {
-                    row = new AppCatalog.ScaffoldBag();
-                    stored[pair.Key] = row;
-                }
-
-                row.Value = pair.Value;
-            }
-
-            catalog.SaveToolBag(stored);
-        }
-        catch (Exception error) when (error is InvalidOperationException
-            or IOException
-            or ArgumentException
-            or DbException)
-        {
-        }
+        FormDialog.Show(this, FormOrder(keys), values, refusal);
     }
 
     private void ShowPropertySurface()

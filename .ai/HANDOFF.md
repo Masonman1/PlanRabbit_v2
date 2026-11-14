@@ -157,7 +157,7 @@ Preference key `custom-tool-tab` stores the last selected tab id. A missing key 
 
 ## Packet
 
-- Preference show-defaults-tab is off by default. Missing or any text other than 1 means off, and a missing key does not insert a row. The Templates ribbon Defaults toggle writes 1 or 0 through AppPreference. When the key is 1, ApplyTemplateTabs shows the Defaults tab. That tab cannot be renamed or deleted and shows the factory Linear default. When the key is 0 the tab is not shown. The right-panel ComboBox still omits it.
-- Apply point is ApplyTemplateTabs in MainWindow.Templates.cs. ShowDefaultsTabClick calls AppPreference.WriteShowDefaultsTab and then ApplyTemplateTabs.
-- Files: src/Workbench.Editor/MainWindow.xaml, src/Workbench.Editor/MainWindow.Templates.cs, src/Workbench.Data/AppCatalog.cs, src/Workbench.Data/AppPreference.cs, SCHEMA.md, files.csv, .ai/HANDOFF.md, .ai/STATUS.md
+- While the Defaults tab is visible, a double-click on one of its tool rows opens FormDialog pre-filled from that default. Confirm calls AppCatalog.SaveToolBag, which writes the new name and bag values on that same ToolTemplate row and leaves IsDefault at 1. An empty name becomes the factory name. Cancel writes nothing. Existing custom tools and instances are not rewritten.
+- Apply point is EditDefaultTool in MainWindow.Templates.cs. SaveToolBag refuses a default write unless that method is the caller. ShowPropertyForm and AdvancedView.ApplyDetail no longer write the default.
+- Files: src/Workbench.Editor/MainWindow.Templates.cs, src/Workbench.Editor/MainWindow.Properties.cs, src/Workbench.Editor/Properties/AdvancedView.xaml.cs, src/Workbench.Data/AppCatalog.Scaffold.cs, SCHEMA.md, files.csv, .ai/HANDOFF.md, .ai/STATUS.md
 - Deviation: none

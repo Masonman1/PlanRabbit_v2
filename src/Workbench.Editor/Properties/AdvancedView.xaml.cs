@@ -1,6 +1,4 @@
 using System.ComponentModel;
-using System.Data.Common;
-using System.IO;
 using System.Windows;
 using System.Windows.Controls;
 using Workbench.Data;
@@ -82,43 +80,13 @@ public partial class AdvancedView : UserControl
         if (_showing || _detailKey.Length == 0)
             return;
 
-        Dictionary<string, AppCatalog.ScaffoldBag> bag;
-        try
-        {
-            bag = new AppCatalog().LoadScaffoldBag();
-        }
-        catch (Exception error) when (error is InvalidOperationException
-            or IOException
-            or ArgumentException
-            or DbException)
-        {
-            return;
-        }
-
-        if (!bag.TryGetValue(_detailKey, out var row))
-            return;
-
-        row.Unit = UnitBox.Text ?? "";
-        row.FormVisibility = FormVisibilityBox.IsChecked == true;
-        try
-        {
-            new AppCatalog().SaveToolBag(bag);
-        }
-        catch (Exception error) when (error is InvalidOperationException
-            or IOException
-            or ArgumentException
-            or DbException)
-        {
-            return;
-        }
-
         foreach (var item in _rows)
         {
             if (!string.Equals(item.Key, _detailKey, StringComparison.Ordinal))
                 continue;
 
-            item.Unit = row.Unit;
-            item.FormVisibility = row.FormVisibility;
+            item.Unit = UnitBox.Text ?? "";
+            item.FormVisibility = FormVisibilityBox.IsChecked == true;
             break;
         }
     }

@@ -84,16 +84,70 @@ public partial class AppCatalog
         return text;
     }
 
-    public void SaveToolBag(IReadOnlyDictionary<string, ScaffoldBag> rows)
+    public void SaveToolBag(ToolTemplate tool, IReadOnlyDictionary<string, string> values)
     {
-        if (rows is null)
-            throw new ArgumentNullException(nameof(rows));
+        if (values is null)
+            throw new ArgumentNullException(nameof(values));
+
+        if (!FromDefaultsForm())
+            throw new InvalidOperationException("ToolTemplate default is closed.");
+
+        if (tool is null || tool.IsDefault == 0 || string.IsNullOrEmpty(tool.Id))
+            throw new InvalidOperationException("ToolTemplate default is closed.");
 
         using var connection = Open();
         using var transaction = connection.BeginTransaction();
+        var stored = connection.QuerySingleOrDefault<ToolTemplate>(
+            """
+            SELECT Id, Kind, Name, SourceId, IsDefault
+            FROM ToolTemplate
+            WHERE Id = @Id
+            """,
+            new { tool.Id },
+            transaction);
+        if (stored is null || stored.IsDefault == 0)
+        {
+            transaction.Rollback();
+            throw new InvalidOperationException("ToolTemplate default is closed.");
+        }
+
+        values.TryGetValue(ScaffoldName, out var entered);
+        var typed = (entered ?? "").Trim();
+        var name = typed.Length == 0 ? FactoryName(stored.Kind) : typed;
+        if (name.Length == 0)
+        {
+            transaction.Rollback();
+            throw new InvalidOperationException("ToolTemplate default is closed.");
+        }
+
+        var updated = connection.Execute(
+            """
+            UPDATE ToolTemplate
+            SET Name = @Name
+            WHERE Id = @Id AND IsDefault <> 0
+            """,
+            new { Name = name, stored.Id },
+            transaction);
+        if (updated == 0)
+        {
+            transaction.Rollback();
+            throw new InvalidOperationException("ToolTemplate default is closed.");
+        }
+
+        var bag = ReadScaffoldBag(connection, transaction, stored.Id);
         foreach (var seed in Seeds())
         {
-            rows.TryGetValue(seed.Key, out var row);
+            ScaffoldBag row;
+            if (bag.TryGetValue(seed.Key, out var text) && TryUnpack(text, out var unpacked))
+                row = unpacked;
+            else
+                row = new ScaffoldBag();
+
+            if (string.Equals(seed.Key, ScaffoldName, StringComparison.Ordinal))
+                row.Value = name;
+            else if (values.TryGetValue(seed.Key, out var edited))
+                row.Value = edited ?? "";
+
             connection.Execute(
                 """
                 INSERT INTO ToolBag (ToolId, PropertyKey, Value)
@@ -102,7 +156,7 @@ public partial class AppCatalog
                 """,
                 new
                 {
-                    ToolId = ToolTemplate.LinearDefaultId,
+                    ToolId = stored.Id,
                     PropertyKey = seed.Key,
                     Value = Pack(row)
                 },
@@ -110,6 +164,45 @@ public partial class AppCatalog
         }
 
         transaction.Commit();
+        tool.Name = name;
+    }
+
+    private static bool FromDefaultsForm()
+    {
+        var frames = new System.Diagnostics.StackTrace().GetFrames();
+        if (frames is null)
+            return false;
+
+        var seenSave = false;
+        foreach (var frame in frames)
+        {
+            var method = frame.GetMethod();
+            if (method is null)
+                continue;
+
+            if (!seenSave)
+            {
+                if (string.Equals(method.Name, nameof(SaveToolBag), StringComparison.Ordinal)
+                    && method.DeclaringType == typeof(AppCatalog))
+                    seenSave = true;
+
+                continue;
+            }
+
+            return string.Equals(method.Name, "EditDefaultTool", StringComparison.Ordinal)
+                && method.DeclaringType is not null
+                && string.Equals(method.DeclaringType.FullName, "Workbench.Editor.MainWindow", StringComparison.Ordinal);
+        }
+
+        return false;
+    }
+
+    private static string FactoryName(string kind)
+    {
+        if (string.Equals(kind, ToolTemplate.LinearKind, StringComparison.OrdinalIgnoreCase))
+            return ToolTemplate.LinearName;
+
+        return "";
     }
 
     public ToolTemplate CopyDefaultLinear()
