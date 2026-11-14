@@ -2,6 +2,8 @@ using System.Data.Common;
 using System.IO;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
+using System.Windows.Input;
 using System.Windows.Media;
 using Workbench.Data;
 using Workbench.Domain;
@@ -22,6 +24,7 @@ public partial class MainWindow
         {
             _customToolHooked = true;
             EditorRibbon.SelectionChanged += CustomToolRibbonChanged;
+            CustomToolTree.PreviewMouseRightButtonUp += CustomToolRightClick;
         }
 
         ReloadCustomTools();
@@ -174,6 +177,28 @@ public partial class MainWindow
         SlotTreeView.SetShowOnHover(start, true);
         start.Click += CustomToolStartClick;
         slot.Children.Add(start);
+    }
+
+    private void CustomToolRightClick(object sender, MouseButtonEventArgs e)
+    {
+        var item = CustomToolTree.HitItem(e.OriginalSource as DependencyObject);
+        if (item?.DataContext is not SlotItem node
+            || node.Folder
+            || node.Tag is not ToolTemplate tool
+            || tool.IsDefault != 0
+            || string.IsNullOrEmpty(tool.Id))
+            return;
+
+        var menu = new ContextMenu
+        {
+            PlacementTarget = item,
+            Placement = PlacementMode.MousePoint
+        };
+        var properties = new MenuItem { Header = "Properties" };
+        properties.Click += (_, _) => EditCustomTool(node);
+        menu.Items.Add(properties);
+        menu.IsOpen = true;
+        e.Handled = true;
     }
 
     private void CustomToolStartClick(object sender, RoutedEventArgs e)

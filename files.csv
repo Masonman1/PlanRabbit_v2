@@ -3,7 +3,7 @@ src/Workbench.Data/AppCatalog.Items.cs,132,4206,ItemTemplate,ItemTemplate and It
 src/Workbench.Data/AppCatalog.Keys.cs,95,2777,PropertyKey,PropertyKey and Definition tables live in the app catalog; definitions are looked up not copied
 src/Workbench.Data/AppCatalog.Open.cs,142,5026,Store,Default store is %LocalAppData%\PlanRabbit\Jobs; created on catalog open; cannot be removed
 src/Workbench.Data/AppCatalog.Project.cs,80,2250,ProjectTemplate,ProjectTemplate and ProjectTemplatePrice; New Job copies once; save pushes missing keys only
-src/Workbench.Data/AppCatalog.Scaffold.cs,375,11531,PropertyKey,Seeds the five scaffolding property keys when missing
+src/Workbench.Data/AppCatalog.Scaffold.cs,430,13440,PropertyKey,Seeds the five scaffolding property keys when missing
 src/Workbench.Data/AppCatalog.Tools.cs,68,1893,ToolTemplate,ToolTemplate and ToolBag; one default per kind; custom is a named copy; first finish copies ToolBag once into GeometryBag
 src/Workbench.Data/AppCatalog.cs,444,13763,Templates tab persistence,
 src/Workbench.Data/AppPreference.Invert.cs,22,389,Invert preference,
@@ -19,7 +19,7 @@ src/Workbench.Data/GeometryStore.LoadJob.cs,63,1795,GeometryInstance,Load every 
 src/Workbench.Data/GeometryStore.LoadPage.cs,28,681,GeometrySection,Load all sections for one page id
 src/Workbench.Data/GeometryStore.Open.cs,20,505,,
 src/Workbench.Data/GeometryStore.ReadSection.cs,51,1396,,
-src/Workbench.Data/GeometryStore.WriteInstance.cs,229,7507,,
+src/Workbench.Data/GeometryStore.WriteInstance.cs,227,7454,,
 src/Workbench.Data/GeometryStore.WriteSection.cs,124,4029,GeometrySection,Write one finished section and create the instance plus bag if this is the first section
 src/Workbench.Data/Ingest.BlankPage.cs,145,4940,,
 src/Workbench.Data/Ingest.CopyPdf.cs,160,5272,Page,Source PDFs are copied into plans; content duplicates skipped; name collisions get _2 _3
@@ -124,7 +124,7 @@ src/Workbench.Editor/List/ListOpenSheet.cs,217,6661,GeometryInstance,Double-clic
 src/Workbench.Editor/List/ListRowFormat.cs,250,8661,Page,Remove the runtime left-docked host. The page list stays in the upper left panel. The on-page item list fills the lower left panel. The vertical splitter divides the left column from the sheet. The horizontal splitter divides the two left panels
 src/Workbench.Editor/List/MainWindow.PageList.cs,31,730,GeometrySection,Page list shows the instances that have a section on this page
 src/Workbench.Editor/List/MainWindow.PageListLength.cs,28,701,GeometrySection,Page-list length is the sum of that instance's sections on the open page
-src/Workbench.Editor/MainWindow.CustomTools.cs,255,7262,Custom tools,
+src/Workbench.Editor/MainWindow.CustomTools.cs,280,8166,Custom tools,
 src/Workbench.Editor/MainWindow.Overlay.cs,104,2742,Overlay,
 src/Workbench.Editor/MainWindow.PageBanner.cs,151,4121,Tool owner banner,
 src/Workbench.Editor/MainWindow.PageTree.Edit.cs,49,1120,,
@@ -132,11 +132,12 @@ src/Workbench.Editor/MainWindow.PageTree.Expand.cs,111,2672,expand and collapse,
 src/Workbench.Editor/MainWindow.PageTree.Face.cs,346,10263,Page faces and scale badges,
 src/Workbench.Editor/MainWindow.PageTree.Instance.Face.cs,391,12362,Instance face,
 src/Workbench.Editor/MainWindow.PageTree.Instance.Mark.cs,47,1265,Instance start stop,
+src/Workbench.Editor/MainWindow.PageTree.Instance.Properties.cs,126,4134,Instance properties,Right-click Properties writes the instance name and bag
 src/Workbench.Editor/MainWindow.PageTree.Instance.Sync.cs,248,6952,Instance structure,
 src/Workbench.Editor/MainWindow.PageTree.Instance.Tick.cs,53,1602,Instance render tick,
 src/Workbench.Editor/MainWindow.PageTree.Instance.cs,91,2530,Page instance child,
 src/Workbench.Editor/MainWindow.PageTree.Load.cs,187,5284,Page tree load,
-src/Workbench.Editor/MainWindow.PageTree.Menu.cs,128,3710,,
+src/Workbench.Editor/MainWindow.PageTree.Menu.cs,135,4000,,
 src/Workbench.Editor/MainWindow.PageTree.Move.cs,49,1163,Page tree move,
 src/Workbench.Editor/MainWindow.PageTree.Open.cs,73,1828,Page open,
 src/Workbench.Editor/MainWindow.PageTree.Overlay.cs,493,14418,Page overlay child,
@@ -154,7 +155,7 @@ src/Workbench.Editor/MainWindow.Tabs.Load.cs,183,5277,,Page show loads the raw 8
 src/Workbench.Editor/MainWindow.Tabs.New.cs,38,939,,
 src/Workbench.Editor/MainWindow.Tabs.Paste.cs,82,2470,paste between sheets,
 src/Workbench.Editor/MainWindow.Tabs.cs,447,11901,,
-src/Workbench.Editor/MainWindow.Templates.cs,644,18191,Templates workspace,
+src/Workbench.Editor/MainWindow.Templates.cs,733,20749,Templates workspace,
 src/Workbench.Editor/MainWindow.xaml,479,25753,Page,Remove the Page Groups dialog and its menu item. The tree is the only tool.
 src/Workbench.Editor/MainWindow.xaml.cs,179,4501,,
 src/Workbench.Editor/Ortho/SheetView.Ortho.cs,83,2277,GeometryDraft,Ortho locks the rubber-band to 90 degrees and any checked extra angles

@@ -41,12 +41,13 @@ public partial class GeometryStore
             var updated = connection.Execute(
                 """
                 UPDATE GeometryInstance
-                SET Color = @Color
+                SET Name = @Name, Color = @Color
                 WHERE Id = @Id
                 """,
                 new
                 {
                     instance.Id,
+                    instance.Name,
                     instance.Color
                 },
                 transaction);
@@ -54,11 +55,7 @@ public partial class GeometryStore
                 throw new InvalidOperationException("Instance is not stored.");
         }
 
-        var bagCount = connection.ExecuteScalar<long>(
-            "SELECT COUNT(*) FROM GeometryBag WHERE InstanceId = @Id",
-            new { instance.Id },
-            transaction);
-        if (bagCount == 0 && instance.Bag is not null)
+        if (instance.Bag is not null)
         {
             foreach (var entry in instance.Bag.Values)
             {
@@ -66,12 +63,13 @@ public partial class GeometryStore
                     """
                     INSERT INTO GeometryBag (InstanceId, PropertyKey, Value)
                     VALUES (@InstanceId, @PropertyKey, @Value)
+                    ON CONFLICT(InstanceId, PropertyKey) DO UPDATE SET Value = excluded.Value
                     """,
                     new
                     {
                         InstanceId = instance.Id,
                         PropertyKey = entry.Key,
-                        Value = entry.Value
+                        Value = entry.Value ?? ""
                     },
                     transaction);
             }

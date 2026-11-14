@@ -209,6 +209,9 @@ public partial class MainWindow
         if (!atMouse && EditDefaultTool(item, e.OriginalSource as DependencyObject))
             return;
 
+        if (atMouse && OfferCustomToolProperties(item, e.OriginalSource as DependencyObject))
+            return;
+
         Dispatcher.BeginInvoke(new Action(() =>
         {
             if (item.Header is TextBox)
@@ -532,6 +535,71 @@ public partial class MainWindow
         if (node is null || node.Folder || node.Tag is not ToolTemplate tool || tool.IsDefault == 0)
             return false;
 
+        var values = ShowToolForm(tool);
+        if (values is null)
+            return true;
+
+        try
+        {
+            new AppCatalog().SaveToolBag(tool, values);
+        }
+        catch (Exception error) when (TemplateCatalogFault(error))
+        {
+            return true;
+        }
+
+        node.Name = tool.Name ?? "";
+        return true;
+    }
+
+    private bool OfferCustomToolProperties(TabItem tab, DependencyObject? source)
+    {
+        if (tab.Content is not SlotTreeView tree)
+            return false;
+
+        var item = tree.HitItem(source);
+        if (item?.DataContext is not SlotItem node
+            || node.Folder
+            || node.Tag is not ToolTemplate tool
+            || tool.IsDefault != 0
+            || string.IsNullOrEmpty(tool.Id))
+            return false;
+
+        var menu = new ContextMenu
+        {
+            PlacementTarget = item,
+            Placement = PlacementMode.MousePoint
+        };
+        var properties = new MenuItem { Header = "Properties" };
+        properties.Click += (_, _) => EditCustomTool(node);
+        menu.Items.Add(properties);
+        menu.IsOpen = true;
+        return true;
+    }
+
+    private void EditCustomTool(SlotItem node)
+    {
+        if (node.Folder || node.Tag is not ToolTemplate tool || tool.IsDefault != 0 || string.IsNullOrEmpty(tool.Id))
+            return;
+
+        var values = ShowToolForm(tool);
+        if (values is null)
+            return;
+
+        try
+        {
+            new AppCatalog().SaveCustomTool(tool, values);
+        }
+        catch (Exception error) when (TemplateCatalogFault(error))
+        {
+            return;
+        }
+
+        RenameCustomToolRows(tool.Id, tool.Name ?? "");
+    }
+
+    private Dictionary<string, string>? ShowToolForm(ToolTemplate tool)
+    {
         IReadOnlyList<PropertyKey> keys;
         Dictionary<string, string> values;
         var refusal = "";
@@ -556,19 +624,40 @@ public partial class MainWindow
         }
 
         if (!FormDialog.Show(this, FormOrder(keys), values, refusal))
-            return true;
+            return null;
 
-        try
+        return values;
+    }
+
+    private void RenameCustomToolRows(string id, string name)
+    {
+        foreach (TabItem item in TemplateTabs.Items)
         {
-            new AppCatalog().SaveToolBag(tool, values);
-        }
-        catch (Exception error) when (TemplateCatalogFault(error))
-        {
-            return true;
+            if (item.Content is SlotTreeView tree)
+                RenameCustomToolRows(tree.Items, id, name);
         }
 
-        node.Name = tool.Name ?? "";
-        return true;
+        RenameCustomToolRows(CustomToolTree.Items, id, name);
+    }
+
+    private static void RenameCustomToolRows(IList nodes, string id, string name)
+    {
+        foreach (var entry in nodes)
+        {
+            if (entry is not SlotItem node)
+                continue;
+
+            if (!node.Folder
+                && node.Tag is ToolTemplate tool
+                && string.Equals(tool.Id, id, StringComparison.Ordinal))
+            {
+                tool.Name = name;
+                node.Name = name;
+            }
+
+            if (node.Children.Count > 0)
+                RenameCustomToolRows(node.Children, id, name);
+        }
     }
 
     private static SlotItem? TemplateToolRow(DependencyObject? source)

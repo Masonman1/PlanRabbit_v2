@@ -27,6 +27,13 @@ public partial class MainWindow
             menu.Items.Add(rename);
             menu.Items.Add(delete);
         }
+        else if (node.Kind == PageTreeKind.Instance)
+        {
+            item.IsSelected = true;
+            var properties = new MenuItem { Header = "Properties" };
+            properties.Click += (_, _) => EditInstanceProperties(node);
+            menu.Items.Add(properties);
+        }
         else
         {
             // Selecting the row raises SelectedItemChanged, which loads the page into the active tab.

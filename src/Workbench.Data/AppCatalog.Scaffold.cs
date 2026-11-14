@@ -134,7 +134,65 @@ public partial class AppCatalog
             throw new InvalidOperationException("ToolTemplate default is closed.");
         }
 
-        var bag = ReadScaffoldBag(connection, transaction, stored.Id);
+        WriteScaffoldBag(connection, transaction, stored.Id, name, values);
+        transaction.Commit();
+        tool.Name = name;
+    }
+
+    public void SaveCustomTool(ToolTemplate tool, IReadOnlyDictionary<string, string> values)
+    {
+        if (values is null)
+            throw new ArgumentNullException(nameof(values));
+
+        if (tool is null || tool.IsDefault != 0 || string.IsNullOrEmpty(tool.Id))
+            throw new InvalidOperationException("Tool is not stored.");
+
+        using var connection = Open();
+        using var transaction = connection.BeginTransaction();
+        var stored = connection.QuerySingleOrDefault<ToolTemplate>(
+            """
+            SELECT Id, Kind, Name, SourceId, IsDefault
+            FROM ToolTemplate
+            WHERE Id = @Id
+            """,
+            new { tool.Id },
+            transaction);
+        if (stored is null || stored.IsDefault != 0)
+        {
+            transaction.Rollback();
+            throw new InvalidOperationException("Tool is not stored.");
+        }
+
+        values.TryGetValue(ScaffoldName, out var entered);
+        var typed = (entered ?? "").Trim();
+        var name = typed.Length == 0 ? (stored.Name ?? "") : typed;
+        var updated = connection.Execute(
+            """
+            UPDATE ToolTemplate
+            SET Name = @Name
+            WHERE Id = @Id AND IsDefault = 0
+            """,
+            new { Name = name, stored.Id },
+            transaction);
+        if (updated == 0)
+        {
+            transaction.Rollback();
+            throw new InvalidOperationException("Tool is not stored.");
+        }
+
+        WriteScaffoldBag(connection, transaction, stored.Id, name, values);
+        transaction.Commit();
+        tool.Name = name;
+    }
+
+    private static void WriteScaffoldBag(
+        SqliteConnection connection,
+        SqliteTransaction transaction,
+        string toolId,
+        string name,
+        IReadOnlyDictionary<string, string> values)
+    {
+        var bag = ReadScaffoldBag(connection, transaction, toolId);
         foreach (var seed in Seeds())
         {
             ScaffoldBag row;
@@ -156,15 +214,12 @@ public partial class AppCatalog
                 """,
                 new
                 {
-                    ToolId = stored.Id,
+                    ToolId = toolId,
                     PropertyKey = seed.Key,
                     Value = Pack(row)
                 },
                 transaction);
         }
-
-        transaction.Commit();
-        tool.Name = name;
     }
 
     private static bool FromDefaultsForm()
