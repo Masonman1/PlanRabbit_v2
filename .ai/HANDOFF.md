@@ -157,7 +157,7 @@ Preference key `custom-tool-tab` stores the last selected tab id. A missing key 
 
 ## Packet
 
-- Scan for Cross-host behavior. Append findings only.
-- src/Workbench.Editor/MainWindow.PageTree.OverlaySlot.cs calls FitSlot from FillOverlayColumns and FillInstanceColumns, a second apply of the slot fit on the page tree. AlignRow remains the apply for every host.
+- Scan for One concern per file. Append findings only.
+- Findings appended for AppCatalog.cs, GeometryStore.WriteInstance.cs, JobStore.Move.cs, JobStore.Open.cs, PageStore.Rename.cs, MainWindow.PageTree.Select.cs, TitleBand.cs, SheetView.GeometryRecordTyped.cs, and ScalePresets.cs.
 - Files: .ai/CLEANUP-REPORT.md, .ai/STATUS.md, .ai/HANDOFF.md
 - Deviation: none
