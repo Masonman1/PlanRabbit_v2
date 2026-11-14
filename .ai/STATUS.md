@@ -1,4 +1,4 @@
-Last completed: Scan Owner-column drift. Findings appended to CLEANUP-REPORT.md.
+Last completed: Scan Schema consistency. Findings appended to CLEANUP-REPORT.md.
 Next allowed: wait for Jim
 Files: .ai/CLEANUP-REPORT.md, .ai/STATUS.md, .ai/HANDOFF.md
 Deviation: none

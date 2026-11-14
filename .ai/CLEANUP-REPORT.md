@@ -263,3 +263,7 @@ src/Workbench.Editor/Snap/SheetView.SnapCrossing.cs The Owns cell is GeometrySec
 src/Workbench.Editor/Snap/SheetView.SnapEdge.cs The Owns cell is GeometrySection, and the file owns edge snap.
 src/Workbench.Editor/Snap/SheetView.SnapWinner.cs The Owns cell is GeometryDraft, and the file owns the snap winner.
 src/Workbench.Editor/Tool/MainWindow.ToolPick.cs The Owns cell is GeometryDraft, and the file owns the linear tool pick.
+
+## Schema consistency
+
+src/Workbench.Data/GeometryStore.WriteInstance.cs Creates, reads, and writes table GeometryInstancePage columns InstanceId, PageId, and Visible, which SCHEMA.md does not name.
