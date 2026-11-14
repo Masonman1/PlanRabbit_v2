@@ -1,4 +1,4 @@
-Last completed: Legend uses ScalePageId owners. Local copies deleted.
+Last completed: CopyLinear lives in its own file. AppCatalog.cs holds one concern.
 Next allowed: wait for Jim
-Files: src/Workbench.Editor/Page/Legend.cs, src/Workbench.Editor/Page/Legend.Drag.cs, src/Workbench.Editor/Page/Legend.Rows.cs, src/Workbench.Editor/Scale/ScalePresets.cs, files.csv, .ai/STATUS.md, .ai/HANDOFF.md
+Files: src/Workbench.Data/AppCatalog.cs, src/Workbench.Data/AppCatalog.CopyLinear.cs, files.csv, .ai/STATUS.md, .ai/HANDOFF.md
 Deviation: none

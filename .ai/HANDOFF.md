@@ -157,6 +157,6 @@ Preference key `custom-tool-tab` stores the last selected tab id. A missing key 
 
 ## Packet
 
-- Callers use the existing ScalePageId / ScalePageIdFromPlace owners. Delete the local copies in Legend.
-- Files: src/Workbench.Editor/Page/Legend.cs, src/Workbench.Editor/Page/Legend.Drag.cs, src/Workbench.Editor/Page/Legend.Rows.cs, files.csv, .ai/STATUS.md, .ai/HANDOFF.md
+- Move CopyLinear out of AppCatalog.cs into its own file so the template-tab file holds one concern.
+- Files: src/Workbench.Data/AppCatalog.cs, src/Workbench.Data/AppCatalog.CopyLinear.cs, files.csv, .ai/STATUS.md, .ai/HANDOFF.md
 - Deviation: none
