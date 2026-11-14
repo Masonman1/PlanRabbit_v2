@@ -18,7 +18,7 @@ public partial class SheetView
 
         if (VertexSnap && Guidelines.Count > 0 && _frameWidth > 0 && _frameHeight > 0)
         {
-            var guidePen = new Pen(Brushes.Green, new AppPreference().ReadLineWidth() / ViewScale());
+            var guidePen = new Pen(Brushes.Green, 1 / ViewScale());
             guidePen.Freeze();
             foreach (var vertex in Guidelines)
             {

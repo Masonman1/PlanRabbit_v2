@@ -157,6 +157,6 @@ Preference key `custom-tool-tab` stores the last selected tab id. A missing key 
 
 ## Packet
 
-- Line Width applies only to the stroke. Committed section pens and the draft stroke pen stay line-width divided by ViewScale. Green guidelines stay on that same stroke width. Point-border pens and the hover highlight stay 1 divided by ViewScale.
-- Files: src/Workbench.Editor/Paint/SheetView.PaintVertices.cs, src/Workbench.Editor/Paint/SheetView.PaintHover.cs, src/Workbench.Editor/Paint/SheetView.PaintDraft.cs, files.csv, .ai/STATUS.md, .ai/HANDOFF.md
+- Guidelines are exempt from Line Width. They stay a fixed view-pixel thickness (1 / ViewScale()). Line Width continues to apply only to the takeoff stroke (committed and draft).
+- Files: src/Workbench.Editor/Paint/SheetView.PaintDraft.cs, files.csv, .ai/STATUS.md, .ai/HANDOFF.md
 - Deviation: none
