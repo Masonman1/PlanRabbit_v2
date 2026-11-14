@@ -157,6 +157,6 @@ Preference key `custom-tool-tab` stores the last selected tab id. A missing key 
 
 ## Packet
 
-- Double-click on a page-tree instance opens FormDialog. Single-click still only selects. The dialog is EditInstanceProperties, the same FormDialog the summary list opens, with quantity.
-- Files: src/Workbench.Editor/MainWindow.PageTree.Select.cs, files.csv, .ai/STATUS.md, .ai/HANDOFF.md
+- Settings tab with a live Line Width slider. The value is Preference key line-width. A slider change writes that key and calls RepaintSections. PaintSections and PaintDraft read it for every stroke pen.
+- Files: src/Workbench.Editor/MainWindow.xaml, src/Workbench.Editor/Settings/SettingsView.xaml, src/Workbench.Editor/Settings/SettingsView.xaml.cs, src/Workbench.Data/AppPreference.cs, src/Workbench.Editor/Paint/SheetView.PaintSections.cs, src/Workbench.Editor/Paint/SheetView.PaintDraft.cs, files.csv, .ai/STATUS.md, .ai/HANDOFF.md
 - Deviation: none

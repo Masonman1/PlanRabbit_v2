@@ -1,3 +1,4 @@
+using System.Globalization;
 using Dapper;
 using Workbench.Domain;
 
@@ -10,6 +11,8 @@ public partial class AppPreference
     public const string LastJobKey = "last-job";
 
     public const string ShowDefaultsTabKey = "show-defaults-tab";
+
+    public const string LineWidthKey = "line-width";
 
     private readonly AppCatalog _catalog;
 
@@ -79,6 +82,49 @@ public partial class AppPreference
         {
             Key = ShowDefaultsTabKey,
             Value = on ? "1" : "0"
+        });
+    }
+
+    public double ReadLineWidth()
+    {
+        string text;
+        try
+        {
+            text = Read(LineWidthKey).Value;
+        }
+        catch (InvalidOperationException error) when (error.Message == "Preference is missing.")
+        {
+            return 1;
+        }
+
+        if (!double.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out var width)
+            || !double.IsFinite(width))
+            return 1;
+
+        if (width < 0.5)
+            return 0.5;
+
+        if (width > 8)
+            return 8;
+
+        return width;
+    }
+
+    public void WriteLineWidth(double width)
+    {
+        if (!double.IsFinite(width))
+            width = 1;
+
+        if (width < 0.5)
+            width = 0.5;
+
+        if (width > 8)
+            width = 8;
+
+        Write(new Preference
+        {
+            Key = LineWidthKey,
+            Value = width.ToString(CultureInfo.InvariantCulture)
         });
     }
 }

@@ -3,6 +3,7 @@ using System.IO;
 using System.Windows;
 using System.Windows.Media;
 using System.Windows.Threading;
+using Workbench.Data;
 using Workbench.Domain;
 
 namespace Workbench.Editor;
@@ -34,9 +35,10 @@ public partial class SheetView
     {
         NotePaintedSections();
         NotePaintedHover();
-        var plain = new Pen(Brushes.Black, 1);
+        var width = new AppPreference().ReadLineWidth();
+        var plain = new Pen(Brushes.Black, width);
         plain.Freeze();
-        var chosen = new Pen(Brushes.Green, 1);
+        var chosen = new Pen(Brushes.Green, width);
         chosen.Freeze();
         var march = ArmedToolId.Length == 0 && Selection.Count > 0;
         DashStyle? marching = null;
@@ -56,11 +58,11 @@ public partial class SheetView
             var ink = InstanceColor(section);
             Pen pen;
             if (!Selection.Contains(section))
-                pen = ink is null ? plain : InkPen(ink);
+                pen = ink is null ? plain : InkPen(ink, width);
             else if (marching is DashStyle dash)
-                pen = MarchPen(section, dash);
+                pen = MarchPen(section, dash, width);
             else
-                pen = ink is null ? chosen : InkPen(ink);
+                pen = ink is null ? chosen : InkPen(ink, width);
 
             var points = section.Points;
             foreach (var step in GeometryLength.Walk(points, section.EdgeFlags, section.Closed))
@@ -100,16 +102,16 @@ public partial class SheetView
         return style;
     }
 
-    private Pen MarchPen(GeometrySection section, DashStyle dash)
+    private Pen MarchPen(GeometrySection section, DashStyle dash, double width)
     {
-        var pen = new Pen(RowBrush(section), 1) { DashStyle = dash };
+        var pen = new Pen(RowBrush(section), width) { DashStyle = dash };
         pen.Freeze();
         return pen;
     }
 
-    private static Pen InkPen(Brush brush)
+    private static Pen InkPen(Brush brush, double width)
     {
-        var pen = new Pen(brush, 1);
+        var pen = new Pen(brush, width);
         pen.Freeze();
         return pen;
     }

@@ -1,6 +1,7 @@
 using System.Windows;
 using System.Windows.Input;
 using System.Windows.Media;
+using Workbench.Data;
 using Workbench.Domain;
 
 namespace Workbench.Editor;
@@ -17,7 +18,7 @@ public partial class SheetView
 
         if (VertexSnap && Guidelines.Count > 0 && _frameWidth > 0 && _frameHeight > 0)
         {
-            var guidePen = new Pen(Brushes.Green, 1);
+            var guidePen = new Pen(Brushes.Green, new AppPreference().ReadLineWidth());
             guidePen.Freeze();
             foreach (var vertex in Guidelines)
             {
@@ -39,7 +40,7 @@ public partial class SheetView
             return;
         }
 
-        var pen = new Pen(Brushes.Black, 1);
+        var pen = new Pen(Brushes.Black, new AppPreference().ReadLineWidth());
         pen.Freeze();
         PaintWalk(drawingContext, pen, DraftStroke());
 

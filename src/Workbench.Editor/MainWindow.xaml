@@ -96,6 +96,11 @@
                 </RibbonGroup>
             </RibbonTab>
             <RibbonTab Header="Catalog" />
+            <RibbonTab Header="Settings">
+                <RibbonGroup Header="Line Width">
+                    <editor:SettingsView />
+                </RibbonGroup>
+            </RibbonTab>
             <RibbonTab x:Name="TemplatesRibbonTab" Header="Templates">
                 <RibbonGroup>
                     <RibbonButton Label="Linear"
