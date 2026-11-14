@@ -46,7 +46,8 @@ public partial class MainWindow
             refusal = error.Message;
         }
 
-        if (!FormDialog.Show(this, FormOrder(keys), values, refusal))
+        var quantity = ListRowFormat.FormatLength(JobLength(instance));
+        if (!FormDialog.Show(this, FormOrder(keys), values, refusal, quantity))
             return;
 
         values.TryGetValue(AppCatalog.ScaffoldName, out var entered);
@@ -62,6 +63,7 @@ public partial class MainWindow
         foreach (var pair in values)
             instance.Bag.Values[pair.Key] = pair.Value ?? "";
 
+        instance.Bag.Values.Remove(AppCatalog.ScaffoldTakeoff);
         instance.Bag.Values[AppCatalog.ScaffoldName] = name;
         try
         {
@@ -106,6 +108,8 @@ public partial class MainWindow
         row.Color = source.Color;
         foreach (var pair in source.Bag.Values)
             row.Bag.Values[pair.Key] = pair.Value ?? "";
+
+        row.Bag.Values.Remove(AppCatalog.ScaffoldTakeoff);
     }
 
     private static Dictionary<string, string> CopyBag(GeometryBag bag)

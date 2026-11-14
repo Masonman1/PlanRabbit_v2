@@ -12,11 +12,18 @@ public partial class FormDialog : Window
 
     private readonly IDictionary<string, string> _values;
 
-    private FormDialog(IReadOnlyList<PropertyKey> keys, IDictionary<string, string> values, string refusal)
+    private readonly string _quantity;
+
+    private FormDialog(
+        IReadOnlyList<PropertyKey> keys,
+        IDictionary<string, string> values,
+        string refusal,
+        string quantity)
     {
         InitializeComponent();
         _keys = keys;
         _values = values;
+        _quantity = quantity;
         LoadFields(refusal);
     }
 
@@ -24,9 +31,10 @@ public partial class FormDialog : Window
         Window owner,
         IReadOnlyList<PropertyKey> keys,
         IDictionary<string, string> values,
-        string refusal)
+        string refusal,
+        string? quantity = null)
     {
-        var dialog = new FormDialog(keys, values, refusal);
+        var dialog = new FormDialog(keys, values, refusal, string.IsNullOrEmpty(quantity) ? "0" : quantity);
         if (owner.IsVisible)
         {
             dialog.Owner = owner;
@@ -80,7 +88,7 @@ public partial class FormDialog : Window
         if (string.Equals(key.Key, AppCatalog.ScaffoldTakeoff, StringComparison.Ordinal))
         {
             TakeoffCaption.Text = key.Label;
-            TakeoffBox.Text = Read(key.Key);
+            TakeoffBox.Text = _quantity;
             Grid.SetRow(TakeoffCaption, row);
             Grid.SetRow(TakeoffBox, row);
             return;
@@ -108,9 +116,9 @@ public partial class FormDialog : Window
     {
         Write(AppCatalog.ScaffoldName, NameBox.Text ?? "");
         Write(AppCatalog.ScaffoldColor, ColorBox.Text ?? "");
-        Write(AppCatalog.ScaffoldTakeoff, TakeoffBox.Text ?? "");
         Write(AppCatalog.ScaffoldIncludeOnProposal, IncludeBox.IsChecked == true ? "1" : "0");
         Write(AppCatalog.ScaffoldIsAlternate, AlternateBox.IsChecked == true ? "1" : "0");
+        _values.Remove(AppCatalog.ScaffoldTakeoff);
         DialogResult = true;
     }
 

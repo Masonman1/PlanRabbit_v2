@@ -225,6 +225,8 @@ public partial class MainWindow
         foreach (var pair in values)
             instance.Bag.Values[pair.Key] = pair.Value ?? "";
 
+        instance.Bag.Values.Remove(AppCatalog.ScaffoldTakeoff);
+
         try
         {
             var path = Path.Combine(JobStore.OpenFolder, "project.sqlite");
