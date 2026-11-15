@@ -24,11 +24,15 @@ internal static class FormFields
 
     private const string GapKey = "form-label-gap";
 
+    private const string LeadingKey = "form-leading-gap";
+
     private static readonly Dictionary<string, double> Widths = new(StringComparer.Ordinal);
 
     private static readonly Dictionary<string, double> Heights = new(StringComparer.Ordinal);
 
     private static readonly Dictionary<string, double> Gaps = new(StringComparer.Ordinal);
+
+    private static readonly Dictionary<string, double> Leading = new(StringComparer.Ordinal);
 
     private static readonly HashSet<string> SameRows = new(StringComparer.Ordinal);
 
@@ -43,6 +47,12 @@ internal static class FormFields
     private static bool _gapDirty;
 
     private static string _gapSaved = "";
+
+    private static bool _leadingReady;
+
+    private static bool _leadingDirty;
+
+    private static string _leadingSaved = "";
 
     internal static Control Create(PropertyKey key, string value)
     {
@@ -99,6 +109,21 @@ internal static class FormFields
         SaveGap();
     }
 
+    internal static void SetLeading(string key, double gap)
+    {
+        if (string.IsNullOrEmpty(key))
+            return;
+
+        EnsureLeading();
+        var snapped = SnapGap(gap);
+        if (Leading.TryGetValue(key, out var stored) && stored == snapped)
+            return;
+
+        Leading[key] = snapped;
+        _leadingDirty = true;
+        SaveLeading();
+    }
+
     internal static double CurrentGap(FrameworkElement caption, string key)
     {
         EnsureGap();
@@ -121,6 +146,22 @@ internal static class FormFields
             return text + gap;
 
         return Math.Max(LabelWidth, text);
+    }
+
+    internal static double CurrentLeading(string key)
+    {
+        EnsureLeading();
+        if (!string.IsNullOrEmpty(key) && Leading.TryGetValue(key, out var stored))
+            return stored;
+
+        return 0;
+    }
+
+    internal static double ApplyLeading(FrameworkElement caption, string key, bool shares)
+    {
+        var lead = shares ? CurrentLeading(key) : 0;
+        caption.Margin = new Thickness(lead, 0, 0, Step);
+        return lead;
     }
 
     internal static void UseWidth(FrameworkElement editor)
@@ -230,7 +271,8 @@ internal static class FormFields
                 var label = LabelSpan(field.Caption, field.Key);
                 field.Caption.Width = label;
                 field.Caption.HorizontalAlignment = HorizontalAlignment.Left;
-                field.Caption.Margin = RowGap;
+                var slot = rowGrid.ColumnDefinitions.Count / 2;
+                var lead = ApplyLeading(field.Caption, field.Key, slot > 0);
                 field.Editor.Margin = RowGap;
                 band = Math.Max(band, Band(field.Caption, field.Editor));
                 var span = EditorSpan(field.Editor);
@@ -239,8 +281,7 @@ internal static class FormFields
                 if (editor <= 0 && row.Count > 1)
                     editor = LabelWidth;
 
-                content += label + editor;
-                var slot = rowGrid.ColumnDefinitions.Count / 2;
+                content += lead + label + editor;
                 rowGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
                 rowGrid.ColumnDefinitions.Add(EditorColumn(field.Editor));
                 Adopt(rowGrid, field.Caption);
@@ -679,6 +720,98 @@ internal static class FormFields
         var lines = new List<string>(keys.Count);
         foreach (var key in keys)
             lines.Add(key + "|" + Gaps[key].ToString(CultureInfo.InvariantCulture));
+
+        return string.Join("\n", lines);
+    }
+
+    private static void EnsureLeading()
+    {
+        if (_leadingReady)
+            return;
+
+        try
+        {
+            var stored = new AppPreference().Read(LeadingKey).Value ?? "";
+            if (!_leadingDirty)
+                ReadLeading(stored);
+
+            _leadingReady = true;
+            if (_leadingDirty)
+                SaveLeading();
+            else
+                _leadingSaved = FormatLeading();
+        }
+        catch (InvalidOperationException error) when (error.Message == "Preference is missing.")
+        {
+            _leadingReady = true;
+            if (_leadingDirty)
+                SaveLeading();
+            else
+                _leadingSaved = FormatLeading();
+        }
+        catch (Exception error) when (StoreFault(error))
+        {
+        }
+    }
+
+    private static void SaveLeading()
+    {
+        var text = FormatLeading();
+        if (string.Equals(text, _leadingSaved, StringComparison.Ordinal))
+        {
+            _leadingDirty = false;
+            _leadingReady = true;
+            return;
+        }
+
+        try
+        {
+            new AppPreference().Write(new Preference
+            {
+                Key = LeadingKey,
+                Value = text
+            });
+            _leadingSaved = text;
+            _leadingDirty = false;
+            _leadingReady = true;
+        }
+        catch (Exception error) when (StoreFault(error))
+        {
+        }
+    }
+
+    private static void ReadLeading(string stored)
+    {
+        Leading.Clear();
+        if (string.IsNullOrEmpty(stored))
+            return;
+
+        foreach (var line in stored.Split('\n'))
+        {
+            var text = line.EndsWith('\r') ? line[..^1] : line;
+            var split = text.LastIndexOf('|');
+            if (split <= 0 || split >= text.Length - 1)
+                continue;
+
+            var key = text[..split];
+            if (key.Length == 0)
+                continue;
+
+            if (!double.TryParse(text[(split + 1)..], NumberStyles.Float, CultureInfo.InvariantCulture, out var gap)
+                || !double.IsFinite(gap))
+                continue;
+
+            Leading[key] = SnapGap(gap);
+        }
+    }
+
+    private static string FormatLeading()
+    {
+        var keys = new List<string>(Leading.Keys);
+        keys.Sort(StringComparer.Ordinal);
+        var lines = new List<string>(keys.Count);
+        foreach (var key in keys)
+            lines.Add(key + "|" + Leading[key].ToString(CultureInfo.InvariantCulture));
 
         return string.Join("\n", lines);
     }

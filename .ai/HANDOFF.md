@@ -157,6 +157,6 @@ Preference key `custom-tool-tab` stores the last selected tab id. A missing key 
 
 ## Packet
 
-- Restore resize on Form Builder fields, including those that share a row. Each field has a resize handle and a label gap. Width and gap snap to the grid. Same Row fields sit side by side with their own width and gap. Preview and Form View honor the stored widths and gaps, and both survive restart.
-- Files: src/Workbench.Editor/Properties/FormBuilderView.xaml.cs, src/Workbench.Editor/Properties/FormFields.cs, src/Workbench.Editor/Properties/FormDialog.xaml.cs, files.csv, .ai/STATUS.md, .ai/HANDOFF.md
+- Add a per-field leading gap. It is the space between the right side of the previous field and the left side of this field's label. Applied only when the field shares a row (Same Row checked). Preview and Form View both honor it. Snap grid applies. Persistence stores the leading gap.
+- Files: src/Workbench.Editor/Properties/FormBuilderView.xaml.cs, src/Workbench.Editor/Properties/FormFields.cs, files.csv, .ai/STATUS.md, .ai/HANDOFF.md
 - Deviation: none

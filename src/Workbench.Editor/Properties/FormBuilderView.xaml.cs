@@ -255,6 +255,26 @@ public partial class FormBuilderView : UserControl
         Publish();
     }
 
+    private void LeadingStarted(object sender, DragStartedEventArgs e)
+    {
+        if (sender is not Thumb thumb || thumb.Tag is not FieldChrome chrome)
+            return;
+
+        _sizing = true;
+        _size = FormFields.CurrentLeading(chrome.Row.Source.Key);
+    }
+
+    private void LeadingDelta(object sender, DragDeltaEventArgs e)
+    {
+        if (sender is not Thumb thumb || thumb.Tag is not FieldChrome chrome)
+            return;
+
+        _size += e.HorizontalChange;
+        FormFields.SetLeading(chrome.Row.Source.Key, _size);
+        FormFields.ApplyLeading(chrome.Label, chrome.Row.Source.Key, true);
+        Publish();
+    }
+
     private void HeightStarted(object sender, DragStartedEventArgs e)
     {
         if (sender is not Thumb thumb || thumb.Tag is not FieldChrome chrome)
@@ -413,8 +433,12 @@ public partial class FormBuilderView : UserControl
             host.MouseLeftButtonUp += DragUp;
             host.Children.Add(editor);
 
+            var shares = item.SameRow && slots.Count > 0;
             var chrome = new FieldChrome(item, editor, host, label);
             face.Children.Add(GapGrip(chrome));
+            if (shares)
+                face.Children.Add(LeadingGrip(chrome));
+
             host.Children.Add(WidthGrip(chrome));
             if (FormFields.IsMemo(item.Source))
                 host.Children.Add(HeightGrip(chrome));
@@ -484,6 +508,18 @@ public partial class FormBuilderView : UserControl
         thumb.Tag = chrome;
         thumb.DragStarted += GapStarted;
         thumb.DragDelta += GapDelta;
+        thumb.DragCompleted += SizeCompleted;
+        return thumb;
+    }
+
+    private Thumb LeadingGrip(FieldChrome chrome)
+    {
+        var thumb = Grip(Cursors.SizeWE);
+        thumb.HorizontalAlignment = HorizontalAlignment.Left;
+        thumb.VerticalAlignment = VerticalAlignment.Center;
+        thumb.Tag = chrome;
+        thumb.DragStarted += LeadingStarted;
+        thumb.DragDelta += LeadingDelta;
         thumb.DragCompleted += SizeCompleted;
         return thumb;
     }
