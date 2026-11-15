@@ -131,6 +131,15 @@ public partial class MainWindow
             EditorRibbon.SelectedItem = AdvancedRibbonTab;
     }
 
+    internal void ShowFormBuilder()
+    {
+        FormBuilderRibbonTab.Visibility = Visibility.Visible;
+        if (ReferenceEquals(EditorRibbon.SelectedItem, FormBuilderRibbonTab))
+            ShowPropertySurface();
+        else
+            EditorRibbon.SelectedItem = FormBuilderRibbonTab;
+    }
+
     private void ShowPropertySurface()
     {
         if (_advancedView is null || _formBuilderView is null)

@@ -13,8 +13,7 @@
                   AutoGenerateColumns="False"
                   CanUserAddRows="False"
                   IsReadOnly="True"
-                  HeadersVisibility="Column"
-                  SelectionChanged="PropertyGridSelectionChanged">
+                  HeadersVisibility="Column">
             <DataGrid.Columns>
                 <DataGridTextColumn Header="Label" Binding="{Binding Label}" Width="*" />
                 <DataGridTextColumn Header="Type" Binding="{Binding ValueType}" Width="80" />
@@ -28,20 +27,45 @@
                       VerticalAlignment="Stretch"
                       ResizeDirection="Columns"
                       ResizeBehavior="PreviousAndNext" />
-        <Border x:Name="PropertyEditorPlaceholder"
-                Grid.Column="2">
-            <StackPanel Margin="8">
-                <TextBlock Text="Unit" />
-                <TextBox x:Name="UnitBox"
-                         Margin="0,4,0,8"
-                         IsEnabled="False"
-                         LostFocus="DetailLostFocus" />
-                <CheckBox x:Name="FormVisibilityBox"
-                          Content="FormVisibility"
-                          IsEnabled="False"
-                          Checked="DetailChanged"
-                          Unchecked="DetailChanged" />
-            </StackPanel>
-        </Border>
+        <Grid Grid.Column="2">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="*" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+            <Border x:Name="TypeDefinitionPlaceholder"
+                    Grid.Row="0">
+                <StackPanel Margin="8">
+                    <Button HorizontalAlignment="Left"
+                            Content="Form Builder"
+                            Click="FormBuilderClick" />
+                    <TextBlock Margin="0,8,0,0"
+                               Text="Type" />
+                    <TextBox Margin="0,4,0,8"
+                             IsEnabled="False" />
+                    <TextBlock Text="Definition" />
+                    <TextBox Margin="0,4,0,0"
+                             IsEnabled="False" />
+                </StackPanel>
+            </Border>
+            <GridSplitter Grid.Row="1"
+                          Height="5"
+                          HorizontalAlignment="Stretch"
+                          VerticalAlignment="Stretch"
+                          ResizeDirection="Rows"
+                          ResizeBehavior="PreviousAndNext" />
+            <Border x:Name="FormulaPlaceholder"
+                    Grid.Row="2">
+                <DockPanel Margin="8">
+                    <TextBlock DockPanel.Dock="Top"
+                               Text="Formula" />
+                    <TextBox Margin="0,4,0,0"
+                             AcceptsReturn="True"
+                             IsEnabled="False"
+                             TextWrapping="Wrap"
+                             VerticalScrollBarVisibility="Auto" />
+                </DockPanel>
+            </Border>
+        </Grid>
     </Grid>
 </UserControl>

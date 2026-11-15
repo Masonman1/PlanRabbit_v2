@@ -1,6 +1,8 @@
+using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
+using System.Windows.Interop;
 using Workbench.Data;
 using Workbench.Domain;
 
@@ -164,6 +166,20 @@ public partial class FormDialog : Window
             Keys = _keys,
             Values = shown
         });
+        DropBehind(window);
+    }
+
+    private void DropBehind(Window window)
+    {
+        var dialog = new WindowInteropHelper(this).Handle;
+        var owner = new WindowInteropHelper(window).Handle;
+        if (dialog == IntPtr.Zero || owner == IntPtr.Zero)
+            return;
+
+        SetWindowLongPtr(dialog, HwndParent, IntPtr.Zero);
+        SetWindowPos(dialog, owner, 0, 0, 0, 0, SwpNoMove | SwpNoSize | SwpNoActivate);
+        EnableWindow(owner, true);
+        window.Activate();
     }
 
     private void WriteFields()
@@ -200,4 +216,28 @@ public partial class FormDialog : Window
         if (_keys.Any(row => string.Equals(row.Key, key, StringComparison.Ordinal)))
             _values[key] = value;
     }
+
+    private const int HwndParent = -8;
+
+    private const uint SwpNoMove = 0x0002;
+
+    private const uint SwpNoSize = 0x0001;
+
+    private const uint SwpNoActivate = 0x0010;
+
+    [DllImport("user32.dll", EntryPoint = "SetWindowLongPtrW")]
+    private static extern IntPtr SetWindowLongPtr(IntPtr hWnd, int index, IntPtr value);
+
+    [DllImport("user32.dll", SetLastError = true)]
+    private static extern bool SetWindowPos(
+        IntPtr hWnd,
+        IntPtr hWndInsertAfter,
+        int x,
+        int y,
+        int cx,
+        int cy,
+        uint flags);
+
+    [DllImport("user32.dll")]
+    private static extern bool EnableWindow(IntPtr hWnd, bool enable);
 }

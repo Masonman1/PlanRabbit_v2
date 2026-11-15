@@ -157,6 +157,6 @@ Preference key `custom-tool-tab` stores the last selected tab id. A missing key 
 
 ## Packet
 
-- FormOpener is the single Form View entry point. Lists, double-clicks, and Properties menus call FormOpener.Show with an explicit context. Quantity is 0 for tools, the page total for a page-tree child, and the grand total for a summary instance.
-- Files: src/Workbench.Editor/Properties/FormOpener.cs, src/Workbench.Editor/Properties/FormDialog.xaml.cs, src/Workbench.Editor/MainWindow.CustomTools.cs, src/Workbench.Editor/MainWindow.Templates.cs, src/Workbench.Editor/MainWindow.PageTree.Instance.Properties.cs, src/Workbench.Editor/MainWindow.Summary.cs, files.csv, .ai/STATUS.md, .ai/HANDOFF.md
+- Advanced shell with splitters; FormDialog drops behind. Advanced is a horizontal splitter with the current bag's property list on the left and the editor on the right. The right panel is a vertical splitter with type and definition placeholders above and a formula placeholder below. The Form Builder button selects the Form Builder tab. Opening Advanced from Form View leaves FormDialog open behind the main window.
+- Files: src/Workbench.Editor/Properties/AdvancedView.xaml, src/Workbench.Editor/Properties/AdvancedView.xaml.cs, src/Workbench.Editor/Properties/FormDialog.xaml.cs, src/Workbench.Editor/MainWindow.Properties.cs, files.csv, .ai/STATUS.md, .ai/HANDOFF.md
 - Deviation: none
