@@ -157,6 +157,6 @@ Preference key `custom-tool-tab` stores the last selected tab id. A missing key 
 
 ## Packet
 
-- Advanced editor can add a number property and evaluate a simple multiplier. The left list shows the current bag keys and Add Property adds a number key. The upper right shows that key's label, type, and value. The formula box takes a dragged key name and evaluates identifiers, *, +, -, /, and parentheses. Edits write back to the open bag.
-- Files: src/Workbench.Editor/Properties/AdvancedView.xaml, src/Workbench.Editor/Properties/AdvancedView.xaml.cs, src/Workbench.Editor/Properties/FormOpener.cs, src/Workbench.Data/AppCatalog.Scaffold.cs, files.csv, .ai/STATUS.md, .ai/HANDOFF.md
+- Custom property values and formulas added or edited in Advanced persist through an app restart for an instance. The property and its value are written to GeometryBag. The formula is written to Definition.
+- Files: src/Workbench.Editor/Properties/AdvancedView.xaml.cs, src/Workbench.Editor/Properties/FormOpener.cs, files.csv, .ai/STATUS.md, .ai/HANDOFF.md
 - Deviation: none

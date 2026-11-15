@@ -19,9 +19,13 @@ internal static class FormOpener
 
     private static IDictionary<string, string>? _values;
 
+    private static GeometryInstance? _instance;
+
     internal static int Session => _session;
 
     internal static bool HasBag => _values is not null;
+
+    internal static GeometryInstance? Instance => _instance;
 
     internal static bool Show(
         MainWindow window,
@@ -35,6 +39,7 @@ internal static class FormOpener
         _session++;
         _keys = keys as IList<PropertyKey>;
         _values = values;
+        _instance = instance;
         try
         {
             return FormDialog.Show(
@@ -49,6 +54,7 @@ internal static class FormOpener
         {
             _keys = null;
             _values = null;
+            _instance = null;
         }
     }
 

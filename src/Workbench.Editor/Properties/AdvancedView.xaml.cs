@@ -114,6 +114,7 @@ public partial class AdvancedView : UserControl
             _bag[typed] = new AppCatalog.ScaffoldBag();
 
         SaveKey(key);
+        SaveInstanceValue(typed, "");
         _rows.Add(added);
         _edited[added.Key] = added;
         Bind(added.Key);
@@ -291,6 +292,31 @@ public partial class AdvancedView : UserControl
         SaveKey(row.Source);
         if (!FormOpener.HasBag)
             SaveBagValue(row.Key, row.Value ?? "");
+
+        SaveInstanceValue(row.Key, row.Value ?? "");
+    }
+
+    private static void SaveInstanceValue(string key, string value)
+    {
+        var instance = FormOpener.Instance;
+        if (instance is null || instance.Id.Length == 0 || string.IsNullOrEmpty(key))
+            return;
+
+        if (string.Equals(key, AppCatalog.ScaffoldTakeoff, StringComparison.Ordinal))
+            return;
+
+        instance.Bag.Values[key] = value ?? "";
+        if (!JobStore.IsOpen || string.IsNullOrWhiteSpace(JobStore.OpenFolder))
+            return;
+
+        try
+        {
+            var path = Path.Combine(JobStore.OpenFolder, "project.sqlite");
+            new GeometryStore(path).WriteInstance(instance);
+        }
+        catch (Exception error) when (CatalogFault(error))
+        {
+        }
     }
 
     private static void SaveKey(PropertyKey key)
