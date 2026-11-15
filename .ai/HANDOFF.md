@@ -157,6 +157,6 @@ Preference key `custom-tool-tab` stores the last selected tab id. A missing key 
 
 ## Packet
 
-- Minimal Form Builder lists the current bag keys. A property can be marked for Form View and moved. Opening Form View shows that property in the new position.
-- Files: src/Workbench.Editor/Properties/FormBuilderView.xaml, src/Workbench.Editor/Properties/FormBuilderView.xaml.cs, src/Workbench.Editor/Properties/FormDialog.xaml, src/Workbench.Editor/Properties/FormDialog.xaml.cs, src/Workbench.Editor/MainWindow.Properties.cs, files.csv, .ai/STATUS.md, .ai/HANDOFF.md
+- Form Builder shows a live preview. FormFields builds the control for each ValueType. Show/hide and the stored order decide which fields appear. Form View uses the same FormFields path.
+- Files: src/Workbench.Editor/Properties/FormFields.cs, src/Workbench.Editor/Properties/FormBuilderView.xaml, src/Workbench.Editor/Properties/FormBuilderView.xaml.cs, src/Workbench.Editor/Properties/FormDialog.xaml, src/Workbench.Editor/Properties/FormDialog.xaml.cs, files.csv, .ai/STATUS.md, .ai/HANDOFF.md
 - Deviation: none

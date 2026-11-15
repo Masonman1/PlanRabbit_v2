@@ -1,7 +1,6 @@
 using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Input;
 using System.Windows.Interop;
 using Workbench.Data;
 using Workbench.Domain;
@@ -103,10 +102,9 @@ public partial class FormDialog : Window
         {
             Refusal.Text = refusal.Length == 0 ? "PropertyKey is missing." : refusal;
             OkButton.IsEnabled = false;
-            return;
         }
 
-        Arrange(true);
+        Arrange();
     }
 
     internal void ApplySurface()
@@ -115,115 +113,39 @@ public partial class FormDialog : Window
             return;
 
         _shown = window.FormSurface(_keys);
-        Arrange(false);
+        Arrange();
     }
 
-    private void Arrange(bool load)
+    private void Arrange()
     {
-        CollapseSeeds();
         foreach (var caption in _captions.Values)
             caption.Visibility = Visibility.Collapsed;
 
         foreach (var editor in _editors.Values)
             editor.Visibility = Visibility.Collapsed;
 
-        var need = _shown.Count + 2;
-        while (Fields.RowDefinitions.Count < need)
-            Fields.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
-
+        Fields.RowDefinitions.Clear();
+        var memo = 0;
         var row = 0;
         foreach (var key in _shown)
         {
-            Place(key, row, load);
+            Fields.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+            Place(key, row);
+            if (string.Equals(key.ValueType, "memo", StringComparison.OrdinalIgnoreCase))
+                memo++;
+
             row++;
         }
 
+        Fields.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+        Fields.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
         Grid.SetRow(Refusal, row);
         Grid.SetRow(Commands, row + 1);
-        Height = 320 + Math.Max(0, _shown.Count - 5) * 32;
+        Height = 320 + Math.Max(0, _shown.Count - 5) * 32 + memo * 40;
     }
 
-    private void CollapseSeeds()
+    private void Place(PropertyKey key, int row)
     {
-        NameCaption.Visibility = Visibility.Collapsed;
-        NameBox.Visibility = Visibility.Collapsed;
-        ColorCaption.Visibility = Visibility.Collapsed;
-        ColorBox.Visibility = Visibility.Collapsed;
-        TakeoffCaption.Visibility = Visibility.Collapsed;
-        TakeoffBox.Visibility = Visibility.Collapsed;
-        IncludeCaption.Visibility = Visibility.Collapsed;
-        IncludeBox.Visibility = Visibility.Collapsed;
-        AlternateCaption.Visibility = Visibility.Collapsed;
-        AlternateBox.Visibility = Visibility.Collapsed;
-    }
-
-    private void Place(PropertyKey key, int row, bool load)
-    {
-        if (string.Equals(key.Key, AppCatalog.ScaffoldName, StringComparison.Ordinal))
-        {
-            NameCaption.Text = key.Label;
-            if (load)
-                NameBox.Text = Read(key.Key);
-
-            NameCaption.Visibility = Visibility.Visible;
-            NameBox.Visibility = Visibility.Visible;
-            Grid.SetRow(NameCaption, row);
-            Grid.SetRow(NameBox, row);
-            return;
-        }
-
-        if (string.Equals(key.Key, AppCatalog.ScaffoldColor, StringComparison.Ordinal))
-        {
-            ColorCaption.Text = key.Label;
-            if (load)
-                ColorBox.Text = Read(key.Key);
-
-            ColorCaption.Visibility = Visibility.Visible;
-            ColorBox.Visibility = Visibility.Visible;
-            Grid.SetRow(ColorCaption, row);
-            Grid.SetRow(ColorBox, row);
-            return;
-        }
-
-        if (string.Equals(key.Key, AppCatalog.ScaffoldTakeoff, StringComparison.Ordinal))
-        {
-            TakeoffCaption.Text = key.Label;
-            if (load)
-                TakeoffBox.Text = _quantity;
-
-            TakeoffCaption.Visibility = Visibility.Visible;
-            TakeoffBox.Visibility = Visibility.Visible;
-            Grid.SetRow(TakeoffCaption, row);
-            Grid.SetRow(TakeoffBox, row);
-            return;
-        }
-
-        if (string.Equals(key.Key, AppCatalog.ScaffoldIncludeOnProposal, StringComparison.Ordinal))
-        {
-            IncludeCaption.Text = key.Label;
-            if (load)
-                IncludeBox.IsChecked = Checked(key.Key);
-
-            IncludeCaption.Visibility = Visibility.Visible;
-            IncludeBox.Visibility = Visibility.Visible;
-            Grid.SetRow(IncludeCaption, row);
-            Grid.SetRow(IncludeBox, row);
-            return;
-        }
-
-        if (string.Equals(key.Key, AppCatalog.ScaffoldIsAlternate, StringComparison.Ordinal))
-        {
-            AlternateCaption.Text = key.Label;
-            if (load)
-                AlternateBox.IsChecked = Checked(key.Key);
-
-            AlternateCaption.Visibility = Visibility.Visible;
-            AlternateBox.Visibility = Visibility.Visible;
-            Grid.SetRow(AlternateCaption, row);
-            Grid.SetRow(AlternateBox, row);
-            return;
-        }
-
         var caption = CaptionFor(key);
         var editor = EditorFor(key);
         caption.Visibility = Visibility.Visible;
@@ -257,47 +179,14 @@ public partial class FormDialog : Window
         if (_editors.TryGetValue(key.Key, out var editor))
             return editor;
 
-        if (string.Equals(key.ValueType, "bool", StringComparison.OrdinalIgnoreCase))
-        {
-            editor = new CheckBox
-            {
-                Margin = new Thickness(0, 4, 0, 4),
-                VerticalAlignment = VerticalAlignment.Center,
-                IsChecked = Checked(key.Key)
-            };
-        }
-        else
-        {
-            var box = new TextBox
-            {
-                Margin = new Thickness(0, 4, 0, 4),
-                Text = Read(key.Key)
-            };
-            if (string.Equals(key.ValueType, "color", StringComparison.OrdinalIgnoreCase))
-            {
-                box.IsReadOnly = true;
-                box.PreviewMouseLeftButtonDown += CustomColorClick;
-            }
-
-            editor = box;
-        }
-
+        var value = string.Equals(key.Key, AppCatalog.ScaffoldTakeoff, StringComparison.Ordinal)
+            ? _quantity
+            : Read(key.Key);
+        editor = FormFields.Create(key, value);
         Grid.SetColumn(editor, 1);
         Fields.Children.Add(editor);
         _editors[key.Key] = editor;
         return editor;
-    }
-
-    private void CustomColorClick(object sender, MouseButtonEventArgs e)
-    {
-        e.Handled = true;
-        if (sender is not TextBox box)
-            return;
-
-        if (!ColorDialog.TryPick(this, box.Text, out var hex))
-            return;
-
-        box.Text = hex;
     }
 
     private void AcceptClick(object sender, RoutedEventArgs e)
@@ -342,21 +231,12 @@ public partial class FormDialog : Window
 
     private void WriteFields()
     {
-        if (NameBox.Visibility == Visibility.Visible)
-            Write(AppCatalog.ScaffoldName, NameBox.Text ?? "");
-
-        if (ColorBox.Visibility == Visibility.Visible)
-            Write(AppCatalog.ScaffoldColor, ColorBox.Text ?? "");
-
-        if (IncludeBox.Visibility == Visibility.Visible)
-            Write(AppCatalog.ScaffoldIncludeOnProposal, IncludeBox.IsChecked == true ? "1" : "0");
-
-        if (AlternateBox.Visibility == Visibility.Visible)
-            Write(AppCatalog.ScaffoldIsAlternate, AlternateBox.IsChecked == true ? "1" : "0");
-
         foreach (var pair in _editors)
         {
             if (pair.Value.Visibility != Visibility.Visible)
+                continue;
+
+            if (string.Equals(pair.Key, AppCatalog.ScaffoldTakeoff, StringComparison.Ordinal))
                 continue;
 
             if (pair.Value is CheckBox check)
@@ -366,25 +246,9 @@ public partial class FormDialog : Window
         }
     }
 
-    private void ColorClick(object sender, MouseButtonEventArgs e)
-    {
-        e.Handled = true;
-        if (!ColorDialog.TryPick(this, ColorBox.Text, out var hex))
-            return;
-
-        ColorBox.Text = hex;
-    }
-
     private string Read(string key)
     {
         return _values.TryGetValue(key, out var value) ? value : "";
-    }
-
-    private bool Checked(string key)
-    {
-        var value = Read(key);
-        return string.Equals(value, "1", StringComparison.Ordinal)
-            || string.Equals(value, "true", StringComparison.OrdinalIgnoreCase);
     }
 
     private void Write(string key, string value)

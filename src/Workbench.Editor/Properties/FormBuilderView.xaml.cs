@@ -125,6 +125,7 @@ public partial class FormBuilderView : UserControl
 
     private void Publish()
     {
+        ShowPreview();
         if (Window.GetWindow(this) is not MainWindow window)
             return;
 
@@ -141,6 +142,33 @@ public partial class FormBuilderView : UserControl
         }
 
         window.RememberFormLayout(order, shown);
+    }
+
+    private void ShowPreview()
+    {
+        Preview.Children.Clear();
+        Preview.RowDefinitions.Clear();
+        var row = 0;
+        foreach (var item in _rows)
+        {
+            if (!item.OnForm || string.IsNullOrEmpty(item.Source.Key))
+                continue;
+
+            Preview.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+            var caption = new TextBlock
+            {
+                Text = item.Label,
+                VerticalAlignment = VerticalAlignment.Center
+            };
+            var editor = FormFields.Create(item.Source, "");
+            Grid.SetRow(caption, row);
+            Grid.SetColumn(caption, 0);
+            Grid.SetRow(editor, row);
+            Grid.SetColumn(editor, 1);
+            Preview.Children.Add(caption);
+            Preview.Children.Add(editor);
+            row++;
+        }
     }
 
     public sealed class FormRow

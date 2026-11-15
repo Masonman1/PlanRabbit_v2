@@ -8,84 +8,18 @@
         ShowInTaskbar="False"
         WindowStartupLocation="CenterOwner">
     <Grid x:Name="Fields" Margin="12">
-        <Grid.RowDefinitions>
-            <RowDefinition Height="Auto" />
-            <RowDefinition Height="Auto" />
-            <RowDefinition Height="Auto" />
-            <RowDefinition Height="Auto" />
-            <RowDefinition Height="Auto" />
-            <RowDefinition Height="Auto" />
-            <RowDefinition Height="Auto" />
-        </Grid.RowDefinitions>
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="160" />
             <ColumnDefinition Width="*" />
         </Grid.ColumnDefinitions>
 
-        <TextBlock x:Name="NameCaption"
-                   Grid.Row="0"
-                   Grid.Column="0"
-                   VerticalAlignment="Center"
-                   Text="Name" />
-        <TextBox x:Name="NameBox"
-                 Grid.Row="0"
-                 Grid.Column="1"
-                 Margin="0,4" />
-
-        <TextBlock x:Name="ColorCaption"
-                   Grid.Row="1"
-                   Grid.Column="0"
-                   VerticalAlignment="Center"
-                   Text="Color" />
-        <TextBox x:Name="ColorBox"
-                 Grid.Row="1"
-                 Grid.Column="1"
-                 Margin="0,4"
-                 IsReadOnly="True"
-                 PreviewMouseLeftButtonDown="ColorClick" />
-
-        <TextBlock x:Name="TakeoffCaption"
-                   Grid.Row="2"
-                   Grid.Column="0"
-                   VerticalAlignment="Center"
-                   Text="Takeoff / Qty" />
-        <TextBox x:Name="TakeoffBox"
-                 Grid.Row="2"
-                 Grid.Column="1"
-                 Margin="0,4"
-                 IsReadOnly="True" />
-
-        <TextBlock x:Name="IncludeCaption"
-                   Grid.Row="3"
-                   Grid.Column="0"
-                   VerticalAlignment="Center"
-                   Text="Include on Proposal" />
-        <CheckBox x:Name="IncludeBox"
-                  Grid.Row="3"
-                  Grid.Column="1"
-                  Margin="0,4"
-                  VerticalAlignment="Center" />
-
-        <TextBlock x:Name="AlternateCaption"
-                   Grid.Row="4"
-                   Grid.Column="0"
-                   VerticalAlignment="Center"
-                   Text="Is Alternate?" />
-        <CheckBox x:Name="AlternateBox"
-                  Grid.Row="4"
-                  Grid.Column="1"
-                  Margin="0,4"
-                  VerticalAlignment="Center" />
-
         <TextBlock x:Name="Refusal"
-                   Grid.Row="5"
                    Grid.Column="0"
                    Grid.ColumnSpan="2"
                    Margin="0,4"
                    TextWrapping="Wrap" />
 
         <StackPanel x:Name="Commands"
-                    Grid.Row="6"
                     Grid.Column="0"
                     Grid.ColumnSpan="2"
                     HorizontalAlignment="Right"

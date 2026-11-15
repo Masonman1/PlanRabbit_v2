@@ -6,6 +6,7 @@
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="*" />
             <ColumnDefinition Width="Auto" />
+            <ColumnDefinition Width="*" />
         </Grid.ColumnDefinitions>
         <ListBox x:Name="PropertyList"
                  VirtualizingPanel.IsVirtualizing="False">
@@ -33,5 +34,18 @@
                     Content="Down"
                     Click="MoveDownClick" />
         </StackPanel>
+        <ScrollViewer Grid.Column="2"
+                      Margin="8,0,0,0"
+                      HorizontalScrollBarVisibility="Disabled"
+                      VerticalScrollBarVisibility="Auto">
+            <Grid x:Name="Preview"
+                  Margin="12"
+                  IsHitTestVisible="False">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="160" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+            </Grid>
+        </ScrollViewer>
     </Grid>
 </UserControl>
