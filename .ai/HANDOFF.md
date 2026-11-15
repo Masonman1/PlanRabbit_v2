@@ -157,6 +157,6 @@ Preference key `custom-tool-tab` stores the last selected tab id. A missing key 
 
 ## Packet
 
-- Form Builder preview supports drag-reorder, resize, and snap grid. Drag a field to change its order. Resize handles set width and memo height. Controls snap to an 8 px grid. Preview updates live. Form View uses the same placement and sizes.
-- Files: src/Workbench.Editor/Properties/FormFields.cs, src/Workbench.Editor/Properties/FormBuilderView.xaml, src/Workbench.Editor/Properties/FormBuilderView.xaml.cs, src/Workbench.Editor/Properties/FormDialog.xaml.cs, files.csv, .ai/STATUS.md, .ai/HANDOFF.md
+- Form Builder layout persists. Order, visibility, and sizes survive restart for tool bags and instance bags. Return from Form Builder goes back to the open Form, or to Advanced, and keeps that layout.
+- Files: src/Workbench.Editor/MainWindow.Properties.cs, src/Workbench.Editor/Properties/FormBuilderView.xaml.cs, src/Workbench.Editor/Properties/FormDialog.xaml.cs, src/Workbench.Editor/Properties/FormOpener.cs, files.csv, .ai/STATUS.md, .ai/HANDOFF.md
 - Deviation: none

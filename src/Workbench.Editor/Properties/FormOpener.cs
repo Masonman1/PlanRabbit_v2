@@ -40,6 +40,7 @@ internal static class FormOpener
         _keys = keys as IList<PropertyKey>;
         _values = values;
         _instance = instance;
+        window.EnsureFormLayout();
         try
         {
             return FormDialog.Show(

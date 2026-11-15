@@ -116,6 +116,18 @@ public partial class FormDialog : Window
         Arrange();
     }
 
+    internal void ReturnForward()
+    {
+        if (!IsLoaded)
+            return;
+
+        var dialog = new WindowInteropHelper(this).Handle;
+        if (dialog != IntPtr.Zero)
+            SetWindowPos(dialog, IntPtr.Zero, 0, 0, 0, 0, SwpNoMove | SwpNoSize | SwpShowWindow);
+
+        Activate();
+    }
+
     private void Arrange()
     {
         foreach (var caption in _captions.Values)
@@ -284,6 +296,8 @@ public partial class FormDialog : Window
     private const uint SwpNoSize = 0x0001;
 
     private const uint SwpNoActivate = 0x0010;
+
+    private const uint SwpShowWindow = 0x0040;
 
     [DllImport("user32.dll", EntryPoint = "SetWindowLongPtrW")]
     private static extern IntPtr SetWindowLongPtr(IntPtr hWnd, int index, IntPtr value);

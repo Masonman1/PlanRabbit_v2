@@ -73,7 +73,58 @@ public partial class FormBuilderView : UserControl
         }
 
         var selected = (PropertyList.SelectedItem as FormRow)?.Source.Key;
+        ApplyLayout(selected);
+    }
+
+    private void ApplyLayout(string? selected)
+    {
+        if (Window.GetWindow(this) is MainWindow window)
+        {
+            foreach (var row in _rows)
+            {
+                if (!string.IsNullOrEmpty(row.Source.Key))
+                    row.OnForm = window.ShowsOnForm(row.Source.Key);
+            }
+
+            var order = window.FormLayoutOrder();
+            if (order.Count > 0)
+                Arrange(order);
+        }
+
         Bind(selected);
+    }
+
+    private void Arrange(IReadOnlyList<string> order)
+    {
+        var next = new List<FormRow>(_rows.Count);
+        var used = new bool[_rows.Count];
+        foreach (var name in order)
+        {
+            if (string.IsNullOrEmpty(name))
+                continue;
+
+            for (var index = 0; index < _rows.Count; index++)
+            {
+                if (used[index])
+                    continue;
+
+                if (!string.Equals(_rows[index].Source.Key, name, StringComparison.Ordinal))
+                    continue;
+
+                used[index] = true;
+                next.Add(_rows[index]);
+                break;
+            }
+        }
+
+        for (var index = 0; index < _rows.Count; index++)
+        {
+            if (!used[index])
+                next.Add(_rows[index]);
+        }
+
+        _rows.Clear();
+        _rows.AddRange(next);
     }
 
     private void MoveUpClick(object sender, RoutedEventArgs e)
@@ -168,6 +219,9 @@ public partial class FormBuilderView : UserControl
 
         _size += e.HorizontalChange;
         FormFields.SetWidth(chrome.Row.Source.Key, _size);
+        if (Window.GetWindow(this) is MainWindow widthWindow)
+            widthWindow.HoldFormWidth(chrome.Row.Source.Key, _size);
+
         FormFields.ApplySize(chrome.Editor, chrome.Row.Source);
         Fit(chrome);
         FitRow(chrome);
@@ -190,6 +244,9 @@ public partial class FormBuilderView : UserControl
 
         _size += e.VerticalChange;
         FormFields.SetHeight(chrome.Row.Source.Key, _size);
+        if (Window.GetWindow(this) is MainWindow heightWindow)
+            heightWindow.HoldFormHeight(chrome.Row.Source.Key, _size);
+
         FormFields.ApplySize(chrome.Editor, chrome.Row.Source);
         Fit(chrome);
         FitRow(chrome);
@@ -255,7 +312,7 @@ public partial class FormBuilderView : UserControl
 
     private void Remember()
     {
-        if (Window.GetWindow(this) is not MainWindow window)
+        if (_rows.Count == 0 || Window.GetWindow(this) is not MainWindow window)
             return;
 
         var order = new List<string>();
