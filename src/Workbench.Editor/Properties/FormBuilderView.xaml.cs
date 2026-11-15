@@ -292,6 +292,7 @@ public partial class FormBuilderView : UserControl
 
         _sizing = true;
         _size = double.IsNaN(chrome.Editor.Height) ? chrome.Editor.ActualHeight : chrome.Editor.Height;
+        _grab = Mouse.GetPosition(this);
     }
 
     private void HeightDelta(object sender, DragDeltaEventArgs e)
@@ -299,10 +300,11 @@ public partial class FormBuilderView : UserControl
         if (sender is not Thumb thumb || thumb.Tag is not FieldChrome chrome)
             return;
 
-        _size += e.VerticalChange;
-        FormFields.SetHeight(chrome.Row.Source.Key, _size);
+        var point = Mouse.GetPosition(this);
+        var height = _size + (point.Y - _grab.Y);
+        FormFields.SetHeight(chrome.Row.Source.Key, height);
         if (Window.GetWindow(this) is MainWindow heightWindow)
-            heightWindow.HoldFormHeight(chrome.Row.Source.Key, _size);
+            heightWindow.HoldFormHeight(chrome.Row.Source.Key, height);
 
         FormFields.ApplySize(chrome.Editor, chrome.Row.Source);
         Fit(chrome);
