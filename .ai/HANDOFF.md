@@ -157,6 +157,6 @@ Preference key `custom-tool-tab` stores the last selected tab id. A missing key 
 
 ## Packet
 
-- Advanced shell with splitters; FormDialog drops behind. Advanced is a horizontal splitter with the current bag's property list on the left and the editor on the right. The right panel is a vertical splitter with type and definition placeholders above and a formula placeholder below. The Form Builder button selects the Form Builder tab. Opening Advanced from Form View leaves FormDialog open behind the main window.
-- Files: src/Workbench.Editor/Properties/AdvancedView.xaml, src/Workbench.Editor/Properties/AdvancedView.xaml.cs, src/Workbench.Editor/Properties/FormDialog.xaml.cs, src/Workbench.Editor/MainWindow.Properties.cs, files.csv, .ai/STATUS.md, .ai/HANDOFF.md
+- Advanced editor can add a number property and evaluate a simple multiplier. The left list shows the current bag keys and Add Property adds a number key. The upper right shows that key's label, type, and value. The formula box takes a dragged key name and evaluates identifiers, *, +, -, /, and parentheses. Edits write back to the open bag.
+- Files: src/Workbench.Editor/Properties/AdvancedView.xaml, src/Workbench.Editor/Properties/AdvancedView.xaml.cs, src/Workbench.Editor/Properties/FormOpener.cs, src/Workbench.Data/AppCatalog.Scaffold.cs, files.csv, .ai/STATUS.md, .ai/HANDOFF.md
 - Deviation: none

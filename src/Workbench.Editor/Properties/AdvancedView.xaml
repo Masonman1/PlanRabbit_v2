@@ -8,19 +8,28 @@
             <ColumnDefinition Width="Auto" />
             <ColumnDefinition Width="220" />
         </Grid.ColumnDefinitions>
-        <DataGrid x:Name="PropertyGrid"
-                  Grid.Column="0"
-                  AutoGenerateColumns="False"
-                  CanUserAddRows="False"
-                  IsReadOnly="True"
-                  HeadersVisibility="Column">
-            <DataGrid.Columns>
-                <DataGridTextColumn Header="Label" Binding="{Binding Label}" Width="*" />
-                <DataGridTextColumn Header="Type" Binding="{Binding ValueType}" Width="80" />
-                <DataGridTextColumn Header="Unit" Binding="{Binding Unit}" Width="80" />
-                <DataGridTextColumn Header="Value" Binding="{Binding Value}" Width="*" />
-            </DataGrid.Columns>
-        </DataGrid>
+        <DockPanel Grid.Column="0">
+            <Button DockPanel.Dock="Top"
+                    HorizontalAlignment="Left"
+                    Margin="8"
+                    Content="Add Property"
+                    Click="AddPropertyClick" />
+            <DataGrid x:Name="PropertyGrid"
+                      AutoGenerateColumns="False"
+                      CanUserAddRows="False"
+                      IsReadOnly="True"
+                      HeadersVisibility="Column"
+                      SelectionMode="Single"
+                      SelectionUnit="FullRow"
+                      PreviewMouseLeftButtonDown="PropertyDragDown"
+                      PreviewMouseLeftButtonUp="PropertyDragUp"
+                      PreviewMouseMove="PropertyDragMove"
+                      SelectionChanged="PropertySelected">
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="Key" Binding="{Binding Key}" Width="*" />
+                </DataGrid.Columns>
+            </DataGrid>
+        </DockPanel>
         <GridSplitter Grid.Column="1"
                       Width="5"
                       HorizontalAlignment="Stretch"
@@ -40,12 +49,23 @@
                             Content="Form Builder"
                             Click="FormBuilderClick" />
                     <TextBlock Margin="0,8,0,0"
+                               Text="Label" />
+                    <TextBox x:Name="LabelBox"
+                             Margin="0,4,0,0"
+                             IsEnabled="False"
+                             TextChanged="FieldChanged" />
+                    <TextBlock Margin="0,8,0,0"
                                Text="Type" />
-                    <TextBox Margin="0,4,0,8"
-                             IsEnabled="False" />
-                    <TextBlock Text="Definition" />
-                    <TextBox Margin="0,4,0,0"
-                             IsEnabled="False" />
+                    <TextBox x:Name="TypeBox"
+                             Margin="0,4,0,0"
+                             IsEnabled="False"
+                             TextChanged="FieldChanged" />
+                    <TextBlock Margin="0,8,0,0"
+                               Text="Value" />
+                    <TextBox x:Name="ValueBox"
+                             Margin="0,4,0,0"
+                             IsEnabled="False"
+                             TextChanged="FieldChanged" />
                 </StackPanel>
             </Border>
             <GridSplitter Grid.Row="1"
@@ -59,11 +79,20 @@
                 <DockPanel Margin="8">
                     <TextBlock DockPanel.Dock="Top"
                                Text="Formula" />
-                    <TextBox Margin="0,4,0,0"
+                    <TextBlock x:Name="FormulaResult"
+                               DockPanel.Dock="Bottom"
+                               Margin="0,4,0,0"
+                               TextWrapping="Wrap" />
+                    <TextBox x:Name="FormulaBox"
+                             Margin="0,4,0,0"
                              AcceptsReturn="True"
+                             AllowDrop="True"
                              IsEnabled="False"
                              TextWrapping="Wrap"
-                             VerticalScrollBarVisibility="Auto" />
+                             VerticalScrollBarVisibility="Auto"
+                             PreviewDragOver="FormulaDragOver"
+                             Drop="FormulaDrop"
+                             TextChanged="FormulaChanged" />
                 </DockPanel>
             </Border>
         </Grid>

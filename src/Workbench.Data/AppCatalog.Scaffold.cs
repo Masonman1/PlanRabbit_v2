@@ -35,18 +35,72 @@ public partial class AppCatalog
 
     public IReadOnlyList<PropertyKey> LoadScaffoldingProperties()
     {
-        var stored = new Dictionary<string, PropertyKey>(StringComparer.Ordinal);
-        foreach (var row in LoadPropertyKeys())
-            stored[row.Key] = row;
-
+        var stored = LoadPropertyKeys();
         var rows = new List<PropertyKey>();
+        var seen = new HashSet<string>(StringComparer.Ordinal);
         foreach (var seed in Seeds())
         {
-            if (stored.TryGetValue(seed.Key, out var row))
+            foreach (var row in stored)
+            {
+                if (!string.Equals(row.Key, seed.Key, StringComparison.Ordinal))
+                    continue;
+
                 rows.Add(row);
+                seen.Add(row.Key);
+                break;
+            }
+        }
+
+        foreach (var row in stored)
+        {
+            if (string.IsNullOrEmpty(row.Key) || !seen.Add(row.Key))
+                continue;
+
+            rows.Add(row);
         }
 
         return rows;
+    }
+
+    public void SaveKey(PropertyKey key)
+    {
+        if (key is null || string.IsNullOrEmpty(key.Key))
+            throw new ArgumentException("Key is missing.");
+
+        using var connection = Open();
+        connection.Execute(
+            """
+            INSERT INTO PropertyKey (Key, Label, ValueType, Unit)
+            VALUES (@Key, @Label, @ValueType, @Unit)
+            ON CONFLICT(Key) DO UPDATE SET
+                Label = excluded.Label,
+                ValueType = excluded.ValueType,
+                Unit = excluded.Unit
+            """,
+            new
+            {
+                key.Key,
+                Label = key.Label ?? "",
+                ValueType = key.ValueType ?? "",
+                Unit = key.Unit ?? ""
+            });
+    }
+
+    public void WriteScaffoldValue(string key, string value)
+    {
+        if (string.IsNullOrEmpty(key))
+            return;
+
+        using var connection = Open();
+        using var transaction = connection.BeginTransaction();
+        var stored = ReadScaffoldBag(connection, transaction);
+        var row = new ScaffoldBag();
+        if (stored.TryGetValue(key, out var text) && TryUnpack(text, out var unpacked))
+            row = unpacked;
+
+        row.Value = value ?? "";
+        WriteBagRow(connection, transaction, ToolTemplate.LinearDefaultId, key, row);
+        transaction.Commit();
     }
 
     public Dictionary<string, ScaffoldBag> LoadScaffoldBag()
@@ -60,6 +114,15 @@ public partial class AppCatalog
                 bag[seed.Key] = row;
             else
                 bag[seed.Key] = new ScaffoldBag();
+        }
+
+        foreach (var pair in stored)
+        {
+            if (bag.ContainsKey(pair.Key))
+                continue;
+
+            if (TryUnpack(pair.Value, out var extra))
+                bag[pair.Key] = extra;
         }
 
         return bag;
@@ -206,20 +269,43 @@ public partial class AppCatalog
             else if (values.TryGetValue(seed.Key, out var edited))
                 row.Value = edited ?? "";
 
-            connection.Execute(
-                """
-                INSERT INTO ToolBag (ToolId, PropertyKey, Value)
-                VALUES (@ToolId, @PropertyKey, @Value)
-                ON CONFLICT(ToolId, PropertyKey) DO UPDATE SET Value = excluded.Value
-                """,
-                new
-                {
-                    ToolId = toolId,
-                    PropertyKey = seed.Key,
-                    Value = Pack(row)
-                },
-                transaction);
+            WriteBagRow(connection, transaction, toolId, seed.Key, row);
         }
+
+        foreach (var pair in values)
+        {
+            if (string.IsNullOrEmpty(pair.Key) || IsScaffoldKey(pair.Key))
+                continue;
+
+            var extra = new ScaffoldBag();
+            if (bag.TryGetValue(pair.Key, out var text) && TryUnpack(text, out var unpacked))
+                extra = unpacked;
+
+            extra.Value = pair.Value ?? "";
+            WriteBagRow(connection, transaction, toolId, pair.Key, extra);
+        }
+    }
+
+    private static void WriteBagRow(
+        SqliteConnection connection,
+        SqliteTransaction transaction,
+        string toolId,
+        string key,
+        ScaffoldBag row)
+    {
+        connection.Execute(
+            """
+            INSERT INTO ToolBag (ToolId, PropertyKey, Value)
+            VALUES (@ToolId, @PropertyKey, @Value)
+            ON CONFLICT(ToolId, PropertyKey) DO UPDATE SET Value = excluded.Value
+            """,
+            new
+            {
+                ToolId = toolId,
+                PropertyKey = key,
+                Value = Pack(row)
+            },
+            transaction);
     }
 
     private static bool FromDefaultsForm()
@@ -278,7 +364,7 @@ public partial class AppCatalog
             new { ToolId = toolId },
             transaction))
         {
-            if (IsScaffoldKey(row.PropertyKey))
+            if (!string.IsNullOrEmpty(row.PropertyKey))
                 stored[row.PropertyKey] = row.Value ?? "";
         }
 

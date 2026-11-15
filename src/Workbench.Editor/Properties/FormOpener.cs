@@ -13,6 +13,16 @@ internal enum FormOpen
 
 internal static class FormOpener
 {
+    private static int _session;
+
+    private static IList<PropertyKey>? _keys;
+
+    private static IDictionary<string, string>? _values;
+
+    internal static int Session => _session;
+
+    internal static bool HasBag => _values is not null;
+
     internal static bool Show(
         MainWindow window,
         FormOpen open,
@@ -22,13 +32,62 @@ internal static class FormOpener
         GeometryInstance? instance = null,
         string? pageId = null)
     {
-        return FormDialog.Show(
-            window,
-            keys,
-            values,
-            refusal,
-            Quantity(window, open, instance, pageId),
-            Kind(open));
+        _session++;
+        _keys = keys as IList<PropertyKey>;
+        _values = values;
+        try
+        {
+            return FormDialog.Show(
+                window,
+                keys,
+                values,
+                refusal,
+                Quantity(window, open, instance, pageId),
+                Kind(open));
+        }
+        finally
+        {
+            _keys = null;
+            _values = null;
+        }
+    }
+
+    internal static void Add(PropertyKey key)
+    {
+        if (string.IsNullOrEmpty(key.Key))
+            return;
+
+        if (_keys is not null)
+        {
+            PropertyKey? found = null;
+            foreach (var row in _keys)
+            {
+                if (!string.Equals(row.Key, key.Key, StringComparison.Ordinal))
+                    continue;
+
+                found = row;
+                break;
+            }
+
+            if (found is null)
+                _keys.Add(key);
+            else
+            {
+                found.Label = key.Label;
+                found.ValueType = key.ValueType;
+            }
+        }
+
+        if (_values is not null && !_values.ContainsKey(key.Key))
+            _values[key.Key] = "";
+    }
+
+    internal static void Put(string key, string value)
+    {
+        if (_values is null || string.IsNullOrEmpty(key))
+            return;
+
+        _values[key] = value ?? "";
     }
 
     private static FormBagKind Kind(FormOpen open)
