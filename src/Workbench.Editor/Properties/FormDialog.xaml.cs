@@ -6,6 +6,24 @@ using Workbench.Domain;
 
 namespace Workbench.Editor;
 
+internal enum FormBagKind
+{
+    DefaultTool,
+    CustomTool,
+    NewInstance,
+    ExistingInstance
+}
+
+internal sealed class FormBag
+{
+    public FormBagKind? Kind { get; init; }
+
+    public IReadOnlyList<PropertyKey> Keys { get; init; } = Array.Empty<PropertyKey>();
+
+    public IReadOnlyDictionary<string, string> Values { get; init; } =
+        new Dictionary<string, string>(StringComparer.Ordinal);
+}
+
 public partial class FormDialog : Window
 {
     private readonly IReadOnlyList<PropertyKey> _keys;
@@ -14,16 +32,20 @@ public partial class FormDialog : Window
 
     private readonly string _quantity;
 
+    private readonly FormBagKind? _kind;
+
     private FormDialog(
         IReadOnlyList<PropertyKey> keys,
         IDictionary<string, string> values,
         string refusal,
-        string quantity)
+        string quantity,
+        FormBagKind? kind)
     {
         InitializeComponent();
         _keys = keys;
         _values = values;
         _quantity = quantity;
+        _kind = kind;
         LoadFields(refusal);
     }
 
@@ -34,7 +56,18 @@ public partial class FormDialog : Window
         string refusal,
         string? quantity = null)
     {
-        var dialog = new FormDialog(keys, values, refusal, string.IsNullOrEmpty(quantity) ? "0" : quantity);
+        FormBagKind? kind = null;
+        if (owner is MainWindow window && window.TakeFormBag(out var held))
+            kind = held;
+        else
+            kind = CallerKind();
+
+        var dialog = new FormDialog(
+            keys,
+            values,
+            refusal,
+            string.IsNullOrEmpty(quantity) ? "0" : quantity,
+            kind);
         if (owner.IsVisible)
         {
             dialog.Owner = owner;
@@ -114,12 +147,65 @@ public partial class FormDialog : Window
 
     private void AcceptClick(object sender, RoutedEventArgs e)
     {
+        WriteFields();
+        _values.Remove(AppCatalog.ScaffoldTakeoff);
+        DialogResult = true;
+    }
+
+    private void AdvancedClick(object sender, RoutedEventArgs e)
+    {
+        WriteFields();
+        if (Owner is not MainWindow window)
+            return;
+
+        var shown = new Dictionary<string, string>(StringComparer.Ordinal);
+        foreach (var pair in _values)
+            shown[pair.Key] = pair.Value ?? "";
+
+        shown[AppCatalog.ScaffoldTakeoff] = _quantity;
+        window.OpenAdvanced(new FormBag
+        {
+            Kind = _kind,
+            Keys = _keys,
+            Values = shown
+        });
+    }
+
+    private void WriteFields()
+    {
         Write(AppCatalog.ScaffoldName, NameBox.Text ?? "");
         Write(AppCatalog.ScaffoldColor, ColorBox.Text ?? "");
         Write(AppCatalog.ScaffoldIncludeOnProposal, IncludeBox.IsChecked == true ? "1" : "0");
         Write(AppCatalog.ScaffoldIsAlternate, AlternateBox.IsChecked == true ? "1" : "0");
-        _values.Remove(AppCatalog.ScaffoldTakeoff);
-        DialogResult = true;
+    }
+
+    private static FormBagKind? CallerKind()
+    {
+        var frames = new System.Diagnostics.StackTrace().GetFrames();
+        if (frames is null)
+            return null;
+
+        foreach (var frame in frames)
+        {
+            var method = frame.GetMethod();
+            if (method?.DeclaringType is null)
+                continue;
+
+            if (!string.Equals(method.DeclaringType.FullName, "Workbench.Editor.MainWindow", StringComparison.Ordinal))
+                continue;
+
+            if (string.Equals(method.Name, "EditDefaultTool", StringComparison.Ordinal)
+                || string.Equals(method.Name, "TemplatesLinearClick", StringComparison.Ordinal))
+                return FormBagKind.DefaultTool;
+
+            if (string.Equals(method.Name, "EditCustomTool", StringComparison.Ordinal))
+                return FormBagKind.CustomTool;
+
+            if (string.Equals(method.Name, "EditInstanceProperties", StringComparison.Ordinal))
+                return FormBagKind.ExistingInstance;
+        }
+
+        return null;
     }
 
     private void ColorClick(object sender, MouseButtonEventArgs e)

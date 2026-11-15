@@ -19,6 +19,12 @@ public partial class MainWindow
 
     private bool _propertiesHooked;
 
+    private bool _formBagHeld;
+
+    private FormBagKind _heldFormKind;
+
+    private FormBag? _openFormBag;
+
     private void PropertiesLoaded(object sender, RoutedEventArgs e)
     {
         if (_propertiesHooked)
@@ -93,6 +99,38 @@ public partial class MainWindow
         FormBuilderRibbonTab.Visibility = Visibility.Visible;
     }
 
+    internal void HoldFormBag(FormBagKind kind)
+    {
+        _formBagHeld = true;
+        _heldFormKind = kind;
+    }
+
+    internal bool TakeFormBag(out FormBagKind kind)
+    {
+        kind = _heldFormKind;
+        var held = _formBagHeld;
+        _formBagHeld = false;
+        return held;
+    }
+
+    internal void ClearFormBag()
+    {
+        _formBagHeld = false;
+    }
+
+    internal void OpenAdvanced(FormBag bag)
+    {
+        _openFormBag = bag;
+        if (!IsPropertyTab(EditorRibbon.SelectedItem))
+            _propertiesReturnTab = EditorRibbon.SelectedItem;
+
+        AdvancedRibbonTab.Visibility = Visibility.Visible;
+        if (ReferenceEquals(EditorRibbon.SelectedItem, AdvancedRibbonTab))
+            ShowPropertySurface();
+        else
+            EditorRibbon.SelectedItem = AdvancedRibbonTab;
+    }
+
     private void ShowPropertySurface()
     {
         if (_advancedView is null || _formBuilderView is null)
@@ -103,10 +141,19 @@ public partial class MainWindow
         _advancedView.Visibility = advanced ? Visibility.Visible : Visibility.Collapsed;
         _formBuilderView.Visibility = formBuilder ? Visibility.Visible : Visibility.Collapsed;
         if (!advanced && !formBuilder)
+        {
+            _openFormBag = null;
             return;
+        }
 
         WorkbenchBody.Visibility = Visibility.Collapsed;
         TemplateTabs.Visibility = Visibility.Collapsed;
+        if (advanced && _openFormBag is not null)
+        {
+            _advancedView.Reload(_openFormBag.Keys, RowsFor(_openFormBag));
+            return;
+        }
+
         IReadOnlyList<PropertyKey> keys;
         Dictionary<string, AppCatalog.ScaffoldBag> bag;
         try
@@ -128,6 +175,39 @@ public partial class MainWindow
             _advancedView.Reload(keys, bag);
         else
             _formBuilderView.Reload(keys);
+    }
+
+    private static Dictionary<string, AppCatalog.ScaffoldBag> RowsFor(FormBag form)
+    {
+        var rows = new Dictionary<string, AppCatalog.ScaffoldBag>(StringComparer.Ordinal);
+        if (form.Kind == FormBagKind.DefaultTool)
+        {
+            try
+            {
+                rows = new AppCatalog().LoadScaffoldBag();
+            }
+            catch (Exception error) when (error is InvalidOperationException
+                or IOException
+                or ArgumentException
+                or DbException)
+            {
+                rows = new Dictionary<string, AppCatalog.ScaffoldBag>(StringComparer.Ordinal);
+            }
+        }
+
+        foreach (var key in form.Keys)
+        {
+            if (!rows.TryGetValue(key.Key, out var row))
+            {
+                row = new AppCatalog.ScaffoldBag();
+                rows[key.Key] = row;
+            }
+
+            if (form.Values.TryGetValue(key.Key, out var text))
+                row.Value = text ?? "";
+        }
+
+        return rows;
     }
 
     private IReadOnlyList<PropertyKey> FormOrder(IReadOnlyList<PropertyKey> keys)

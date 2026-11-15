@@ -19,7 +19,8 @@ public partial class MainWindow
         if (chosen is null)
             return;
 
-        var instance = CreateToolInstance(chosen);
+        var kind = LinearToolList.IsDefault(chosen) ? FormBagKind.DefaultTool : FormBagKind.CustomTool;
+        var instance = CreateToolInstance(chosen, kind);
         if (instance is null)
             return;
 

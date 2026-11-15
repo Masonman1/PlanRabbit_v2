@@ -173,14 +173,14 @@ public partial class MainWindow
         if (!PageHasScale())
             return;
 
-        var instance = CreateToolInstance(tool);
+        var instance = CreateToolInstance(tool, FormBagKind.NewInstance);
         if (instance is null)
             return;
 
         Sheet.Arm(instance);
     }
 
-    private GeometryInstance? CreateToolInstance(ToolTemplate tool)
+    private GeometryInstance? CreateToolInstance(ToolTemplate tool, FormBagKind kind)
     {
         if (!JobStore.IsOpen || string.IsNullOrWhiteSpace(JobStore.OpenFolder))
             return null;
@@ -205,8 +205,16 @@ public partial class MainWindow
         if (toolName.Trim().Length > 0)
             values[AppCatalog.ScaffoldName] = toolName;
 
-        if (!FormDialog.Show(this, FormOrder(keys), values, refusal))
-            return null;
+        HoldFormBag(kind);
+        try
+        {
+            if (!FormDialog.Show(this, FormOrder(keys), values, refusal))
+                return null;
+        }
+        finally
+        {
+            ClearFormBag();
+        }
 
         values.TryGetValue(AppCatalog.ScaffoldName, out var entered);
         var typed = (entered ?? "").Trim();

@@ -52,8 +52,16 @@ public partial class MainWindow
         }
 
         var quantity = ListRowFormat.FormatLength(JobLength(instance));
-        if (!FormDialog.Show(this, FormOrder(keys), values, refusal, quantity))
-            return;
+        HoldFormBag(FormBagKind.ExistingInstance);
+        try
+        {
+            if (!FormDialog.Show(this, FormOrder(keys), values, refusal, quantity))
+                return;
+        }
+        finally
+        {
+            ClearFormBag();
+        }
 
         values.TryGetValue(AppCatalog.ScaffoldName, out var entered);
         var typed = (entered ?? "").Trim();

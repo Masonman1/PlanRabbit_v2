@@ -89,6 +89,10 @@
                     Grid.ColumnSpan="2"
                     HorizontalAlignment="Right"
                     Orientation="Horizontal">
+            <Button Width="80"
+                    Margin="0,8,8,0"
+                    Content="Advanced"
+                    Click="AdvancedClick" />
             <Button x:Name="OkButton"
                     Width="80"
                     Margin="0,8,8,0"

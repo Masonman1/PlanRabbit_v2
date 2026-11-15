@@ -157,6 +157,6 @@ Preference key `custom-tool-tab` stores the last selected tab id. A missing key 
 
 ## Packet
 
-- Selected strokes draw a PlanSwift-style overlay on top of the stroke: a 3 view-pixel solid #FF0000 line with a 1 view-pixel white marching-ant line centered on it. Both stay the same size on screen when zooming. The stroke keeps its Form color and Line Width. Draft has no overlay.
-- Files: src/Workbench.Editor/Paint/SheetView.PaintSections.cs, files.csv, .ai/STATUS.md, .ai/HANDOFF.md
+- Advanced button on FormDialog leaves the dialog open, shows and selects the Advanced ribbon tab, and loads the current bag into AdvancedView. The bag is the default tool, the custom tool, the new instance, or the existing instance. FormDialog has no Form Builder button.
+- Files: src/Workbench.Editor/Properties/FormDialog.xaml, src/Workbench.Editor/Properties/FormDialog.xaml.cs, src/Workbench.Editor/MainWindow.Properties.cs, src/Workbench.Editor/MainWindow.PageTree.Instance.Properties.cs, src/Workbench.Editor/MainWindow.CustomTools.cs, src/Workbench.Editor/Tool/MainWindow.ToolPick.cs, files.csv, .ai/STATUS.md, .ai/HANDOFF.md
 - Deviation: none
