@@ -6,20 +6,11 @@
         ShowInTaskbar="False"
         WindowStartupLocation="CenterOwner">
     <Grid x:Name="Fields" Margin="12">
-        <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="160" />
-            <ColumnDefinition Width="*" />
-        </Grid.ColumnDefinitions>
-
         <TextBlock x:Name="Refusal"
-                   Grid.Column="0"
-                   Grid.ColumnSpan="2"
                    Margin="0,4"
                    TextWrapping="Wrap" />
 
         <StackPanel x:Name="Commands"
-                    Grid.Column="0"
-                    Grid.ColumnSpan="2"
                     HorizontalAlignment="Right"
                     Orientation="Horizontal">
             <Button Width="80"

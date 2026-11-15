@@ -18,15 +18,13 @@ internal static class FormFields
 
     internal const double MemoHeight = 64;
 
-    private static readonly Thickness RowGap = new(0, 0, 0, Step);
-
-    private const string SameRowKey = "form-same-row";
-
     private const string GapKey = "form-label-gap";
 
     private const string LeadingKey = "form-leading-gap";
 
     private const string ExtentKey = "form-grid";
+
+    private const string PointKey = "form-field-xy";
 
     private const double DefaultExtentWidth = 440;
 
@@ -40,13 +38,7 @@ internal static class FormFields
 
     private static readonly Dictionary<string, double> Leading = new(StringComparer.Ordinal);
 
-    private static readonly HashSet<string> SameRows = new(StringComparer.Ordinal);
-
-    private static bool _sameReady;
-
-    private static bool _sameDirty;
-
-    private static string _sameSaved = "";
+    private static readonly Dictionary<string, FieldPoint> Points = new(StringComparer.Ordinal);
 
     private static bool _gapReady;
 
@@ -69,6 +61,12 @@ internal static class FormFields
     private static bool _extentDirty;
 
     private static string _extentSaved = "";
+
+    private static bool _pointReady;
+
+    private static bool _pointDirty;
+
+    private static string _pointSaved = "";
 
     internal static Control Create(PropertyKey key, string value)
     {
@@ -154,6 +152,38 @@ internal static class FormFields
         SaveExtent();
     }
 
+    internal static void SetPosition(string key, double x, double y)
+    {
+        if (string.IsNullOrEmpty(key))
+            return;
+
+        EnsurePoint();
+        var snappedX = Clamp(SnapGap(x), ExtentWidth());
+        var snappedY = Clamp(SnapGap(y), ExtentHeight());
+        if (Points.TryGetValue(key, out var stored) && stored.X == snappedX && stored.Y == snappedY)
+            return;
+
+        Points[key] = new FieldPoint(snappedX, snappedY);
+        _pointDirty = true;
+        SavePoint();
+    }
+
+    internal static bool TryPosition(string key, out double x, out double y)
+    {
+        x = 0;
+        y = 0;
+        if (string.IsNullOrEmpty(key))
+            return false;
+
+        EnsurePoint();
+        if (!Points.TryGetValue(key, out var point))
+            return false;
+
+        x = point.X;
+        y = point.Y;
+        return true;
+    }
+
     internal static double ExtentWidth()
     {
         EnsureExtent();
@@ -205,46 +235,30 @@ internal static class FormFields
         return 0;
     }
 
-    internal static double ApplyLeading(FrameworkElement caption, string key, bool shares)
+    internal static void ApplyPlace(FrameworkElement caption, FrameworkElement editor, string key)
     {
-        var lead = shares ? CurrentLeading(key) : 0;
-        caption.Margin = new Thickness(lead, 0, 0, Step);
-        return lead;
-    }
+        var x = 0d;
+        var y = 0d;
+        if (!string.IsNullOrEmpty(key))
+            TryPosition(key, out x, out y);
 
-    internal static void UseWidth(FrameworkElement editor)
-    {
-        if (editor.Parent is not Grid grid)
-            return;
-
-        var column = Grid.GetColumn(editor);
-        if (column < 0 || column >= grid.ColumnDefinitions.Count)
-            return;
-
-        grid.ColumnDefinitions[column].Width = EditorColumn(editor).Width;
-    }
-
-    internal static bool IsSameRow(string key)
-    {
-        if (string.IsNullOrEmpty(key))
-            return false;
-
-        EnsureSameRow();
-        return SameRows.Contains(key);
-    }
-
-    internal static void SetSameRow(string key, bool same)
-    {
-        if (string.IsNullOrEmpty(key))
-            return;
-
-        EnsureSameRow();
-        var changed = same ? SameRows.Add(key) : SameRows.Remove(key);
-        if (!changed)
-            return;
-
-        _sameDirty = true;
-        SaveSameRow();
+        var lead = CurrentLeading(key);
+        var label = LabelSpan(caption, key);
+        caption.Width = label;
+        caption.HorizontalAlignment = HorizontalAlignment.Left;
+        caption.VerticalAlignment = VerticalAlignment.Top;
+        caption.Margin = new Thickness(x + lead, y, 0, 0);
+        editor.HorizontalAlignment = HorizontalAlignment.Left;
+        editor.VerticalAlignment = VerticalAlignment.Top;
+        editor.Margin = new Thickness(x + lead + label, y, 0, 0);
+        caption.Visibility = Visibility.Visible;
+        editor.Visibility = Visibility.Visible;
+        Grid.SetRow(caption, 0);
+        Grid.SetColumn(caption, 0);
+        Grid.SetRow(editor, 0);
+        Grid.SetColumn(editor, 0);
+        Grid.SetColumnSpan(caption, 1);
+        Grid.SetColumnSpan(editor, 1);
     }
 
     internal static void ApplySize(Control control, PropertyKey key)
@@ -252,11 +266,8 @@ internal static class FormFields
         if (string.IsNullOrEmpty(key.Key))
             return;
 
-        if (Widths.TryGetValue(key.Key, out var width))
-        {
-            control.Width = width;
-            control.HorizontalAlignment = HorizontalAlignment.Left;
-        }
+        control.Width = WidthOf(key.Key);
+        control.HorizontalAlignment = HorizontalAlignment.Left;
 
         if (!IsMemo(key) || !Heights.TryGetValue(key.Key, out var height))
             return;
@@ -292,107 +303,77 @@ internal static class FormFields
 
     internal static void Place(Grid grid, IReadOnlyList<FieldSlot> fields)
     {
-        ClearRows(grid);
-        if (fields.Count == 0)
-            return;
-
-        var flags = new bool[fields.Count];
-        for (var index = 0; index < fields.Count; index++)
-            flags[index] = fields[index].SameRow;
-
-        var rows = Group(flags);
-        foreach (var row in rows)
+        grid.RowDefinitions.Clear();
+        grid.ColumnDefinitions.Clear();
+        EnsurePoint();
+        var next = 0d;
+        foreach (var field in fields)
         {
-            var band = 0d;
-            var rowGrid = new FieldRow();
-            foreach (var index in row)
+            if (string.IsNullOrEmpty(field.Key) || !Points.ContainsKey(field.Key))
+                continue;
+
+            next = Math.Max(next, Below(Points[field.Key].Y, MeasuredHeight(field)));
+        }
+
+        foreach (var field in fields)
+        {
+            if (!string.IsNullOrEmpty(field.Key) && !Points.ContainsKey(field.Key))
             {
-                var field = fields[index];
-                var label = LabelSpan(field.Caption, field.Key);
-                field.Caption.Width = label;
-                field.Caption.HorizontalAlignment = HorizontalAlignment.Left;
-                var slot = rowGrid.ColumnDefinitions.Count / 2;
-                ApplyLeading(field.Caption, field.Key, slot > 0);
-                field.Editor.Margin = RowGap;
-                band = Math.Max(band, Band(field.Caption, field.Editor));
-                rowGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-                rowGrid.ColumnDefinitions.Add(EditorColumn(field.Editor));
-                Adopt(rowGrid, field.Caption);
-                Adopt(rowGrid, field.Editor);
-                Grid.SetRow(field.Caption, 0);
-                Grid.SetColumn(field.Caption, slot * 2);
-                Grid.SetRow(field.Editor, 0);
-                Grid.SetColumn(field.Editor, slot * 2 + 1);
-                Grid.SetColumnSpan(field.Caption, 1);
-                Grid.SetColumnSpan(field.Editor, 1);
-                field.Caption.Visibility = Visibility.Visible;
-                field.Editor.Visibility = Visibility.Visible;
+                SetPosition(field.Key, 0, next);
+                if (Points.TryGetValue(field.Key, out var assigned))
+                    next = Math.Max(next, Below(assigned.Y, MeasuredHeight(field)));
             }
 
-            var rowIndex = grid.RowDefinitions.Count;
-            grid.RowDefinitions.Add(new RowDefinition { Height = new GridLength(SnapUp(band)) });
-            grid.Children.Add(rowGrid);
-            Grid.SetRow(rowGrid, rowIndex);
-            Grid.SetColumn(rowGrid, 0);
+            Adopt(grid, field.Caption);
+            Adopt(grid, field.Editor);
+            ApplyPlace(field.Caption, field.Editor, field.Key);
         }
     }
 
-    internal static int Hit(Grid grid, IReadOnlyList<bool> sameRow, Point point)
+    private static double WidthOf(string key)
     {
-        var rows = Group(sameRow);
-        if (rows.Count == 0)
-            return -1;
+        if (!string.IsNullOrEmpty(key) && Widths.TryGetValue(key, out var width))
+            return width;
 
-        var bands = new List<FieldRow>();
-        foreach (var child in grid.Children)
-        {
-            if (child is FieldRow band)
-                bands.Add(band);
-        }
+        var room = ExtentWidth() - LabelWidth;
+        if (double.IsNaN(room) || double.IsInfinity(room) || room < Step)
+            return Step;
 
-        if (bands.Count == 0)
-            return -1;
-
-        var limit = Math.Min(rows.Count, bands.Count);
-        var rowIndex = limit - 1;
-        var top = 0d;
-        for (var index = 0; index < limit; index++)
-        {
-            var height = RowHeight(grid, index);
-            if (point.Y < top + height)
-            {
-                rowIndex = index;
-                break;
-            }
-
-            top += height;
-        }
-
-        var row = rows[rowIndex];
-        var widths = SlotPixels(bands[rowIndex], row.Count);
-        var x = 0d;
-        for (var slot = 0; slot < row.Count; slot++)
-        {
-            var span = widths[slot];
-            if (point.X < x + span || slot == row.Count - 1)
-                return row[slot];
-
-            x += span;
-        }
-
-        return row[0];
+        return Snap(room);
     }
 
-    private static double Band(FrameworkElement caption, FrameworkElement editor)
+    private static double MeasuredHeight(FieldSlot field)
     {
-        var captionWidth = caption.Width;
-        if (double.IsNaN(captionWidth) || double.IsInfinity(captionWidth) || captionWidth <= 0)
-            captionWidth = LabelWidth;
+        var label = LabelSpan(field.Caption, field.Key);
+        field.Caption.Measure(new Size(Math.Max(label, Step), double.PositiveInfinity));
+        var editorWidth = field.Editor.Width;
+        if (double.IsNaN(editorWidth) || double.IsInfinity(editorWidth) || editorWidth <= 0)
+            editorWidth = WidthOf(field.Key);
 
-        caption.Measure(new Size(captionWidth, double.PositiveInfinity));
-        var width = double.IsNaN(editor.Width) ? double.PositiveInfinity : editor.Width;
-        editor.Measure(new Size(Math.Max(width, Step), double.PositiveInfinity));
-        return Math.Max(caption.DesiredSize.Height, editor.DesiredSize.Height);
+        field.Editor.Measure(new Size(Math.Max(editorWidth, Step), double.PositiveInfinity));
+        return Math.Max(field.Caption.DesiredSize.Height, field.Editor.DesiredSize.Height);
+    }
+
+    private static double Below(double y, double height)
+    {
+        var band = height;
+        if (double.IsNaN(band) || double.IsInfinity(band) || band < Step)
+            band = Step;
+
+        return SnapUp(y + band + Step);
+    }
+
+    private static double Clamp(double value, double extent)
+    {
+        var limit = extent - Step;
+        if (double.IsNaN(limit) || double.IsInfinity(limit) || limit <= 0)
+            return 0;
+
+        var max = Math.Floor((limit / Step) + 1e-9) * Step;
+        if (value > max)
+            return max;
+
+        return value;
     }
 
     private static void Adopt(Grid grid, FrameworkElement element)
@@ -404,131 +385,6 @@ internal static class FormFields
             panel.Children.Remove(element);
 
         grid.Children.Add(element);
-    }
-
-    private static void ClearRows(Grid grid)
-    {
-        for (var index = grid.Children.Count - 1; index >= 0; index--)
-        {
-            if (grid.Children[index] is not FieldRow row)
-                continue;
-
-            row.Children.Clear();
-            grid.Children.RemoveAt(index);
-        }
-
-        grid.RowDefinitions.Clear();
-        grid.ColumnDefinitions.Clear();
-        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-    }
-
-    private static List<List<int>> Group(IReadOnlyList<bool> sameRow)
-    {
-        var rows = new List<List<int>>();
-        for (var index = 0; index < sameRow.Count; index++)
-        {
-            if (sameRow[index] && rows.Count > 0)
-                rows[rows.Count - 1].Add(index);
-            else
-                rows.Add(new List<int> { index });
-        }
-
-        return rows;
-    }
-
-    private static double EditorSpan(FrameworkElement editor)
-    {
-        var width = editor.Width;
-        if (double.IsNaN(width) || double.IsInfinity(width) || width <= 0)
-            return 0;
-
-        return width;
-    }
-
-    private static double RowHeight(Grid grid, int index)
-    {
-        if (index < 0 || index >= grid.RowDefinitions.Count)
-            return Step;
-
-        var height = grid.RowDefinitions[index].Height;
-        if (!height.IsAbsolute || height.Value <= 0)
-            return Step;
-
-        return height.Value;
-    }
-
-    private static ColumnDefinition EditorColumn(FrameworkElement editor)
-    {
-        var span = EditorSpan(editor);
-        if (span > 0)
-            return new ColumnDefinition { Width = new GridLength(span) };
-
-        return new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) };
-    }
-
-    private static double[] SlotPixels(Grid band, int slots)
-    {
-        var pixels = new double[Math.Max(slots, 1)];
-        if (slots <= 0 || band.ColumnDefinitions.Count == 0)
-            return pixels;
-
-        var stars = new bool[band.ColumnDefinitions.Count];
-        var columns = new double[band.ColumnDefinitions.Count];
-        var starCount = 0;
-        var fixedWidth = 0d;
-        for (var index = 0; index < band.ColumnDefinitions.Count; index++)
-        {
-            var length = band.ColumnDefinitions[index].Width;
-            if (length.IsStar)
-            {
-                stars[index] = true;
-                starCount++;
-                continue;
-            }
-
-            columns[index] = length.IsAbsolute ? length.Value : ChildWidth(band, index);
-            fixedWidth += columns[index];
-        }
-
-        var total = band.ActualWidth;
-        if (double.IsNaN(total) || total <= 0)
-        {
-            if (band.Parent is FrameworkElement parent)
-                total = parent.ActualWidth;
-        }
-
-        if (double.IsNaN(total) || total < fixedWidth)
-            total = fixedWidth;
-
-        var star = starCount == 0 ? 0 : Math.Max(0, total - fixedWidth) / starCount;
-        for (var index = 0; index < columns.Length; index++)
-        {
-            if (stars[index])
-                columns[index] = star;
-        }
-
-        for (var slot = 0; slot < slots && slot * 2 + 1 < columns.Length; slot++)
-            pixels[slot] = columns[slot * 2] + columns[slot * 2 + 1];
-
-        return pixels;
-    }
-
-    private static double ChildWidth(Grid band, int column)
-    {
-        foreach (var child in band.Children)
-        {
-            if (child is not FrameworkElement element || Grid.GetColumn(element) != column)
-                continue;
-
-            var width = element.Width;
-            if (!double.IsNaN(width) && !double.IsInfinity(width) && width > 0)
-                return width + element.Margin.Left + element.Margin.Right;
-
-            if (element.DesiredSize.Width > 0)
-                return element.DesiredSize.Width;
-        }
-
-        return LabelWidth;
     }
 
     private static double TextWidth(FrameworkElement caption)
@@ -577,85 +433,6 @@ internal static class FormFields
         }
 
         return null;
-    }
-
-    private static void EnsureSameRow()
-    {
-        if (_sameReady)
-            return;
-
-        try
-        {
-            var stored = new AppPreference().Read(SameRowKey).Value ?? "";
-            if (!_sameDirty)
-                ReadSameRow(stored);
-
-            _sameReady = true;
-            if (_sameDirty)
-                SaveSameRow();
-            else
-                _sameSaved = FormatSameRow();
-        }
-        catch (InvalidOperationException error) when (error.Message == "Preference is missing.")
-        {
-            _sameReady = true;
-            if (_sameDirty)
-                SaveSameRow();
-            else
-                _sameSaved = FormatSameRow();
-        }
-        catch (Exception error) when (StoreFault(error))
-        {
-        }
-    }
-
-    private static void SaveSameRow()
-    {
-        var text = FormatSameRow();
-        if (string.Equals(text, _sameSaved, StringComparison.Ordinal))
-        {
-            _sameDirty = false;
-            _sameReady = true;
-            return;
-        }
-
-        try
-        {
-            new AppPreference().Write(new Preference
-            {
-                Key = SameRowKey,
-                Value = text
-            });
-            _sameSaved = text;
-            _sameDirty = false;
-            _sameReady = true;
-        }
-        catch (Exception error) when (StoreFault(error))
-        {
-        }
-    }
-
-    private static void ReadSameRow(string stored)
-    {
-        SameRows.Clear();
-        if (string.IsNullOrEmpty(stored))
-            return;
-
-        foreach (var line in stored.Split('\n'))
-        {
-            var key = line.EndsWith('\r') ? line[..^1] : line;
-            if (key.Length == 0)
-                continue;
-
-            SameRows.Add(key);
-        }
-    }
-
-    private static string FormatSameRow()
-    {
-        var keys = new List<string>(SameRows);
-        keys.Sort(StringComparer.Ordinal);
-        return string.Join("\n", keys);
     }
 
     private static void EnsureGap()
@@ -924,6 +701,113 @@ internal static class FormFields
             + _extentHeight.ToString(CultureInfo.InvariantCulture);
     }
 
+    private static void EnsurePoint()
+    {
+        if (_pointReady)
+            return;
+
+        try
+        {
+            var stored = new AppPreference().Read(PointKey).Value ?? "";
+            if (!_pointDirty)
+                ReadPoint(stored);
+
+            _pointReady = true;
+            if (_pointDirty)
+                SavePoint();
+            else
+                _pointSaved = FormatPoint();
+        }
+        catch (InvalidOperationException error) when (error.Message == "Preference is missing.")
+        {
+            _pointReady = true;
+            if (_pointDirty)
+                SavePoint();
+            else
+                _pointSaved = FormatPoint();
+        }
+        catch (Exception error) when (StoreFault(error))
+        {
+        }
+    }
+
+    private static void SavePoint()
+    {
+        var text = FormatPoint();
+        if (string.Equals(text, _pointSaved, StringComparison.Ordinal))
+        {
+            _pointDirty = false;
+            _pointReady = true;
+            return;
+        }
+
+        try
+        {
+            new AppPreference().Write(new Preference
+            {
+                Key = PointKey,
+                Value = text
+            });
+            _pointSaved = text;
+            _pointDirty = false;
+            _pointReady = true;
+        }
+        catch (Exception error) when (StoreFault(error))
+        {
+        }
+    }
+
+    private static void ReadPoint(string stored)
+    {
+        Points.Clear();
+        if (string.IsNullOrEmpty(stored))
+            return;
+
+        foreach (var line in stored.Split('\n'))
+        {
+            var text = line.EndsWith('\r') ? line[..^1] : line;
+            var splitY = text.LastIndexOf('|');
+            if (splitY <= 0 || splitY >= text.Length - 1)
+                continue;
+
+            var splitX = text.LastIndexOf('|', splitY - 1);
+            if (splitX <= 0)
+                continue;
+
+            var key = text[..splitX];
+            if (key.Length == 0)
+                continue;
+
+            if (!double.TryParse(text[(splitX + 1)..splitY], NumberStyles.Float, CultureInfo.InvariantCulture, out var x)
+                || !double.IsFinite(x))
+                continue;
+
+            if (!double.TryParse(text[(splitY + 1)..], NumberStyles.Float, CultureInfo.InvariantCulture, out var y)
+                || !double.IsFinite(y))
+                continue;
+
+            Points[key] = new FieldPoint(Clamp(SnapGap(x), ExtentWidth()), Clamp(SnapGap(y), ExtentHeight()));
+        }
+    }
+
+    private static string FormatPoint()
+    {
+        var keys = new List<string>(Points.Keys);
+        keys.Sort(StringComparer.Ordinal);
+        var lines = new List<string>(keys.Count);
+        foreach (var key in keys)
+        {
+            var point = Points[key];
+            lines.Add(key
+                + "|"
+                + point.X.ToString(CultureInfo.InvariantCulture)
+                + "|"
+                + point.Y.ToString(CultureInfo.InvariantCulture));
+        }
+
+        return string.Join("\n", lines);
+    }
+
     private static bool StoreFault(Exception error)
     {
         return error is InvalidOperationException
@@ -934,12 +818,11 @@ internal static class FormFields
 
     internal readonly struct FieldSlot
     {
-        internal FieldSlot(string key, FrameworkElement caption, FrameworkElement editor, bool sameRow)
+        internal FieldSlot(string key, FrameworkElement caption, FrameworkElement editor)
         {
             Key = key ?? "";
             Caption = caption;
             Editor = editor;
-            SameRow = sameRow;
         }
 
         internal string Key { get; }
@@ -947,12 +830,19 @@ internal static class FormFields
         internal FrameworkElement Caption { get; }
 
         internal FrameworkElement Editor { get; }
-
-        internal bool SameRow { get; }
     }
 
-    private sealed class FieldRow : Grid
+    private readonly struct FieldPoint
     {
+        internal FieldPoint(double x, double y)
+        {
+            X = x;
+            Y = y;
+        }
+
+        internal double X { get; }
+
+        internal double Y { get; }
     }
 
     private static Control Bool(string value)

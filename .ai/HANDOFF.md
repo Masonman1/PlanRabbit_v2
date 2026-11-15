@@ -157,6 +157,6 @@ Preference key `custom-tool-tab` stores the last selected tab id. A missing key 
 
 ## Packet
 
-- Grid extents are adjustable in Form Builder. The stored width and height also set the size of the Form dialog when it opens. Fields continue to snap inside the grid. Resize, label gap, leading gap, and Same Row are unchanged. Extents persist.
+- Form Builder layout is fully drag-and-drop. Each field stores its x/y on the grid. Left-panel manual controls are removed. Drag moves a field anywhere, including vertical row position and left-most indent. Resize, label gap, and leading gap remain as drag handles. Preview and Form View place fields by the stored positions. Persistence stores the x/y layout.
 - Files: src/Workbench.Editor/Properties/FormBuilderView.xaml, src/Workbench.Editor/Properties/FormBuilderView.xaml.cs, src/Workbench.Editor/Properties/FormFields.cs, src/Workbench.Editor/Properties/FormDialog.xaml, src/Workbench.Editor/Properties/FormDialog.xaml.cs, files.csv, .ai/STATUS.md, .ai/HANDOFF.md
 - Deviation: none

@@ -19,9 +19,11 @@ public partial class FormBuilderView : UserControl
 
     private FormRow? _dragRow;
 
-    private double _dragY;
+    private double _originX;
 
-    private int _dragIndex = -1;
+    private double _originY;
+
+    private Point _grab;
 
     private bool _dragMoved;
 
@@ -75,8 +77,7 @@ public partial class FormBuilderView : UserControl
             _rows.Add(new FormRow
             {
                 Source = key,
-                OnForm = Marked(key.Key),
-                SameRow = FormFields.IsSameRow(key.Key)
+                OnForm = Marked(key.Key)
             });
         }
 
@@ -94,7 +95,6 @@ public partial class FormBuilderView : UserControl
                     continue;
 
                 row.OnForm = window.ShowsOnForm(row.Source.Key);
-                row.SameRow = FormFields.IsSameRow(row.Source.Key);
             }
 
             var order = window.FormLayoutOrder();
@@ -138,37 +138,17 @@ public partial class FormBuilderView : UserControl
         _rows.AddRange(next);
     }
 
-    private void MoveUpClick(object sender, RoutedEventArgs e)
-    {
-        Move(-1);
-    }
-
-    private void MoveDownClick(object sender, RoutedEventArgs e)
-    {
-        Move(1);
-    }
-
-    private void Move(int delta)
-    {
-        var index = PropertyList.SelectedIndex;
-        var next = index + delta;
-        if (index < 0 || next < 0 || next >= _rows.Count)
-            return;
-
-        var row = _rows[index];
-        _rows.RemoveAt(index);
-        _rows.Insert(next, row);
-        Bind(row.Source.Key);
-    }
-
     private void DragDown(object sender, MouseButtonEventArgs e)
     {
         if (e.OriginalSource is Thumb || sender is not FrameworkElement source || source.Tag is not FormRow row)
             return;
 
+        if (string.IsNullOrEmpty(row.Source.Key))
+            return;
+
         _dragRow = row;
-        _dragY = e.GetPosition(Preview).Y;
-        _dragIndex = VisibleIndex(row);
+        _grab = e.GetPosition(Preview);
+        FormFields.TryPosition(row.Source.Key, out _originX, out _originY);
         _dragMoved = false;
         _dragging = true;
         PropertyList.SelectedItem = row;
@@ -181,22 +161,22 @@ public partial class FormBuilderView : UserControl
         if (_dragRow is null || sender is not UIElement source || !source.IsMouseCaptured)
             return;
 
+        if (string.IsNullOrEmpty(_dragRow.Source.Key))
+            return;
+
         var point = e.GetPosition(Preview);
+        var dx = point.X - _grab.X;
+        var dy = point.Y - _grab.Y;
         if (!_dragMoved)
         {
-            if (Math.Abs(point.Y - _dragY) < FormFields.Step)
+            if (Math.Abs(dx) < FormFields.Step && Math.Abs(dy) < FormFields.Step)
                 return;
 
             _dragMoved = true;
         }
 
-        var target = FormFields.Hit(Preview, VisibleFlags(), point);
-        if (target < 0 || target == _dragIndex)
-            return;
-
-        ReorderVisible(_dragRow, target);
-        _dragIndex = target;
-        Restack();
+        FormFields.SetPosition(_dragRow.Source.Key, _originX + dx, _originY + dy);
+        MoveChrome(_dragRow);
         Preview.UpdateLayout();
         source.CaptureMouse();
         Remember();
@@ -237,8 +217,6 @@ public partial class FormBuilderView : UserControl
 
         FormFields.ApplySize(chrome.Editor, chrome.Row.Source);
         Fit(chrome);
-        FormFields.UseWidth(chrome.Host);
-        FitRow(chrome);
         Publish();
     }
 
@@ -258,7 +236,7 @@ public partial class FormBuilderView : UserControl
 
         _size += e.HorizontalChange;
         FormFields.SetGap(chrome.Row.Source.Key, _size);
-        chrome.Label.Width = FormFields.LabelSpan(chrome.Label, chrome.Row.Source.Key);
+        FormFields.ApplyPlace(chrome.Label, chrome.Host, chrome.Row.Source.Key);
         Publish();
     }
 
@@ -278,7 +256,7 @@ public partial class FormBuilderView : UserControl
 
         _size += e.HorizontalChange;
         FormFields.SetLeading(chrome.Row.Source.Key, _size);
-        FormFields.ApplyLeading(chrome.Label, chrome.Row.Source.Key, true);
+        FormFields.ApplyPlace(chrome.Label, chrome.Host, chrome.Row.Source.Key);
         Publish();
     }
 
@@ -328,7 +306,6 @@ public partial class FormBuilderView : UserControl
 
         FormFields.ApplySize(chrome.Editor, chrome.Row.Source);
         Fit(chrome);
-        FitRow(chrome);
         Publish();
     }
 
@@ -346,21 +323,6 @@ public partial class FormBuilderView : UserControl
         if (sender is CheckBox box && box.DataContext is FormRow row)
         {
             row.OnForm = box.IsChecked == true;
-            PropertyList.SelectedItem = row;
-        }
-
-        Publish();
-    }
-
-    private void SameRowClick(object sender, RoutedEventArgs e)
-    {
-        if (_filling)
-            return;
-
-        if (sender is CheckBox box && box.DataContext is FormRow row)
-        {
-            row.SameRow = box.IsChecked == true;
-            FormFields.SetSameRow(row.Source.Key, row.SameRow);
             PropertyList.SelectedItem = row;
         }
 
@@ -465,18 +427,15 @@ public partial class FormBuilderView : UserControl
             host.MouseLeftButtonUp += DragUp;
             host.Children.Add(editor);
 
-            var shares = item.SameRow && slots.Count > 0;
             var chrome = new FieldChrome(item, editor, host, label);
             face.Children.Add(GapGrip(chrome));
-            if (shares)
-                face.Children.Add(LeadingGrip(chrome));
-
+            face.Children.Add(LeadingGrip(chrome));
             host.Children.Add(WidthGrip(chrome));
             if (FormFields.IsMemo(item.Source))
                 host.Children.Add(HeightGrip(chrome));
 
             Fit(chrome);
-            slots.Add(new FormFields.FieldSlot(item.Source.Key, label, host, item.SameRow));
+            slots.Add(new FormFields.FieldSlot(item.Source.Key, label, host));
         }
 
         FormFields.Place(Preview, slots);
@@ -510,27 +469,25 @@ public partial class FormBuilderView : UserControl
         }
     }
 
-    private void FitRow(FieldChrome chrome)
+    private void MoveChrome(FormRow row)
     {
-        if (chrome.Host.Parent is not Panel band || band.Parent is not Grid grid)
-            return;
-
-        var row = Grid.GetRow(band);
-        if (row < 0 || row >= grid.RowDefinitions.Count)
-            return;
-
-        var bandHeight = 0d;
-        foreach (var child in band.Children)
+        FrameworkElement? label = null;
+        FrameworkElement? editor = null;
+        foreach (var child in Preview.Children)
         {
-            if (child is not FrameworkElement element)
+            if (child is not FrameworkElement element || !ReferenceEquals(element.Tag, row))
                 continue;
 
-            var width = double.IsNaN(element.Width) ? grid.ActualWidth : element.Width;
-            element.Measure(new Size(Math.Max(width, FormFields.Step), double.PositiveInfinity));
-            bandHeight = Math.Max(bandHeight, element.DesiredSize.Height);
+            if (element is Border)
+                label = element;
+            else
+                editor = element;
         }
 
-        grid.RowDefinitions[row].Height = new GridLength(FormFields.SnapUp(bandHeight));
+        if (label is null || editor is null)
+            return;
+
+        FormFields.ApplyPlace(label, editor, row.Source.Key);
     }
 
     private Thumb ExtentGrip(bool width)
@@ -623,96 +580,6 @@ public partial class FormBuilderView : UserControl
         return _grip;
     }
 
-    private void ReorderVisible(FormRow row, int target)
-    {
-        var visible = new List<FormRow>();
-        foreach (var item in _rows)
-        {
-            if (item.OnForm && !string.IsNullOrEmpty(item.Source.Key))
-                visible.Add(item);
-        }
-
-        var from = visible.IndexOf(row);
-        if (from < 0 || target < 0 || target >= visible.Count || from == target)
-            return;
-
-        visible.RemoveAt(from);
-        visible.Insert(target, row);
-        var slot = 0;
-        for (var index = 0; index < _rows.Count; index++)
-        {
-            if (!_rows[index].OnForm || string.IsNullOrEmpty(_rows[index].Source.Key))
-                continue;
-
-            _rows[index] = visible[slot];
-            slot++;
-        }
-    }
-
-    private int VisibleIndex(FormRow row)
-    {
-        var index = 0;
-        foreach (var item in _rows)
-        {
-            if (!item.OnForm || string.IsNullOrEmpty(item.Source.Key))
-                continue;
-
-            if (ReferenceEquals(item, row))
-                return index;
-
-            index++;
-        }
-
-        return -1;
-    }
-
-    private List<bool> VisibleFlags()
-    {
-        var flags = new List<bool>();
-        foreach (var item in _rows)
-        {
-            if (!item.OnForm || string.IsNullOrEmpty(item.Source.Key))
-                continue;
-
-            flags.Add(item.SameRow);
-        }
-
-        return flags;
-    }
-
-    private void Restack()
-    {
-        var labels = new Dictionary<string, FrameworkElement>(StringComparer.Ordinal);
-        var hosts = new Dictionary<string, Grid>(StringComparer.Ordinal);
-        foreach (var child in Preview.Children)
-        {
-            if (child is not Panel band)
-                continue;
-
-            foreach (var inner in band.Children)
-            {
-                if (inner is Border label && label.Tag is FormRow row)
-                    labels[row.Source.Key] = label;
-                else if (inner is Grid host && host.Tag is FormRow hosted)
-                    hosts[hosted.Source.Key] = host;
-            }
-        }
-
-        var slots = new List<FormFields.FieldSlot>();
-        foreach (var item in _rows)
-        {
-            if (!item.OnForm || string.IsNullOrEmpty(item.Source.Key))
-                continue;
-
-            if (!labels.TryGetValue(item.Source.Key, out var label) || !hosts.TryGetValue(item.Source.Key, out var host))
-                continue;
-
-            slots.Add(new FormFields.FieldSlot(item.Source.Key, label, host, item.SameRow));
-        }
-
-        FormFields.Place(Preview, slots);
-    }
-
     private sealed class FieldChrome
     {
         internal FieldChrome(FormRow row, Control editor, Grid host, FrameworkElement label)
@@ -748,7 +615,5 @@ public partial class FormBuilderView : UserControl
         }
 
         public bool OnForm { get; set; }
-
-        public bool SameRow { get; set; }
     }
 }

@@ -5,7 +5,6 @@
     <Grid Margin="12">
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="*" />
-            <ColumnDefinition Width="Auto" />
             <ColumnDefinition Width="*" />
         </Grid.ColumnDefinitions>
         <ListBox x:Name="PropertyList"
@@ -18,29 +17,13 @@
                                   IsChecked="{Binding OnForm, Mode=TwoWay}"
                                   Checked="OnFormClick"
                                   Unchecked="OnFormClick" />
-                        <TextBlock Margin="0,0,8,0"
-                                   VerticalAlignment="Center"
+                        <TextBlock VerticalAlignment="Center"
                                    Text="{Binding Label}" />
-                        <CheckBox VerticalAlignment="Center"
-                                  Content="Same Row"
-                                  IsChecked="{Binding SameRow, Mode=TwoWay}"
-                                  Checked="SameRowClick"
-                                  Unchecked="SameRowClick" />
                     </StackPanel>
                 </DataTemplate>
             </ListBox.ItemTemplate>
         </ListBox>
-        <StackPanel Grid.Column="1"
-                    Margin="8,0,0,0">
-            <Button Width="80"
-                    Content="Up"
-                    Click="MoveUpClick" />
-            <Button Width="80"
-                    Margin="0,8,0,0"
-                    Content="Down"
-                    Click="MoveDownClick" />
-        </StackPanel>
-        <ScrollViewer Grid.Column="2"
+        <ScrollViewer Grid.Column="1"
                       Margin="8,0,0,0"
                       HorizontalScrollBarVisibility="Auto"
                       VerticalScrollBarVisibility="Auto">
@@ -68,10 +51,6 @@
                             </DrawingBrush.Drawing>
                         </DrawingBrush>
                     </Grid.Background>
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="160" />
-                        <ColumnDefinition Width="*" />
-                    </Grid.ColumnDefinitions>
                 </Grid>
             </Grid>
         </ScrollViewer>

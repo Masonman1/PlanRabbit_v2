@@ -141,22 +141,20 @@ public partial class FormDialog : Window
         {
             var editor = EditorFor(key);
             FormFields.ApplySize(editor, key);
-            slots.Add(new FormFields.FieldSlot(key.Key, CaptionFor(key), editor, FormFields.IsSameRow(key.Key)));
+            slots.Add(new FormFields.FieldSlot(key.Key, CaptionFor(key), editor));
         }
 
-        Grid.SetColumnSpan(Refusal, 1);
-        Grid.SetColumnSpan(Commands, 1);
         FormFields.Place(Fields, slots);
-        var row = Fields.RowDefinitions.Count;
-        Fields.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
-        Fields.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
-        var span = Math.Max(1, Fields.ColumnDefinitions.Count);
-        Grid.SetColumn(Refusal, 0);
-        Grid.SetColumnSpan(Refusal, span);
-        Grid.SetColumn(Commands, 0);
-        Grid.SetColumnSpan(Commands, span);
-        Grid.SetRow(Refusal, row);
-        Grid.SetRow(Commands, row + 1);
+        Commands.HorizontalAlignment = HorizontalAlignment.Right;
+        Commands.VerticalAlignment = VerticalAlignment.Bottom;
+        Commands.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+        var band = Commands.DesiredSize.Height;
+        if (double.IsNaN(band) || band < FormFields.Step)
+            band = FormFields.Step;
+
+        Refusal.HorizontalAlignment = HorizontalAlignment.Stretch;
+        Refusal.VerticalAlignment = VerticalAlignment.Bottom;
+        Refusal.Margin = new Thickness(0, 0, 0, band);
         FormFields.ApplyExtent(this);
     }
 
