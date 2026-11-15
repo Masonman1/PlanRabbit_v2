@@ -39,8 +39,28 @@
                       HorizontalScrollBarVisibility="Disabled"
                       VerticalScrollBarVisibility="Auto">
             <Grid x:Name="Preview"
-                  Margin="12"
-                  IsHitTestVisible="False">
+                  Margin="12">
+                <Grid.Background>
+                    <DrawingBrush TileMode="Tile"
+                                  Viewport="0,0,8,8"
+                                  ViewportUnits="Absolute"
+                                  Viewbox="0,0,8,8"
+                                  ViewboxUnits="Absolute">
+                        <DrawingBrush.Drawing>
+                            <GeometryDrawing>
+                                <GeometryDrawing.Brush>
+                                    <SolidColorBrush Color="#33000000" />
+                                </GeometryDrawing.Brush>
+                                <GeometryDrawing.Geometry>
+                                    <GeometryGroup>
+                                        <RectangleGeometry Rect="0,7,8,1" />
+                                        <RectangleGeometry Rect="7,0,1,8" />
+                                    </GeometryGroup>
+                                </GeometryDrawing.Geometry>
+                            </GeometryDrawing>
+                        </DrawingBrush.Drawing>
+                    </DrawingBrush>
+                </Grid.Background>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="160" />
                     <ColumnDefinition Width="*" />

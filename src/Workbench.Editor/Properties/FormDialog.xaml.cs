@@ -119,39 +119,61 @@ public partial class FormDialog : Window
     private void Arrange()
     {
         foreach (var caption in _captions.Values)
-            caption.Visibility = Visibility.Collapsed;
+            Detach(caption);
 
         foreach (var editor in _editors.Values)
-            editor.Visibility = Visibility.Collapsed;
+            Detach(editor);
 
         Fields.RowDefinitions.Clear();
         var memo = 0;
-        var row = 0;
+        var extra = 0d;
+        var wide = 0d;
         foreach (var key in _shown)
         {
-            Fields.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
-            Place(key, row);
-            if (string.Equals(key.ValueType, "memo", StringComparison.OrdinalIgnoreCase))
-                memo++;
+            var editor = EditorFor(key);
+            FormFields.ApplySize(editor, key);
+            FormFields.Place(Fields, CaptionFor(key), editor);
+            if (!double.IsNaN(editor.Width))
+                wide = Math.Max(wide, editor.Width);
 
-            row++;
+            if (!FormFields.IsMemo(key))
+                continue;
+
+            memo++;
+            if (!double.IsNaN(editor.Height))
+                extra += Math.Max(0, editor.Height - FormFields.MemoHeight);
         }
 
+        var row = Fields.RowDefinitions.Count;
         Fields.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
         Fields.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
         Grid.SetRow(Refusal, row);
         Grid.SetRow(Commands, row + 1);
-        Height = 320 + Math.Max(0, _shown.Count - 5) * 32 + memo * 40;
+        Height = 320 + Math.Max(0, _shown.Count - 5) * 32 + memo * 40 + extra;
+        FitWidth(wide);
     }
 
-    private void Place(PropertyKey key, int row)
+    private void FitWidth(double editorWidth)
     {
-        var caption = CaptionFor(key);
-        var editor = EditorFor(key);
-        caption.Visibility = Visibility.Visible;
-        editor.Visibility = Visibility.Visible;
-        Grid.SetRow(caption, row);
-        Grid.SetRow(editor, row);
+        if (editorWidth <= 0)
+        {
+            Width = 440;
+            return;
+        }
+
+        var frame = ActualWidth - Fields.ActualWidth - Fields.Margin.Left - Fields.Margin.Right;
+        if (double.IsNaN(frame) || frame < 0)
+            frame = 0;
+
+        Width = Math.Max(440, frame + Fields.Margin.Left + Fields.Margin.Right + FormFields.LabelWidth + editorWidth);
+    }
+
+    private static void Detach(FrameworkElement element)
+    {
+        if (element.Parent is Panel panel)
+            panel.Children.Remove(element);
+
+        element.Visibility = Visibility.Collapsed;
     }
 
     private TextBlock CaptionFor(PropertyKey key)
@@ -168,7 +190,6 @@ public partial class FormDialog : Window
             Text = label,
             VerticalAlignment = VerticalAlignment.Center
         };
-        Grid.SetColumn(caption, 0);
         Fields.Children.Add(caption);
         _captions[key.Key] = caption;
         return caption;
@@ -183,7 +204,6 @@ public partial class FormDialog : Window
             ? _quantity
             : Read(key.Key);
         editor = FormFields.Create(key, value);
-        Grid.SetColumn(editor, 1);
         Fields.Children.Add(editor);
         _editors[key.Key] = editor;
         return editor;
