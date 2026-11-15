@@ -27,11 +27,18 @@ public partial class FormBuilderView : UserControl
 
     private double _size;
 
+    private double _extentWidth;
+
+    private double _extentHeight;
+
     private static ControlTemplate? _grip;
 
     public FormBuilderView()
     {
         InitializeComponent();
+        Extent.Children.Add(ExtentGrip(true));
+        Extent.Children.Add(ExtentGrip(false));
+        FormFields.ApplyExtent(Extent);
     }
 
     public void Reload(IReadOnlyList<PropertyKey> keys)
@@ -275,6 +282,31 @@ public partial class FormBuilderView : UserControl
         Publish();
     }
 
+    private void ExtentStarted(object sender, DragStartedEventArgs e)
+    {
+        _sizing = true;
+        _extentWidth = FormFields.ExtentWidth();
+        _extentHeight = FormFields.ExtentHeight();
+    }
+
+    private void ExtentWidthDelta(object sender, DragDeltaEventArgs e)
+    {
+        _extentWidth += e.HorizontalChange;
+        CommitExtent();
+    }
+
+    private void ExtentHeightDelta(object sender, DragDeltaEventArgs e)
+    {
+        _extentHeight += e.VerticalChange;
+        CommitExtent();
+    }
+
+    private void CommitExtent()
+    {
+        FormFields.SetExtent(_extentWidth, _extentHeight);
+        FormFields.ApplyExtent(Extent);
+    }
+
     private void HeightStarted(object sender, DragStartedEventArgs e)
     {
         if (sender is not Thumb thumb || thumb.Tag is not FieldChrome chrome)
@@ -448,6 +480,7 @@ public partial class FormBuilderView : UserControl
         }
 
         FormFields.Place(Preview, slots);
+        FormFields.ApplyExtent(Extent);
     }
 
     private static void Fit(FieldChrome chrome)
@@ -498,6 +531,24 @@ public partial class FormBuilderView : UserControl
         }
 
         grid.RowDefinitions[row].Height = new GridLength(FormFields.SnapUp(bandHeight));
+    }
+
+    private Thumb ExtentGrip(bool width)
+    {
+        var thumb = Grip(width ? Cursors.SizeWE : Cursors.SizeNS);
+        thumb.HorizontalAlignment = HorizontalAlignment.Right;
+        thumb.VerticalAlignment = VerticalAlignment.Bottom;
+        thumb.Margin = width
+            ? new Thickness(0, 0, 0, FormFields.Step)
+            : new Thickness(0, 0, FormFields.Step, 0);
+        thumb.DragStarted += ExtentStarted;
+        if (width)
+            thumb.DragDelta += ExtentWidthDelta;
+        else
+            thumb.DragDelta += ExtentHeightDelta;
+
+        thumb.DragCompleted += SizeCompleted;
+        return thumb;
     }
 
     private Thumb GapGrip(FieldChrome chrome)

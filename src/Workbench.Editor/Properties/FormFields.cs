@@ -26,6 +26,12 @@ internal static class FormFields
 
     private const string LeadingKey = "form-leading-gap";
 
+    private const string ExtentKey = "form-grid";
+
+    private const double DefaultExtentWidth = 440;
+
+    private const double DefaultExtentHeight = 320;
+
     private static readonly Dictionary<string, double> Widths = new(StringComparer.Ordinal);
 
     private static readonly Dictionary<string, double> Heights = new(StringComparer.Ordinal);
@@ -53,6 +59,16 @@ internal static class FormFields
     private static bool _leadingDirty;
 
     private static string _leadingSaved = "";
+
+    private static double _extentWidth = DefaultExtentWidth;
+
+    private static double _extentHeight = DefaultExtentHeight;
+
+    private static bool _extentReady;
+
+    private static bool _extentDirty;
+
+    private static string _extentSaved = "";
 
     internal static Control Create(PropertyKey key, string value)
     {
@@ -122,6 +138,38 @@ internal static class FormFields
         Leading[key] = snapped;
         _leadingDirty = true;
         SaveLeading();
+    }
+
+    internal static void SetExtent(double width, double height)
+    {
+        EnsureExtent();
+        var snappedWidth = Snap(width);
+        var snappedHeight = Snap(height);
+        if (_extentWidth == snappedWidth && _extentHeight == snappedHeight)
+            return;
+
+        _extentWidth = snappedWidth;
+        _extentHeight = snappedHeight;
+        _extentDirty = true;
+        SaveExtent();
+    }
+
+    internal static double ExtentWidth()
+    {
+        EnsureExtent();
+        return _extentWidth;
+    }
+
+    internal static double ExtentHeight()
+    {
+        EnsureExtent();
+        return _extentHeight;
+    }
+
+    internal static void ApplyExtent(FrameworkElement element)
+    {
+        element.Width = ExtentWidth();
+        element.Height = ExtentHeight();
     }
 
     internal static double CurrentGap(FrameworkElement caption, string key)
@@ -242,28 +290,20 @@ internal static class FormFields
         return Math.Round(value / Step, MidpointRounding.AwayFromZero) * Step;
     }
 
-    internal static FieldLayout Place(Grid grid, IReadOnlyList<FieldSlot> fields)
+    internal static void Place(Grid grid, IReadOnlyList<FieldSlot> fields)
     {
         ClearRows(grid);
         if (fields.Count == 0)
-            return new FieldLayout(0, 0);
+            return;
 
         var flags = new bool[fields.Count];
         for (var index = 0; index < fields.Count; index++)
             flags[index] = fields[index].SameRow;
 
         var rows = Group(flags);
-        var slots = 0;
-        foreach (var row in rows)
-            slots = Math.Max(slots, row.Count);
-
-        var widest = 0d;
-        var explicitWidth = 0d;
         foreach (var row in rows)
         {
             var band = 0d;
-            var content = 0d;
-            var rowExplicit = 0d;
             var rowGrid = new FieldRow();
             foreach (var index in row)
             {
@@ -272,16 +312,9 @@ internal static class FormFields
                 field.Caption.Width = label;
                 field.Caption.HorizontalAlignment = HorizontalAlignment.Left;
                 var slot = rowGrid.ColumnDefinitions.Count / 2;
-                var lead = ApplyLeading(field.Caption, field.Key, slot > 0);
+                ApplyLeading(field.Caption, field.Key, slot > 0);
                 field.Editor.Margin = RowGap;
                 band = Math.Max(band, Band(field.Caption, field.Editor));
-                var span = EditorSpan(field.Editor);
-                rowExplicit += span;
-                var editor = span;
-                if (editor <= 0 && row.Count > 1)
-                    editor = LabelWidth;
-
-                content += lead + label + editor;
                 rowGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
                 rowGrid.ColumnDefinitions.Add(EditorColumn(field.Editor));
                 Adopt(rowGrid, field.Caption);
@@ -296,19 +329,12 @@ internal static class FormFields
                 field.Editor.Visibility = Visibility.Visible;
             }
 
-            widest = Math.Max(widest, content);
-            explicitWidth = Math.Max(explicitWidth, rowExplicit);
             var rowIndex = grid.RowDefinitions.Count;
             grid.RowDefinitions.Add(new RowDefinition { Height = new GridLength(SnapUp(band)) });
             grid.Children.Add(rowGrid);
             Grid.SetRow(rowGrid, rowIndex);
             Grid.SetColumn(rowGrid, 0);
         }
-
-        if (slots == 1 && explicitWidth <= 0 && widest <= LabelWidth)
-            return new FieldLayout(rows.Count, LabelWidth);
-
-        return new FieldLayout(rows.Count, widest);
     }
 
     internal static int Hit(Grid grid, IReadOnlyList<bool> sameRow, Point point)
@@ -816,6 +842,88 @@ internal static class FormFields
         return string.Join("\n", lines);
     }
 
+    private static void EnsureExtent()
+    {
+        if (_extentReady)
+            return;
+
+        try
+        {
+            var stored = new AppPreference().Read(ExtentKey).Value ?? "";
+            if (!_extentDirty)
+                ReadExtent(stored);
+
+            _extentReady = true;
+            if (_extentDirty)
+                SaveExtent();
+            else
+                _extentSaved = FormatExtent();
+        }
+        catch (InvalidOperationException error) when (error.Message == "Preference is missing.")
+        {
+            _extentReady = true;
+            if (_extentDirty)
+                SaveExtent();
+            else
+                _extentSaved = FormatExtent();
+        }
+        catch (Exception error) when (StoreFault(error))
+        {
+        }
+    }
+
+    private static void SaveExtent()
+    {
+        var text = FormatExtent();
+        if (string.Equals(text, _extentSaved, StringComparison.Ordinal))
+        {
+            _extentDirty = false;
+            _extentReady = true;
+            return;
+        }
+
+        try
+        {
+            new AppPreference().Write(new Preference
+            {
+                Key = ExtentKey,
+                Value = text
+            });
+            _extentSaved = text;
+            _extentDirty = false;
+            _extentReady = true;
+        }
+        catch (Exception error) when (StoreFault(error))
+        {
+        }
+    }
+
+    private static void ReadExtent(string stored)
+    {
+        var text = stored.EndsWith('\r') ? stored[..^1] : stored;
+        var split = text.IndexOf('|');
+        if (split <= 0 || split != text.LastIndexOf('|') || split >= text.Length - 1)
+            return;
+
+        if (!double.TryParse(text[..split], NumberStyles.Float, CultureInfo.InvariantCulture, out var width)
+            || !double.IsFinite(width))
+            return;
+
+        if (!double.TryParse(text[(split + 1)..], NumberStyles.Float, CultureInfo.InvariantCulture, out var height)
+            || !double.IsFinite(height))
+            return;
+
+        _extentWidth = Snap(width);
+        _extentHeight = Snap(height);
+    }
+
+    private static string FormatExtent()
+    {
+        return _extentWidth.ToString(CultureInfo.InvariantCulture)
+            + "|"
+            + _extentHeight.ToString(CultureInfo.InvariantCulture);
+    }
+
     private static bool StoreFault(Exception error)
     {
         return error is InvalidOperationException
@@ -845,19 +953,6 @@ internal static class FormFields
 
     private sealed class FieldRow : Grid
     {
-    }
-
-    internal readonly struct FieldLayout
-    {
-        internal FieldLayout(int rows, double width)
-        {
-            Rows = rows;
-            Width = width;
-        }
-
-        internal int Rows { get; }
-
-        internal double Width { get; }
     }
 
     private static Control Bool(string value)
