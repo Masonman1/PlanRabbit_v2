@@ -32,14 +32,14 @@ public partial class FormDialog : Window
 
     private readonly string _quantity;
 
-    private readonly FormBagKind? _kind;
+    private readonly FormBagKind _kind;
 
     private FormDialog(
         IReadOnlyList<PropertyKey> keys,
         IDictionary<string, string> values,
         string refusal,
         string quantity,
-        FormBagKind? kind)
+        FormBagKind kind)
     {
         InitializeComponent();
         _keys = keys;
@@ -49,19 +49,14 @@ public partial class FormDialog : Window
         LoadFields(refusal);
     }
 
-    public static bool Show(
+    internal static bool Show(
         Window owner,
         IReadOnlyList<PropertyKey> keys,
         IDictionary<string, string> values,
         string refusal,
-        string? quantity = null)
+        string quantity,
+        FormBagKind kind)
     {
-        FormBagKind? kind = null;
-        if (owner is MainWindow window && window.TakeFormBag(out var held))
-            kind = held;
-        else
-            kind = CallerKind();
-
         var dialog = new FormDialog(
             keys,
             values,
@@ -177,35 +172,6 @@ public partial class FormDialog : Window
         Write(AppCatalog.ScaffoldColor, ColorBox.Text ?? "");
         Write(AppCatalog.ScaffoldIncludeOnProposal, IncludeBox.IsChecked == true ? "1" : "0");
         Write(AppCatalog.ScaffoldIsAlternate, AlternateBox.IsChecked == true ? "1" : "0");
-    }
-
-    private static FormBagKind? CallerKind()
-    {
-        var frames = new System.Diagnostics.StackTrace().GetFrames();
-        if (frames is null)
-            return null;
-
-        foreach (var frame in frames)
-        {
-            var method = frame.GetMethod();
-            if (method?.DeclaringType is null)
-                continue;
-
-            if (!string.Equals(method.DeclaringType.FullName, "Workbench.Editor.MainWindow", StringComparison.Ordinal))
-                continue;
-
-            if (string.Equals(method.Name, "EditDefaultTool", StringComparison.Ordinal)
-                || string.Equals(method.Name, "TemplatesLinearClick", StringComparison.Ordinal))
-                return FormBagKind.DefaultTool;
-
-            if (string.Equals(method.Name, "EditCustomTool", StringComparison.Ordinal))
-                return FormBagKind.CustomTool;
-
-            if (string.Equals(method.Name, "EditInstanceProperties", StringComparison.Ordinal))
-                return FormBagKind.ExistingInstance;
-        }
-
-        return null;
     }
 
     private void ColorClick(object sender, MouseButtonEventArgs e)

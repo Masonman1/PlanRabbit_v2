@@ -125,7 +125,7 @@ src/Workbench.Editor/List/ListArmInstance.cs,38,962,GeometryDraft,While Linear i
 src/Workbench.Editor/List/ListRowFormat.cs,250,8661,Page,Remove the runtime left-docked host. The page list stays in the upper left panel. The on-page item list fills the lower left panel. The vertical splitter divides the left column from the sheet. The horizontal splitter divides the two left panels,1,
 src/Workbench.Editor/List/MainWindow.PageList.cs,31,730,GeometrySection,Page list shows the instances that have a section on this page,1,MainWindow
 src/Workbench.Editor/List/MainWindow.PageListLength.cs,28,701,GeometrySection,Page-list length is the sum of that instance's sections on the open page,1,MainWindow
-src/Workbench.Editor/MainWindow.CustomTools.cs,253,6915,Custom tools,,1,MainWindow
+src/Workbench.Editor/MainWindow.CustomTools.cs,271,7619,Custom tools,,1,MainWindow
 src/Workbench.Editor/MainWindow.Overlay.cs,104,2742,Overlay,,1,MainWindow
 src/Workbench.Editor/MainWindow.PageBanner.cs,151,4121,Tool owner banner,,1,MainWindow
 src/Workbench.Editor/MainWindow.PageTree.Edit.cs,49,1120,,,1,MainWindow
@@ -133,7 +133,7 @@ src/Workbench.Editor/MainWindow.PageTree.Expand.cs,111,2672,expand and collapse,
 src/Workbench.Editor/MainWindow.PageTree.Face.cs,346,10263,Page faces and scale badges,,1,MainWindow
 src/Workbench.Editor/MainWindow.PageTree.Instance.Face.cs,379,12068,Instance face,,1,MainWindow
 src/Workbench.Editor/MainWindow.PageTree.Instance.Mark.cs,38,983,Instance start stop,,1,MainWindow
-src/Workbench.Editor/MainWindow.PageTree.Instance.Properties.cs,143,4617,Instance properties,Right-click Properties writes the instance name and bag,1,MainWindow
+src/Workbench.Editor/MainWindow.PageTree.Instance.Properties.cs,134,4471,Instance properties,Right-click Properties writes the instance name and bag,1,MainWindow
 src/Workbench.Editor/MainWindow.PageTree.Instance.Sync.cs,248,6952,Instance structure,,1,MainWindow
 src/Workbench.Editor/MainWindow.PageTree.Instance.Tick.cs,53,1602,Instance render tick,,1,MainWindow
 src/Workbench.Editor/MainWindow.PageTree.Instance.cs,91,2530,Page instance child,,1,MainWindow
@@ -150,13 +150,13 @@ src/Workbench.Editor/MainWindow.PageTree.TabView.cs,326,9242,,,1,MainWindow
 src/Workbench.Editor/MainWindow.PageTree.cs,81,1796,Page,Split MainWindow.PageTree.cs by concern. No behavior changes.,1,MainWindow
 src/Workbench.Editor/MainWindow.Properties.cs,262,7751,Properties,Shows and hides Advanced and Form builder and restores the previous ribbon tab,1,MainWindow
 src/Workbench.Editor/MainWindow.StatusBar.cs,143,4529,Job,OK closes New Job after the folder is created.,1,MainWindow
-src/Workbench.Editor/MainWindow.Summary.cs,183,5345,Summary list,,1,MainWindow
+src/Workbench.Editor/MainWindow.Summary.cs,183,5410,Summary list,,1,MainWindow
 src/Workbench.Editor/MainWindow.Tabs.Drag.cs,215,5975,sheet-tab reorder,,1,MainWindow
 src/Workbench.Editor/MainWindow.Tabs.Load.cs,183,5285,,Page show loads the raw 8-bit palette sidecar beside the TIFF.,1,MainWindow
 src/Workbench.Editor/MainWindow.Tabs.New.cs,39,969,,,1,MainWindow
 src/Workbench.Editor/MainWindow.Tabs.Paste.cs,82,2470,paste between sheets,,1,MainWindow
 src/Workbench.Editor/MainWindow.Tabs.cs,447,11917,,,1,MainWindow
-src/Workbench.Editor/MainWindow.Templates.cs,745,21136,Templates workspace,,1,MainWindow
+src/Workbench.Editor/MainWindow.Templates.cs,764,21660,Templates workspace,,1,MainWindow
 src/Workbench.Editor/MainWindow.xaml,484,25950,Page,Remove the Page Groups dialog and its menu item. The tree is the only tool.,1,MainWindow
 src/Workbench.Editor/MainWindow.xaml.cs,179,4501,,,1,MainWindow
 src/Workbench.Editor/Ortho/SheetView.Ortho.cs,83,2277,GeometryDraft,Ortho locks the rubber-band to 90 degrees and any checked extra angles,1,SheetView
@@ -210,7 +210,8 @@ src/Workbench.Editor/Properties/ColorDialog.cs,53,1689,Windows color dialog,,1,
 src/Workbench.Editor/Properties/FormBuilderView.xaml,23,878,Form builder,,1,
 src/Workbench.Editor/Properties/FormBuilderView.xaml.cs,81,2109,Form builder,Orders the five scaffolding properties,1,
 src/Workbench.Editor/Properties/FormDialog.xaml,108,3750,Form,,1,
-src/Workbench.Editor/Properties/FormDialog.xaml.cs,237,6872,Form,Edits the five scaffolding properties,1,
+src/Workbench.Editor/Properties/FormDialog.xaml.cs,203,5662,Form,Edits the five scaffolding properties,1,
+src/Workbench.Editor/Properties/FormOpener.cs,76,2022,Form open,,1,
 src/Workbench.Editor/Properties/InstanceSheet.Length.cs,39,780,GeometryBag,The first row of the instance sheet is Length; its value and formula are blank and cannot be edited; its result is the stored length,1,
 src/Workbench.Editor/Properties/InstanceSheet.Save.cs,12,241,GeometryBag,Save writes the bag values only; it does not write the catalog and does not change the section points or edges,1,
 src/Workbench.Editor/Properties/InstanceSheet.cs,45,1018,GeometryBag,Instance sheet shows bag values as editable and definition formulas as display-only,1,

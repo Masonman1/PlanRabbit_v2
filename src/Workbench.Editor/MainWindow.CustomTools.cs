@@ -23,6 +23,7 @@ public partial class MainWindow
             _customToolHooked = true;
             EditorRibbon.SelectionChanged += CustomToolRibbonChanged;
             CustomToolTree.PreviewMouseRightButtonUp += CustomToolRightClick;
+            CustomToolTree.MouseDoubleClick += CustomToolOpen;
         }
 
         ReloadCustomTools();
@@ -151,7 +152,9 @@ public partial class MainWindow
             return;
         }
 
-        Action? properties = tool.IsDefault == 0 ? () => EditCustomTool(node) : null;
+        Action? properties = tool.IsDefault == 0
+            ? () => EditCustomTool(node)
+            : () => EditDefaultTool(node);
         ToolRow.Apply(e.Row, () => StartCustomTool(tool), properties);
     }
 
@@ -162,6 +165,23 @@ public partial class MainWindow
             return;
 
         item.ContextMenu.IsOpen = true;
+        e.Handled = true;
+    }
+
+    private void CustomToolOpen(object sender, MouseButtonEventArgs e)
+    {
+        if (e.ChangedButton != MouseButton.Left)
+            return;
+
+        var node = TemplateToolRow(e.OriginalSource as DependencyObject);
+        if (node is null || node.Folder || node.Tag is not ToolTemplate tool || string.IsNullOrEmpty(tool.Id))
+            return;
+
+        if (tool.IsDefault != 0)
+            EditDefaultTool(node);
+        else
+            EditCustomTool(node);
+
         e.Handled = true;
     }
 
@@ -205,16 +225,14 @@ public partial class MainWindow
         if (toolName.Trim().Length > 0)
             values[AppCatalog.ScaffoldName] = toolName;
 
-        HoldFormBag(kind);
-        try
-        {
-            if (!FormDialog.Show(this, FormOrder(keys), values, refusal))
-                return null;
-        }
-        finally
-        {
-            ClearFormBag();
-        }
+        var open = FormOpen.NewInstance;
+        if (kind == FormBagKind.DefaultTool)
+            open = FormOpen.DefaultTool;
+        else if (kind == FormBagKind.CustomTool)
+            open = FormOpen.CustomTool;
+
+        if (!FormOpener.Show(this, open, FormOrder(keys), values, refusal))
+            return null;
 
         values.TryGetValue(AppCatalog.ScaffoldName, out var entered);
         var typed = (entered ?? "").Trim();

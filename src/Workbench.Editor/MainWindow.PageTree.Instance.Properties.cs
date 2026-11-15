@@ -14,10 +14,10 @@ public partial class MainWindow
         if (!_instanceNodes.TryGetValue(node, out var info) || info.Instance is not GeometryInstance instance)
             return;
 
-        EditInstanceProperties(instance);
+        EditInstanceProperties(instance, FormOpen.PageInstance, info.PageId);
     }
 
-    private void EditInstanceProperties(GeometryInstance instance)
+    private void EditInstanceProperties(GeometryInstance instance, FormOpen open, string? pageId)
     {
         if (instance.Id.Length == 0)
             return;
@@ -51,17 +51,8 @@ public partial class MainWindow
             refusal = error.Message;
         }
 
-        var quantity = ListRowFormat.FormatLength(JobLength(instance));
-        HoldFormBag(FormBagKind.ExistingInstance);
-        try
-        {
-            if (!FormDialog.Show(this, FormOrder(keys), values, refusal, quantity))
-                return;
-        }
-        finally
-        {
-            ClearFormBag();
-        }
+        if (!FormOpener.Show(this, open, FormOrder(keys), values, refusal, instance, pageId))
+            return;
 
         values.TryGetValue(AppCatalog.ScaffoldName, out var entered);
         var typed = (entered ?? "").Trim();

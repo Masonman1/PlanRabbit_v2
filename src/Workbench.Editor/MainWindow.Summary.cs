@@ -69,7 +69,7 @@ public partial class MainWindow
         if (instance is null)
             return;
 
-        EditInstanceProperties(instance);
+        EditInstanceProperties(instance, FormOpen.SummaryInstance, null);
     }
 
     private void OnSummaryProperties(object sender, MouseButtonEventArgs e)
@@ -81,7 +81,7 @@ public partial class MainWindow
 
         item.IsSelected = true;
         var properties = new MenuItem { Header = "Properties" };
-        properties.Click += (_, _) => EditInstanceProperties(instance);
+        properties.Click += (_, _) => EditInstanceProperties(instance, FormOpen.SummaryInstance, null);
         var menu = new ContextMenu
         {
             PlacementTarget = PageItems,
@@ -117,7 +117,7 @@ public partial class MainWindow
             InstanceToolName);
     }
 
-    private static double JobLength(GeometryInstance instance)
+    internal static double JobLength(GeometryInstance instance)
     {
         var sum = 0.0;
         foreach (var section in instance.Sections)

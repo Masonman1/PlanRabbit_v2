@@ -58,7 +58,7 @@ public partial class MainWindow
             refusal = error.Message;
         }
 
-        if (!FormDialog.Show(this, FormOrder(keys), values, refusal))
+        if (!FormOpener.Show(this, FormOpen.DefaultTool, FormOrder(keys), values, refusal))
             return;
 
         var item = CustomTemplateTab();
@@ -210,7 +210,7 @@ public partial class MainWindow
             return;
 
         e.Handled = true;
-        if (!atMouse && EditDefaultTool(item, source))
+        if (!atMouse && OpenTemplateTool(item, source))
             return;
 
         Dispatcher.BeginInvoke(new Action(() =>
@@ -526,21 +526,39 @@ public partial class MainWindow
         return left.SortOrder.CompareTo(right.SortOrder);
     }
 
-    private bool EditDefaultTool(TabItem tab, DependencyObject? source)
+    private bool OpenTemplateTool(TabItem tab, DependencyObject? source)
     {
-        if (TemplateTabs.Visibility != Visibility.Visible || !IsDefaultsTab(tab))
+        if (TemplateTabs.Visibility != Visibility.Visible)
             return false;
 
         if (!ReferenceEquals(TemplateTabs.SelectedItem, tab))
             return false;
 
         var node = TemplateToolRow(source);
-        if (node is null || node.Folder || node.Tag is not ToolTemplate tool || tool.IsDefault == 0)
+        if (node is null || node.Folder || node.Tag is not ToolTemplate tool || string.IsNullOrEmpty(tool.Id))
             return false;
 
-        var values = ShowToolForm(tool);
-        if (values is null)
+        if (tool.IsDefault != 0)
+        {
+            if (!IsDefaultsTab(tab))
+                return false;
+
+            EditDefaultTool(node);
             return true;
+        }
+
+        EditCustomTool(node);
+        return true;
+    }
+
+    private void EditDefaultTool(SlotItem node)
+    {
+        if (node.Folder || node.Tag is not ToolTemplate tool || tool.IsDefault == 0 || string.IsNullOrEmpty(tool.Id))
+            return;
+
+        var values = ShowToolForm(tool, FormOpen.DefaultTool);
+        if (values is null)
+            return;
 
         try
         {
@@ -548,11 +566,10 @@ public partial class MainWindow
         }
         catch (Exception error) when (TemplateCatalogFault(error))
         {
-            return true;
+            return;
         }
 
         node.Name = tool.Name ?? "";
-        return true;
     }
 
     private void TemplateToolRowReady(object? sender, SlotRowArgs e)
@@ -566,7 +583,9 @@ public partial class MainWindow
             return;
         }
 
-        Action? properties = tool.IsDefault == 0 ? () => EditCustomTool(node) : null;
+        Action? properties = tool.IsDefault == 0
+            ? () => EditCustomTool(node)
+            : () => EditDefaultTool(node);
         ToolRow.Apply(e.Row, () => StartCustomTool(tool), properties);
     }
 
@@ -594,7 +613,7 @@ public partial class MainWindow
         if (node.Folder || node.Tag is not ToolTemplate tool || tool.IsDefault != 0 || string.IsNullOrEmpty(tool.Id))
             return;
 
-        var values = ShowToolForm(tool);
+        var values = ShowToolForm(tool, FormOpen.CustomTool);
         if (values is null)
             return;
 
@@ -610,7 +629,7 @@ public partial class MainWindow
         RenameCustomToolRows(tool.Id, tool.Name ?? "");
     }
 
-    private Dictionary<string, string>? ShowToolForm(ToolTemplate tool)
+    private Dictionary<string, string>? ShowToolForm(ToolTemplate tool, FormOpen open)
     {
         IReadOnlyList<PropertyKey> keys;
         Dictionary<string, string> values;
@@ -635,7 +654,7 @@ public partial class MainWindow
             refusal = error.Message;
         }
 
-        if (!FormDialog.Show(this, FormOrder(keys), values, refusal))
+        if (!FormOpener.Show(this, open, FormOrder(keys), values, refusal))
             return null;
 
         return values;
