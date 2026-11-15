@@ -157,6 +157,6 @@ Preference key `custom-tool-tab` stores the last selected tab id. A missing key 
 
 ## Packet
 
-- Form Builder Same Row horizontal layout. Each field has a Same Row flag. Unchecked starts a new row. Checked joins the row above it, to the right. Preview and Form View use that layout, and the flag survives restart.
-- Files: src/Workbench.Editor/Properties/FormBuilderView.xaml, src/Workbench.Editor/Properties/FormBuilderView.xaml.cs, src/Workbench.Editor/Properties/FormFields.cs, src/Workbench.Editor/Properties/FormDialog.xaml.cs, files.csv, .ai/STATUS.md, .ai/HANDOFF.md
+- Restore resize on Form Builder fields, including those that share a row. Each field has a resize handle and a label gap. Width and gap snap to the grid. Same Row fields sit side by side with their own width and gap. Preview and Form View honor the stored widths and gaps, and both survive restart.
+- Files: src/Workbench.Editor/Properties/FormBuilderView.xaml.cs, src/Workbench.Editor/Properties/FormFields.cs, src/Workbench.Editor/Properties/FormDialog.xaml.cs, files.csv, .ai/STATUS.md, .ai/HANDOFF.md
 - Deviation: none

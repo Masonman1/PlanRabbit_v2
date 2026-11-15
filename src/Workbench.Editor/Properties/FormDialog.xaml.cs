@@ -143,7 +143,7 @@ public partial class FormDialog : Window
         {
             var editor = EditorFor(key);
             FormFields.ApplySize(editor, key);
-            slots.Add(new FormFields.FieldSlot(CaptionFor(key), editor, FormFields.IsSameRow(key.Key)));
+            slots.Add(new FormFields.FieldSlot(key.Key, CaptionFor(key), editor, FormFields.IsSameRow(key.Key)));
             if (!FormFields.IsMemo(key))
                 continue;
 

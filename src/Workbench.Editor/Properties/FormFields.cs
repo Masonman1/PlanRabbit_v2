@@ -1,8 +1,10 @@
 using System.Data.Common;
+using System.Globalization;
 using System.IO;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
+using System.Windows.Media;
 using Workbench.Data;
 using Workbench.Domain;
 
@@ -16,13 +18,17 @@ internal static class FormFields
 
     internal const double MemoHeight = 64;
 
-    private static readonly Thickness Gap = new(0, 0, 0, Step);
+    private static readonly Thickness RowGap = new(0, 0, 0, Step);
 
     private const string SameRowKey = "form-same-row";
+
+    private const string GapKey = "form-label-gap";
 
     private static readonly Dictionary<string, double> Widths = new(StringComparer.Ordinal);
 
     private static readonly Dictionary<string, double> Heights = new(StringComparer.Ordinal);
+
+    private static readonly Dictionary<string, double> Gaps = new(StringComparer.Ordinal);
 
     private static readonly HashSet<string> SameRows = new(StringComparer.Ordinal);
 
@@ -31,6 +37,12 @@ internal static class FormFields
     private static bool _sameDirty;
 
     private static string _sameSaved = "";
+
+    private static bool _gapReady;
+
+    private static bool _gapDirty;
+
+    private static string _gapSaved = "";
 
     internal static Control Create(PropertyKey key, string value)
     {
@@ -70,6 +82,57 @@ internal static class FormFields
             return;
 
         Heights[key] = Snap(height);
+    }
+
+    internal static void SetGap(string key, double gap)
+    {
+        if (string.IsNullOrEmpty(key))
+            return;
+
+        EnsureGap();
+        var snapped = SnapGap(gap);
+        if (Gaps.TryGetValue(key, out var stored) && stored == snapped)
+            return;
+
+        Gaps[key] = snapped;
+        _gapDirty = true;
+        SaveGap();
+    }
+
+    internal static double CurrentGap(FrameworkElement caption, string key)
+    {
+        EnsureGap();
+        if (!string.IsNullOrEmpty(key) && Gaps.TryGetValue(key, out var stored))
+            return stored;
+
+        var text = SnapUp(TextWidth(caption));
+        var column = caption.Width;
+        if (double.IsNaN(column) || double.IsInfinity(column) || column <= 0)
+            column = Math.Max(LabelWidth, text);
+
+        return Math.Max(0, column - text);
+    }
+
+    internal static double LabelSpan(FrameworkElement caption, string key)
+    {
+        EnsureGap();
+        var text = SnapUp(TextWidth(caption));
+        if (!string.IsNullOrEmpty(key) && Gaps.TryGetValue(key, out var gap))
+            return text + gap;
+
+        return Math.Max(LabelWidth, text);
+    }
+
+    internal static void UseWidth(FrameworkElement editor)
+    {
+        if (editor.Parent is not Grid grid)
+            return;
+
+        var column = Grid.GetColumn(editor);
+        if (column < 0 || column >= grid.ColumnDefinitions.Count)
+            return;
+
+        grid.ColumnDefinitions[column].Width = EditorColumn(editor).Width;
     }
 
     internal static bool IsSameRow(string key)
@@ -130,14 +193,19 @@ internal static class FormFields
         return Math.Ceiling((value / Step) - 1e-9) * Step;
     }
 
+    internal static double SnapGap(double value)
+    {
+        if (double.IsNaN(value) || double.IsInfinity(value) || value <= 0)
+            return 0;
+
+        return Math.Round(value / Step, MidpointRounding.AwayFromZero) * Step;
+    }
+
     internal static FieldLayout Place(Grid grid, IReadOnlyList<FieldSlot> fields)
     {
-        grid.RowDefinitions.Clear();
+        ClearRows(grid);
         if (fields.Count == 0)
-        {
-            SetPairColumns(grid, 1);
             return new FieldLayout(0, 0);
-        }
 
         var flags = new bool[fields.Count];
         for (var index = 0; index < fields.Count; index++)
@@ -148,7 +216,6 @@ internal static class FormFields
         foreach (var row in rows)
             slots = Math.Max(slots, row.Count);
 
-        SetPairColumns(grid, slots);
         var widest = 0d;
         var explicitWidth = 0d;
         foreach (var row in rows)
@@ -156,11 +223,15 @@ internal static class FormFields
             var band = 0d;
             var content = 0d;
             var rowExplicit = 0d;
+            var rowGrid = new FieldRow();
             foreach (var index in row)
             {
                 var field = fields[index];
-                field.Caption.Margin = Gap;
-                field.Editor.Margin = Gap;
+                var label = LabelSpan(field.Caption, field.Key);
+                field.Caption.Width = label;
+                field.Caption.HorizontalAlignment = HorizontalAlignment.Left;
+                field.Caption.Margin = RowGap;
+                field.Editor.Margin = RowGap;
                 band = Math.Max(band, Band(field.Caption, field.Editor));
                 var span = EditorSpan(field.Editor);
                 rowExplicit += span;
@@ -168,30 +239,32 @@ internal static class FormFields
                 if (editor <= 0 && row.Count > 1)
                     editor = LabelWidth;
 
-                content += LabelWidth + editor;
-            }
-
-            widest = Math.Max(widest, content);
-            explicitWidth = Math.Max(explicitWidth, rowExplicit);
-            var rowIndex = grid.RowDefinitions.Count;
-            grid.RowDefinitions.Add(new RowDefinition { Height = new GridLength(SnapUp(band)) });
-            for (var slot = 0; slot < row.Count; slot++)
-            {
-                var field = fields[row[slot]];
-                Adopt(grid, field.Caption);
-                Adopt(grid, field.Editor);
-                Grid.SetRow(field.Caption, rowIndex);
+                content += label + editor;
+                var slot = rowGrid.ColumnDefinitions.Count / 2;
+                rowGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+                rowGrid.ColumnDefinitions.Add(EditorColumn(field.Editor));
+                Adopt(rowGrid, field.Caption);
+                Adopt(rowGrid, field.Editor);
+                Grid.SetRow(field.Caption, 0);
                 Grid.SetColumn(field.Caption, slot * 2);
-                Grid.SetRow(field.Editor, rowIndex);
+                Grid.SetRow(field.Editor, 0);
                 Grid.SetColumn(field.Editor, slot * 2 + 1);
                 Grid.SetColumnSpan(field.Caption, 1);
                 Grid.SetColumnSpan(field.Editor, 1);
                 field.Caption.Visibility = Visibility.Visible;
                 field.Editor.Visibility = Visibility.Visible;
             }
+
+            widest = Math.Max(widest, content);
+            explicitWidth = Math.Max(explicitWidth, rowExplicit);
+            var rowIndex = grid.RowDefinitions.Count;
+            grid.RowDefinitions.Add(new RowDefinition { Height = new GridLength(SnapUp(band)) });
+            grid.Children.Add(rowGrid);
+            Grid.SetRow(rowGrid, rowIndex);
+            Grid.SetColumn(rowGrid, 0);
         }
 
-        if (slots == 1 && explicitWidth <= 0)
+        if (slots == 1 && explicitWidth <= 0 && widest <= LabelWidth)
             return new FieldLayout(rows.Count, LabelWidth);
 
         return new FieldLayout(rows.Count, widest);
@@ -203,9 +276,20 @@ internal static class FormFields
         if (rows.Count == 0)
             return -1;
 
-        var rowIndex = rows.Count - 1;
+        var bands = new List<FieldRow>();
+        foreach (var child in grid.Children)
+        {
+            if (child is FieldRow band)
+                bands.Add(band);
+        }
+
+        if (bands.Count == 0)
+            return -1;
+
+        var limit = Math.Min(rows.Count, bands.Count);
+        var rowIndex = limit - 1;
         var top = 0d;
-        for (var index = 0; index < rows.Count; index++)
+        for (var index = 0; index < limit; index++)
         {
             var height = RowHeight(grid, index);
             if (point.Y < top + height)
@@ -218,7 +302,7 @@ internal static class FormFields
         }
 
         var row = rows[rowIndex];
-        var widths = ColumnPixels(grid, row.Count);
+        var widths = SlotPixels(bands[rowIndex], row.Count);
         var x = 0d;
         for (var slot = 0; slot < row.Count; slot++)
         {
@@ -234,7 +318,11 @@ internal static class FormFields
 
     private static double Band(FrameworkElement caption, FrameworkElement editor)
     {
-        caption.Measure(new Size(LabelWidth, double.PositiveInfinity));
+        var captionWidth = caption.Width;
+        if (double.IsNaN(captionWidth) || double.IsInfinity(captionWidth) || captionWidth <= 0)
+            captionWidth = LabelWidth;
+
+        caption.Measure(new Size(captionWidth, double.PositiveInfinity));
         var width = double.IsNaN(editor.Width) ? double.PositiveInfinity : editor.Width;
         editor.Measure(new Size(Math.Max(width, Step), double.PositiveInfinity));
         return Math.Max(caption.DesiredSize.Height, editor.DesiredSize.Height);
@@ -251,17 +339,20 @@ internal static class FormFields
         grid.Children.Add(element);
     }
 
-    private static void SetPairColumns(Grid grid, int slots)
+    private static void ClearRows(Grid grid)
     {
-        if (slots < 1)
-            slots = 1;
-
-        grid.ColumnDefinitions.Clear();
-        for (var slot = 0; slot < slots; slot++)
+        for (var index = grid.Children.Count - 1; index >= 0; index--)
         {
-            grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(LabelWidth) });
-            grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+            if (grid.Children[index] is not FieldRow row)
+                continue;
+
+            row.Children.Clear();
+            grid.Children.RemoveAt(index);
         }
+
+        grid.RowDefinitions.Clear();
+        grid.ColumnDefinitions.Clear();
+        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
     }
 
     private static List<List<int>> Group(IReadOnlyList<bool> sameRow)
@@ -299,22 +390,126 @@ internal static class FormFields
         return height.Value;
     }
 
-    private static double[] ColumnPixels(Grid grid, int slots)
+    private static ColumnDefinition EditorColumn(FrameworkElement editor)
+    {
+        var span = EditorSpan(editor);
+        if (span > 0)
+            return new ColumnDefinition { Width = new GridLength(span) };
+
+        return new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) };
+    }
+
+    private static double[] SlotPixels(Grid band, int slots)
     {
         var pixels = new double[Math.Max(slots, 1)];
-        if (slots <= 0)
+        if (slots <= 0 || band.ColumnDefinitions.Count == 0)
             return pixels;
 
-        var width = grid.ActualWidth;
-        if (double.IsNaN(width) || width <= 0)
-            width = 0;
+        var stars = new bool[band.ColumnDefinitions.Count];
+        var columns = new double[band.ColumnDefinitions.Count];
+        var starCount = 0;
+        var fixedWidth = 0d;
+        for (var index = 0; index < band.ColumnDefinitions.Count; index++)
+        {
+            var length = band.ColumnDefinitions[index].Width;
+            if (length.IsStar)
+            {
+                stars[index] = true;
+                starCount++;
+                continue;
+            }
 
-        var labels = slots * LabelWidth;
-        var star = Math.Max(0, width - labels) / slots;
-        for (var slot = 0; slot < slots; slot++)
-            pixels[slot] = LabelWidth + star;
+            columns[index] = length.IsAbsolute ? length.Value : ChildWidth(band, index);
+            fixedWidth += columns[index];
+        }
+
+        var total = band.ActualWidth;
+        if (double.IsNaN(total) || total <= 0)
+        {
+            if (band.Parent is FrameworkElement parent)
+                total = parent.ActualWidth;
+        }
+
+        if (double.IsNaN(total) || total < fixedWidth)
+            total = fixedWidth;
+
+        var star = starCount == 0 ? 0 : Math.Max(0, total - fixedWidth) / starCount;
+        for (var index = 0; index < columns.Length; index++)
+        {
+            if (stars[index])
+                columns[index] = star;
+        }
+
+        for (var slot = 0; slot < slots && slot * 2 + 1 < columns.Length; slot++)
+            pixels[slot] = columns[slot * 2] + columns[slot * 2 + 1];
 
         return pixels;
+    }
+
+    private static double ChildWidth(Grid band, int column)
+    {
+        foreach (var child in band.Children)
+        {
+            if (child is not FrameworkElement element || Grid.GetColumn(element) != column)
+                continue;
+
+            var width = element.Width;
+            if (!double.IsNaN(width) && !double.IsInfinity(width) && width > 0)
+                return width + element.Margin.Left + element.Margin.Right;
+
+            if (element.DesiredSize.Width > 0)
+                return element.DesiredSize.Width;
+        }
+
+        return LabelWidth;
+    }
+
+    private static double TextWidth(FrameworkElement caption)
+    {
+        var text = CaptionText(caption);
+        if (text is null || string.IsNullOrEmpty(text.Text))
+            return 0;
+
+        var pixels = 1d;
+        if (PresentationSource.FromVisual(text) is not null)
+            pixels = VisualTreeHelper.GetDpi(text).PixelsPerDip;
+
+        var formatted = new FormattedText(
+            text.Text,
+            CultureInfo.CurrentUICulture,
+            text.FlowDirection,
+            new Typeface(text.FontFamily, text.FontStyle, text.FontWeight, text.FontStretch),
+            text.FontSize,
+            Brushes.Black,
+            pixels);
+        var width = formatted.WidthIncludingTrailingWhitespace;
+        if (double.IsNaN(width) || double.IsInfinity(width) || width < 0)
+            return 0;
+
+        return width;
+    }
+
+    private static TextBlock? CaptionText(FrameworkElement caption)
+    {
+        if (caption is TextBlock block)
+            return block;
+
+        if (caption is not Decorator decorator)
+            return null;
+
+        if (decorator.Child is TextBlock child)
+            return child;
+
+        if (decorator.Child is not Panel panel)
+            return null;
+
+        foreach (var item in panel.Children)
+        {
+            if (item is TextBlock nested)
+                return nested;
+        }
+
+        return null;
     }
 
     private static void EnsureSameRow()
@@ -396,6 +591,98 @@ internal static class FormFields
         return string.Join("\n", keys);
     }
 
+    private static void EnsureGap()
+    {
+        if (_gapReady)
+            return;
+
+        try
+        {
+            var stored = new AppPreference().Read(GapKey).Value ?? "";
+            if (!_gapDirty)
+                ReadGap(stored);
+
+            _gapReady = true;
+            if (_gapDirty)
+                SaveGap();
+            else
+                _gapSaved = FormatGap();
+        }
+        catch (InvalidOperationException error) when (error.Message == "Preference is missing.")
+        {
+            _gapReady = true;
+            if (_gapDirty)
+                SaveGap();
+            else
+                _gapSaved = FormatGap();
+        }
+        catch (Exception error) when (StoreFault(error))
+        {
+        }
+    }
+
+    private static void SaveGap()
+    {
+        var text = FormatGap();
+        if (string.Equals(text, _gapSaved, StringComparison.Ordinal))
+        {
+            _gapDirty = false;
+            _gapReady = true;
+            return;
+        }
+
+        try
+        {
+            new AppPreference().Write(new Preference
+            {
+                Key = GapKey,
+                Value = text
+            });
+            _gapSaved = text;
+            _gapDirty = false;
+            _gapReady = true;
+        }
+        catch (Exception error) when (StoreFault(error))
+        {
+        }
+    }
+
+    private static void ReadGap(string stored)
+    {
+        Gaps.Clear();
+        if (string.IsNullOrEmpty(stored))
+            return;
+
+        foreach (var line in stored.Split('\n'))
+        {
+            var text = line.EndsWith('\r') ? line[..^1] : line;
+            var split = text.LastIndexOf('|');
+            if (split <= 0 || split >= text.Length - 1)
+                continue;
+
+            var key = text[..split];
+            if (key.Length == 0)
+                continue;
+
+            if (!double.TryParse(text[(split + 1)..], NumberStyles.Float, CultureInfo.InvariantCulture, out var gap)
+                || !double.IsFinite(gap))
+                continue;
+
+            Gaps[key] = SnapGap(gap);
+        }
+    }
+
+    private static string FormatGap()
+    {
+        var keys = new List<string>(Gaps.Keys);
+        keys.Sort(StringComparer.Ordinal);
+        var lines = new List<string>(keys.Count);
+        foreach (var key in keys)
+            lines.Add(key + "|" + Gaps[key].ToString(CultureInfo.InvariantCulture));
+
+        return string.Join("\n", lines);
+    }
+
     private static bool StoreFault(Exception error)
     {
         return error is InvalidOperationException
@@ -406,18 +693,25 @@ internal static class FormFields
 
     internal readonly struct FieldSlot
     {
-        internal FieldSlot(FrameworkElement caption, FrameworkElement editor, bool sameRow)
+        internal FieldSlot(string key, FrameworkElement caption, FrameworkElement editor, bool sameRow)
         {
+            Key = key ?? "";
             Caption = caption;
             Editor = editor;
             SameRow = sameRow;
         }
+
+        internal string Key { get; }
 
         internal FrameworkElement Caption { get; }
 
         internal FrameworkElement Editor { get; }
 
         internal bool SameRow { get; }
+    }
+
+    private sealed class FieldRow : Grid
+    {
     }
 
     internal readonly struct FieldLayout

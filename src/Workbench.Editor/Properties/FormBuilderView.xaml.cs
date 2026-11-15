@@ -190,6 +190,8 @@ public partial class FormBuilderView : UserControl
         ReorderVisible(_dragRow, target);
         _dragIndex = target;
         Restack();
+        Preview.UpdateLayout();
+        source.CaptureMouse();
         Remember();
     }
 
@@ -228,7 +230,28 @@ public partial class FormBuilderView : UserControl
 
         FormFields.ApplySize(chrome.Editor, chrome.Row.Source);
         Fit(chrome);
+        FormFields.UseWidth(chrome.Host);
         FitRow(chrome);
+        Publish();
+    }
+
+    private void GapStarted(object sender, DragStartedEventArgs e)
+    {
+        if (sender is not Thumb thumb || thumb.Tag is not FieldChrome chrome)
+            return;
+
+        _sizing = true;
+        _size = FormFields.CurrentGap(chrome.Label, chrome.Row.Source.Key);
+    }
+
+    private void GapDelta(object sender, DragDeltaEventArgs e)
+    {
+        if (sender is not Thumb thumb || thumb.Tag is not FieldChrome chrome)
+            return;
+
+        _size += e.HorizontalChange;
+        FormFields.SetGap(chrome.Row.Source.Key, _size);
+        chrome.Label.Width = FormFields.LabelSpan(chrome.Label, chrome.Row.Source.Key);
         Publish();
     }
 
@@ -361,12 +384,15 @@ public partial class FormBuilderView : UserControl
             var caption = new TextBlock
             {
                 Text = item.Label,
-                VerticalAlignment = VerticalAlignment.Center
+                VerticalAlignment = VerticalAlignment.Center,
+                HorizontalAlignment = HorizontalAlignment.Left
             };
+            var face = new Grid();
+            face.Children.Add(caption);
             var label = new Border
             {
                 Background = Brushes.Transparent,
-                Child = caption,
+                Child = face,
                 Tag = item,
                 Cursor = Cursors.SizeAll
             };
@@ -387,13 +413,14 @@ public partial class FormBuilderView : UserControl
             host.MouseLeftButtonUp += DragUp;
             host.Children.Add(editor);
 
-            var chrome = new FieldChrome(item, editor, host);
+            var chrome = new FieldChrome(item, editor, host, label);
+            face.Children.Add(GapGrip(chrome));
             host.Children.Add(WidthGrip(chrome));
             if (FormFields.IsMemo(item.Source))
                 host.Children.Add(HeightGrip(chrome));
 
             Fit(chrome);
-            slots.Add(new FormFields.FieldSlot(label, host, item.SameRow));
+            slots.Add(new FormFields.FieldSlot(item.Source.Key, label, host, item.SameRow));
         }
 
         FormFields.Place(Preview, slots);
@@ -428,22 +455,37 @@ public partial class FormBuilderView : UserControl
 
     private void FitRow(FieldChrome chrome)
     {
-        var row = Grid.GetRow(chrome.Host);
-        if (row < 0 || row >= Preview.RowDefinitions.Count)
+        if (chrome.Host.Parent is not Panel band || band.Parent is not Grid grid)
             return;
 
-        var band = 0d;
-        foreach (var child in Preview.Children)
+        var row = Grid.GetRow(band);
+        if (row < 0 || row >= grid.RowDefinitions.Count)
+            return;
+
+        var bandHeight = 0d;
+        foreach (var child in band.Children)
         {
-            if (child is not FrameworkElement element || Grid.GetRow(element) != row)
+            if (child is not FrameworkElement element)
                 continue;
 
-            var width = double.IsNaN(element.Width) ? Preview.ActualWidth : element.Width;
+            var width = double.IsNaN(element.Width) ? grid.ActualWidth : element.Width;
             element.Measure(new Size(Math.Max(width, FormFields.Step), double.PositiveInfinity));
-            band = Math.Max(band, element.DesiredSize.Height);
+            bandHeight = Math.Max(bandHeight, element.DesiredSize.Height);
         }
 
-        Preview.RowDefinitions[row].Height = new GridLength(FormFields.SnapUp(band));
+        grid.RowDefinitions[row].Height = new GridLength(FormFields.SnapUp(bandHeight));
+    }
+
+    private Thumb GapGrip(FieldChrome chrome)
+    {
+        var thumb = Grip(Cursors.SizeWE);
+        thumb.HorizontalAlignment = HorizontalAlignment.Right;
+        thumb.VerticalAlignment = VerticalAlignment.Center;
+        thumb.Tag = chrome;
+        thumb.DragStarted += GapStarted;
+        thumb.DragDelta += GapDelta;
+        thumb.DragCompleted += SizeCompleted;
+        return thumb;
     }
 
     private Thumb WidthGrip(FieldChrome chrome)
@@ -557,10 +599,16 @@ public partial class FormBuilderView : UserControl
         var hosts = new Dictionary<string, Grid>(StringComparer.Ordinal);
         foreach (var child in Preview.Children)
         {
-            if (child is Border label && label.Tag is FormRow row)
-                labels[row.Source.Key] = label;
-            else if (child is Grid host && host.Tag is FormRow hosted)
-                hosts[hosted.Source.Key] = host;
+            if (child is not Panel band)
+                continue;
+
+            foreach (var inner in band.Children)
+            {
+                if (inner is Border label && label.Tag is FormRow row)
+                    labels[row.Source.Key] = label;
+                else if (inner is Grid host && host.Tag is FormRow hosted)
+                    hosts[hosted.Source.Key] = host;
+            }
         }
 
         var slots = new List<FormFields.FieldSlot>();
@@ -572,7 +620,7 @@ public partial class FormBuilderView : UserControl
             if (!labels.TryGetValue(item.Source.Key, out var label) || !hosts.TryGetValue(item.Source.Key, out var host))
                 continue;
 
-            slots.Add(new FormFields.FieldSlot(label, host, item.SameRow));
+            slots.Add(new FormFields.FieldSlot(item.Source.Key, label, host, item.SameRow));
         }
 
         FormFields.Place(Preview, slots);
@@ -580,11 +628,12 @@ public partial class FormBuilderView : UserControl
 
     private sealed class FieldChrome
     {
-        internal FieldChrome(FormRow row, Control editor, Grid host)
+        internal FieldChrome(FormRow row, Control editor, Grid host, FrameworkElement label)
         {
             Row = row;
             Editor = editor;
             Host = host;
+            Label = label;
         }
 
         internal FormRow Row { get; }
@@ -592,6 +641,8 @@ public partial class FormBuilderView : UserControl
         internal Control Editor { get; }
 
         internal Grid Host { get; }
+
+        internal FrameworkElement Label { get; }
     }
 
     public sealed class FormRow
