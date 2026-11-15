@@ -68,7 +68,8 @@ public partial class FormBuilderView : UserControl
             _rows.Add(new FormRow
             {
                 Source = key,
-                OnForm = Marked(key.Key)
+                OnForm = Marked(key.Key),
+                SameRow = FormFields.IsSameRow(key.Key)
             });
         }
 
@@ -82,8 +83,11 @@ public partial class FormBuilderView : UserControl
         {
             foreach (var row in _rows)
             {
-                if (!string.IsNullOrEmpty(row.Source.Key))
-                    row.OnForm = window.ShowsOnForm(row.Source.Key);
+                if (string.IsNullOrEmpty(row.Source.Key))
+                    continue;
+
+                row.OnForm = window.ShowsOnForm(row.Source.Key);
+                row.SameRow = FormFields.IsSameRow(row.Source.Key);
             }
 
             var order = window.FormLayoutOrder();
@@ -170,16 +174,16 @@ public partial class FormBuilderView : UserControl
         if (_dragRow is null || sender is not UIElement source || !source.IsMouseCaptured)
             return;
 
-        var y = e.GetPosition(Preview).Y;
+        var point = e.GetPosition(Preview);
         if (!_dragMoved)
         {
-            if (Math.Abs(y - _dragY) < FormFields.Step)
+            if (Math.Abs(point.Y - _dragY) < FormFields.Step)
                 return;
 
             _dragMoved = true;
         }
 
-        var target = RowAt(y);
+        var target = FormFields.Hit(Preview, VisibleFlags(), point);
         if (target < 0 || target == _dragIndex)
             return;
 
@@ -273,6 +277,21 @@ public partial class FormBuilderView : UserControl
         Publish();
     }
 
+    private void SameRowClick(object sender, RoutedEventArgs e)
+    {
+        if (_filling)
+            return;
+
+        if (sender is CheckBox box && box.DataContext is FormRow row)
+        {
+            row.SameRow = box.IsChecked == true;
+            FormFields.SetSameRow(row.Source.Key, row.SameRow);
+            PropertyList.SelectedItem = row;
+        }
+
+        Publish();
+    }
+
     private void Bind(string? selected)
     {
         _filling = true;
@@ -333,7 +352,7 @@ public partial class FormBuilderView : UserControl
     private void ShowPreview()
     {
         Preview.Children.Clear();
-        Preview.RowDefinitions.Clear();
+        var slots = new List<FormFields.FieldSlot>();
         foreach (var item in _rows)
         {
             if (!item.OnForm || string.IsNullOrEmpty(item.Source.Key))
@@ -374,8 +393,10 @@ public partial class FormBuilderView : UserControl
                 host.Children.Add(HeightGrip(chrome));
 
             Fit(chrome);
-            FormFields.Place(Preview, label, host);
+            slots.Add(new FormFields.FieldSlot(label, host, item.SameRow));
         }
+
+        FormFields.Place(Preview, slots);
     }
 
     private static void Fit(FieldChrome chrome)
@@ -411,9 +432,18 @@ public partial class FormBuilderView : UserControl
         if (row < 0 || row >= Preview.RowDefinitions.Count)
             return;
 
-        var width = double.IsNaN(chrome.Host.Width) ? Preview.ActualWidth : chrome.Host.Width;
-        chrome.Host.Measure(new Size(Math.Max(width, FormFields.Step), double.PositiveInfinity));
-        Preview.RowDefinitions[row].Height = new GridLength(FormFields.SnapUp(chrome.Host.DesiredSize.Height));
+        var band = 0d;
+        foreach (var child in Preview.Children)
+        {
+            if (child is not FrameworkElement element || Grid.GetRow(element) != row)
+                continue;
+
+            var width = double.IsNaN(element.Width) ? Preview.ActualWidth : element.Width;
+            element.Measure(new Size(Math.Max(width, FormFields.Step), double.PositiveInfinity));
+            band = Math.Max(band, element.DesiredSize.Height);
+        }
+
+        Preview.RowDefinitions[row].Height = new GridLength(FormFields.SnapUp(band));
     }
 
     private Thumb WidthGrip(FieldChrome chrome)
@@ -507,26 +537,18 @@ public partial class FormBuilderView : UserControl
         return -1;
     }
 
-    private int RowAt(double y)
+    private List<bool> VisibleFlags()
     {
-        var count = Preview.RowDefinitions.Count;
-        if (count == 0)
-            return -1;
-
-        var top = 0d;
-        for (var index = 0; index < count; index++)
+        var flags = new List<bool>();
+        foreach (var item in _rows)
         {
-            var height = Preview.RowDefinitions[index].Height.Value;
-            if (height <= 0)
-                height = FormFields.Step;
+            if (!item.OnForm || string.IsNullOrEmpty(item.Source.Key))
+                continue;
 
-            if (y < top + height)
-                return index;
-
-            top += height;
+            flags.Add(item.SameRow);
         }
 
-        return count - 1;
+        return flags;
     }
 
     private void Restack()
@@ -541,16 +563,7 @@ public partial class FormBuilderView : UserControl
                 hosts[hosted.Source.Key] = host;
         }
 
-        var heightOf = new Dictionary<string, double>(StringComparer.Ordinal);
-        foreach (var pair in hosts)
-        {
-            var row = Grid.GetRow(pair.Value);
-            if (row >= 0 && row < Preview.RowDefinitions.Count)
-                heightOf[pair.Key] = Preview.RowDefinitions[row].Height.Value;
-        }
-
-        Preview.RowDefinitions.Clear();
-        var index = 0;
+        var slots = new List<FormFields.FieldSlot>();
         foreach (var item in _rows)
         {
             if (!item.OnForm || string.IsNullOrEmpty(item.Source.Key))
@@ -559,12 +572,10 @@ public partial class FormBuilderView : UserControl
             if (!labels.TryGetValue(item.Source.Key, out var label) || !hosts.TryGetValue(item.Source.Key, out var host))
                 continue;
 
-            var height = heightOf.TryGetValue(item.Source.Key, out var stored) ? stored : FormFields.Step;
-            Preview.RowDefinitions.Add(new RowDefinition { Height = new GridLength(FormFields.SnapUp(height)) });
-            Grid.SetRow(label, index);
-            Grid.SetRow(host, index);
-            index++;
+            slots.Add(new FormFields.FieldSlot(label, host, item.SameRow));
         }
+
+        FormFields.Place(Preview, slots);
     }
 
     private sealed class FieldChrome
@@ -599,5 +610,7 @@ public partial class FormBuilderView : UserControl
         }
 
         public bool OnForm { get; set; }
+
+        public bool SameRow { get; set; }
     }
 }

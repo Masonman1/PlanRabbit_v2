@@ -18,8 +18,14 @@
                                   IsChecked="{Binding OnForm, Mode=TwoWay}"
                                   Checked="OnFormClick"
                                   Unchecked="OnFormClick" />
-                        <TextBlock VerticalAlignment="Center"
+                        <TextBlock Margin="0,0,8,0"
+                                   VerticalAlignment="Center"
                                    Text="{Binding Label}" />
+                        <CheckBox VerticalAlignment="Center"
+                                  Content="Same Row"
+                                  IsChecked="{Binding SameRow, Mode=TwoWay}"
+                                  Checked="SameRowClick"
+                                  Unchecked="SameRowClick" />
                     </StackPanel>
                 </DataTemplate>
             </ListBox.ItemTemplate>

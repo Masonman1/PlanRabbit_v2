@@ -136,18 +136,14 @@ public partial class FormDialog : Window
         foreach (var editor in _editors.Values)
             Detach(editor);
 
-        Fields.RowDefinitions.Clear();
+        var slots = new List<FormFields.FieldSlot>(_shown.Count);
         var memo = 0;
         var extra = 0d;
-        var wide = 0d;
         foreach (var key in _shown)
         {
             var editor = EditorFor(key);
             FormFields.ApplySize(editor, key);
-            FormFields.Place(Fields, CaptionFor(key), editor);
-            if (!double.IsNaN(editor.Width))
-                wide = Math.Max(wide, editor.Width);
-
+            slots.Add(new FormFields.FieldSlot(CaptionFor(key), editor, FormFields.IsSameRow(key.Key)));
             if (!FormFields.IsMemo(key))
                 continue;
 
@@ -156,18 +152,26 @@ public partial class FormDialog : Window
                 extra += Math.Max(0, editor.Height - FormFields.MemoHeight);
         }
 
+        Grid.SetColumnSpan(Refusal, 1);
+        Grid.SetColumnSpan(Commands, 1);
+        var layout = FormFields.Place(Fields, slots);
         var row = Fields.RowDefinitions.Count;
         Fields.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
         Fields.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+        var span = Math.Max(1, Fields.ColumnDefinitions.Count);
+        Grid.SetColumn(Refusal, 0);
+        Grid.SetColumnSpan(Refusal, span);
+        Grid.SetColumn(Commands, 0);
+        Grid.SetColumnSpan(Commands, span);
         Grid.SetRow(Refusal, row);
         Grid.SetRow(Commands, row + 1);
-        Height = 320 + Math.Max(0, _shown.Count - 5) * 32 + memo * 40 + extra;
-        FitWidth(wide);
+        Height = 320 + Math.Max(0, layout.Rows - 5) * 32 + memo * 40 + extra;
+        FitWidth(layout.Width);
     }
 
-    private void FitWidth(double editorWidth)
+    private void FitWidth(double contentWidth)
     {
-        if (editorWidth <= 0)
+        if (contentWidth <= FormFields.LabelWidth)
         {
             Width = 440;
             return;
@@ -177,7 +181,7 @@ public partial class FormDialog : Window
         if (double.IsNaN(frame) || frame < 0)
             frame = 0;
 
-        Width = Math.Max(440, frame + Fields.Margin.Left + Fields.Margin.Right + FormFields.LabelWidth + editorWidth);
+        Width = Math.Max(440, frame + Fields.Margin.Left + Fields.Margin.Right + contentWidth);
     }
 
     private static void Detach(FrameworkElement element)
