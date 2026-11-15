@@ -148,7 +148,7 @@ src/Workbench.Editor/MainWindow.PageTree.Search.cs,54,1318,Page tree search,,1,M
 src/Workbench.Editor/MainWindow.PageTree.Select.cs,301,7891,,,1,MainWindow
 src/Workbench.Editor/MainWindow.PageTree.TabView.cs,326,9242,,,1,MainWindow
 src/Workbench.Editor/MainWindow.PageTree.cs,81,1796,Page,Split MainWindow.PageTree.cs by concern. No behavior changes.,1,MainWindow
-src/Workbench.Editor/MainWindow.Properties.cs,271,8050,Properties,Shows and hides Advanced and Form builder and restores the previous ribbon tab,1,MainWindow
+src/Workbench.Editor/MainWindow.Properties.cs,360,10611,Properties,Shows and hides Advanced and Form builder and restores the previous ribbon tab,1,MainWindow
 src/Workbench.Editor/MainWindow.StatusBar.cs,143,4529,Job,OK closes New Job after the folder is created.,1,MainWindow
 src/Workbench.Editor/MainWindow.Summary.cs,183,5410,Summary list,,1,MainWindow
 src/Workbench.Editor/MainWindow.Tabs.Drag.cs,215,5975,sheet-tab reorder,,1,MainWindow
@@ -207,10 +207,10 @@ src/Workbench.Editor/Paste/SheetView.PasteLoop.cs,41,1024,PasteLoop,,1,SheetView
 src/Workbench.Editor/Properties/AdvancedView.xaml,100,4551,Advanced,,1,
 src/Workbench.Editor/Properties/AdvancedView.xaml.cs,752,20156,Advanced,Lists the five scaffolding properties,1,
 src/Workbench.Editor/Properties/ColorDialog.cs,53,1689,Windows color dialog,,1,
-src/Workbench.Editor/Properties/FormBuilderView.xaml,23,878,Form builder,,1,
-src/Workbench.Editor/Properties/FormBuilderView.xaml.cs,81,2109,Form builder,Orders the five scaffolding properties,1,
-src/Workbench.Editor/Properties/FormDialog.xaml,108,3750,Form,,1,
-src/Workbench.Editor/Properties/FormDialog.xaml.cs,243,6887,Form,Edits the five scaffolding properties,1,
+src/Workbench.Editor/Properties/FormBuilderView.xaml,37,1564,Form builder,,1,
+src/Workbench.Editor/Properties/FormBuilderView.xaml.cs,163,3988,Form builder,Orders the five scaffolding properties,1,
+src/Workbench.Editor/Properties/FormDialog.xaml,109,3804,Form,,1,
+src/Workbench.Editor/Properties/FormDialog.xaml.cs,419,12371,Form,Edits the five scaffolding properties,1,
 src/Workbench.Editor/Properties/FormOpener.cs,141,3602,Form open,,1,
 src/Workbench.Editor/Properties/InstanceSheet.Length.cs,39,780,GeometryBag,The first row of the instance sheet is Length; its value and formula are blank and cannot be edited; its result is the stored length,1,
 src/Workbench.Editor/Properties/InstanceSheet.Save.cs,12,241,GeometryBag,Save writes the bag values only; it does not write the catalog and does not change the section points or edges,1,

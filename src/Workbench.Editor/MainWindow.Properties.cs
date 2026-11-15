@@ -11,6 +11,10 @@ public partial class MainWindow
 {
     private readonly List<string> _formOrder = new();
 
+    private readonly HashSet<string> _formShown = new(StringComparer.Ordinal);
+
+    private bool _formLaidOut;
+
     private object? _propertiesReturnTab;
 
     private AdvancedView? _advancedView;
@@ -24,6 +28,8 @@ public partial class MainWindow
     private FormBagKind _heldFormKind;
 
     private FormBag? _openFormBag;
+
+    private FormDialog? _openForm;
 
     private void PropertiesLoaded(object sender, RoutedEventArgs e)
     {
@@ -84,10 +90,87 @@ public partial class MainWindow
         _propertiesReturnTab = null;
     }
 
-    internal void RememberFormOrder(IReadOnlyList<string> keys)
+    internal void RememberFormLayout(IReadOnlyList<string> order, IReadOnlyList<string> shown)
     {
         _formOrder.Clear();
-        _formOrder.AddRange(keys);
+        _formOrder.AddRange(order);
+        _formShown.Clear();
+        foreach (var key in shown)
+        {
+            if (!string.IsNullOrEmpty(key))
+                _formShown.Add(key);
+        }
+
+        _formLaidOut = true;
+        _openForm?.ApplySurface();
+    }
+
+    internal void AttachForm(FormDialog dialog)
+    {
+        _openForm = dialog;
+    }
+
+    internal void DetachForm(FormDialog dialog)
+    {
+        if (ReferenceEquals(_openForm, dialog))
+            _openForm = null;
+    }
+
+    internal bool ShowsOnForm(string key)
+    {
+        if (string.IsNullOrEmpty(key))
+            return false;
+
+        if (!_formLaidOut)
+            return IsScaffoldKey(key);
+
+        return _formShown.Contains(key);
+    }
+
+    internal IReadOnlyList<PropertyKey> FormSurface(IReadOnlyList<PropertyKey> keys)
+    {
+        var shown = new List<PropertyKey>();
+        var seen = new HashSet<string>(StringComparer.Ordinal);
+        if (!_formLaidOut)
+        {
+            foreach (var key in keys)
+            {
+                if (key is null || string.IsNullOrEmpty(key.Key) || !IsScaffoldKey(key.Key) || !seen.Add(key.Key))
+                    continue;
+
+                shown.Add(key);
+            }
+
+            return shown;
+        }
+
+        var byKey = new Dictionary<string, PropertyKey>(StringComparer.Ordinal);
+        foreach (var key in keys)
+        {
+            if (key is null || string.IsNullOrEmpty(key.Key))
+                continue;
+
+            byKey[key.Key] = key;
+        }
+
+        foreach (var name in _formOrder)
+        {
+            if (!_formShown.Contains(name) || !byKey.TryGetValue(name, out var row) || !seen.Add(row.Key))
+                continue;
+
+            shown.Add(row);
+        }
+
+        return shown;
+    }
+
+    internal static bool IsScaffoldKey(string key)
+    {
+        return string.Equals(key, AppCatalog.ScaffoldName, StringComparison.Ordinal)
+            || string.Equals(key, AppCatalog.ScaffoldColor, StringComparison.Ordinal)
+            || string.Equals(key, AppCatalog.ScaffoldTakeoff, StringComparison.Ordinal)
+            || string.Equals(key, AppCatalog.ScaffoldIncludeOnProposal, StringComparison.Ordinal)
+            || string.Equals(key, AppCatalog.ScaffoldIsAlternate, StringComparison.Ordinal);
     }
 
     private void RevealPropertyTabs()
@@ -160,6 +243,12 @@ public partial class MainWindow
         if (advanced && _openFormBag is not null)
         {
             _advancedView.Reload(_openFormBag.Keys, RowsFor(_openFormBag));
+            return;
+        }
+
+        if (formBuilder && _openFormBag is not null)
+        {
+            _formBuilderView.Reload(_openFormBag.Keys);
             return;
         }
 

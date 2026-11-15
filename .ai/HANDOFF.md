@@ -157,6 +157,6 @@ Preference key `custom-tool-tab` stores the last selected tab id. A missing key 
 
 ## Packet
 
-- Custom property values and formulas added or edited in Advanced persist through an app restart for an instance. The property and its value are written to GeometryBag. The formula is written to Definition.
-- Files: src/Workbench.Editor/Properties/AdvancedView.xaml.cs, src/Workbench.Editor/Properties/FormOpener.cs, files.csv, .ai/STATUS.md, .ai/HANDOFF.md
+- Minimal Form Builder lists the current bag keys. A property can be marked for Form View and moved. Opening Form View shows that property in the new position.
+- Files: src/Workbench.Editor/Properties/FormBuilderView.xaml, src/Workbench.Editor/Properties/FormBuilderView.xaml.cs, src/Workbench.Editor/Properties/FormDialog.xaml, src/Workbench.Editor/Properties/FormDialog.xaml.cs, src/Workbench.Editor/MainWindow.Properties.cs, files.csv, .ai/STATUS.md, .ai/HANDOFF.md
 - Deviation: none
