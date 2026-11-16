@@ -17,7 +17,9 @@ public partial class FormBuilderView : UserControl
 
     private bool _dragging;
 
-    private FormRow? _dragRow;
+    private FrameworkElement? _dragElement;
+
+    private string? _dragKey;
 
     private double _originX;
 
@@ -138,28 +140,43 @@ public partial class FormBuilderView : UserControl
 
     private void DragDown(object sender, MouseButtonEventArgs e)
     {
-        if (e.OriginalSource is Thumb || sender is not FrameworkElement source || source.Tag is not FormRow row)
+        if (e.OriginalSource is Thumb || sender is not FrameworkElement source)
             return;
 
-        if (string.IsNullOrEmpty(row.Source.Key))
+        var key = PositionKey(source.Tag);
+        if (string.IsNullOrEmpty(key))
             return;
 
-        _dragRow = row;
+        _dragElement = source;
+        _dragKey = key;
         _grab = e.GetPosition(Preview);
-        FormFields.TryPosition(row.Source.Key, out _originX, out _originY);
+        FormFields.TryPosition(key, out _originX, out _originY);
         _dragMoved = false;
         _dragging = true;
-        PropertyList.SelectedItem = row;
+        if (source.Tag is FormRow row)
+            PropertyList.SelectedItem = row;
+
         source.CaptureMouse();
         e.Handled = true;
     }
 
+    private static string PositionKey(object? tag)
+    {
+        if (tag is FormRow row)
+            return row.Source.Key;
+
+        if (tag is string key)
+            return key;
+
+        return "";
+    }
+
     private void DragMove(object sender, MouseEventArgs e)
     {
-        if (_dragRow is null || sender is not UIElement source || !source.IsMouseCaptured)
+        if (_dragElement is null || sender is not FrameworkElement source || !source.IsMouseCaptured)
             return;
 
-        if (string.IsNullOrEmpty(_dragRow.Source.Key))
+        if (string.IsNullOrEmpty(_dragKey))
             return;
 
         var point = e.GetPosition(Preview);
@@ -173,8 +190,12 @@ public partial class FormBuilderView : UserControl
             _dragMoved = true;
         }
 
-        FormFields.SetPosition(_dragRow.Source.Key, _originX + dx, _originY + dy);
-        MoveChrome(_dragRow);
+        FormFields.SetPosition(_dragKey, _originX + dx, _originY + dy);
+        if (source.Tag is FormRow row)
+            MoveChrome(row);
+        else
+            FormFields.ApplyButton(source, _dragKey);
+
         Preview.UpdateLayout();
         source.CaptureMouse();
         Remember();
@@ -185,12 +206,14 @@ public partial class FormBuilderView : UserControl
         if (sender is UIElement source)
             source.ReleaseMouseCapture();
 
-        var key = _dragRow?.Source.Key;
+        var key = _dragKey;
         var moved = _dragMoved;
-        _dragRow = null;
+        var field = _dragElement?.Tag is FormRow;
+        _dragElement = null;
+        _dragKey = null;
         _dragMoved = false;
         _dragging = false;
-        if (moved)
+        if (moved && field)
             Bind(key);
     }
 
@@ -358,7 +381,37 @@ public partial class FormBuilderView : UserControl
         }
 
         FormFields.Place(Preview, slots);
+        FormFields.PlaceButtons(Preview, new List<FormFields.ButtonSlot>
+        {
+            BuilderButton(FormFields.AdvancedButton, "Advanced"),
+            BuilderButton(FormFields.OkButton, "OK"),
+            BuilderButton(FormFields.CancelButton, "Cancel")
+        });
         FormFields.ApplyExtent(Extent);
+    }
+
+    private FormFields.ButtonSlot BuilderButton(string key, string caption)
+    {
+        var face = new Button
+        {
+            Content = caption,
+            Focusable = false,
+            IsTabStop = false,
+            IsHitTestVisible = false,
+            HorizontalAlignment = HorizontalAlignment.Stretch,
+            VerticalAlignment = VerticalAlignment.Top
+        };
+        var host = new Border
+        {
+            Background = Brushes.Transparent,
+            Cursor = Cursors.SizeAll,
+            Tag = key,
+            Child = face
+        };
+        host.MouseLeftButtonDown += DragDown;
+        host.MouseMove += DragMove;
+        host.MouseLeftButtonUp += DragUp;
+        return new FormFields.ButtonSlot(key, host);
     }
 
     private void MoveChrome(FormRow row)

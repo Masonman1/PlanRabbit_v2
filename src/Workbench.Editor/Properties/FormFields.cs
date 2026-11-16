@@ -36,6 +36,14 @@ internal static class FormFields
 
     private const string PointKey = "form-field-xy";
 
+    internal const string AdvancedButton = "form-button-advanced";
+
+    internal const string OkButton = "form-button-ok";
+
+    internal const string CancelButton = "form-button-cancel";
+
+    private const double ButtonWidth = 80;
+
     private const double DefaultExtentWidth = 440;
 
     private const double DefaultExtentHeight = 320;
@@ -83,6 +91,10 @@ internal static class FormFields
     private static bool _pointDirty;
 
     private static string _pointSaved = "";
+
+    private static double _buttonHeight;
+
+    private static bool _buttonHeightReady;
 
     internal static Control Create(PropertyKey key, string value)
     {
@@ -429,6 +441,135 @@ internal static class FormFields
             Adopt(grid, field.Caption);
             Adopt(grid, field.Editor);
             ApplyPlace(field.Caption, field.Editor, field.Key);
+        }
+    }
+
+    internal static void PlaceButtons(Grid grid, IReadOnlyList<ButtonSlot> buttons)
+    {
+        foreach (var button in buttons)
+        {
+            if (string.IsNullOrEmpty(button.Key))
+                continue;
+
+            if (button.Button.Parent is Panel panel)
+                panel.Children.Remove(button.Button);
+
+            Adopt(grid, button.Button);
+            ApplyButton(button.Button, button.Key);
+        }
+    }
+
+    internal static void ApplyButton(FrameworkElement button, string key)
+    {
+        EnsureButtons();
+        var x = 0d;
+        var y = 0d;
+        TryPosition(key, out x, out y);
+        button.Width = ButtonWidth;
+        button.HorizontalAlignment = HorizontalAlignment.Left;
+        button.VerticalAlignment = VerticalAlignment.Top;
+        button.Margin = new Thickness(x, y, 0, 0);
+        button.Visibility = Visibility.Visible;
+        Grid.SetRow(button, 0);
+        Grid.SetColumn(button, 0);
+        Grid.SetColumnSpan(button, 1);
+    }
+
+    internal static double ButtonBand()
+    {
+        return MeasuredButtonHeight() + Step;
+    }
+
+    private static void EnsureButtons()
+    {
+        EnsurePoint();
+        if (Points.ContainsKey(AdvancedButton)
+            && Points.ContainsKey(OkButton)
+            && Points.ContainsKey(CancelButton))
+            return;
+
+        var content = ContentSize();
+        var height = MeasuredButtonHeight();
+        var y = SnapInside(content.Height - height, height, content.Height);
+        var span = ButtonWidth + Step;
+        var cancel = SnapInside(content.Width - ButtonWidth, ButtonWidth, content.Width);
+        var ok = SnapInside(cancel - span, ButtonWidth, content.Width);
+        var advanced = SnapInside(ok - span, ButtonWidth, content.Width);
+        if (!Points.ContainsKey(CancelButton))
+            SetPosition(CancelButton, cancel, y);
+
+        if (!Points.ContainsKey(OkButton))
+            SetPosition(OkButton, ok, y);
+
+        if (!Points.ContainsKey(AdvancedButton))
+            SetPosition(AdvancedButton, advanced, y);
+    }
+
+    private static Size ContentSize()
+    {
+        EnsureExtent();
+        var inset = DialogInset();
+        var width = ExtentWidth() - inset.Left - inset.Right;
+        var height = ExtentHeight() - inset.Top - inset.Bottom;
+        if (double.IsNaN(width) || double.IsInfinity(width) || width < 0)
+            width = 0;
+
+        if (double.IsNaN(height) || double.IsInfinity(height) || height < 0)
+            height = 0;
+
+        return new Size(width, height);
+    }
+
+    private static double SnapInside(double origin, double size, double limit)
+    {
+        var snapped = SnapGap(origin);
+        if (snapped + size > limit && snapped >= Step)
+            snapped = SnapGap(snapped - Step);
+
+        return snapped;
+    }
+
+    private static double MeasuredButtonHeight()
+    {
+        if (_buttonHeightReady)
+            return _buttonHeight;
+
+        var button = new Button
+        {
+            Content = "Advanced",
+            Width = ButtonWidth
+        };
+        var host = new Window
+        {
+            Width = DefaultExtentWidth,
+            Height = DefaultExtentHeight,
+            ResizeMode = ResizeMode.NoResize,
+            Opacity = 0,
+            ShowInTaskbar = false,
+            ShowActivated = false,
+            WindowStartupLocation = WindowStartupLocation.Manual,
+            Left = -32000,
+            Top = -32000,
+            Content = button
+        };
+        host.Show();
+        try
+        {
+            host.UpdateLayout();
+            var height = button.ActualHeight;
+            if (double.IsNaN(height) || double.IsInfinity(height) || height < 1)
+                height = button.DesiredSize.Height;
+
+            if (double.IsNaN(height) || double.IsInfinity(height) || height < 1)
+                throw new InvalidOperationException("Form button height is missing.");
+
+            _buttonHeight = height;
+            _buttonHeightReady = true;
+            return height;
+        }
+        finally
+        {
+            host.Close();
         }
     }
 
@@ -1361,6 +1502,19 @@ internal static class FormFields
         internal FrameworkElement Caption { get; }
 
         internal FrameworkElement Editor { get; }
+    }
+
+    internal readonly struct ButtonSlot
+    {
+        internal ButtonSlot(string key, FrameworkElement button)
+        {
+            Key = key ?? "";
+            Button = button;
+        }
+
+        internal string Key { get; }
+
+        internal FrameworkElement Button { get; }
     }
 
     private readonly struct FieldPoint

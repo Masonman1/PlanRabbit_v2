@@ -145,16 +145,15 @@ public partial class FormDialog : Window
         }
 
         FormFields.Place(Fields, slots);
-        Commands.HorizontalAlignment = HorizontalAlignment.Right;
-        Commands.VerticalAlignment = VerticalAlignment.Bottom;
-        Commands.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
-        var band = Commands.DesiredSize.Height;
-        if (double.IsNaN(band) || band < FormFields.Step)
-            band = FormFields.Step;
-
+        FormFields.PlaceButtons(Fields, new List<FormFields.ButtonSlot>
+        {
+            new(FormFields.AdvancedButton, AdvancedButton),
+            new(FormFields.OkButton, OkButton),
+            new(FormFields.CancelButton, CancelButton)
+        });
         Refusal.HorizontalAlignment = HorizontalAlignment.Stretch;
         Refusal.VerticalAlignment = VerticalAlignment.Bottom;
-        Refusal.Margin = new Thickness(0, 0, 0, band);
+        Refusal.Margin = new Thickness(0, 0, 0, FormFields.ButtonBand());
         FormFields.ApplyExtent(this);
     }
 

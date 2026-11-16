@@ -10,23 +10,15 @@
                    Margin="0,4"
                    TextWrapping="Wrap" />
 
-        <StackPanel x:Name="Commands"
-                    HorizontalAlignment="Right"
-                    Orientation="Horizontal">
-            <Button Width="80"
-                    Margin="0,8,8,0"
-                    Content="Advanced"
-                    Click="AdvancedClick" />
-            <Button x:Name="OkButton"
-                    Width="80"
-                    Margin="0,8,8,0"
-                    Content="OK"
-                    IsDefault="True"
-                    Click="AcceptClick" />
-            <Button Width="80"
-                    Margin="0,8,0,0"
-                    Content="Cancel"
-                    IsCancel="True" />
-        </StackPanel>
+        <Button x:Name="AdvancedButton"
+                Content="Advanced"
+                Click="AdvancedClick" />
+        <Button x:Name="OkButton"
+                Content="OK"
+                IsDefault="True"
+                Click="AcceptClick" />
+        <Button x:Name="CancelButton"
+                Content="Cancel"
+                IsCancel="True" />
     </Grid>
 </Window>
