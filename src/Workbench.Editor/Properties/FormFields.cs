@@ -880,6 +880,9 @@ internal static class FormFields
 
     private static void EnsureChrome(FrameworkElement caption, FrameworkElement editor, string key)
     {
+        if (BuilderOf(caption) is null)
+            return;
+
         RequestChrome(caption, caption, editor, key, false);
         RequestChrome(editor, caption, editor, key, true);
     }
@@ -976,51 +979,12 @@ internal static class FormFields
         BuilderOf(element)?.KeepLayout();
     }
 
-    private static void PersistOutside(FrameworkElement element)
-    {
-        var shell = OpenShell(element);
-        if (shell is null)
-            return;
-
-        var order = new List<string>(shell.FormLayoutOrder());
-        if (order.Count > 0)
-        {
-            var shown = new List<string>();
-            foreach (var name in order)
-            {
-                if (shell.ShowsOnForm(name))
-                    shown.Add(name);
-            }
-
-            shell.RememberFormLayout(order, shown);
-        }
-
-        FindBuilder(shell)?.RefreshPreview();
-    }
-
     private static FormBuilderView? BuilderOf(DependencyObject start)
     {
-        for (DependencyObject? item = start; item is not null; item = VisualTreeHelper.GetParent(item))
+        for (DependencyObject? item = start; item is not null; item = LogicalTreeHelper.GetParent(item))
         {
             if (item is FormBuilderView builder)
                 return builder;
-        }
-
-        return null;
-    }
-
-    private static FormBuilderView? FindBuilder(DependencyObject start)
-    {
-        var count = VisualTreeHelper.GetChildrenCount(start);
-        for (var index = 0; index < count; index++)
-        {
-            var child = VisualTreeHelper.GetChild(start, index);
-            if (child is FormBuilderView builder)
-                return builder;
-
-            var nested = FindBuilder(child);
-            if (nested is not null)
-                return nested;
         }
 
         return null;
@@ -1086,15 +1050,12 @@ internal static class FormFields
 
         private IInputElement? _space;
 
-        private bool _inside;
-
         internal HandleAdorner(FrameworkElement adorned, ChromeRequest request)
             : base(adorned)
         {
             _request = request;
             IsClipEnabled = false;
             IsHitTestVisible = true;
-            _inside = BuilderOf(adorned) is not null;
             var leading = Handle(Cursors.SizeWE);
             var gap = Handle(Cursors.SizeWE);
             var width = Handle(Cursors.SizeWE);
@@ -1273,13 +1234,7 @@ internal static class FormFields
             if (AdornedElement is not FrameworkElement element)
                 return;
 
-            if (_inside)
-            {
-                BuilderOf(element)?.EndChrome();
-                return;
-            }
-
-            element.Dispatcher.BeginInvoke(new Action(() => PersistOutside(element)));
+            BuilderOf(element)?.EndChrome();
         }
 
         private void Begin(double start)
@@ -1289,18 +1244,17 @@ internal static class FormFields
             if (_space is not null)
                 _origin = Mouse.GetPosition(_space);
 
-            if (AdornedElement is FrameworkElement element && _inside)
+            if (AdornedElement is FrameworkElement element)
                 BuilderOf(element)?.BeginChrome();
         }
 
         private void Follow()
         {
-            if (AdornedElement is FrameworkElement element)
-            {
-                element.UpdateLayout();
-                if (_inside)
-                    KeepLayout(element);
-            }
+            if (AdornedElement is not FrameworkElement element)
+                return;
+
+            element.UpdateLayout();
+            KeepLayout(element);
         }
 
         private double ShiftX()

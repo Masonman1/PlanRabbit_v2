@@ -207,14 +207,6 @@ public partial class FormBuilderView : UserControl
         Remember();
     }
 
-    internal void RefreshPreview()
-    {
-        if (_sizing || _dragging)
-            return;
-
-        ShowPreview();
-    }
-
     private void ExtentStarted(object sender, DragStartedEventArgs e)
     {
         _sizing = true;
