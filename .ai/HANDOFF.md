@@ -157,6 +157,6 @@ Preference key `custom-tool-tab` stores the last selected tab id. A missing key 
 
 ## Packet
 
-- Form Builder shows a light inset border representing the dialog padding. The grid stays the dialog size. Fields still snap to the full grid. The border is visual only.
-- Files: src/Workbench.Editor/Properties/FormBuilderView.xaml, files.csv, .ai/STATUS.md, .ai/HANDOFF.md
+- Form Builder padding guide uses the form content inset from the dialog edge. FormFields.ApplyPadding is the one definition. A control on that border has the same offset in Form View.
+- Files: src/Workbench.Editor/Properties/FormFields.cs, src/Workbench.Editor/Properties/FormBuilderView.xaml, src/Workbench.Editor/Properties/FormBuilderView.xaml.cs, src/Workbench.Editor/Properties/FormDialog.xaml, src/Workbench.Editor/Properties/FormDialog.xaml.cs, files.csv, .ai/STATUS.md, .ai/HANDOFF.md
 - Deviation: none

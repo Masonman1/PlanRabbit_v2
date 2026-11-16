@@ -1,7 +1,9 @@
 using System.Data.Common;
 using System.Globalization;
 using System.IO;
+using System.Runtime.InteropServices;
 using System.Windows;
+using System.Windows.Interop;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Documents;
@@ -19,6 +21,12 @@ internal static class FormFields
     internal const double LabelWidth = 160;
 
     internal const double MemoHeight = 64;
+
+    private static readonly Thickness ContentMargin = new(12);
+
+    private static Thickness _inset;
+
+    private static bool _insetReady;
 
     private const string GapKey = "form-label-gap";
 
@@ -213,6 +221,71 @@ internal static class FormFields
     {
         element.Width = ExtentWidth();
         element.Height = ExtentHeight();
+    }
+
+    internal static void ApplyPadding(FrameworkElement element)
+    {
+        element.Margin = element.Parent is Window ? ContentMargin : DialogInset();
+    }
+
+    private static Thickness DialogInset()
+    {
+        if (_insetReady)
+            return _inset;
+
+        _inset = MeasureInset();
+        _insetReady = true;
+        return _inset;
+    }
+
+    private static Thickness MeasureInset()
+    {
+        var content = new Grid { Margin = ContentMargin };
+        var window = new Window
+        {
+            Width = DefaultExtentWidth,
+            Height = DefaultExtentHeight,
+            ResizeMode = ResizeMode.NoResize,
+            Opacity = 0,
+            ShowInTaskbar = false,
+            ShowActivated = false,
+            WindowStartupLocation = WindowStartupLocation.Manual,
+            Left = -32000,
+            Top = -32000,
+            Content = content
+        };
+        window.Show();
+        try
+        {
+            window.UpdateLayout();
+            var handle = new WindowInteropHelper(window).Handle;
+            GetWindowRect(handle, out var outer);
+            var origin = content.PointToScreen(new Point(0, 0));
+            var far = content.PointToScreen(new Point(content.ActualWidth, content.ActualHeight));
+            var source = PresentationSource.FromVisual(window);
+            if (source?.CompositionTarget is not { } target)
+                throw new InvalidOperationException("Form padding is missing.");
+
+            var fromDevice = target.TransformFromDevice;
+            var near = fromDevice.Transform(new Point(origin.X - outer.Left, origin.Y - outer.Top));
+            var edge = fromDevice.Transform(new Point(outer.Right - far.X, outer.Bottom - far.Y));
+            return new Thickness(near.X, near.Y, edge.X, edge.Y);
+        }
+        finally
+        {
+            window.Close();
+        }
+    }
+
+    [DllImport("user32.dll")]
+    private static extern bool GetWindowRect(IntPtr hwnd, out WindowRect rect);
+
+    private struct WindowRect
+    {
+        public int Left;
+        public int Top;
+        public int Right;
+        public int Bottom;
     }
 
     internal static double CurrentGap(FrameworkElement caption, string key)

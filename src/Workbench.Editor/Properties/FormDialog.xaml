@@ -5,7 +5,7 @@
         ResizeMode="NoResize"
         ShowInTaskbar="False"
         WindowStartupLocation="CenterOwner">
-    <Grid x:Name="Fields" Margin="12">
+    <Grid x:Name="Fields">
         <TextBlock x:Name="Refusal"
                    Margin="0,4"
                    TextWrapping="Wrap" />

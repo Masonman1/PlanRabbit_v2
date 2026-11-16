@@ -34,6 +34,8 @@ public partial class FormBuilderView : UserControl
     public FormBuilderView()
     {
         InitializeComponent();
+        FormFields.ApplyPadding(Preview);
+        FormFields.ApplyPadding(Guide);
         Extent.Children.Add(ExtentGrip(true));
         Extent.Children.Add(ExtentGrip(false));
         FormFields.ApplyExtent(Extent);

@@ -50,6 +50,7 @@ public partial class FormDialog : Window
         Window owner)
     {
         InitializeComponent();
+        FormFields.ApplyPadding(Fields);
         _keys = keys;
         _values = values;
         _quantity = quantity;
