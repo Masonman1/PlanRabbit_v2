@@ -157,6 +157,6 @@ Preference key `custom-tool-tab` stores the last selected tab id. A missing key 
 
 ## Packet
 
-- Form View shows clean controls only. Handles and adorners are builder-only. Form Builder continues to render [handle][control][handle]. Both still use the same layout data.
-- Files: src/Workbench.Editor/Properties/FormFields.cs, src/Workbench.Editor/Properties/FormBuilderView.xaml.cs, files.csv, .ai/STATUS.md, .ai/HANDOFF.md
+- Form Builder shows a light inset border representing the dialog padding. The grid stays the dialog size. Fields still snap to the full grid. The border is visual only.
+- Files: src/Workbench.Editor/Properties/FormBuilderView.xaml, files.csv, .ai/STATUS.md, .ai/HANDOFF.md
 - Deviation: none

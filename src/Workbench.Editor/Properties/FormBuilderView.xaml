@@ -30,6 +30,10 @@
             <AdornerDecorator>
                 <Grid x:Name="Extent"
                       Margin="12">
+                    <Border Margin="12"
+                            BorderBrush="#66000000"
+                            BorderThickness="1"
+                            IsHitTestVisible="False" />
                     <Grid x:Name="Preview">
                         <Grid.Background>
                             <DrawingBrush TileMode="Tile"
