@@ -208,22 +208,13 @@ internal static class FormFields
         if (!string.IsNullOrEmpty(key) && Gaps.TryGetValue(key, out var stored))
             return stored;
 
-        var text = SnapUp(TextWidth(caption));
-        var column = caption.Width;
-        if (double.IsNaN(column) || double.IsInfinity(column) || column <= 0)
-            column = Math.Max(LabelWidth, text);
-
-        return Math.Max(0, column - text);
+        var text = LabelBody(caption);
+        return Math.Max(0, Math.Max(LabelWidth, text) - text);
     }
 
     internal static double LabelSpan(FrameworkElement caption, string key)
     {
-        EnsureGap();
-        var text = SnapUp(TextWidth(caption));
-        if (!string.IsNullOrEmpty(key) && Gaps.TryGetValue(key, out var gap))
-            return text + gap;
-
-        return Math.Max(LabelWidth, text);
+        return LabelBody(caption) + CurrentGap(caption, key);
     }
 
     internal static double CurrentLeading(string key)
@@ -243,14 +234,15 @@ internal static class FormFields
             TryPosition(key, out x, out y);
 
         var lead = CurrentLeading(key);
-        var label = LabelSpan(caption, key);
-        caption.Width = label;
+        var body = LabelBody(caption);
+        var span = body + CurrentGap(caption, key);
+        caption.Width = body;
         caption.HorizontalAlignment = HorizontalAlignment.Left;
         caption.VerticalAlignment = VerticalAlignment.Top;
         caption.Margin = new Thickness(x + lead, y, 0, 0);
         editor.HorizontalAlignment = HorizontalAlignment.Left;
         editor.VerticalAlignment = VerticalAlignment.Top;
-        editor.Margin = new Thickness(x + lead + label, y, 0, 0);
+        editor.Margin = new Thickness(x + lead + span, y, 0, 0);
         caption.Visibility = Visibility.Visible;
         editor.Visibility = Visibility.Visible;
         Grid.SetRow(caption, 0);
@@ -385,6 +377,11 @@ internal static class FormFields
             panel.Children.Remove(element);
 
         grid.Children.Add(element);
+    }
+
+    private static double LabelBody(FrameworkElement caption)
+    {
+        return SnapUp(TextWidth(caption));
     }
 
     private static double TextWidth(FrameworkElement caption)

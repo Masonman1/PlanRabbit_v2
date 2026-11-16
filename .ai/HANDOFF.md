@@ -157,6 +157,6 @@ Preference key `custom-tool-tab` stores the last selected tab id. A missing key 
 
 ## Packet
 
-- Fix the height jump when stretching a field. Height resize snaps to the fine vertical grid and changes smoothly. No large jump. Width resize and x/y drag are unchanged.
-- Files: src/Workbench.Editor/Properties/FormBuilderView.xaml.cs, files.csv, .ai/STATUS.md, .ai/HANDOFF.md
+- Implement the locked handle model. Handles are attached to their controls and do not occupy layout space. Every label is [handle][Label][handle]. Every field is [handle][Field][handle]. A zero gap places the two inner handles together so the field touches the label. Preview and Form View honor the stored gap. Drag and resize continue to work.
+- Files: src/Workbench.Editor/Properties/FormBuilderView.xaml.cs, src/Workbench.Editor/Properties/FormFields.cs, files.csv, .ai/STATUS.md, .ai/HANDOFF.md
 - Deviation: none

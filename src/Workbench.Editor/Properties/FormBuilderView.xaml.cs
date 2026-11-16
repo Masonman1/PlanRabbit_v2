@@ -227,6 +227,7 @@ public partial class FormBuilderView : UserControl
 
         _sizing = true;
         _size = FormFields.CurrentGap(chrome.Label, chrome.Row.Source.Key);
+        _grab = Mouse.GetPosition(this);
     }
 
     private void GapDelta(object sender, DragDeltaEventArgs e)
@@ -234,8 +235,8 @@ public partial class FormBuilderView : UserControl
         if (sender is not Thumb thumb || thumb.Tag is not FieldChrome chrome)
             return;
 
-        _size += e.HorizontalChange;
-        FormFields.SetGap(chrome.Row.Source.Key, _size);
+        var gap = _size + (Mouse.GetPosition(this).X - _grab.X);
+        FormFields.SetGap(chrome.Row.Source.Key, gap);
         FormFields.ApplyPlace(chrome.Label, chrome.Host, chrome.Row.Source.Key);
         Publish();
     }
@@ -430,8 +431,9 @@ public partial class FormBuilderView : UserControl
             host.Children.Add(editor);
 
             var chrome = new FieldChrome(item, editor, host, label);
-            face.Children.Add(GapGrip(chrome));
+            face.Children.Add(GapGrip(chrome, HorizontalAlignment.Right));
             face.Children.Add(LeadingGrip(chrome));
+            host.Children.Add(GapGrip(chrome, HorizontalAlignment.Left));
             host.Children.Add(WidthGrip(chrome));
             if (FormFields.IsMemo(item.Source))
                 host.Children.Add(HeightGrip(chrome));
@@ -510,10 +512,10 @@ public partial class FormBuilderView : UserControl
         return thumb;
     }
 
-    private Thumb GapGrip(FieldChrome chrome)
+    private Thumb GapGrip(FieldChrome chrome, HorizontalAlignment edge)
     {
         var thumb = Grip(Cursors.SizeWE);
-        thumb.HorizontalAlignment = HorizontalAlignment.Right;
+        thumb.HorizontalAlignment = edge;
         thumb.VerticalAlignment = VerticalAlignment.Center;
         thumb.Tag = chrome;
         thumb.DragStarted += GapStarted;
