@@ -27,13 +27,9 @@ public partial class FormBuilderView : UserControl
 
     private bool _dragMoved;
 
-    private double _size;
-
     private double _extentWidth;
 
     private double _extentHeight;
-
-    private static ControlTemplate? _grip;
 
     public FormBuilderView()
     {
@@ -196,69 +192,27 @@ public partial class FormBuilderView : UserControl
             Bind(key);
     }
 
-    private void WidthStarted(object sender, DragStartedEventArgs e)
+    internal void BeginChrome()
     {
-        if (sender is not Thumb thumb || thumb.Tag is not FieldChrome chrome)
-            return;
-
         _sizing = true;
-        _size = double.IsNaN(chrome.Editor.Width) ? chrome.Editor.ActualWidth : chrome.Editor.Width;
     }
 
-    private void WidthDelta(object sender, DragDeltaEventArgs e)
+    internal void EndChrome()
     {
-        if (sender is not Thumb thumb || thumb.Tag is not FieldChrome chrome)
-            return;
-
-        _size += e.HorizontalChange;
-        FormFields.SetWidth(chrome.Row.Source.Key, _size);
-        if (Window.GetWindow(this) is MainWindow widthWindow)
-            widthWindow.HoldFormWidth(chrome.Row.Source.Key, _size);
-
-        FormFields.ApplySize(chrome.Editor, chrome.Row.Source);
-        Fit(chrome);
-        Publish();
+        _sizing = false;
     }
 
-    private void GapStarted(object sender, DragStartedEventArgs e)
+    internal void KeepLayout()
     {
-        if (sender is not Thumb thumb || thumb.Tag is not FieldChrome chrome)
-            return;
-
-        _sizing = true;
-        _size = FormFields.CurrentGap(chrome.Label, chrome.Row.Source.Key);
-        _grab = Mouse.GetPosition(this);
+        Remember();
     }
 
-    private void GapDelta(object sender, DragDeltaEventArgs e)
+    internal void RefreshPreview()
     {
-        if (sender is not Thumb thumb || thumb.Tag is not FieldChrome chrome)
+        if (_sizing || _dragging)
             return;
 
-        var gap = _size + (Mouse.GetPosition(this).X - _grab.X);
-        FormFields.SetGap(chrome.Row.Source.Key, gap);
-        FormFields.ApplyPlace(chrome.Label, chrome.Host, chrome.Row.Source.Key);
-        Publish();
-    }
-
-    private void LeadingStarted(object sender, DragStartedEventArgs e)
-    {
-        if (sender is not Thumb thumb || thumb.Tag is not FieldChrome chrome)
-            return;
-
-        _sizing = true;
-        _size = FormFields.CurrentLeading(chrome.Row.Source.Key);
-    }
-
-    private void LeadingDelta(object sender, DragDeltaEventArgs e)
-    {
-        if (sender is not Thumb thumb || thumb.Tag is not FieldChrome chrome)
-            return;
-
-        _size += e.HorizontalChange;
-        FormFields.SetLeading(chrome.Row.Source.Key, _size);
-        FormFields.ApplyPlace(chrome.Label, chrome.Host, chrome.Row.Source.Key);
-        Publish();
+        ShowPreview();
     }
 
     private void ExtentStarted(object sender, DragStartedEventArgs e)
@@ -284,32 +238,6 @@ public partial class FormBuilderView : UserControl
     {
         FormFields.SetExtent(_extentWidth, _extentHeight);
         FormFields.ApplyExtent(Extent);
-    }
-
-    private void HeightStarted(object sender, DragStartedEventArgs e)
-    {
-        if (sender is not Thumb thumb || thumb.Tag is not FieldChrome chrome)
-            return;
-
-        _sizing = true;
-        _size = double.IsNaN(chrome.Editor.Height) ? chrome.Editor.ActualHeight : chrome.Editor.Height;
-        _grab = Mouse.GetPosition(this);
-    }
-
-    private void HeightDelta(object sender, DragDeltaEventArgs e)
-    {
-        if (sender is not Thumb thumb || thumb.Tag is not FieldChrome chrome)
-            return;
-
-        var point = Mouse.GetPosition(this);
-        var height = _size + (point.Y - _grab.Y);
-        FormFields.SetHeight(chrome.Row.Source.Key, height);
-        if (Window.GetWindow(this) is MainWindow heightWindow)
-            heightWindow.HoldFormHeight(chrome.Row.Source.Key, height);
-
-        FormFields.ApplySize(chrome.Editor, chrome.Row.Source);
-        Fit(chrome);
-        Publish();
     }
 
     private void SizeCompleted(object sender, DragCompletedEventArgs e)
@@ -404,12 +332,10 @@ public partial class FormBuilderView : UserControl
                 VerticalAlignment = VerticalAlignment.Center,
                 HorizontalAlignment = HorizontalAlignment.Left
             };
-            var face = new Grid();
-            face.Children.Add(caption);
             var label = new Border
             {
                 Background = Brushes.Transparent,
-                Child = face,
+                Child = caption,
                 Tag = item,
                 Cursor = Cursors.SizeAll
             };
@@ -419,6 +345,11 @@ public partial class FormBuilderView : UserControl
 
             var editor = FormFields.Create(item.Source, "");
             editor.IsHitTestVisible = false;
+            editor.ClearValue(WidthProperty);
+            editor.ClearValue(HeightProperty);
+            editor.ClearValue(MinHeightProperty);
+            editor.HorizontalAlignment = HorizontalAlignment.Stretch;
+            editor.VerticalAlignment = VerticalAlignment.Stretch;
             var host = new Grid
             {
                 Background = Brushes.Transparent,
@@ -429,48 +360,11 @@ public partial class FormBuilderView : UserControl
             host.MouseMove += DragMove;
             host.MouseLeftButtonUp += DragUp;
             host.Children.Add(editor);
-
-            var chrome = new FieldChrome(item, editor, host, label);
-            face.Children.Add(GapGrip(chrome, HorizontalAlignment.Right));
-            face.Children.Add(LeadingGrip(chrome));
-            host.Children.Add(GapGrip(chrome, HorizontalAlignment.Left));
-            host.Children.Add(WidthGrip(chrome));
-            if (FormFields.IsMemo(item.Source))
-                host.Children.Add(HeightGrip(chrome));
-
-            Fit(chrome);
             slots.Add(new FormFields.FieldSlot(item.Source.Key, label, host));
         }
 
         FormFields.Place(Preview, slots);
         FormFields.ApplyExtent(Extent);
-    }
-
-    private static void Fit(FieldChrome chrome)
-    {
-        var editor = chrome.Editor;
-        var host = chrome.Host;
-        if (double.IsNaN(editor.Width))
-        {
-            host.ClearValue(WidthProperty);
-            host.HorizontalAlignment = HorizontalAlignment.Stretch;
-        }
-        else
-        {
-            host.Width = editor.Width;
-            host.HorizontalAlignment = HorizontalAlignment.Left;
-        }
-
-        if (double.IsNaN(editor.Height))
-        {
-            host.ClearValue(HeightProperty);
-            host.VerticalAlignment = VerticalAlignment.Stretch;
-        }
-        else
-        {
-            host.Height = editor.Height;
-            host.VerticalAlignment = VerticalAlignment.Top;
-        }
     }
 
     private void MoveChrome(FormRow row)
@@ -496,7 +390,7 @@ public partial class FormBuilderView : UserControl
 
     private Thumb ExtentGrip(bool width)
     {
-        var thumb = Grip(width ? Cursors.SizeWE : Cursors.SizeNS);
+        var thumb = FormFields.Handle(width ? Cursors.SizeWE : Cursors.SizeNS);
         thumb.HorizontalAlignment = HorizontalAlignment.Right;
         thumb.VerticalAlignment = VerticalAlignment.Bottom;
         thumb.Margin = width
@@ -510,97 +404,6 @@ public partial class FormBuilderView : UserControl
 
         thumb.DragCompleted += SizeCompleted;
         return thumb;
-    }
-
-    private Thumb GapGrip(FieldChrome chrome, HorizontalAlignment edge)
-    {
-        var thumb = Grip(Cursors.SizeWE);
-        thumb.HorizontalAlignment = edge;
-        thumb.VerticalAlignment = VerticalAlignment.Center;
-        thumb.Tag = chrome;
-        thumb.DragStarted += GapStarted;
-        thumb.DragDelta += GapDelta;
-        thumb.DragCompleted += SizeCompleted;
-        return thumb;
-    }
-
-    private Thumb LeadingGrip(FieldChrome chrome)
-    {
-        var thumb = Grip(Cursors.SizeWE);
-        thumb.HorizontalAlignment = HorizontalAlignment.Left;
-        thumb.VerticalAlignment = VerticalAlignment.Center;
-        thumb.Tag = chrome;
-        thumb.DragStarted += LeadingStarted;
-        thumb.DragDelta += LeadingDelta;
-        thumb.DragCompleted += SizeCompleted;
-        return thumb;
-    }
-
-    private Thumb WidthGrip(FieldChrome chrome)
-    {
-        var thumb = Grip(Cursors.SizeWE);
-        thumb.HorizontalAlignment = HorizontalAlignment.Right;
-        thumb.VerticalAlignment = VerticalAlignment.Center;
-        thumb.Tag = chrome;
-        thumb.DragStarted += WidthStarted;
-        thumb.DragDelta += WidthDelta;
-        thumb.DragCompleted += SizeCompleted;
-        return thumb;
-    }
-
-    private Thumb HeightGrip(FieldChrome chrome)
-    {
-        var thumb = Grip(Cursors.SizeNS);
-        thumb.HorizontalAlignment = HorizontalAlignment.Center;
-        thumb.VerticalAlignment = VerticalAlignment.Bottom;
-        thumb.Tag = chrome;
-        thumb.DragStarted += HeightStarted;
-        thumb.DragDelta += HeightDelta;
-        thumb.DragCompleted += SizeCompleted;
-        return thumb;
-    }
-
-    private static Thumb Grip(Cursor cursor)
-    {
-        return new Thumb
-        {
-            Width = FormFields.Step,
-            Height = FormFields.Step,
-            Cursor = cursor,
-            Template = GripTemplate()
-        };
-    }
-
-    private static ControlTemplate GripTemplate()
-    {
-        if (_grip is not null)
-            return _grip;
-
-        var border = new FrameworkElementFactory(typeof(Border));
-        border.SetValue(Border.BackgroundProperty, Brushes.DimGray);
-        border.SetValue(Border.BorderBrushProperty, Brushes.Black);
-        border.SetValue(Border.BorderThicknessProperty, new Thickness(1));
-        _grip = new ControlTemplate(typeof(Thumb)) { VisualTree = border };
-        return _grip;
-    }
-
-    private sealed class FieldChrome
-    {
-        internal FieldChrome(FormRow row, Control editor, Grid host, FrameworkElement label)
-        {
-            Row = row;
-            Editor = editor;
-            Host = host;
-            Label = label;
-        }
-
-        internal FormRow Row { get; }
-
-        internal Control Editor { get; }
-
-        internal Grid Host { get; }
-
-        internal FrameworkElement Label { get; }
     }
 
     public sealed class FormRow

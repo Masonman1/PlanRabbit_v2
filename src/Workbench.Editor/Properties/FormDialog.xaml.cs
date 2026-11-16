@@ -140,7 +140,6 @@ public partial class FormDialog : Window
         foreach (var key in _shown)
         {
             var editor = EditorFor(key);
-            FormFields.ApplySize(editor, key);
             slots.Add(new FormFields.FieldSlot(key.Key, CaptionFor(key), editor));
         }
 

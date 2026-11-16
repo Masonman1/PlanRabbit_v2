@@ -3,6 +3,8 @@ using System.Globalization;
 using System.IO;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
+using System.Windows.Documents;
 using System.Windows.Input;
 using System.Windows.Media;
 using Workbench.Data;
@@ -39,6 +41,12 @@ internal static class FormFields
     private static readonly Dictionary<string, double> Leading = new(StringComparer.Ordinal);
 
     private static readonly Dictionary<string, FieldPoint> Points = new(StringComparer.Ordinal);
+
+    private static readonly HashSet<string> Memos = new(StringComparer.Ordinal);
+
+    private static readonly Dictionary<FrameworkElement, ChromeRequest> Chrome = new();
+
+    private static ControlTemplate? _handle;
 
     private static bool _gapReady;
 
@@ -83,13 +91,18 @@ internal static class FormFields
         else
             control = Line(value);
 
-        ApplySize(control, key);
+        IsMemo(key);
+        ApplySize(control, key.Key);
         return control;
     }
 
     internal static bool IsMemo(PropertyKey key)
     {
-        return string.Equals(key.ValueType, "memo", StringComparison.OrdinalIgnoreCase);
+        var memo = string.Equals(key.ValueType, "memo", StringComparison.OrdinalIgnoreCase);
+        if (memo && !string.IsNullOrEmpty(key.Key))
+            Memos.Add(key.Key);
+
+        return memo;
     }
 
     internal static void SetWidth(string key, double width)
@@ -251,22 +264,43 @@ internal static class FormFields
         Grid.SetColumn(editor, 0);
         Grid.SetColumnSpan(caption, 1);
         Grid.SetColumnSpan(editor, 1);
+        ApplySize(editor, key);
+        EnsureChrome(caption, editor, key);
     }
 
-    internal static void ApplySize(Control control, PropertyKey key)
+    internal static void ApplySize(FrameworkElement control, string key)
     {
-        if (string.IsNullOrEmpty(key.Key))
+        if (string.IsNullOrEmpty(key))
             return;
 
-        control.Width = WidthOf(key.Key);
+        control.Width = WidthOf(key);
         control.HorizontalAlignment = HorizontalAlignment.Left;
-
-        if (!IsMemo(key) || !Heights.TryGetValue(key.Key, out var height))
+        if (!Memos.Contains(key))
             return;
 
         control.MinHeight = 0;
-        control.Height = height;
+        control.Height = CurrentHeight(key);
         control.VerticalAlignment = VerticalAlignment.Top;
+    }
+
+    internal static double CurrentHeight(string key)
+    {
+        if (!string.IsNullOrEmpty(key) && Heights.TryGetValue(key, out var height))
+            return height;
+
+        return MemoHeight;
+    }
+
+    internal static Thumb Handle(Cursor cursor)
+    {
+        return new Thumb
+        {
+            Width = Step,
+            Height = Step,
+            Cursor = cursor,
+            Focusable = false,
+            Template = HandleTemplate()
+        };
     }
 
     internal static double Snap(double value)
@@ -298,6 +332,9 @@ internal static class FormFields
         grid.RowDefinitions.Clear();
         grid.ColumnDefinitions.Clear();
         EnsurePoint();
+        foreach (var field in fields)
+            ApplySize(field.Editor, field.Key);
+
         var next = 0d;
         foreach (var field in fields)
         {
@@ -811,6 +848,476 @@ internal static class FormFields
             or IOException
             or ArgumentException
             or DbException;
+    }
+
+    private static double CurrentWidth(string key)
+    {
+        if (!string.IsNullOrEmpty(key) && Widths.TryGetValue(key, out var width))
+            return width;
+
+        return WidthOf(key);
+    }
+
+    private static double DragHeight(string key, double origin, double delta)
+    {
+        var snapped = Snap(origin + delta);
+        if (!TryPosition(key, out _, out var top))
+            top = 0;
+
+        var limit = ExtentHeight() - top - Step;
+        if (double.IsNaN(limit) || double.IsInfinity(limit) || limit < Step)
+            return Step;
+
+        var max = Math.Floor((limit / Step) + 1e-9) * Step;
+        if (max < Step)
+            return Step;
+
+        if (snapped > max)
+            return max;
+
+        return snapped;
+    }
+
+    private static void EnsureChrome(FrameworkElement caption, FrameworkElement editor, string key)
+    {
+        RequestChrome(caption, caption, editor, key, false);
+        RequestChrome(editor, caption, editor, key, true);
+    }
+
+    private static void RequestChrome(
+        FrameworkElement adorned,
+        FrameworkElement caption,
+        FrameworkElement editor,
+        string key,
+        bool field)
+    {
+        if (!Chrome.TryGetValue(adorned, out var request))
+        {
+            request = new ChromeRequest();
+            Chrome[adorned] = request;
+        }
+
+        request.Key = key ?? "";
+        request.Caption = caption;
+        request.Editor = editor;
+        request.Field = field;
+        adorned.Loaded -= ChromeLoaded;
+        adorned.Loaded += ChromeLoaded;
+        adorned.Unloaded -= ChromeUnloaded;
+        adorned.Unloaded += ChromeUnloaded;
+        if (adorned.IsLoaded)
+            AttachChrome(adorned, request);
+    }
+
+    private static void ChromeLoaded(object sender, RoutedEventArgs e)
+    {
+        if (sender is not FrameworkElement adorned)
+            return;
+
+        if (Chrome.TryGetValue(adorned, out var request))
+            AttachChrome(adorned, request);
+    }
+
+    private static void ChromeUnloaded(object sender, RoutedEventArgs e)
+    {
+        if (sender is not FrameworkElement adorned)
+            return;
+
+        adorned.Loaded -= ChromeLoaded;
+        adorned.Unloaded -= ChromeUnloaded;
+        Chrome.Remove(adorned);
+        RemoveChrome(adorned);
+    }
+
+    private static void AttachChrome(FrameworkElement adorned, ChromeRequest request)
+    {
+        var layer = AdornerLayer.GetAdornerLayer(adorned);
+        if (layer is null)
+            return;
+
+        var existing = layer.GetAdorners(adorned);
+        if (existing is not null)
+        {
+            foreach (var adorner in existing)
+            {
+                if (adorner is HandleAdorner handle)
+                {
+                    handle.Retarget(request);
+                    return;
+                }
+            }
+        }
+
+        layer.Add(new HandleAdorner(adorned, request));
+    }
+
+    private static void RemoveChrome(FrameworkElement adorned)
+    {
+        var layer = AdornerLayer.GetAdornerLayer(adorned);
+        if (layer is null)
+            return;
+
+        var existing = layer.GetAdorners(adorned);
+        if (existing is null)
+            return;
+
+        foreach (var adorner in existing)
+        {
+            if (adorner is not HandleAdorner handle)
+                continue;
+
+            handle.Release();
+            layer.Remove(handle);
+        }
+    }
+
+    private static void KeepLayout(DependencyObject element)
+    {
+        BuilderOf(element)?.KeepLayout();
+    }
+
+    private static void PersistOutside(FrameworkElement element)
+    {
+        var shell = OpenShell(element);
+        if (shell is null)
+            return;
+
+        var order = new List<string>(shell.FormLayoutOrder());
+        if (order.Count > 0)
+        {
+            var shown = new List<string>();
+            foreach (var name in order)
+            {
+                if (shell.ShowsOnForm(name))
+                    shown.Add(name);
+            }
+
+            shell.RememberFormLayout(order, shown);
+        }
+
+        FindBuilder(shell)?.RefreshPreview();
+    }
+
+    private static FormBuilderView? BuilderOf(DependencyObject start)
+    {
+        for (DependencyObject? item = start; item is not null; item = VisualTreeHelper.GetParent(item))
+        {
+            if (item is FormBuilderView builder)
+                return builder;
+        }
+
+        return null;
+    }
+
+    private static FormBuilderView? FindBuilder(DependencyObject start)
+    {
+        var count = VisualTreeHelper.GetChildrenCount(start);
+        for (var index = 0; index < count; index++)
+        {
+            var child = VisualTreeHelper.GetChild(start, index);
+            if (child is FormBuilderView builder)
+                return builder;
+
+            var nested = FindBuilder(child);
+            if (nested is not null)
+                return nested;
+        }
+
+        return null;
+    }
+
+    private static MainWindow? OpenShell(DependencyObject element)
+    {
+        var window = Window.GetWindow(element);
+        if (window is MainWindow main)
+            return main;
+
+        if (window?.Owner is MainWindow owner)
+            return owner;
+
+        return null;
+    }
+
+    private static void HoldWidth(DependencyObject element, string key, double width)
+    {
+        OpenShell(element)?.HoldFormWidth(key, width);
+    }
+
+    private static void HoldHeight(DependencyObject element, string key, double height)
+    {
+        OpenShell(element)?.HoldFormHeight(key, height);
+    }
+
+    private static ControlTemplate HandleTemplate()
+    {
+        if (_handle is not null)
+            return _handle;
+
+        var border = new FrameworkElementFactory(typeof(Border));
+        border.SetValue(Border.BackgroundProperty, Brushes.DimGray);
+        border.SetValue(Border.BorderBrushProperty, Brushes.Black);
+        border.SetValue(Border.BorderThicknessProperty, new Thickness(1));
+        _handle = new ControlTemplate(typeof(Thumb)) { VisualTree = border };
+        return _handle;
+    }
+
+    private sealed class ChromeRequest
+    {
+        internal string Key = "";
+
+        internal FrameworkElement Caption = null!;
+
+        internal FrameworkElement Editor = null!;
+
+        internal bool Field;
+    }
+
+    private sealed class HandleAdorner : Adorner
+    {
+        private readonly List<Thumb> _thumbs = new();
+
+        private ChromeRequest _request;
+
+        private Thumb? _down;
+
+        private double _start;
+
+        private Point _origin;
+
+        private IInputElement? _space;
+
+        private bool _inside;
+
+        internal HandleAdorner(FrameworkElement adorned, ChromeRequest request)
+            : base(adorned)
+        {
+            _request = request;
+            IsClipEnabled = false;
+            IsHitTestVisible = true;
+            _inside = BuilderOf(adorned) is not null;
+            var leading = Handle(Cursors.SizeWE);
+            var gap = Handle(Cursors.SizeWE);
+            var width = Handle(Cursors.SizeWE);
+            if (request.Field)
+            {
+                gap.DragStarted += GapStarted;
+                gap.DragDelta += GapDelta;
+                gap.DragCompleted += DragFinished;
+                width.DragStarted += WidthStarted;
+                width.DragDelta += WidthDelta;
+                width.DragCompleted += DragFinished;
+                AddThumb(gap);
+                AddThumb(width);
+                if (Memos.Contains(request.Key))
+                {
+                    _down = Handle(Cursors.SizeNS);
+                    _down.DragStarted += HeightStarted;
+                    _down.DragDelta += HeightDelta;
+                    _down.DragCompleted += DragFinished;
+                    AddThumb(_down);
+                }
+            }
+            else
+            {
+                leading.DragStarted += LeadingStarted;
+                leading.DragDelta += LeadingDelta;
+                leading.DragCompleted += DragFinished;
+                gap.DragStarted += GapStarted;
+                gap.DragDelta += GapDelta;
+                gap.DragCompleted += DragFinished;
+                AddThumb(leading);
+                AddThumb(gap);
+            }
+
+            adorned.SizeChanged += OnSize;
+        }
+
+        internal void Retarget(ChromeRequest request)
+        {
+            _request = request;
+        }
+
+        internal void Release()
+        {
+            if (AdornedElement is FrameworkElement element)
+                element.SizeChanged -= OnSize;
+        }
+
+        protected override int VisualChildrenCount => _thumbs.Count;
+
+        protected override Visual GetVisualChild(int index)
+        {
+            return _thumbs[index];
+        }
+
+        protected override Geometry GetLayoutClip(Size layoutSlotSize)
+        {
+            var width = Math.Max(AdornedElement.RenderSize.Width, Step);
+            var height = Math.Max(AdornedElement.RenderSize.Height, Step);
+            return new RectangleGeometry(new Rect(-Step, -Step, width + (Step * 2), height + (Step * 2)));
+        }
+
+        protected override HitTestResult? HitTestCore(PointHitTestParameters hitTestParameters)
+        {
+            return null;
+        }
+
+        protected override Size MeasureOverride(Size constraint)
+        {
+            var box = new Size(Step, Step);
+            foreach (var thumb in _thumbs)
+                thumb.Measure(box);
+
+            return new Size(
+                Math.Max(0, AdornedElement.RenderSize.Width),
+                Math.Max(0, AdornedElement.RenderSize.Height));
+        }
+
+        protected override Size ArrangeOverride(Size finalSize)
+        {
+            var width = AdornedElement.RenderSize.Width;
+            var height = AdornedElement.RenderSize.Height;
+            var mid = (height - Step) / 2;
+            if (mid < 0)
+                mid = 0;
+
+            if (_request.Field)
+            {
+                _thumbs[0].Arrange(new Rect(-Step, mid, Step, Step));
+                _thumbs[1].Arrange(new Rect(width, mid, Step, Step));
+                if (_down is not null)
+                {
+                    var x = (width - Step) / 2;
+                    if (x < 0)
+                        x = 0;
+
+                    _down.Arrange(new Rect(x, height, Step, Step));
+                }
+            }
+            else
+            {
+                _thumbs[0].Arrange(new Rect(-Step, mid, Step, Step));
+                _thumbs[1].Arrange(new Rect(width, mid, Step, Step));
+            }
+
+            return finalSize;
+        }
+
+        private void AddThumb(Thumb thumb)
+        {
+            _thumbs.Add(thumb);
+            AddVisualChild(thumb);
+            AddLogicalChild(thumb);
+        }
+
+        private void OnSize(object sender, SizeChangedEventArgs e)
+        {
+            InvalidateMeasure();
+            InvalidateArrange();
+        }
+
+        private void LeadingStarted(object sender, DragStartedEventArgs e)
+        {
+            Begin(CurrentLeading(_request.Key));
+        }
+
+        private void LeadingDelta(object sender, DragDeltaEventArgs e)
+        {
+            SetLeading(_request.Key, _start + ShiftX());
+            ApplyPlace(_request.Caption, _request.Editor, _request.Key);
+            Follow();
+        }
+
+        private void GapStarted(object sender, DragStartedEventArgs e)
+        {
+            Begin(CurrentGap(_request.Caption, _request.Key));
+        }
+
+        private void GapDelta(object sender, DragDeltaEventArgs e)
+        {
+            SetGap(_request.Key, _start + ShiftX());
+            ApplyPlace(_request.Caption, _request.Editor, _request.Key);
+            Follow();
+        }
+
+        private void WidthStarted(object sender, DragStartedEventArgs e)
+        {
+            Begin(CurrentWidth(_request.Key));
+        }
+
+        private void WidthDelta(object sender, DragDeltaEventArgs e)
+        {
+            var width = Snap(_start + ShiftX());
+            SetWidth(_request.Key, width);
+            HoldWidth(AdornedElement, _request.Key, width);
+            ApplySize(_request.Editor, _request.Key);
+            Follow();
+        }
+
+        private void HeightStarted(object sender, DragStartedEventArgs e)
+        {
+            Begin(CurrentHeight(_request.Key));
+        }
+
+        private void HeightDelta(object sender, DragDeltaEventArgs e)
+        {
+            var height = DragHeight(_request.Key, _start, ShiftY());
+            SetHeight(_request.Key, height);
+            HoldHeight(AdornedElement, _request.Key, height);
+            ApplySize(_request.Editor, _request.Key);
+            Follow();
+        }
+
+        private void DragFinished(object sender, DragCompletedEventArgs e)
+        {
+            if (AdornedElement is not FrameworkElement element)
+                return;
+
+            if (_inside)
+            {
+                BuilderOf(element)?.EndChrome();
+                return;
+            }
+
+            element.Dispatcher.BeginInvoke(new Action(() => PersistOutside(element)));
+        }
+
+        private void Begin(double start)
+        {
+            _start = start;
+            _space = Window.GetWindow(AdornedElement) ?? AdornedElement as IInputElement;
+            if (_space is not null)
+                _origin = Mouse.GetPosition(_space);
+
+            if (AdornedElement is FrameworkElement element && _inside)
+                BuilderOf(element)?.BeginChrome();
+        }
+
+        private void Follow()
+        {
+            if (AdornedElement is FrameworkElement element)
+            {
+                element.UpdateLayout();
+                if (_inside)
+                    KeepLayout(element);
+            }
+        }
+
+        private double ShiftX()
+        {
+            if (_space is null)
+                return 0;
+
+            return Mouse.GetPosition(_space).X - _origin.X;
+        }
+
+        private double ShiftY()
+        {
+            if (_space is null)
+                return 0;
+
+            return Mouse.GetPosition(_space).Y - _origin.Y;
+        }
     }
 
     internal readonly struct FieldSlot

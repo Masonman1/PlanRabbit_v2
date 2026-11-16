@@ -27,32 +27,34 @@
                       Margin="8,0,0,0"
                       HorizontalScrollBarVisibility="Auto"
                       VerticalScrollBarVisibility="Auto">
-            <Grid x:Name="Extent"
-                  Margin="12">
-                <Grid x:Name="Preview">
-                    <Grid.Background>
-                        <DrawingBrush TileMode="Tile"
-                                      Viewport="0,0,8,8"
-                                      ViewportUnits="Absolute"
-                                      Viewbox="0,0,8,8"
-                                      ViewboxUnits="Absolute">
-                            <DrawingBrush.Drawing>
-                                <GeometryDrawing>
-                                    <GeometryDrawing.Brush>
-                                        <SolidColorBrush Color="#33000000" />
-                                    </GeometryDrawing.Brush>
-                                    <GeometryDrawing.Geometry>
-                                        <GeometryGroup>
-                                            <RectangleGeometry Rect="0,7,8,1" />
-                                            <RectangleGeometry Rect="7,0,1,8" />
-                                        </GeometryGroup>
-                                    </GeometryDrawing.Geometry>
-                                </GeometryDrawing>
-                            </DrawingBrush.Drawing>
-                        </DrawingBrush>
-                    </Grid.Background>
+            <AdornerDecorator>
+                <Grid x:Name="Extent"
+                      Margin="12">
+                    <Grid x:Name="Preview">
+                        <Grid.Background>
+                            <DrawingBrush TileMode="Tile"
+                                          Viewport="0,0,8,8"
+                                          ViewportUnits="Absolute"
+                                          Viewbox="0,0,8,8"
+                                          ViewboxUnits="Absolute">
+                                <DrawingBrush.Drawing>
+                                    <GeometryDrawing>
+                                        <GeometryDrawing.Brush>
+                                            <SolidColorBrush Color="#33000000" />
+                                        </GeometryDrawing.Brush>
+                                        <GeometryDrawing.Geometry>
+                                            <GeometryGroup>
+                                                <RectangleGeometry Rect="0,7,8,1" />
+                                                <RectangleGeometry Rect="7,0,1,8" />
+                                            </GeometryGroup>
+                                        </GeometryDrawing.Geometry>
+                                    </GeometryDrawing>
+                                </DrawingBrush.Drawing>
+                            </DrawingBrush>
+                        </Grid.Background>
+                    </Grid>
                 </Grid>
-            </Grid>
+            </AdornerDecorator>
         </ScrollViewer>
     </Grid>
 </UserControl>

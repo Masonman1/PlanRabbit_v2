@@ -157,6 +157,6 @@ Preference key `custom-tool-tab` stores the last selected tab id. A missing key 
 
 ## Packet
 
-- Implement the locked handle model. Handles are attached to their controls and do not occupy layout space. Every label is [handle][Label][handle]. Every field is [handle][Field][handle]. A zero gap places the two inner handles together so the field touches the label. Preview and Form View honor the stored gap. Drag and resize continue to work.
-- Files: src/Workbench.Editor/Properties/FormBuilderView.xaml.cs, src/Workbench.Editor/Properties/FormFields.cs, files.csv, .ai/STATUS.md, .ai/HANDOFF.md
+- Clean chrome rewrite. Handles are pure outside adorners that do not affect layout. Every label is [handle][Label][handle]. Every field is [handle][Field][handle]. Height resize is delta-based from the current height, snapped to the fine grid, and clamped so it does not jump to the grid bottom. One chrome owner is used by Form Builder and Form View. Zero gap still places the two inner handles together so the field touches the label.
+- Files: src/Workbench.Editor/Properties/FormFields.cs, src/Workbench.Editor/Properties/FormBuilderView.xaml, src/Workbench.Editor/Properties/FormBuilderView.xaml.cs, src/Workbench.Editor/Properties/FormDialog.xaml.cs, files.csv, .ai/STATUS.md, .ai/HANDOFF.md
 - Deviation: none
