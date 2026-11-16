@@ -28,6 +28,16 @@ public partial class AdvancedView : UserControl
 
     private bool _dragged;
 
+    private readonly Dictionary<string, GridRow> _edited = new(StringComparer.Ordinal);
+
+    private int _session;
+
+    private IReadOnlyList<PropertyKey>? _keys;
+
+    private IReadOnlyDictionary<string, AppCatalog.ScaffoldBag>? _bag;
+
+    private Dictionary<string, PropertyKey>? _known;
+
     public AdvancedView()
     {
         InitializeComponent();
@@ -35,8 +45,14 @@ public partial class AdvancedView : UserControl
 
     public void Reload(IReadOnlyList<PropertyKey> keys, IReadOnlyDictionary<string, AppCatalog.ScaffoldBag> bag)
     {
-        _ = keys;
-        _ = bag;
+        if (FormOpener.Session != _session)
+        {
+            _edited.Clear();
+            _session = FormOpener.Session;
+        }
+
+        _keys = keys;
+        _bag = bag;
         Load(SelectedToken());
     }
 
@@ -198,6 +214,20 @@ public partial class AdvancedView : UserControl
         Load("c:" + row.Category);
     }
 
+    private void FieldChanged(object sender, TextChangedEventArgs e)
+    {
+        if (_filling || PropertyGrid.SelectedItem is not GridRow row || row.IsCategory)
+            return;
+
+        row.Label = LabelBox.Text ?? "";
+        row.ValueType = TypeBox.Text ?? "";
+        row.Value = ValueBox.Text ?? "";
+        row.Source.Label = row.Label;
+        row.Source.ValueType = row.ValueType;
+        _edited[row.Key] = row;
+        StoreValue(row);
+    }
+
     private void FormulaChanged(object sender, TextChangedEventArgs e)
     {
         if (_filling || PropertyGrid.SelectedItem is not GridRow row || row.IsCategory)
@@ -297,6 +327,7 @@ public partial class AdvancedView : UserControl
         }
 
         var formulas = ReadFormulas();
+        ReadKnown();
         foreach (var category in grid.Categories)
         {
             if (string.IsNullOrEmpty(category.Name))
@@ -317,18 +348,44 @@ public partial class AdvancedView : UserControl
                     continue;
 
                 formulas.TryGetValue(field.Key, out var expression);
-                _rows.Add(new GridRow
+                var source = FindKey(field.Key);
+                var label = source is null ? field.Name ?? "" : source.Label ?? "";
+                var type = source is null ? "" : source.ValueType ?? "";
+                source ??= new PropertyKey
+                {
+                    Key = field.Key,
+                    Label = label,
+                    ValueType = type
+                };
+                var row = new GridRow
                 {
                     Key = field.Key,
                     Category = category.Name,
                     Name = field.Name ?? "",
+                    Label = label,
+                    ValueType = type,
+                    Value = ValueOf(field.Key),
                     Formula = expression ?? "",
                     InputUnit = field.InputUnit ?? "",
                     OutputUnit = field.OutputUnit ?? "",
                     Result = ResultText(field.Key),
                     Locked = field.Locked,
-                    JobLevel = field.JobLevel
-                });
+                    JobLevel = field.JobLevel,
+                    Source = source
+                };
+                if (_edited.TryGetValue(field.Key, out var edited))
+                {
+                    row.Label = edited.Label ?? "";
+                    row.ValueType = edited.ValueType ?? "";
+                    row.Value = edited.Value ?? "";
+                    row.Source.Label = row.Label;
+                    row.Source.ValueType = row.ValueType;
+                    if (string.IsNullOrEmpty(row.Source.Unit))
+                        row.Source.Unit = edited.Source.Unit ?? "";
+                    _edited[field.Key] = row;
+                }
+
+                _rows.Add(row);
             }
         }
 
@@ -357,7 +414,13 @@ public partial class AdvancedView : UserControl
         var row = PropertyGrid.SelectedItem as GridRow;
         var property = row is not null && !row.IsCategory;
         _filling = true;
+        LabelBox.IsEnabled = property;
+        TypeBox.IsEnabled = property;
+        ValueBox.IsEnabled = property;
         FormulaBox.IsEnabled = property;
+        LabelBox.Text = property ? row!.Label : "";
+        TypeBox.Text = property ? row!.ValueType : "";
+        ValueBox.Text = property ? row!.Value : "";
         FormulaBox.Text = property ? row!.Formula : "";
         _filling = false;
         ShowResult();
@@ -394,6 +457,118 @@ public partial class AdvancedView : UserControl
     {
         if (string.Equals(key, AppCatalog.LinearTotalKey, StringComparison.Ordinal))
             return "0";
+
+        return "";
+    }
+
+    private void StoreValue(GridRow row)
+    {
+        FormOpener.Add(row.Source);
+        FormOpener.Put(row.Key, row.Value ?? "");
+        if (_bag is IDictionary<string, AppCatalog.ScaffoldBag> writable)
+        {
+            if (!writable.TryGetValue(row.Key, out var stored) || stored is null)
+            {
+                stored = new AppCatalog.ScaffoldBag();
+                writable[row.Key] = stored;
+            }
+
+            stored.Value = row.Value ?? "";
+        }
+
+        SaveKey(row.Source);
+        if (!FormOpener.HasBag)
+            SaveBagValue(row.Key, row.Value ?? "");
+
+        SaveInstanceValue(row.Key, row.Value ?? "");
+    }
+
+    private static void SaveInstanceValue(string key, string value)
+    {
+        var instance = FormOpener.Instance;
+        if (instance is null || instance.Id.Length == 0 || string.IsNullOrEmpty(key))
+            return;
+
+        if (string.Equals(key, AppCatalog.ScaffoldTakeoff, StringComparison.Ordinal))
+            return;
+
+        instance.Bag.Values[key] = value ?? "";
+        if (!JobStore.IsOpen || string.IsNullOrWhiteSpace(JobStore.OpenFolder))
+            return;
+
+        try
+        {
+            var path = Path.Combine(JobStore.OpenFolder, "project.sqlite");
+            new GeometryStore(path).WriteInstance(instance);
+        }
+        catch (Exception error) when (CatalogFault(error))
+        {
+        }
+    }
+
+    private static void SaveKey(PropertyKey key)
+    {
+        try
+        {
+            new AppCatalog().SaveKey(key);
+        }
+        catch (Exception error) when (CatalogFault(error))
+        {
+        }
+    }
+
+    private static void SaveBagValue(string key, string value)
+    {
+        try
+        {
+            new AppCatalog().WriteScaffoldValue(key, value);
+        }
+        catch (Exception error) when (CatalogFault(error))
+        {
+        }
+    }
+
+    private void ReadKnown()
+    {
+        var known = new Dictionary<string, PropertyKey>(StringComparer.Ordinal);
+        if (_keys is not null)
+        {
+            foreach (var key in _keys)
+            {
+                if (!string.IsNullOrEmpty(key.Key))
+                    known[key.Key] = key;
+            }
+        }
+
+        try
+        {
+            foreach (var key in new AppCatalog().LoadPropertyKeys())
+            {
+                if (string.IsNullOrEmpty(key.Key) || known.ContainsKey(key.Key))
+                    continue;
+
+                known[key.Key] = key;
+            }
+        }
+        catch (Exception error) when (CatalogFault(error))
+        {
+        }
+
+        _known = known;
+    }
+
+    private PropertyKey? FindKey(string key)
+    {
+        if (_known is not null && _known.TryGetValue(key, out var found))
+            return found;
+
+        return null;
+    }
+
+    private string ValueOf(string key)
+    {
+        if (_bag is not null && _bag.TryGetValue(key, out var stored) && stored is not null)
+            return stored.Value ?? "";
 
         return "";
     }
@@ -649,6 +824,14 @@ public partial class AdvancedView : UserControl
         public bool Locked { get; set; }
 
         public bool JobLevel { get; set; }
+
+        public string Label { get; set; } = "";
+
+        public string ValueType { get; set; } = "";
+
+        public string Value { get; set; } = "";
+
+        public PropertyKey Source { get; set; } = new();
 
         public bool CanRename => IsCategory ? !Locked : !Locked && !JobLevel;
 

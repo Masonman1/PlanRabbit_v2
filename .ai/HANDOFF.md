@@ -157,6 +157,6 @@ Preference key `custom-tool-tab` stores the last selected tab id. A missing key 
 
 ## Packet
 
-- Advanced shows a property grid grouped by category. Columns are Name, Formula, Input Units, Result, Output Units, and Lock. Takeoff Data and Linear Total are seeded and locked. Selecting a row loads its formula into the right-panel editor, and editing that formula updates the row. A job-level property stays under its category and is not deleted.
-- Files: SCHEMA.md, src/Workbench.Data/AppCatalog.Categories.cs, src/Workbench.Editor/Properties/AdvancedView.xaml, src/Workbench.Editor/Properties/AdvancedView.xaml.cs, files.csv, .ai/STATUS.md, .ai/HANDOFF.md
+- Restore the upper right panel on Advanced so a selected property shows Type (and Label / Value) above the Formula editor.
+- Files: src/Workbench.Editor/Properties/AdvancedView.xaml, src/Workbench.Editor/Properties/AdvancedView.xaml.cs, files.csv, .ai/STATUS.md, .ai/HANDOFF.md
 - Deviation: none

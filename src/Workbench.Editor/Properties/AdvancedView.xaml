@@ -85,10 +85,29 @@
                 <RowDefinition Height="*" />
             </Grid.RowDefinitions>
             <Border Grid.Row="0">
-                <Button HorizontalAlignment="Left"
-                        Margin="8"
-                        Content="Form Builder"
-                        Click="FormBuilderClick" />
+                <StackPanel Margin="8">
+                    <Button HorizontalAlignment="Left"
+                            Content="Form Builder"
+                            Click="FormBuilderClick" />
+                    <TextBlock Margin="0,8,0,0"
+                               Text="Label" />
+                    <TextBox x:Name="LabelBox"
+                             Margin="0,4,0,0"
+                             IsEnabled="False"
+                             TextChanged="FieldChanged" />
+                    <TextBlock Margin="0,8,0,0"
+                               Text="Type" />
+                    <TextBox x:Name="TypeBox"
+                             Margin="0,4,0,0"
+                             IsEnabled="False"
+                             TextChanged="FieldChanged" />
+                    <TextBlock Margin="0,8,0,0"
+                               Text="Value" />
+                    <TextBox x:Name="ValueBox"
+                             Margin="0,4,0,0"
+                             IsEnabled="False"
+                             TextChanged="FieldChanged" />
+                </StackPanel>
             </Border>
             <GridSplitter Grid.Row="1"
                           Height="5"
