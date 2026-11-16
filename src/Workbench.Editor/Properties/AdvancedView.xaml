@@ -9,24 +9,66 @@
             <ColumnDefinition Width="220" />
         </Grid.ColumnDefinitions>
         <DockPanel Grid.Column="0">
-            <Button DockPanel.Dock="Top"
-                    HorizontalAlignment="Left"
-                    Margin="8"
-                    Content="Add Property"
-                    Click="AddPropertyClick" />
+            <StackPanel DockPanel.Dock="Top"
+                        Orientation="Horizontal">
+                <Button HorizontalAlignment="Left"
+                        Margin="8,8,0,8"
+                        Content="Add Category"
+                        Click="AddCategoryClick" />
+                <Button HorizontalAlignment="Left"
+                        Margin="8"
+                        Content="Add Property"
+                        Click="AddPropertyClick" />
+            </StackPanel>
             <DataGrid x:Name="PropertyGrid"
                       AutoGenerateColumns="False"
                       CanUserAddRows="False"
-                      IsReadOnly="True"
+                      CanUserDeleteRows="False"
+                      CanUserReorderColumns="False"
+                      CanUserSortColumns="False"
                       HeadersVisibility="Column"
                       SelectionMode="Single"
                       SelectionUnit="FullRow"
+                      PreviewKeyDown="GridKey"
                       PreviewMouseLeftButtonDown="PropertyDragDown"
                       PreviewMouseLeftButtonUp="PropertyDragUp"
                       PreviewMouseMove="PropertyDragMove"
+                      BeginningEdit="CellBeginning"
+                      CellEditEnding="CellEnding"
+                      LoadingRow="RowLoading"
                       SelectionChanged="PropertySelected">
                 <DataGrid.Columns>
-                    <DataGridTextColumn Header="Key" Binding="{Binding Key}" Width="*" />
+                    <DataGridTextColumn Header="Name"
+                                        Binding="{Binding Name, UpdateSourceTrigger=LostFocus}"
+                                        Width="*" />
+                    <DataGridTextColumn Header="Formula"
+                                        Binding="{Binding Formula}"
+                                        IsReadOnly="True"
+                                        Width="*" />
+                    <DataGridTextColumn Header="Input Units"
+                                        Binding="{Binding InputUnit, UpdateSourceTrigger=LostFocus}"
+                                        Width="Auto" />
+                    <DataGridTextColumn Header="Result"
+                                        Binding="{Binding Result}"
+                                        IsReadOnly="True"
+                                        Width="Auto" />
+                    <DataGridTextColumn Header="Output Units"
+                                        Binding="{Binding OutputUnit, UpdateSourceTrigger=LostFocus}"
+                                        Width="Auto" />
+                    <DataGridCheckBoxColumn Header="Lock"
+                                            Binding="{Binding Locked, Mode=OneWay}"
+                                            IsReadOnly="True">
+                        <DataGridCheckBoxColumn.ElementStyle>
+                            <Style TargetType="CheckBox">
+                                <Setter Property="IsHitTestVisible"
+                                        Value="False" />
+                                <Setter Property="Focusable"
+                                        Value="False" />
+                                <Setter Property="HorizontalAlignment"
+                                        Value="Center" />
+                            </Style>
+                        </DataGridCheckBoxColumn.ElementStyle>
+                    </DataGridCheckBoxColumn>
                 </DataGrid.Columns>
             </DataGrid>
         </DockPanel>
@@ -42,31 +84,11 @@
                 <RowDefinition Height="Auto" />
                 <RowDefinition Height="*" />
             </Grid.RowDefinitions>
-            <Border x:Name="TypeDefinitionPlaceholder"
-                    Grid.Row="0">
-                <StackPanel Margin="8">
-                    <Button HorizontalAlignment="Left"
-                            Content="Form Builder"
-                            Click="FormBuilderClick" />
-                    <TextBlock Margin="0,8,0,0"
-                               Text="Label" />
-                    <TextBox x:Name="LabelBox"
-                             Margin="0,4,0,0"
-                             IsEnabled="False"
-                             TextChanged="FieldChanged" />
-                    <TextBlock Margin="0,8,0,0"
-                               Text="Type" />
-                    <TextBox x:Name="TypeBox"
-                             Margin="0,4,0,0"
-                             IsEnabled="False"
-                             TextChanged="FieldChanged" />
-                    <TextBlock Margin="0,8,0,0"
-                               Text="Value" />
-                    <TextBox x:Name="ValueBox"
-                             Margin="0,4,0,0"
-                             IsEnabled="False"
-                             TextChanged="FieldChanged" />
-                </StackPanel>
+            <Border Grid.Row="0">
+                <Button HorizontalAlignment="Left"
+                        Margin="8"
+                        Content="Form Builder"
+                        Click="FormBuilderClick" />
             </Border>
             <GridSplitter Grid.Row="1"
                           Height="5"
@@ -74,8 +96,7 @@
                           VerticalAlignment="Stretch"
                           ResizeDirection="Rows"
                           ResizeBehavior="PreviousAndNext" />
-            <Border x:Name="FormulaPlaceholder"
-                    Grid.Row="2">
+            <Border Grid.Row="2">
                 <DockPanel Margin="8">
                     <TextBlock DockPanel.Dock="Top"
                                Text="Formula" />

@@ -227,6 +227,26 @@ Looked up, not copied.
 
 Kind is linear, area, count, or all.
 
+## PropertyCategory
+
+Global categories for the Advanced property grid. Takeoff Data is inserted when it is missing. That category is locked. It is not renamed or deleted. It is always present.
+
+- Name TEXT NOT NULL PRIMARY KEY
+- Locked INTEGER NOT NULL
+- SortOrder INTEGER NOT NULL
+
+## PropertyField
+
+One row on the Advanced property grid. Category is a PropertyCategory name. A job-level row may use any category. JobLevel 1 is not deleted. Locked 1 is not renamed or deleted. Linear Total is inserted under Takeoff Data when it is missing. Key is LinearTotal. Name is Linear Total. InputUnit and OutputUnit are empty. Locked is 1. JobLevel is 0. No Definition row is inserted, so the formula is empty. The formula is the Definition expression for that key and Kind all. Result is not stored. A missing result is blank. Linear Total shows 0.
+
+- Key TEXT NOT NULL PRIMARY KEY
+- Category TEXT NOT NULL
+- Name TEXT NOT NULL
+- InputUnit TEXT NOT NULL
+- OutputUnit TEXT NOT NULL
+- Locked INTEGER NOT NULL
+- JobLevel INTEGER NOT NULL
+
 ## Preference
 
 A missing key uses the hard-coded default and does not insert a row.

@@ -157,6 +157,6 @@ Preference key `custom-tool-tab` stores the last selected tab id. A missing key 
 
 ## Packet
 
-- Advanced, OK, and Cancel sit on the Form Builder canvas and drag the same way fields do. FormFields.ApplyButton is the one place that puts a button at its stored grid position. There is no control that adds a button. Positions are stored with the form field points and Form View uses those positions.
-- Files: src/Workbench.Editor/Properties/FormFields.cs, src/Workbench.Editor/Properties/FormBuilderView.xaml.cs, src/Workbench.Editor/Properties/FormDialog.xaml, src/Workbench.Editor/Properties/FormDialog.xaml.cs, files.csv, .ai/STATUS.md, .ai/HANDOFF.md
+- Advanced shows a property grid grouped by category. Columns are Name, Formula, Input Units, Result, Output Units, and Lock. Takeoff Data and Linear Total are seeded and locked. Selecting a row loads its formula into the right-panel editor, and editing that formula updates the row. A job-level property stays under its category and is not deleted.
+- Files: SCHEMA.md, src/Workbench.Data/AppCatalog.Categories.cs, src/Workbench.Editor/Properties/AdvancedView.xaml, src/Workbench.Editor/Properties/AdvancedView.xaml.cs, files.csv, .ai/STATUS.md, .ai/HANDOFF.md
 - Deviation: none

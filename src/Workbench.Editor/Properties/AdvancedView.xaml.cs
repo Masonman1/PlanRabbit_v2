@@ -1,6 +1,8 @@
+using System.ComponentModel;
 using System.Data.Common;
 using System.Globalization;
 using System.IO;
+using System.Runtime.CompilerServices;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
@@ -12,19 +14,17 @@ namespace Workbench.Editor;
 
 public partial class AdvancedView : UserControl
 {
-    private readonly List<PropertyRow> _rows = new();
-
-    private readonly Dictionary<string, PropertyRow> _edited = new(StringComparer.Ordinal);
-
-    private IDictionary<string, AppCatalog.ScaffoldBag>? _bag;
-
-    private int _session;
+    private readonly List<GridRow> _rows = new();
 
     private bool _filling;
 
+    private bool _editing;
+
+    private string _editOrigin = "";
+
     private Point _dragOrigin;
 
-    private PropertyRow? _dragRow;
+    private GridRow? _dragRow;
 
     private bool _dragged;
 
@@ -35,89 +35,46 @@ public partial class AdvancedView : UserControl
 
     public void Reload(IReadOnlyList<PropertyKey> keys, IReadOnlyDictionary<string, AppCatalog.ScaffoldBag> bag)
     {
-        _bag = bag as IDictionary<string, AppCatalog.ScaffoldBag>;
-        if (FormOpener.Session != _session)
+        _ = keys;
+        _ = bag;
+        Load(SelectedToken());
+    }
+
+    private void AddCategoryClick(object sender, RoutedEventArgs e)
+    {
+        var typed = (AskText("Add Category") ?? "").Trim();
+        if (typed.Length == 0)
+            return;
+
+        if (!Catalog(() => new AppCatalog().AddCategory(typed)))
         {
-            _edited.Clear();
-            _session = FormOpener.Session;
+            MessageBox.Show(Window.GetWindow(this), "Enter a category name.", "Add Category");
+            return;
         }
 
-        var formulas = ReadFormulas();
-        var selected = (PropertyGrid.SelectedItem as PropertyRow)?.Key;
-        _rows.Clear();
-        var seen = new HashSet<string>(StringComparer.Ordinal);
-        foreach (var key in keys)
-        {
-            if (string.IsNullOrEmpty(key.Key) || !seen.Add(key.Key))
-                continue;
-
-            bag.TryGetValue(key.Key, out var stored);
-            var row = new PropertyRow
-            {
-                Key = key.Key,
-                Label = key.Label ?? "",
-                ValueType = key.ValueType ?? "",
-                Value = stored?.Value ?? "",
-                Formula = formulas.TryGetValue(key.Key, out var expression) ? expression : "",
-                Source = key
-            };
-            if (_edited.TryGetValue(key.Key, out var edited))
-            {
-                ApplyEdit(row, edited);
-                _edited[row.Key] = row;
-            }
-
-            _rows.Add(row);
-        }
-
-        foreach (var edited in _edited.Values.ToList())
-        {
-            if (!seen.Add(edited.Key))
-                continue;
-
-            _rows.Add(edited);
-        }
-
-        Bind(selected);
+        Load("c:" + typed);
     }
 
     private void AddPropertyClick(object sender, RoutedEventArgs e)
     {
-        var typed = (AskKeyName() ?? "").Trim();
+        var category = SelectedCategory();
+        if (category is null)
+        {
+            MessageBox.Show(Window.GetWindow(this), "Select a category.", "Add Property");
+            return;
+        }
+
+        var typed = (AskText("Add Property") ?? "").Trim();
         if (typed.Length == 0)
             return;
 
-        if (!IsKeyName(typed) || _rows.Any(row => string.Equals(row.Key, typed, StringComparison.Ordinal)))
+        if (!IsKeyName(typed) || !Catalog(() => new AppCatalog().AddField(category, typed)))
         {
             MessageBox.Show(Window.GetWindow(this), "Enter a name such as MyNumber.", "Add Property");
             return;
         }
 
-        var key = new PropertyKey
-        {
-            Key = typed,
-            Label = typed,
-            ValueType = "number",
-            Unit = ""
-        };
-        var added = new PropertyRow
-        {
-            Key = typed,
-            Label = typed,
-            ValueType = "number",
-            Value = "",
-            Formula = "",
-            Source = key
-        };
-        FormOpener.Add(key);
-        if (_bag is not null && !_bag.ContainsKey(typed))
-            _bag[typed] = new AppCatalog.ScaffoldBag();
-
-        SaveKey(key);
-        SaveInstanceValue(typed, "");
-        _rows.Add(added);
-        _edited[added.Key] = added;
-        Bind(added.Key);
+        Load("p:" + typed);
     }
 
     private void PropertySelected(object sender, SelectionChangedEventArgs e)
@@ -125,28 +82,128 @@ public partial class AdvancedView : UserControl
         ShowSelected();
     }
 
-    private void FieldChanged(object sender, TextChangedEventArgs e)
+    private void CellBeginning(object sender, DataGridBeginningEditEventArgs e)
     {
-        if (_filling || PropertyGrid.SelectedItem is not PropertyRow row)
+        if (e.Row.Item is not GridRow row)
+        {
+            e.Cancel = true;
+            return;
+        }
+
+        var header = e.Column.Header as string;
+        if (header == "Name")
+        {
+            if (!row.CanRename)
+            {
+                e.Cancel = true;
+                return;
+            }
+
+            _editing = true;
+            _editOrigin = row.Name;
+            return;
+        }
+
+        if (header is "Input Units" or "Output Units")
+        {
+            if (row.IsCategory)
+            {
+                e.Cancel = true;
+                return;
+            }
+
+            _editing = true;
+            return;
+        }
+
+        e.Cancel = true;
+    }
+
+    private void CellEnding(object sender, DataGridCellEditEndingEventArgs e)
+    {
+        _editing = false;
+        if (e.EditAction != DataGridEditAction.Commit || e.Row.Item is not GridRow row)
             return;
 
-        row.Label = LabelBox.Text ?? "";
-        row.ValueType = TypeBox.Text ?? "";
-        row.Value = ValueBox.Text ?? "";
-        row.Source.Label = row.Label;
-        row.Source.ValueType = row.ValueType;
-        _edited[row.Key] = row;
-        StoreValue(row);
-        ShowResult();
+        var header = e.Column.Header as string;
+        if (header == "Name")
+        {
+            var next = (row.Name ?? "").Trim();
+            if (next.Length == 0 || string.Equals(next, _editOrigin, StringComparison.Ordinal))
+            {
+                row.Name = _editOrigin;
+                return;
+            }
+
+            var category = row.IsCategory;
+            var saved = category
+                ? Catalog(() => new AppCatalog().RenameCategory(_editOrigin, next))
+                : Catalog(() => new AppCatalog().RenameField(row.Key, next));
+            if (!saved)
+            {
+                row.Name = _editOrigin;
+                MessageBox.Show(Window.GetWindow(this), "That name is already used.", "Advanced");
+                return;
+            }
+
+            row.Name = next;
+
+            if (category)
+                Dispatcher.BeginInvoke(() => Load("c:" + next));
+            return;
+        }
+
+        if (header is "Input Units" or "Output Units")
+            Catalog(() =>
+            {
+                new AppCatalog().SaveUnits(row.Key, row.InputUnit, row.OutputUnit);
+                return true;
+            });
+    }
+
+    private void RowLoading(object sender, DataGridRowEventArgs e)
+    {
+        e.Row.FontWeight = e.Row.Item is GridRow row && row.IsCategory
+            ? FontWeights.Bold
+            : FontWeights.Normal;
+    }
+
+    private void GridKey(object sender, KeyEventArgs e)
+    {
+        if (e.Key != Key.Delete || _editing)
+            return;
+
+        if (PropertyGrid.SelectedItem is not GridRow row)
+            return;
+
+        e.Handled = true;
+        if (row.IsCategory)
+        {
+            if (!Catalog(() => new AppCatalog().DeleteCategory(row.Name)))
+            {
+                MessageBox.Show(Window.GetWindow(this), "This category cannot be deleted.", "Advanced");
+                return;
+            }
+
+            Load(null);
+            return;
+        }
+
+        if (!Catalog(() => new AppCatalog().DeleteField(row.Key)))
+        {
+            MessageBox.Show(Window.GetWindow(this), "This property cannot be deleted.", "Advanced");
+            return;
+        }
+
+        Load("c:" + row.Category);
     }
 
     private void FormulaChanged(object sender, TextChangedEventArgs e)
     {
-        if (_filling || PropertyGrid.SelectedItem is not PropertyRow row)
+        if (_filling || PropertyGrid.SelectedItem is not GridRow row || row.IsCategory)
             return;
 
         row.Formula = FormulaBox.Text ?? "";
-        _edited[row.Key] = row;
         StoreFormula(row);
         ShowResult();
     }
@@ -156,7 +213,7 @@ public partial class AdvancedView : UserControl
         _dragOrigin = e.GetPosition(null);
         _dragRow = RowAt(e.OriginalSource as DependencyObject);
         _dragged = false;
-        if (_dragRow is null)
+        if (_dragRow is null || _dragRow.IsCategory || IsEditColumn(e.OriginalSource as DependencyObject))
             return;
 
         e.Handled = true;
@@ -176,7 +233,7 @@ public partial class AdvancedView : UserControl
 
     private void PropertyDragMove(object sender, MouseEventArgs e)
     {
-        if (e.LeftButton != MouseButtonState.Pressed || _dragRow is null || _dragged)
+        if (e.LeftButton != MouseButtonState.Pressed || _dragRow is null || _dragRow.IsCategory || _dragged)
             return;
 
         var point = e.GetPosition(null);
@@ -195,14 +252,14 @@ public partial class AdvancedView : UserControl
 
     private void FormulaDragOver(object sender, DragEventArgs e)
     {
-        var allow = PropertyGrid.SelectedItem is PropertyRow && e.Data.GetDataPresent(DataFormats.Text);
+        var allow = PropertyGrid.SelectedItem is GridRow row && !row.IsCategory && e.Data.GetDataPresent(DataFormats.Text);
         e.Effects = allow ? DragDropEffects.Copy : DragDropEffects.None;
         e.Handled = true;
     }
 
     private void FormulaDrop(object sender, DragEventArgs e)
     {
-        if (PropertyGrid.SelectedItem is not PropertyRow || !e.Data.GetDataPresent(DataFormats.Text))
+        if (PropertyGrid.SelectedItem is not GridRow row || row.IsCategory || !e.Data.GetDataPresent(DataFormats.Text))
             return;
 
         var name = e.Data.GetData(DataFormats.Text) as string ?? "";
@@ -226,14 +283,62 @@ public partial class AdvancedView : UserControl
             window.ShowFormBuilder();
     }
 
-    private void Bind(string? selected)
+    private void Load(string? token)
     {
-        PropertyRow? match = null;
-        if (!string.IsNullOrEmpty(selected))
+        _rows.Clear();
+        CategoryGrid grid;
+        try
+        {
+            grid = new AppCatalog().ReadCategoryGrid();
+        }
+        catch (Exception error) when (CatalogFault(error))
+        {
+            grid = new CategoryGrid();
+        }
+
+        var formulas = ReadFormulas();
+        foreach (var category in grid.Categories)
+        {
+            if (string.IsNullOrEmpty(category.Name))
+                continue;
+
+            _rows.Add(new GridRow
+            {
+                IsCategory = true,
+                Name = category.Name,
+                Locked = category.Locked
+            });
+            foreach (var field in grid.Fields)
+            {
+                if (!string.Equals(field.Category, category.Name, StringComparison.Ordinal))
+                    continue;
+
+                if (string.IsNullOrEmpty(field.Key))
+                    continue;
+
+                formulas.TryGetValue(field.Key, out var expression);
+                _rows.Add(new GridRow
+                {
+                    Key = field.Key,
+                    Category = category.Name,
+                    Name = field.Name ?? "",
+                    Formula = expression ?? "",
+                    InputUnit = field.InputUnit ?? "",
+                    OutputUnit = field.OutputUnit ?? "",
+                    Result = ResultText(field.Key),
+                    Locked = field.Locked,
+                    JobLevel = field.JobLevel
+                });
+            }
+        }
+
+        GridRow? match = null;
+        if (!string.IsNullOrEmpty(token))
         {
             foreach (var row in _rows)
             {
-                if (!string.Equals(row.Key, selected, StringComparison.Ordinal))
+                var rowToken = row.IsCategory ? "c:" + row.Name : "p:" + row.Key;
+                if (!string.Equals(rowToken, token, StringComparison.Ordinal))
                     continue;
 
                 match = row;
@@ -249,24 +354,18 @@ public partial class AdvancedView : UserControl
 
     private void ShowSelected()
     {
-        var row = PropertyGrid.SelectedItem as PropertyRow;
+        var row = PropertyGrid.SelectedItem as GridRow;
+        var property = row is not null && !row.IsCategory;
         _filling = true;
-        var enabled = row is not null;
-        LabelBox.IsEnabled = enabled;
-        TypeBox.IsEnabled = enabled;
-        ValueBox.IsEnabled = enabled;
-        FormulaBox.IsEnabled = enabled;
-        LabelBox.Text = row?.Label ?? "";
-        TypeBox.Text = row?.ValueType ?? "";
-        ValueBox.Text = row?.Value ?? "";
-        FormulaBox.Text = row?.Formula ?? "";
+        FormulaBox.IsEnabled = property;
+        FormulaBox.Text = property ? row!.Formula : "";
         _filling = false;
         ShowResult();
     }
 
     private void ShowResult()
     {
-        if (PropertyGrid.SelectedItem is not PropertyRow || !TryEvaluate(FormulaBox.Text, out var result))
+        if (PropertyGrid.SelectedItem is not GridRow row || row.IsCategory || !TryEvaluate(FormulaBox.Text, out var result))
         {
             FormulaResult.Text = "";
             return;
@@ -275,73 +374,31 @@ public partial class AdvancedView : UserControl
         FormulaResult.Text = result.ToString("0.########", CultureInfo.InvariantCulture);
     }
 
-    private void StoreValue(PropertyRow row)
+    private string? SelectedToken()
     {
-        FormOpener.Put(row.Key, row.Value ?? "");
-        if (_bag is not null)
-        {
-            if (!_bag.TryGetValue(row.Key, out var stored))
-            {
-                stored = new AppCatalog.ScaffoldBag();
-                _bag[row.Key] = stored;
-            }
+        if (PropertyGrid.SelectedItem is not GridRow row)
+            return null;
 
-            stored.Value = row.Value ?? "";
-        }
-
-        SaveKey(row.Source);
-        if (!FormOpener.HasBag)
-            SaveBagValue(row.Key, row.Value ?? "");
-
-        SaveInstanceValue(row.Key, row.Value ?? "");
+        return row.IsCategory ? "c:" + row.Name : "p:" + row.Key;
     }
 
-    private static void SaveInstanceValue(string key, string value)
+    private string? SelectedCategory()
     {
-        var instance = FormOpener.Instance;
-        if (instance is null || instance.Id.Length == 0 || string.IsNullOrEmpty(key))
-            return;
+        if (PropertyGrid.SelectedItem is not GridRow row)
+            return null;
 
-        if (string.Equals(key, AppCatalog.ScaffoldTakeoff, StringComparison.Ordinal))
-            return;
-
-        instance.Bag.Values[key] = value ?? "";
-        if (!JobStore.IsOpen || string.IsNullOrWhiteSpace(JobStore.OpenFolder))
-            return;
-
-        try
-        {
-            var path = Path.Combine(JobStore.OpenFolder, "project.sqlite");
-            new GeometryStore(path).WriteInstance(instance);
-        }
-        catch (Exception error) when (CatalogFault(error))
-        {
-        }
+        return row.IsCategory ? row.Name : row.Category;
     }
 
-    private static void SaveKey(PropertyKey key)
+    private static string ResultText(string key)
     {
-        try
-        {
-            new AppCatalog().SaveKey(key);
-        }
-        catch (Exception error) when (CatalogFault(error))
-        {
-        }
+        if (string.Equals(key, AppCatalog.LinearTotalKey, StringComparison.Ordinal))
+            return "0";
+
+        return "";
     }
 
-    private static void SaveBagValue(string key, string value)
-    {
-        try
-        {
-            new AppCatalog().WriteScaffoldValue(key, value);
-        }
-        catch (Exception error) when (CatalogFault(error))
-        {
-        }
-    }
-
-    private static void StoreFormula(PropertyRow row)
+    private static void StoreFormula(GridRow row)
     {
         try
         {
@@ -377,17 +434,19 @@ public partial class AdvancedView : UserControl
         return map;
     }
 
-    private static void ApplyEdit(PropertyRow row, PropertyRow edited)
+    private static bool Catalog(Func<bool> action)
     {
-        row.Label = edited.Label;
-        row.ValueType = edited.ValueType;
-        row.Value = edited.Value;
-        row.Formula = edited.Formula;
-        row.Source.Label = row.Label;
-        row.Source.ValueType = row.ValueType;
+        try
+        {
+            return action();
+        }
+        catch (Exception error) when (CatalogFault(error))
+        {
+            return false;
+        }
     }
 
-    private string? AskKeyName()
+    private string? AskText(string title)
     {
         var input = new TextBox { Margin = new Thickness(8) };
         var ok = new Button
@@ -413,7 +472,7 @@ public partial class AdvancedView : UserControl
         var owner = Window.GetWindow(this);
         var dialog = new Window
         {
-            Title = "Add Property",
+            Title = title,
             Content = panel,
             Width = 320,
             Height = 140,
@@ -432,17 +491,33 @@ public partial class AdvancedView : UserControl
         return input.Text;
     }
 
-    private static PropertyRow? RowAt(DependencyObject? source)
+    private static GridRow? RowAt(DependencyObject? source)
     {
         while (source is not null)
         {
-            if (source is DataGridRow grid && grid.Item is PropertyRow row)
+            if (source is DataGridRow grid && grid.Item is GridRow row)
                 return row;
 
             source = VisualTreeHelper.GetParent(source);
         }
 
         return null;
+    }
+
+    private static bool IsEditColumn(DependencyObject? source)
+    {
+        while (source is not null)
+        {
+            if (source is DataGridCell cell)
+            {
+                var header = cell.Column?.Header as string;
+                return header is "Name" or "Input Units" or "Output Units";
+            }
+
+            source = VisualTreeHelper.GetParent(source);
+        }
+
+        return false;
     }
 
     private static bool CatalogFault(Exception error)
@@ -475,10 +550,10 @@ public partial class AdvancedView : UserControl
     {
         foreach (var row in _rows)
         {
-            if (!string.Equals(row.Key, name, StringComparison.Ordinal))
+            if (row.IsCategory || !string.Equals(row.Key, name, StringComparison.Ordinal))
                 continue;
 
-            return TryQuantity(row.Value, out var number) ? number : null;
+            return TryQuantity(row.Result, out var number) ? number : null;
         }
 
         return null;
@@ -551,19 +626,70 @@ public partial class AdvancedView : UserControl
         return letter == '_' || char.IsLetter(letter);
     }
 
-    private sealed class PropertyRow
+    private sealed class GridRow : INotifyPropertyChanged
     {
+        private string _name = "";
+
+        private string _formula = "";
+
+        private string _input = "";
+
+        private string _output = "";
+
+        private string _result = "";
+
+        public event PropertyChangedEventHandler? PropertyChanged;
+
+        public bool IsCategory { get; set; }
+
         public string Key { get; set; } = "";
 
-        public string Label { get; set; } = "";
+        public string Category { get; set; } = "";
 
-        public string ValueType { get; set; } = "";
+        public bool Locked { get; set; }
 
-        public string Value { get; set; } = "";
+        public bool JobLevel { get; set; }
 
-        public string Formula { get; set; } = "";
+        public bool CanRename => IsCategory ? !Locked : !Locked && !JobLevel;
 
-        public PropertyKey Source { get; set; } = new();
+        public string Name
+        {
+            get => _name;
+            set => Set(ref _name, value);
+        }
+
+        public string Formula
+        {
+            get => _formula;
+            set => Set(ref _formula, value);
+        }
+
+        public string InputUnit
+        {
+            get => _input;
+            set => Set(ref _input, value);
+        }
+
+        public string OutputUnit
+        {
+            get => _output;
+            set => Set(ref _output, value);
+        }
+
+        public string Result
+        {
+            get => _result;
+            set => Set(ref _result, value);
+        }
+
+        private void Set(ref string field, string value, [CallerMemberName] string? property = null)
+        {
+            if (field == value)
+                return;
+
+            field = value ?? "";
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(property));
+        }
     }
 
     private sealed class FormulaReader
