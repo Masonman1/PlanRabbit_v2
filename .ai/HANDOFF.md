@@ -157,6 +157,6 @@ Preference key `custom-tool-tab` stores the last selected tab id. A missing key 
 
 ## Packet
 
-- Produce a compact inventory of PlanSwift Data folder inheritance layers and property definitions.
-- Files: planswift-data-scan.csv, files.csv, .ai/STATUS.md, .ai/HANDOFF.md
+- Add PropertyLayer and LayerProperty tables to the app catalog so the Developer tab has a place to store layered default properties.
+- Files: src/Workbench.Data/AppCatalog.Layers.cs, src/Workbench.Data/AppCatalog.Open.cs, SCHEMA.md, files.csv, .ai/STATUS.md, .ai/HANDOFF.md
 - Deviation: none
