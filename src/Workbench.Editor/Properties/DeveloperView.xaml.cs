@@ -12,6 +12,7 @@ public partial class DeveloperView : UserControl
     public DeveloperView()
     {
         InitializeComponent();
+        AttachLayerGrid();
     }
 
     private void Shown(object sender, DependencyPropertyChangedEventArgs e)

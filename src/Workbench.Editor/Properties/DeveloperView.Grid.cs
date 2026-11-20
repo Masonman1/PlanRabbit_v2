@@ -1,0 +1,444 @@
+using System.ComponentModel;
+using System.Data.Common;
+using System.Globalization;
+using System.IO;
+using System.Runtime.CompilerServices;
+using System.Windows;
+using System.Windows.Controls;
+using Workbench.Data;
+
+namespace Workbench.Editor;
+
+public partial class DeveloperView
+{
+    private bool _layerGridAttached;
+
+    private bool _writingLayerProperty;
+
+    private LayerSnapshot? _layerEdit;
+
+    private void AttachLayerGrid()
+    {
+        if (_layerGridAttached)
+            return;
+
+        _layerGridAttached = true;
+        LayerList.SelectionChanged += LayerSelected;
+    }
+
+    private void LayerSelected(object sender, SelectionChangedEventArgs e)
+    {
+        LoadLayerProperties(null);
+    }
+
+    private void AddLayerPropertyClick(object sender, RoutedEventArgs e)
+    {
+        if (SelectedLayer() is not string layer)
+        {
+            Tell("Select a layer.");
+            return;
+        }
+
+        string? added = null;
+        var saved = Catalog(() =>
+        {
+            added = new AppCatalog().AddLayerProperty(layer);
+            return added is not null;
+        });
+        if (!saved || added is null)
+            return;
+
+        LoadLayerProperties(added);
+    }
+
+    private void DeleteLayerPropertyClick(object sender, RoutedEventArgs e)
+    {
+        if (SelectedLayer() is not string layer || LayerPropertyGrid.SelectedItem is not LayerRow row)
+            return;
+
+        if (row.Locked || !Catalog(() => new AppCatalog().DeleteLayerProperty(layer, row.StoredKey)))
+        {
+            Tell("This property cannot be deleted.");
+            LoadLayerProperties(null);
+            return;
+        }
+
+        LoadLayerProperties(null);
+    }
+
+    private void LayerCellBeginning(object sender, DataGridBeginningEditEventArgs e)
+    {
+        if (e.Row.Item is not LayerRow row)
+        {
+            e.Cancel = true;
+            return;
+        }
+
+        if ((e.Column.Header as string) == "PropertyKey" && row.Locked)
+        {
+            e.Cancel = true;
+            return;
+        }
+
+        _layerEdit = LayerSnapshot.Capture(row);
+    }
+
+    private void LayerCellEnding(object sender, DataGridCellEditEndingEventArgs e)
+    {
+        if (_writingLayerProperty)
+            return;
+
+        if (e.EditAction != DataGridEditAction.Commit || e.Row.Item is not LayerRow row || _layerEdit is null)
+        {
+            if (_layerEdit is not null && e.Row.Item is LayerRow cancel)
+                _layerEdit.Restore(cancel);
+
+            _layerEdit = null;
+            return;
+        }
+
+        ApplyLayerProperty(e, row);
+    }
+
+    private void ApplyLayerProperty(DataGridCellEditEndingEventArgs e, LayerRow row)
+    {
+        var edit = _layerEdit;
+        if (edit is null)
+            return;
+
+        _writingLayerProperty = true;
+        try
+        {
+            FlushEditor(e);
+            var header = e.Column.Header as string;
+            if (header == "PropertyKey")
+                row.PropertyKey = (row.PropertyKey ?? "").Trim();
+
+            if (!TryInt(row.Input, out var input) || !TryInt(row.OrderIndex, out var order))
+            {
+                edit.Restore(row);
+                e.Cancel = true;
+                return;
+            }
+
+            row.Input = input.ToString(CultureInfo.InvariantCulture);
+            row.OrderIndex = order.ToString(CultureInfo.InvariantCulture);
+            var layer = SelectedLayer();
+            var renamed = !string.Equals(edit.PropertyKey, row.PropertyKey, StringComparison.Ordinal);
+            var saved = layer is not null && Catalog(() => new AppCatalog().WriteLayerProperty(layer, edit.PropertyKey, row.ToRecord()));
+            if (!saved)
+            {
+                edit.Restore(row);
+                e.Cancel = true;
+                Tell(edit.Locked && renamed
+                    ? "This property cannot be renamed."
+                    : renamed
+                        ? "That name is already used."
+                        : "The property could not be saved.");
+                return;
+            }
+
+            row.StoredKey = row.PropertyKey;
+        }
+        finally
+        {
+            _writingLayerProperty = false;
+            _layerEdit = null;
+        }
+    }
+
+    private void LoadLayerProperties(string? selectKey)
+    {
+        var rows = new List<LayerRow>();
+        var layer = SelectedLayer();
+        if (layer is not null)
+        {
+            foreach (var record in ReadRows(layer))
+                rows.Add(LayerRow.From(record));
+        }
+
+        LayerPropertyGrid.ItemsSource = rows;
+        if (selectKey is null)
+            return;
+
+        foreach (var item in LayerPropertyGrid.Items)
+        {
+            if (item is not LayerRow row || !string.Equals(row.StoredKey, selectKey, StringComparison.Ordinal))
+                continue;
+
+            LayerPropertyGrid.SelectedItem = row;
+            LayerPropertyGrid.ScrollIntoView(row);
+            return;
+        }
+    }
+
+    private string? SelectedLayer()
+    {
+        return LayerList.SelectedItem as string;
+    }
+
+    private static IReadOnlyList<LayerPropertyRecord> ReadRows(string layer)
+    {
+        try
+        {
+            return new AppCatalog().ReadLayerProperties(layer);
+        }
+        catch (Exception error) when (CatalogFault(error))
+        {
+            return Array.Empty<LayerPropertyRecord>();
+        }
+    }
+
+    private static bool Catalog(Func<bool> action)
+    {
+        try
+        {
+            return action();
+        }
+        catch (Exception error) when (CatalogFault(error))
+        {
+            return false;
+        }
+    }
+
+    private static bool CatalogFault(Exception error)
+    {
+        return error is InvalidOperationException
+            or IOException
+            or ArgumentException
+            or DbException
+            or OverflowException;
+    }
+
+    private void Tell(string text)
+    {
+        var owner = Window.GetWindow(this);
+        if (owner is null)
+            MessageBox.Show(text, "Developer");
+        else
+            MessageBox.Show(owner, text, "Developer");
+    }
+
+    private static void FlushEditor(DataGridCellEditEndingEventArgs e)
+    {
+        var element = e.EditingElement as FrameworkElement ?? e.Column.GetCellContent(e.Row);
+        switch (element)
+        {
+            case TextBox box:
+                box.GetBindingExpression(TextBox.TextProperty)?.UpdateSource();
+                break;
+            case CheckBox box:
+                box.GetBindingExpression(CheckBox.IsCheckedProperty)?.UpdateSource();
+                break;
+        }
+    }
+
+    private static bool TryInt(string? text, out int number)
+    {
+        var source = (text ?? "").Trim();
+        if (source.Length == 0)
+        {
+            number = 0;
+            return true;
+        }
+
+        return int.TryParse(source, NumberStyles.Integer, CultureInfo.InvariantCulture, out number);
+    }
+
+    private sealed class LayerSnapshot
+    {
+        public string PropertyKey { get; private init; } = "";
+
+        public string ValueType { get; private init; } = "";
+
+        public string Group { get; private init; } = "";
+
+        public string Formula { get; private init; } = "";
+
+        public string Input { get; private init; } = "";
+
+        public string InputCondition { get; private init; } = "";
+
+        public string Units { get; private init; } = "";
+
+        public string OrderIndex { get; private init; } = "";
+
+        public bool Locked { get; private init; }
+
+        public string FormPlacement { get; private init; } = "";
+
+        public static LayerSnapshot Capture(LayerRow row)
+        {
+            return new LayerSnapshot
+            {
+                PropertyKey = row.PropertyKey,
+                ValueType = row.ValueType,
+                Group = row.Group,
+                Formula = row.Formula,
+                Input = row.Input,
+                InputCondition = row.InputCondition,
+                Units = row.Units,
+                OrderIndex = row.OrderIndex,
+                Locked = row.Locked,
+                FormPlacement = row.FormPlacement
+            };
+        }
+
+        public void Restore(LayerRow row)
+        {
+            row.PropertyKey = PropertyKey;
+            row.ValueType = ValueType;
+            row.Group = Group;
+            row.Formula = Formula;
+            row.Input = Input;
+            row.InputCondition = InputCondition;
+            row.Units = Units;
+            row.OrderIndex = OrderIndex;
+            row.Locked = Locked;
+            row.FormPlacement = FormPlacement;
+        }
+    }
+
+    private sealed class LayerRow : INotifyPropertyChanged
+    {
+        private string _propertyKey = "";
+
+        private string _valueType = "";
+
+        private string _group = "";
+
+        private string _formula = "";
+
+        private string _input = "0";
+
+        private string _inputCondition = "";
+
+        private string _units = "";
+
+        private string _orderIndex = "0";
+
+        private bool _locked;
+
+        private string _formPlacement = "";
+
+        public event PropertyChangedEventHandler? PropertyChanged;
+
+        public string StoredKey { get; set; } = "";
+
+        public string PropertyKey
+        {
+            get => _propertyKey;
+            set => Set(ref _propertyKey, value);
+        }
+
+        public string ValueType
+        {
+            get => _valueType;
+            set => Set(ref _valueType, value);
+        }
+
+        public string Group
+        {
+            get => _group;
+            set => Set(ref _group, value);
+        }
+
+        public string Formula
+        {
+            get => _formula;
+            set => Set(ref _formula, value);
+        }
+
+        public string Input
+        {
+            get => _input;
+            set => Set(ref _input, value);
+        }
+
+        public string InputCondition
+        {
+            get => _inputCondition;
+            set => Set(ref _inputCondition, value);
+        }
+
+        public string Units
+        {
+            get => _units;
+            set => Set(ref _units, value);
+        }
+
+        public string OrderIndex
+        {
+            get => _orderIndex;
+            set => Set(ref _orderIndex, value);
+        }
+
+        public bool Locked
+        {
+            get => _locked;
+            set => Set(ref _locked, value);
+        }
+
+        public string FormPlacement
+        {
+            get => _formPlacement;
+            set => Set(ref _formPlacement, value);
+        }
+
+        public static LayerRow From(LayerPropertyRecord record)
+        {
+            return new LayerRow
+            {
+                StoredKey = record.PropertyKey ?? "",
+                PropertyKey = record.PropertyKey ?? "",
+                ValueType = record.ValueType ?? "",
+                Group = record.Group ?? "",
+                Formula = record.Formula ?? "",
+                Input = record.Input.ToString(CultureInfo.InvariantCulture),
+                InputCondition = record.InputCondition ?? "",
+                Units = record.Units ?? "",
+                OrderIndex = record.OrderIndex.ToString(CultureInfo.InvariantCulture),
+                Locked = record.Locked,
+                FormPlacement = record.FormPlacement ?? ""
+            };
+        }
+
+        public LayerPropertyRecord ToRecord()
+        {
+            TryInt(Input, out var input);
+            TryInt(OrderIndex, out var order);
+            return new LayerPropertyRecord
+            {
+                PropertyKey = PropertyKey ?? "",
+                ValueType = ValueType ?? "",
+                Group = Group ?? "",
+                Formula = Formula ?? "",
+                Input = input,
+                InputCondition = InputCondition ?? "",
+                Units = Units ?? "",
+                OrderIndex = order,
+                Locked = Locked,
+                FormPlacement = FormPlacement ?? ""
+            };
+        }
+
+        private void Set(ref string field, string value, [CallerMemberName] string? property = null)
+        {
+            var next = value ?? "";
+            if (field == next)
+                return;
+
+            field = next;
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(property));
+        }
+
+        private void Set(ref bool field, bool value, [CallerMemberName] string? property = null)
+        {
+            if (field == value)
+                return;
+
+            field = value;
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(property));
+        }
+    }
+}

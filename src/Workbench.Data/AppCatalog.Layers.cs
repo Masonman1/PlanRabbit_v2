@@ -1,7 +1,31 @@
+using System.Globalization;
 using Dapper;
 using Microsoft.Data.Sqlite;
 
 namespace Workbench.Data;
+
+public sealed class LayerPropertyRecord
+{
+    public string PropertyKey { get; set; } = "";
+
+    public string ValueType { get; set; } = "";
+
+    public string Group { get; set; } = "";
+
+    public string Formula { get; set; } = "";
+
+    public int Input { get; set; }
+
+    public string InputCondition { get; set; } = "";
+
+    public string Units { get; set; } = "";
+
+    public int OrderIndex { get; set; }
+
+    public bool Locked { get; set; }
+
+    public string FormPlacement { get; set; } = "";
+}
 
 public partial class AppCatalog
 {
@@ -59,5 +83,241 @@ public partial class AppCatalog
         }
 
         transaction.Commit();
+    }
+
+    public IReadOnlyList<LayerPropertyRecord> ReadLayerProperties(string layer)
+    {
+        var name = layer ?? "";
+        if (name.Length == 0)
+            return Array.Empty<LayerPropertyRecord>();
+
+        using var connection = Open();
+        var rows = connection.Query<LayerPropertyStored>(
+            """
+            SELECT PropertyKey,
+                   ValueType,
+                   "Group" AS PropertyGroup,
+                   Formula,
+                   Input,
+                   InputCondition,
+                   Units,
+                   OrderIndex,
+                   Locked,
+                   FormPlacement
+            FROM LayerProperty
+            WHERE Layer = @Layer
+            ORDER BY OrderIndex, PropertyKey
+            """,
+            new { Layer = name });
+        var records = new List<LayerPropertyRecord>();
+        foreach (var row in rows)
+            records.Add(MapLayerProperty(row));
+
+        return records;
+    }
+
+    public string? AddLayerProperty(string layer)
+    {
+        var name = layer ?? "";
+        if (name.Length == 0)
+            return null;
+
+        using var connection = Open();
+        using var transaction = connection.BeginTransaction();
+        var keys = connection.Query<string>(
+            "SELECT PropertyKey FROM LayerProperty WHERE Layer = @Layer",
+            new { Layer = name },
+            transaction).ToHashSet(StringComparer.Ordinal);
+        var key = NextBlankKey(keys);
+        var inserted = connection.Execute(
+            """
+            INSERT INTO LayerProperty (
+                Layer, PropertyKey, ValueType, "Group", Formula, Input,
+                InputCondition, Units, OrderIndex, Locked, FormPlacement)
+            SELECT @Layer, @PropertyKey, '', '', '', 0, '', '', 0, 0, ''
+            WHERE EXISTS (
+                SELECT 1 FROM PropertyLayer WHERE Name = @Layer
+            )
+            AND NOT EXISTS (
+                SELECT 1 FROM LayerProperty
+                WHERE Layer = @Layer AND PropertyKey = @PropertyKey
+            )
+            """,
+            new { Layer = name, PropertyKey = key },
+            transaction);
+        transaction.Commit();
+        return inserted == 1 ? key : null;
+    }
+
+    public bool WriteLayerProperty(string layer, string propertyKey, LayerPropertyRecord row)
+    {
+        if (row is null)
+            return false;
+
+        var name = layer ?? "";
+        var current = propertyKey ?? "";
+        var next = row.PropertyKey ?? "";
+        if (name.Length == 0)
+            return false;
+
+        var renamed = !string.Equals(current, next, StringComparison.Ordinal);
+        using var connection = Open();
+        using var transaction = connection.BeginTransaction();
+        var locked = connection.QuerySingleOrDefault<long?>(
+            """
+            SELECT Locked
+            FROM LayerProperty
+            WHERE Layer = @Layer AND PropertyKey = @PropertyKey
+            """,
+            new { Layer = name, PropertyKey = current },
+            transaction);
+        if (locked is null)
+        {
+            transaction.Commit();
+            return false;
+        }
+
+        if (renamed)
+        {
+            if (locked.Value != 0)
+            {
+                transaction.Commit();
+                return false;
+            }
+
+            var taken = connection.ExecuteScalar<long>(
+                """
+                SELECT COUNT(*)
+                FROM LayerProperty
+                WHERE Layer = @Layer AND PropertyKey = @Next
+                """,
+                new { Layer = name, Next = next },
+                transaction);
+            if (taken != 0)
+            {
+                transaction.Commit();
+                return false;
+            }
+        }
+
+        var updated = connection.Execute(
+            """
+            UPDATE LayerProperty
+            SET PropertyKey = @Next,
+                ValueType = @ValueType,
+                "Group" = @Group,
+                Formula = @Formula,
+                Input = @Input,
+                InputCondition = @InputCondition,
+                Units = @Units,
+                OrderIndex = @OrderIndex,
+                Locked = @Locked,
+                FormPlacement = @FormPlacement
+            WHERE Layer = @Layer
+              AND PropertyKey = @PropertyKey
+              AND (@Renamed = 0 OR Locked = 0)
+            """,
+            new
+            {
+                Layer = name,
+                PropertyKey = current,
+                Next = next,
+                ValueType = row.ValueType ?? "",
+                Group = row.Group ?? "",
+                Formula = row.Formula ?? "",
+                Input = row.Input,
+                InputCondition = row.InputCondition ?? "",
+                Units = row.Units ?? "",
+                OrderIndex = row.OrderIndex,
+                Locked = row.Locked ? 1 : 0,
+                FormPlacement = row.FormPlacement ?? "",
+                Renamed = renamed ? 1 : 0
+            },
+            transaction);
+        transaction.Commit();
+        return updated == 1;
+    }
+
+    public bool DeleteLayerProperty(string layer, string propertyKey)
+    {
+        var name = layer ?? "";
+        if (name.Length == 0)
+            return false;
+
+        using var connection = Open();
+        var deleted = connection.Execute(
+            """
+            DELETE FROM LayerProperty
+            WHERE Layer = @Layer AND PropertyKey = @PropertyKey AND Locked = 0
+            """,
+            new { Layer = name, PropertyKey = propertyKey ?? "" });
+        return deleted == 1;
+    }
+
+    private static string NextBlankKey(HashSet<string> keys)
+    {
+        if (!keys.Contains(""))
+            return "";
+
+        var index = 1;
+        while (true)
+        {
+            var key = index.ToString(CultureInfo.InvariantCulture);
+            if (!keys.Contains(key))
+                return key;
+
+            index++;
+        }
+    }
+
+    private static LayerPropertyRecord MapLayerProperty(LayerPropertyStored row)
+    {
+        return new LayerPropertyRecord
+        {
+            PropertyKey = row.PropertyKey ?? "",
+            ValueType = row.ValueType ?? "",
+            Group = row.PropertyGroup ?? "",
+            Formula = row.Formula ?? "",
+            Input = ToLayerInt(row.Input),
+            InputCondition = row.InputCondition ?? "",
+            Units = row.Units ?? "",
+            OrderIndex = ToLayerInt(row.OrderIndex),
+            Locked = row.Locked != 0,
+            FormPlacement = row.FormPlacement ?? ""
+        };
+    }
+
+    private static int ToLayerInt(long value)
+    {
+        if (value > int.MaxValue)
+            return int.MaxValue;
+
+        if (value < int.MinValue)
+            return int.MinValue;
+
+        return (int)value;
+    }
+
+    private sealed class LayerPropertyStored
+    {
+        public string? PropertyKey { get; set; }
+
+        public string? ValueType { get; set; }
+
+        public string? PropertyGroup { get; set; }
+
+        public string? Formula { get; set; }
+
+        public long Input { get; set; }
+
+        public string? InputCondition { get; set; }
+
+        public string? Units { get; set; }
+
+        public long OrderIndex { get; set; }
+
+        public long Locked { get; set; }
+
+        public string? FormPlacement { get; set; }
     }
 }

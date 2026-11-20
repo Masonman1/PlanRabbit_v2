@@ -157,6 +157,6 @@ Preference key `custom-tool-tab` stores the last selected tab id. A missing key 
 
 ## Packet
 
-- Add a hidden Developer ribbon tab that hosts an empty layer list so the later editor has a place to land.
-- Files: src/Workbench.Editor/MainWindow.xaml, src/Workbench.Editor/MainWindow.Properties.cs, src/Workbench.Editor/Properties/DeveloperView.xaml, src/Workbench.Editor/Properties/DeveloperView.xaml.cs, files.csv, .ai/STATUS.md, .ai/HANDOFF.md
+- When a layer is selected on the Developer tab, show an editable property grid for that layer's LayerProperty rows.
+- Files: src/Workbench.Editor/Properties/DeveloperView.xaml, src/Workbench.Editor/Properties/DeveloperView.xaml.cs, src/Workbench.Editor/Properties/DeveloperView.Grid.cs, src/Workbench.Data/AppCatalog.Layers.cs, files.csv, .ai/STATUS.md, .ai/HANDOFF.md
 - Deviation: none

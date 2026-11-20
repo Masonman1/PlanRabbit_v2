@@ -9,6 +9,63 @@
             <ColumnDefinition Width="*" />
         </Grid.ColumnDefinitions>
         <ListBox x:Name="LayerList" />
-        <Grid Grid.Column="1" />
+        <Grid Grid.Column="1">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+            <StackPanel Orientation="Horizontal">
+                <Button Margin="8,8,0,8"
+                        Content="Add"
+                        Click="AddLayerPropertyClick" />
+                <Button Margin="8"
+                        Content="Delete"
+                        Click="DeleteLayerPropertyClick" />
+            </StackPanel>
+            <DataGrid x:Name="LayerPropertyGrid"
+                      Grid.Row="1"
+                      AutoGenerateColumns="False"
+                      CanUserAddRows="False"
+                      CanUserDeleteRows="False"
+                      CanUserReorderColumns="False"
+                      CanUserSortColumns="False"
+                      HeadersVisibility="Column"
+                      SelectionMode="Single"
+                      SelectionUnit="FullRow"
+                      BeginningEdit="LayerCellBeginning"
+                      CellEditEnding="LayerCellEnding">
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="PropertyKey"
+                                        Binding="{Binding PropertyKey, UpdateSourceTrigger=LostFocus}"
+                                        Width="*" />
+                    <DataGridTextColumn Header="ValueType"
+                                        Binding="{Binding ValueType, UpdateSourceTrigger=LostFocus}"
+                                        Width="Auto" />
+                    <DataGridTextColumn Header="Group"
+                                        Binding="{Binding Group, UpdateSourceTrigger=LostFocus}"
+                                        Width="Auto" />
+                    <DataGridTextColumn Header="Formula"
+                                        Binding="{Binding Formula, UpdateSourceTrigger=LostFocus}"
+                                        Width="*" />
+                    <DataGridTextColumn Header="Input"
+                                        Binding="{Binding Input, UpdateSourceTrigger=LostFocus}"
+                                        Width="Auto" />
+                    <DataGridTextColumn Header="InputCondition"
+                                        Binding="{Binding InputCondition, UpdateSourceTrigger=LostFocus}"
+                                        Width="Auto" />
+                    <DataGridTextColumn Header="Units"
+                                        Binding="{Binding Units, UpdateSourceTrigger=LostFocus}"
+                                        Width="Auto" />
+                    <DataGridTextColumn Header="OrderIndex"
+                                        Binding="{Binding OrderIndex, UpdateSourceTrigger=LostFocus}"
+                                        Width="Auto" />
+                    <DataGridCheckBoxColumn Header="Locked"
+                                            Binding="{Binding Locked, UpdateSourceTrigger=PropertyChanged}" />
+                    <DataGridTextColumn Header="FormPlacement"
+                                        Binding="{Binding FormPlacement, UpdateSourceTrigger=LostFocus}"
+                                        Width="Auto" />
+                </DataGrid.Columns>
+            </DataGrid>
+        </Grid>
     </Grid>
 </UserControl>
