@@ -308,6 +308,7 @@ public partial class MainWindow
             _propertiesReturnTab = EditorRibbon.SelectedItem;
 
         AdvancedRibbonTab.Visibility = Visibility.Visible;
+        DeveloperRibbonTab.Visibility = Visibility.Visible;
         if (ReferenceEquals(EditorRibbon.SelectedItem, AdvancedRibbonTab))
             ShowPropertySurface();
         else
