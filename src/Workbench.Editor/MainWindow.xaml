@@ -131,6 +131,14 @@
                                   Click="PropertiesReturnClick" />
                 </RibbonGroup>
             </RibbonTab>
+            <RibbonTab x:Name="DeveloperRibbonTab"
+                       Header="Developer"
+                       Visibility="Collapsed">
+                <RibbonGroup Header="Properties">
+                    <RibbonButton Label="Return"
+                                  Click="PropertiesReturnClick" />
+                </RibbonGroup>
+            </RibbonTab>
         </Ribbon>
         <StackPanel x:Name="PageBanner"
                     DockPanel.Dock="Top"

@@ -33,6 +33,8 @@ public partial class MainWindow
 
     private FormBuilderView? _formBuilderView;
 
+    private DeveloperView? _developerView;
+
     private bool _propertiesHooked;
 
     private bool _formBagHeld;
@@ -51,12 +53,14 @@ public partial class MainWindow
         _propertiesHooked = true;
         _advancedView = new AdvancedView { Visibility = Visibility.Collapsed };
         _formBuilderView = new FormBuilderView { Visibility = Visibility.Collapsed };
+        _developerView = new DeveloperView { Visibility = Visibility.Collapsed };
         EnsureFormLayout();
         EditorRibbon.SelectionChanged += PropertiesRibbonChanged;
         if (WorkbenchBody.Parent is Grid host)
         {
             host.Children.Add(_advancedView);
             host.Children.Add(_formBuilderView);
+            host.Children.Add(_developerView);
         }
     }
 
@@ -131,6 +135,7 @@ public partial class MainWindow
 
         AdvancedRibbonTab.Visibility = Visibility.Collapsed;
         FormBuilderRibbonTab.Visibility = Visibility.Collapsed;
+        DeveloperRibbonTab.Visibility = Visibility.Collapsed;
         _propertiesReturnTab = null;
     }
 
@@ -274,6 +279,7 @@ public partial class MainWindow
 
         AdvancedRibbonTab.Visibility = Visibility.Visible;
         FormBuilderRibbonTab.Visibility = Visibility.Visible;
+        DeveloperRibbonTab.Visibility = Visibility.Visible;
     }
 
     internal void HoldFormBag(FormBagKind kind)
@@ -319,14 +325,16 @@ public partial class MainWindow
 
     private void ShowPropertySurface()
     {
-        if (_advancedView is null || _formBuilderView is null)
+        if (_advancedView is null || _formBuilderView is null || _developerView is null)
             return;
 
         var advanced = ReferenceEquals(EditorRibbon.SelectedItem, AdvancedRibbonTab);
         var formBuilder = ReferenceEquals(EditorRibbon.SelectedItem, FormBuilderRibbonTab);
+        var developer = ReferenceEquals(EditorRibbon.SelectedItem, DeveloperRibbonTab);
         _advancedView.Visibility = advanced ? Visibility.Visible : Visibility.Collapsed;
         _formBuilderView.Visibility = formBuilder ? Visibility.Visible : Visibility.Collapsed;
-        if (!advanced && !formBuilder)
+        _developerView.Visibility = developer ? Visibility.Visible : Visibility.Collapsed;
+        if (!advanced && !formBuilder && !developer)
         {
             _openFormBag = null;
             return;
@@ -334,6 +342,9 @@ public partial class MainWindow
 
         WorkbenchBody.Visibility = Visibility.Collapsed;
         TemplateTabs.Visibility = Visibility.Collapsed;
+        if (developer)
+            return;
+
         if (advanced && _openFormBag is not null)
         {
             _advancedView.Reload(_openFormBag.Keys, RowsFor(_openFormBag));
@@ -449,7 +460,8 @@ public partial class MainWindow
     private bool IsPropertyTab(object? item)
     {
         return ReferenceEquals(item, AdvancedRibbonTab)
-            || ReferenceEquals(item, FormBuilderRibbonTab);
+            || ReferenceEquals(item, FormBuilderRibbonTab)
+            || ReferenceEquals(item, DeveloperRibbonTab);
     }
 
     private void SaveFormLayout()
