@@ -1,4 +1,4 @@
-Last completed: Advanced upper right panel restored
+Last completed: PlanSwift Data folder scanned (compact)
 Next allowed: wait for Jim
-Files: src/Workbench.Editor/Properties/AdvancedView.xaml, src/Workbench.Editor/Properties/AdvancedView.xaml.cs, files.csv, .ai/STATUS.md, .ai/HANDOFF.md
+Files: planswift-data-scan.csv, files.csv, .ai/STATUS.md, .ai/HANDOFF.md
 Deviation: none

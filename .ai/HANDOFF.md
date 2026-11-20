@@ -157,6 +157,6 @@ Preference key `custom-tool-tab` stores the last selected tab id. A missing key 
 
 ## Packet
 
-- Restore the upper right panel on Advanced so a selected property shows Type (and Label / Value) above the Formula editor.
-- Files: src/Workbench.Editor/Properties/AdvancedView.xaml, src/Workbench.Editor/Properties/AdvancedView.xaml.cs, files.csv, .ai/STATUS.md, .ai/HANDOFF.md
+- Produce a compact inventory of PlanSwift Data folder inheritance layers and property definitions.
+- Files: planswift-data-scan.csv, files.csv, .ai/STATUS.md, .ai/HANDOFF.md
 - Deviation: none
