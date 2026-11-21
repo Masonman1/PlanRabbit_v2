@@ -19,7 +19,6 @@ public partial class AdvancedTree
 
     private void ApplyColumns()
     {
-        PropertyTree.Columns.Add(Text("Name", "Name", true, 180));
         PropertyTree.Columns.Add(Text("Label", "Label", true, 140));
         PropertyTree.Columns.Add(Text("Type", "ValueType", true, 100));
         PropertyTree.Columns.Add(Text("Formula", "Formula", true, 180));
@@ -101,9 +100,8 @@ public partial class AdvancedTree
     {
         switch (map)
         {
-            case "Name":
-                return CommitName(node, origin);
             case "Label":
+                return CommitLabel(node, origin);
             case "ValueType":
                 return CommitKey(node);
             case "Formula":
@@ -155,35 +153,78 @@ public partial class AdvancedTree
         _lockQuiet--;
     }
 
-    private bool CommitName(PropertyNode node, string origin)
+    private bool CommitLabel(PropertyNode node, string origin)
     {
-        var next = (node.Name ?? "").Trim();
-        if (next.Length == 0 || string.Equals(next, origin, StringComparison.Ordinal))
+        var next = (node.Label ?? "").Trim();
+        if (next.Length == 0)
         {
-            node.Name = origin;
+            node.Label = origin;
+            MessageBox.Show(Window.GetWindow(this), "A label is required.", "Advanced");
             return true;
         }
 
-        var saved = node.IsCategory
-            ? Catalog(() => new AppCatalog().RenameCategory(origin, next))
-            : Catalog(() => new AppCatalog().RenameField(node.Key, next));
-        if (!saved)
+        if (string.Equals(next, origin, StringComparison.Ordinal))
         {
-            node.Name = origin;
-            MessageBox.Show(Window.GetWindow(this), "That name is already used.", "Advanced");
+            node.Label = next;
             return true;
         }
 
-        node.Name = next;
-        if (node.IsCategory)
+        if (LabelTaken(next, node.Key))
         {
-            RefreshView();
-            Load("c:" + next);
+            node.Label = origin;
+            MessageBox.Show(Window.GetWindow(this), "That label is already used.", "Advanced");
             return true;
         }
 
-        Push(node);
-        return true;
+        node.Label = next;
+        return CommitKey(node);
+    }
+
+    private bool LabelTaken(string label, string exceptKey)
+    {
+        try
+        {
+            return FindLabel(label, exceptKey);
+        }
+        catch (Exception error) when (CatalogFault(error))
+        {
+            return true;
+        }
+    }
+
+    private static bool FindLabel(string label, string exceptKey)
+    {
+        var byKey = new Dictionary<string, string>(StringComparer.Ordinal);
+        foreach (var row in new AppCatalog().LoadPropertyKeys())
+        {
+            if (row is null || string.IsNullOrEmpty(row.Key))
+                continue;
+
+            byKey[row.Key] = row.Label ?? "";
+        }
+
+        foreach (var pair in byKey)
+        {
+            if (string.Equals(pair.Key, exceptKey, StringComparison.Ordinal))
+                continue;
+
+            if (string.Equals(pair.Value.Trim(), label, StringComparison.Ordinal))
+                return true;
+        }
+
+        foreach (var field in new AppCatalog().ReadCategoryGrid().Fields)
+        {
+            if (string.IsNullOrEmpty(field.Key) || string.Equals(field.Key, exceptKey, StringComparison.Ordinal))
+                continue;
+
+            if (byKey.ContainsKey(field.Key))
+                continue;
+
+            if (string.Equals((field.Name ?? "").Trim(), label, StringComparison.Ordinal))
+                return true;
+        }
+
+        return false;
     }
 
     private bool CommitKey(PropertyNode node)
@@ -255,9 +296,6 @@ public partial class AdvancedTree
         if (map == "Locked")
             return true;
 
-        if (map == "Name")
-            return node.CanRename;
-
         if (node.IsCategory)
             return false;
 
@@ -274,7 +312,6 @@ public partial class AdvancedTree
     {
         return map switch
         {
-            "Name" => node.Name ?? "",
             "Label" => node.Label ?? "",
             "ValueType" => node.ValueType ?? "",
             "Formula" => node.Formula ?? "",
@@ -289,9 +326,6 @@ public partial class AdvancedTree
     {
         switch (map)
         {
-            case "Name":
-                node.Name = value;
-                break;
             case "Label":
                 node.Label = value;
                 break;

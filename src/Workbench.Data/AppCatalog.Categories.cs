@@ -1,5 +1,6 @@
 using Dapper;
 using Microsoft.Data.Sqlite;
+using Workbench.Domain;
 
 namespace Workbench.Data;
 
@@ -194,6 +195,81 @@ public partial class AppCatalog
             transaction);
         transaction.Commit();
         return added == 1;
+    }
+
+    public bool AddProperty(string category, string label)
+    {
+        var group = (category ?? "").Trim();
+        var trimmed = (label ?? "").Trim();
+        if (group.Length == 0 || trimmed.Length == 0)
+            return false;
+
+        var key = Guid.NewGuid().ToString();
+        using var connection = Open();
+        EnsureCategories(connection);
+        using var transaction = connection.BeginTransaction();
+        SeedCategories(connection, transaction);
+        var known = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var row in connection.Query<PropertyKey>(
+            "SELECT Key, Label, ValueType, Unit FROM PropertyKey",
+            transaction: transaction))
+        {
+            if (string.IsNullOrEmpty(row.Key))
+                continue;
+
+            known.Add(row.Key);
+            if (string.Equals((row.Label ?? "").Trim(), trimmed, StringComparison.Ordinal))
+            {
+                transaction.Commit();
+                return false;
+            }
+        }
+
+        foreach (var row in connection.Query<FieldStored>(
+            """
+            SELECT Key, Category, Name, InputUnit, OutputUnit, Locked, JobLevel
+            FROM PropertyField
+            """,
+            transaction: transaction))
+        {
+            if (string.IsNullOrEmpty(row.Key) || known.Contains(row.Key))
+                continue;
+
+            if (string.Equals((row.Name ?? "").Trim(), trimmed, StringComparison.Ordinal))
+            {
+                transaction.Commit();
+                return false;
+            }
+        }
+
+        var added = connection.Execute(
+            """
+            INSERT INTO PropertyField (Key, Category, Name, InputUnit, OutputUnit, Locked, JobLevel)
+            SELECT @Key, @Category, @Name, '', '', 0, 0
+            WHERE EXISTS (
+                SELECT 1 FROM PropertyCategory WHERE Name = @Category
+            )
+            AND NOT EXISTS (
+                SELECT 1 FROM PropertyField WHERE Key = @Key
+            )
+            """,
+            new { Key = key, Category = group, Name = trimmed },
+            transaction);
+        if (added != 1)
+        {
+            transaction.Commit();
+            return false;
+        }
+
+        connection.Execute(
+            """
+            INSERT INTO PropertyKey (Key, Label, ValueType, Unit)
+            VALUES (@Key, @Label, '', '')
+            """,
+            new { Key = key, Label = trimmed },
+            transaction);
+        transaction.Commit();
+        return true;
     }
 
     public bool RenameField(string key, string name)
