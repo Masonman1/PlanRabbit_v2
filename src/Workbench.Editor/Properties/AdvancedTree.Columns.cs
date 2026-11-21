@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Windows;
 using System.Windows.Threading;
 using Syncfusion.UI.Xaml.Grid;
@@ -37,6 +38,50 @@ public partial class AdvancedTree
         PropertyTree.CurrentCellBeginEdit += CellBegin;
         PropertyTree.CurrentCellEndEdit += CellEnd;
         PropertyTree.CurrentCellValueChanged += CellValueChanged;
+        PropertyTree.CellDoubleTapped += FormulaDoubleClick;
+    }
+
+    private void FormulaDoubleClick(object? sender, TreeGridCellDoubleTappedEventArgs e)
+    {
+        if (!string.Equals(e.Column?.MappingName, "Formula", StringComparison.Ordinal))
+            return;
+
+        if (e.Node?.Item is not PropertyNode node || node.IsCategory)
+            return;
+
+        var origin = node.Formula ?? "";
+        if (!FormulaEditor.TryEdit(
+                Window.GetWindow(this),
+                node.Label ?? "",
+                origin,
+                text => FormulaResult(node, text),
+                out var next))
+            return;
+
+        if (string.Equals(next, origin, StringComparison.Ordinal))
+            return;
+
+        node.Formula = next;
+        if (!CommitFormula(node))
+        {
+            node.Formula = origin;
+            node.Result = DisplayResult(node);
+            return;
+        }
+
+        foreach (var row in _properties)
+            row.Result = DisplayResult(row);
+    }
+
+    private string FormulaResult(PropertyNode node, string formula)
+    {
+        if (TryEvaluate(formula, out var result))
+            return result.ToString("0.########", CultureInfo.InvariantCulture);
+
+        if (string.Equals(node.Key, AppCatalog.LinearTotalKey, StringComparison.Ordinal))
+            return "0";
+
+        return "";
     }
 
     private static TreeGridTextColumn Text(string header, string map, bool edit, double width)
@@ -89,11 +134,7 @@ public partial class AdvancedTree
             return;
 
         if (!Commit(node, map, origin))
-        {
             Write(node, map, origin);
-            if (map == "Formula")
-                node.Result = DisplayResult(node);
-        }
     }
 
     private bool Commit(PropertyNode node, string map, string origin)
@@ -104,8 +145,6 @@ public partial class AdvancedTree
                 return CommitLabel(node, origin);
             case "ValueType":
                 return CommitKey(node);
-            case "Formula":
-                return CommitFormula(node);
             case "InputUnit":
             case "OutputUnit":
                 return CommitUnits(node);
@@ -316,7 +355,7 @@ public partial class AdvancedTree
         if (node.IsCategory)
             return false;
 
-        return map is "Label" or "ValueType" or "Formula" or "InputUnit" or "OutputUnit";
+        return map is "Label" or "ValueType" or "InputUnit" or "OutputUnit";
     }
 
     private PropertyNode? NodeAt(int rowIndex)
@@ -331,7 +370,6 @@ public partial class AdvancedTree
         {
             "Label" => node.Label ?? "",
             "ValueType" => node.ValueType ?? "",
-            "Formula" => node.Formula ?? "",
             "InputUnit" => node.InputUnit ?? "",
             "OutputUnit" => node.OutputUnit ?? "",
             "Locked" => node.Locked ? "1" : "0",
@@ -348,9 +386,6 @@ public partial class AdvancedTree
                 break;
             case "ValueType":
                 node.ValueType = value;
-                break;
-            case "Formula":
-                node.Formula = value;
                 break;
             case "InputUnit":
                 node.InputUnit = value;

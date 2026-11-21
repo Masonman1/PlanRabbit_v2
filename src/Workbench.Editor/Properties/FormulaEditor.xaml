@@ -1,0 +1,38 @@
+<Window x:Class="Workbench.Editor.FormulaEditor"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title=""
+        Width="440"
+        SizeToContent="Height"
+        ResizeMode="NoResize"
+        ShowInTaskbar="False"
+        WindowStartupLocation="CenterOwner">
+    <Grid Margin="12">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+        <TextBox x:Name="FormulaBox"
+                 MinHeight="24"
+                 VerticalContentAlignment="Center"
+                 TextChanged="FormulaChanged" />
+        <TextBlock x:Name="ResultLine"
+                   Grid.Row="1"
+                   Margin="0,8,0,0"
+                   Text="Result" />
+        <StackPanel Grid.Row="2"
+                    Margin="0,12,0,0"
+                    Orientation="Horizontal"
+                    HorizontalAlignment="Right">
+            <Button Width="80"
+                    Margin="0,0,8,0"
+                    Content="OK"
+                    IsDefault="True"
+                    Click="AcceptClick" />
+            <Button Width="80"
+                    Content="Cancel"
+                    IsCancel="True" />
+        </StackPanel>
+    </Grid>
+</Window>

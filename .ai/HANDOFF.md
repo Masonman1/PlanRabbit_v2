@@ -157,6 +157,6 @@ Preference key `custom-tool-tab` stores the last selected tab id. A missing key 
 
 ## Packet
 
-- RoundUp and RoundDown are available in formulas.
-- Files: src/Workbench.Editor/Properties/FormulaEvaluator.cs, .ai/STATUS.md, .ai/HANDOFF.md
+- Double-click on a Formula cell opens the formula editor dialog.
+- Files: src/Workbench.Editor/Properties/FormulaEditor.xaml, src/Workbench.Editor/Properties/FormulaEditor.xaml.cs, src/Workbench.Editor/Properties/AdvancedTree.Columns.cs, files.csv, .ai/STATUS.md, .ai/HANDOFF.md
 - Deviation: none

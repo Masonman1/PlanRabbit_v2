@@ -207,7 +207,7 @@ src/Workbench.Editor/Paste/SheetView.GeometryPasteNew.cs,55,1481,GeometryStore.W
 src/Workbench.Editor/Paste/SheetView.GeometryPastePage.cs,83,2017,GeometryPaste,Changing pages leaves the paste armed and the placed copy uses the open page,1,SheetView
 src/Workbench.Editor/Paste/SheetView.GeometryPasteSame.cs,37,988,GeometryStore.WriteSection,Same-instance paste adds the copied sections under the source instance and does not copy the bag,1,SheetView
 src/Workbench.Editor/Paste/SheetView.PasteLoop.cs,41,1024,PasteLoop,,1,SheetView
-src/Workbench.Editor/Properties/AdvancedTree.Columns.cs,366,10538,Advanced tree,,1,
+src/Workbench.Editor/Properties/AdvancedTree.Columns.cs,401,11223,Advanced tree,,1,
 src/Workbench.Editor/Properties/AdvancedTree.Toolbar.cs,116,3222,Advanced tree,,1,
 src/Workbench.Editor/Properties/AdvancedTree.xaml,30,1418,Advanced tree,,1,
 src/Workbench.Editor/Properties/AdvancedTree.xaml.cs,592,15275,Advanced tree,,1,
@@ -223,7 +223,9 @@ src/Workbench.Editor/Properties/FormDialog.xaml,24,826,Form,,1,
 src/Workbench.Editor/Properties/FormDialog.xaml.cs,294,8192,Form,Edits the five scaffolding properties,1,
 src/Workbench.Editor/Properties/FormFields.cs,1593,45880,Form fields,,1,
 src/Workbench.Editor/Properties/FormOpener.cs,142,3637,Form open,,1,
-src/Workbench.Editor/Properties/FormulaEvaluator.cs,890,22864,Formula evaluator,,1,
+src/Workbench.Editor/Properties/FormulaEditor.xaml,38,1384,Formula editor,,1,
+src/Workbench.Editor/Properties/FormulaEditor.xaml.cs,72,1754,Formula editor,,1,
+src/Workbench.Editor/Properties/FormulaEvaluator.cs,884,22703,Formula evaluator,,1,
 src/Workbench.Editor/Properties/InstancePrimitives.cs,34,861,Geometry primitives,,1,
 src/Workbench.Editor/Properties/InstanceSheet.Length.cs,39,780,GeometryBag,The first row of the instance sheet is Length; its value and formula are blank and cannot be edited; its result is the stored length,1,
 src/Workbench.Editor/Properties/InstanceSheet.Save.cs,12,241,GeometryBag,Save writes the bag values only; it does not write the catalog and does not change the section points or edges,1,
