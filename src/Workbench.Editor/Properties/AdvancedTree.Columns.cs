@@ -35,6 +35,8 @@ public partial class AdvancedTree
             Width = 70
         });
         PropertyTree.Columns.Add(Text("Result", "Result", false, 90));
+        PropertyTree.CurrentCellBeginEdit += CellBegin;
+        PropertyTree.CurrentCellEndEdit += CellEnd;
         PropertyTree.CurrentCellValueChanged += CellValueChanged;
     }
 

@@ -20,8 +20,6 @@
                            SelectionMode="Single"
                            AutoExpandMode="AllNodesExpanded"
                            ChildPropertyName="Children"
-                           CurrentCellBeginEdit="CellBegin"
-                           CurrentCellEndEdit="CellEnd"
                            SelectionChanged="NodeSelected" />
     </DockPanel>
 </UserControl>

@@ -157,6 +157,6 @@ Preference key `custom-tool-tab` stores the last selected tab id. A missing key 
 
 ## Packet
 
-- Formulas can reference !LinearTotal, !PointCount, and !SegmentCount for the open instance.
-- Files: src/Workbench.Editor/Properties/InstancePrimitives.cs, src/Workbench.Editor/Properties/AdvancedTree.xaml.cs, files.csv, .ai/STATUS.md, .ai/HANDOFF.md
+- Formula column edits persist and Result re-evaluates so formulas can be tested with primitives and custom properties.
+- Files: src/Workbench.Editor/Properties/AdvancedTree.xaml, src/Workbench.Editor/Properties/AdvancedTree.Columns.cs, .ai/STATUS.md, .ai/HANDOFF.md
 - Deviation: none
