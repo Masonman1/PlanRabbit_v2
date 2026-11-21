@@ -415,6 +415,82 @@ public partial class AppCatalog
         transaction.Commit();
     }
 
+    public void RewriteLabel(string previous, string next)
+    {
+        var oldName = previous ?? "";
+        var newName = next ?? "";
+        if (oldName.Length == 0 || newName.Length == 0)
+            return;
+
+        if (string.Equals(oldName, newName, StringComparison.Ordinal))
+            return;
+
+        if (oldName[0] == '!' || oldName[0] == '_')
+            return;
+
+        using var connection = Open();
+        using var transaction = connection.BeginTransaction();
+        var rows = connection.Query<Definition>(
+            "SELECT Key, Kind, Expression FROM Definition",
+            transaction: transaction).ToList();
+        foreach (var row in rows)
+        {
+            if (string.IsNullOrEmpty(row.Key))
+                continue;
+
+            var rewritten = Replace(row.Expression ?? "");
+            if (string.Equals(rewritten, row.Expression ?? "", StringComparison.Ordinal))
+                continue;
+
+            connection.Execute(
+                """
+                UPDATE Definition
+                SET Expression = @Expression
+                WHERE Key = @Key AND Kind = @Kind
+                """,
+                new { row.Key, row.Kind, Expression = rewritten },
+                transaction);
+        }
+
+        transaction.Commit();
+
+        string Replace(string expression)
+        {
+            var builder = new System.Text.StringBuilder(expression.Length);
+            var cursor = 0;
+            while (cursor < expression.Length)
+            {
+                var found = expression.IndexOf(oldName, cursor, StringComparison.Ordinal);
+                if (found < 0)
+                {
+                    builder.Append(expression, cursor, expression.Length - cursor);
+                    break;
+                }
+
+                var before = found == 0 ? '\0' : expression[found - 1];
+                var afterAt = found + oldName.Length;
+                var after = afterAt >= expression.Length ? '\0' : expression[afterAt];
+                if (IsNamePart(before) || before == '!' || IsNamePart(after))
+                {
+                    builder.Append(expression, cursor, found - cursor + 1);
+                    cursor = found + 1;
+                    continue;
+                }
+
+                builder.Append(expression, cursor, found - cursor);
+                builder.Append(newName);
+                cursor = afterAt;
+            }
+
+            return builder.ToString();
+        }
+
+        static bool IsNamePart(char letter)
+        {
+            return letter == '_' || char.IsLetter(letter) || char.IsDigit(letter);
+        }
+    }
+
     private static void EnsureCategories(SqliteConnection connection)
     {
         connection.Execute(

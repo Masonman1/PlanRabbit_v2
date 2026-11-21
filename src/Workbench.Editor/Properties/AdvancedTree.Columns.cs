@@ -177,7 +177,24 @@ public partial class AdvancedTree
         }
 
         node.Label = next;
-        return CommitKey(node);
+        if (!CommitKey(node))
+            return false;
+
+        if (Catalog(() =>
+            {
+                new AppCatalog().RewriteLabel(origin, next);
+                return true;
+            }))
+        {
+            var formulas = ReadFormulas();
+            foreach (var row in _properties)
+            {
+                if (formulas.TryGetValue(row.Key, out var expression))
+                    row.Formula = expression;
+            }
+        }
+
+        return true;
     }
 
     private bool LabelTaken(string label, string exceptKey)

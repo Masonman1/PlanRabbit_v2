@@ -157,6 +157,6 @@ Preference key `custom-tool-tab` stores the last selected tab id. A missing key 
 
 ## Packet
 
-- Label is the unique display name. Key is a GUID generated on create. The Name column is dropped.
-- Files: src/Workbench.Editor/Properties/AdvancedTree.xaml, src/Workbench.Editor/Properties/AdvancedTree.Columns.cs, src/Workbench.Editor/Properties/AdvancedTree.Toolbar.cs, src/Workbench.Data/AppCatalog.Categories.cs, files.csv, .ai/STATUS.md, .ai/HANDOFF.md
+- Renaming a Label rewrites formulas that use the old Label.
+- Files: src/Workbench.Editor/Properties/AdvancedTree.Columns.cs, src/Workbench.Data/AppCatalog.Categories.cs, .ai/STATUS.md, .ai/HANDOFF.md
 - Deviation: none
