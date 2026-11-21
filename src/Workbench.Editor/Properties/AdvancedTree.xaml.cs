@@ -414,14 +414,16 @@ public partial class AdvancedTree : UserControl
 
     private double? Lookup(string name)
     {
-        if (name.StartsWith("!", StringComparison.Ordinal))
-            return InstancePrimitives.Value(name);
+        var wanted = name.Trim();
+        if (wanted.StartsWith("!", StringComparison.Ordinal))
+            return InstancePrimitives.Value(wanted);
 
         PropertyNode? match = null;
         foreach (var node in _properties)
         {
-            if (!string.Equals(node.Name, name, StringComparison.Ordinal)
-                && !string.Equals(node.Key, name, StringComparison.Ordinal))
+            if (!string.Equals((node.Label ?? "").Trim(), wanted, StringComparison.Ordinal)
+                && !string.Equals((node.Name ?? "").Trim(), wanted, StringComparison.Ordinal)
+                && !string.Equals((node.Key ?? "").Trim(), wanted, StringComparison.Ordinal))
                 continue;
 
             match = node;
@@ -609,7 +611,7 @@ public partial class AdvancedTree : UserControl
             if (IsNumberStart(current))
                 return TryNumber(out value);
 
-            if (current == '!' || IsKeyStart(current))
+            if (current == '[' || current == '!' || IsKeyStart(current))
                 return TryName(out value);
 
             return false;
@@ -648,11 +650,14 @@ public partial class AdvancedTree : UserControl
         private bool TryName(out double value)
         {
             var start = _index;
-            _index++;
-            while (_index < _text.Length && (IsKeyStart(_text[_index]) || char.IsDigit(_text[_index])))
-                _index++;
+            if (!TakeName())
+            {
+                value = 0;
+                return false;
+            }
 
-            var found = _lookup(_text[start.._index]);
+            var name = _text[start.._index].Replace("[", "").Replace("]", "");
+            var found = _lookup(name);
             if (found is null)
             {
                 value = 0;
@@ -661,6 +666,61 @@ public partial class AdvancedTree : UserControl
 
             value = found.Value;
             return true;
+        }
+
+        private bool TakeName()
+        {
+            var mark = _index;
+            SkipBrackets();
+            if (!TakeWord())
+            {
+                _index = mark;
+                return false;
+            }
+
+            while (true)
+            {
+                var word = _index;
+                var spaced = false;
+                while (_index < _text.Length && _text[_index] == ' ')
+                {
+                    _index++;
+                    spaced = true;
+                }
+
+                SkipBrackets();
+                if (!spaced || !TakeWord())
+                {
+                    _index = word;
+                    break;
+                }
+            }
+
+            SkipBrackets();
+            return true;
+        }
+
+        private void SkipBrackets()
+        {
+            while (_index < _text.Length && (_text[_index] == '[' || _text[_index] == ']'))
+                _index++;
+        }
+
+        private bool TakeWord()
+        {
+            if (_index >= _text.Length || !IsNameChar(_text[_index]))
+                return false;
+
+            _index++;
+            while (_index < _text.Length && IsNameChar(_text[_index]))
+                _index++;
+
+            return true;
+        }
+
+        private static bool IsNameChar(char letter)
+        {
+            return letter == '!' || letter == '_' || char.IsLetter(letter) || char.IsDigit(letter);
         }
 
         private bool IsNumberStart(char current)

@@ -157,6 +157,6 @@ Preference key `custom-tool-tab` stores the last selected tab id. A missing key 
 
 ## Packet
 
-- Renaming a Label rewrites formulas that use the old Label.
-- Files: src/Workbench.Editor/Properties/AdvancedTree.Columns.cs, src/Workbench.Data/AppCatalog.Categories.cs, .ai/STATUS.md, .ai/HANDOFF.md
+- Takeoff formula Linear Total evaluates to the Linear Total Result.
+- Files: src/Workbench.Editor/Properties/AdvancedTree.xaml.cs, .ai/STATUS.md, .ai/HANDOFF.md
 - Deviation: none

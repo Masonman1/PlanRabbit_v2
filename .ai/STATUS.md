@@ -1,4 +1,4 @@
-Last completed: Label rename rewrites formulas
+Last completed: Formulas resolve Labels with spaces
 Next allowed: wait for Jim
-Files: src/Workbench.Editor/Properties/AdvancedTree.Columns.cs, src/Workbench.Data/AppCatalog.Categories.cs, .ai/STATUS.md, .ai/HANDOFF.md
+Files: src/Workbench.Editor/Properties/AdvancedTree.xaml.cs, .ai/STATUS.md, .ai/HANDOFF.md
 Deviation: none
