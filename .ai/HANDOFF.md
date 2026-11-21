@@ -157,6 +157,6 @@ Preference key `custom-tool-tab` stores the last selected tab id. A missing key 
 
 ## Packet
 
-- Move the remaining editors into the Advanced tree columns and remove the right panel. Lock writes.
-- Files: src/Workbench.Editor/Properties/AdvancedTree.xaml, src/Workbench.Editor/Properties/AdvancedTree.xaml.cs, src/Workbench.Editor/Properties/AdvancedTree.Columns.cs, src/Workbench.Editor/Properties/AdvancedTree.Toolbar.cs, src/Workbench.Editor/MainWindow.Properties.cs, src/Workbench.Data/AppCatalog.Categories.cs, files.csv, .ai/STATUS.md, .ai/HANDOFF.md
+- Retire AdvancedView so AdvancedTree is the sole Advanced surface.
+- Files: src/Workbench.Editor/Properties/AdvancedView.xaml, src/Workbench.Editor/Properties/AdvancedView.xaml.cs, src/Workbench.Editor/Properties/AdvancedView.Filter.cs, src/Workbench.Editor/Properties/AdvancedTree.xaml.cs, files.csv, .ai/STATUS.md, .ai/HANDOFF.md
 - Deviation: none

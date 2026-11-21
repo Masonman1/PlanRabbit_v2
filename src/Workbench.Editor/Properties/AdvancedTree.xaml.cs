@@ -240,86 +240,27 @@ public partial class AdvancedTree : UserControl
         view.Reload(_keys, _bag);
     }
 
-    private AdvancedView? PanelView()
+    private AdvancedTree? PanelView()
     {
-        if (Parent is not Panel panel)
-            return null;
-
-        foreach (var child in panel.Children)
-        {
-            if (child is AdvancedView view)
-                return view;
-        }
-
         return null;
     }
 
-    private static bool QuietList(AdvancedView view)
+    private static bool QuietList(AdvancedTree view)
     {
-        view.PropertyGrid.IsHitTestVisible = false;
-        view.PropertyGrid.Focusable = false;
-        view.PropertyGrid.IsTabStop = false;
-        if (VisualTreeHelper.GetChildrenCount(view) == 0)
-            return false;
-
-        if (VisualTreeHelper.GetChild(view, 0) is not Grid root)
-            return false;
-
-        var quieted = false;
-        foreach (var child in root.Children)
-        {
-            if (child is not DockPanel dock)
-                continue;
-
-            dock.IsHitTestVisible = false;
-            KeyboardNavigation.SetTabNavigation(dock, KeyboardNavigationMode.None);
-            KeyboardNavigation.SetControlTabNavigation(dock, KeyboardNavigationMode.None);
-            quieted = true;
-        }
-
-        return quieted;
+        return false;
     }
 
-    private static double PanelWidth(AdvancedView view)
+    private static double PanelWidth(AdvancedTree view)
     {
-        if (VisualTreeHelper.GetChildrenCount(view) == 0)
-            return 225;
-
-        if (VisualTreeHelper.GetChild(view, 0) is not Grid root || root.ColumnDefinitions.Count < 3)
-            return 225;
-
-        var width = root.ColumnDefinitions[1].ActualWidth + root.ColumnDefinitions[2].ActualWidth;
-        return width > 1 ? width : 225;
+        return 0;
     }
 
-    private static void Select(AdvancedView view, object? match)
+    private static void Select(AdvancedTree view, object? match)
     {
-        if (ReferenceEquals(view.PropertyGrid.SelectedItem, match))
-            view.PropertyGrid.SelectedItem = null;
-
-        view.PropertyGrid.SelectedItem = match;
     }
 
-    private static object? Match(AdvancedView view, PropertyNode? node)
+    private static object? Match(AdvancedTree view, PropertyNode? node)
     {
-        if (node is null)
-            return null;
-
-        foreach (var item in view.PropertyGrid.Items)
-        {
-            var type = item.GetType();
-            var category = type.GetProperty("IsCategory")?.GetValue(item) is true;
-            if (node.IsCategory)
-            {
-                if (category && Text(type, item, "Name") == node.Name)
-                    return item;
-            }
-            else if (!category && Text(type, item, "Key") == node.Key)
-            {
-                return item;
-            }
-        }
-
         return null;
     }
 
