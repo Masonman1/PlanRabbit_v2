@@ -412,6 +412,9 @@ public partial class AdvancedTree : UserControl
 
     private double? Lookup(string name)
     {
+        if (name.StartsWith("!", StringComparison.Ordinal))
+            return InstancePrimitives.Value(name);
+
         foreach (var node in _properties)
         {
             if (!string.Equals(node.Key, name, StringComparison.Ordinal))
@@ -585,7 +588,7 @@ public partial class AdvancedTree : UserControl
             if (IsNumberStart(current))
                 return TryNumber(out value);
 
-            if (IsKeyStart(current))
+            if (current == '!' || IsKeyStart(current))
                 return TryName(out value);
 
             return false;

@@ -157,6 +157,6 @@ Preference key `custom-tool-tab` stores the last selected tab id. A missing key 
 
 ## Packet
 
-- Retire AdvancedView so AdvancedTree is the sole Advanced surface.
-- Files: src/Workbench.Editor/Properties/AdvancedView.xaml, src/Workbench.Editor/Properties/AdvancedView.xaml.cs, src/Workbench.Editor/Properties/AdvancedView.Filter.cs, src/Workbench.Editor/Properties/AdvancedTree.xaml.cs, files.csv, .ai/STATUS.md, .ai/HANDOFF.md
+- Formulas can reference !LinearTotal, !PointCount, and !SegmentCount for the open instance.
+- Files: src/Workbench.Editor/Properties/InstancePrimitives.cs, src/Workbench.Editor/Properties/AdvancedTree.xaml.cs, files.csv, .ai/STATUS.md, .ai/HANDOFF.md
 - Deviation: none
