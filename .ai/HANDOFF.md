@@ -157,6 +157,6 @@ Preference key `custom-tool-tab` stores the last selected tab id. A missing key 
 
 ## Packet
 
-- Compose clears the previous PropertyField rows and writes only the Linear composition so Advanced shows only Base + Takeoff + Linear.
-- Files: src/Workbench.Data/AppCatalog.Layers.cs, .ai/STATUS.md, .ai/HANDOFF.md
+- Advanced shows only the properties that belong to the open tool.
+- Files: src/Workbench.Editor/Properties/AdvancedView.xaml.cs, src/Workbench.Editor/Properties/AdvancedView.Filter.cs, files.csv, .ai/STATUS.md, .ai/HANDOFF.md
 - Deviation: none

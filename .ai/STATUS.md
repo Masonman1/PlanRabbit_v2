@@ -1,4 +1,4 @@
-Last completed: Compose clears previous properties
+Last completed: Advanced filters by the open tool bag
 Next allowed: wait for Jim
-Files: src/Workbench.Data/AppCatalog.Layers.cs, .ai/STATUS.md, .ai/HANDOFF.md
+Files: src/Workbench.Editor/Properties/AdvancedView.xaml.cs, src/Workbench.Editor/Properties/AdvancedView.Filter.cs, files.csv, .ai/STATUS.md, .ai/HANDOFF.md
 Deviation: none

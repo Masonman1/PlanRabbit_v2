@@ -389,6 +389,7 @@ public partial class AdvancedView : UserControl
             }
         }
 
+        ApplyBagFilter();
         GridRow? match = null;
         if (!string.IsNullOrEmpty(token))
         {
