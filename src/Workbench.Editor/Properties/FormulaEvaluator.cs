@@ -451,18 +451,12 @@ internal static class FormulaEvaluator
                 return Math.Round(value, MidpointRounding.AwayFromZero);
 
             if (name == "RoundUp")
-                return AwayFromZero(value);
+                return Math.Ceiling(value);
+
+            if (name == "RoundDown")
+                return Math.Floor(value);
 
             return Math.Truncate(value);
-        }
-
-        private static double AwayFromZero(double value)
-        {
-            var whole = Math.Truncate(value);
-            if (value == whole)
-                return whole;
-
-            return value > 0 ? whole + 1 : whole - 1;
         }
 
         private bool TryParentSame(out Func<double> evaluate)

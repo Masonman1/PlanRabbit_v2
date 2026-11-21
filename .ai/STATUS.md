@@ -1,4 +1,4 @@
-Last completed: Formula evaluator supports the locked language
+Last completed: RoundUp and RoundDown added
 Next allowed: wait for Jim
-Files: src/Workbench.Editor/Properties/FormulaEvaluator.cs, src/Workbench.Editor/Properties/AdvancedTree.xaml.cs, files.csv, .ai/STATUS.md, .ai/HANDOFF.md
+Files: src/Workbench.Editor/Properties/FormulaEvaluator.cs, .ai/STATUS.md, .ai/HANDOFF.md
 Deviation: none
