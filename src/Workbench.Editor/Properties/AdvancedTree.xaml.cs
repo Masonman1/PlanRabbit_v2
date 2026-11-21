@@ -22,6 +22,8 @@ public partial class AdvancedTree : UserControl
 
     private readonly List<PropertyNode> _properties = new();
 
+    private readonly HashSet<PropertyNode> _entered = new();
+
     private IReadOnlyList<PropertyKey>? _keys;
 
     private IReadOnlyDictionary<string, AppCatalog.ScaffoldBag>? _bag;
@@ -415,16 +417,35 @@ public partial class AdvancedTree : UserControl
         if (name.StartsWith("!", StringComparison.Ordinal))
             return InstancePrimitives.Value(name);
 
+        PropertyNode? match = null;
         foreach (var node in _properties)
         {
-            if (!string.Equals(node.Key, name, StringComparison.Ordinal))
+            if (!string.Equals(node.Name, name, StringComparison.Ordinal)
+                && !string.Equals(node.Key, name, StringComparison.Ordinal))
                 continue;
 
-            var basis = string.Equals(node.Key, AppCatalog.LinearTotalKey, StringComparison.Ordinal) ? "0" : "";
-            return TryQuantity(basis, out var number) ? number : null;
+            match = node;
+            break;
         }
 
-        return null;
+        if (match is null)
+            return null;
+
+        if (string.IsNullOrEmpty(match.Formula))
+            return TryQuantity(match.Result, out var plain) ? plain : 0;
+
+        if (!_entered.Add(match))
+            return 0;
+
+        try
+        {
+            TryEvaluate(match.Formula, out var result);
+            return result;
+        }
+        finally
+        {
+            _entered.Remove(match);
+        }
     }
 
     private static bool TryQuantity(string? text, out double value)

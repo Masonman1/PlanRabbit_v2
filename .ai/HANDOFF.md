@@ -157,6 +157,6 @@ Preference key `custom-tool-tab` stores the last selected tab id. A missing key 
 
 ## Packet
 
-- Formula column edits persist and Result re-evaluates so formulas can be tested with primitives and custom properties.
-- Files: src/Workbench.Editor/Properties/AdvancedTree.xaml, src/Workbench.Editor/Properties/AdvancedTree.Columns.cs, .ai/STATUS.md, .ai/HANDOFF.md
+- A formula can reference another property by name and receive that property's evaluated Result.
+- Files: src/Workbench.Editor/Properties/AdvancedTree.xaml.cs, .ai/STATUS.md, .ai/HANDOFF.md
 - Deviation: none
