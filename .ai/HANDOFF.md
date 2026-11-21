@@ -157,6 +157,6 @@ Preference key `custom-tool-tab` stores the last selected tab id. A missing key 
 
 ## Packet
 
-- Compose the layered defaults into PropertyField, PropertyKey, Definition (Kind=all), ToolTemplate, and ToolBag rows so the existing Advanced grid shows them.
-- Files: src/Workbench.Editor/Properties/DeveloperView.Compose.cs, src/Workbench.Editor/Properties/DeveloperView.xaml, src/Workbench.Data/AppCatalog.Layers.cs, files.csv, .ai/STATUS.md, .ai/HANDOFF.md
+- Compose so that opening Advanced on the Linear tool shows only the Linear composition (Base + Takeoff + Linear).
+- Files: src/Workbench.Data/AppCatalog.Layers.cs, .ai/STATUS.md, .ai/HANDOFF.md
 - Deviation: none

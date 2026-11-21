@@ -323,17 +323,11 @@ public partial class AppCatalog
         var assembly = MergeLayers(layers["Base"], layers["Assembly"]);
         var item = MergeLayers(layers["Base"], layers["Item"]);
         var job = MergeLayers(layers["Base"], layers["Job"]);
-        var global = new Dictionary<string, LayerPropertyRecord>(StringComparer.Ordinal);
-        foreach (var set in new[] { area, count, assembly, item, job, linear })
-        {
-            foreach (var pair in set)
-                global[pair.Key] = pair.Value;
-        }
 
         using var connection = Open();
         EnsureCategories(connection);
         using var transaction = connection.BeginTransaction();
-        foreach (var pair in global)
+        foreach (var pair in linear)
             WriteComposedProperty(connection, transaction, pair.Key, pair.Value);
 
         WriteComposedTool(connection, transaction, "linear", "linear", "Linear", linear);
