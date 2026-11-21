@@ -254,6 +254,63 @@ public partial class AppCatalog
         return deleted == 1;
     }
 
+    public bool ImportLayerProperties(IReadOnlyList<(string Layer, LayerPropertyRecord Row)> rows)
+    {
+        if (rows is null)
+            return false;
+
+        using var connection = Open();
+        using var transaction = connection.BeginTransaction();
+        foreach (var (layer, row) in rows)
+        {
+            if (row is null)
+                continue;
+
+            var name = layer ?? "";
+            var key = row.PropertyKey ?? "";
+            if (name.Length == 0)
+                continue;
+
+            connection.Execute(
+                """
+                INSERT INTO LayerProperty (
+                    Layer, PropertyKey, ValueType, "Group", Formula, Input,
+                    InputCondition, Units, OrderIndex, Locked, FormPlacement)
+                SELECT @Layer, @PropertyKey, @ValueType, @Group, @Formula, @Input,
+                       @InputCondition, @Units, @OrderIndex, 0, ''
+                WHERE EXISTS (
+                    SELECT 1 FROM PropertyLayer WHERE Name = @Layer
+                )
+                ON CONFLICT(Layer, PropertyKey) DO UPDATE SET
+                    ValueType = excluded.ValueType,
+                    "Group" = excluded."Group",
+                    Formula = excluded.Formula,
+                    Input = excluded.Input,
+                    InputCondition = excluded.InputCondition,
+                    Units = excluded.Units,
+                    OrderIndex = excluded.OrderIndex,
+                    Locked = 0,
+                    FormPlacement = ''
+                """,
+                new
+                {
+                    Layer = name,
+                    PropertyKey = key,
+                    ValueType = row.ValueType ?? "",
+                    Group = row.Group ?? "",
+                    Formula = row.Formula ?? "",
+                    Input = row.Input,
+                    InputCondition = row.InputCondition ?? "",
+                    Units = row.Units ?? "",
+                    OrderIndex = row.OrderIndex
+                },
+                transaction);
+        }
+
+        transaction.Commit();
+        return true;
+    }
+
     private static string NextBlankKey(HashSet<string> keys)
     {
         if (!keys.Contains(""))

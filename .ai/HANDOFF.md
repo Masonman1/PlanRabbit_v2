@@ -157,6 +157,6 @@ Preference key `custom-tool-tab` stores the last selected tab id. A missing key 
 
 ## Packet
 
-- Show the Developer tab when the Form dialog Advanced button is clicked.
-- Files: src/Workbench.Editor/MainWindow.Properties.cs, .ai/STATUS.md, .ai/HANDOFF.md
+- Import planswift-data-scan.csv into the LayerProperty table so the Developer tab can edit the scanned defaults.
+- Files: src/Workbench.Editor/Properties/DeveloperView.Import.cs, src/Workbench.Editor/Properties/DeveloperView.xaml, src/Workbench.Data/AppCatalog.Layers.cs, files.csv, .ai/STATUS.md, .ai/HANDOFF.md
 - Deviation: none
