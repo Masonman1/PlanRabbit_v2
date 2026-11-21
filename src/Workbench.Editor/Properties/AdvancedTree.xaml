@@ -1,0 +1,20 @@
+<UserControl x:Class="Workbench.Editor.AdvancedTree"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:syncfusion="clr-namespace:Syncfusion.UI.Xaml.TreeGrid;assembly=Syncfusion.SfGrid.WPF"
+             Background="White"
+             Margin="0,0,225,0"
+             IsVisibleChanged="Shown">
+    <syncfusion:SfTreeGrid x:Name="PropertyTree"
+                           AutoGenerateColumns="False"
+                           AllowEditing="True"
+                           AllowSorting="False"
+                           AllowDraggingColumns="False"
+                           EditTrigger="OnDoubleTap"
+                           SelectionMode="Single"
+                           AutoExpandMode="AllNodesExpanded"
+                           ChildPropertyName="Children"
+                           CurrentCellBeginEdit="CellBegin"
+                           CurrentCellEndEdit="CellEnd"
+                           SelectionChanged="NodeSelected" />
+</UserControl>

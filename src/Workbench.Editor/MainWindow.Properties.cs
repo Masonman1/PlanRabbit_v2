@@ -31,6 +31,8 @@ public partial class MainWindow
 
     private AdvancedView? _advancedView;
 
+    private AdvancedTree? _advancedTree;
+
     private FormBuilderView? _formBuilderView;
 
     private DeveloperView? _developerView;
@@ -52,6 +54,7 @@ public partial class MainWindow
 
         _propertiesHooked = true;
         _advancedView = new AdvancedView { Visibility = Visibility.Collapsed };
+        _advancedTree = new AdvancedTree { Visibility = Visibility.Collapsed };
         _formBuilderView = new FormBuilderView { Visibility = Visibility.Collapsed };
         _developerView = new DeveloperView { Visibility = Visibility.Collapsed };
         EnsureFormLayout();
@@ -59,6 +62,7 @@ public partial class MainWindow
         if (WorkbenchBody.Parent is Grid host)
         {
             host.Children.Add(_advancedView);
+            host.Children.Add(_advancedTree);
             host.Children.Add(_formBuilderView);
             host.Children.Add(_developerView);
         }
@@ -326,13 +330,14 @@ public partial class MainWindow
 
     private void ShowPropertySurface()
     {
-        if (_advancedView is null || _formBuilderView is null || _developerView is null)
+        if (_advancedView is null || _advancedTree is null || _formBuilderView is null || _developerView is null)
             return;
 
         var advanced = ReferenceEquals(EditorRibbon.SelectedItem, AdvancedRibbonTab);
         var formBuilder = ReferenceEquals(EditorRibbon.SelectedItem, FormBuilderRibbonTab);
         var developer = ReferenceEquals(EditorRibbon.SelectedItem, DeveloperRibbonTab);
         _advancedView.Visibility = advanced ? Visibility.Visible : Visibility.Collapsed;
+        _advancedTree.Visibility = advanced ? Visibility.Visible : Visibility.Collapsed;
         _formBuilderView.Visibility = formBuilder ? Visibility.Visible : Visibility.Collapsed;
         _developerView.Visibility = developer ? Visibility.Visible : Visibility.Collapsed;
         if (!advanced && !formBuilder && !developer)
@@ -348,7 +353,9 @@ public partial class MainWindow
 
         if (advanced && _openFormBag is not null)
         {
-            _advancedView.Reload(_openFormBag.Keys, RowsFor(_openFormBag));
+            var rows = RowsFor(_openFormBag);
+            _advancedView.Reload(_openFormBag.Keys, rows);
+            _advancedTree.Reload(_openFormBag.Keys, rows);
             return;
         }
 
@@ -376,7 +383,10 @@ public partial class MainWindow
         }
 
         if (advanced)
+        {
             _advancedView.Reload(keys, bag);
+            _advancedTree.Reload(keys, bag);
+        }
         else
             _formBuilderView.Reload(keys);
     }
