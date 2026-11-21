@@ -327,6 +327,24 @@ public partial class AppCatalog
         using var connection = Open();
         EnsureCategories(connection);
         using var transaction = connection.BeginTransaction();
+        connection.Execute(
+            """
+            DELETE FROM PropertyField
+            WHERE Key IN (SELECT PropertyKey FROM LayerProperty)
+            """,
+            transaction: transaction);
+        connection.Execute(
+            """
+            DELETE FROM PropertyKey
+            WHERE Key IN (SELECT PropertyKey FROM LayerProperty)
+            """,
+            transaction: transaction);
+        connection.Execute(
+            """
+            DELETE FROM Definition
+            WHERE Kind = 'all' AND Key IN (SELECT PropertyKey FROM LayerProperty)
+            """,
+            transaction: transaction);
         foreach (var pair in linear)
             WriteComposedProperty(connection, transaction, pair.Key, pair.Value);
 
