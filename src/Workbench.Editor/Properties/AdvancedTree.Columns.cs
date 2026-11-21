@@ -15,6 +15,8 @@ public partial class AdvancedTree
 
     private string _origin = "";
 
+    private int _lockQuiet;
+
     private void ApplyColumns()
     {
         PropertyTree.Columns.Add(Text("Name", "Name", true, 180));
@@ -27,12 +29,13 @@ public partial class AdvancedTree
         {
             HeaderText = "Lock",
             MappingName = "Locked",
-            AllowEditing = false,
-            IsReadOnly = true,
+            AllowEditing = true,
+            IsReadOnly = false,
             AllowSorting = false,
             Width = 70
         });
         PropertyTree.Columns.Add(Text("Result", "Result", false, 90));
+        PropertyTree.CurrentCellValueChanged += CellValueChanged;
     }
 
     private static TreeGridTextColumn Text(string header, string map, bool edit, double width)
@@ -106,9 +109,48 @@ public partial class AdvancedTree
             case "InputUnit":
             case "OutputUnit":
                 return CommitUnits(node);
+            case "Locked":
+                return CommitLocked(node);
             default:
                 return false;
         }
+    }
+
+    private void CellValueChanged(object? sender, TreeGridCurrentCellValueChangedEventArgs e)
+    {
+        if (_lockQuiet > 0 || (e.Column?.MappingName ?? "") != "Locked")
+            return;
+
+        var node = NodeAt(e.RowColumnIndex.RowIndex) ?? LockNode(e.Record);
+        if (node is null)
+            return;
+
+        Dispatcher.BeginInvoke(new Action(() => FinishLock(node)), DispatcherPriority.Background);
+    }
+
+    private static PropertyNode? LockNode(object? record)
+    {
+        if (record is PropertyNode node)
+            return node;
+
+        if (record is TreeNode tree)
+            return tree.Item as PropertyNode;
+
+        return null;
+    }
+
+    private void FinishLock(PropertyNode node)
+    {
+        if (_lockQuiet > 0)
+            return;
+
+        var locked = node.Locked;
+        if (CommitLocked(node))
+            return;
+
+        _lockQuiet++;
+        node.Locked = !locked;
+        _lockQuiet--;
     }
 
     private bool CommitName(PropertyNode node, string origin)
@@ -192,8 +234,25 @@ public partial class AdvancedTree
         return true;
     }
 
+    private bool CommitLocked(PropertyNode node)
+    {
+        var name = node.IsCategory ? node.Name ?? "" : node.Key;
+        if (!Catalog(() =>
+            {
+                new AppCatalog().SaveLocked(node.IsCategory, name, node.Locked);
+                return true;
+            }))
+            return false;
+
+        Push(node);
+        return true;
+    }
+
     private static bool CanEdit(PropertyNode node, string map)
     {
+        if (map == "Locked")
+            return true;
+
         if (map == "Name")
             return node.CanRename;
 
@@ -219,6 +278,7 @@ public partial class AdvancedTree
             "Formula" => node.Formula ?? "",
             "InputUnit" => node.InputUnit ?? "",
             "OutputUnit" => node.OutputUnit ?? "",
+            "Locked" => node.Locked ? "1" : "0",
             _ => ""
         };
     }
@@ -244,6 +304,9 @@ public partial class AdvancedTree
                 break;
             case "OutputUnit":
                 node.OutputUnit = value;
+                break;
+            case "Locked":
+                node.Locked = value == "1";
                 break;
         }
     }

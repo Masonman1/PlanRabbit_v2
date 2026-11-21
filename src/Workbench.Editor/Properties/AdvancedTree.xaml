@@ -3,9 +3,15 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:syncfusion="clr-namespace:Syncfusion.UI.Xaml.TreeGrid;assembly=Syncfusion.SfGrid.WPF"
              Background="White"
-             Margin="0,0,225,0"
              IsVisibleChanged="Shown">
-    <syncfusion:SfTreeGrid x:Name="PropertyTree"
+    <DockPanel>
+        <StackPanel DockPanel.Dock="Top"
+                    Margin="8">
+            <Button HorizontalAlignment="Left"
+                    Content="Form Builder"
+                    Click="FormBuilderClick" />
+        </StackPanel>
+        <syncfusion:SfTreeGrid x:Name="PropertyTree"
                            AutoGenerateColumns="False"
                            AllowEditing="True"
                            AllowSorting="False"
@@ -17,4 +23,5 @@
                            CurrentCellBeginEdit="CellBegin"
                            CurrentCellEndEdit="CellEnd"
                            SelectionChanged="NodeSelected" />
+    </DockPanel>
 </UserControl>

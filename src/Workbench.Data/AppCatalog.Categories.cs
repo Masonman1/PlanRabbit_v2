@@ -303,6 +303,42 @@ public partial class AppCatalog
         transaction.Commit();
     }
 
+    public void SaveLocked(bool category, string name, bool locked)
+    {
+        var current = name ?? "";
+        if (current.Length == 0)
+            return;
+
+        using var connection = Open();
+        EnsureCategories(connection);
+        using var transaction = connection.BeginTransaction();
+        SeedCategories(connection, transaction);
+        if (category)
+        {
+            connection.Execute(
+                """
+                UPDATE PropertyCategory
+                SET Locked = @Locked
+                WHERE Name = @Name
+                """,
+                new { Name = current, Locked = locked ? 1 : 0 },
+                transaction);
+        }
+        else
+        {
+            connection.Execute(
+                """
+                UPDATE PropertyField
+                SET Locked = @Locked
+                WHERE Key = @Key
+                """,
+                new { Key = current, Locked = locked ? 1 : 0 },
+                transaction);
+        }
+
+        transaction.Commit();
+    }
+
     private static void EnsureCategories(SqliteConnection connection)
     {
         connection.Execute(

@@ -722,7 +722,7 @@ public partial class AdvancedTree : UserControl
 
     public sealed class PropertyNode : INotifyPropertyChanged
     {
-        private readonly bool _locked;
+        private bool _locked;
 
         private string _name = "";
 
@@ -762,8 +762,11 @@ public partial class AdvancedTree : UserControl
             get => _locked;
             set
             {
-                if (value != _locked)
-                    PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Locked)));
+                if (value == _locked)
+                    return;
+
+                _locked = value;
+                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Locked)));
             }
         }
 
