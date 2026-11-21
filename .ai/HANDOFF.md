@@ -157,6 +157,6 @@ Preference key `custom-tool-tab` stores the last selected tab id. A missing key 
 
 ## Packet
 
-- Takeoff formula Linear Total evaluates to the Linear Total Result.
-- Files: src/Workbench.Editor/Properties/AdvancedTree.xaml.cs, .ai/STATUS.md, .ai/HANDOFF.md
+- The formula evaluator supports the locked language.
+- Files: src/Workbench.Editor/Properties/FormulaEvaluator.cs, src/Workbench.Editor/Properties/AdvancedTree.xaml.cs, files.csv, .ai/STATUS.md, .ai/HANDOFF.md
 - Deviation: none
