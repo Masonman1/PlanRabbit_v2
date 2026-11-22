@@ -258,6 +258,6 @@ Over 1500 lines: src/Workbench.Editor/Properties/FormFields.cs has 1593 lines.
 
 ## Packet
 
-- Replace the layered authoring tables with one Property table.
-- Files: SCHEMA.md, src/Workbench.Data/AppCatalog.Property.cs, src/Workbench.Data/AppCatalog.Open.cs, src/Workbench.Data/AppCatalog.Layers.cs, .ai/STATUS.md, .ai/HANDOFF.md, files.csv
+- Point the Developer import and every remaining layer read or write at the single Property table.
+- Files: src/Workbench.Data/AppCatalog.Property.cs, src/Workbench.Data/AppCatalog.Layers.cs, src/Workbench.Data/AppCatalog.ComposeDefaults.cs, src/Workbench.Editor/Properties/DeveloperView.Import.cs, src/Workbench.Editor/Properties/DeveloperView.Compose.cs, src/Workbench.Editor/Properties/DeveloperView.xaml.cs, src/Workbench.Editor/Properties/DeveloperView.Grid.cs, .ai/STATUS.md, .ai/HANDOFF.md, files.csv
 - Deviation: none

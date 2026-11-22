@@ -42,7 +42,7 @@ public partial class DeveloperView
         string? added = null;
         var saved = Catalog(() =>
         {
-            added = new AppCatalog().AddLayerProperty(layer);
+            added = new AppCatalog().AddPropertyRow(layer);
             return added is not null;
         });
         if (!saved || added is null)
@@ -53,10 +53,10 @@ public partial class DeveloperView
 
     private void DeleteLayerPropertyClick(object sender, RoutedEventArgs e)
     {
-        if (SelectedLayer() is not string layer || LayerPropertyGrid.SelectedItem is not LayerRow row)
+        if (SelectedLayer() is not string || LayerPropertyGrid.SelectedItem is not LayerRow row)
             return;
 
-        if (row.Locked || !Catalog(() => new AppCatalog().DeleteLayerProperty(layer, row.StoredKey)))
+        if (row.Locked || !Catalog(() => new AppCatalog().DeletePropertyRow(row.StoredKey)))
         {
             Tell("This property cannot be deleted.");
             LoadLayerProperties(null);
@@ -123,9 +123,8 @@ public partial class DeveloperView
 
             row.Input = input.ToString(CultureInfo.InvariantCulture);
             row.OrderIndex = order.ToString(CultureInfo.InvariantCulture);
-            var layer = SelectedLayer();
             var renamed = !string.Equals(edit.PropertyKey, row.PropertyKey, StringComparison.Ordinal);
-            var saved = layer is not null && Catalog(() => new AppCatalog().WriteLayerProperty(layer, edit.PropertyKey, row.ToRecord()));
+            var saved = SelectedLayer() is not null && Catalog(() => new AppCatalog().WritePropertyRow(edit.StoredKey, row.ToRecord()));
             if (!saved)
             {
                 edit.Restore(row);
@@ -137,8 +136,6 @@ public partial class DeveloperView
                         : "The property could not be saved.");
                 return;
             }
-
-            row.StoredKey = row.PropertyKey;
         }
         finally
         {
@@ -177,15 +174,15 @@ public partial class DeveloperView
         return LayerList.SelectedItem as string;
     }
 
-    private static IReadOnlyList<LayerPropertyRecord> ReadRows(string layer)
+    private static IReadOnlyList<PropertyRecord> ReadRows(string layer)
     {
         try
         {
-            return new AppCatalog().ReadLayerProperties(layer);
+            return new AppCatalog().ReadPropertyRows(layer);
         }
         catch (Exception error) when (CatalogFault(error))
         {
-            return Array.Empty<LayerPropertyRecord>();
+            return Array.Empty<PropertyRecord>();
         }
     }
 
@@ -247,6 +244,8 @@ public partial class DeveloperView
 
     private sealed class LayerSnapshot
     {
+        public string StoredKey { get; private init; } = "";
+
         public string PropertyKey { get; private init; } = "";
 
         public string ValueType { get; private init; } = "";
@@ -271,6 +270,7 @@ public partial class DeveloperView
         {
             return new LayerSnapshot
             {
+                StoredKey = row.StoredKey,
                 PropertyKey = row.PropertyKey,
                 ValueType = row.ValueType,
                 Group = row.Group,
@@ -286,6 +286,7 @@ public partial class DeveloperView
 
         public void Restore(LayerRow row)
         {
+            row.StoredKey = StoredKey;
             row.PropertyKey = PropertyKey;
             row.ValueType = ValueType;
             row.Group = Group;
@@ -385,14 +386,13 @@ public partial class DeveloperView
             set => Set(ref _formPlacement, value);
         }
 
-        public static LayerRow From(LayerPropertyRecord record)
+        public static LayerRow From(PropertyRecord record)
         {
             return new LayerRow
             {
-                StoredKey = record.PropertyKey ?? "",
-                PropertyKey = record.PropertyKey ?? "",
+                StoredKey = record.Key ?? "",
+                PropertyKey = record.Label ?? "",
                 ValueType = record.ValueType ?? "",
-                Group = record.Group ?? "",
                 Formula = record.Formula ?? "",
                 Input = record.Input.ToString(CultureInfo.InvariantCulture),
                 InputCondition = record.InputCondition ?? "",
@@ -403,15 +403,15 @@ public partial class DeveloperView
             };
         }
 
-        public LayerPropertyRecord ToRecord()
+        public PropertyRecord ToRecord()
         {
             TryInt(Input, out var input);
             TryInt(OrderIndex, out var order);
-            return new LayerPropertyRecord
+            return new PropertyRecord
             {
-                PropertyKey = PropertyKey ?? "",
+                Key = StoredKey ?? "",
+                Label = PropertyKey ?? "",
                 ValueType = ValueType ?? "",
-                Group = Group ?? "",
                 Formula = Formula ?? "",
                 Input = input,
                 InputCondition = InputCondition ?? "",

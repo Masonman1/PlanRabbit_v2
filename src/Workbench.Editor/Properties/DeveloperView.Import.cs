@@ -19,7 +19,7 @@ public partial class DeveloperView
             return;
         }
 
-        List<(string Layer, LayerPropertyRecord Row)> rows;
+        List<(string Layer, PropertyRecord Row)> rows;
         try
         {
             rows = ReadScan(path);
@@ -32,12 +32,13 @@ public partial class DeveloperView
             return;
         }
 
-        if (!Catalog(() => new AppCatalog().ImportLayerProperties(rows)))
+        if (!Catalog(() => new AppCatalog().ImportPropertyRows(rows)))
         {
             Tell("The scan could not be imported.");
             return;
         }
 
+        LoadLayers();
         LoadLayerProperties(null);
     }
 
@@ -62,7 +63,7 @@ public partial class DeveloperView
         return null;
     }
 
-    private static List<(string Layer, LayerPropertyRecord Row)> ReadScan(string path)
+    private static List<(string Layer, PropertyRecord Row)> ReadScan(string path)
     {
         var table = ParseCsv(File.ReadAllText(path));
         if (table.Count == 0)
@@ -78,7 +79,6 @@ public partial class DeveloperView
             "RelativeFolder",
             "PropertyName",
             "PropertyClass",
-            "Group",
             "FormulaOrValue",
             "Input",
             "InputCondition",
@@ -97,7 +97,7 @@ public partial class DeveloperView
                 width = index + 1;
         }
 
-        var rows = new List<(string Layer, LayerPropertyRecord Row)>();
+        var rows = new List<(string Layer, PropertyRecord Row)>();
         for (var i = 1; i < table.Count; i++)
         {
             var fields = table[i];
@@ -108,11 +108,10 @@ public partial class DeveloperView
             if (layer is null)
                 continue;
 
-            rows.Add((layer, new LayerPropertyRecord
+            rows.Add((layer, new PropertyRecord
             {
-                PropertyKey = fields[map["PropertyName"]],
+                Label = fields[map["PropertyName"]],
                 ValueType = fields[map["PropertyClass"]],
-                Group = fields[map["Group"]],
                 Formula = fields[map["FormulaOrValue"]],
                 Input = ReadInput(fields[map["Input"]]),
                 InputCondition = fields[map["InputCondition"]],
