@@ -42,7 +42,7 @@ public partial class AppCatalog
         RequireDefaultStore(connection);
         EnsureScaffoldingProperties(connection);
         EnsureLinearDefault(connection);
-        EnsureLayers(connection);
+        EnsureProperty(connection);
         return connection;
     }
 

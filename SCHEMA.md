@@ -359,30 +359,19 @@ The change writes each of these values onto every live Item with that TemplateId
 
 The push reads Item.Id and Item.TemplateId. It writes ItemBag.ItemId, ItemBag.PropertyKey, and ItemBag.Value.
 
-## PropertyLayer
+## Property
 
-Authoring storage for layered default properties. Each of these rows is inserted when it is missing. Locked is 1. No LayerProperty row is seeded. These tables do not write GeometryBag or ToolBag.
+Key is a GUID. Label is unique.
 
-- Name TEXT NOT NULL PRIMARY KEY
-- SortOrder INTEGER NOT NULL
-- Locked INTEGER NOT NULL
-
-Base is SortOrder 0. Takeoff is 1. Linear is 2. Area is 3. Count is 4. Assembly is 5. Item is 6. Job is 7.
-
-## LayerProperty
-
-One property on a PropertyLayer. No rows are seeded.
-
+- Key TEXT NOT NULL PRIMARY KEY
+- Label TEXT NOT NULL UNIQUE
 - Layer TEXT NOT NULL
-- PropertyKey TEXT NOT NULL
 - ValueType TEXT NOT NULL
-- Group TEXT NOT NULL
+- Unit TEXT NOT NULL
 - Formula TEXT NOT NULL
 - Input INTEGER NOT NULL
 - InputCondition TEXT NOT NULL
 - Units TEXT NOT NULL
 - OrderIndex INTEGER NOT NULL
-- Locked INTEGER NOT NULL
 - FormPlacement TEXT NOT NULL
-- PRIMARY KEY (Layer, PropertyKey)
-- FOREIGN KEY (Layer) REFERENCES PropertyLayer (Name)
+- Locked INTEGER NOT NULL

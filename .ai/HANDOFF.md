@@ -258,6 +258,6 @@ Over 1500 lines: src/Workbench.Editor/Properties/FormFields.cs has 1593 lines.
 
 ## Packet
 
-- Correct the Owns cells on the empty classes and the drifted rows that the properties stretch scan reported.
-- Files: files.csv, .ai/STATUS.md, .ai/HANDOFF.md
+- Replace the layered authoring tables with one Property table.
+- Files: SCHEMA.md, src/Workbench.Data/AppCatalog.Property.cs, src/Workbench.Data/AppCatalog.Open.cs, src/Workbench.Data/AppCatalog.Layers.cs, .ai/STATUS.md, .ai/HANDOFF.md, files.csv
 - Deviation: none
