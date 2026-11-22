@@ -277,3 +277,20 @@ src/Workbench.Editor/Page/Legend.cs LegendRows adds one Linear row per on-sheet 
 src/Workbench.Editor/Properties/AdvancedTree.xaml.cs RefreshView is an unused method.
 src/Workbench.Editor/Properties/AdvancedTree.xaml.cs Text is an unused method.
 src/Workbench.Editor/Properties/FormFields.cs Bool reads a stored true as checked, and FormDialog.AcceptClick writes 1 or 0.
+src/Workbench.Data/AppCatalog.Items.cs The Owns cell is ItemTemplate, and the file is an empty class.
+src/Workbench.Data/AppCatalog.Layers.cs ComposeDefaults writes PropertyField, PropertyKey, Definition, ToolTemplate, ToolBag, item, and project rows from the layers, a second concern in the layer-property file.
+src/Workbench.Data/Assembly.Write.cs The Owns cell is Assembly, and the file is an empty class.
+src/Workbench.Data/GeometryStore.WriteInstance.cs EnsureInstancePage creates GeometryInstancePage, a second concern in the instance-write file.
+src/Workbench.Data/Item.Write.cs The Owns cell is Item, and the file is an empty class.
+src/Workbench.Data/JobStore.Open.cs PageIds reads the Page table, a second concern in the job-open file.
+src/Workbench.Data/JobStore.Open.cs JobFile resolves a stored page file path against the open job folder, a second concern in the job-open file.
+src/Workbench.Data/PageStore.Rename.cs List reads the page catalog for the tree, tabs, and page open, a second concern in the rename file.
+src/Workbench.Editor/Catalog/AddProperty.cs The Owns cell is PropertyKey, and the file is an empty class.
+src/Workbench.Editor/Catalog/CopyTool.cs The Owns cell is ToolTemplate, and the file is an empty class.
+src/Workbench.Editor/MainWindow.PageTree.Select.cs ClearShownPage closes every sheet tab and drops the page image, a second concern in the selection file.
+src/Workbench.Editor/MainWindow.Properties.cs RememberFormLayout stores the form order, shown keys, and field sizes, a second concern in the properties-ribbon file.
+src/Workbench.Editor/MainWindow.xaml The Owns cell is Page, and the file owns the editor window shell.
+src/Workbench.Editor/Page/Legend.cs The Owns cell is Page, and the file owns the on-sheet legend.
+src/Workbench.Editor/Page/PageFitPan.cs The Owns cell is Page, and the file owns fit and pan of the page raster.
+src/Workbench.Editor/Properties/FormFields.cs has 1593 lines and holds one concern.
+src/Workbench.Editor/Tool/MainWindow.ToolPick.cs The Owns cell is GeometryDraft, and the file owns the linear tool pick.

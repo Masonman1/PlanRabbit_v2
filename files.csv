@@ -3,7 +3,7 @@ src/Workbench.Data/AppCatalog.Categories.cs,647,20237,Property categories,,1,App
 src/Workbench.Data/AppCatalog.CopyLinear.cs,63,1950,Copy linear tool,,1,AppCatalog
 src/Workbench.Data/AppCatalog.Items.cs,5,63,ItemTemplate,ItemTemplate and ItemTemplateBag; a change pushes to every live Item with that TemplateId,0,AppCatalog
 src/Workbench.Data/AppCatalog.Keys.cs,57,1644,PropertyKey,PropertyKey and Definition tables live in the app catalog; definitions are looked up not copied,1,AppCatalog
-src/Workbench.Data/AppCatalog.Layers.cs,608,20180,Property layers,,1,AppCatalog
+src/Workbench.Data/AppCatalog.Layers.cs,608,20180,Property layers,,2,AppCatalog
 src/Workbench.Data/AppCatalog.Open.cs,124,4443,Store,Default store is %LocalAppData%\PlanRabbit\Jobs; created on catalog open; cannot be removed,1,AppCatalog
 src/Workbench.Data/AppCatalog.Project.cs,29,751,ProjectTemplate,ProjectTemplate and ProjectTemplatePrice; New Job copies once; save pushes missing keys only,1,AppCatalog
 src/Workbench.Data/AppCatalog.Scaffold.cs,474,14700,PropertyKey,Seeds the five scaffolding property keys when missing,1,AppCatalog
@@ -23,7 +23,7 @@ src/Workbench.Data/GeometryStore.LoadPage.cs,28,681,GeometrySection,Load all sec
 src/Workbench.Data/GeometryStore.Open.cs,20,505,,,1,GeometryStore
 src/Workbench.Data/GeometryStore.ReadSection.cs,51,1396,,,1,GeometryStore
 src/Workbench.Data/GeometryStore.Visibility.cs,137,4567,GeometryInstancePage visibility,,1,GeometryStore
-src/Workbench.Data/GeometryStore.WriteInstance.cs,97,2996,,,1,GeometryStore
+src/Workbench.Data/GeometryStore.WriteInstance.cs,97,2996,,,2,GeometryStore
 src/Workbench.Data/GeometryStore.WriteSection.cs,124,4029,GeometrySection,Write one finished section and create the instance plus bag if this is the first section,1,GeometryStore
 src/Workbench.Data/Ingest.BlankPage.cs,130,4542,,,1,Ingest
 src/Workbench.Data/Ingest.CopyPdf.cs,160,5272,Page,Source PDFs are copied into plans; content duplicates skipped; name collisions get _2 _3,1,Ingest
@@ -39,7 +39,7 @@ src/Workbench.Data/JobNumber.Next.cs,97,2695,Job,Job numbers are global across s
 src/Workbench.Data/JobSqlite.cs,63,1916,TableExists,,1,
 src/Workbench.Data/JobStore.Cloud.cs,106,3147,cloud-path checks,,1,JobStore
 src/Workbench.Data/JobStore.Move.cs,370,10993,,,1,JobStore
-src/Workbench.Data/JobStore.Open.cs,407,11662,,,1,JobStore
+src/Workbench.Data/JobStore.Open.cs,407,11662,,,3,JobStore
 src/Workbench.Data/JobStore.Restore.cs,249,7163,restore,,1,JobStore
 src/Workbench.Data/JobStore.SoftDelete.cs,77,2233,soft-delete,,1,JobStore
 src/Workbench.Data/JobStore.State.cs,36,1060,UiState,,1,JobStore
@@ -49,7 +49,7 @@ src/Workbench.Data/PageGroup.Move.cs,338,10864,PageGroup,Page groups are a Paren
 src/Workbench.Data/PageOverlay.cs,469,13866,PageOverlay,,1,
 src/Workbench.Data/PageStore.Delete.cs,141,5020,,,1,PageStore
 src/Workbench.Data/PageStore.Level.cs,97,2998,Page.LevelDegrees,,1,PageStore
-src/Workbench.Data/PageStore.Rename.cs,380,11624,,,1,PageStore
+src/Workbench.Data/PageStore.Rename.cs,380,11624,,,2,PageStore
 src/Workbench.Data/PageStore.Rotate.cs,91,2786,,,1,PageStore
 src/Workbench.Data/PageStore.Scale.cs,93,3281,PageScale,,1,PageStore
 src/Workbench.Data/Workbench.Data.csproj,21,696,,,1,
@@ -147,10 +147,10 @@ src/Workbench.Editor/MainWindow.PageTree.Overlay.cs,463,13693,Page overlay child
 src/Workbench.Editor/MainWindow.PageTree.OverlaySlot.cs,276,9597,Overlay indent slot,,1,MainWindow
 src/Workbench.Editor/MainWindow.PageTree.Pane.cs,50,1397,Page pane show and hide,,1,MainWindow
 src/Workbench.Editor/MainWindow.PageTree.Search.cs,54,1318,Page tree search,,1,MainWindow
-src/Workbench.Editor/MainWindow.PageTree.Select.cs,301,7891,,,1,MainWindow
+src/Workbench.Editor/MainWindow.PageTree.Select.cs,301,7891,,,2,MainWindow
 src/Workbench.Editor/MainWindow.PageTree.TabView.cs,326,9242,,,1,MainWindow
 src/Workbench.Editor/MainWindow.PageTree.cs,81,1796,Page,Split MainWindow.PageTree.cs by concern. No behavior changes.,1,MainWindow
-src/Workbench.Editor/MainWindow.Properties.cs,659,19180,Properties,Shows and hides Advanced and Form builder and restores the previous ribbon tab,1,MainWindow
+src/Workbench.Editor/MainWindow.Properties.cs,659,19180,Properties,Shows and hides Advanced and Form builder and restores the previous ribbon tab,2,MainWindow
 src/Workbench.Editor/MainWindow.StatusBar.cs,143,4529,Job,OK closes New Job after the folder is created.,1,MainWindow
 src/Workbench.Editor/MainWindow.Summary.cs,183,5410,Summary list,,1,MainWindow
 src/Workbench.Editor/MainWindow.Tabs.Drag.cs,215,5975,sheet-tab reorder,,1,MainWindow
