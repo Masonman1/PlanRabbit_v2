@@ -78,47 +78,96 @@ public partial class GeometryStore
         transaction.Commit();
     }
 
-    internal static void ClearGeometryBags(IReadOnlyList<string> storePaths)
+    internal static void ReplaceLinearBags(
+        IReadOnlyList<string> storePaths,
+        IReadOnlyList<string> linearToolIds,
+        IReadOnlyList<(string Key, string Value)> rows)
     {
-        if (storePaths is null)
-            return;
-
         foreach (var store in storePaths)
         {
             if (string.IsNullOrWhiteSpace(store) || !Directory.Exists(store))
                 continue;
 
             foreach (var folder in Directory.EnumerateDirectories(store))
-                ClearFolderBag(folder);
+                ReplaceFolderBags(folder, linearToolIds, rows);
         }
     }
 
-    private static void ClearFolderBag(string folder)
+    private static void ReplaceFolderBags(
+        string folder,
+        IReadOnlyList<string> linearToolIds,
+        IReadOnlyList<(string Key, string Value)> rows)
     {
         var name = Path.GetFileName(folder);
         if (string.Equals(name, "_deleted", StringComparison.OrdinalIgnoreCase))
         {
             foreach (var child in Directory.EnumerateDirectories(folder))
-                ClearDatabaseBag(child);
+                ReplaceDatabaseBags(child, linearToolIds, rows);
 
             return;
         }
 
-        ClearDatabaseBag(folder);
+        ReplaceDatabaseBags(folder, linearToolIds, rows);
     }
 
-    private static void ClearDatabaseBag(string folder)
+    private static void ReplaceDatabaseBags(
+        string folder,
+        IReadOnlyList<string> linearToolIds,
+        IReadOnlyList<(string Key, string Value)> rows)
     {
         var database = Path.Combine(folder, "project.sqlite");
         if (!File.Exists(database))
             return;
 
-        new GeometryStore(database).DeleteBagRows();
+        new GeometryStore(database).ReplaceBagRows(linearToolIds, rows);
     }
 
-    private void DeleteBagRows()
+    private void ReplaceBagRows(
+        IReadOnlyList<string> linearToolIds,
+        IReadOnlyList<(string Key, string Value)> rows)
     {
         using var connection = Open();
-        connection.Execute("DELETE FROM GeometryBag");
+        using var transaction = connection.BeginTransaction();
+        connection.Execute("DELETE FROM GeometryBag", transaction: transaction);
+        var instances = connection.Query<InstanceRow>(
+            "SELECT Id, ToolId FROM GeometryInstance",
+            transaction: transaction);
+        foreach (var instance in instances)
+        {
+            if (!LinearTool(instance.ToolId, linearToolIds))
+                continue;
+
+            foreach (var row in rows)
+            {
+                connection.Execute(
+                    """
+                    INSERT INTO GeometryBag (InstanceId, PropertyKey, Value)
+                    VALUES (@InstanceId, @PropertyKey, @Value)
+                    """,
+                    new
+                    {
+                        InstanceId = instance.Id,
+                        PropertyKey = row.Key,
+                        Value = row.Value
+                    },
+                    transaction);
+            }
+        }
+
+        transaction.Commit();
+    }
+
+    private static bool LinearTool(string toolId, IReadOnlyList<string> linearToolIds)
+    {
+        if (string.IsNullOrEmpty(toolId))
+            return false;
+
+        foreach (var id in linearToolIds)
+        {
+            if (string.Equals(toolId, id, StringComparison.OrdinalIgnoreCase))
+                return true;
+        }
+
+        return false;
     }
 }

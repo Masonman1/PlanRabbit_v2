@@ -50,7 +50,6 @@ public partial class AppCatalog
                 Locked INTEGER NOT NULL
             )
             """);
-        ClearBagsOnce(connection);
     }
 
     public IReadOnlyList<string> ReadPropertyLayers()

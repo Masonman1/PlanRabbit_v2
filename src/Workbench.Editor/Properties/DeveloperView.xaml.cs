@@ -39,4 +39,14 @@ public partial class DeveloperView : UserControl
             return Array.Empty<string>();
         }
     }
+
+    private void UpdateBagsClick(object sender, RoutedEventArgs e)
+    {
+        if (!Catalog(() =>
+            {
+                new AppCatalog().UpdateBags();
+                return true;
+            }))
+            Tell("The bags could not be updated.");
+    }
 }

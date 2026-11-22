@@ -258,6 +258,6 @@ Over 1500 lines: src/Workbench.Editor/Properties/FormFields.cs has 1530 lines.
 
 ## Packet
 
-- A Linear tool or instance bag is filled only from Base, Takeoff, and Linear properties. Existing ToolBag and GeometryBag rows are deleted once on the first catalog open so the next open re-copies.
-- Files: src/Workbench.Editor/Properties/FormDialog.xaml.cs, src/Workbench.Data/AppCatalog.Property.cs, src/Workbench.Data/AppCatalog.Tools.cs, src/Workbench.Data/GeometryStore.WriteInstance.cs, .ai/STATUS.md, .ai/HANDOFF.md, files.csv
+- Update on the Developer tab deletes every ToolBag and GeometryBag row, then copies each Base, Takeoff, and Linear property into every linear tool bag and every linear instance bag. The Property table is unchanged. The catalog-open bag clear is removed.
+- Files: src/Workbench.Editor/Properties/DeveloperView.xaml, src/Workbench.Editor/Properties/DeveloperView.xaml.cs, src/Workbench.Data/AppCatalog.Property.cs, src/Workbench.Data/AppCatalog.Tools.cs, src/Workbench.Data/GeometryStore.WriteInstance.cs, .ai/STATUS.md, .ai/HANDOFF.md, files.csv
 - Deviation: none

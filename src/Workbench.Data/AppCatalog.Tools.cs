@@ -1,5 +1,6 @@
 using Dapper;
 using Microsoft.Data.Sqlite;
+using Workbench.Domain;
 
 namespace Workbench.Data;
 
@@ -23,28 +24,56 @@ public partial class AppCatalog
         return values;
     }
 
-    private const string BagClearKey = "linear-bag-clear";
-
-    private static void ClearBagsOnce(SqliteConnection connection)
+    public void UpdateBags()
     {
-        var done = connection.ExecuteScalar<long>(
-            "SELECT COUNT(*) FROM Preference WHERE Key = @Key",
-            new { Key = BagClearKey });
-        if (done != 0)
-            return;
-
+        using var connection = Open();
+        var rows = LinearRows(connection);
+        var tools = connection.Query<string>(
+            """
+            SELECT Id
+            FROM ToolTemplate
+            WHERE Kind = @Kind
+            """,
+            new { Kind = ToolTemplate.LinearKind }).ToList();
         var stores = connection.Query<string>("SELECT Path FROM Store").ToList();
-        GeometryStore.ClearGeometryBags(stores);
         using var transaction = connection.BeginTransaction();
         connection.Execute("DELETE FROM ToolBag", transaction: transaction);
-        connection.Execute(
-            """
-            INSERT INTO Preference (Key, Value)
-            VALUES (@Key, @Value)
-            """,
-            new { Key = BagClearKey, Value = "1" },
-            transaction);
+        foreach (var toolId in tools)
+        {
+            if (string.IsNullOrEmpty(toolId))
+                continue;
+
+            foreach (var row in rows)
+            {
+                connection.Execute(
+                    """
+                    INSERT INTO ToolBag (ToolId, PropertyKey, Value)
+                    VALUES (@ToolId, @PropertyKey, @Value)
+                    """,
+                    new
+                    {
+                        ToolId = toolId,
+                        PropertyKey = row.Key,
+                        Value = row.Value
+                    },
+                    transaction);
+            }
+        }
+
         transaction.Commit();
+        GeometryStore.ReplaceLinearBags(stores, tools, rows);
+    }
+
+    private static List<(string Key, string Value)> LinearRows(SqliteConnection connection)
+    {
+        var rows = new List<(string Key, string Value)>();
+        foreach (var layer in new[] { "Base", "Takeoff", "Linear" })
+        {
+            foreach (var record in ReadStored(connection, layer))
+                rows.Add((record.Label, record.Formula));
+        }
+
+        return rows;
     }
 
     private sealed class ToolBagRow
