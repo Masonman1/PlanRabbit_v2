@@ -7,8 +7,7 @@ internal static class BoolField
 {
     internal static bool Matches(string? type)
     {
-        return string.Equals(type, "bool", StringComparison.OrdinalIgnoreCase)
-            || string.Equals(type, "checkbox", StringComparison.OrdinalIgnoreCase);
+        return string.Equals(type, "bool", StringComparison.OrdinalIgnoreCase);
     }
 
     internal static Control Create(string? value)

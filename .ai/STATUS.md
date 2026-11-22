@@ -1,4 +1,4 @@
-Last completed: AdvancedTree writes only the Property table
+Last completed: Bool matches only one ValueType
 Next allowed: wait for Jim
-Files: src/Workbench.Editor/Properties/AdvancedTree.xaml.cs, src/Workbench.Editor/Properties/AdvancedTree.Columns.cs, src/Workbench.Editor/Properties/AdvancedTree.Toolbar.cs, src/Workbench.Data/AppCatalog.Property.cs, .ai/STATUS.md, .ai/HANDOFF.md, files.csv
+Files: src/Workbench.Editor/Properties/FormFields.Bool.cs, .ai/STATUS.md, .ai/HANDOFF.md, files.csv
 Deviation: none
