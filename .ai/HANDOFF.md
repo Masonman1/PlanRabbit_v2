@@ -256,6 +256,6 @@ Over 1500 lines: src/Workbench.Editor/Properties/FormFields.cs has 1593 lines.
 
 ## Packet
 
-- One-concern and owner-column drift scan on the properties delta.
+- Copied-helper, schema-consistency, and cross-host scan on the properties delta.
 - Files: .ai/CLEANUP-REPORT.md, .ai/HANDOFF.md, .ai/STATUS.md, files.csv
 - Deviation: none

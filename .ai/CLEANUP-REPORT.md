@@ -294,3 +294,17 @@ src/Workbench.Editor/Page/Legend.cs The Owns cell is Page, and the file owns the
 src/Workbench.Editor/Page/PageFitPan.cs The Owns cell is Page, and the file owns fit and pan of the page raster.
 src/Workbench.Editor/Properties/FormFields.cs has 1593 lines and holds one concern.
 src/Workbench.Editor/Tool/MainWindow.ToolPick.cs The Owns cell is GeometryDraft, and the file owns the linear tool pick.
+src/Workbench.Data/PageGroup.Move.cs RequirePage copies the page-column helper.
+src/Workbench.Data/PageStore.Level.cs RequirePage copies the page-column helper.
+src/Workbench.Editor/Catalog/SaveDefaultTool.cs IsDefault copies the default-tool helper.
+src/Workbench.Editor/MainWindow.CustomTools.cs CustomToolRowReady copies the tool-row ready helper.
+src/Workbench.Editor/MainWindow.Templates.cs TemplateToolRowReady copies the tool-row ready helper.
+src/Workbench.Editor/Page/Legend.cs ReadLegendView copies ReadCalibrateView.
+src/Workbench.Editor/Select/SheetView.GeometrySectionMove.cs InstanceForMove copies the instance lookup by stored section.
+src/Workbench.Data/Assembly.Write.cs SCHEMA.md names table Assembly, and no code creates, reads, or writes it.
+src/Workbench.Data/Assembly.Write.cs SCHEMA.md names table AssemblyBag, and no code creates, reads, or writes it.
+src/Workbench.Data/GeometryStore.Visibility.cs Reads and writes table GeometryInstancePage columns InstanceId, PageId, and Visible, which SCHEMA.md does not name.
+src/Workbench.Data/GeometryStore.WriteInstance.cs Creates table GeometryInstancePage columns InstanceId, PageId, and Visible, which SCHEMA.md does not name.
+src/Workbench.Data/Item.Write.cs SCHEMA.md names table Item, and no code creates, reads, or writes it.
+src/Workbench.Data/Item.Write.cs SCHEMA.md names table ItemBag, and no code creates, reads, or writes it.
+Cross-host behavior: none
