@@ -24,7 +24,7 @@ src/Workbench.Data/GeometryStore.LoadPage.cs,28,681,GeometrySection,Load all sec
 src/Workbench.Data/GeometryStore.Open.cs,20,505,,,1,GeometryStore
 src/Workbench.Data/GeometryStore.ReadSection.cs,51,1396,,,1,GeometryStore
 src/Workbench.Data/GeometryStore.Visibility.cs,134,4436,GeometryInstancePage visibility,,1,GeometryStore
-src/Workbench.Data/GeometryStore.WriteInstance.cs,173,5424,,,1,GeometryStore
+src/Workbench.Data/GeometryStore.WriteInstance.cs,232,7462,,,1,GeometryStore
 src/Workbench.Data/GeometryStore.WriteSection.cs,124,4029,GeometrySection,Write one finished section and create the instance plus bag if this is the first section,1,GeometryStore
 src/Workbench.Data/Ingest.BlankPage.cs,130,4542,,,1,Ingest
 src/Workbench.Data/Ingest.CopyPdf.cs,160,5272,Page,Source PDFs are copied into plans; content duplicates skipped; name collisions get _2 _3,1,Ingest
@@ -215,7 +215,7 @@ src/Workbench.Editor/Properties/ColorDialog.cs,53,1689,Windows color dialog,,1,
 src/Workbench.Editor/Properties/DeveloperView.Grid.cs,444,12394,Layer property grid,,1,
 src/Workbench.Editor/Properties/DeveloperView.Import.cs,263,7527,Layer property import,,1,
 src/Workbench.Editor/Properties/DeveloperView.xaml,77,4108,Developer,,1,
-src/Workbench.Editor/Properties/DeveloperView.xaml.cs,52,1170,Developer,Lists the eight property layers,1,
+src/Workbench.Editor/Properties/DeveloperView.xaml.cs,54,1145,Developer,Lists the eight property layers,1,
 src/Workbench.Editor/Properties/FormBuilderView.xaml,64,3158,Form builder,,1,
 src/Workbench.Editor/Properties/FormBuilderView.xaml.cs,473,12737,Form builder,Orders the five scaffolding properties,1,
 src/Workbench.Editor/Properties/FormDialog.xaml,24,826,Form,,1,

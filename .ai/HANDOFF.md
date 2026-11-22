@@ -258,6 +258,6 @@ Over 1500 lines: src/Workbench.Editor/Properties/FormFields.cs has 1530 lines.
 
 ## Packet
 
-- Update on the Developer tab deletes every ToolBag and GeometryBag row, then copies each Base, Takeoff, and Linear property into every linear tool bag and every linear instance bag. The Property table is unchanged. The catalog-open bag clear is removed.
-- Files: src/Workbench.Editor/Properties/DeveloperView.xaml, src/Workbench.Editor/Properties/DeveloperView.xaml.cs, src/Workbench.Data/AppCatalog.Property.cs, src/Workbench.Data/AppCatalog.Tools.cs, src/Workbench.Data/GeometryStore.WriteInstance.cs, .ai/STATUS.md, .ai/HANDOFF.md, files.csv
+- Developer Update creates GeometryBag when it is missing, then clears and re-copies. A job that cannot be opened is skipped. When every job fails, the popup shows the real exception text.
+- Files: src/Workbench.Data/AppCatalog.Tools.cs, src/Workbench.Data/GeometryStore.WriteInstance.cs, src/Workbench.Editor/Properties/DeveloperView.xaml.cs, .ai/STATUS.md, .ai/HANDOFF.md, files.csv
 - Deviation: none

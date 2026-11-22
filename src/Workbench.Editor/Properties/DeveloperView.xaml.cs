@@ -42,11 +42,13 @@ public partial class DeveloperView : UserControl
 
     private void UpdateBagsClick(object sender, RoutedEventArgs e)
     {
-        if (!Catalog(() =>
-            {
-                new AppCatalog().UpdateBags();
-                return true;
-            }))
-            Tell("The bags could not be updated.");
+        try
+        {
+            new AppCatalog().UpdateBags();
+        }
+        catch (Exception error)
+        {
+            Tell(error.Message);
+        }
     }
 }
