@@ -258,6 +258,6 @@ Over 1500 lines: src/Workbench.Editor/Properties/FormFields.cs has 1530 lines.
 
 ## Packet
 
-- Remove any remaining old layer files and references. Refresh files.csv. Confirm the single Property table is the only authoring store. Close the rewrite.
-- Files: src/Workbench.Editor/Properties/DeveloperView.Compose.cs, src/Workbench.Editor/Properties/DeveloperView.xaml, .ai/STATUS.md, .ai/HANDOFF.md, files.csv
+- Run the locked scans on the files changed since the single-store rewrite started. Append findings only. No fixes.
+- Files: .ai/CLEANUP-REPORT.md, .ai/HANDOFF.md, .ai/STATUS.md, files.csv
 - Deviation: none

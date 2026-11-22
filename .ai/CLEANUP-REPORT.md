@@ -308,3 +308,17 @@ src/Workbench.Data/GeometryStore.WriteInstance.cs Creates table GeometryInstance
 src/Workbench.Data/Item.Write.cs SCHEMA.md names table Item, and no code creates, reads, or writes it.
 src/Workbench.Data/Item.Write.cs SCHEMA.md names table ItemBag, and no code creates, reads, or writes it.
 Cross-host behavior: none
+
+## Single-store rewrite
+
+Dead code:
+src/Workbench.Editor/Properties/AdvancedTree.xaml.cs PropertyNode.CanRename is an unused property.
+src/Workbench.Editor/Properties/AdvancedTree.xaml.cs PropertyNode.JobLevel is an unused property.
+Compatibility/dual path:
+src/Workbench.Editor/Properties/AdvancedTree.xaml.cs Load and ReadFormulas read Property, and the same type still writes PropertyKey, Definition, PropertyField, and PropertyCategory, so both authoring stores stay live.
+src/Workbench.Editor/Properties/FormFields.Bool.cs Matches treats ValueType bool and checkbox as the same check box, so both type names stay live.
+One concern per file: none
+Owner-column drift: none
+Copied helper: none
+Schema consistency: none
+Cross-host behavior: none
