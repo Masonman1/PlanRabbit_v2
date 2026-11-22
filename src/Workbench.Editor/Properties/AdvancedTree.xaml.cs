@@ -87,6 +87,7 @@ public partial class AdvancedTree : UserControl
                 rows = Array.Empty<PropertyRecord>();
             }
 
+            var allLocked = true;
             var parent = new PropertyNode(true)
             {
                 IsCategory = true,
@@ -100,6 +101,9 @@ public partial class AdvancedTree : UserControl
                     continue;
 
                 var units = record.Units ?? "";
+                if (!record.Locked)
+                    allLocked = false;
+
                 var child = new PropertyNode(record.Locked)
                 {
                     Key = record.Key,
@@ -109,14 +113,7 @@ public partial class AdvancedTree : UserControl
                     ValueType = record.ValueType ?? "",
                     Formula = record.Formula ?? "",
                     InputUnit = units,
-                    OutputUnit = units,
-                    Source = new PropertyKey
-                    {
-                        Key = record.Key,
-                        Label = record.Label ?? "",
-                        ValueType = record.ValueType ?? "",
-                        Unit = units
-                    }
+                    OutputUnit = units
                 };
                 parent.Children!.Add(child);
                 _properties.Add(child);
@@ -124,6 +121,8 @@ public partial class AdvancedTree : UserControl
 
             if (parent.Children!.Count == 0)
                 continue;
+
+            parent.Locked = allLocked;
 
             roots.Add(parent);
         }
@@ -446,10 +445,6 @@ public partial class AdvancedTree : UserControl
 
         public string Category { get; set; } = "";
 
-        public bool JobLevel { get; set; }
-
-        public PropertyKey Source { get; set; } = new();
-
         public bool Locked
         {
             get => _locked;
@@ -462,8 +457,6 @@ public partial class AdvancedTree : UserControl
                 PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Locked)));
             }
         }
-
-        public bool CanRename => IsCategory ? !_locked : !_locked && !JobLevel;
 
         public string Name
         {

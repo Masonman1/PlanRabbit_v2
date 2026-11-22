@@ -31,7 +31,7 @@ public partial class AdvancedTree
             return;
         }
 
-        if (!Catalog(() => new AppCatalog().AddProperty(ChosenCategory(), label)))
+        if (!Catalog(() => new AppCatalog().AddPropertyRow(ChosenCategory(), label) is not null))
         {
             MessageBox.Show(Window.GetWindow(this), "The property was not created.", "Advanced");
             return;

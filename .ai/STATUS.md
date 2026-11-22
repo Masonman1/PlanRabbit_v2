@@ -1,4 +1,4 @@
-Last completed: Single-store rewrite scan complete
+Last completed: AdvancedTree writes only the Property table
 Next allowed: wait for Jim
-Files: .ai/CLEANUP-REPORT.md, .ai/HANDOFF.md, .ai/STATUS.md, files.csv
+Files: src/Workbench.Editor/Properties/AdvancedTree.xaml.cs, src/Workbench.Editor/Properties/AdvancedTree.Columns.cs, src/Workbench.Editor/Properties/AdvancedTree.Toolbar.cs, src/Workbench.Data/AppCatalog.Property.cs, .ai/STATUS.md, .ai/HANDOFF.md, files.csv
 Deviation: none

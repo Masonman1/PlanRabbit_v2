@@ -4,7 +4,6 @@ using System.Windows.Threading;
 using Syncfusion.UI.Xaml.Grid;
 using Syncfusion.UI.Xaml.TreeGrid;
 using Workbench.Data;
-using Workbench.Domain;
 
 namespace Workbench.Editor;
 
@@ -147,7 +146,7 @@ public partial class AdvancedTree
                 return CommitKey(node);
             case "InputUnit":
             case "OutputUnit":
-                return CommitUnits(node);
+                return CommitUnits(node, map);
             case "Locked":
                 return CommitLocked(node);
             default:
@@ -221,7 +220,7 @@ public partial class AdvancedTree
 
         if (Catalog(() =>
             {
-                new AppCatalog().RewriteLabel(origin, next);
+                new AppCatalog().RewritePropertyLabel(origin, next);
                 return true;
             }))
         {
@@ -250,33 +249,15 @@ public partial class AdvancedTree
 
     private static bool FindLabel(string label, string exceptKey)
     {
-        var byKey = new Dictionary<string, string>(StringComparer.Ordinal);
-        foreach (var row in new AppCatalog().LoadPropertyKeys())
+        foreach (var row in new AppCatalog().ReadProperties())
         {
             if (row is null || string.IsNullOrEmpty(row.Key))
                 continue;
 
-            byKey[row.Key] = row.Label ?? "";
-        }
-
-        foreach (var pair in byKey)
-        {
-            if (string.Equals(pair.Key, exceptKey, StringComparison.Ordinal))
+            if (string.Equals(row.Key, exceptKey, StringComparison.Ordinal))
                 continue;
 
-            if (string.Equals(pair.Value.Trim(), label, StringComparison.Ordinal))
-                return true;
-        }
-
-        foreach (var field in new AppCatalog().ReadCategoryGrid().Fields)
-        {
-            if (string.IsNullOrEmpty(field.Key) || string.Equals(field.Key, exceptKey, StringComparison.Ordinal))
-                continue;
-
-            if (byKey.ContainsKey(field.Key))
-                continue;
-
-            if (string.Equals((field.Name ?? "").Trim(), label, StringComparison.Ordinal))
+            if (string.Equals((row.Label ?? "").Trim(), label, StringComparison.Ordinal))
                 return true;
         }
 
@@ -285,15 +266,10 @@ public partial class AdvancedTree
 
     private bool CommitKey(PropertyNode node)
     {
-        node.Source.Label = node.Label ?? "";
-        node.Source.ValueType = node.ValueType ?? "";
-        if (string.IsNullOrEmpty(node.Source.Key))
-            node.Source.Key = node.Key;
-
-        if (!Catalog(() =>
+        if (!Store(node, row =>
             {
-                new AppCatalog().SaveKey(node.Source);
-                return true;
+                row.Label = node.Label ?? "";
+                row.ValueType = node.ValueType ?? "";
             }))
             return false;
 
@@ -303,16 +279,7 @@ public partial class AdvancedTree
 
     private bool CommitFormula(PropertyNode node)
     {
-        if (!Catalog(() =>
-            {
-                new AppCatalog().SaveDefinition(new Definition
-                {
-                    Key = node.Key,
-                    Kind = "all",
-                    Expression = node.Formula ?? ""
-                });
-                return true;
-            }))
+        if (!Store(node, row => row.Formula = node.Formula ?? ""))
             return false;
 
         node.Result = DisplayResult(node);
@@ -320,31 +287,96 @@ public partial class AdvancedTree
         return true;
     }
 
-    private bool CommitUnits(PropertyNode node)
+    private bool CommitUnits(PropertyNode node, string map)
     {
-        if (!Catalog(() =>
-            {
-                new AppCatalog().SaveUnits(node.Key, node.InputUnit ?? "", node.OutputUnit ?? "");
-                return true;
-            }))
+        var units = string.Equals(map, "OutputUnit", StringComparison.Ordinal)
+            ? node.OutputUnit ?? ""
+            : node.InputUnit ?? "";
+        if (!Store(node, row => row.Units = units))
             return false;
 
+        node.InputUnit = units;
+        node.OutputUnit = units;
         Push(node);
         return true;
     }
 
     private bool CommitLocked(PropertyNode node)
     {
-        var name = node.IsCategory ? node.Name ?? "" : node.Key;
-        if (!Catalog(() =>
+        if (node.IsCategory)
+        {
+            if (!Catalog(() => new AppCatalog().WritePropertyLayerLock(node.Name ?? "", node.Locked)))
+                return false;
+
+            _lockQuiet++;
+            if (node.Children is not null)
             {
-                new AppCatalog().SaveLocked(node.IsCategory, name, node.Locked);
-                return true;
-            }))
+                foreach (var child in node.Children)
+                    child.Locked = node.Locked;
+            }
+
+            _lockQuiet--;
+            Push(node);
+            return true;
+        }
+
+        if (!Store(node, row => row.Locked = node.Locked))
             return false;
 
+        HoldCategoryLock(node);
         Push(node);
         return true;
+    }
+
+    private bool Store(PropertyNode node, Action<PropertyRecord> change)
+    {
+        return Catalog(() =>
+        {
+            var catalog = new AppCatalog();
+            PropertyRecord? stored = null;
+            foreach (var row in catalog.ReadProperties())
+            {
+                if (row is null || !string.Equals(row.Key, node.Key, StringComparison.Ordinal))
+                    continue;
+
+                stored = row;
+                break;
+            }
+
+            if (stored is null)
+                return false;
+
+            change(stored);
+            return catalog.WritePropertyRow(node.Key, stored);
+        });
+    }
+
+    private void HoldCategoryLock(PropertyNode node)
+    {
+        foreach (var parent in _roots)
+        {
+            if (parent.Children is null)
+                continue;
+
+            var holds = false;
+            var allLocked = true;
+            foreach (var child in parent.Children)
+            {
+                if (ReferenceEquals(child, node))
+                    holds = true;
+
+                if (!child.Locked)
+                    allLocked = false;
+            }
+
+            if (!holds)
+                continue;
+
+            _lockQuiet++;
+            parent.Locked = allLocked;
+            _lockQuiet--;
+            return;
+        }
     }
 
     private static bool CanEdit(PropertyNode node, string map)

@@ -258,6 +258,6 @@ Over 1500 lines: src/Workbench.Editor/Properties/FormFields.cs has 1530 lines.
 
 ## Packet
 
-- Run the locked scans on the files changed since the single-store rewrite started. Append findings only. No fixes.
-- Files: .ai/CLEANUP-REPORT.md, .ai/HANDOFF.md, .ai/STATUS.md, files.csv
+- Finish the single-store cut for Advanced. Point every AdvancedTree write at the Property table. Delete the unused PropertyNode.CanRename and PropertyNode.JobLevel properties. No dual path.
+- Files: src/Workbench.Editor/Properties/AdvancedTree.xaml.cs, src/Workbench.Editor/Properties/AdvancedTree.Columns.cs, src/Workbench.Editor/Properties/AdvancedTree.Toolbar.cs, src/Workbench.Data/AppCatalog.Property.cs, .ai/STATUS.md, .ai/HANDOFF.md, files.csv
 - Deviation: none
