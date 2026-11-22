@@ -256,6 +256,6 @@ Over 1500 lines: src/Workbench.Editor/Properties/FormFields.cs has 1593 lines.
 
 ## Packet
 
-- Copied-helper, schema-consistency, and cross-host scan on the properties delta.
-- Files: .ai/CLEANUP-REPORT.md, .ai/HANDOFF.md, .ai/STATUS.md, files.csv
+- Schema consistency for the properties stretch.
+- Files: SCHEMA.md, .ai/STATUS.md, .ai/HANDOFF.md, files.csv
 - Deviation: none

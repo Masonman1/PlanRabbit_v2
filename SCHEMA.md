@@ -168,9 +168,18 @@ The instance owns the bag. Copy once at instance create. No live push.
 - PRIMARY KEY (InstanceId, PropertyKey)
 - FOREIGN KEY (InstanceId) REFERENCES GeometryInstance (Id) ON DELETE CASCADE
 
+## GeometryInstancePage
+
+The properties stretch creates, reads, and writes this table. Visible is 1 or 0.
+
+- InstanceId TEXT NOT NULL
+- PageId TEXT NOT NULL
+- Visible INTEGER NOT NULL
+- PRIMARY KEY (InstanceId, PageId)
+
 ## Assembly
 
-Child of GeometryInstance. The assembly owns AssemblyBag.
+Future. No code creates, reads, or writes this table. Child of GeometryInstance. The assembly owns AssemblyBag.
 
 - Id TEXT NOT NULL PRIMARY KEY
 - InstanceId TEXT NOT NULL
@@ -178,7 +187,7 @@ Child of GeometryInstance. The assembly owns AssemblyBag.
 
 ## AssemblyBag
 
-The assembly owns the bag. Copy once at assembly create. No live push.
+Future. No code creates, reads, or writes this table. The assembly owns the bag. Copy once at assembly create. No live push.
 
 - AssemblyId TEXT NOT NULL
 - PropertyKey TEXT NOT NULL
@@ -188,7 +197,7 @@ The assembly owns the bag. Copy once at assembly create. No live push.
 
 ## Item
 
-Child of Assembly. TemplateId points at ItemTemplate in the app catalog.
+Future. No code creates, reads, or writes this table. Child of Assembly. TemplateId points at ItemTemplate in the app catalog.
 
 - Id TEXT NOT NULL PRIMARY KEY
 - AssemblyId TEXT NOT NULL
@@ -197,7 +206,7 @@ Child of Assembly. TemplateId points at ItemTemplate in the app catalog.
 
 ## ItemBag
 
-Live values. A template change overwrites each of these values on every Item with that TemplateId. No key is deleted.
+Future. No code creates, reads, or writes this table. Live values. A template change overwrites each of these values on every Item with that TemplateId. No key is deleted.
 
 - ItemId TEXT NOT NULL
 - PropertyKey TEXT NOT NULL

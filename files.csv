@@ -13,7 +13,7 @@ src/Workbench.Data/AppPreference.Invert.cs,22,389,Invert preference,,1,
 src/Workbench.Data/AppPreference.Snap.cs,22,402,Preference,Snap on/off is a Preference key; missing or non-zero means on,1,
 src/Workbench.Data/AppPreference.cs,124,2926,Preference,Preference holds snap slop dwell last store and last job; missing key uses the hard-coded default,1,
 src/Workbench.Data/AppStore.Registry.cs,123,3909,Store,Store list and last store live in the app catalog; Documents store is default and cannot be removed; cloud-sync paths are refused,1,
-src/Workbench.Data/Assembly.Write.cs,5,61,Assembly,Assembly is a child of GeometryInstance and owns AssemblyBag; bag is copied once,0,
+src/Workbench.Data/Assembly.Write.cs,5,61,future,Assembly is a child of GeometryInstance and owns AssemblyBag; bag is copied once,0,
 src/Workbench.Data/Class1.cs,6,61,,,1,
 src/Workbench.Data/FileNameSanitizer.cs,66,1824,Job,Sanitized names drop illegal characters and reserved device names; folder leaf is number space sanitized name,1,
 src/Workbench.Data/GeometryStore.DeleteSection.cs,130,3936,GeometrySection,Delete one section; delete the instance and bag if it was the last section,1,GeometryStore
@@ -33,7 +33,7 @@ src/Workbench.Data/Ingest.SplitBookmarks.cs,340,11428,Page,Exactly one multi-pag
 src/Workbench.Data/Ingest.TiffEncode.cs,382,12047,PackBits TIFF encode,,1,Ingest
 src/Workbench.Data/Ingest.WriteParallel.cs,362,10980,Parallel page raster,,1,Ingest
 src/Workbench.Data/Ingest.WriteTiff.cs,331,11020,Page,Each page is written as one 200 DPI TIFF under pages; single-strip PackBits; 8-bit palette; raw palette sidecar; white flatten; rotation stored not reapplied; scale unset,1,Ingest
-src/Workbench.Data/Item.Write.cs,5,57,Item,Item is a child of Assembly; TemplateId points at ItemTemplate; ItemBag holds live values,0,
+src/Workbench.Data/Item.Write.cs,5,57,future,Item is a child of Assembly; TemplateId points at ItemTemplate; ItemBag holds live values,0,
 src/Workbench.Data/JobFolder.Ensure.cs,77,2667,Job,A job is one folder with project.sqlite plus plans and pages; stamps and exports are created but not required to open,1,
 src/Workbench.Data/JobNumber.Next.cs,97,2695,Job,Job numbers are global across stores; first is 1000; next is one past the highest positive; gaps stay unused,1,
 src/Workbench.Data/JobSqlite.cs,63,1916,TableExists,,1,

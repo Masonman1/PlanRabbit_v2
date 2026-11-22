@@ -1,4 +1,4 @@
-Last completed: Copied-helper, schema-consistency, and cross-host scan on the properties delta
-Next allowed: wait for Jim
-Files: .ai/CLEANUP-REPORT.md, .ai/HANDOFF.md, .ai/STATUS.md, files.csv
+Last completed: Schema consistency for the properties stretch
+Next allowed: dual-path cleanup on the properties stretch
+Files: SCHEMA.md, .ai/STATUS.md, .ai/HANDOFF.md, files.csv
 Deviation: none
