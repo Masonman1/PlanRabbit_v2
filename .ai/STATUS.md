@@ -1,4 +1,4 @@
-Last completed: Formula editor is resizable and multi-line
-Next allowed: wait for Jim
-Files: src/Workbench.Editor/Properties/FormulaEditor.xaml, .ai/STATUS.md, .ai/HANDOFF.md
+Last completed: Cleanup baseline and delta list produced
+Next allowed: dead-code and dual-path scan on the delta
+Files: .ai/HANDOFF.md, .ai/STATUS.md, files.csv
 Deviation: none

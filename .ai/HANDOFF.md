@@ -155,8 +155,107 @@ The summary grid is a second construction of that column pattern.
 
 Preference key `custom-tool-tab` stores the last selected tab id. A missing key does not insert a row. On open the combo selects that tab when it still exists.
 
+## Cleanup baseline
+
+Baseline SHA: af5bad229572fed30f790b401a194aaca320214f
+
+This is the 2026-11-13 master cleanup plan. The list is every src/ file whose committed content differs between that SHA and 3d31493db0604c22cdc915dc55a2430759fa2993. The line count is the current file. A deleted file shows the line count of the removed file.
+
+- src/Workbench.Data/AppCatalog.Categories.cs: 647
+- src/Workbench.Data/AppCatalog.CopyLinear.cs: 63
+- src/Workbench.Data/AppCatalog.Items.cs: 5
+- src/Workbench.Data/AppCatalog.Keys.cs: 57
+- src/Workbench.Data/AppCatalog.Layers.cs: 608
+- src/Workbench.Data/AppCatalog.Open.cs: 124
+- src/Workbench.Data/AppCatalog.Project.cs: 29
+- src/Workbench.Data/AppCatalog.Scaffold.cs: 474
+- src/Workbench.Data/AppCatalog.Tools.cs: 31
+- src/Workbench.Data/AppCatalog.cs: 388
+- src/Workbench.Data/AppPreference.cs: 124
+- src/Workbench.Data/Assembly.Write.cs: 5
+- src/Workbench.Data/GeometryStore.EnsureSchema.cs: 205
+- src/Workbench.Data/GeometryStore.Visibility.cs: 137
+- src/Workbench.Data/GeometryStore.WriteInstance.cs: 97
+- src/Workbench.Data/Ingest.BlankPage.cs: 130
+- src/Workbench.Data/Ingest.WriteTiff.cs: 331
+- src/Workbench.Data/Item.Write.cs: 5
+- src/Workbench.Data/JobFolder.Ensure.cs: 77
+- src/Workbench.Data/JobSqlite.cs: 63
+- src/Workbench.Data/JobStore.Open.cs: 407
+- src/Workbench.Data/JobStore.State.cs: 36
+- src/Workbench.Data/JobStore.WriteBag.cs: 122
+- src/Workbench.Data/OpenTab.cs: 134
+- src/Workbench.Data/PageGroup.Move.cs: 338
+- src/Workbench.Data/PageOverlay.cs: 469
+- src/Workbench.Data/PageStore.Delete.cs: 141
+- src/Workbench.Data/PageStore.Level.cs: 97
+- src/Workbench.Data/PageStore.Rename.cs: 380
+- src/Workbench.Data/PageStore.Scale.cs: 93
+- src/Workbench.Editor/Catalog/AddProperty.cs: 5
+- src/Workbench.Editor/Catalog/CopyTool.cs: 5
+- src/Workbench.Editor/Catalog/SaveDefaultTool.cs: 69
+- src/Workbench.Editor/Job/PageWindow.xaml.cs: 155
+- src/Workbench.Editor/List/ListOpenSheet.cs: 217 deleted
+- src/Workbench.Editor/MainWindow.CustomTools.cs: 271
+- src/Workbench.Editor/MainWindow.PageTree.Instance.Face.cs: 379
+- src/Workbench.Editor/MainWindow.PageTree.Instance.Properties.cs: 134
+- src/Workbench.Editor/MainWindow.PageTree.Menu.cs: 138
+- src/Workbench.Editor/MainWindow.PageTree.Open.cs: 74
+- src/Workbench.Editor/MainWindow.PageTree.Overlay.cs: 463
+- src/Workbench.Editor/MainWindow.PageTree.Select.cs: 301
+- src/Workbench.Editor/MainWindow.PageTree.cs: 81
+- src/Workbench.Editor/MainWindow.Properties.cs: 659
+- src/Workbench.Editor/MainWindow.Summary.cs: 183
+- src/Workbench.Editor/MainWindow.Tabs.Load.cs: 183
+- src/Workbench.Editor/MainWindow.Tabs.New.cs: 39
+- src/Workbench.Editor/MainWindow.Tabs.cs: 447
+- src/Workbench.Editor/MainWindow.Templates.cs: 764
+- src/Workbench.Editor/MainWindow.xaml: 492
+- src/Workbench.Editor/Page/Legend.Drag.cs: 66
+- src/Workbench.Editor/Page/Legend.Rows.cs: 104
+- src/Workbench.Editor/Page/Legend.cs: 338
+- src/Workbench.Editor/Page/PageFitPan.cs: 243
+- src/Workbench.Editor/Page/RenamePages.cs: 206
+- src/Workbench.Editor/Paint/SheetView.PaintDraft.cs: 195
+- src/Workbench.Editor/Paint/SheetView.PaintHover.cs: 118
+- src/Workbench.Editor/Paint/SheetView.PaintSections.cs: 383
+- src/Workbench.Editor/Properties/AdvancedTree.Columns.cs: 401
+- src/Workbench.Editor/Properties/AdvancedTree.Toolbar.cs: 116
+- src/Workbench.Editor/Properties/AdvancedTree.xaml: 30
+- src/Workbench.Editor/Properties/AdvancedTree.xaml.cs: 592
+- src/Workbench.Editor/Properties/AdvancedView.xaml: 140 deleted
+- src/Workbench.Editor/Properties/AdvancedView.xaml.cs: 1062 deleted
+- src/Workbench.Editor/Properties/ColorDialog.cs: 53
+- src/Workbench.Editor/Properties/DeveloperView.Compose.cs: 13
+- src/Workbench.Editor/Properties/DeveloperView.Grid.cs: 444
+- src/Workbench.Editor/Properties/DeveloperView.Import.cs: 264
+- src/Workbench.Editor/Properties/DeveloperView.xaml: 77
+- src/Workbench.Editor/Properties/DeveloperView.xaml.cs: 61
+- src/Workbench.Editor/Properties/FormBuilderView.xaml: 64
+- src/Workbench.Editor/Properties/FormBuilderView.xaml.cs: 473
+- src/Workbench.Editor/Properties/FormDialog.xaml: 24
+- src/Workbench.Editor/Properties/FormDialog.xaml.cs: 294
+- src/Workbench.Editor/Properties/FormFields.cs: 1593
+- src/Workbench.Editor/Properties/FormOpener.cs: 142
+- src/Workbench.Editor/Properties/FormulaEditor.xaml: 41
+- src/Workbench.Editor/Properties/FormulaEditor.xaml.cs: 72
+- src/Workbench.Editor/Properties/FormulaEvaluator.cs: 884
+- src/Workbench.Editor/Properties/InstancePrimitives.cs: 34
+- src/Workbench.Editor/Select/SheetView.GeometryContext.cs: 181
+- src/Workbench.Editor/Select/SheetView.GeometryEdgeContext.cs: 148
+- src/Workbench.Editor/Select/SheetView.GeometryPointEdit.cs: 179
+- src/Workbench.Editor/Select/SheetView.GeometryPointInsert.cs: 376
+- src/Workbench.Editor/Select/SheetView.GeometrySectionMove.cs: 152
+- src/Workbench.Editor/Select/SheetView.GeometryVertexDrag.cs: 407
+- src/Workbench.Editor/Settings/SettingsView.xaml: 9
+- src/Workbench.Editor/Settings/SettingsView.xaml.cs: 58
+- src/Workbench.Editor/Tool/MainWindow.ToolPick.cs: 217
+- src/Workbench.Editor/Workbench.Editor.csproj: 53
+
+Over 1500 lines: src/Workbench.Editor/Properties/FormFields.cs has 1593 lines.
+
 ## Packet
 
-- The formula editor is a resizable multi-line dialog.
-- Files: src/Workbench.Editor/Properties/FormulaEditor.xaml, .ai/STATUS.md, .ai/HANDOFF.md
+- Cleanup baseline af5bad229572fed30f790b401a194aaca320214f and the src/ delta list, with line counts. FormFields.cs has 1593 lines.
+- Files: .ai/HANDOFF.md, .ai/STATUS.md, files.csv
 - Deviation: none
