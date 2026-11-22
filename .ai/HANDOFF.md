@@ -258,6 +258,6 @@ Over 1500 lines: src/Workbench.Editor/Properties/FormFields.cs has 1593 lines.
 
 ## Packet
 
-- Move the two second concerns out of their current files and delete the dead code that is local to the allowed files.
-- Files: src/Workbench.Data/AppCatalog.Layers.cs, src/Workbench.Data/AppCatalog.ComposeDefaults.cs, src/Workbench.Data/GeometryStore.WriteInstance.cs, src/Workbench.Data/GeometryStore.EnsureInstancePage.cs, src/Workbench.Editor/Properties/AdvancedTree.xaml.cs, .ai/STATUS.md, .ai/HANDOFF.md, files.csv
+- Correct the Owns cells on the empty classes and the drifted rows that the properties stretch scan reported.
+- Files: files.csv, .ai/STATUS.md, .ai/HANDOFF.md
 - Deviation: none
