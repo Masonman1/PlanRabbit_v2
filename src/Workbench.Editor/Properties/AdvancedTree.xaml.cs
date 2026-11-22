@@ -233,15 +233,6 @@ public partial class AdvancedTree : UserControl
         Select(view, match);
     }
 
-    private void RefreshView()
-    {
-        var view = PanelView();
-        if (view is null || _keys is null || _bag is null)
-            return;
-
-        view.Reload(_keys, _bag);
-    }
-
     private AdvancedTree? PanelView()
     {
         return null;
@@ -280,11 +271,6 @@ public partial class AdvancedTree : UserControl
             source.Label = node.Label ?? "";
             source.ValueType = node.ValueType ?? "";
         }
-    }
-
-    private static string Text(Type type, object item, string name)
-    {
-        return type.GetProperty(name)?.GetValue(item) as string ?? "";
     }
 
     private static void Put(Type type, object item, string name, string? value)

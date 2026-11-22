@@ -162,10 +162,11 @@ Baseline SHA: af5bad229572fed30f790b401a194aaca320214f
 This is the 2026-11-13 master cleanup plan. The list is every src/ file whose committed content differs between that SHA and 3d31493db0604c22cdc915dc55a2430759fa2993. The line count is the current file. A deleted file shows the line count of the removed file.
 
 - src/Workbench.Data/AppCatalog.Categories.cs: 647
+- src/Workbench.Data/AppCatalog.ComposeDefaults.cs: 235
 - src/Workbench.Data/AppCatalog.CopyLinear.cs: 63
 - src/Workbench.Data/AppCatalog.Items.cs: 5
 - src/Workbench.Data/AppCatalog.Keys.cs: 57
-- src/Workbench.Data/AppCatalog.Layers.cs: 608
+- src/Workbench.Data/AppCatalog.Layers.cs: 380
 - src/Workbench.Data/AppCatalog.Open.cs: 124
 - src/Workbench.Data/AppCatalog.Project.cs: 29
 - src/Workbench.Data/AppCatalog.Scaffold.cs: 474
@@ -173,9 +174,10 @@ This is the 2026-11-13 master cleanup plan. The list is every src/ file whose co
 - src/Workbench.Data/AppCatalog.cs: 388
 - src/Workbench.Data/AppPreference.cs: 124
 - src/Workbench.Data/Assembly.Write.cs: 5
+- src/Workbench.Data/GeometryStore.EnsureInstancePage.cs: 24
 - src/Workbench.Data/GeometryStore.EnsureSchema.cs: 205
 - src/Workbench.Data/GeometryStore.Visibility.cs: 137
-- src/Workbench.Data/GeometryStore.WriteInstance.cs: 97
+- src/Workbench.Data/GeometryStore.WriteInstance.cs: 80
 - src/Workbench.Data/Ingest.BlankPage.cs: 130
 - src/Workbench.Data/Ingest.WriteTiff.cs: 331
 - src/Workbench.Data/Item.Write.cs: 5
@@ -222,7 +224,7 @@ This is the 2026-11-13 master cleanup plan. The list is every src/ file whose co
 - src/Workbench.Editor/Properties/AdvancedTree.Columns.cs: 401
 - src/Workbench.Editor/Properties/AdvancedTree.Toolbar.cs: 116
 - src/Workbench.Editor/Properties/AdvancedTree.xaml: 30
-- src/Workbench.Editor/Properties/AdvancedTree.xaml.cs: 592
+- src/Workbench.Editor/Properties/AdvancedTree.xaml.cs: 578
 - src/Workbench.Editor/Properties/AdvancedView.xaml: 140 deleted
 - src/Workbench.Editor/Properties/AdvancedView.xaml.cs: 1062 deleted
 - src/Workbench.Editor/Properties/ColorDialog.cs: 53
@@ -256,6 +258,6 @@ Over 1500 lines: src/Workbench.Editor/Properties/FormFields.cs has 1593 lines.
 
 ## Packet
 
-- Remove the three dual-path findings from the properties stretch.
-- Files: src/Workbench.Data/AppCatalog.cs, src/Workbench.Data/GeometryStore.Visibility.cs, src/Workbench.Editor/Properties/FormFields.cs, .ai/STATUS.md, .ai/HANDOFF.md, files.csv
+- Move the two second concerns out of their current files and delete the dead code that is local to the allowed files.
+- Files: src/Workbench.Data/AppCatalog.Layers.cs, src/Workbench.Data/AppCatalog.ComposeDefaults.cs, src/Workbench.Data/GeometryStore.WriteInstance.cs, src/Workbench.Data/GeometryStore.EnsureInstancePage.cs, src/Workbench.Editor/Properties/AdvancedTree.xaml.cs, .ai/STATUS.md, .ai/HANDOFF.md, files.csv
 - Deviation: none

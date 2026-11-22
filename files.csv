@@ -1,9 +1,10 @@
 Path,Lines,Size,Owns,Job,Concerns,Partial
 src/Workbench.Data/AppCatalog.Categories.cs,647,20237,Property categories,,1,AppCatalog
+src/Workbench.Data/AppCatalog.ComposeDefaults.cs,235,8311,Compose defaults,,1,AppCatalog
 src/Workbench.Data/AppCatalog.CopyLinear.cs,63,1950,Copy linear tool,,1,AppCatalog
 src/Workbench.Data/AppCatalog.Items.cs,5,63,ItemTemplate,ItemTemplate and ItemTemplateBag; a change pushes to every live Item with that TemplateId,0,AppCatalog
 src/Workbench.Data/AppCatalog.Keys.cs,57,1644,PropertyKey,PropertyKey and Definition tables live in the app catalog; definitions are looked up not copied,1,AppCatalog
-src/Workbench.Data/AppCatalog.Layers.cs,608,20180,Property layers,,2,AppCatalog
+src/Workbench.Data/AppCatalog.Layers.cs,380,11975,Property layers,,1,AppCatalog
 src/Workbench.Data/AppCatalog.Open.cs,124,4443,Store,Default store is %LocalAppData%\PlanRabbit\Jobs; created on catalog open; cannot be removed,1,AppCatalog
 src/Workbench.Data/AppCatalog.Project.cs,29,751,ProjectTemplate,ProjectTemplate and ProjectTemplatePrice; New Job copies once; save pushes missing keys only,1,AppCatalog
 src/Workbench.Data/AppCatalog.Scaffold.cs,474,14700,PropertyKey,Seeds the five scaffolding property keys when missing,1,AppCatalog
@@ -17,13 +18,14 @@ src/Workbench.Data/Assembly.Write.cs,5,61,future,Assembly is a child of Geometry
 src/Workbench.Data/Class1.cs,6,61,,,1,
 src/Workbench.Data/FileNameSanitizer.cs,66,1824,Job,Sanitized names drop illegal characters and reserved device names; folder leaf is number space sanitized name,1,
 src/Workbench.Data/GeometryStore.DeleteSection.cs,130,3936,GeometrySection,Delete one section; delete the instance and bag if it was the last section,1,GeometryStore
+src/Workbench.Data/GeometryStore.EnsureInstancePage.cs,24,663,Ensure instance page,,1,GeometryStore
 src/Workbench.Data/GeometryStore.EnsureSchema.cs,205,7520,,,1,GeometryStore
 src/Workbench.Data/GeometryStore.LoadJob.cs,63,1795,GeometryInstance,Load every instance and its sections for the job,1,GeometryStore
 src/Workbench.Data/GeometryStore.LoadPage.cs,28,681,GeometrySection,Load all sections for one page id,1,GeometryStore
 src/Workbench.Data/GeometryStore.Open.cs,20,505,,,1,GeometryStore
 src/Workbench.Data/GeometryStore.ReadSection.cs,51,1396,,,1,GeometryStore
 src/Workbench.Data/GeometryStore.Visibility.cs,134,4436,GeometryInstancePage visibility,,1,GeometryStore
-src/Workbench.Data/GeometryStore.WriteInstance.cs,97,2996,,,2,GeometryStore
+src/Workbench.Data/GeometryStore.WriteInstance.cs,80,2442,,,1,GeometryStore
 src/Workbench.Data/GeometryStore.WriteSection.cs,124,4029,GeometrySection,Write one finished section and create the instance plus bag if this is the first section,1,GeometryStore
 src/Workbench.Data/Ingest.BlankPage.cs,130,4542,,,1,Ingest
 src/Workbench.Data/Ingest.CopyPdf.cs,160,5272,Page,Source PDFs are copied into plans; content duplicates skipped; name collisions get _2 _3,1,Ingest
@@ -209,7 +211,7 @@ src/Workbench.Editor/Paste/SheetView.PasteLoop.cs,41,1024,PasteLoop,,1,SheetView
 src/Workbench.Editor/Properties/AdvancedTree.Columns.cs,401,11223,Advanced tree,,1,
 src/Workbench.Editor/Properties/AdvancedTree.Toolbar.cs,116,3222,Advanced tree,,1,
 src/Workbench.Editor/Properties/AdvancedTree.xaml,30,1418,Advanced tree,,1,
-src/Workbench.Editor/Properties/AdvancedTree.xaml.cs,592,15275,Advanced tree,,1,
+src/Workbench.Editor/Properties/AdvancedTree.xaml.cs,578,14933,Advanced tree,,1,
 src/Workbench.Editor/Properties/ColorDialog.cs,53,1689,Windows color dialog,,1,
 src/Workbench.Editor/Properties/DeveloperView.Compose.cs,13,318,Compose layered defaults,,1,
 src/Workbench.Editor/Properties/DeveloperView.Grid.cs,444,12445,Layer property grid,,1,
