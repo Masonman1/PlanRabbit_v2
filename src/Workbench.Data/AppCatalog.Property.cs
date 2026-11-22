@@ -62,6 +62,12 @@ public partial class AppCatalog
             """).ToList();
     }
 
+    public IReadOnlyList<PropertyRecord> ReadProperties()
+    {
+        using var connection = Open();
+        return ReadStored(connection, null);
+    }
+
     public IReadOnlyList<PropertyRecord> ReadPropertyRows(string layer)
     {
         var name = layer ?? "";
@@ -69,23 +75,44 @@ public partial class AppCatalog
             return Array.Empty<PropertyRecord>();
 
         using var connection = Open();
-        var rows = connection.Query<PropertyStored>(
-            """
-            SELECT Key,
-                   Label,
-                   ValueType,
-                   Formula,
-                   Input,
-                   InputCondition,
-                   Units,
-                   OrderIndex,
-                   FormPlacement,
-                   Locked
-            FROM Property
-            WHERE Layer = @Layer
-            ORDER BY OrderIndex, Label
-            """,
-            new { Layer = name });
+        return ReadStored(connection, name);
+    }
+
+    private static List<PropertyRecord> ReadStored(SqliteConnection connection, string? layer)
+    {
+        var rows = layer is null
+            ? connection.Query<PropertyStored>(
+                """
+                SELECT Key,
+                       Label,
+                       ValueType,
+                       Formula,
+                       Input,
+                       InputCondition,
+                       Units,
+                       OrderIndex,
+                       FormPlacement,
+                       Locked
+                FROM Property
+                ORDER BY OrderIndex, Label
+                """)
+            : connection.Query<PropertyStored>(
+                """
+                SELECT Key,
+                       Label,
+                       ValueType,
+                       Formula,
+                       Input,
+                       InputCondition,
+                       Units,
+                       OrderIndex,
+                       FormPlacement,
+                       Locked
+                FROM Property
+                WHERE Layer = @Layer
+                ORDER BY OrderIndex, Label
+                """,
+                new { Layer = layer });
         var records = new List<PropertyRecord>();
         foreach (var row in rows)
             records.Add(MapProperty(row));

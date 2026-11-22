@@ -1,3 +1,5 @@
+using System.Data.Common;
+using System.IO;
 using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Controls;
@@ -55,7 +57,7 @@ public partial class FormDialog : Window
         _values = values;
         _quantity = quantity;
         _kind = kind;
-        _shown = owner is MainWindow window ? window.FormSurface(keys) : Array.Empty<PropertyKey>();
+        _shown = ReadShown();
         if (owner.IsVisible)
         {
             Owner = owner;
@@ -99,9 +101,9 @@ public partial class FormDialog : Window
 
     private void LoadFields(string refusal)
     {
-        if (_keys.Count == 0)
+        if (_shown.Count == 0)
         {
-            Refusal.Text = refusal.Length == 0 ? "PropertyKey is missing." : refusal;
+            Refusal.Text = refusal.Length == 0 ? "Property is missing." : refusal;
             OkButton.IsEnabled = false;
         }
 
@@ -110,11 +112,36 @@ public partial class FormDialog : Window
 
     internal void ApplySurface()
     {
-        if (_keys.Count == 0 || Owner is not MainWindow window)
-            return;
-
-        _shown = window.FormSurface(_keys);
+        _shown = ReadShown();
         Arrange();
+    }
+
+    private static IReadOnlyList<PropertyKey> ReadShown()
+    {
+        var shown = new List<PropertyKey>();
+        try
+        {
+            foreach (var row in new AppCatalog().ReadProperties())
+            {
+                if (row is null || string.IsNullOrEmpty(row.Key) || row.Input == 0)
+                    continue;
+
+                shown.Add(new PropertyKey
+                {
+                    Key = row.Key,
+                    Label = row.Label ?? "",
+                    ValueType = row.ValueType ?? ""
+                });
+            }
+        }
+        catch (Exception error) when (error is InvalidOperationException
+            or IOException
+            or ArgumentException
+            or DbException)
+        {
+        }
+
+        return shown;
     }
 
     internal void ReturnForward()
@@ -248,8 +275,8 @@ public partial class FormDialog : Window
             if (string.Equals(pair.Key, AppCatalog.ScaffoldTakeoff, StringComparison.Ordinal))
                 continue;
 
-            if (pair.Value is CheckBox check)
-                Write(pair.Key, check.IsChecked == true ? "1" : "0");
+            if (BoolField.Owns(pair.Value))
+                Write(pair.Key, BoolField.Read(pair.Value));
             else if (pair.Value is TextBox text)
                 Write(pair.Key, text.Text ?? "");
         }
@@ -262,7 +289,7 @@ public partial class FormDialog : Window
 
     private void Write(string key, string value)
     {
-        if (_keys.Any(row => string.Equals(row.Key, key, StringComparison.Ordinal)))
+        if (_shown.Any(row => string.Equals(row.Key, key, StringComparison.Ordinal)))
             _values[key] = value;
     }
 

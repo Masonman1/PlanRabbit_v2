@@ -224,7 +224,7 @@ This is the 2026-11-13 master cleanup plan. The list is every src/ file whose co
 - src/Workbench.Editor/Properties/AdvancedTree.Columns.cs: 401
 - src/Workbench.Editor/Properties/AdvancedTree.Toolbar.cs: 116
 - src/Workbench.Editor/Properties/AdvancedTree.xaml: 30
-- src/Workbench.Editor/Properties/AdvancedTree.xaml.cs: 578
+- src/Workbench.Editor/Properties/AdvancedTree.xaml.cs: 520
 - src/Workbench.Editor/Properties/AdvancedView.xaml: 140 deleted
 - src/Workbench.Editor/Properties/AdvancedView.xaml.cs: 1062 deleted
 - src/Workbench.Editor/Properties/ColorDialog.cs: 53
@@ -236,8 +236,8 @@ This is the 2026-11-13 master cleanup plan. The list is every src/ file whose co
 - src/Workbench.Editor/Properties/FormBuilderView.xaml: 64
 - src/Workbench.Editor/Properties/FormBuilderView.xaml.cs: 473
 - src/Workbench.Editor/Properties/FormDialog.xaml: 24
-- src/Workbench.Editor/Properties/FormDialog.xaml.cs: 294
-- src/Workbench.Editor/Properties/FormFields.cs: 1593
+- src/Workbench.Editor/Properties/FormDialog.xaml.cs: 321
+- src/Workbench.Editor/Properties/FormFields.cs: 1530
 - src/Workbench.Editor/Properties/FormOpener.cs: 142
 - src/Workbench.Editor/Properties/FormulaEditor.xaml: 41
 - src/Workbench.Editor/Properties/FormulaEditor.xaml.cs: 72
@@ -254,10 +254,10 @@ This is the 2026-11-13 master cleanup plan. The list is every src/ file whose co
 - src/Workbench.Editor/Tool/MainWindow.ToolPick.cs: 217
 - src/Workbench.Editor/Workbench.Editor.csproj: 53
 
-Over 1500 lines: src/Workbench.Editor/Properties/FormFields.cs has 1593 lines.
+Over 1500 lines: src/Workbench.Editor/Properties/FormFields.cs has 1530 lines.
 
 ## Packet
 
-- Point the Developer import and every remaining layer read or write at the single Property table.
-- Files: src/Workbench.Data/AppCatalog.Property.cs, src/Workbench.Data/AppCatalog.Layers.cs, src/Workbench.Data/AppCatalog.ComposeDefaults.cs, src/Workbench.Editor/Properties/DeveloperView.Import.cs, src/Workbench.Editor/Properties/DeveloperView.Compose.cs, src/Workbench.Editor/Properties/DeveloperView.xaml.cs, src/Workbench.Editor/Properties/DeveloperView.Grid.cs, .ai/STATUS.md, .ai/HANDOFF.md, files.csv
+- Point AdvancedTree and the Form readers at the single Property table. Split FormFields into small strategy classes, one concern each. Standardize boolean to 1/0. No dual path.
+- Files: src/Workbench.Editor/Properties/AdvancedTree.xaml.cs, src/Workbench.Editor/Properties/AdvancedTree.xaml, src/Workbench.Editor/Properties/FormFields.cs, src/Workbench.Editor/Properties/FormDialog.xaml.cs, src/Workbench.Editor/Properties/FormFields.Bool.cs, src/Workbench.Editor/Properties/FormFields.Number.cs, src/Workbench.Editor/Properties/FormFields.Memo.cs, src/Workbench.Editor/Properties/FormFields.Color.cs, src/Workbench.Editor/Properties/FormFields.Line.cs, src/Workbench.Data/AppCatalog.Property.cs, .ai/STATUS.md, .ai/HANDOFF.md, files.csv
 - Deviation: none

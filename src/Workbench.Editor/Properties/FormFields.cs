@@ -98,31 +98,28 @@ internal static class FormFields
 
     internal static Control Create(PropertyKey key, string value)
     {
-        var type = key.ValueType ?? "";
+        var type = key is null ? "" : key.ValueType ?? "";
+        var id = key is null ? "" : key.Key ?? "";
         Control control;
-        if (string.Equals(type, "bool", StringComparison.OrdinalIgnoreCase))
-            control = Bool(value);
-        else if (string.Equals(type, "color", StringComparison.OrdinalIgnoreCase))
-            control = Color(value);
-        else if (string.Equals(type, "memo", StringComparison.OrdinalIgnoreCase))
-            control = Memo(value);
-        else if (string.Equals(type, "number", StringComparison.OrdinalIgnoreCase))
-            control = Number(key, value);
+        if (BoolField.Matches(type))
+            control = BoolField.Create(value);
+        else if (ColorField.Matches(type))
+            control = ColorField.Create(value);
+        else if (MemoField.Matches(type))
+            control = MemoField.Create(id, value);
+        else if (NumberField.Matches(type))
+            control = NumberField.Create(id, value);
         else
-            control = Line(value);
+            control = LineField.Create(value);
 
-        IsMemo(key);
-        ApplySize(control, key.Key);
+        ApplySize(control, id);
         return control;
     }
 
-    internal static bool IsMemo(PropertyKey key)
+    internal static void MarkMemo(string key)
     {
-        var memo = string.Equals(key.ValueType, "memo", StringComparison.OrdinalIgnoreCase);
-        if (memo && !string.IsNullOrEmpty(key.Key))
-            Memos.Add(key.Key);
-
-        return memo;
+        if (!string.IsNullOrEmpty(key))
+            Memos.Add(key);
     }
 
     internal static void SetWidth(string key, double width)
@@ -1530,63 +1527,4 @@ internal static class FormFields
         internal double Y { get; }
     }
 
-    private static Control Bool(string value)
-    {
-        return new CheckBox
-        {
-            VerticalAlignment = VerticalAlignment.Center,
-            IsChecked = string.Equals(value, "1", StringComparison.Ordinal)
-        };
-    }
-
-    private static TextBox Color(string value)
-    {
-        var box = Line(value);
-        box.IsReadOnly = true;
-        box.PreviewMouseLeftButtonDown += PickColor;
-        return box;
-    }
-
-    private static TextBox Memo(string value)
-    {
-        return new TextBox
-        {
-            Text = value ?? "",
-            AcceptsReturn = true,
-            TextWrapping = TextWrapping.Wrap,
-            MinHeight = MemoHeight,
-            VerticalContentAlignment = VerticalAlignment.Top,
-            VerticalScrollBarVisibility = ScrollBarVisibility.Auto
-        };
-    }
-
-    private static TextBox Number(PropertyKey key, string value)
-    {
-        var box = Line(value);
-        if (string.Equals(key.Key, AppCatalog.ScaffoldTakeoff, StringComparison.Ordinal))
-            box.IsReadOnly = true;
-
-        return box;
-    }
-
-    private static TextBox Line(string value)
-    {
-        return new TextBox
-        {
-            Text = value ?? ""
-        };
-    }
-
-    private static void PickColor(object sender, MouseButtonEventArgs e)
-    {
-        e.Handled = true;
-        if (sender is not TextBox box)
-            return;
-
-        var owner = Window.GetWindow(box);
-        if (owner is null || !ColorDialog.TryPick(owner, box.Text, out var hex))
-            return;
-
-        box.Text = hex;
-    }
 }

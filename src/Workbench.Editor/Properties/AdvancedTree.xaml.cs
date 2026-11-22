@@ -24,10 +24,6 @@ public partial class AdvancedTree : UserControl
 
     private readonly HashSet<PropertyNode> _entered = new();
 
-    private IReadOnlyList<PropertyKey>? _keys;
-
-    private IReadOnlyDictionary<string, AppCatalog.ScaffoldBag>? _bag;
-
     private string? _token;
 
     private bool _panelHooked;
@@ -42,8 +38,8 @@ public partial class AdvancedTree : UserControl
 
     public void Reload(IReadOnlyList<PropertyKey> keys, IReadOnlyDictionary<string, AppCatalog.ScaffoldBag> bag)
     {
-        _keys = keys;
-        _bag = bag;
+        _ = keys;
+        _ = bag;
         Load(SelectedToken());
     }
 
@@ -66,59 +62,61 @@ public partial class AdvancedTree : UserControl
         _token = token;
         var roots = new ObservableCollection<PropertyNode>();
         _properties.Clear();
-        CategoryGrid grid;
+        IReadOnlyList<string> layers;
         try
         {
-            grid = new AppCatalog().ReadCategoryGrid();
+            layers = new AppCatalog().ReadPropertyLayers();
         }
         catch (Exception error) when (CatalogFault(error))
         {
-            grid = new CategoryGrid();
+            layers = Array.Empty<string>();
         }
 
-        var formulas = ReadFormulas();
-        var known = ReadKnown();
-        foreach (var category in grid.Categories)
+        foreach (var layer in layers)
         {
-            if (string.IsNullOrEmpty(category.Name))
+            if (string.IsNullOrEmpty(layer))
                 continue;
 
-            var parent = new PropertyNode(category.Locked)
+            IReadOnlyList<PropertyRecord> rows;
+            try
+            {
+                rows = new AppCatalog().ReadPropertyRows(layer);
+            }
+            catch (Exception error) when (CatalogFault(error))
+            {
+                rows = Array.Empty<PropertyRecord>();
+            }
+
+            var parent = new PropertyNode(true)
             {
                 IsCategory = true,
-                Name = category.Name,
+                Name = layer,
+                Label = layer,
                 Children = new ObservableCollection<PropertyNode>()
             };
-            foreach (var field in grid.Fields)
+            foreach (var record in rows)
             {
-                if (!string.Equals(field.Category, category.Name, StringComparison.Ordinal))
+                if (record is null || string.IsNullOrEmpty(record.Key))
                     continue;
 
-                if (string.IsNullOrEmpty(field.Key) || !Included(field.Key))
-                    continue;
-
-                formulas.TryGetValue(field.Key, out var expression);
-                var source = FindKey(known, field.Key);
-                var label = source is null ? field.Name ?? "" : source.Label ?? "";
-                var type = source is null ? "" : source.ValueType ?? "";
-                source ??= new PropertyKey
+                var units = record.Units ?? "";
+                var child = new PropertyNode(record.Locked)
                 {
-                    Key = field.Key,
-                    Label = label,
-                    ValueType = type
-                };
-                var child = new PropertyNode(field.Locked)
-                {
-                    Key = field.Key,
-                    Category = category.Name,
-                    Name = field.Name ?? "",
-                    Label = label,
-                    ValueType = type,
-                    Formula = expression ?? "",
-                    InputUnit = field.InputUnit ?? "",
-                    OutputUnit = field.OutputUnit ?? "",
-                    JobLevel = field.JobLevel,
-                    Source = source
+                    Key = record.Key,
+                    Category = layer,
+                    Name = record.Label ?? "",
+                    Label = record.Label ?? "",
+                    ValueType = record.ValueType ?? "",
+                    Formula = record.Formula ?? "",
+                    InputUnit = units,
+                    OutputUnit = units,
+                    Source = new PropertyKey
+                    {
+                        Key = record.Key,
+                        Label = record.Label ?? "",
+                        ValueType = record.ValueType ?? "",
+                        Unit = units
+                    }
                 };
                 parent.Children!.Add(child);
                 _properties.Add(child);
@@ -144,25 +142,6 @@ public partial class AdvancedTree : UserControl
         Fit();
         PropertyTree.ExpandAllNodes();
         PropertyTree.SelectedItem = string.IsNullOrEmpty(_token) ? null : FindToken(_token);
-    }
-
-    private bool Included(string key)
-    {
-        if (FormOpener.HasBag)
-        {
-            if (_keys is null)
-                return false;
-
-            foreach (var row in _keys)
-            {
-                if (row is not null && string.Equals(row.Key, key, StringComparison.Ordinal))
-                    return true;
-            }
-
-            return false;
-        }
-
-        return MainWindow.IsScaffoldKey(key);
     }
 
     private string DisplayResult(PropertyNode node)
@@ -303,54 +282,17 @@ public partial class AdvancedTree : UserControl
         return null;
     }
 
-    private Dictionary<string, PropertyKey> ReadKnown()
-    {
-        var known = new Dictionary<string, PropertyKey>(StringComparer.Ordinal);
-        if (_keys is not null)
-        {
-            foreach (var key in _keys)
-            {
-                if (key is not null && !string.IsNullOrEmpty(key.Key))
-                    known[key.Key] = key;
-            }
-        }
-
-        try
-        {
-            foreach (var key in new AppCatalog().LoadPropertyKeys())
-            {
-                if (string.IsNullOrEmpty(key.Key) || known.ContainsKey(key.Key))
-                    continue;
-
-                known[key.Key] = key;
-            }
-        }
-        catch (Exception error) when (CatalogFault(error))
-        {
-        }
-
-        return known;
-    }
-
-    private static PropertyKey? FindKey(Dictionary<string, PropertyKey> known, string key)
-    {
-        if (known.TryGetValue(key, out var found))
-            return found;
-
-        return null;
-    }
-
     private static Dictionary<string, string> ReadFormulas()
     {
         var map = new Dictionary<string, string>(StringComparer.Ordinal);
         try
         {
-            foreach (var definition in new AppCatalog().LoadDefinitions())
+            foreach (var row in new AppCatalog().ReadProperties())
             {
-                if (!string.Equals(definition.Kind, "all", StringComparison.Ordinal))
+                if (row is null || string.IsNullOrEmpty(row.Key))
                     continue;
 
-                map[definition.Key] = definition.Expression ?? "";
+                map[row.Key] = row.Formula ?? "";
             }
         }
         catch (Exception error) when (CatalogFault(error))
