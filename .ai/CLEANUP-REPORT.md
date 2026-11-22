@@ -267,3 +267,13 @@ src/Workbench.Editor/Tool/MainWindow.ToolPick.cs The Owns cell is GeometryDraft,
 ## Schema consistency
 
 src/Workbench.Data/GeometryStore.WriteInstance.cs Creates, reads, and writes table GeometryInstancePage columns InstanceId, PageId, and Visible, which SCHEMA.md does not name.
+
+## Properties stretch
+
+src/Workbench.Data/AppCatalog.cs EnsureTemplateTabs adds Exclude with ALTER TABLE when the column is missing, which migrates an older TemplateTab into the current shape.
+src/Workbench.Data/GeometryStore.Visibility.cs ReadPageVisible returns an empty list when GeometryInstancePage is absent, a fallback that reads a job without that table as the current visibility list.
+src/Workbench.Editor/MainWindow.PageTree.Open.cs _pageTreePlace is an unused field.
+src/Workbench.Editor/Page/Legend.cs LegendRows adds one Linear row per on-sheet section when LoadLegendInstances returns null, a fallback that keeps that legend beside the instance legend.
+src/Workbench.Editor/Properties/AdvancedTree.xaml.cs RefreshView is an unused method.
+src/Workbench.Editor/Properties/AdvancedTree.xaml.cs Text is an unused method.
+src/Workbench.Editor/Properties/FormFields.cs Bool reads a stored true as checked, and FormDialog.AcceptClick writes 1 or 0.

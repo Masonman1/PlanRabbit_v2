@@ -1,5 +1,4 @@
 Path,Lines,Size,Owns,Job,Concerns,Partial
-planswift-data-scan.csv,2635,272751,PlanSwift Data inheritance layers,,1,
 src/Workbench.Data/AppCatalog.Categories.cs,647,20237,Property categories,,1,AppCatalog
 src/Workbench.Data/AppCatalog.CopyLinear.cs,63,1950,Copy linear tool,,1,AppCatalog
 src/Workbench.Data/AppCatalog.Items.cs,5,63,ItemTemplate,ItemTemplate and ItemTemplateBag; a change pushes to every live Item with that TemplateId,0,AppCatalog
