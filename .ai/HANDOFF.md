@@ -258,6 +258,6 @@ Over 1500 lines: src/Workbench.Editor/Properties/FormFields.cs has 1530 lines.
 
 ## Packet
 
-- Point AdvancedTree and the Form readers at the single Property table. Split FormFields into small strategy classes, one concern each. Standardize boolean to 1/0. No dual path.
-- Files: src/Workbench.Editor/Properties/AdvancedTree.xaml.cs, src/Workbench.Editor/Properties/AdvancedTree.xaml, src/Workbench.Editor/Properties/FormFields.cs, src/Workbench.Editor/Properties/FormDialog.xaml.cs, src/Workbench.Editor/Properties/FormFields.Bool.cs, src/Workbench.Editor/Properties/FormFields.Number.cs, src/Workbench.Editor/Properties/FormFields.Memo.cs, src/Workbench.Editor/Properties/FormFields.Color.cs, src/Workbench.Editor/Properties/FormFields.Line.cs, src/Workbench.Data/AppCatalog.Property.cs, .ai/STATUS.md, .ai/HANDOFF.md, files.csv
+- Remove any remaining old layer files and references. Refresh files.csv. Confirm the single Property table is the only authoring store. Close the rewrite.
+- Files: src/Workbench.Editor/Properties/DeveloperView.Compose.cs, src/Workbench.Editor/Properties/DeveloperView.xaml, .ai/STATUS.md, .ai/HANDOFF.md, files.csv
 - Deviation: none
