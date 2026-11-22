@@ -3,18 +3,21 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title=""
         Width="440"
-        SizeToContent="Height"
-        ResizeMode="NoResize"
+        Height="320"
+        ResizeMode="CanResize"
         ShowInTaskbar="False"
         WindowStartupLocation="CenterOwner">
     <Grid Margin="12">
         <Grid.RowDefinitions>
-            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
         <TextBox x:Name="FormulaBox"
-                 MinHeight="24"
+                 MinHeight="120"
+                 AcceptsReturn="True"
+                 TextWrapping="Wrap"
+                 VerticalScrollBarVisibility="Auto"
                  VerticalContentAlignment="Center"
                  TextChanged="FormulaChanged" />
         <TextBlock x:Name="ResultLine"
