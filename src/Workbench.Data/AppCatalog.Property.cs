@@ -10,6 +10,8 @@ public sealed class PropertyRecord
 
     public string Label { get; set; } = "";
 
+    public string Layer { get; set; } = "";
+
     public string ValueType { get; set; } = "";
 
     public string Formula { get; set; } = "";
@@ -48,6 +50,7 @@ public partial class AppCatalog
                 Locked INTEGER NOT NULL
             )
             """);
+        ClearBagsOnce(connection);
     }
 
     public IReadOnlyList<string> ReadPropertyLayers()
@@ -85,6 +88,7 @@ public partial class AppCatalog
                 """
                 SELECT Key,
                        Label,
+                       Layer,
                        ValueType,
                        Formula,
                        Input,
@@ -100,6 +104,7 @@ public partial class AppCatalog
                 """
                 SELECT Key,
                        Label,
+                       Layer,
                        ValueType,
                        Formula,
                        Input,
@@ -430,6 +435,7 @@ public partial class AppCatalog
         {
             Key = row.Key ?? "",
             Label = row.Label ?? "",
+            Layer = row.Layer ?? "",
             ValueType = row.ValueType ?? "",
             Formula = row.Formula ?? "",
             Input = ToPropertyInt(row.Input),
@@ -457,6 +463,8 @@ public partial class AppCatalog
         public string? Key { get; set; }
 
         public string? Label { get; set; }
+
+        public string? Layer { get; set; }
 
         public string? ValueType { get; set; }
 

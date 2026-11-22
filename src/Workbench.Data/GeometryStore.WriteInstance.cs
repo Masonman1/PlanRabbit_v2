@@ -77,4 +77,48 @@ public partial class GeometryStore
 
         transaction.Commit();
     }
+
+    internal static void ClearGeometryBags(IReadOnlyList<string> storePaths)
+    {
+        if (storePaths is null)
+            return;
+
+        foreach (var store in storePaths)
+        {
+            if (string.IsNullOrWhiteSpace(store) || !Directory.Exists(store))
+                continue;
+
+            foreach (var folder in Directory.EnumerateDirectories(store))
+                ClearFolderBag(folder);
+        }
+    }
+
+    private static void ClearFolderBag(string folder)
+    {
+        var name = Path.GetFileName(folder);
+        if (string.Equals(name, "_deleted", StringComparison.OrdinalIgnoreCase))
+        {
+            foreach (var child in Directory.EnumerateDirectories(folder))
+                ClearDatabaseBag(child);
+
+            return;
+        }
+
+        ClearDatabaseBag(folder);
+    }
+
+    private static void ClearDatabaseBag(string folder)
+    {
+        var database = Path.Combine(folder, "project.sqlite");
+        if (!File.Exists(database))
+            return;
+
+        new GeometryStore(database).DeleteBagRows();
+    }
+
+    private void DeleteBagRows()
+    {
+        using var connection = Open();
+        connection.Execute("DELETE FROM GeometryBag");
+    }
 }

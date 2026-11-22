@@ -5,9 +5,9 @@ src/Workbench.Data/AppCatalog.Items.cs,5,63,,ItemTemplate and ItemTemplateBag; a
 src/Workbench.Data/AppCatalog.Keys.cs,57,1644,PropertyKey,PropertyKey and Definition tables live in the app catalog; definitions are looked up not copied,1,AppCatalog
 src/Workbench.Data/AppCatalog.Open.cs,124,4445,Store,Default store is %LocalAppData%\PlanRabbit\Jobs; created on catalog open; cannot be removed,1,AppCatalog
 src/Workbench.Data/AppCatalog.Project.cs,29,751,ProjectTemplate,ProjectTemplate and ProjectTemplatePrice; New Job copies once; save pushes missing keys only,1,AppCatalog
-src/Workbench.Data/AppCatalog.Property.cs,491,14592,Property,,1,AppCatalog
+src/Workbench.Data/AppCatalog.Property.cs,499,14813,Property,,1,AppCatalog
 src/Workbench.Data/AppCatalog.Scaffold.cs,474,14700,PropertyKey,Seeds the five scaffolding property keys when missing,1,AppCatalog
-src/Workbench.Data/AppCatalog.Tools.cs,31,764,ToolTemplate,ToolTemplate and ToolBag; one default per kind; custom is a named copy; first finish copies ToolBag once into GeometryBag,1,AppCatalog
+src/Workbench.Data/AppCatalog.Tools.cs,56,1654,ToolTemplate,ToolTemplate and ToolBag; one default per kind; custom is a named copy; first finish copies ToolBag once into GeometryBag,1,AppCatalog
 src/Workbench.Data/AppCatalog.cs,380,11618,Templates tab persistence,,1,AppCatalog
 src/Workbench.Data/AppPreference.Invert.cs,22,389,Invert preference,,1,
 src/Workbench.Data/AppPreference.Snap.cs,22,402,Preference,Snap on/off is a Preference key; missing or non-zero means on,1,
@@ -24,7 +24,7 @@ src/Workbench.Data/GeometryStore.LoadPage.cs,28,681,GeometrySection,Load all sec
 src/Workbench.Data/GeometryStore.Open.cs,20,505,,,1,GeometryStore
 src/Workbench.Data/GeometryStore.ReadSection.cs,51,1396,,,1,GeometryStore
 src/Workbench.Data/GeometryStore.Visibility.cs,134,4436,GeometryInstancePage visibility,,1,GeometryStore
-src/Workbench.Data/GeometryStore.WriteInstance.cs,80,2442,,,1,GeometryStore
+src/Workbench.Data/GeometryStore.WriteInstance.cs,124,3632,,,1,GeometryStore
 src/Workbench.Data/GeometryStore.WriteSection.cs,124,4029,GeometrySection,Write one finished section and create the instance plus bag if this is the first section,1,GeometryStore
 src/Workbench.Data/Ingest.BlankPage.cs,130,4542,,,1,Ingest
 src/Workbench.Data/Ingest.CopyPdf.cs,160,5272,Page,Source PDFs are copied into plans; content duplicates skipped; name collisions get _2 _3,1,Ingest
@@ -219,7 +219,7 @@ src/Workbench.Editor/Properties/DeveloperView.xaml.cs,42,905,Developer,Lists the
 src/Workbench.Editor/Properties/FormBuilderView.xaml,64,3158,Form builder,,1,
 src/Workbench.Editor/Properties/FormBuilderView.xaml.cs,473,12737,Form builder,Orders the five scaffolding properties,1,
 src/Workbench.Editor/Properties/FormDialog.xaml,24,826,Form,,1,
-src/Workbench.Editor/Properties/FormDialog.xaml.cs,321,8827,Form,Edits the five scaffolding properties,1,
+src/Workbench.Editor/Properties/FormDialog.xaml.cs,328,9128,Form,Edits the five scaffolding properties,1,
 src/Workbench.Editor/Properties/FormFields.Bool.cs,31,739,Bool field,,1,
 src/Workbench.Editor/Properties/FormFields.Color.cs,34,829,Color field,,1,
 src/Workbench.Editor/Properties/FormFields.Line.cs,14,238,Line field,,1,

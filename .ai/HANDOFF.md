@@ -258,6 +258,6 @@ Over 1500 lines: src/Workbench.Editor/Properties/FormFields.cs has 1530 lines.
 
 ## Packet
 
-- Collapse the bool/checkbox dual path. Make FormFields.Bool.Matches accept only one ValueType string. No other changes.
-- Files: src/Workbench.Editor/Properties/FormFields.Bool.cs, .ai/STATUS.md, .ai/HANDOFF.md, files.csv
+- A Linear tool or instance bag is filled only from Base, Takeoff, and Linear properties. Existing ToolBag and GeometryBag rows are deleted once on the first catalog open so the next open re-copies.
+- Files: src/Workbench.Editor/Properties/FormDialog.xaml.cs, src/Workbench.Data/AppCatalog.Property.cs, src/Workbench.Data/AppCatalog.Tools.cs, src/Workbench.Data/GeometryStore.WriteInstance.cs, .ai/STATUS.md, .ai/HANDOFF.md, files.csv
 - Deviation: none

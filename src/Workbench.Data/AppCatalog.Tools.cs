@@ -1,4 +1,5 @@
 using Dapper;
+using Microsoft.Data.Sqlite;
 
 namespace Workbench.Data;
 
@@ -20,6 +21,30 @@ public partial class AppCatalog
             values[row.PropertyKey] = row.Value;
 
         return values;
+    }
+
+    private const string BagClearKey = "linear-bag-clear";
+
+    private static void ClearBagsOnce(SqliteConnection connection)
+    {
+        var done = connection.ExecuteScalar<long>(
+            "SELECT COUNT(*) FROM Preference WHERE Key = @Key",
+            new { Key = BagClearKey });
+        if (done != 0)
+            return;
+
+        var stores = connection.Query<string>("SELECT Path FROM Store").ToList();
+        GeometryStore.ClearGeometryBags(stores);
+        using var transaction = connection.BeginTransaction();
+        connection.Execute("DELETE FROM ToolBag", transaction: transaction);
+        connection.Execute(
+            """
+            INSERT INTO Preference (Key, Value)
+            VALUES (@Key, @Value)
+            """,
+            new { Key = BagClearKey, Value = "1" },
+            transaction);
+        transaction.Commit();
     }
 
     private sealed class ToolBagRow

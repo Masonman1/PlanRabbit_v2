@@ -123,7 +123,7 @@ public partial class FormDialog : Window
         {
             foreach (var row in new AppCatalog().ReadProperties())
             {
-                if (row is null || string.IsNullOrEmpty(row.Key) || row.Input == 0)
+                if (row is null || string.IsNullOrEmpty(row.Key) || row.Input == 0 || !BagLayer(row.Layer))
                     continue;
 
                 shown.Add(new PropertyKey
@@ -142,6 +142,13 @@ public partial class FormDialog : Window
         }
 
         return shown;
+    }
+
+    private static bool BagLayer(string? layer)
+    {
+        return string.Equals(layer, "Base", StringComparison.Ordinal)
+            || string.Equals(layer, "Takeoff", StringComparison.Ordinal)
+            || string.Equals(layer, "Linear", StringComparison.Ordinal);
     }
 
     internal void ReturnForward()
