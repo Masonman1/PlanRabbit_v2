@@ -256,6 +256,6 @@ Over 1500 lines: src/Workbench.Editor/Properties/FormFields.cs has 1593 lines.
 
 ## Packet
 
-- Schema consistency for the properties stretch.
-- Files: SCHEMA.md, .ai/STATUS.md, .ai/HANDOFF.md, files.csv
+- Remove the three dual-path findings from the properties stretch.
+- Files: src/Workbench.Data/AppCatalog.cs, src/Workbench.Data/GeometryStore.Visibility.cs, src/Workbench.Editor/Properties/FormFields.cs, .ai/STATUS.md, .ai/HANDOFF.md, files.csv
 - Deviation: none

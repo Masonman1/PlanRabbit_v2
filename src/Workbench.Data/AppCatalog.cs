@@ -129,14 +129,6 @@ public partial class AppCatalog
                 PRIMARY KEY (TabId, ToolId, FolderId)
             )
             """);
-        var exclude = connection.ExecuteScalar<long>(
-            "SELECT COUNT(*) FROM pragma_table_info('TemplateTab') WHERE name = 'Exclude'");
-        if (exclude == 0)
-        {
-            connection.Execute(
-                "ALTER TABLE TemplateTab ADD COLUMN Exclude INTEGER NOT NULL DEFAULT 0");
-        }
-
         JobSqlite.RequireColumns(connection, null, "TemplateTab", "Id", "Name", "IsDefaults", "SortOrder", "Exclude");
         JobSqlite.RequireColumns(
             connection,

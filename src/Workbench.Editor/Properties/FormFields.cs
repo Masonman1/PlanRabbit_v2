@@ -1536,7 +1536,6 @@ internal static class FormFields
         {
             VerticalAlignment = VerticalAlignment.Center,
             IsChecked = string.Equals(value, "1", StringComparison.Ordinal)
-                || string.Equals(value, "true", StringComparison.OrdinalIgnoreCase)
         };
     }
 

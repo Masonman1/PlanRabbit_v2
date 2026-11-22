@@ -8,7 +8,7 @@ src/Workbench.Data/AppCatalog.Open.cs,124,4443,Store,Default store is %LocalAppD
 src/Workbench.Data/AppCatalog.Project.cs,29,751,ProjectTemplate,ProjectTemplate and ProjectTemplatePrice; New Job copies once; save pushes missing keys only,1,AppCatalog
 src/Workbench.Data/AppCatalog.Scaffold.cs,474,14700,PropertyKey,Seeds the five scaffolding property keys when missing,1,AppCatalog
 src/Workbench.Data/AppCatalog.Tools.cs,31,764,ToolTemplate,ToolTemplate and ToolBag; one default per kind; custom is a named copy; first finish copies ToolBag once into GeometryBag,1,AppCatalog
-src/Workbench.Data/AppCatalog.cs,388,11934,Templates tab persistence,,1,AppCatalog
+src/Workbench.Data/AppCatalog.cs,380,11618,Templates tab persistence,,1,AppCatalog
 src/Workbench.Data/AppPreference.Invert.cs,22,389,Invert preference,,1,
 src/Workbench.Data/AppPreference.Snap.cs,22,402,Preference,Snap on/off is a Preference key; missing or non-zero means on,1,
 src/Workbench.Data/AppPreference.cs,124,2926,Preference,Preference holds snap slop dwell last store and last job; missing key uses the hard-coded default,1,
@@ -22,7 +22,7 @@ src/Workbench.Data/GeometryStore.LoadJob.cs,63,1795,GeometryInstance,Load every 
 src/Workbench.Data/GeometryStore.LoadPage.cs,28,681,GeometrySection,Load all sections for one page id,1,GeometryStore
 src/Workbench.Data/GeometryStore.Open.cs,20,505,,,1,GeometryStore
 src/Workbench.Data/GeometryStore.ReadSection.cs,51,1396,,,1,GeometryStore
-src/Workbench.Data/GeometryStore.Visibility.cs,137,4567,GeometryInstancePage visibility,,1,GeometryStore
+src/Workbench.Data/GeometryStore.Visibility.cs,134,4436,GeometryInstancePage visibility,,1,GeometryStore
 src/Workbench.Data/GeometryStore.WriteInstance.cs,97,2996,,,2,GeometryStore
 src/Workbench.Data/GeometryStore.WriteSection.cs,124,4029,GeometrySection,Write one finished section and create the instance plus bag if this is the first section,1,GeometryStore
 src/Workbench.Data/Ingest.BlankPage.cs,130,4542,,,1,Ingest
@@ -220,7 +220,7 @@ src/Workbench.Editor/Properties/FormBuilderView.xaml,64,3158,Form builder,,1,
 src/Workbench.Editor/Properties/FormBuilderView.xaml.cs,473,12737,Form builder,Orders the five scaffolding properties,1,
 src/Workbench.Editor/Properties/FormDialog.xaml,24,826,Form,,1,
 src/Workbench.Editor/Properties/FormDialog.xaml.cs,294,8192,Form,Edits the five scaffolding properties,1,
-src/Workbench.Editor/Properties/FormFields.cs,1593,45880,Form fields,,1,
+src/Workbench.Editor/Properties/FormFields.cs,1592,45796,Form fields,,1,
 src/Workbench.Editor/Properties/FormOpener.cs,142,3637,Form open,,1,
 src/Workbench.Editor/Properties/FormulaEditor.xaml,41,1500,Formula editor,,1,
 src/Workbench.Editor/Properties/FormulaEditor.xaml.cs,72,1754,Formula editor,,1,
