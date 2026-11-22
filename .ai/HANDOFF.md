@@ -258,6 +258,6 @@ Over 1500 lines: src/Workbench.Editor/Properties/FormFields.cs has 1530 lines.
 
 ## Packet
 
-- Developer Update creates GeometryBag when it is missing, then clears and re-copies. A job that cannot be opened is skipped. When every job fails, the popup shows the real exception text.
-- Files: src/Workbench.Data/AppCatalog.Tools.cs, src/Workbench.Data/GeometryStore.WriteInstance.cs, src/Workbench.Editor/Properties/DeveloperView.xaml.cs, .ai/STATUS.md, .ai/HANDOFF.md, files.csv
+- ToolBag is removed from the catalog. SCHEMA.md no longer names it. Catalog open does not create it.
+- Files: SCHEMA.md, src/Workbench.Data/AppCatalog.Open.cs, .ai/STATUS.md, .ai/HANDOFF.md, files.csv
 - Deviation: none

@@ -53,7 +53,6 @@ public partial class AppCatalog
         JobSqlite.RequireColumns(connection, null, "Preference", "Key", "Value");
         JobSqlite.RequireColumns(connection, null, "Store", "Path", "IsDefault", "SortOrder");
         JobSqlite.RequireColumns(connection, null, "ToolTemplate", "Id", "Kind", "Name", "SourceId", "IsDefault");
-        JobSqlite.RequireColumns(connection, null, "ToolBag", "ToolId", "PropertyKey", "Value");
         JobSqlite.RequireColumns(connection, null, "ProjectTemplate", "Key", "Value");
         JobSqlite.RequireColumns(connection, null, "ProjectTemplatePrice", "Key", "Value");
         JobSqlite.RequireColumns(connection, null, "ItemTemplate", "Id");
@@ -80,27 +79,6 @@ public partial class AppCatalog
                 IsDefault = 1
             },
             transaction);
-        var empty = Pack(new ScaffoldBag());
-        foreach (var seed in Seeds())
-        {
-            connection.Execute(
-                """
-                INSERT INTO ToolBag (ToolId, PropertyKey, Value)
-                SELECT @ToolId, @PropertyKey, @Value
-                WHERE NOT EXISTS (
-                    SELECT 1 FROM ToolBag
-                    WHERE ToolId = @ToolId AND PropertyKey = @PropertyKey
-                )
-                """,
-                new
-                {
-                    ToolId = ToolTemplate.LinearDefaultId,
-                    PropertyKey = seed.Key,
-                    Value = empty
-                },
-                transaction);
-        }
-
         transaction.Commit();
     }
 

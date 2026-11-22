@@ -3,7 +3,7 @@ src/Workbench.Data/AppCatalog.Categories.cs,647,20237,Property categories,,1,App
 src/Workbench.Data/AppCatalog.CopyLinear.cs,63,1950,Copy linear tool,,1,AppCatalog
 src/Workbench.Data/AppCatalog.Items.cs,5,63,,ItemTemplate and ItemTemplateBag; a change pushes to every live Item with that TemplateId,0,AppCatalog
 src/Workbench.Data/AppCatalog.Keys.cs,57,1644,PropertyKey,PropertyKey and Definition tables live in the app catalog; definitions are looked up not copied,1,AppCatalog
-src/Workbench.Data/AppCatalog.Open.cs,124,4445,Store,Default store is %LocalAppData%\PlanRabbit\Jobs; created on catalog open; cannot be removed,1,AppCatalog
+src/Workbench.Data/AppCatalog.Open.cs,102,3660,Store,Default store is %LocalAppData%\PlanRabbit\Jobs; created on catalog open; cannot be removed,1,AppCatalog
 src/Workbench.Data/AppCatalog.Project.cs,29,751,ProjectTemplate,ProjectTemplate and ProjectTemplatePrice; New Job copies once; save pushes missing keys only,1,AppCatalog
 src/Workbench.Data/AppCatalog.Property.cs,498,14778,Property,,1,AppCatalog
 src/Workbench.Data/AppCatalog.Scaffold.cs,474,14700,PropertyKey,Seeds the five scaffolding property keys when missing,1,AppCatalog

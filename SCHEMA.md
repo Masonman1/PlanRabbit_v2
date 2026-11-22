@@ -289,16 +289,7 @@ One default per kind. A custom tool is a named copy. Kind is fixed at copy. Area
 
 The linear default is inserted when none exists. Id is linear. Name is Linear. Kind is linear. SourceId is empty. IsDefault is 1.
 
-The name and bag of a default are written only while the Defaults tab is open. SaveToolBag updates that same ToolTemplate row. IsDefault stays 1. An empty name writes the factory name. Any other caller is refused. Copies and instances are left as they are.
-
-## ToolBag
-
-First finish copies these rows once into GeometryBag. No live push. A later edit of the default does not write the copy. SaveToolBag writes only the default row it was given, and only when EditDefaultTool is the caller.
-
-- ToolId TEXT NOT NULL
-- PropertyKey TEXT NOT NULL
-- Value TEXT NOT NULL
-- PRIMARY KEY (ToolId, PropertyKey)
+The name of a default is written only while the Defaults tab is open. IsDefault stays 1. An empty name writes the factory name. Any other caller is refused. Copies and instances are left as they are.
 
 ## TemplateTab
 
