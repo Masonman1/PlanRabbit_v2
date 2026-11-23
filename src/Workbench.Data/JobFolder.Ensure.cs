@@ -62,6 +62,29 @@ public static class JobFolder
                 CreatedUtc = DateTime.UtcNow.ToString("u", CultureInfo.InvariantCulture),
                 FolderPath = folder
             });
+
+        if (!JobSqlite.TableExists(connection, "JobBag"))
+        {
+            connection.Execute(
+                """
+                CREATE TABLE JobBag (
+                    Key TEXT NOT NULL PRIMARY KEY,
+                    Value TEXT NOT NULL
+                )
+                """);
+        }
+
+        if (!JobSqlite.TableExists(connection, "JobPrice"))
+        {
+            connection.Execute(
+                """
+                CREATE TABLE JobPrice (
+                    Key TEXT NOT NULL,
+                    Value TEXT NOT NULL,
+                    PRIMARY KEY (Key)
+                )
+                """);
+        }
     }
 
     private static void RequireJobColumns(SqliteConnection connection)

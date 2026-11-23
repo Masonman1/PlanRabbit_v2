@@ -14,14 +14,14 @@ One row. Header values. Numbers are global across stores. The first is 1000. The
 
 ## JobBag
 
-Header values. Key and value. New Job copies ProjectTemplate once into these rows. Save inserts a missing key only. A stored value is not overwritten. No key is deleted. No live push.
+Header values. Key and value. JobFolder.Create creates this table on a new project.sqlite before it returns. A table that already exists is left unchanged. New Job copies ProjectTemplate once into these rows. Save inserts a missing key only. A stored value is not overwritten. No key is deleted. No live push.
 
 - Key TEXT NOT NULL PRIMARY KEY
 - Value TEXT NOT NULL
 
 ## JobPrice
 
-Unit-price rows. New Job copies them once, key and value only. Save inserts a missing key only. A stored value is not overwritten. No key is deleted. No live push.
+Unit-price rows. JobFolder.Create creates this table on a new project.sqlite before it returns. A table that already exists is left unchanged. New Job copies them once, key and value only. Save inserts a missing key only. A stored value is not overwritten. No key is deleted. No live push.
 
 - Key TEXT NOT NULL
 - Value TEXT NOT NULL

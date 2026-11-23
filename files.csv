@@ -36,7 +36,7 @@ src/Workbench.Data/Ingest.TiffEncode.cs,382,12047,PackBits TIFF encode,,1,Ingest
 src/Workbench.Data/Ingest.WriteParallel.cs,362,10980,Parallel page raster,,1,Ingest
 src/Workbench.Data/Ingest.WriteTiff.cs,331,11020,Page,Each page is written as one 200 DPI TIFF under pages; single-strip PackBits; 8-bit palette; raw palette sidecar; white flatten; rotation stored not reapplied; scale unset,1,Ingest
 src/Workbench.Data/Item.Write.cs,5,57,,Item is a child of Assembly; TemplateId points at ItemTemplate; ItemBag holds live values,0,
-src/Workbench.Data/JobFolder.Ensure.cs,77,2667,Job,A job is one folder with project.sqlite plus plans and pages; stamps and exports are created but not required to open,1,
+src/Workbench.Data/JobFolder.Ensure.cs,100,3298,Job,A job is one folder with project.sqlite plus plans and pages; stamps and exports are created but not required to open,1,
 src/Workbench.Data/JobNumber.Next.cs,97,2695,Job,Job numbers are global across stores; first is 1000; next is one past the highest positive; gaps stay unused,1,
 src/Workbench.Data/JobSqlite.cs,63,1916,TableExists,,1,
 src/Workbench.Data/JobStore.Cloud.cs,106,3147,cloud-path checks,,1,JobStore

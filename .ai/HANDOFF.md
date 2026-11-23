@@ -181,7 +181,7 @@ This is the 2026-11-13 master cleanup plan. The list is every src/ file whose co
 - src/Workbench.Data/Ingest.BlankPage.cs: 130
 - src/Workbench.Data/Ingest.WriteTiff.cs: 331
 - src/Workbench.Data/Item.Write.cs: 5
-- src/Workbench.Data/JobFolder.Ensure.cs: 77
+- src/Workbench.Data/JobFolder.Ensure.cs: 100
 - src/Workbench.Data/JobSqlite.cs: 63
 - src/Workbench.Data/JobStore.Open.cs: 407
 - src/Workbench.Data/JobStore.State.cs: 36
@@ -266,6 +266,6 @@ A Linear form reads `DefaultProperty`. A new instance reads `DefaultProperty` wh
 
 ## Packet
 
-- Add takes a label. Import reads property columns and does not classify a folder. The old ToolBag shape check is gone. DefaultProperty, ToolBag, and GeometryBag are the property stores on the live path.
-- Files: src/Workbench.Data/AppCatalog.Property.cs, src/Workbench.Data/AppCatalog.ToolBag.cs, src/Workbench.Data/AppCatalog.Scaffold.cs, src/Workbench.Editor/Properties/AdvancedTree.Toolbar.cs, src/Workbench.Editor/Properties/DeveloperView.Grid.cs, src/Workbench.Editor/Properties/DeveloperView.Import.cs, .ai/STATUS.md, .ai/HANDOFF.md, files.csv
+- New Job creates the JobBag and JobPrice tables before CopyOnce runs, so RequireColumns does not throw "JobBag is missing."
+- Files: src/Workbench.Data/JobFolder.Ensure.cs, SCHEMA.md, .ai/STATUS.md, .ai/HANDOFF.md, files.csv
 - Deviation: none
