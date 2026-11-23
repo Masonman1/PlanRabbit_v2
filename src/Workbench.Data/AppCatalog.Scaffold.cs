@@ -93,56 +93,26 @@ public partial class AppCatalog
 
         using var connection = Open();
         using var transaction = connection.BeginTransaction();
-        var stored = ReadScaffoldBag(connection, transaction);
-        var row = new ScaffoldBag();
-        if (stored.TryGetValue(key, out var text) && TryUnpack(text, out var unpacked))
-            row = unpacked;
-
-        row.Value = value ?? "";
+        var row = new ScaffoldBag { Value = value ?? "" };
         WriteBagRow(connection, transaction, ToolTemplate.LinearDefaultId, key, row);
         transaction.Commit();
     }
 
     public Dictionary<string, ScaffoldBag> LoadScaffoldBag()
     {
-        using var connection = Open();
-        var stored = ReadScaffoldBag(connection, null);
         var bag = new Dictionary<string, ScaffoldBag>(StringComparer.Ordinal);
         foreach (var seed in Seeds())
-        {
-            if (stored.TryGetValue(seed.Key, out var text) && TryUnpack(text, out var row))
-                bag[seed.Key] = row;
-            else
-                bag[seed.Key] = new ScaffoldBag();
-        }
-
-        foreach (var pair in stored)
-        {
-            if (bag.ContainsKey(pair.Key))
-                continue;
-
-            if (TryUnpack(pair.Value, out var extra))
-                bag[pair.Key] = extra;
-        }
+            bag[seed.Key] = new ScaffoldBag();
 
         return bag;
     }
 
     public Dictionary<string, string> ReadFormText(string toolId)
     {
+        _ = toolId;
         var text = new Dictionary<string, string>(StringComparer.Ordinal);
         foreach (var seed in Seeds())
             text[seed.Key] = "";
-
-        if (string.IsNullOrEmpty(toolId))
-            return text;
-
-        using var connection = Open();
-        foreach (var pair in ReadScaffoldBag(connection, null, toolId))
-        {
-            if (TryUnpack(pair.Value, out var row))
-                text[pair.Key] = row.Value ?? "";
-        }
 
         return text;
     }
@@ -255,15 +225,9 @@ public partial class AppCatalog
         string name,
         IReadOnlyDictionary<string, string> values)
     {
-        var bag = ReadScaffoldBag(connection, transaction, toolId);
         foreach (var seed in Seeds())
         {
-            ScaffoldBag row;
-            if (bag.TryGetValue(seed.Key, out var text) && TryUnpack(text, out var unpacked))
-                row = unpacked;
-            else
-                row = new ScaffoldBag();
-
+            var row = new ScaffoldBag();
             if (string.Equals(seed.Key, ScaffoldName, StringComparison.Ordinal))
                 row.Value = name;
             else if (values.TryGetValue(seed.Key, out var edited))
@@ -277,12 +241,10 @@ public partial class AppCatalog
             if (string.IsNullOrEmpty(pair.Key) || IsScaffoldKey(pair.Key))
                 continue;
 
-            var extra = new ScaffoldBag();
-            if (bag.TryGetValue(pair.Key, out var text) && TryUnpack(text, out var unpacked))
-                extra = unpacked;
-
-            extra.Value = pair.Value ?? "";
-            WriteBagRow(connection, transaction, toolId, pair.Key, extra);
+            WriteBagRow(connection, transaction, toolId, pair.Key, new ScaffoldBag
+            {
+                Value = pair.Value ?? ""
+            });
         }
     }
 
@@ -351,24 +313,10 @@ public partial class AppCatalog
         SqliteTransaction? transaction,
         string? toolId = null)
     {
-        if (string.IsNullOrEmpty(toolId))
-            toolId = ToolTemplate.LinearDefaultId;
-
-        var stored = new Dictionary<string, string>(StringComparer.Ordinal);
-        foreach (var row in connection.Query<ToolBagRow>(
-            """
-            SELECT PropertyKey, Value
-            FROM ToolBag
-            WHERE ToolId = @ToolId
-            """,
-            new { ToolId = toolId },
-            transaction))
-        {
-            if (!string.IsNullOrEmpty(row.PropertyKey))
-                stored[row.PropertyKey] = row.Value ?? "";
-        }
-
-        return stored;
+        _ = connection;
+        _ = transaction;
+        _ = toolId;
+        return new Dictionary<string, string>(StringComparer.Ordinal);
     }
 
     private static bool IsScaffoldKey(string key)

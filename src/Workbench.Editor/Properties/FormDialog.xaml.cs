@@ -116,14 +116,18 @@ public partial class FormDialog : Window
         Arrange();
     }
 
-    private static IReadOnlyList<PropertyKey> ReadShown()
+    private IReadOnlyList<PropertyKey> ReadShown()
     {
         var shown = new List<PropertyKey>();
+        var tool = _kind is FormBagKind.DefaultTool or FormBagKind.CustomTool;
         try
         {
-            foreach (var row in new AppCatalog().ReadProperties())
+            foreach (var row in new AppCatalog().ReadLinearProperties())
             {
-                if (row is null || string.IsNullOrEmpty(row.Key) || row.Input == 0 || !BagLayer(row.Layer))
+                if (row is null || string.IsNullOrEmpty(row.Key))
+                    continue;
+
+                if (!tool && row.Input == 0)
                     continue;
 
                 shown.Add(new PropertyKey
@@ -132,6 +136,8 @@ public partial class FormDialog : Window
                     Label = row.Label ?? "",
                     ValueType = row.ValueType ?? ""
                 });
+                if (tool && !_values.ContainsKey(row.Key))
+                    _values[row.Key] = row.Formula ?? "";
             }
         }
         catch (Exception error) when (error is InvalidOperationException
@@ -142,13 +148,6 @@ public partial class FormDialog : Window
         }
 
         return shown;
-    }
-
-    private static bool BagLayer(string? layer)
-    {
-        return string.Equals(layer, "Base", StringComparison.Ordinal)
-            || string.Equals(layer, "Takeoff", StringComparison.Ordinal)
-            || string.Equals(layer, "Linear", StringComparison.Ordinal);
     }
 
     internal void ReturnForward()

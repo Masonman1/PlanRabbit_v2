@@ -80,6 +80,21 @@ public partial class AppCatalog
         return ReadStored(connection, name);
     }
 
+    private static readonly string[] LinearLayers = { "Base", "Takeoff", "Linear" };
+
+    public IReadOnlyList<PropertyRecord> ReadLinearProperties()
+    {
+        using var connection = Open();
+        var records = new List<PropertyRecord>();
+        foreach (var layer in LinearLayers)
+        {
+            foreach (var row in ReadStored(connection, layer))
+                records.Add(row);
+        }
+
+        return records;
+    }
+
     private static List<PropertyRecord> ReadStored(SqliteConnection connection, string? layer)
     {
         var rows = layer is null
