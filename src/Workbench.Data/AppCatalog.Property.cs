@@ -131,6 +131,9 @@ public partial class AppCatalog
             """,
             new { Label = stored },
             transaction);
+        if (inserted == 1)
+            PushDefaultLabel(connection, transaction, stored);
+
         transaction.Commit();
         return inserted == 1 ? stored : null;
     }
@@ -218,6 +221,14 @@ public partial class AppCatalog
                 Renamed = renamed ? 1 : 0
             },
             transaction);
+        if (updated == 1)
+        {
+            if (renamed)
+                PushDefaultRename(connection, transaction, current, label);
+            else
+                PushDefaultLabel(connection, transaction, label);
+        }
+
         transaction.Commit();
         return updated == 1;
     }
@@ -257,6 +268,7 @@ public partial class AppCatalog
                 """,
                 new { row.Label, Formula = rewritten },
                 transaction);
+            PushDefaultLabel(connection, transaction, row.Label);
         }
 
         transaction.Commit();
@@ -305,12 +317,18 @@ public partial class AppCatalog
             return false;
 
         using var connection = Open();
+        using var transaction = connection.BeginTransaction();
         var deleted = connection.Execute(
             """
             DELETE FROM DefaultProperty
             WHERE Label = @Label AND Locked = 0
             """,
-            new { Label = current });
+            new { Label = current },
+            transaction);
+        if (deleted == 1)
+            PushDefaultDelete(connection, transaction, current);
+
+        transaction.Commit();
         return deleted == 1;
     }
 
@@ -370,6 +388,7 @@ public partial class AppCatalog
                     OrderIndex = row.OrderIndex
                 },
                 transaction);
+            PushDefaultLabel(connection, transaction, label);
         }
 
         transaction.Commit();

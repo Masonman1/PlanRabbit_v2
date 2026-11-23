@@ -262,10 +262,10 @@ A Linear form reads `DefaultProperty`. A new instance reads `DefaultProperty` wh
 
 - `AppCatalog.ReadDefaultProperties` reads every `DefaultProperty` row ordered by `OrderIndex`, then `Label`. `FormDialog.ReadShown`, `AdvancedTree.Load`, and `DeveloperView` call it. `ReadToolProperties` reads `DefaultProperty` when the tool is not custom and `ToolBag` when it is. `ReadLinearProperties`, `ReadPropertyLayers`, and `ReadPropertyRows` are gone.
 - `FormDialog.ReadShown` uses `Label` as the key. A tool keeps every row. Any other kind drops `Input == 0`. A tool copies `Formula` into `_values` when that label is not already present.
-- `GeometryStore.WriteInstance` calls `ReadToolProperties` for `instance.ToolId` only when `GeometryInstance` has no row for that id. It clears any passed bag and stores one `GeometryBag` row per label. PropertyKey is the label. The value is `Formula`, or empty. An existing instance updates only its own `GeometryBag` and does not re-read the tool.
+- `GeometryStore.WriteInstance` calls `ReadToolProperties` for `instance.ToolId` only when `GeometryInstance` has no row for that id. It clears any passed bag and stores one `GeometryBag` row per label. PropertyKey is the label. The value is `Formula`, or empty. An existing instance updates only its own `GeometryBag` and does not re-read the tool. While Preference `developer-mode` is 1, a DefaultProperty add, edit, delete, or rename is written to every ToolBag and every GeometryBag that contains the label. A rename writes the new label. While it is off, that push does not run. `DeveloperView` writes the default set only while the switch is on.
 
 ## Packet
 
-- A new instance snapshots the bag of its tool (default set or custom ToolBag) into GeometryBag by label. Instance edits stay on the instance. No live push.
-- Files: src/Workbench.Data/GeometryStore.WriteInstance.cs, src/Workbench.Data/AppCatalog.ToolBag.cs, SCHEMA.md, .ai/STATUS.md, .ai/HANDOFF.md, files.csv
+- Developer mode switch and push. Preference developer-mode is off unless the value is 1. While it is on, a DefaultProperty add, edit, delete, or rename is written to every ToolBag and every GeometryBag that contains the label. A rename writes the new label. While it is off, those writes stay on the lock rules and do not push. Developer surfaces edit the default set only while the switch is on.
+- Files: src/Workbench.Data/AppPreference.cs, src/Workbench.Data/AppCatalog.Property.cs, src/Workbench.Data/AppCatalog.DeveloperPush.cs, src/Workbench.Data/GeometryStore.WriteInstance.cs, src/Workbench.Editor/Properties/DeveloperView.Grid.cs, SCHEMA.md, .ai/STATUS.md, .ai/HANDOFF.md, files.csv
 - Deviation: none

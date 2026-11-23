@@ -174,8 +174,23 @@ public partial class DeveloperView
         }
     }
 
+    private static bool DeveloperEdits()
+    {
+        try
+        {
+            return new AppPreference().ReadDeveloperMode();
+        }
+        catch (Exception error) when (CatalogFault(error))
+        {
+            return false;
+        }
+    }
+
     private static bool Catalog(Func<bool> action)
     {
+        if (!DeveloperEdits())
+            return false;
+
         try
         {
             return action();

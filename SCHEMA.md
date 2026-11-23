@@ -160,7 +160,7 @@ PageId is Page.Id. Closed is 1 when the section is closed and 0 when it is open.
 
 ## GeometryBag
 
-The instance owns the bag. A new instance clears any passed bag and copies its tool once. DefaultProperty is the source when the tool is the default. ToolBag is the source when the tool is custom. PropertyKey is the label. Value is the formula, or empty. An existing instance updates only its own rows. It does not re-read the tool. A later change to the tool bag does not change the instance. No live push.
+The instance owns the bag. A new instance clears any passed bag and copies its tool once. DefaultProperty is the source when the tool is the default. ToolBag is the source when the tool is custom. PropertyKey is the label. Value is the formula, or empty. An existing instance updates only its own rows. It does not re-read the tool. A later change to the tool bag does not change the instance. While Preference developer-mode is 1, a DefaultProperty add or edit writes that row onto every GeometryBag that contains the label, a delete removes that label, and a rename writes the new label onto each bag that had the old label. A bag that does not contain the label is left unchanged. While developer-mode is off, that push does not run.
 
 - InstanceId TEXT NOT NULL
 - PropertyKey TEXT NOT NULL
@@ -268,6 +268,7 @@ Invert key is invert. Missing or any text other than 1 means off.
 Last store key is last-store. A missing key means %LocalAppData%\PlanRabbit\Jobs.
 Show defaults tab key is show-defaults-tab. The default is 0. Missing or any text other than 1 means off. A missing key does not insert a row.
 Custom tool tab key is custom-tool-tab. It stores the last selected Templates sub-tab id for the right-panel list. A missing key does not insert a row.
+Developer mode key is developer-mode. Missing or any text other than 1 means off. A missing key does not insert a row. While the value is 1, a DefaultProperty add, edit, delete, or rename is written to every ToolBag and every GeometryBag that contains the label. A rename writes the new label onto each bag that had the old label. While the value is off, that push does not run.
 
 ## Store
 
@@ -293,7 +294,7 @@ The name of a default is written only while the Defaults tab is open. IsDefault 
 
 ## ToolBag
 
-The tool owns the bag. CopyLinear copies every DefaultProperty row once for the new tool id. No live push. A new instance of a custom tool copies these rows once into GeometryBag. A later change does not change that instance. A custom tool reads, adds, edits, deletes, and renames inside this bag only. Rename rewrites formulas only in that tool's rows. DefaultProperty is not written. A label that starts with _ or ! is not added, edited, deleted, or renamed.
+The tool owns the bag. CopyLinear copies every DefaultProperty row once for the new tool id. While Preference developer-mode is 1, a DefaultProperty add or edit writes that row onto every ToolBag that contains the label, a delete removes that label, and a rename writes the new label onto each bag that had the old label. A bag that does not contain the label is left unchanged. While developer-mode is off, that push does not run. A new instance of a custom tool copies these rows once into GeometryBag. A later change to this bag does not change that instance. A custom tool reads, adds, edits, deletes, and renames inside this bag only. Rename rewrites formulas only in that tool's rows. DefaultProperty is not written. A label that starts with _ or ! is not added, edited, deleted, or renamed.
 
 - ToolId TEXT NOT NULL
 - Label TEXT NOT NULL
@@ -352,7 +353,7 @@ Unit prices. New Job copies them once into JobPrice. Save pushes missing keys on
 
 ## ItemTemplate
 
-A change pushes to every live Item with that TemplateId. This is the only live push.
+A change pushes to every live Item with that TemplateId.
 
 - Id TEXT NOT NULL PRIMARY KEY
 
@@ -371,7 +372,7 @@ The push reads Item.Id and Item.TemplateId. It writes ItemBag.ItemId, ItemBag.Pr
 
 The default property set. Label is the key. The linear defaults are inserted when they are missing. A seeded linear label starts with _. A system primitive label starts with !. An ordinary catalog write does not change a label that starts with _ or !.
 
-The seeded rows are the system primitives !LinearTotal, !PointCount, and !SegmentCount. ValueType is number. Input is 0. Locked is 1. Formula, Unit, Units, InputCondition, and FormPlacement are empty. A new instance of the default tool copies each row once into GeometryBag. PropertyKey is Label. Value is Formula, or empty. A later change does not change that instance.
+The seeded rows are the system primitives !LinearTotal, !PointCount, and !SegmentCount. ValueType is number. Input is 0. Locked is 1. Formula, Unit, Units, InputCondition, and FormPlacement are empty. A new instance of the default tool copies each row once into GeometryBag. PropertyKey is Label. Value is Formula, or empty. While Preference developer-mode is off, a later change does not change that instance or any ToolBag. While it is 1, an add, edit, delete, or rename is written to every ToolBag and every GeometryBag that contains the label. A rename writes the new label onto each bag that had the old label. A bag that does not contain the label is left unchanged.
 
 - Label TEXT NOT NULL PRIMARY KEY
 - ValueType TEXT NOT NULL

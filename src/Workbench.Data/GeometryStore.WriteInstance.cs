@@ -103,4 +103,72 @@ public partial class GeometryStore
 
         transaction.Commit();
     }
+
+    internal void UpdateBagLabel(string label, string formula)
+    {
+        if (label is null)
+            return;
+
+        using var connection = Open();
+        using var transaction = connection.BeginTransaction();
+        connection.Execute(
+            """
+            UPDATE GeometryBag
+            SET Value = @Value
+            WHERE PropertyKey = @PropertyKey
+            """,
+            new { PropertyKey = label, Value = formula ?? "" },
+            transaction);
+        transaction.Commit();
+    }
+
+    internal void RenameBagLabel(string previous, string label, string formula)
+    {
+        if (previous is null || label is null)
+            return;
+
+        if (string.Equals(previous, label, StringComparison.Ordinal))
+        {
+            UpdateBagLabel(label, formula);
+            return;
+        }
+
+        using var connection = Open();
+        using var transaction = connection.BeginTransaction();
+        var ids = connection.Query<string>(
+            "SELECT InstanceId FROM GeometryBag WHERE PropertyKey = @Previous",
+            new { Previous = previous },
+            transaction).ToList();
+        foreach (var id in ids)
+        {
+            connection.Execute(
+                """
+                DELETE FROM GeometryBag
+                WHERE InstanceId = @InstanceId AND PropertyKey = @Label
+                """,
+                new { InstanceId = id, Label = label },
+                transaction);
+        }
+
+        connection.Execute(
+            """
+            UPDATE GeometryBag
+            SET PropertyKey = @Label, Value = @Value
+            WHERE PropertyKey = @Previous
+            """,
+            new { Label = label, Value = formula ?? "", Previous = previous },
+            transaction);
+        transaction.Commit();
+    }
+
+    internal void DeleteBagLabel(string label)
+    {
+        if (string.IsNullOrEmpty(label))
+            return;
+
+        using var connection = Open();
+        connection.Execute(
+            "DELETE FROM GeometryBag WHERE PropertyKey = @PropertyKey",
+            new { PropertyKey = label });
+    }
 }
