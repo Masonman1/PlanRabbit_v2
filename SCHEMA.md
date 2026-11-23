@@ -160,7 +160,7 @@ PageId is Page.Id. Closed is 1 when the section is closed and 0 when it is open.
 
 ## GeometryBag
 
-The instance owns the bag. Copy once at instance create. No live push.
+The instance owns the bag. A new instance clears any passed bag and copies its tool once. DefaultProperty is the source when the tool is the default. ToolBag is the source when the tool is custom. PropertyKey is the label. Value is the formula, or empty. An existing instance updates only its own rows. It does not re-read the tool. A later change to the tool bag does not change the instance. No live push.
 
 - InstanceId TEXT NOT NULL
 - PropertyKey TEXT NOT NULL
@@ -293,7 +293,7 @@ The name of a default is written only while the Defaults tab is open. IsDefault 
 
 ## ToolBag
 
-The tool owns the bag. CopyLinear copies every DefaultProperty row once for the new tool id. No live push. A custom tool reads, adds, edits, deletes, and renames inside this bag only. Rename rewrites formulas only in that tool's rows. DefaultProperty is not written. A label that starts with _ or ! is not added, edited, deleted, or renamed.
+The tool owns the bag. CopyLinear copies every DefaultProperty row once for the new tool id. No live push. A new instance of a custom tool copies these rows once into GeometryBag. A later change does not change that instance. A custom tool reads, adds, edits, deletes, and renames inside this bag only. Rename rewrites formulas only in that tool's rows. DefaultProperty is not written. A label that starts with _ or ! is not added, edited, deleted, or renamed.
 
 - ToolId TEXT NOT NULL
 - Label TEXT NOT NULL
@@ -371,7 +371,7 @@ The push reads Item.Id and Item.TemplateId. It writes ItemBag.ItemId, ItemBag.Pr
 
 The default property set. Label is the key. The linear defaults are inserted when they are missing. A seeded linear label starts with _. A system primitive label starts with !. An ordinary catalog write does not change a label that starts with _ or !.
 
-The seeded rows are the system primitives !LinearTotal, !PointCount, and !SegmentCount. ValueType is number. Input is 0. Locked is 1. Formula, Unit, Units, InputCondition, and FormPlacement are empty.
+The seeded rows are the system primitives !LinearTotal, !PointCount, and !SegmentCount. ValueType is number. Input is 0. Locked is 1. Formula, Unit, Units, InputCondition, and FormPlacement are empty. A new instance of the default tool copies each row once into GeometryBag. PropertyKey is Label. Value is Formula, or empty. A later change does not change that instance.
 
 - Label TEXT NOT NULL PRIMARY KEY
 - ValueType TEXT NOT NULL

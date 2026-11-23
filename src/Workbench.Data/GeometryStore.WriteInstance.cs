@@ -34,17 +34,19 @@ public partial class GeometryStore
                     instance.Type
                 },
                 transaction);
+            var rows = new AppCatalog().ReadToolProperties(instance.ToolId);
             if (instance.Bag is not null)
                 instance.Bag.Values.Clear();
 
-            foreach (var row in new AppCatalog().ReadDefaultProperties())
+            foreach (var row in rows)
             {
-                if (row is null || string.IsNullOrEmpty(row.Label))
+                if (row is null)
                     continue;
 
+                var label = row.Label ?? "";
                 var value = row.Formula ?? "";
                 if (instance.Bag is not null)
-                    instance.Bag.Values[row.Label] = value;
+                    instance.Bag.Values[label] = value;
 
                 connection.Execute(
                     """
@@ -54,7 +56,7 @@ public partial class GeometryStore
                     new
                     {
                         InstanceId = instance.Id,
-                        PropertyKey = row.Label,
+                        PropertyKey = label,
                         Value = value
                     },
                     transaction);

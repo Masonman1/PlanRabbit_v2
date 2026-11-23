@@ -55,12 +55,26 @@ public partial class AppCatalog
             transaction);
     }
 
+    public IReadOnlyList<PropertyRecord> ReadToolProperties(string toolId)
+    {
+        using var connection = Open();
+        if (CustomTool(connection, null, toolId))
+            return ReadBag(connection, toolId);
+
+        return ReadStored(connection);
+    }
+
     public IReadOnlyList<PropertyRecord> ReadToolBag(string toolId)
     {
         using var connection = Open();
         if (!CustomTool(connection, null, toolId))
             return new List<PropertyRecord>();
 
+        return ReadBag(connection, toolId);
+    }
+
+    private static List<PropertyRecord> ReadBag(SqliteConnection connection, string toolId)
+    {
         var rows = connection.Query<PropertyStored>(
             """
             SELECT Label,
