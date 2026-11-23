@@ -370,7 +370,7 @@ The push reads Item.Id and Item.TemplateId. It writes ItemBag.ItemId, ItemBag.Pr
 
 ## DefaultProperty
 
-The default property set. Label is the key. The linear defaults are inserted when they are missing. A seeded linear label starts with _. A system primitive label starts with !. An ordinary catalog write does not change a label that starts with _ or !.
+The default property set. Label is the key. The linear defaults are inserted when they are missing. A seeded linear label starts with _. A system primitive label starts with !. An ordinary catalog write does not change a label that starts with _ or !. That label is not added, deleted, or renamed. Other columns on that row can be written.
 
 The seeded rows are the system primitives !LinearTotal, !PointCount, and !SegmentCount. ValueType is number. Input is 0. Locked is 1. Formula, Unit, Units, InputCondition, and FormPlacement are empty. Formula text names labels. A new instance of the default tool copies each row once into GeometryBag. PropertyKey is Label. Value is Formula, or empty. While Preference developer-mode is off, a later change does not change that instance or any ToolBag, and a rename rewrites formula text in DefaultProperty only. While it is 1, an add, edit, delete, or rename is written to every ToolBag and every GeometryBag that contains the label. A rename writes the new label onto each bag that had the old label and rewrites formula text in DefaultProperty, every ToolBag, and every GeometryBag. A bag that does not contain the label does not gain or lose that row.
 

@@ -11,28 +11,17 @@ namespace Workbench.Editor;
 
 public partial class DeveloperView
 {
-    private bool _layerGridAttached;
-
     private bool _writingLayerProperty;
+
+    private bool _lockQueued;
 
     private LayerSnapshot? _layerEdit;
 
-    private void AttachLayerGrid()
-    {
-        if (_layerGridAttached)
-            return;
-
-        _layerGridAttached = true;
-        LayerList.SelectionChanged += LayerSelected;
-    }
-
-    private void LayerSelected(object sender, SelectionChangedEventArgs e)
-    {
-        LoadLayerProperties(null);
-    }
-
     private void AddLayerPropertyClick(object sender, RoutedEventArgs e)
     {
+        if (!OpenForEdit())
+            return;
+
         string? added = null;
         var saved = Catalog(() =>
         {
@@ -47,6 +36,9 @@ public partial class DeveloperView
 
     private void DeleteLayerPropertyClick(object sender, RoutedEventArgs e)
     {
+        if (!OpenForEdit())
+            return;
+
         if (LayerPropertyGrid.SelectedItem is not LayerRow row)
             return;
 
@@ -68,7 +60,8 @@ public partial class DeveloperView
             return;
         }
 
-        if ((e.Column.Header as string) == "PropertyKey" && row.Locked)
+        if ((e.Column.Header as string) == "PropertyKey"
+            && (row.Locked || AppCatalog.ProtectedLabel(row.StoredKey)))
         {
             e.Cancel = true;
             return;
@@ -81,6 +74,12 @@ public partial class DeveloperView
     {
         if (_writingLayerProperty)
             return;
+
+        if ((e.Column.Header as string) == "Locked")
+        {
+            _layerEdit = null;
+            return;
+        }
 
         if (e.EditAction != DataGridEditAction.Commit || e.Row.Item is not LayerRow row || _layerEdit is null)
         {
@@ -126,7 +125,10 @@ public partial class DeveloperView
             {
                 edit.Restore(row);
                 e.Cancel = true;
-                Tell(edit.Locked && renamed
+                var protectedRename = renamed
+                    && (AppCatalog.ProtectedLabel(edit.StoredKey)
+                        || AppCatalog.ProtectedLabel(row.PropertyKey ?? ""));
+                Tell((edit.Locked && renamed) || protectedRename
                     ? "This property cannot be renamed."
                     : renamed
                         ? "That name is already used."
@@ -145,7 +147,11 @@ public partial class DeveloperView
     {
         var rows = new List<LayerRow>();
         foreach (var record in ReadRows())
-            rows.Add(LayerRow.From(record));
+        {
+            var row = LayerRow.From(record);
+            row.PropertyChanged += RowChanged;
+            rows.Add(row);
+        }
 
         LayerPropertyGrid.ItemsSource = rows;
         if (selectKey is null)
@@ -174,6 +180,56 @@ public partial class DeveloperView
         catch (Exception error) when (CatalogFault(error))
         {
             return Array.Empty<PropertyRecord>();
+        }
+    }
+
+    private bool OpenForEdit()
+    {
+        if (DeveloperEdits())
+            return true;
+
+        LoadLayerProperties(null);
+        return false;
+    }
+
+    private void RowChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (_writingLayerProperty || _lockQueued || e.PropertyName != nameof(LayerRow.Locked))
+            return;
+
+        if (sender is not LayerRow row)
+            return;
+
+        _lockQueued = true;
+        Dispatcher.BeginInvoke(
+            new Action(() =>
+            {
+                _lockQueued = false;
+                SaveLocked(row);
+            }),
+            System.Windows.Threading.DispatcherPriority.Background);
+    }
+
+    private void SaveLocked(LayerRow row)
+    {
+        if (!DeveloperEdits())
+        {
+            _writingLayerProperty = true;
+            row.Locked = !row.Locked;
+            _writingLayerProperty = false;
+            return;
+        }
+
+        _writingLayerProperty = true;
+        try
+        {
+            var saved = Catalog(() => new AppCatalog().WritePropertyRow(row.StoredKey, row.ToRecord()));
+            if (!saved)
+                row.Locked = !row.Locked;
+        }
+        finally
+        {
+            _writingLayerProperty = false;
         }
     }
 

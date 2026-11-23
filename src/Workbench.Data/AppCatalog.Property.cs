@@ -240,7 +240,8 @@ public partial class AppCatalog
         if (current.Length == 0 || label.Length == 0)
             return false;
 
-        if (ProtectedLabel(current) || ProtectedLabel(label))
+        if (!string.Equals(current, label, StringComparison.Ordinal)
+            && (ProtectedLabel(current) || ProtectedLabel(label)))
             return false;
 
         using var connection = Open();

@@ -12,6 +12,9 @@ public partial class DeveloperView
 
     private void ImportLayerPropertiesClick(object sender, RoutedEventArgs e)
     {
+        if (!OpenForEdit())
+            return;
+
         var path = FindScan();
         if (path is null)
         {
@@ -38,7 +41,6 @@ public partial class DeveloperView
             return;
         }
 
-        LoadLayers();
         LoadLayerProperties(null);
     }
 
