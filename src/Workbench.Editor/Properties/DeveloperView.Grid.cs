@@ -36,7 +36,7 @@ public partial class DeveloperView
         string? added = null;
         var saved = Catalog(() =>
         {
-            added = new AppCatalog().AddPropertyRow("");
+            added = new AppCatalog().AddPropertyRow();
             return added is not null;
         });
         if (!saved || added is null)

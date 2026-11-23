@@ -61,30 +61,6 @@ public partial class AppCatalog
         return rows;
     }
 
-    public void SaveKey(PropertyKey key)
-    {
-        if (key is null || string.IsNullOrEmpty(key.Key))
-            throw new ArgumentException("Key is missing.");
-
-        using var connection = Open();
-        connection.Execute(
-            """
-            INSERT INTO PropertyKey (Key, Label, ValueType, Unit)
-            VALUES (@Key, @Label, @ValueType, @Unit)
-            ON CONFLICT(Key) DO UPDATE SET
-                Label = excluded.Label,
-                ValueType = excluded.ValueType,
-                Unit = excluded.Unit
-            """,
-            new
-            {
-                key.Key,
-                Label = key.Label ?? "",
-                ValueType = key.ValueType ?? "",
-                Unit = key.Unit ?? ""
-            });
-    }
-
     public Dictionary<string, ScaffoldBag> LoadScaffoldBag()
     {
         var bag = new Dictionary<string, ScaffoldBag>(StringComparer.Ordinal);

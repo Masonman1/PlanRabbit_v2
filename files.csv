@@ -6,9 +6,9 @@ src/Workbench.Data/AppCatalog.Items.cs,5,63,,ItemTemplate and ItemTemplateBag; a
 src/Workbench.Data/AppCatalog.Keys.cs,57,1644,PropertyKey,PropertyKey and Definition tables live in the app catalog; definitions are looked up not copied,1,AppCatalog
 src/Workbench.Data/AppCatalog.Open.cs,102,3660,Store,Default store is %LocalAppData%\PlanRabbit\Jobs; created on catalog open; cannot be removed,1,AppCatalog
 src/Workbench.Data/AppCatalog.Project.cs,29,751,ProjectTemplate,ProjectTemplate and ProjectTemplatePrice; New Job copies once; save pushes missing keys only,1,AppCatalog
-src/Workbench.Data/AppCatalog.Property.cs,664,19830,Property,,1,AppCatalog
-src/Workbench.Data/AppCatalog.Scaffold.cs,272,8364,PropertyKey,Seeds the five scaffolding property keys when missing,1,AppCatalog
-src/Workbench.Data/AppCatalog.ToolBag.cs,353,11011,ToolBag,,1,AppCatalog
+src/Workbench.Data/AppCatalog.Property.cs,638,18917,Property,,1,AppCatalog
+src/Workbench.Data/AppCatalog.Scaffold.cs,248,7605,PropertyKey,Seeds the five scaffolding property keys when missing,1,AppCatalog
+src/Workbench.Data/AppCatalog.ToolBag.cs,320,9902,ToolBag,,1,AppCatalog
 src/Workbench.Data/AppCatalog.cs,380,11618,Templates tab persistence,,1,AppCatalog
 src/Workbench.Data/AppPreference.Invert.cs,22,389,Invert preference,,1,
 src/Workbench.Data/AppPreference.Snap.cs,22,402,Preference,Snap on/off is a Preference key; missing or non-zero means on,1,
@@ -209,12 +209,12 @@ src/Workbench.Editor/Paste/SheetView.GeometryPastePage.cs,83,2017,GeometryPaste,
 src/Workbench.Editor/Paste/SheetView.GeometryPasteSame.cs,37,988,GeometryStore.WriteSection,Same-instance paste adds the copied sections under the source instance and does not copy the bag,1,SheetView
 src/Workbench.Editor/Paste/SheetView.PasteLoop.cs,41,1024,PasteLoop,,1,SheetView
 src/Workbench.Editor/Properties/AdvancedTree.Columns.cs,484,13772,Advanced tree,,1,
-src/Workbench.Editor/Properties/AdvancedTree.Toolbar.cs,116,3237,Advanced tree,,1,
+src/Workbench.Editor/Properties/AdvancedTree.Toolbar.cs,102,2846,Advanced tree,,1,
 src/Workbench.Editor/Properties/AdvancedTree.xaml,30,1418,Advanced tree,,1,
 src/Workbench.Editor/Properties/AdvancedTree.xaml.cs,608,15110,Advanced tree,,1,
 src/Workbench.Editor/Properties/ColorDialog.cs,53,1689,Windows color dialog,,1,
-src/Workbench.Editor/Properties/DeveloperView.Grid.cs,455,12603,Layer property grid,,1,
-src/Workbench.Editor/Properties/DeveloperView.Import.cs,263,7527,Layer property import,,1,
+src/Workbench.Editor/Properties/DeveloperView.Grid.cs,455,12601,Layer property grid,,1,
+src/Workbench.Editor/Properties/DeveloperView.Import.cs,219,5798,Layer property import,,1,
 src/Workbench.Editor/Properties/DeveloperView.xaml,74,3981,Developer,,1,
 src/Workbench.Editor/Properties/DeveloperView.xaml.cs,25,504,Developer,Lists the eight property layers,1,
 src/Workbench.Editor/Properties/FormBuilderView.xaml,64,3158,Form builder,,1,

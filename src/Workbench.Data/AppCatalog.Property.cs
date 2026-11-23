@@ -121,7 +121,6 @@ public partial class AppCatalog
 
     private static void EnsureProperty(SqliteConnection connection)
     {
-        connection.Execute("DROP TABLE IF EXISTS Property");
         connection.Execute(
             """
             CREATE TABLE IF NOT EXISTS DefaultProperty (
@@ -184,9 +183,8 @@ public partial class AppCatalog
         return records;
     }
 
-    public string? AddPropertyRow(string layer, string? label = null)
+    public string? AddPropertyRow(string? label = null)
     {
-        _ = layer;
         if (_surface == SurfaceKind.Closed)
             return null;
 
@@ -336,29 +334,6 @@ public partial class AppCatalog
         return updated == 1;
     }
 
-    public void RewritePropertyLabel(string previous, string next)
-    {
-        var oldName = previous ?? "";
-        var newName = next ?? "";
-        if (oldName.Length == 0 || newName.Length == 0)
-            return;
-
-        if (string.Equals(oldName, newName, StringComparison.Ordinal))
-            return;
-
-        if (ProtectedLabel(oldName) || ProtectedLabel(newName))
-            return;
-
-        using var connection = Open();
-        using var transaction = connection.BeginTransaction();
-        if (DeveloperModeOn(connection, transaction))
-            RewriteDeveloperFormulas(connection, transaction, oldName, newName);
-        else
-            RewriteDefaultFormulas(connection, transaction, oldName, newName);
-
-        transaction.Commit();
-    }
-
     private void RewriteDeveloperFormulas(
         SqliteConnection connection,
         SqliteTransaction transaction,
@@ -476,16 +451,15 @@ public partial class AppCatalog
         return deleted == 1;
     }
 
-    public bool ImportPropertyRows(IReadOnlyList<(string Layer, PropertyRecord Row)> rows)
+    public bool ImportPropertyRows(IReadOnlyList<PropertyRecord> rows)
     {
         if (rows is null)
             return false;
 
         using var connection = Open();
         using var transaction = connection.BeginTransaction();
-        foreach (var pair in rows)
+        foreach (var row in rows)
         {
-            var row = pair.Row;
             if (row is null)
                 continue;
 

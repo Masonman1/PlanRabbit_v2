@@ -7,14 +7,6 @@ public partial class AppCatalog
 {
     private static void EnsureToolBag(SqliteConnection connection)
     {
-        if (JobSqlite.TableExists(connection, "ToolBag"))
-        {
-            var label = connection.ExecuteScalar<long>(
-                "SELECT COUNT(*) FROM pragma_table_info('ToolBag') WHERE name = 'Label'");
-            if (label == 0)
-                connection.Execute("DROP TABLE ToolBag");
-        }
-
         connection.Execute(
             """
             CREATE TABLE IF NOT EXISTS ToolBag (
@@ -242,31 +234,6 @@ public partial class AppCatalog
 
         transaction.Commit();
         return updated == 1;
-    }
-
-    public void RewriteToolBagLabel(string toolId, string previous, string next)
-    {
-        var oldName = previous ?? "";
-        var newName = next ?? "";
-        if (string.IsNullOrEmpty(toolId) || oldName.Length == 0 || newName.Length == 0)
-            return;
-
-        if (string.Equals(oldName, newName, StringComparison.Ordinal))
-            return;
-
-        if (ProtectedLabel(oldName) || ProtectedLabel(newName))
-            return;
-
-        using var connection = Open();
-        using var transaction = connection.BeginTransaction();
-        if (!CustomTool(connection, transaction, toolId))
-        {
-            transaction.Commit();
-            return;
-        }
-
-        RewriteToolFormulas(connection, transaction, toolId, oldName, newName);
-        transaction.Commit();
     }
 
     private static void RewriteToolFormulas(

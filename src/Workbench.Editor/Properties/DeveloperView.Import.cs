@@ -19,7 +19,7 @@ public partial class DeveloperView
             return;
         }
 
-        List<(string Layer, PropertyRecord Row)> rows;
+        List<PropertyRecord> rows;
         try
         {
             rows = ReadScan(path);
@@ -63,7 +63,7 @@ public partial class DeveloperView
         return null;
     }
 
-    private static List<(string Layer, PropertyRecord Row)> ReadScan(string path)
+    private static List<PropertyRecord> ReadScan(string path)
     {
         var table = ParseCsv(File.ReadAllText(path));
         if (table.Count == 0)
@@ -76,7 +76,6 @@ public partial class DeveloperView
 
         foreach (var name in new[]
         {
-            "RelativeFolder",
             "PropertyName",
             "PropertyClass",
             "FormulaOrValue",
@@ -97,18 +96,14 @@ public partial class DeveloperView
                 width = index + 1;
         }
 
-        var rows = new List<(string Layer, PropertyRecord Row)>();
+        var rows = new List<PropertyRecord>();
         for (var i = 1; i < table.Count; i++)
         {
             var fields = table[i];
             if (fields.Length < width)
                 continue;
 
-            var layer = LayerOf(fields[map["RelativeFolder"]]);
-            if (layer is null)
-                continue;
-
-            rows.Add((layer, new PropertyRecord
+            rows.Add(new PropertyRecord
             {
                 Label = fields[map["PropertyName"]],
                 ValueType = fields[map["PropertyClass"]],
@@ -119,49 +114,10 @@ public partial class DeveloperView
                 OrderIndex = ReadOrder(fields[map["OrderIndex"]]),
                 Locked = false,
                 FormPlacement = ""
-            }));
+            });
         }
 
         return rows;
-    }
-
-    private static string? LayerOf(string path)
-    {
-        var folder = path ?? "";
-        if (folder.Contains("_Item", StringComparison.Ordinal)
-            && !folder.Contains("_Takeoff", StringComparison.Ordinal)
-            && !folder.Contains("_Assembly", StringComparison.Ordinal))
-            return "Base";
-
-        if (folder.Contains("_Takeoff Section", StringComparison.Ordinal)
-            && !folder.Contains("_Line", StringComparison.Ordinal)
-            && !folder.Contains("_Area", StringComparison.Ordinal)
-            && !folder.Contains("_Count", StringComparison.Ordinal))
-            return "Takeoff";
-
-        if (folder.Contains("_Line Section", StringComparison.Ordinal)
-            || folder.Contains("_Line", StringComparison.Ordinal)
-            || folder.Contains("_Linear", StringComparison.Ordinal))
-            return "Linear";
-
-        if (folder.Contains("_Area Section", StringComparison.Ordinal)
-            || folder.Contains("_Area", StringComparison.Ordinal))
-            return "Area";
-
-        if (folder.Contains("_Count Section", StringComparison.Ordinal)
-            || folder.Contains("_Count", StringComparison.Ordinal))
-            return "Count";
-
-        if (folder.Contains("_Assembly", StringComparison.Ordinal))
-            return "Assembly";
-
-        if (folder.Contains("_Item", StringComparison.Ordinal))
-            return "Item";
-
-        if (folder.Contains("Job", StringComparison.Ordinal))
-            return "Job";
-
-        return null;
     }
 
     private static int ReadInput(string text)

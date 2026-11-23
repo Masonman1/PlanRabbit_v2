@@ -31,27 +31,13 @@ public partial class AdvancedTree
             return;
         }
 
-        if (!Catalog(() => new AppCatalog().AddPropertyRow(ChosenCategory(), label) is not null))
+        if (!Catalog(() => new AppCatalog().AddPropertyRow(label) is not null))
         {
             MessageBox.Show(Window.GetWindow(this), "The property was not created.", "Advanced");
             return;
         }
 
         Load(SelectedToken());
-    }
-
-    private string ChosenCategory()
-    {
-        if (PropertyTree.SelectedItem is PropertyNode node)
-        {
-            if (node.IsCategory && !string.IsNullOrEmpty(node.Name))
-                return node.Name;
-
-            if (!string.IsNullOrEmpty(node.Category))
-                return node.Category;
-        }
-
-        return AppCatalog.TakeoffCategoryName;
     }
 
     private string? AskLabel()
