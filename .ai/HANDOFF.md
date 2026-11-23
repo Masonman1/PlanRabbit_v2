@@ -256,8 +256,63 @@ This is the 2026-11-13 master cleanup plan. The list is every src/ file whose co
 
 Over 1500 lines: src/Workbench.Editor/Properties/FormFields.cs has 1530 lines.
 
+## Property path scan
+
+A Linear form and a new Linear instance read the catalog `Property` table. Neither path writes `Property`. `AppCatalog.Open` calls `EnsureProperty`, which runs `CREATE TABLE IF NOT EXISTS Property` and inserts no rows.
+
+### Methods that read or write Property for a form or an instance
+
+- `AppCatalog.ReadLinearProperties` reads. It loops the fixed names `Base`, then `Takeoff`, then `Linear`, and calls `ReadStored` once per name. There is no `Input`, `FormPlacement`, `Locked`, or empty-key filter in this method.
+- `AppCatalog.ReadStored` is the private query. With a layer it runs `SELECT Key, Label, Layer, ValueType, Formula, Input, InputCondition, Units, OrderIndex, FormPlacement, Locked FROM Property WHERE Layer = @Layer ORDER BY OrderIndex, Label`. The bound value is that one layer string. With a null layer the same select has no `WHERE`. `ReadLinearProperties` always passes a layer, so this path uses the `WHERE`.
+- `FormDialog.ReadShown` reads by calling `ReadLinearProperties`. It drops a null row and a row whose `Key` is empty. When `_kind` is `DefaultTool` or `CustomTool` it keeps every remaining row, and when `_values` does not already contain that key it sets `_values[key]` to `Formula`, or to `""` when `Formula` is null. When `_kind` is anything else, including `NewInstance` and `ExistingInstance`, it drops `Input == 0` and does not copy `Formula` into `_values`. `InvalidOperationException`, `IOException`, `ArgumentException`, and `DbException` leave the shown list empty. It does not read `ShowsOnForm`, `FormPlacement`, or the keys passed into the dialog.
+- `GeometryStore.WriteInstance` reads `Property` only when `GeometryInstance` has no row for that id. It clears `instance.Bag.Values`, then for each `ReadLinearProperties` row with a non-empty `Key` sets the bag and inserts `GeometryBag` with `Value` equal to `Formula`, or `""` when `Formula` is null. That read uses the same three-layer filter and does not apply the `Input == 0` skip. When the instance row already exists, `WriteInstance` does not read `Property`. It updates `Name` and `Color` and upserts the bag it was given.
+
+No method on the open-form path or the new-instance path inserts, updates, or deletes `Property`.
+
+### Open Linear form
+
+The rows on the dialog are the `ReadShown` list, placed by `FormDialog.Arrange` and `FormFields.Place`. `Place` positions every slot it is given. The `PropertyKey` list passed into `FormOpener.Show` is kept on the dialog and is not the list that is drawn.
+
+Each opener loads `AppCatalog.LoadScaffoldingProperties` from `PropertyKey` and builds a value dictionary before the dialog. `ReadShown` leaves a value in place when the key is already in that dictionary, so `Formula` is copied only for a `Property.Key` that the opener did not already put there.
+
+- Templates ribbon button Linear calls `MainWindow.TemplatesLinearClick`. That loads every `PropertyKey`, fills each one from `LoadScaffoldBag` (the five seed keys, each `Value` `""`, and `""` for every other `PropertyKey`), orders that list with `FormOrder`, and calls `FormOpener.Show` with `FormOpen.DefaultTool`. `FormOpener.Kind` maps that to `FormBagKind.DefaultTool`. `ReadShown` therefore keeps `Input == 0` rows. Confirm calls `AppCatalog.CopyLinear`, which reads `Name` from the dictionary and inserts `ToolTemplate`. It does not read or write `Property`.
+- Properties on a default Linear tool calls `EditDefaultTool`, then `ShowToolForm(tool, FormOpen.DefaultTool)`. `ReadFormText` ignores the tool id and sets `Name`, `Color`, `Takeoff`, `IncludeOnProposal`, and `IsAlternate` to `""`. `ShowToolForm` then puts every `PropertyKey` into the dictionary from that text, and replaces `Name` with the tool name when the trimmed name is not empty. The same `DefaultTool` `ReadShown` path runs. Confirm calls `SaveToolBag`, which updates `ToolTemplate.Name` and does not write `Property`. Callers are `OpenTemplateTool` on the defaults tab, `TemplateToolRowReady` when `IsDefault != 0`, and `CustomToolOpen` when `IsDefault != 0`.
+- Properties on a custom Linear tool calls `EditCustomTool`, then `ShowToolForm(tool, FormOpen.CustomTool)`. The dictionary is built the same way. `FormBagKind.CustomTool` uses the same keep-all `ReadShown` rule as `DefaultTool`. Confirm calls `SaveCustomTool`, which updates `ToolTemplate.Name` and does not write `Property`. Callers are `OpenTemplateTool` off the defaults tab, `TemplateToolRowReady` when `IsDefault == 0`, `CustomToolOpen` when `IsDefault == 0`, and the custom-tool row properties action.
+
+`FormOpener.Show` calls `EnsureFormLayout` first. That reads the `form-layout` preference. `ReadShown` does not use it.
+
+A row whose `Key` is `Takeoff` is drawn by `EditorFor` as the quantity string. `FormOpener.Quantity` returns `"0"` for `DefaultTool`, `CustomTool`, and `NewInstance`.
+
+The Advanced button calls `FormDialog.AdvancedClick`, then `MainWindow.OpenAdvanced`. `AdvancedTree.Reload` ignores the form keys and the form bag. Returning from Advanced through `LeaveProperties` does not call `ApplySurface`. Returning from Form Builder calls `ApplySurface`, which calls `ReadShown` again.
+
+### Create new Linear instance
+
+Both entries build a new `GeometryInstance` with a new id, copy the dialog dictionary into `Bag.Values`, remove `Takeoff`, and call `GeometryStore.WriteInstance`. Because the id is new, `WriteInstance` clears that bag and replaces it with one `GeometryBag` row per `ReadLinearProperties` row. The stored value is `Formula`. Text typed on the form is not what is stored. `Input == 0` rows are stored even when the dialog hid them.
+
+- A template row or a custom-tool row activate calls `StartCustomTool`, then `CreateToolInstance(tool, FormBagKind.NewInstance)`, after `PageHasScale`. The dictionary is `ReadFormText` (the five seed keys at `""`) plus `Name` set to the tool name when that name is not empty. `FormOpen.NewInstance` makes `ReadShown` drop `Input == 0` and skip the `Formula` copy. A kept row shows the dictionary text when the key is present, and `""` when it is not. `EditorFor` still shows `"0"` when the key is `Takeoff`.
+- Home ribbon button Linear calls `LinearToolClick`. When a tool is already armed it reveals the property tabs and does not open a form. Otherwise it calls `ToolPick`, `LinearToolList.Load` (`ToolTemplate` where `Kind` is Linear), and `LinearToolPick`. The chosen default tool uses `FormBagKind.DefaultTool`. A custom tool uses `FormBagKind.CustomTool`. The dictionary starts as the same five seed keys, with `Name` set from the tool name when that name is not empty. `ReadShown` therefore keeps `Input == 0` rows and copies `Formula` into any `Property.Key` that is not already in the dictionary. `WriteInstance` still replaces the bag with `Formula` for every Base, Takeoff, and Linear row.
+
+An existing instance form uses the same `ReadShown` instance filter. `EditInstanceProperties` is called for `FormOpen.PageInstance` and `FormOpen.SummaryInstance`. Its save calls `WriteInstance` on an id that already exists, so that save does not read `Property`.
+
+### Paths that can return a Layer other than Base, Takeoff, or Linear
+
+`ReadLinearProperties` cannot. These methods can.
+
+- `AppCatalog.ReadProperties` calls `ReadStored` with a null layer. The select has no `WHERE`. It returns every `Property` row. Callers are `AdvancedTree.ReadFormulas`, `AdvancedTree.Columns.FindLabel`, and `AdvancedTree.Columns.Store`.
+- `AppCatalog.ReadPropertyLayers` runs `SELECT Layer FROM Property GROUP BY Layer ORDER BY Layer`. There is no layer filter. Callers are `AdvancedTree.Load` and `DeveloperView.ReadLayers`.
+- `AppCatalog.ReadPropertyRows` returns an empty list when the layer string is empty. Otherwise it calls `ReadStored` with `WHERE Layer = @Layer` for whatever string the caller passed. `AdvancedTree.Load` passes each name from `ReadPropertyLayers`. `DeveloperView.ReadRows` passes the selected layer.
+- `AppCatalog.AddPropertyRow` inserts `Layer` as the caller string, with `Input` 0, empty `Formula`, `OrderIndex` 0, and `Locked` 0. `AdvancedTree.AddPropertyClick` passes `ChosenCategory`, which is the selected category, the selected property's category, or `Takeoff Data` when nothing matching is selected. `DeveloperView.AddLayerPropertyClick` passes the selected layer. `Takeoff Data`, `Area`, `Count`, `Assembly`, `Item`, and `Job` are outside Base, Takeoff, and Linear. The next `ReadProperties` or `ReadPropertyRows` call returns that row. `ReadLinearProperties` does not.
+- `AppCatalog.ImportPropertyRows` inserts or, on a `Label` conflict, updates `Layer` from the caller pair. `DeveloperView.LayerOf` maps scan folders to `Base`, `Takeoff`, `Linear`, `Area`, `Count`, `Assembly`, `Item`, and `Job`.
+- `AppCatalog.WritePropertyRow` updates by `WHERE Key = @Key AND (@Renamed = 0 OR Locked = 0)`. It does not change `Layer` and does not filter `Layer`. The label-taken read is `WHERE Label = @Label AND Key <> @Key`.
+- `AppCatalog.WritePropertyLayerLock` runs `UPDATE Property SET Locked = @Locked WHERE Layer = @Layer` for the caller string, including a layer outside the three names.
+- `AppCatalog.RewritePropertyLabel` reads `SELECT Key, Formula FROM Property` with no `WHERE`, then updates `Formula` by `Key` on every row whose formula text changes.
+- `AppCatalog.DeletePropertyRow` runs `DELETE FROM Property WHERE Key = @Key AND Locked = 0`. There is no layer filter.
+- `AppCatalog.AddPropertyRow` also reads `SELECT Label FROM Property` with no `WHERE` before the insert.
+
+`AdvancedTree.Load` is reachable while a Linear form is open, because the Advanced button calls `OpenAdvanced` and `Reload` then `Load`. That grid is filled from `ReadPropertyLayers` and `ReadPropertyRows`. Those rows are not passed into `ReadShown`.
+
 ## Packet
 
-- Remove any remaining ToolBag files and references. Confirm Property is the only authoring store and GeometryBag is the only snapshot. Refresh files.csv. Close the switch to Option 1.
-- Files: .ai/STATUS.md, .ai/HANDOFF.md
+- Scan the live property-management path and report exactly how a Linear form and a new Linear instance receive their properties.
+- Files: .ai/HANDOFF.md, .ai/STATUS.md
 - Deviation: none
