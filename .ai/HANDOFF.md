@@ -258,6 +258,6 @@ Over 1500 lines: src/Workbench.Editor/Properties/FormFields.cs has 1530 lines.
 
 ## Packet
 
-- An instance snapshots the filtered Property rows into GeometryBag only when the instance is created. Remove the Developer Update button and the bag-sync path. No code reads or writes ToolBag. No dual path.
-- Files: src/Workbench.Data/GeometryStore.WriteInstance.cs, src/Workbench.Data/AppCatalog.Scaffold.cs, src/Workbench.Data/AppCatalog.CopyLinear.cs, src/Workbench.Data/AppCatalog.Tools.cs, src/Workbench.Editor/Properties/DeveloperView.xaml, src/Workbench.Editor/Properties/DeveloperView.xaml.cs, .ai/STATUS.md, .ai/HANDOFF.md, files.csv
+- Remove any remaining ToolBag files and references. Confirm Property is the only authoring store and GeometryBag is the only snapshot. Refresh files.csv. Close the switch to Option 1.
+- Files: .ai/STATUS.md, .ai/HANDOFF.md
 - Deviation: none
