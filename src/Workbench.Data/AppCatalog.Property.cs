@@ -36,7 +36,6 @@ public partial class AppCatalog
 
     private static void EnsureProperty(SqliteConnection connection)
     {
-        connection.Execute("DROP TABLE IF EXISTS ToolBag");
         connection.Execute("DROP TABLE IF EXISTS Property");
         connection.Execute(
             """
@@ -67,6 +66,8 @@ public partial class AppCatalog
                 """,
                 new { seed.Label, seed.OrderIndex });
         }
+
+        EnsureToolBag(connection);
     }
 
     public IReadOnlyList<PropertyRecord> ReadDefaultProperties()
@@ -244,7 +245,7 @@ public partial class AppCatalog
             if (string.IsNullOrEmpty(row.Label))
                 continue;
 
-            var rewritten = Replace(row.Formula ?? "");
+            var rewritten = ReplacePropertyLabel(row.Formula ?? "", oldName, newName);
             if (string.Equals(rewritten, row.Formula ?? "", StringComparison.Ordinal))
                 continue;
 
@@ -259,37 +260,37 @@ public partial class AppCatalog
         }
 
         transaction.Commit();
+    }
 
-        string Replace(string expression)
+    private static string ReplacePropertyLabel(string expression, string oldName, string newName)
+    {
+        var builder = new System.Text.StringBuilder(expression.Length);
+        var cursor = 0;
+        while (cursor < expression.Length)
         {
-            var builder = new System.Text.StringBuilder(expression.Length);
-            var cursor = 0;
-            while (cursor < expression.Length)
+            var found = expression.IndexOf(oldName, cursor, StringComparison.Ordinal);
+            if (found < 0)
             {
-                var found = expression.IndexOf(oldName, cursor, StringComparison.Ordinal);
-                if (found < 0)
-                {
-                    builder.Append(expression, cursor, expression.Length - cursor);
-                    break;
-                }
-
-                var before = found == 0 ? '\0' : expression[found - 1];
-                var afterAt = found + oldName.Length;
-                var after = afterAt >= expression.Length ? '\0' : expression[afterAt];
-                if (IsNamePart(before) || before == '!' || IsNamePart(after))
-                {
-                    builder.Append(expression, cursor, found - cursor + 1);
-                    cursor = found + 1;
-                    continue;
-                }
-
-                builder.Append(expression, cursor, found - cursor);
-                builder.Append(newName);
-                cursor = afterAt;
+                builder.Append(expression, cursor, expression.Length - cursor);
+                break;
             }
 
-            return builder.ToString();
+            var before = found == 0 ? '\0' : expression[found - 1];
+            var afterAt = found + oldName.Length;
+            var after = afterAt >= expression.Length ? '\0' : expression[afterAt];
+            if (IsNamePart(before) || before == '!' || IsNamePart(after))
+            {
+                builder.Append(expression, cursor, found - cursor + 1);
+                cursor = found + 1;
+                continue;
+            }
+
+            builder.Append(expression, cursor, found - cursor);
+            builder.Append(newName);
+            cursor = afterAt;
         }
+
+        return builder.ToString();
 
         static bool IsNamePart(char letter)
         {

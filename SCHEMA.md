@@ -291,6 +291,23 @@ The linear default is inserted when none exists. Id is linear. Name is Linear. K
 
 The name of a default is written only while the Defaults tab is open. IsDefault stays 1. An empty name writes the factory name. Any other caller is refused. Copies and instances are left as they are.
 
+## ToolBag
+
+The tool owns the bag. CopyLinear copies every DefaultProperty row once for the new tool id. No live push. A custom tool reads, adds, edits, deletes, and renames inside this bag only. Rename rewrites formulas only in that tool's rows. DefaultProperty is not written. A label that starts with _ or ! is not added, edited, deleted, or renamed.
+
+- ToolId TEXT NOT NULL
+- Label TEXT NOT NULL
+- ValueType TEXT NOT NULL
+- Unit TEXT NOT NULL
+- Formula TEXT NOT NULL
+- Input INTEGER NOT NULL
+- InputCondition TEXT NOT NULL
+- Units TEXT NOT NULL
+- OrderIndex INTEGER NOT NULL
+- FormPlacement TEXT NOT NULL
+- Locked INTEGER NOT NULL
+- PRIMARY KEY (ToolId, Label)
+
 ## TemplateTab
 
 Templates sub-tabs. Id stays the same for the life of the tab. IsDefaults is 1 on the Defaults tab and 0 on a custom tab. The Defaults name is Defaults. That tab is not renamed or deleted. It is shown only when Preference show-defaults-tab is 1. SortOrder is the tab order.
@@ -352,7 +369,7 @@ The push reads Item.Id and Item.TemplateId. It writes ItemBag.ItemId, ItemBag.Pr
 
 ## DefaultProperty
 
-The default property set. Label is the key. There is no ToolBag table. The linear defaults are inserted when they are missing. A seeded linear label starts with _. A system primitive label starts with !. An ordinary catalog write does not change a label that starts with _ or !.
+The default property set. Label is the key. The linear defaults are inserted when they are missing. A seeded linear label starts with _. A system primitive label starts with !. An ordinary catalog write does not change a label that starts with _ or !.
 
 The seeded rows are the system primitives !LinearTotal, !PointCount, and !SegmentCount. ValueType is number. Input is 0. Locked is 1. Formula, Unit, Units, InputCondition, and FormPlacement are empty.
 

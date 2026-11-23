@@ -31,6 +31,7 @@ public partial class AppCatalog
             """,
             copy,
             transaction);
+        CopyDefaultBag(connection, transaction, copy.Id);
         transaction.Commit();
         return copy;
     }
