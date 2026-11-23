@@ -33,16 +33,10 @@ public partial class DeveloperView
 
     private void AddLayerPropertyClick(object sender, RoutedEventArgs e)
     {
-        if (SelectedLayer() is not string layer)
-        {
-            Tell("Select a layer.");
-            return;
-        }
-
         string? added = null;
         var saved = Catalog(() =>
         {
-            added = new AppCatalog().AddPropertyRow(layer);
+            added = new AppCatalog().AddPropertyRow("");
             return added is not null;
         });
         if (!saved || added is null)
@@ -53,7 +47,7 @@ public partial class DeveloperView
 
     private void DeleteLayerPropertyClick(object sender, RoutedEventArgs e)
     {
-        if (SelectedLayer() is not string || LayerPropertyGrid.SelectedItem is not LayerRow row)
+        if (LayerPropertyGrid.SelectedItem is not LayerRow row)
             return;
 
         if (row.Locked || !Catalog(() => new AppCatalog().DeletePropertyRow(row.StoredKey)))
@@ -124,7 +118,10 @@ public partial class DeveloperView
             row.Input = input.ToString(CultureInfo.InvariantCulture);
             row.OrderIndex = order.ToString(CultureInfo.InvariantCulture);
             var renamed = !string.Equals(edit.PropertyKey, row.PropertyKey, StringComparison.Ordinal);
-            var saved = SelectedLayer() is not null && Catalog(() => new AppCatalog().WritePropertyRow(edit.StoredKey, row.ToRecord()));
+            var saved = Catalog(() => new AppCatalog().WritePropertyRow(edit.StoredKey, row.ToRecord()));
+            if (saved && renamed)
+                row.StoredKey = row.PropertyKey;
+
             if (!saved)
             {
                 edit.Restore(row);
@@ -147,12 +144,8 @@ public partial class DeveloperView
     private void LoadLayerProperties(string? selectKey)
     {
         var rows = new List<LayerRow>();
-        var layer = SelectedLayer();
-        if (layer is not null)
-        {
-            foreach (var record in ReadRows(layer))
-                rows.Add(LayerRow.From(record));
-        }
+        foreach (var record in ReadRows())
+            rows.Add(LayerRow.From(record));
 
         LayerPropertyGrid.ItemsSource = rows;
         if (selectKey is null)
@@ -169,16 +162,11 @@ public partial class DeveloperView
         }
     }
 
-    private string? SelectedLayer()
-    {
-        return LayerList.SelectedItem as string;
-    }
-
-    private static IReadOnlyList<PropertyRecord> ReadRows(string layer)
+    private static IReadOnlyList<PropertyRecord> ReadRows()
     {
         try
         {
-            return new AppCatalog().ReadPropertyRows(layer);
+            return new AppCatalog().ReadDefaultProperties();
         }
         catch (Exception error) when (CatalogFault(error))
         {
@@ -390,7 +378,7 @@ public partial class DeveloperView
         {
             return new LayerRow
             {
-                StoredKey = record.Key ?? "",
+                StoredKey = record.Label ?? "",
                 PropertyKey = record.Label ?? "",
                 ValueType = record.ValueType ?? "",
                 Formula = record.Formula ?? "",
@@ -409,7 +397,6 @@ public partial class DeveloperView
             TryInt(OrderIndex, out var order);
             return new PropertyRecord
             {
-                Key = StoredKey ?? "",
                 Label = PropertyKey ?? "",
                 ValueType = ValueType ?? "",
                 Formula = Formula ?? "",

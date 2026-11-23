@@ -122,9 +122,9 @@ public partial class FormDialog : Window
         var tool = _kind is FormBagKind.DefaultTool or FormBagKind.CustomTool;
         try
         {
-            foreach (var row in new AppCatalog().ReadLinearProperties())
+            foreach (var row in new AppCatalog().ReadDefaultProperties())
             {
-                if (row is null || string.IsNullOrEmpty(row.Key))
+                if (row is null || string.IsNullOrEmpty(row.Label))
                     continue;
 
                 if (!tool && row.Input == 0)
@@ -132,12 +132,12 @@ public partial class FormDialog : Window
 
                 shown.Add(new PropertyKey
                 {
-                    Key = row.Key,
-                    Label = row.Label ?? "",
+                    Key = row.Label,
+                    Label = row.Label,
                     ValueType = row.ValueType ?? ""
                 });
-                if (tool && !_values.ContainsKey(row.Key))
-                    _values[row.Key] = row.Formula ?? "";
+                if (tool && !_values.ContainsKey(row.Label))
+                    _values[row.Label] = row.Formula ?? "";
             }
         }
         catch (Exception error) when (error is InvalidOperationException

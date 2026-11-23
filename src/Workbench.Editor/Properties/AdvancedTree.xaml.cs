@@ -62,69 +62,34 @@ public partial class AdvancedTree : UserControl
         _token = token;
         var roots = new ObservableCollection<PropertyNode>();
         _properties.Clear();
-        IReadOnlyList<string> layers;
+        IReadOnlyList<PropertyRecord> rows;
         try
         {
-            layers = new AppCatalog().ReadPropertyLayers();
+            rows = new AppCatalog().ReadDefaultProperties();
         }
         catch (Exception error) when (CatalogFault(error))
         {
-            layers = Array.Empty<string>();
+            rows = Array.Empty<PropertyRecord>();
         }
 
-        foreach (var layer in layers)
+        foreach (var record in rows)
         {
-            if (string.IsNullOrEmpty(layer))
+            if (record is null || string.IsNullOrEmpty(record.Label))
                 continue;
 
-            IReadOnlyList<PropertyRecord> rows;
-            try
+            var units = record.Units ?? "";
+            var node = new PropertyNode(record.Locked)
             {
-                rows = new AppCatalog().ReadPropertyRows(layer);
-            }
-            catch (Exception error) when (CatalogFault(error))
-            {
-                rows = Array.Empty<PropertyRecord>();
-            }
-
-            var allLocked = true;
-            var parent = new PropertyNode(true)
-            {
-                IsCategory = true,
-                Name = layer,
-                Label = layer,
-                Children = new ObservableCollection<PropertyNode>()
+                Key = record.Label,
+                Name = record.Label,
+                Label = record.Label,
+                ValueType = record.ValueType ?? "",
+                Formula = record.Formula ?? "",
+                InputUnit = units,
+                OutputUnit = units
             };
-            foreach (var record in rows)
-            {
-                if (record is null || string.IsNullOrEmpty(record.Key))
-                    continue;
-
-                var units = record.Units ?? "";
-                if (!record.Locked)
-                    allLocked = false;
-
-                var child = new PropertyNode(record.Locked)
-                {
-                    Key = record.Key,
-                    Category = layer,
-                    Name = record.Label ?? "",
-                    Label = record.Label ?? "",
-                    ValueType = record.ValueType ?? "",
-                    Formula = record.Formula ?? "",
-                    InputUnit = units,
-                    OutputUnit = units
-                };
-                parent.Children!.Add(child);
-                _properties.Add(child);
-            }
-
-            if (parent.Children!.Count == 0)
-                continue;
-
-            parent.Locked = allLocked;
-
-            roots.Add(parent);
+            roots.Add(node);
+            _properties.Add(node);
         }
 
         foreach (var property in _properties)
@@ -151,7 +116,7 @@ public partial class AdvancedTree : UserControl
         if (TryEvaluate(node.Formula, out var result))
             return result.ToString("0.########", CultureInfo.InvariantCulture);
 
-        if (string.Equals(node.Key, AppCatalog.LinearTotalKey, StringComparison.Ordinal))
+        if (string.Equals(node.Key, "!LinearTotal", StringComparison.Ordinal))
             return "0";
 
         return "";
@@ -266,16 +231,10 @@ public partial class AdvancedTree : UserControl
 
     private PropertyNode? FindToken(string token)
     {
-        foreach (var parent in _roots)
+        foreach (var node in _roots)
         {
-            if (string.Equals(token, "c:" + parent.Name, StringComparison.Ordinal))
-                return parent;
-
-            foreach (var child in parent.Children!)
-            {
-                if (string.Equals(token, "p:" + child.Key, StringComparison.Ordinal))
-                    return child;
-            }
+            if (string.Equals(token, "p:" + node.Key, StringComparison.Ordinal))
+                return node;
         }
 
         return null;
@@ -286,12 +245,12 @@ public partial class AdvancedTree : UserControl
         var map = new Dictionary<string, string>(StringComparer.Ordinal);
         try
         {
-            foreach (var row in new AppCatalog().ReadProperties())
+            foreach (var row in new AppCatalog().ReadDefaultProperties())
             {
-                if (row is null || string.IsNullOrEmpty(row.Key))
+                if (row is null || string.IsNullOrEmpty(row.Label))
                     continue;
 
-                map[row.Key] = row.Formula ?? "";
+                map[row.Label] = row.Formula ?? "";
             }
         }
         catch (Exception error) when (CatalogFault(error))

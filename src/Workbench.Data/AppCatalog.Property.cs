@@ -6,11 +6,7 @@ namespace Workbench.Data;
 
 public sealed class PropertyRecord
 {
-    public string Key { get; set; } = "";
-
     public string Label { get; set; } = "";
-
-    public string Layer { get; set; } = "";
 
     public string ValueType { get; set; } = "";
 
@@ -31,14 +27,21 @@ public sealed class PropertyRecord
 
 public partial class AppCatalog
 {
+    private static readonly (string Label, int OrderIndex)[] LinearDefaults =
+    {
+        ("!LinearTotal", 0),
+        ("!PointCount", 1),
+        ("!SegmentCount", 2)
+    };
+
     private static void EnsureProperty(SqliteConnection connection)
     {
+        connection.Execute("DROP TABLE IF EXISTS ToolBag");
+        connection.Execute("DROP TABLE IF EXISTS Property");
         connection.Execute(
             """
-            CREATE TABLE IF NOT EXISTS Property (
-                Key TEXT NOT NULL PRIMARY KEY,
-                Label TEXT NOT NULL UNIQUE,
-                Layer TEXT NOT NULL,
+            CREATE TABLE IF NOT EXISTS DefaultProperty (
+                Label TEXT NOT NULL PRIMARY KEY,
                 ValueType TEXT NOT NULL,
                 Unit TEXT NOT NULL,
                 Formula TEXT NOT NULL,
@@ -50,88 +53,44 @@ public partial class AppCatalog
                 Locked INTEGER NOT NULL
             )
             """);
-    }
-
-    public IReadOnlyList<string> ReadPropertyLayers()
-    {
-        using var connection = Open();
-        return connection.Query<string>(
-            """
-            SELECT Layer
-            FROM Property
-            GROUP BY Layer
-            ORDER BY Layer
-            """).ToList();
-    }
-
-    public IReadOnlyList<PropertyRecord> ReadProperties()
-    {
-        using var connection = Open();
-        return ReadStored(connection, null);
-    }
-
-    public IReadOnlyList<PropertyRecord> ReadPropertyRows(string layer)
-    {
-        var name = layer ?? "";
-        if (name.Length == 0)
-            return Array.Empty<PropertyRecord>();
-
-        using var connection = Open();
-        return ReadStored(connection, name);
-    }
-
-    private static readonly string[] LinearLayers = { "Base", "Takeoff", "Linear" };
-
-    public IReadOnlyList<PropertyRecord> ReadLinearProperties()
-    {
-        using var connection = Open();
-        var records = new List<PropertyRecord>();
-        foreach (var layer in LinearLayers)
+        foreach (var seed in LinearDefaults)
         {
-            foreach (var row in ReadStored(connection, layer))
-                records.Add(row);
+            connection.Execute(
+                """
+                INSERT INTO DefaultProperty (
+                    Label, ValueType, Unit, Formula, Input,
+                    InputCondition, Units, OrderIndex, FormPlacement, Locked)
+                SELECT @Label, 'number', '', '', 0, '', '', @OrderIndex, '', 1
+                WHERE NOT EXISTS (
+                    SELECT 1 FROM DefaultProperty WHERE Label = @Label
+                )
+                """,
+                new { seed.Label, seed.OrderIndex });
         }
-
-        return records;
     }
 
-    private static List<PropertyRecord> ReadStored(SqliteConnection connection, string? layer)
+    public IReadOnlyList<PropertyRecord> ReadDefaultProperties()
     {
-        var rows = layer is null
-            ? connection.Query<PropertyStored>(
-                """
-                SELECT Key,
-                       Label,
-                       Layer,
-                       ValueType,
-                       Formula,
-                       Input,
-                       InputCondition,
-                       Units,
-                       OrderIndex,
-                       FormPlacement,
-                       Locked
-                FROM Property
-                ORDER BY OrderIndex, Label
-                """)
-            : connection.Query<PropertyStored>(
-                """
-                SELECT Key,
-                       Label,
-                       Layer,
-                       ValueType,
-                       Formula,
-                       Input,
-                       InputCondition,
-                       Units,
-                       OrderIndex,
-                       FormPlacement,
-                       Locked
-                FROM Property
-                WHERE Layer = @Layer
-                ORDER BY OrderIndex, Label
-                """,
-                new { Layer = layer });
+        using var connection = Open();
+        return ReadStored(connection);
+    }
+
+    private static List<PropertyRecord> ReadStored(SqliteConnection connection)
+    {
+        var rows = connection.Query<PropertyStored>(
+            """
+            SELECT Label,
+                   ValueType,
+                   Formula,
+                   Input,
+                   InputCondition,
+                   Units,
+                   OrderIndex,
+                   FormPlacement,
+                   Locked
+            FROM DefaultProperty
+            ORDER BY OrderIndex, Label
+            """);
         var records = new List<PropertyRecord>();
         foreach (var row in rows)
             records.Add(MapProperty(row));
@@ -141,14 +100,11 @@ public partial class AppCatalog
 
     public string? AddPropertyRow(string layer, string? label = null)
     {
-        var name = layer ?? "";
-        if (name.Length == 0)
-            return null;
-
+        _ = layer;
         using var connection = Open();
         using var transaction = connection.BeginTransaction();
         var labels = connection.Query<string>(
-            "SELECT Label FROM Property",
+            "SELECT Label FROM DefaultProperty",
             transaction: transaction).ToHashSet(StringComparer.Ordinal);
         string stored;
         if (label is null)
@@ -158,25 +114,24 @@ public partial class AppCatalog
         else
         {
             stored = label.Trim();
-            if (stored.Length == 0 || labels.Contains(stored))
+            if (stored.Length == 0 || labels.Contains(stored) || ProtectedLabel(stored))
             {
                 transaction.Commit();
                 return null;
             }
         }
 
-        var key = Guid.NewGuid().ToString();
         var inserted = connection.Execute(
             """
-            INSERT INTO Property (
-                Key, Label, Layer, ValueType, Unit, Formula, Input,
+            INSERT INTO DefaultProperty (
+                Label, ValueType, Unit, Formula, Input,
                 InputCondition, Units, OrderIndex, FormPlacement, Locked)
-            VALUES (@Key, @Label, @Layer, '', '', '', 0, '', '', 0, '', 0)
+            VALUES (@Label, '', '', '', 0, '', '', 0, '', 0)
             """,
-            new { Key = key, Label = stored, Layer = name },
+            new { Label = stored },
             transaction);
         transaction.Commit();
-        return inserted == 1 ? key : null;
+        return inserted == 1 ? stored : null;
     }
 
     public bool WritePropertyRow(string key, PropertyRecord row)
@@ -186,7 +141,10 @@ public partial class AppCatalog
 
         var current = key ?? "";
         var label = row.Label ?? "";
-        if (current.Length == 0)
+        if (current.Length == 0 || label.Length == 0)
+            return false;
+
+        if (ProtectedLabel(current) || ProtectedLabel(label))
             return false;
 
         using var connection = Open();
@@ -194,10 +152,10 @@ public partial class AppCatalog
         var stored = connection.QuerySingleOrDefault<PropertyLock>(
             """
             SELECT Label, Locked
-            FROM Property
-            WHERE Key = @Key
+            FROM DefaultProperty
+            WHERE Label = @Label
             """,
-            new { Key = current },
+            new { Label = current },
             transaction);
         if (stored is null)
         {
@@ -217,10 +175,10 @@ public partial class AppCatalog
             var taken = connection.ExecuteScalar<long>(
                 """
                 SELECT COUNT(*)
-                FROM Property
-                WHERE Label = @Label AND Key <> @Key
+                FROM DefaultProperty
+                WHERE Label = @Label
                 """,
-                new { Label = label, Key = current },
+                new { Label = label },
                 transaction);
             if (taken != 0)
             {
@@ -231,7 +189,7 @@ public partial class AppCatalog
 
         var updated = connection.Execute(
             """
-            UPDATE Property
+            UPDATE DefaultProperty
             SET Label = @Label,
                 ValueType = @ValueType,
                 Formula = @Formula,
@@ -241,12 +199,12 @@ public partial class AppCatalog
                 OrderIndex = @OrderIndex,
                 FormPlacement = @FormPlacement,
                 Locked = @Locked
-            WHERE Key = @Key
+            WHERE Label = @Current
               AND (@Renamed = 0 OR Locked = 0)
             """,
             new
             {
-                Key = current,
+                Current = current,
                 Label = label,
                 ValueType = row.ValueType ?? "",
                 Formula = row.Formula ?? "",
@@ -263,23 +221,6 @@ public partial class AppCatalog
         return updated == 1;
     }
 
-    public bool WritePropertyLayerLock(string layer, bool locked)
-    {
-        var name = layer ?? "";
-        if (name.Length == 0)
-            return false;
-
-        using var connection = Open();
-        var updated = connection.Execute(
-            """
-            UPDATE Property
-            SET Locked = @Locked
-            WHERE Layer = @Layer
-            """,
-            new { Layer = name, Locked = locked ? 1 : 0 });
-        return updated > 0;
-    }
-
     public void RewritePropertyLabel(string previous, string next)
     {
         var oldName = previous ?? "";
@@ -290,17 +231,17 @@ public partial class AppCatalog
         if (string.Equals(oldName, newName, StringComparison.Ordinal))
             return;
 
-        if (oldName[0] == '!' || oldName[0] == '_')
+        if (ProtectedLabel(oldName) || ProtectedLabel(newName))
             return;
 
         using var connection = Open();
         using var transaction = connection.BeginTransaction();
         var rows = connection.Query<PropertyFormula>(
-            "SELECT Key, Formula FROM Property",
+            "SELECT Label, Formula FROM DefaultProperty",
             transaction: transaction).ToList();
         foreach (var row in rows)
         {
-            if (string.IsNullOrEmpty(row.Key))
+            if (string.IsNullOrEmpty(row.Label))
                 continue;
 
             var rewritten = Replace(row.Formula ?? "");
@@ -309,11 +250,11 @@ public partial class AppCatalog
 
             connection.Execute(
                 """
-                UPDATE Property
+                UPDATE DefaultProperty
                 SET Formula = @Formula
-                WHERE Key = @Key
+                WHERE Label = @Label
                 """,
-                new { row.Key, Formula = rewritten },
+                new { row.Label, Formula = rewritten },
                 transaction);
         }
 
@@ -359,16 +300,16 @@ public partial class AppCatalog
     public bool DeletePropertyRow(string key)
     {
         var current = key ?? "";
-        if (current.Length == 0)
+        if (current.Length == 0 || ProtectedLabel(current))
             return false;
 
         using var connection = Open();
         var deleted = connection.Execute(
             """
-            DELETE FROM Property
-            WHERE Key = @Key AND Locked = 0
+            DELETE FROM DefaultProperty
+            WHERE Label = @Label AND Locked = 0
             """,
-            new { Key = current });
+            new { Label = current });
         return deleted == 1;
     }
 
@@ -379,40 +320,47 @@ public partial class AppCatalog
 
         using var connection = Open();
         using var transaction = connection.BeginTransaction();
-        foreach (var (layer, row) in rows)
+        foreach (var pair in rows)
         {
+            var row = pair.Row;
             if (row is null)
                 continue;
 
-            var name = layer ?? "";
             var label = row.Label ?? "";
-            if (name.Length == 0)
+            if (label.Length == 0 || ProtectedLabel(label))
+                continue;
+
+            var locked = connection.ExecuteScalar<long>(
+                """
+                SELECT COUNT(*)
+                FROM DefaultProperty
+                WHERE Label = @Label AND Locked <> 0
+                """,
+                new { Label = label },
+                transaction);
+            if (locked != 0)
                 continue;
 
             connection.Execute(
                 """
-                INSERT INTO Property (
-                    Key, Label, Layer, ValueType, Unit, Formula, Input,
+                INSERT INTO DefaultProperty (
+                    Label, ValueType, Unit, Formula, Input,
                     InputCondition, Units, OrderIndex, FormPlacement, Locked)
                 VALUES (
-                    @Key, @Label, @Layer, @ValueType, '', @Formula, @Input,
+                    @Label, @ValueType, '', @Formula, @Input,
                     @InputCondition, @Units, @OrderIndex, '', 0)
                 ON CONFLICT(Label) DO UPDATE SET
-                    Layer = excluded.Layer,
                     ValueType = excluded.ValueType,
                     Formula = excluded.Formula,
                     Input = excluded.Input,
                     InputCondition = excluded.InputCondition,
                     Units = excluded.Units,
                     OrderIndex = excluded.OrderIndex,
-                    FormPlacement = '',
-                    Locked = 0
+                    FormPlacement = ''
                 """,
                 new
                 {
-                    Key = Guid.NewGuid().ToString(),
                     Label = label,
-                    Layer = name,
                     ValueType = row.ValueType ?? "",
                     Formula = row.Formula ?? "",
                     Input = row.Input,
@@ -425,6 +373,11 @@ public partial class AppCatalog
 
         transaction.Commit();
         return true;
+    }
+
+    private static bool ProtectedLabel(string label)
+    {
+        return label.Length > 0 && (label[0] == '_' || label[0] == '!');
     }
 
     private static string NextLabel(HashSet<string> labels)
@@ -447,9 +400,7 @@ public partial class AppCatalog
     {
         return new PropertyRecord
         {
-            Key = row.Key ?? "",
             Label = row.Label ?? "",
-            Layer = row.Layer ?? "",
             ValueType = row.ValueType ?? "",
             Formula = row.Formula ?? "",
             Input = ToPropertyInt(row.Input),
@@ -474,11 +425,7 @@ public partial class AppCatalog
 
     private sealed class PropertyStored
     {
-        public string? Key { get; set; }
-
         public string? Label { get; set; }
-
-        public string? Layer { get; set; }
 
         public string? ValueType { get; set; }
 
@@ -506,7 +453,7 @@ public partial class AppCatalog
 
     private sealed class PropertyFormula
     {
-        public string? Key { get; set; }
+        public string? Label { get; set; }
 
         public string? Formula { get; set; }
     }

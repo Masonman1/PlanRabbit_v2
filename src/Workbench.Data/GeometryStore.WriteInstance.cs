@@ -37,14 +37,14 @@ public partial class GeometryStore
             if (instance.Bag is not null)
                 instance.Bag.Values.Clear();
 
-            foreach (var row in new AppCatalog().ReadLinearProperties())
+            foreach (var row in new AppCatalog().ReadDefaultProperties())
             {
-                if (row is null || string.IsNullOrEmpty(row.Key))
+                if (row is null || string.IsNullOrEmpty(row.Label))
                     continue;
 
                 var value = row.Formula ?? "";
                 if (instance.Bag is not null)
-                    instance.Bag.Values[row.Key] = value;
+                    instance.Bag.Values[row.Label] = value;
 
                 connection.Execute(
                     """
@@ -54,7 +54,7 @@ public partial class GeometryStore
                     new
                     {
                         InstanceId = instance.Id,
-                        PropertyKey = row.Key,
+                        PropertyKey = row.Label,
                         Value = value
                     },
                     transaction);

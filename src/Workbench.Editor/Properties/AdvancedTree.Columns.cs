@@ -77,7 +77,7 @@ public partial class AdvancedTree
         if (TryEvaluate(formula, out var result))
             return result.ToString("0.########", CultureInfo.InvariantCulture);
 
-        if (string.Equals(node.Key, AppCatalog.LinearTotalKey, StringComparison.Ordinal))
+        if (string.Equals(node.Key, "!LinearTotal", StringComparison.Ordinal))
             return "0";
 
         return "";
@@ -218,6 +218,8 @@ public partial class AdvancedTree
         if (!CommitKey(node))
             return false;
 
+        node.Key = next;
+        node.Name = next;
         if (Catalog(() =>
             {
                 new AppCatalog().RewritePropertyLabel(origin, next);
@@ -249,12 +251,12 @@ public partial class AdvancedTree
 
     private static bool FindLabel(string label, string exceptKey)
     {
-        foreach (var row in new AppCatalog().ReadProperties())
+        foreach (var row in new AppCatalog().ReadDefaultProperties())
         {
-            if (row is null || string.IsNullOrEmpty(row.Key))
+            if (row is null || string.IsNullOrEmpty(row.Label))
                 continue;
 
-            if (string.Equals(row.Key, exceptKey, StringComparison.Ordinal))
+            if (string.Equals(row.Label, exceptKey, StringComparison.Ordinal))
                 continue;
 
             if (string.Equals((row.Label ?? "").Trim(), label, StringComparison.Ordinal))
@@ -304,26 +306,11 @@ public partial class AdvancedTree
     private bool CommitLocked(PropertyNode node)
     {
         if (node.IsCategory)
-        {
-            if (!Catalog(() => new AppCatalog().WritePropertyLayerLock(node.Name ?? "", node.Locked)))
-                return false;
-
-            _lockQuiet++;
-            if (node.Children is not null)
-            {
-                foreach (var child in node.Children)
-                    child.Locked = node.Locked;
-            }
-
-            _lockQuiet--;
-            Push(node);
-            return true;
-        }
+            return false;
 
         if (!Store(node, row => row.Locked = node.Locked))
             return false;
 
-        HoldCategoryLock(node);
         Push(node);
         return true;
     }
@@ -334,9 +321,9 @@ public partial class AdvancedTree
         {
             var catalog = new AppCatalog();
             PropertyRecord? stored = null;
-            foreach (var row in catalog.ReadProperties())
+            foreach (var row in catalog.ReadDefaultProperties())
             {
-                if (row is null || !string.Equals(row.Key, node.Key, StringComparison.Ordinal))
+                if (row is null || !string.Equals(row.Label, node.Key, StringComparison.Ordinal))
                     continue;
 
                 stored = row;
@@ -349,34 +336,6 @@ public partial class AdvancedTree
             change(stored);
             return catalog.WritePropertyRow(node.Key, stored);
         });
-    }
-
-    private void HoldCategoryLock(PropertyNode node)
-    {
-        foreach (var parent in _roots)
-        {
-            if (parent.Children is null)
-                continue;
-
-            var holds = false;
-            var allLocked = true;
-            foreach (var child in parent.Children)
-            {
-                if (ReferenceEquals(child, node))
-                    holds = true;
-
-                if (!child.Locked)
-                    allLocked = false;
-            }
-
-            if (!holds)
-                continue;
-
-            _lockQuiet++;
-            parent.Locked = allLocked;
-            _lockQuiet--;
-            return;
-        }
     }
 
     private static bool CanEdit(PropertyNode node, string map)

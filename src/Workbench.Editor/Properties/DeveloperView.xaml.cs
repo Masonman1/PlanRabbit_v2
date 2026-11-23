@@ -1,8 +1,5 @@
-using System.Data.Common;
-using System.IO;
 using System.Windows;
 using System.Windows.Controls;
-using Workbench.Data;
 
 namespace Workbench.Editor;
 
@@ -22,21 +19,7 @@ public partial class DeveloperView : UserControl
 
     private void LoadLayers()
     {
-        LayerList.ItemsSource = ReadLayers();
-    }
-
-    private static IReadOnlyList<string> ReadLayers()
-    {
-        try
-        {
-            return new AppCatalog().ReadPropertyLayers();
-        }
-        catch (Exception error) when (error is InvalidOperationException
-            or IOException
-            or ArgumentException
-            or DbException)
-        {
-            return Array.Empty<string>();
-        }
+        LayerList.ItemsSource = Array.Empty<string>();
+        LoadLayerProperties(null);
     }
 }

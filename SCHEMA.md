@@ -350,13 +350,13 @@ The change writes each of these values onto every live Item with that TemplateId
 
 The push reads Item.Id and Item.TemplateId. It writes ItemBag.ItemId, ItemBag.PropertyKey, and ItemBag.Value.
 
-## Property
+## DefaultProperty
 
-Key is a GUID. Label is unique.
+The default property set. Label is the key. There is no ToolBag table. The linear defaults are inserted when they are missing. A seeded linear label starts with _. A system primitive label starts with !. An ordinary catalog write does not change a label that starts with _ or !.
 
-- Key TEXT NOT NULL PRIMARY KEY
-- Label TEXT NOT NULL UNIQUE
-- Layer TEXT NOT NULL
+The seeded rows are the system primitives !LinearTotal, !PointCount, and !SegmentCount. ValueType is number. Input is 0. Locked is 1. Formula, Unit, Units, InputCondition, and FormPlacement are empty.
+
+- Label TEXT NOT NULL PRIMARY KEY
 - ValueType TEXT NOT NULL
 - Unit TEXT NOT NULL
 - Formula TEXT NOT NULL
