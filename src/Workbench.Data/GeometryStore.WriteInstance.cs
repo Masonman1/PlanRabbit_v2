@@ -1,4 +1,5 @@
 using Dapper;
+using Microsoft.Data.Sqlite;
 using Workbench.Domain;
 
 namespace Workbench.Data;
@@ -159,6 +160,109 @@ public partial class GeometryStore
             new { Label = label, Value = formula ?? "", Previous = previous },
             transaction);
         transaction.Commit();
+    }
+
+    public void RenameInstanceLabel(string instanceId, string previous, string label)
+    {
+        if (string.IsNullOrEmpty(instanceId) || string.IsNullOrEmpty(previous) || string.IsNullOrEmpty(label))
+            return;
+
+        if (string.Equals(previous, label, StringComparison.Ordinal))
+            return;
+
+        if (AppCatalog.ProtectedLabel(previous) || AppCatalog.ProtectedLabel(label))
+            return;
+
+        using var connection = Open();
+        using var transaction = connection.BeginTransaction();
+        var taken = connection.ExecuteScalar<long>(
+            """
+            SELECT COUNT(*)
+            FROM GeometryBag
+            WHERE InstanceId = @InstanceId AND PropertyKey = @Label
+            """,
+            new { InstanceId = instanceId, Label = label },
+            transaction);
+        if (taken != 0)
+        {
+            transaction.Commit();
+            return;
+        }
+
+        var updated = connection.Execute(
+            """
+            UPDATE GeometryBag
+            SET PropertyKey = @Label
+            WHERE InstanceId = @InstanceId AND PropertyKey = @Previous
+            """,
+            new { InstanceId = instanceId, Label = label, Previous = previous },
+            transaction);
+        if (updated == 1)
+            RewriteBagValues(connection, transaction, instanceId, previous, label);
+
+        transaction.Commit();
+    }
+
+    internal void RewriteBagFormulas(string previous, string next)
+    {
+        if (string.IsNullOrEmpty(previous) || string.IsNullOrEmpty(next))
+            return;
+
+        if (string.Equals(previous, next, StringComparison.Ordinal))
+            return;
+
+        using var connection = Open();
+        using var transaction = connection.BeginTransaction();
+        RewriteBagValues(connection, transaction, null, previous, next);
+        transaction.Commit();
+    }
+
+    private static void RewriteBagValues(
+        SqliteConnection connection,
+        SqliteTransaction transaction,
+        string? instanceId,
+        string previous,
+        string next)
+    {
+        var rows = instanceId is null
+            ? connection.Query<BagFormula>(
+                "SELECT InstanceId, PropertyKey, Value FROM GeometryBag",
+                transaction: transaction).ToList()
+            : connection.Query<BagFormula>(
+                """
+                SELECT InstanceId, PropertyKey, Value
+                FROM GeometryBag
+                WHERE InstanceId = @InstanceId
+                """,
+                new { InstanceId = instanceId },
+                transaction).ToList();
+        foreach (var row in rows)
+        {
+            if (string.IsNullOrEmpty(row.InstanceId) || string.IsNullOrEmpty(row.PropertyKey))
+                continue;
+
+            var rewritten = AppCatalog.ReplacePropertyLabel(row.Value ?? "", previous, next);
+            if (string.Equals(rewritten, row.Value ?? "", StringComparison.Ordinal))
+                continue;
+
+            connection.Execute(
+                """
+                UPDATE GeometryBag
+                SET Value = @Value
+                WHERE InstanceId = @InstanceId AND PropertyKey = @PropertyKey
+                """,
+                new { row.InstanceId, row.PropertyKey, Value = rewritten },
+                transaction);
+        }
+    }
+
+    private sealed class BagFormula
+    {
+        public string? InstanceId { get; set; }
+
+        public string? PropertyKey { get; set; }
+
+        public string? Value { get; set; }
     }
 
     internal void DeleteBagLabel(string label)

@@ -224,9 +224,18 @@ public partial class AppCatalog
         if (updated == 1)
         {
             if (renamed)
+            {
+                if (DeveloperModeOn(connection, transaction))
+                    RewriteDeveloperFormulas(connection, transaction, current, label);
+                else
+                    RewriteDefaultFormulas(connection, transaction, current, label);
+
                 PushDefaultRename(connection, transaction, current, label);
+            }
             else
+            {
                 PushDefaultLabel(connection, transaction, label);
+            }
         }
 
         transaction.Commit();
@@ -248,6 +257,31 @@ public partial class AppCatalog
 
         using var connection = Open();
         using var transaction = connection.BeginTransaction();
+        if (DeveloperModeOn(connection, transaction))
+            RewriteDeveloperFormulas(connection, transaction, oldName, newName);
+        else
+            RewriteDefaultFormulas(connection, transaction, oldName, newName);
+
+        transaction.Commit();
+    }
+
+    private void RewriteDeveloperFormulas(
+        SqliteConnection connection,
+        SqliteTransaction transaction,
+        string previous,
+        string next)
+    {
+        RewriteDefaultFormulas(connection, transaction, previous, next);
+        RewriteToolFormulas(connection, transaction, null, previous, next);
+        EachJob(connection, transaction, store => store.RewriteBagFormulas(previous, next));
+    }
+
+    private static void RewriteDefaultFormulas(
+        SqliteConnection connection,
+        SqliteTransaction transaction,
+        string previous,
+        string next)
+    {
         var rows = connection.Query<PropertyFormula>(
             "SELECT Label, Formula FROM DefaultProperty",
             transaction: transaction).ToList();
@@ -256,7 +290,7 @@ public partial class AppCatalog
             if (string.IsNullOrEmpty(row.Label))
                 continue;
 
-            var rewritten = ReplacePropertyLabel(row.Formula ?? "", oldName, newName);
+            var rewritten = ReplacePropertyLabel(row.Formula ?? "", previous, next);
             if (string.Equals(rewritten, row.Formula ?? "", StringComparison.Ordinal))
                 continue;
 
@@ -268,13 +302,10 @@ public partial class AppCatalog
                 """,
                 new { row.Label, Formula = rewritten },
                 transaction);
-            PushDefaultLabel(connection, transaction, row.Label);
         }
-
-        transaction.Commit();
     }
 
-    private static string ReplacePropertyLabel(string expression, string oldName, string newName)
+    internal static string ReplacePropertyLabel(string expression, string oldName, string newName)
     {
         var builder = new System.Text.StringBuilder(expression.Length);
         var cursor = 0;
@@ -290,7 +321,7 @@ public partial class AppCatalog
             var before = found == 0 ? '\0' : expression[found - 1];
             var afterAt = found + oldName.Length;
             var after = afterAt >= expression.Length ? '\0' : expression[afterAt];
-            if (IsNamePart(before) || before == '!' || IsNamePart(after))
+            if (IsNamePart(before) || before == '!' || IsNamePart(after) || InsideLabel(expression, found))
             {
                 builder.Append(expression, cursor, found - cursor + 1);
                 cursor = found + 1;
@@ -303,6 +334,25 @@ public partial class AppCatalog
         }
 
         return builder.ToString();
+
+        bool InsideLabel(string text, int found)
+        {
+            var window = found + newName.Length - 1;
+            if (window >= text.Length)
+                window = text.Length - 1;
+
+            if (window < 0)
+                return false;
+
+            var cover = text.LastIndexOf(newName, window, StringComparison.Ordinal);
+            if (cover < 0 || cover > found || cover + newName.Length < found + oldName.Length)
+                return false;
+
+            var head = cover == 0 ? '\0' : text[cover - 1];
+            var tailAt = cover + newName.Length;
+            var tail = tailAt >= text.Length ? '\0' : text[tailAt];
+            return !IsNamePart(head) && head != '!' && !IsNamePart(tail);
+        }
 
         static bool IsNamePart(char letter)
         {
@@ -395,7 +445,7 @@ public partial class AppCatalog
         return true;
     }
 
-    private static bool ProtectedLabel(string label)
+    internal static bool ProtectedLabel(string label)
     {
         return label.Length > 0 && (label[0] == '_' || label[0] == '!');
     }

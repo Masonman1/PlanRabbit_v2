@@ -231,6 +231,9 @@ public partial class AppCatalog
                 Renamed = renamed ? 1 : 0
             },
             transaction);
+        if (updated == 1 && renamed)
+            RewriteToolFormulas(connection, transaction, toolId, current, label);
+
         transaction.Commit();
         return updated == 1;
     }
@@ -256,16 +259,31 @@ public partial class AppCatalog
             return;
         }
 
-        var rows = connection.Query<PropertyFormula>(
-            "SELECT Label, Formula FROM ToolBag WHERE ToolId = @ToolId",
-            new { ToolId = toolId },
-            transaction).ToList();
+        RewriteToolFormulas(connection, transaction, toolId, oldName, newName);
+        transaction.Commit();
+    }
+
+    private static void RewriteToolFormulas(
+        SqliteConnection connection,
+        SqliteTransaction transaction,
+        string? toolId,
+        string previous,
+        string next)
+    {
+        var rows = toolId is null
+            ? connection.Query<ToolFormula>(
+                "SELECT ToolId, Label, Formula FROM ToolBag",
+                transaction: transaction).ToList()
+            : connection.Query<ToolFormula>(
+                "SELECT ToolId, Label, Formula FROM ToolBag WHERE ToolId = @ToolId",
+                new { ToolId = toolId },
+                transaction).ToList();
         foreach (var row in rows)
         {
-            if (string.IsNullOrEmpty(row.Label))
+            if (string.IsNullOrEmpty(row.ToolId) || string.IsNullOrEmpty(row.Label))
                 continue;
 
-            var rewritten = ReplacePropertyLabel(row.Formula ?? "", oldName, newName);
+            var rewritten = ReplacePropertyLabel(row.Formula ?? "", previous, next);
             if (string.Equals(rewritten, row.Formula ?? "", StringComparison.Ordinal))
                 continue;
 
@@ -275,11 +293,9 @@ public partial class AppCatalog
                 SET Formula = @Formula
                 WHERE ToolId = @ToolId AND Label = @Label
                 """,
-                new { ToolId = toolId, row.Label, Formula = rewritten },
+                new { row.ToolId, row.Label, Formula = rewritten },
                 transaction);
         }
-
-        transaction.Commit();
     }
 
     public bool DeleteToolBagRow(string toolId, string key)
@@ -318,5 +334,14 @@ public partial class AppCatalog
             new { Id = toolId },
             transaction);
         return count != 0;
+    }
+
+    private sealed class ToolFormula
+    {
+        public string? ToolId { get; set; }
+
+        public string? Label { get; set; }
+
+        public string? Formula { get; set; }
     }
 }

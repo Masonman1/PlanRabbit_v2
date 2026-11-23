@@ -594,7 +594,7 @@ internal static class FormulaEvaluator
             if (!TakeName(out var raw))
                 return false;
 
-            var name = raw.Replace("[", "").Replace("]", "");
+            var name = LabelText(raw);
             if (name.Length == 0)
                 return false;
 
@@ -691,8 +691,13 @@ internal static class FormulaEvaluator
                 return false;
             }
 
-            label = raw.Replace("[", "").Replace("]", "");
+            label = LabelText(raw);
             return label.Length > 0;
+        }
+
+        private static string LabelText(string raw)
+        {
+            return raw.Replace("[", "").Replace("]", "").Trim();
         }
 
         private bool TakeName(out string name)

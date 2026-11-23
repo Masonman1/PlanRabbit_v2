@@ -6,9 +6,9 @@ src/Workbench.Data/AppCatalog.Items.cs,5,63,,ItemTemplate and ItemTemplateBag; a
 src/Workbench.Data/AppCatalog.Keys.cs,57,1644,PropertyKey,PropertyKey and Definition tables live in the app catalog; definitions are looked up not copied,1,AppCatalog
 src/Workbench.Data/AppCatalog.Open.cs,102,3660,Store,Default store is %LocalAppData%\PlanRabbit\Jobs; created on catalog open; cannot be removed,1,AppCatalog
 src/Workbench.Data/AppCatalog.Project.cs,29,751,ProjectTemplate,ProjectTemplate and ProjectTemplatePrice; New Job copies once; save pushes missing keys only,1,AppCatalog
-src/Workbench.Data/AppCatalog.Property.cs,480,14567,Property,,1,AppCatalog
+src/Workbench.Data/AppCatalog.Property.cs,530,16403,Property,,1,AppCatalog
 src/Workbench.Data/AppCatalog.Scaffold.cs,272,8364,PropertyKey,Seeds the five scaffolding property keys when missing,1,AppCatalog
-src/Workbench.Data/AppCatalog.ToolBag.cs,322,10042,ToolBag,,1,AppCatalog
+src/Workbench.Data/AppCatalog.ToolBag.cs,347,10861,ToolBag,,1,AppCatalog
 src/Workbench.Data/AppCatalog.cs,380,11618,Templates tab persistence,,1,AppCatalog
 src/Workbench.Data/AppPreference.Invert.cs,22,389,Invert preference,,1,
 src/Workbench.Data/AppPreference.Snap.cs,22,402,Preference,Snap on/off is a Preference key; missing or non-zero means on,1,
@@ -25,7 +25,7 @@ src/Workbench.Data/GeometryStore.LoadPage.cs,28,681,GeometrySection,Load all sec
 src/Workbench.Data/GeometryStore.Open.cs,20,505,,,1,GeometryStore
 src/Workbench.Data/GeometryStore.ReadSection.cs,51,1396,,,1,GeometryStore
 src/Workbench.Data/GeometryStore.Visibility.cs,134,4436,GeometryInstancePage visibility,,1,GeometryStore
-src/Workbench.Data/GeometryStore.WriteInstance.cs,174,5521,,,1,GeometryStore
+src/Workbench.Data/GeometryStore.WriteInstance.cs,278,9026,,,1,GeometryStore
 src/Workbench.Data/GeometryStore.WriteSection.cs,124,4029,GeometrySection,Write one finished section and create the instance plus bag if this is the first section,1,GeometryStore
 src/Workbench.Data/Ingest.BlankPage.cs,130,4542,,,1,Ingest
 src/Workbench.Data/Ingest.CopyPdf.cs,160,5272,Page,Source PDFs are copied into plans; content duplicates skipped; name collisions get _2 _3,1,Ingest
@@ -230,7 +230,7 @@ src/Workbench.Editor/Properties/FormFields.cs,1530,44055,Form fields,,1,
 src/Workbench.Editor/Properties/FormOpener.cs,142,3637,Form open,,1,
 src/Workbench.Editor/Properties/FormulaEditor.xaml,41,1500,Formula editor,,1,
 src/Workbench.Editor/Properties/FormulaEditor.xaml.cs,72,1754,Formula editor,,1,
-src/Workbench.Editor/Properties/FormulaEvaluator.cs,884,22703,Formula evaluator,,1,
+src/Workbench.Editor/Properties/FormulaEvaluator.cs,889,22795,Formula evaluator,,1,
 src/Workbench.Editor/Properties/InstancePrimitives.cs,34,861,Geometry primitives,,1,
 src/Workbench.Editor/Properties/InstanceSheet.Length.cs,39,780,GeometryBag,The first row of the instance sheet is Length; its value and formula are blank and cannot be edited; its result is the stored length,1,
 src/Workbench.Editor/Properties/InstanceSheet.Save.cs,12,241,GeometryBag,Save writes the bag values only; it does not write the catalog and does not change the section points or edges,1,

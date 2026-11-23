@@ -1,4 +1,4 @@
-Last completed: Developer mode switch and push
+Last completed: Formula evaluator on labels
 Next allowed: wait for Jim
-Files: src/Workbench.Data/AppPreference.cs, src/Workbench.Data/AppCatalog.Property.cs, src/Workbench.Data/AppCatalog.DeveloperPush.cs, src/Workbench.Data/GeometryStore.WriteInstance.cs, src/Workbench.Editor/Properties/DeveloperView.Grid.cs, SCHEMA.md, .ai/STATUS.md, .ai/HANDOFF.md, files.csv
+Files: src/Workbench.Editor/Properties/FormulaEvaluator.cs, src/Workbench.Data/AppCatalog.Property.cs, src/Workbench.Data/AppCatalog.ToolBag.cs, src/Workbench.Data/GeometryStore.WriteInstance.cs, SCHEMA.md, .ai/STATUS.md, .ai/HANDOFF.md, files.csv
 Deviation: none

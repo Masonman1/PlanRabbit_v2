@@ -177,7 +177,7 @@ This is the 2026-11-13 master cleanup plan. The list is every src/ file whose co
 - src/Workbench.Data/GeometryStore.EnsureInstancePage.cs: 24
 - src/Workbench.Data/GeometryStore.EnsureSchema.cs: 205
 - src/Workbench.Data/GeometryStore.Visibility.cs: 137
-- src/Workbench.Data/GeometryStore.WriteInstance.cs: 80
+- src/Workbench.Data/GeometryStore.WriteInstance.cs: 278
 - src/Workbench.Data/Ingest.BlankPage.cs: 130
 - src/Workbench.Data/Ingest.WriteTiff.cs: 331
 - src/Workbench.Data/Item.Write.cs: 5
@@ -241,7 +241,7 @@ This is the 2026-11-13 master cleanup plan. The list is every src/ file whose co
 - src/Workbench.Editor/Properties/FormOpener.cs: 142
 - src/Workbench.Editor/Properties/FormulaEditor.xaml: 41
 - src/Workbench.Editor/Properties/FormulaEditor.xaml.cs: 72
-- src/Workbench.Editor/Properties/FormulaEvaluator.cs: 884
+- src/Workbench.Editor/Properties/FormulaEvaluator.cs: 889
 - src/Workbench.Editor/Properties/InstancePrimitives.cs: 34
 - src/Workbench.Editor/Select/SheetView.GeometryContext.cs: 181
 - src/Workbench.Editor/Select/SheetView.GeometryEdgeContext.cs: 148
@@ -262,10 +262,10 @@ A Linear form reads `DefaultProperty`. A new instance reads `DefaultProperty` wh
 
 - `AppCatalog.ReadDefaultProperties` reads every `DefaultProperty` row ordered by `OrderIndex`, then `Label`. `FormDialog.ReadShown`, `AdvancedTree.Load`, and `DeveloperView` call it. `ReadToolProperties` reads `DefaultProperty` when the tool is not custom and `ToolBag` when it is. `ReadLinearProperties`, `ReadPropertyLayers`, and `ReadPropertyRows` are gone.
 - `FormDialog.ReadShown` uses `Label` as the key. A tool keeps every row. Any other kind drops `Input == 0`. A tool copies `Formula` into `_values` when that label is not already present.
-- `GeometryStore.WriteInstance` calls `ReadToolProperties` for `instance.ToolId` only when `GeometryInstance` has no row for that id. It clears any passed bag and stores one `GeometryBag` row per label. PropertyKey is the label. The value is `Formula`, or empty. An existing instance updates only its own `GeometryBag` and does not re-read the tool. While Preference `developer-mode` is 1, a DefaultProperty add, edit, delete, or rename is written to every ToolBag and every GeometryBag that contains the label. A rename writes the new label. While it is off, that push does not run. `DeveloperView` writes the default set only while the switch is on.
+- `GeometryStore.WriteInstance` calls `ReadToolProperties` for `instance.ToolId` only when `GeometryInstance` has no row for that id. It clears any passed bag and stores one `GeometryBag` row per label. PropertyKey is the label. The value is `Formula`, or empty. Formula text names labels. An existing instance updates only its own `GeometryBag` and does not re-read the tool. `FormulaEvaluator` resolves a property name by that label through the supplied lookup. A user-mode custom-tool rename rewrites formula text only in that ToolBag. `RenameInstanceLabel` rewrites formula text only in that instance's GeometryBag. While Preference `developer-mode` is 1, a DefaultProperty add, edit, delete, or rename is written to every ToolBag and every GeometryBag that contains the label. A rename writes the new label and rewrites formula text in DefaultProperty, every ToolBag, and every GeometryBag. While it is off, that push does not run, and a default rename rewrites formula text in DefaultProperty only. `DeveloperView` writes the default set only while the switch is on.
 
 ## Packet
 
-- Developer mode switch and push. Preference developer-mode is off unless the value is 1. While it is on, a DefaultProperty add, edit, delete, or rename is written to every ToolBag and every GeometryBag that contains the label. A rename writes the new label. While it is off, those writes stay on the lock rules and do not push. Developer surfaces edit the default set only while the switch is on.
-- Files: src/Workbench.Data/AppPreference.cs, src/Workbench.Data/AppCatalog.Property.cs, src/Workbench.Data/AppCatalog.DeveloperPush.cs, src/Workbench.Data/GeometryStore.WriteInstance.cs, src/Workbench.Editor/Properties/DeveloperView.Grid.cs, SCHEMA.md, .ai/STATUS.md, .ai/HANDOFF.md, files.csv
+- Formulas and the evaluator use labels only. A rename rewrites formula text only in the bag or bags that own the change. User-mode custom-tool rename rewrites that ToolBag. User-mode instance rename rewrites that GeometryBag. Developer-mode rename rewrites DefaultProperty, every ToolBag, and every GeometryBag.
+- Files: src/Workbench.Editor/Properties/FormulaEvaluator.cs, src/Workbench.Data/AppCatalog.Property.cs, src/Workbench.Data/AppCatalog.ToolBag.cs, src/Workbench.Data/GeometryStore.WriteInstance.cs, SCHEMA.md, .ai/STATUS.md, .ai/HANDOFF.md, files.csv
 - Deviation: none
