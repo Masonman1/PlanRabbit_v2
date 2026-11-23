@@ -58,7 +58,13 @@ public partial class MainWindow
             refusal = error.Message;
         }
 
-        if (!FormOpener.Show(this, FormOpen.DefaultTool, FormOrder(keys), values, refusal))
+        if (!FormOpener.Show(
+                this,
+                FormOpen.DefaultTool,
+                FormOrder(keys),
+                values,
+                refusal,
+                toolId: ToolTemplate.LinearDefaultId))
             return;
 
         var item = CustomTemplateTab();
@@ -654,7 +660,7 @@ public partial class MainWindow
             refusal = error.Message;
         }
 
-        if (!FormOpener.Show(this, open, FormOrder(keys), values, refusal))
+        if (!FormOpener.Show(this, open, FormOrder(keys), values, refusal, toolId: tool.Id))
             return null;
 
         return values;

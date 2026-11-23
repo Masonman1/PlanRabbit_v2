@@ -15,6 +15,14 @@ internal static class FormOpener
 {
     private static int _session;
 
+    private static bool _open;
+
+    private static FormBagKind _kind;
+
+    private static string _toolId = "";
+
+    private static string _instanceId = "";
+
     private static IList<PropertyKey>? _keys;
 
     private static IDictionary<string, string>? _values;
@@ -23,7 +31,15 @@ internal static class FormOpener
 
     internal static int Session => _session;
 
+    internal static bool IsOpen => _open;
+
     internal static bool HasBag => _values is not null;
+
+    internal static FormBagKind Kind => _kind;
+
+    internal static string ToolId => _toolId;
+
+    internal static string InstanceId => _instanceId;
 
     internal static GeometryInstance? Instance => _instance;
 
@@ -34,9 +50,17 @@ internal static class FormOpener
         IDictionary<string, string> values,
         string refusal,
         GeometryInstance? instance = null,
-        string? pageId = null)
+        string? pageId = null,
+        string? toolId = null)
     {
         _session++;
+        _open = true;
+        _kind = KindOf(open);
+        _toolId = toolId ?? "";
+        if (_toolId.Length == 0 && instance is not null)
+            _toolId = instance.ToolId ?? "";
+
+        _instanceId = instance?.Id ?? "";
         _keys = keys as IList<PropertyKey>;
         _values = values;
         _instance = instance;
@@ -49,13 +73,14 @@ internal static class FormOpener
                 values,
                 refusal,
                 Quantity(window, open, instance, pageId),
-                Kind(open));
+                _kind,
+                _toolId);
         }
         finally
         {
+            _open = false;
             _keys = null;
             _values = null;
-            _instance = null;
         }
     }
 
@@ -97,7 +122,15 @@ internal static class FormOpener
         _values[key] = value ?? "";
     }
 
-    private static FormBagKind Kind(FormOpen open)
+    internal static void Drop(string key)
+    {
+        if (_values is null || string.IsNullOrEmpty(key))
+            return;
+
+        _values.Remove(key);
+    }
+
+    private static FormBagKind KindOf(FormOpen open)
     {
         if (open == FormOpen.DefaultTool)
             return FormBagKind.DefaultTool;

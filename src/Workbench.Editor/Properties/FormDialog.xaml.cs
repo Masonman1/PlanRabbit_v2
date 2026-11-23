@@ -39,6 +39,8 @@ public partial class FormDialog : Window
 
     private readonly FormBagKind _kind;
 
+    private readonly string _toolId;
+
     private readonly Dictionary<string, TextBlock> _captions = new(StringComparer.Ordinal);
 
     private readonly Dictionary<string, Control> _editors = new(StringComparer.Ordinal);
@@ -49,6 +51,7 @@ public partial class FormDialog : Window
         string refusal,
         string quantity,
         FormBagKind kind,
+        string toolId,
         Window owner)
     {
         InitializeComponent();
@@ -57,6 +60,7 @@ public partial class FormDialog : Window
         _values = values;
         _quantity = quantity;
         _kind = kind;
+        _toolId = toolId ?? "";
         _shown = ReadShown();
         if (owner.IsVisible)
         {
@@ -87,7 +91,8 @@ public partial class FormDialog : Window
         IDictionary<string, string> values,
         string refusal,
         string quantity,
-        FormBagKind kind)
+        FormBagKind kind,
+        string toolId)
     {
         var dialog = new FormDialog(
             keys,
@@ -95,6 +100,7 @@ public partial class FormDialog : Window
             refusal,
             string.IsNullOrEmpty(quantity) ? "0" : quantity,
             kind,
+            toolId,
             owner);
         return dialog.ShowDialog() == true;
     }
@@ -119,26 +125,16 @@ public partial class FormDialog : Window
     private IReadOnlyList<PropertyKey> ReadShown()
     {
         var shown = new List<PropertyKey>();
-        var tool = _kind is FormBagKind.DefaultTool or FormBagKind.CustomTool;
         try
         {
-            foreach (var row in new AppCatalog().ReadDefaultProperties())
-            {
-                if (row is null || string.IsNullOrEmpty(row.Label))
-                    continue;
-
-                if (!tool && row.Input == 0)
-                    continue;
-
-                shown.Add(new PropertyKey
-                {
-                    Key = row.Label,
-                    Label = row.Label,
-                    ValueType = row.ValueType ?? ""
-                });
-                if (tool && !_values.ContainsKey(row.Label))
-                    _values[row.Label] = row.Formula ?? "";
-            }
+            if (_kind == FormBagKind.ExistingInstance)
+                ReadInstance(shown);
+            else if (_kind == FormBagKind.NewInstance)
+                ReadRecords(shown, new AppCatalog().ReadToolProperties(_toolId));
+            else if (_kind == FormBagKind.CustomTool)
+                ReadRecords(shown, new AppCatalog().ReadToolBag(_toolId));
+            else
+                ReadRecords(shown, new AppCatalog().ReadDefaultProperties());
         }
         catch (Exception error) when (error is InvalidOperationException
             or IOException
@@ -148,6 +144,68 @@ public partial class FormDialog : Window
         }
 
         return shown;
+    }
+
+    private void ReadInstance(List<PropertyKey> shown)
+    {
+        var instance = FormOpener.Instance;
+        if (instance?.Bag is null)
+            return;
+
+        foreach (var pair in instance.Bag.Values)
+        {
+            var label = pair.Key ?? "";
+            if (label.Length == 0)
+                continue;
+
+            shown.Add(Field(label, TypeOf(label)));
+            if (ColumnKey(label) && _values.ContainsKey(label))
+                continue;
+
+            _values[label] = pair.Value ?? "";
+        }
+    }
+
+    private void ReadRecords(List<PropertyKey> shown, IReadOnlyList<PropertyRecord> rows)
+    {
+        foreach (var row in rows)
+        {
+            if (row is null || string.IsNullOrEmpty(row.Label))
+                continue;
+
+            shown.Add(Field(row.Label, row.ValueType ?? ""));
+            if (ColumnKey(row.Label) && _values.ContainsKey(row.Label))
+                continue;
+
+            _values[row.Label] = row.Formula ?? "";
+        }
+    }
+
+    private string TypeOf(string label)
+    {
+        foreach (var key in _keys)
+        {
+            if (string.Equals(key.Key, label, StringComparison.Ordinal))
+                return key.ValueType ?? "";
+        }
+
+        return "";
+    }
+
+    private static PropertyKey Field(string label, string valueType)
+    {
+        return new PropertyKey
+        {
+            Key = label,
+            Label = label,
+            ValueType = valueType
+        };
+    }
+
+    private static bool ColumnKey(string label)
+    {
+        return string.Equals(label, AppCatalog.ScaffoldName, StringComparison.Ordinal)
+            || string.Equals(label, AppCatalog.ScaffoldColor, StringComparison.Ordinal);
     }
 
     internal void ReturnForward()
@@ -234,6 +292,9 @@ public partial class FormDialog : Window
     private void AcceptClick(object sender, RoutedEventArgs e)
     {
         WriteFields();
+        if (_kind == FormBagKind.CustomTool)
+            WriteToolFormulas();
+
         _values.Remove(AppCatalog.ScaffoldTakeoff);
         DialogResult = true;
     }
@@ -241,6 +302,7 @@ public partial class FormDialog : Window
     private void AdvancedClick(object sender, RoutedEventArgs e)
     {
         WriteFields();
+        FlushBag();
         if (Owner is not MainWindow window)
             return;
 
@@ -269,6 +331,80 @@ public partial class FormDialog : Window
         SetWindowPos(dialog, owner, 0, 0, 0, 0, SwpNoMove | SwpNoSize | SwpNoActivate);
         EnableWindow(owner, true);
         window.Activate();
+    }
+
+    private void FlushBag()
+    {
+        if (_kind == FormBagKind.CustomTool)
+            WriteToolFormulas();
+        else if (_kind == FormBagKind.ExistingInstance)
+            WriteInstanceValues();
+    }
+
+    private void WriteToolFormulas()
+    {
+        if (_toolId.Length == 0)
+            return;
+
+        try
+        {
+            var catalog = new AppCatalog();
+            foreach (var row in catalog.ReadToolBag(_toolId))
+            {
+                if (row is null || string.IsNullOrEmpty(row.Label) || ColumnKey(row.Label))
+                    continue;
+
+                if (AppCatalog.ProtectedLabel(row.Label))
+                    continue;
+
+                if (!_values.TryGetValue(row.Label, out var text))
+                    continue;
+
+                if (string.Equals(text ?? "", row.Formula ?? "", StringComparison.Ordinal))
+                    continue;
+
+                row.Formula = text ?? "";
+                catalog.WriteToolBagRow(_toolId, row.Label, row);
+            }
+        }
+        catch (Exception error) when (error is InvalidOperationException
+            or IOException
+            or ArgumentException
+            or DbException)
+        {
+        }
+    }
+
+    private void WriteInstanceValues()
+    {
+        var instance = FormOpener.Instance;
+        if (instance?.Bag is null || string.IsNullOrEmpty(instance.Id))
+            return;
+
+        if (!JobStore.IsOpen || string.IsNullOrWhiteSpace(JobStore.OpenFolder))
+            return;
+
+        foreach (var row in _shown)
+        {
+            if (ColumnKey(row.Key)
+                || string.Equals(row.Key, AppCatalog.ScaffoldTakeoff, StringComparison.Ordinal)
+                || !_values.TryGetValue(row.Key, out var text))
+                continue;
+
+            instance.Bag.Values[row.Key] = text ?? "";
+        }
+
+        try
+        {
+            var path = Path.Combine(JobStore.OpenFolder, "project.sqlite");
+            new GeometryStore(path).WriteInstance(instance);
+        }
+        catch (Exception error) when (error is InvalidOperationException
+            or IOException
+            or ArgumentException
+            or DbException)
+        {
+        }
     }
 
     private void WriteFields()

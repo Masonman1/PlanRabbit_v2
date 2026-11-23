@@ -1,6 +1,8 @@
+using System.Data.Common;
 using System.Globalization;
 using Dapper;
 using Microsoft.Data.Sqlite;
+using Workbench.Domain;
 
 namespace Workbench.Data;
 
@@ -27,6 +29,89 @@ public sealed class PropertyRecord
 
 public partial class AppCatalog
 {
+    private enum SurfaceKind
+    {
+        Catalog,
+        Closed,
+        DefaultSet,
+        Tool,
+        Instance
+    }
+
+    private static SurfaceKind _surface = SurfaceKind.Catalog;
+
+    private static string _surfaceToolId = "";
+
+    private static GeometryInstance? _surfaceInstance;
+
+    public readonly struct BagSurface
+    {
+        private readonly SurfaceKind _kind;
+
+        private readonly string _toolId;
+
+        private readonly GeometryInstance? _instance;
+
+        private BagSurface(SurfaceKind kind, string toolId, GeometryInstance? instance)
+        {
+            _kind = kind;
+            _toolId = toolId;
+            _instance = instance;
+        }
+
+        public void Restore()
+        {
+            _surface = _kind;
+            _surfaceToolId = _toolId;
+            _surfaceInstance = _instance;
+        }
+
+        internal static BagSurface Capture()
+        {
+            return new BagSurface(_surface, _surfaceToolId, _surfaceInstance);
+        }
+    }
+
+    public static BagSurface HoldSurface()
+    {
+        return BagSurface.Capture();
+    }
+
+    public static void SetCatalogSurface()
+    {
+        _surface = SurfaceKind.Catalog;
+        _surfaceToolId = "";
+        _surfaceInstance = null;
+    }
+
+    public static void SetClosedSurface()
+    {
+        _surface = SurfaceKind.Closed;
+        _surfaceToolId = "";
+        _surfaceInstance = null;
+    }
+
+    public static void SetDefaultSurface()
+    {
+        _surface = SurfaceKind.DefaultSet;
+        _surfaceToolId = "";
+        _surfaceInstance = null;
+    }
+
+    public static void SetToolSurface(string toolId)
+    {
+        _surface = SurfaceKind.Tool;
+        _surfaceToolId = toolId ?? "";
+        _surfaceInstance = null;
+    }
+
+    public static void SetInstanceSurface(GeometryInstance? instance)
+    {
+        _surface = SurfaceKind.Instance;
+        _surfaceToolId = instance?.ToolId ?? "";
+        _surfaceInstance = instance;
+    }
+
     private static readonly (string Label, int OrderIndex)[] LinearDefaults =
     {
         ("!LinearTotal", 0),
@@ -102,6 +187,15 @@ public partial class AppCatalog
     public string? AddPropertyRow(string layer, string? label = null)
     {
         _ = layer;
+        if (_surface == SurfaceKind.Closed)
+            return null;
+
+        if (_surface == SurfaceKind.Tool)
+            return AddToolBagRow(_surfaceToolId, label);
+
+        if (_surface == SurfaceKind.Instance)
+            return AddInstanceRow(label);
+
         using var connection = Open();
         using var transaction = connection.BeginTransaction();
         var labels = connection.Query<string>(
@@ -305,7 +399,7 @@ public partial class AppCatalog
         }
     }
 
-    internal static string ReplacePropertyLabel(string expression, string oldName, string newName)
+    public static string ReplacePropertyLabel(string expression, string oldName, string newName)
     {
         var builder = new System.Text.StringBuilder(expression.Length);
         var cursor = 0;
@@ -445,7 +539,47 @@ public partial class AppCatalog
         return true;
     }
 
-    internal static bool ProtectedLabel(string label)
+    private string? AddInstanceRow(string? label)
+    {
+        var instance = _surfaceInstance;
+        if (instance?.Bag is null || string.IsNullOrEmpty(instance.Id) || !JobStore.IsOpen)
+            return null;
+
+        var labels = instance.Bag.Values.Keys.ToHashSet(StringComparer.Ordinal);
+        string stored;
+        if (label is null)
+        {
+            stored = NextLabel(labels);
+        }
+        else
+        {
+            stored = label.Trim();
+            if (stored.Length == 0 || labels.Contains(stored) || ProtectedLabel(stored))
+                return null;
+        }
+
+        if (ProtectedLabel(stored) || labels.Contains(stored))
+            return null;
+
+        instance.Bag.Values[stored] = "";
+        try
+        {
+            var path = Path.Combine(JobStore.OpenFolder, "project.sqlite");
+            new GeometryStore(path).WriteInstance(instance);
+        }
+        catch (Exception error) when (error is InvalidOperationException
+            or IOException
+            or ArgumentException
+            or DbException)
+        {
+            instance.Bag.Values.Remove(stored);
+            return null;
+        }
+
+        return stored;
+    }
+
+    public static bool ProtectedLabel(string label)
     {
         return label.Length > 0 && (label[0] == '_' || label[0] == '!');
     }

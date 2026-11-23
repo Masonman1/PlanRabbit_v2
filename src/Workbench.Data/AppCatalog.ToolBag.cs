@@ -64,6 +64,12 @@ public partial class AppCatalog
         return ReadStored(connection);
     }
 
+    public bool CustomToolBag(string toolId)
+    {
+        using var connection = Open();
+        return CustomTool(connection, null, toolId);
+    }
+
     public IReadOnlyList<PropertyRecord> ReadToolBag(string toolId)
     {
         using var connection = Open();

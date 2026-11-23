@@ -62,7 +62,7 @@ public partial class DeveloperView
 
     private void LayerCellBeginning(object sender, DataGridBeginningEditEventArgs e)
     {
-        if (e.Row.Item is not LayerRow row)
+        if (!DeveloperEdits() || e.Row.Item is not LayerRow row)
         {
             e.Cancel = true;
             return;
@@ -164,6 +164,9 @@ public partial class DeveloperView
 
     private static IReadOnlyList<PropertyRecord> ReadRows()
     {
+        if (!DeveloperEdits())
+            return Array.Empty<PropertyRecord>();
+
         try
         {
             return new AppCatalog().ReadDefaultProperties();
@@ -191,6 +194,8 @@ public partial class DeveloperView
         if (!DeveloperEdits())
             return false;
 
+        var surface = AppCatalog.HoldSurface();
+        AppCatalog.SetCatalogSurface();
         try
         {
             return action();
@@ -198,6 +203,10 @@ public partial class DeveloperView
         catch (Exception error) when (CatalogFault(error))
         {
             return false;
+        }
+        finally
+        {
+            surface.Restore();
         }
     }
 

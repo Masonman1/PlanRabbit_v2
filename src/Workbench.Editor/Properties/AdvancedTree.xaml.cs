@@ -30,6 +30,22 @@ public partial class AdvancedTree : UserControl
 
     private bool _listQuieted;
 
+    private bool _bagHeld;
+
+    private BagSource _source = BagSource.None;
+
+    private string _toolId = "";
+
+    private GeometryInstance? _bagInstance;
+
+    private enum BagSource
+    {
+        None,
+        DefaultSet,
+        Tool,
+        Instance
+    }
+
     public AdvancedTree()
     {
         InitializeComponent();
@@ -40,7 +56,66 @@ public partial class AdvancedTree : UserControl
     {
         _ = keys;
         _ = bag;
+        if (FormOpener.IsOpen)
+            HoldFormBag();
+        else if (!_bagHeld)
+            ReleaseBag();
+        else
+            BindSurface();
+
         Load(SelectedToken());
+    }
+
+    private void HoldFormBag()
+    {
+        _bagHeld = true;
+        _toolId = FormOpener.ToolId ?? "";
+        _bagInstance = FormOpener.Instance;
+        var kind = FormOpener.Kind;
+        if (kind == FormBagKind.DefaultTool)
+            _source = BagSource.DefaultSet;
+        else if (kind == FormBagKind.CustomTool)
+            _source = BagSource.Tool;
+        else if (kind == FormBagKind.NewInstance)
+            _source = ToolBagSource(_toolId) ? BagSource.Tool : BagSource.DefaultSet;
+        else if (_bagInstance is not null)
+            _source = BagSource.Instance;
+        else
+            _source = BagSource.None;
+
+        BindSurface();
+    }
+
+    private void ReleaseBag()
+    {
+        _source = BagSource.None;
+        _toolId = "";
+        _bagInstance = null;
+        AppCatalog.SetClosedSurface();
+    }
+
+    private void BindSurface()
+    {
+        if (_source == BagSource.Tool)
+            AppCatalog.SetToolSurface(_toolId);
+        else if (_source == BagSource.Instance)
+            AppCatalog.SetInstanceSurface(_bagInstance);
+        else if (_source == BagSource.DefaultSet)
+            AppCatalog.SetDefaultSurface();
+        else
+            AppCatalog.SetClosedSurface();
+    }
+
+    private static bool ToolBagSource(string toolId)
+    {
+        try
+        {
+            return new AppCatalog().CustomToolBag(toolId);
+        }
+        catch (Exception error) when (CatalogFault(error))
+        {
+            return false;
+        }
     }
 
     private void Shown(object sender, DependencyPropertyChangedEventArgs e)
@@ -65,7 +140,7 @@ public partial class AdvancedTree : UserControl
         IReadOnlyList<PropertyRecord> rows;
         try
         {
-            rows = new AppCatalog().ReadDefaultProperties();
+            rows = ReadBag();
         }
         catch (Exception error) when (CatalogFault(error))
         {
@@ -99,6 +174,67 @@ public partial class AdvancedTree : UserControl
         PropertyTree.ItemsSource = roots;
         PropertyTree.ExpandAllNodes();
         PropertyTree.SelectedItem = string.IsNullOrEmpty(token) ? null : FindToken(token);
+        TouchForm();
+    }
+
+    private IReadOnlyList<PropertyRecord> ReadBag()
+    {
+        var catalog = new AppCatalog();
+        if (_source == BagSource.DefaultSet)
+            return catalog.ReadDefaultProperties();
+
+        if (_source == BagSource.Tool)
+            return catalog.ReadToolBag(_toolId);
+
+        if (_source == BagSource.Instance)
+            return InstanceRecords();
+
+        return Array.Empty<PropertyRecord>();
+    }
+
+    private IReadOnlyList<PropertyRecord> InstanceRecords()
+    {
+        var records = new List<PropertyRecord>();
+        if (_bagInstance?.Bag is null)
+            return records;
+
+        foreach (var pair in _bagInstance.Bag.Values)
+        {
+            if (string.IsNullOrEmpty(pair.Key))
+                continue;
+
+            records.Add(new PropertyRecord
+            {
+                Label = pair.Key,
+                Formula = pair.Value ?? ""
+            });
+        }
+
+        return records;
+    }
+
+    private static void TouchForm()
+    {
+        var kind = FormOpener.Kind;
+        if (kind != FormBagKind.CustomTool && kind != FormBagKind.ExistingInstance)
+            return;
+
+        if (Application.Current is null)
+            return;
+
+        foreach (Window window in Application.Current.Windows)
+        {
+            if (window is FormDialog form && form.IsLoaded)
+                form.ApplySurface();
+        }
+    }
+
+    private static string? JobFile()
+    {
+        if (!JobStore.IsOpen || string.IsNullOrWhiteSpace(JobStore.OpenFolder))
+            return null;
+
+        return Path.Combine(JobStore.OpenFolder, "project.sqlite");
     }
 
     private void Reveal()
@@ -240,12 +376,12 @@ public partial class AdvancedTree : UserControl
         return null;
     }
 
-    private static Dictionary<string, string> ReadFormulas()
+    private Dictionary<string, string> ReadFormulas()
     {
         var map = new Dictionary<string, string>(StringComparer.Ordinal);
         try
         {
-            foreach (var row in new AppCatalog().ReadDefaultProperties())
+            foreach (var row in ReadBag())
             {
                 if (row is null || string.IsNullOrEmpty(row.Label))
                     continue;

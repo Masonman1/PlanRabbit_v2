@@ -231,7 +231,7 @@ public partial class MainWindow
         else if (kind == FormBagKind.CustomTool)
             open = FormOpen.CustomTool;
 
-        if (!FormOpener.Show(this, open, FormOrder(keys), values, refusal))
+        if (!FormOpener.Show(this, open, FormOrder(keys), values, refusal, toolId: tool.Id))
             return null;
 
         values.TryGetValue(AppCatalog.ScaffoldName, out var entered);

@@ -220,20 +220,14 @@ public partial class AdvancedTree
 
         node.Key = next;
         node.Name = next;
-        if (Catalog(() =>
-            {
-                new AppCatalog().RewritePropertyLabel(origin, next);
-                return true;
-            }))
+        var formulas = ReadFormulas();
+        foreach (var row in _properties)
         {
-            var formulas = ReadFormulas();
-            foreach (var row in _properties)
-            {
-                if (formulas.TryGetValue(row.Key, out var expression))
-                    row.Formula = expression;
-            }
+            if (formulas.TryGetValue(row.Key, out var expression))
+                row.Formula = expression;
         }
 
+        TouchForm();
         return true;
     }
 
@@ -249,9 +243,9 @@ public partial class AdvancedTree
         }
     }
 
-    private static bool FindLabel(string label, string exceptKey)
+    private bool FindLabel(string label, string exceptKey)
     {
-        foreach (var row in new AppCatalog().ReadDefaultProperties())
+        foreach (var row in ReadBag())
         {
             if (row is null || string.IsNullOrEmpty(row.Label))
                 continue;
@@ -317,25 +311,123 @@ public partial class AdvancedTree
 
     private bool Store(PropertyNode node, Action<PropertyRecord> change)
     {
-        return Catalog(() =>
+        var saved = Catalog(() =>
         {
-            var catalog = new AppCatalog();
-            PropertyRecord? stored = null;
-            foreach (var row in catalog.ReadDefaultProperties())
-            {
-                if (row is null || !string.Equals(row.Label, node.Key, StringComparison.Ordinal))
-                    continue;
+            if (_source == BagSource.DefaultSet)
+                return StoreDefault(node, change);
 
-                stored = row;
-                break;
-            }
+            if (_source == BagSource.Tool)
+                return StoreTool(node, change);
 
-            if (stored is null)
+            if (_source == BagSource.Instance)
+                return StoreInstance(node, change);
+
+            return false;
+        });
+        if (saved)
+            TouchForm();
+
+        return saved;
+    }
+
+    private bool StoreDefault(PropertyNode node, Action<PropertyRecord> change)
+    {
+        var catalog = new AppCatalog();
+        var stored = FindRecord(catalog.ReadDefaultProperties(), node.Key);
+        if (stored is null)
+            return false;
+
+        change(stored);
+        return catalog.WritePropertyRow(node.Key, stored);
+    }
+
+    private bool StoreTool(PropertyNode node, Action<PropertyRecord> change)
+    {
+        var catalog = new AppCatalog();
+        var stored = FindRecord(catalog.ReadToolBag(_toolId), node.Key);
+        if (stored is null)
+            return false;
+
+        change(stored);
+        return catalog.WriteToolBagRow(_toolId, node.Key, stored);
+    }
+
+    private bool StoreInstance(PropertyNode node, Action<PropertyRecord> change)
+    {
+        var instance = _bagInstance;
+        if (instance?.Bag is null || string.IsNullOrEmpty(instance.Id))
+            return false;
+
+        if (!instance.Bag.Values.TryGetValue(node.Key, out var formula))
+            return false;
+
+        var row = new PropertyRecord
+        {
+            Label = node.Key,
+            Formula = formula ?? ""
+        };
+        change(row);
+        if ((row.ValueType ?? "").Length > 0 || (row.Units ?? "").Length > 0 || row.Locked || row.Input != 0)
+            return false;
+
+        var next = row.Label ?? "";
+        var renamed = !string.Equals(next, node.Key, StringComparison.Ordinal);
+        if (renamed)
+        {
+            if (next.Length == 0
+                || instance.Bag.Values.ContainsKey(next)
+                || AppCatalog.ProtectedLabel(node.Key)
+                || AppCatalog.ProtectedLabel(next))
                 return false;
 
-            change(stored);
-            return catalog.WritePropertyRow(node.Key, stored);
-        });
+            var path = JobFile();
+            if (path is null)
+                return false;
+
+            var keys = instance.Bag.Values.Keys.ToList();
+            foreach (var key in keys)
+            {
+                instance.Bag.Values[key] = AppCatalog.ReplacePropertyLabel(
+                    instance.Bag.Values[key] ?? "",
+                    node.Key,
+                    next);
+            }
+
+            var kept = instance.Bag.Values[node.Key];
+            instance.Bag.Values.Remove(node.Key);
+            instance.Bag.Values[next] = kept ?? "";
+            new GeometryStore(path).RenameInstanceLabel(instance.Id, node.Key, next);
+            new GeometryStore(path).WriteInstance(instance);
+            FormOpener.Drop(node.Key);
+            FormOpener.Put(next, instance.Bag.Values[next]);
+            return true;
+        }
+
+        var text = row.Formula ?? "";
+        if (string.Equals(text, formula ?? "", StringComparison.Ordinal))
+            return true;
+
+        instance.Bag.Values[node.Key] = text;
+        var file = JobFile();
+        if (file is null)
+            return false;
+
+        new GeometryStore(file).WriteInstance(instance);
+        FormOpener.Put(node.Key, text);
+        return true;
+    }
+
+    private static PropertyRecord? FindRecord(IReadOnlyList<PropertyRecord> rows, string key)
+    {
+        foreach (var row in rows)
+        {
+            if (row is null || !string.Equals(row.Label, key, StringComparison.Ordinal))
+                continue;
+
+            return row;
+        }
+
+        return null;
     }
 
     private static bool CanEdit(PropertyNode node, string map)
