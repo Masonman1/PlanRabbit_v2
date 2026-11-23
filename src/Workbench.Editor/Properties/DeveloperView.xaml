@@ -24,9 +24,6 @@
                 <Button Margin="8"
                         Content="Import"
                         Click="ImportLayerPropertiesClick" />
-                <Button Margin="8"
-                        Content="Update"
-                        Click="UpdateBagsClick" />
             </StackPanel>
             <DataGrid x:Name="LayerPropertyGrid"
                       Grid.Row="1"

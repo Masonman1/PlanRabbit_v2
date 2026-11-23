@@ -39,16 +39,4 @@ public partial class DeveloperView : UserControl
             return Array.Empty<string>();
         }
     }
-
-    private void UpdateBagsClick(object sender, RoutedEventArgs e)
-    {
-        try
-        {
-            new AppCatalog().UpdateBags();
-        }
-        catch (Exception error)
-        {
-            Tell(error.Message);
-        }
-    }
 }

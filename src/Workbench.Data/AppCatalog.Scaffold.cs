@@ -1,4 +1,3 @@
-using System.Text;
 using Dapper;
 using Microsoft.Data.Sqlite;
 using Workbench.Domain;
@@ -86,18 +85,6 @@ public partial class AppCatalog
             });
     }
 
-    public void WriteScaffoldValue(string key, string value)
-    {
-        if (string.IsNullOrEmpty(key))
-            return;
-
-        using var connection = Open();
-        using var transaction = connection.BeginTransaction();
-        var row = new ScaffoldBag { Value = value ?? "" };
-        WriteBagRow(connection, transaction, ToolTemplate.LinearDefaultId, key, row);
-        transaction.Commit();
-    }
-
     public Dictionary<string, ScaffoldBag> LoadScaffoldBag()
     {
         var bag = new Dictionary<string, ScaffoldBag>(StringComparer.Ordinal);
@@ -167,7 +154,6 @@ public partial class AppCatalog
             throw new InvalidOperationException("ToolTemplate default is closed.");
         }
 
-        WriteScaffoldBag(connection, transaction, stored.Id, name, values);
         transaction.Commit();
         tool.Name = name;
     }
@@ -213,61 +199,8 @@ public partial class AppCatalog
             throw new InvalidOperationException("Tool is not stored.");
         }
 
-        WriteScaffoldBag(connection, transaction, stored.Id, name, values);
         transaction.Commit();
         tool.Name = name;
-    }
-
-    private static void WriteScaffoldBag(
-        SqliteConnection connection,
-        SqliteTransaction transaction,
-        string toolId,
-        string name,
-        IReadOnlyDictionary<string, string> values)
-    {
-        foreach (var seed in Seeds())
-        {
-            var row = new ScaffoldBag();
-            if (string.Equals(seed.Key, ScaffoldName, StringComparison.Ordinal))
-                row.Value = name;
-            else if (values.TryGetValue(seed.Key, out var edited))
-                row.Value = edited ?? "";
-
-            WriteBagRow(connection, transaction, toolId, seed.Key, row);
-        }
-
-        foreach (var pair in values)
-        {
-            if (string.IsNullOrEmpty(pair.Key) || IsScaffoldKey(pair.Key))
-                continue;
-
-            WriteBagRow(connection, transaction, toolId, pair.Key, new ScaffoldBag
-            {
-                Value = pair.Value ?? ""
-            });
-        }
-    }
-
-    private static void WriteBagRow(
-        SqliteConnection connection,
-        SqliteTransaction transaction,
-        string toolId,
-        string key,
-        ScaffoldBag row)
-    {
-        connection.Execute(
-            """
-            INSERT INTO ToolBag (ToolId, PropertyKey, Value)
-            VALUES (@ToolId, @PropertyKey, @Value)
-            ON CONFLICT(ToolId, PropertyKey) DO UPDATE SET Value = excluded.Value
-            """,
-            new
-            {
-                ToolId = toolId,
-                PropertyKey = key,
-                Value = Pack(row)
-            },
-            transaction);
     }
 
     private static bool FromDefaultsForm()
@@ -306,89 +239,6 @@ public partial class AppCatalog
             return ToolTemplate.LinearName;
 
         return "";
-    }
-
-    private static Dictionary<string, string> ReadScaffoldBag(
-        SqliteConnection connection,
-        SqliteTransaction? transaction,
-        string? toolId = null)
-    {
-        _ = connection;
-        _ = transaction;
-        _ = toolId;
-        return new Dictionary<string, string>(StringComparer.Ordinal);
-    }
-
-    private static bool IsScaffoldKey(string key)
-    {
-        foreach (var seed in Seeds())
-        {
-            if (string.Equals(seed.Key, key, StringComparison.Ordinal))
-                return true;
-        }
-
-        return false;
-    }
-
-    // ToolBag stores one text value per key. The form text, unit, and form-visibility flag share that value.
-    private static string Pack(ScaffoldBag? row)
-    {
-        row ??= new ScaffoldBag();
-        return string.Concat(
-            "v=",
-            Escape(row.Value),
-            "\n",
-            "u=",
-            Escape(row.Unit),
-            "\n",
-            "f=",
-            row.FormVisibility ? "1" : "0");
-    }
-
-    private static bool TryUnpack(string stored, out ScaffoldBag row)
-    {
-        row = new ScaffoldBag();
-        var parts = stored.Split('\n');
-        if (parts.Length != 3
-            || !parts[0].StartsWith("v=", StringComparison.Ordinal)
-            || !parts[1].StartsWith("u=", StringComparison.Ordinal)
-            || !parts[2].StartsWith("f=", StringComparison.Ordinal))
-            return false;
-
-        if (parts[2].Length != 3 || (parts[2][2] != '0' && parts[2][2] != '1'))
-            return false;
-
-        row.Value = Unescape(parts[0][2..]);
-        row.Unit = Unescape(parts[1][2..]);
-        row.FormVisibility = parts[2][2] == '1';
-        return true;
-    }
-
-    private static string Escape(string? text)
-    {
-        if (string.IsNullOrEmpty(text))
-            return "";
-
-        return text.Replace("\\", "\\\\", StringComparison.Ordinal)
-            .Replace("\n", "\\n", StringComparison.Ordinal);
-    }
-
-    private static string Unescape(string text)
-    {
-        var built = new StringBuilder(text.Length);
-        for (var index = 0; index < text.Length; index++)
-        {
-            if (text[index] != '\\' || index + 1 >= text.Length)
-            {
-                built.Append(text[index]);
-                continue;
-            }
-
-            index++;
-            built.Append(text[index] == 'n' ? '\n' : text[index]);
-        }
-
-        return built.ToString();
     }
 
     private static IEnumerable<PropertyKey> Seeds()

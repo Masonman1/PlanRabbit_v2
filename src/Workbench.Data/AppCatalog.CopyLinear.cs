@@ -16,7 +16,6 @@ public partial class AppCatalog
 
         using var connection = Open();
         using var transaction = connection.BeginTransaction();
-        var stored = ReadScaffoldBag(connection, transaction);
         var copy = new ToolTemplate
         {
             Id = Guid.NewGuid().ToString("N"),
@@ -32,31 +31,6 @@ public partial class AppCatalog
             """,
             copy,
             transaction);
-        foreach (var seed in Seeds())
-        {
-            ScaffoldBag row;
-            if (stored.TryGetValue(seed.Key, out var text) && TryUnpack(text, out var unpacked))
-                row = unpacked;
-            else
-                row = new ScaffoldBag();
-
-            if (values.TryGetValue(seed.Key, out var edited))
-                row.Value = edited ?? "";
-
-            connection.Execute(
-                """
-                INSERT INTO ToolBag (ToolId, PropertyKey, Value)
-                VALUES (@ToolId, @PropertyKey, @Value)
-                """,
-                new
-                {
-                    ToolId = copy.Id,
-                    PropertyKey = seed.Key,
-                    Value = Pack(row)
-                },
-                transaction);
-        }
-
         transaction.Commit();
         return copy;
     }
