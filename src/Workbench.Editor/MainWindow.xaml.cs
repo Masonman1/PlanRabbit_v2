@@ -8,6 +8,7 @@ using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Navigation;
 using System.Windows.Shapes;
+using Workbench.Data;
 
 namespace Workbench.Editor;
 
@@ -16,11 +17,14 @@ namespace Workbench.Editor;
 /// </summary>
 public partial class MainWindow : Window
 {
+    private bool _developerModeReady;
+
     public MainWindow()
     {
         InitializeComponent();
         OpenJob.ReopenLast(this);
         RefreshCommands();
+        ApplyDeveloperTab(new AppPreference().ReadDeveloperMode());
     }
 
     protected override void OnActivated(EventArgs e)
@@ -175,5 +179,33 @@ public partial class MainWindow : Window
 
         RenamePages.Run(this, Sheet);
         RefreshCommands();
+    }
+
+    private void DeveloperModeLoaded(object sender, RoutedEventArgs e)
+    {
+        if (_developerModeReady)
+            return;
+
+        var on = new AppPreference().ReadDeveloperMode();
+        if (DeveloperModeItem.IsChecked != on)
+            DeveloperModeItem.IsChecked = on;
+
+        _developerModeReady = true;
+        ApplyDeveloperTab(on);
+    }
+
+    private void DeveloperModeClick(object sender, RoutedEventArgs e)
+    {
+        if (!_developerModeReady)
+            return;
+
+        var on = DeveloperModeItem.IsChecked == true;
+        new AppPreference().WriteDeveloperMode(on);
+        ApplyDeveloperTab(on);
+    }
+
+    private void ApplyDeveloperTab(bool on)
+    {
+        DeveloperRibbonTab.Visibility = on ? Visibility.Visible : Visibility.Collapsed;
     }
 }

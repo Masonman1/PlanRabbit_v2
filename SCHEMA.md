@@ -268,7 +268,7 @@ Invert key is invert. Missing or any text other than 1 means off.
 Last store key is last-store. A missing key means %LocalAppData%\PlanRabbit\Jobs.
 Show defaults tab key is show-defaults-tab. The default is 0. Missing or any text other than 1 means off. A missing key does not insert a row.
 Custom tool tab key is custom-tool-tab. It stores the last selected Templates sub-tab id for the right-panel list. A missing key does not insert a row.
-Developer mode key is developer-mode. Missing or any text other than 1 means off. A missing key does not insert a row. While the value is 1, a DefaultProperty add, edit, delete, or rename is written to every ToolBag and every GeometryBag that contains the label. A rename writes the new label onto each bag that had the old label and rewrites formula text in DefaultProperty, every ToolBag, and every GeometryBag. While the value is off, that push does not run. A rename then rewrites formula text only in the bag that owns the change.
+Developer mode key is developer-mode. Missing or any text other than 1 means off. A missing key does not insert a row. The Settings tab Developer toggle reads this key on load and writes 1 or 0 when it changes. That toggle shows the Developer ribbon tab when the value is 1 and collapses it when the value is 0. While the value is 1, a DefaultProperty add, edit, delete, or rename is written to every ToolBag and every GeometryBag that contains the label. A rename writes the new label onto each bag that had the old label and rewrites formula text in DefaultProperty, every ToolBag, and every GeometryBag. While the value is off, that push does not run. A rename then rewrites formula text only in the bag that owns the change.
 
 ## Store
 
