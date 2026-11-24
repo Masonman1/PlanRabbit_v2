@@ -36,21 +36,36 @@ public partial class GeometryStore
                 },
                 transaction);
             var catalog = new AppCatalog();
-            var rows = catalog.CustomToolBag(instance.ToolId)
+            var custom = catalog.CustomToolBag(instance.ToolId);
+            var rows = custom
                 ? catalog.ReadToolProperties(instance.ToolId)
                 : catalog.ReadTypeProperties(instance.Type);
             if (instance.Bag is not null)
                 instance.Bag.Values.Clear();
 
+            var writing = new List<BagWrite>();
             foreach (var row in rows)
             {
                 if (row is null)
                     continue;
 
                 var label = row.Label ?? "";
-                var value = row.Formula ?? "";
+                if (SystemPrimitive(label))
+                    continue;
+
+                writing.Add(new BagWrite { Label = label, Value = row.Formula ?? "" });
+            }
+
+            if (TakeoffType(instance.Type))
+            {
+                foreach (var label in SystemPrimitives)
+                    writing.Add(new BagWrite { Label = label, Value = "" });
+            }
+
+            foreach (var row in writing)
+            {
                 if (instance.Bag is not null)
-                    instance.Bag.Values[label] = value;
+                    instance.Bag.Values[row.Label] = row.Value;
 
                 connection.Execute(
                     """
@@ -60,8 +75,8 @@ public partial class GeometryStore
                     new
                     {
                         InstanceId = instance.Id,
-                        PropertyKey = label,
-                        Value = value
+                        PropertyKey = row.Label,
+                        Value = row.Value
                     },
                     transaction);
             }
@@ -171,9 +186,6 @@ public partial class GeometryStore
             return;
 
         if (string.Equals(previous, label, StringComparison.Ordinal))
-            return;
-
-        if (AppCatalog.ProtectedLabel(previous) || AppCatalog.ProtectedLabel(label))
             return;
 
         using var connection = Open();
@@ -314,6 +326,42 @@ public partial class GeometryStore
         }
 
         transaction.Commit();
+    }
+
+    private static readonly string[] SystemPrimitives =
+    {
+        "!LinearTotal",
+        "!PointCount",
+        "!SegmentCount"
+    };
+
+    private static bool SystemPrimitive(string label)
+    {
+        foreach (var name in SystemPrimitives)
+        {
+            if (string.Equals(name, label, StringComparison.Ordinal))
+                return true;
+        }
+
+        return false;
+    }
+
+    private static bool TakeoffType(string? type)
+    {
+        foreach (var group in AppCatalog.GroupsForType(type))
+        {
+            if (string.Equals(group, "_Takeoff Item", StringComparison.Ordinal))
+                return true;
+        }
+
+        return false;
+    }
+
+    private sealed class BagWrite
+    {
+        public string Label { get; set; } = "";
+
+        public string Value { get; set; } = "";
     }
 
     private sealed class InstanceType

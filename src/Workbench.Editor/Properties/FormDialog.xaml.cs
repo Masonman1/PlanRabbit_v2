@@ -354,9 +354,6 @@ public partial class FormDialog : Window
                 if (row is null || string.IsNullOrEmpty(row.Label) || ColumnKey(row.Label))
                     continue;
 
-                if (AppCatalog.ProtectedLabel(row.Label))
-                    continue;
-
                 if (!_values.TryGetValue(row.Label, out var text))
                     continue;
 

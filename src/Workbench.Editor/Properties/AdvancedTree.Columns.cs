@@ -374,10 +374,7 @@ public partial class AdvancedTree
         var renamed = !string.Equals(next, node.Key, StringComparison.Ordinal);
         if (renamed)
         {
-            if (next.Length == 0
-                || instance.Bag.Values.ContainsKey(next)
-                || AppCatalog.ProtectedLabel(node.Key)
-                || AppCatalog.ProtectedLabel(next))
+            if (next.Length == 0 || instance.Bag.Values.ContainsKey(next))
                 return false;
 
             var path = JobFile();

@@ -71,8 +71,7 @@ public partial class DeveloperView
             return;
         }
 
-        if ((e.Column.Header as string) == "PropertyKey"
-            && (row.Locked || AppCatalog.ProtectedLabel(row.StoredKey)))
+        if ((e.Column.Header as string) == "PropertyKey" && row.Locked)
         {
             e.Cancel = true;
             return;
@@ -136,10 +135,7 @@ public partial class DeveloperView
             {
                 edit.Restore(row);
                 e.Cancel = true;
-                var protectedRename = renamed
-                    && (AppCatalog.ProtectedLabel(edit.StoredKey)
-                        || AppCatalog.ProtectedLabel(row.PropertyKey ?? ""));
-                Tell((edit.Locked && renamed) || protectedRename
+                Tell(edit.Locked && renamed
                     ? "This property cannot be renamed."
                     : renamed
                         ? "That name is already used."

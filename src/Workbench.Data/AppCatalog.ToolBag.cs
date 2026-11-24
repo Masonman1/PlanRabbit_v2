@@ -7,6 +7,10 @@ public partial class AppCatalog
 {
     private static void EnsureToolBag(SqliteConnection connection)
     {
+        if (JobSqlite.TableExists(connection, "ToolBag")
+            && !HasColumn(connection, "ToolBag", "AdvancedGroup"))
+            connection.Execute("DROP TABLE ToolBag");
+
         connection.Execute(
             """
             CREATE TABLE IF NOT EXISTS ToolBag (
@@ -21,6 +25,7 @@ public partial class AppCatalog
                 OrderIndex INTEGER NOT NULL,
                 FormPlacement TEXT NOT NULL,
                 Locked INTEGER NOT NULL,
+                AdvancedGroup TEXT NOT NULL DEFAULT '',
                 PRIMARY KEY (ToolId, Label)
             )
             """);
@@ -50,9 +55,9 @@ public partial class AppCatalog
             """
             INSERT INTO ToolBag (
                 ToolId, Label, ValueType, Unit, Formula, Input,
-                InputCondition, Units, OrderIndex, FormPlacement, Locked)
+                InputCondition, Units, OrderIndex, FormPlacement, Locked, AdvancedGroup)
             SELECT @ToolId, Label, ValueType, Unit, Formula, Input,
-                InputCondition, Units, OrderIndex, FormPlacement, Locked
+                InputCondition, Units, OrderIndex, FormPlacement, Locked, AdvancedGroup
             FROM DefaultProperty
             WHERE "Group" IN @Groups
             """,
@@ -96,6 +101,7 @@ public partial class AppCatalog
         var rows = connection.Query<PropertyStored>(
             """
             SELECT Label,
+                   AdvancedGroup,
                    ValueType,
                    Formula,
                    Input,
@@ -138,7 +144,7 @@ public partial class AppCatalog
         else
         {
             stored = label.Trim();
-            if (stored.Length == 0 || labels.Contains(stored) || ProtectedLabel(stored))
+            if (stored.Length == 0 || labels.Contains(stored))
             {
                 transaction.Commit();
                 return null;
@@ -149,8 +155,8 @@ public partial class AppCatalog
             """
             INSERT INTO ToolBag (
                 ToolId, Label, ValueType, Unit, Formula, Input,
-                InputCondition, Units, OrderIndex, FormPlacement, Locked)
-            VALUES (@ToolId, @Label, '', '', '', 0, '', '', 0, '', 0)
+                InputCondition, Units, OrderIndex, FormPlacement, Locked, AdvancedGroup)
+            VALUES (@ToolId, @Label, '', '', '', 0, '', '', 0, '', 0, '')
             """,
             new { ToolId = toolId, Label = stored },
             transaction);
@@ -166,9 +172,6 @@ public partial class AppCatalog
         var current = key ?? "";
         var label = row.Label ?? "";
         if (string.IsNullOrEmpty(toolId) || current.Length == 0 || label.Length == 0)
-            return false;
-
-        if (ProtectedLabel(current) || ProtectedLabel(label))
             return false;
 
         using var connection = Open();
@@ -294,7 +297,7 @@ public partial class AppCatalog
     public bool DeleteToolBagRow(string toolId, string key)
     {
         var current = key ?? "";
-        if (string.IsNullOrEmpty(toolId) || current.Length == 0 || ProtectedLabel(current))
+        if (string.IsNullOrEmpty(toolId) || current.Length == 0)
             return false;
 
         using var connection = Open();

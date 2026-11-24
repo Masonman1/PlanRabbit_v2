@@ -11,6 +11,8 @@ public sealed class PropertyRecord
 {
     public string Group { get; set; } = "";
 
+    public string AdvancedGroup { get; set; } = "";
+
     public string Label { get; set; } = "";
 
     public string ValueType { get; set; } = "";
@@ -218,7 +220,8 @@ public partial class AppCatalog
     private static void EnsureProperty(SqliteConnection connection)
     {
         if (JobSqlite.TableExists(connection, "DefaultProperty")
-            && !HasColumn(connection, "DefaultProperty", "Group"))
+            && (!HasColumn(connection, "DefaultProperty", "Group")
+                || !HasColumn(connection, "DefaultProperty", "AdvancedGroup")))
             connection.Execute("DROP TABLE DefaultProperty");
 
         connection.Execute(
@@ -235,6 +238,7 @@ public partial class AppCatalog
                 OrderIndex INTEGER NOT NULL,
                 FormPlacement TEXT NOT NULL,
                 Locked INTEGER NOT NULL,
+                AdvancedGroup TEXT NOT NULL DEFAULT '',
                 PRIMARY KEY ("Group", Label)
             )
             """);
@@ -281,6 +285,7 @@ public partial class AppCatalog
         var filter = groups is null ? "" : """ WHERE "Group" IN @Groups""";
         var sql = """
             SELECT "Group",
+                   AdvancedGroup,
                    Label,
                    ValueType,
                    Formula,
@@ -347,7 +352,7 @@ public partial class AppCatalog
         else
         {
             stored = label.Trim();
-            if (stored.Length == 0 || labels.Contains(stored) || ProtectedLabel(stored))
+            if (stored.Length == 0 || labels.Contains(stored))
             {
                 transaction.Commit();
                 return null;
@@ -359,8 +364,8 @@ public partial class AppCatalog
             """
             INSERT INTO DefaultProperty (
                 "Group", Label, ValueType, Unit, Formula, Input,
-                InputCondition, Units, OrderIndex, FormPlacement, Locked)
-            VALUES (@Group, @Label, '', '', '', 0, '', '', 0, '', 0)
+                InputCondition, Units, OrderIndex, FormPlacement, Locked, AdvancedGroup)
+            VALUES (@Group, @Label, '', '', '', 0, '', '', 0, '', 0, '')
             """,
             new { Group = storedGroup, Label = stored },
             transaction);
@@ -383,10 +388,6 @@ public partial class AppCatalog
         var group = row.Group ?? "";
         var prior = priorGroup ?? group;
         if (current.Length == 0 || label.Length == 0)
-            return false;
-
-        if (!string.Equals(current, label, StringComparison.Ordinal)
-            && (ProtectedLabel(current) || ProtectedLabel(label)))
             return false;
 
         using var connection = Open();
@@ -583,7 +584,7 @@ public partial class AppCatalog
     public bool DeletePropertyRow(string group, string key)
     {
         var current = key ?? "";
-        if (current.Length == 0 || ProtectedLabel(current))
+        if (current.Length == 0)
             return false;
 
         using var connection = Open();
@@ -630,10 +631,10 @@ public partial class AppCatalog
                 """
                 INSERT INTO DefaultProperty (
                     "Group", Label, ValueType, Unit, Formula, Input,
-                    InputCondition, Units, OrderIndex, FormPlacement, Locked)
+                    InputCondition, Units, OrderIndex, FormPlacement, Locked, AdvancedGroup)
                 VALUES (
                     @Group, @Label, @ValueType, '', @Formula, @Input,
-                    '', @Units, @OrderIndex, '', @Locked)
+                    '', @Units, @OrderIndex, '', @Locked, @AdvancedGroup)
                 """,
                 new
                 {
@@ -644,7 +645,8 @@ public partial class AppCatalog
                     Input = row.Input,
                     Units = row.Units ?? "",
                     OrderIndex = row.OrderIndex,
-                    Locked = row.Locked ? 1 : 0
+                    Locked = row.Locked ? 1 : 0,
+                    AdvancedGroup = row.AdvancedGroup ?? ""
                 },
                 transaction);
         }
@@ -693,7 +695,8 @@ public partial class AppCatalog
             "Input",
             "Units",
             "OrderIndex",
-            "Locked"
+            "Locked",
+            "AdvancedGroup"
         })
         {
             if (!map.ContainsKey(name))
@@ -714,6 +717,7 @@ public partial class AppCatalog
             rows.Add(new PropertyRecord
             {
                 Group = Field(fields, map, "Group"),
+                AdvancedGroup = Field(fields, map, "AdvancedGroup"),
                 Label = label,
                 ValueType = Field(fields, map, "ValueType"),
                 Formula = Field(fields, map, "Formula"),
@@ -838,12 +842,9 @@ public partial class AppCatalog
         else
         {
             stored = label.Trim();
-            if (stored.Length == 0 || labels.Contains(stored) || ProtectedLabel(stored))
+            if (stored.Length == 0 || labels.Contains(stored))
                 return null;
         }
-
-        if (ProtectedLabel(stored) || labels.Contains(stored))
-            return null;
 
         instance.Bag.Values[stored] = "";
         try
@@ -861,11 +862,6 @@ public partial class AppCatalog
         }
 
         return stored;
-    }
-
-    public static bool ProtectedLabel(string label)
-    {
-        return label.Length > 0 && (label[0] == '_' || label[0] == '!');
     }
 
     private static string NextLabel(HashSet<string> labels)
@@ -889,6 +885,7 @@ public partial class AppCatalog
         return new PropertyRecord
         {
             Group = row.Group ?? "",
+            AdvancedGroup = row.AdvancedGroup ?? "",
             Label = row.Label ?? "",
             ValueType = row.ValueType ?? "",
             Formula = row.Formula ?? "",
@@ -915,6 +912,8 @@ public partial class AppCatalog
     private sealed class PropertyStored
     {
         public string? Group { get; set; }
+
+        public string? AdvancedGroup { get; set; }
 
         public string? Label { get; set; }
 
