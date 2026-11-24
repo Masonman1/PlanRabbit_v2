@@ -1,5 +1,6 @@
 using System.Data.Common;
 using System.Globalization;
+using System.Text;
 using Dapper;
 using Microsoft.Data.Sqlite;
 using Workbench.Domain;
@@ -8,6 +9,8 @@ namespace Workbench.Data;
 
 public sealed class PropertyRecord
 {
+    public string Group { get; set; } = "";
+
     public string Label { get; set; } = "";
 
     public string ValueType { get; set; } = "";
@@ -112,19 +115,17 @@ public partial class AppCatalog
         _surfaceInstance = instance;
     }
 
-    private static readonly (string Label, int OrderIndex)[] LinearDefaults =
-    {
-        ("!LinearTotal", 0),
-        ("!PointCount", 1),
-        ("!SegmentCount", 2)
-    };
-
     private static void EnsureProperty(SqliteConnection connection)
     {
+        if (JobSqlite.TableExists(connection, "DefaultProperty")
+            && !HasColumn(connection, "DefaultProperty", "Group"))
+            connection.Execute("DROP TABLE DefaultProperty");
+
         connection.Execute(
             """
             CREATE TABLE IF NOT EXISTS DefaultProperty (
-                Label TEXT NOT NULL PRIMARY KEY,
+                "Group" TEXT NOT NULL,
+                Label TEXT NOT NULL,
                 ValueType TEXT NOT NULL,
                 Unit TEXT NOT NULL,
                 Formula TEXT NOT NULL,
@@ -133,22 +134,21 @@ public partial class AppCatalog
                 Units TEXT NOT NULL,
                 OrderIndex INTEGER NOT NULL,
                 FormPlacement TEXT NOT NULL,
-                Locked INTEGER NOT NULL
+                Locked INTEGER NOT NULL,
+                PRIMARY KEY ("Group", Label)
             )
             """);
-        foreach (var seed in LinearDefaults)
+        var count = connection.ExecuteScalar<long>("SELECT COUNT(*) FROM DefaultProperty");
+        if (count == 0)
         {
-            connection.Execute(
-                """
-                INSERT INTO DefaultProperty (
-                    Label, ValueType, Unit, Formula, Input,
-                    InputCondition, Units, OrderIndex, FormPlacement, Locked)
-                SELECT @Label, 'number', '', '', 0, '', '', @OrderIndex, '', 1
-                WHERE NOT EXISTS (
-                    SELECT 1 FROM DefaultProperty WHERE Label = @Label
-                )
-                """,
-                new { seed.Label, seed.OrderIndex });
+            using var transaction = connection.BeginTransaction();
+            if (!ReplaceDefaultRows(connection, transaction))
+            {
+                transaction.Rollback();
+                throw new InvalidOperationException("default-properties.csv is missing.");
+            }
+
+            transaction.Commit();
         }
 
         EnsureToolBag(connection);
@@ -164,7 +164,8 @@ public partial class AppCatalog
     {
         var rows = connection.Query<PropertyStored>(
             """
-            SELECT Label,
+            SELECT "Group",
+                   Label,
                    ValueType,
                    Formula,
                    Input,
@@ -174,7 +175,19 @@ public partial class AppCatalog
                    FormPlacement,
                    Locked
             FROM DefaultProperty
-            ORDER BY OrderIndex, Label
+            ORDER BY CASE "Group"
+                WHEN '_Item' THEN 0
+                WHEN '_Takeoff Item' THEN 1
+                WHEN '_Line' THEN 2
+                WHEN '_Linear' THEN 3
+                WHEN '_Area' THEN 4
+                WHEN '_Count' THEN 5
+                WHEN '_Assembly' THEN 6
+                WHEN '_Part' THEN 7
+                WHEN '_Job' THEN 8
+                ELSE 9 END,
+                OrderIndex,
+                Label
             """);
         var records = new List<PropertyRecord>();
         foreach (var row in rows)
@@ -217,9 +230,9 @@ public partial class AppCatalog
         var inserted = connection.Execute(
             """
             INSERT INTO DefaultProperty (
-                Label, ValueType, Unit, Formula, Input,
+                "Group", Label, ValueType, Unit, Formula, Input,
                 InputCondition, Units, OrderIndex, FormPlacement, Locked)
-            VALUES (@Label, '', '', '', 0, '', '', 0, '', 0)
+            VALUES ('', @Label, '', '', '', 0, '', '', 0, '', 0)
             """,
             new { Label = stored },
             transaction);
@@ -230,13 +243,15 @@ public partial class AppCatalog
         return inserted == 1 ? stored : null;
     }
 
-    public bool WritePropertyRow(string key, PropertyRecord row)
+    public bool WritePropertyRow(string key, PropertyRecord row, string? priorGroup = null)
     {
         if (row is null)
             return false;
 
         var current = key ?? "";
         var label = row.Label ?? "";
+        var group = row.Group ?? "";
+        var prior = priorGroup ?? group;
         if (current.Length == 0 || label.Length == 0)
             return false;
 
@@ -250,9 +265,9 @@ public partial class AppCatalog
             """
             SELECT Label, Locked
             FROM DefaultProperty
-            WHERE Label = @Label
+            WHERE "Group" = @Group AND Label = @Label
             """,
-            new { Label = current },
+            new { Group = prior, Label = current },
             transaction);
         if (stored is null)
         {
@@ -261,21 +276,23 @@ public partial class AppCatalog
         }
 
         var renamed = !string.Equals(stored.Label ?? "", label, StringComparison.Ordinal);
-        if (renamed)
+        var moved = !string.Equals(prior, group, StringComparison.Ordinal);
+        if (renamed && stored.Locked != 0)
         {
-            if (stored.Locked != 0)
-            {
-                transaction.Commit();
-                return false;
-            }
+            transaction.Commit();
+            return false;
+        }
 
+        if (renamed || moved)
+        {
             var taken = connection.ExecuteScalar<long>(
                 """
                 SELECT COUNT(*)
                 FROM DefaultProperty
-                WHERE Label = @Label
+                WHERE "Group" = @Group AND Label = @Label
+                  AND NOT ("Group" = @Prior AND Label = @Current)
                 """,
-                new { Label = label },
+                new { Group = group, Label = label, Prior = prior, Current = current },
                 transaction);
             if (taken != 0)
             {
@@ -287,7 +304,8 @@ public partial class AppCatalog
         var updated = connection.Execute(
             """
             UPDATE DefaultProperty
-            SET Label = @Label,
+            SET "Group" = @Group,
+                Label = @Label,
                 ValueType = @ValueType,
                 Formula = @Formula,
                 Input = @Input,
@@ -296,11 +314,13 @@ public partial class AppCatalog
                 OrderIndex = @OrderIndex,
                 FormPlacement = @FormPlacement,
                 Locked = @Locked
-            WHERE Label = @Current
+            WHERE "Group" = @Prior AND Label = @Current
               AND (@Renamed = 0 OR Locked = 0)
             """,
             new
             {
+                Group = group,
+                Prior = prior,
                 Current = current,
                 Label = label,
                 ValueType = row.ValueType ?? "",
@@ -323,9 +343,11 @@ public partial class AppCatalog
                 else
                     RewriteDefaultFormulas(connection, transaction, current, label);
 
-                PushDefaultRename(connection, transaction, current, label);
+                if (LabelCount(connection, transaction, current) == 0
+                    && LabelCount(connection, transaction, label) == 1)
+                    PushDefaultRename(connection, transaction, current, label);
             }
-            else
+            else if (LabelCount(connection, transaction, label) == 1)
             {
                 PushDefaultLabel(connection, transaction, label);
             }
@@ -430,7 +452,7 @@ public partial class AppCatalog
         }
     }
 
-    public bool DeletePropertyRow(string key)
+    public bool DeletePropertyRow(string group, string key)
     {
         var current = key ?? "";
         if (current.Length == 0 || ProtectedLabel(current))
@@ -441,77 +463,247 @@ public partial class AppCatalog
         var deleted = connection.Execute(
             """
             DELETE FROM DefaultProperty
-            WHERE Label = @Label AND Locked = 0
+            WHERE "Group" = @Group AND Label = @Label AND Locked = 0
             """,
-            new { Label = current },
+            new { Group = group ?? "", Label = current },
             transaction);
-        if (deleted == 1)
+        if (deleted == 1 && LabelCount(connection, transaction, current) == 0)
             PushDefaultDelete(connection, transaction, current);
 
         transaction.Commit();
         return deleted == 1;
     }
 
-    public bool ImportPropertyRows(IReadOnlyList<PropertyRecord> rows)
+    public bool ImportPropertyRows()
     {
-        if (rows is null)
-            return false;
-
         using var connection = Open();
         using var transaction = connection.BeginTransaction();
-        foreach (var row in rows)
+        if (!ReplaceDefaultRows(connection, transaction))
         {
-            if (row is null)
-                continue;
-
-            var label = row.Label ?? "";
-            if (label.Length == 0 || ProtectedLabel(label))
-                continue;
-
-            var locked = connection.ExecuteScalar<long>(
-                """
-                SELECT COUNT(*)
-                FROM DefaultProperty
-                WHERE Label = @Label AND Locked <> 0
-                """,
-                new { Label = label },
-                transaction);
-            if (locked != 0)
-                continue;
-
-            connection.Execute(
-                """
-                INSERT INTO DefaultProperty (
-                    Label, ValueType, Unit, Formula, Input,
-                    InputCondition, Units, OrderIndex, FormPlacement, Locked)
-                VALUES (
-                    @Label, @ValueType, '', @Formula, @Input,
-                    @InputCondition, @Units, @OrderIndex, '', 0)
-                ON CONFLICT(Label) DO UPDATE SET
-                    ValueType = excluded.ValueType,
-                    Formula = excluded.Formula,
-                    Input = excluded.Input,
-                    InputCondition = excluded.InputCondition,
-                    Units = excluded.Units,
-                    OrderIndex = excluded.OrderIndex,
-                    FormPlacement = ''
-                """,
-                new
-                {
-                    Label = label,
-                    ValueType = row.ValueType ?? "",
-                    Formula = row.Formula ?? "",
-                    Input = row.Input,
-                    InputCondition = row.InputCondition ?? "",
-                    Units = row.Units ?? "",
-                    OrderIndex = row.OrderIndex
-                },
-                transaction);
-            PushDefaultLabel(connection, transaction, label);
+            transaction.Rollback();
+            return false;
         }
 
         transaction.Commit();
         return true;
+    }
+
+    private static bool ReplaceDefaultRows(SqliteConnection connection, SqliteTransaction transaction)
+    {
+        var path = FindDefaultPropertiesCsv();
+        if (path is null)
+            return false;
+
+        var rows = ReadDefaultCsv(path);
+        connection.Execute("DELETE FROM DefaultProperty", transaction: transaction);
+        foreach (var row in rows)
+        {
+            connection.Execute(
+                """
+                INSERT INTO DefaultProperty (
+                    "Group", Label, ValueType, Unit, Formula, Input,
+                    InputCondition, Units, OrderIndex, FormPlacement, Locked)
+                VALUES (
+                    @Group, @Label, @ValueType, '', @Formula, @Input,
+                    '', @Units, @OrderIndex, '', @Locked)
+                """,
+                new
+                {
+                    Group = row.Group ?? "",
+                    Label = row.Label ?? "",
+                    ValueType = row.ValueType ?? "",
+                    Formula = row.Formula ?? "",
+                    Input = row.Input,
+                    Units = row.Units ?? "",
+                    OrderIndex = row.OrderIndex,
+                    Locked = row.Locked ? 1 : 0
+                },
+                transaction);
+        }
+
+        return true;
+    }
+
+    private static string? FindDefaultPropertiesCsv()
+    {
+        foreach (var start in new[] { AppContext.BaseDirectory, Environment.CurrentDirectory })
+        {
+            if (string.IsNullOrEmpty(start))
+                continue;
+
+            var dir = new DirectoryInfo(start);
+            while (dir is not null)
+            {
+                var candidate = Path.Combine(dir.FullName, "artifacts", "default-properties.csv");
+                if (File.Exists(candidate))
+                    return candidate;
+
+                dir = dir.Parent;
+            }
+        }
+
+        return null;
+    }
+
+    private static List<PropertyRecord> ReadDefaultCsv(string path)
+    {
+        var table = ParseCsv(File.ReadAllText(path));
+        if (table.Count == 0)
+            throw new InvalidDataException("default-properties.csv has no header.");
+
+        var map = new Dictionary<string, int>(StringComparer.Ordinal);
+        var header = table[0];
+        for (var i = 0; i < header.Length; i++)
+            map[header[i]] = i;
+
+        foreach (var name in new[]
+        {
+            "Group",
+            "Label",
+            "ValueType",
+            "Formula",
+            "Input",
+            "Units",
+            "OrderIndex",
+            "Locked"
+        })
+        {
+            if (!map.ContainsKey(name))
+                throw new InvalidDataException("default-properties.csv is missing " + name + ".");
+        }
+
+        var rows = new List<PropertyRecord>();
+        for (var i = 1; i < table.Count; i++)
+        {
+            var fields = table[i];
+            if (fields.Length == 0 || (fields.Length == 1 && fields[0].Length == 0))
+                continue;
+
+            var label = Field(fields, map, "Label");
+            if (label.Length == 0)
+                continue;
+
+            rows.Add(new PropertyRecord
+            {
+                Group = Field(fields, map, "Group"),
+                Label = label,
+                ValueType = Field(fields, map, "ValueType"),
+                Formula = Field(fields, map, "Formula"),
+                Input = ReadCsvInt(Field(fields, map, "Input")),
+                Units = Field(fields, map, "Units"),
+                OrderIndex = ReadCsvInt(Field(fields, map, "OrderIndex")),
+                Locked = Field(fields, map, "Locked") == "1"
+            });
+        }
+
+        return rows;
+    }
+
+    private static string Field(string[] fields, Dictionary<string, int> map, string name)
+    {
+        var index = map[name];
+        if (index >= fields.Length)
+            return "";
+
+        return fields[index] ?? "";
+    }
+
+    private static int ReadCsvInt(string text)
+    {
+        var source = (text ?? "").Trim();
+        if (source.Length == 0)
+            return 0;
+
+        return int.TryParse(source, NumberStyles.Integer, CultureInfo.InvariantCulture, out var number)
+            ? number
+            : 0;
+    }
+
+    private static List<string[]> ParseCsv(string text)
+    {
+        var rows = new List<string[]>();
+        var field = new StringBuilder();
+        var fields = new List<string>();
+        var quoted = false;
+        var source = text ?? "";
+        for (var i = 0; i < source.Length; i++)
+        {
+            var ch = source[i];
+            if (quoted)
+            {
+                if (ch == '"')
+                {
+                    if (i + 1 < source.Length && source[i + 1] == '"')
+                    {
+                        field.Append('"');
+                        i++;
+                    }
+                    else
+                    {
+                        quoted = false;
+                    }
+                }
+                else
+                {
+                    field.Append(ch);
+                }
+
+                continue;
+            }
+
+            if (ch == '"')
+            {
+                quoted = true;
+                continue;
+            }
+
+            if (ch == ',')
+            {
+                fields.Add(field.ToString());
+                field.Clear();
+                continue;
+            }
+
+            if (ch == '\n')
+            {
+                fields.Add(field.ToString());
+                field.Clear();
+                rows.Add(fields.ToArray());
+                fields.Clear();
+                continue;
+            }
+
+            if (ch == '\r')
+                continue;
+
+            field.Append(ch);
+        }
+
+        if (field.Length > 0 || fields.Count > 0)
+        {
+            fields.Add(field.ToString());
+            rows.Add(fields.ToArray());
+        }
+
+        return rows;
+    }
+
+    private static long LabelCount(
+        SqliteConnection connection,
+        SqliteTransaction transaction,
+        string label)
+    {
+        return connection.ExecuteScalar<long>(
+            "SELECT COUNT(*) FROM DefaultProperty WHERE Label = @Label",
+            new { Label = label },
+            transaction);
+    }
+
+    private static bool HasColumn(SqliteConnection connection, string table, string column)
+    {
+        var present = connection.ExecuteScalar<long>(
+            "SELECT COUNT(*) FROM pragma_table_info('" + table + "') WHERE name = '" + column + "'");
+        return present != 0;
     }
 
     private string? AddInstanceRow(string? label)
@@ -579,6 +771,7 @@ public partial class AppCatalog
     {
         return new PropertyRecord
         {
+            Group = row.Group ?? "",
             Label = row.Label ?? "",
             ValueType = row.ValueType ?? "",
             Formula = row.Formula ?? "",
@@ -604,6 +797,8 @@ public partial class AppCatalog
 
     private sealed class PropertyStored
     {
+        public string? Group { get; set; }
+
         public string? Label { get; set; }
 
         public string? ValueType { get; set; }

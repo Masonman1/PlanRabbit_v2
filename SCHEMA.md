@@ -294,7 +294,7 @@ The name of a default is written only while the Defaults tab is open. IsDefault 
 
 ## ToolBag
 
-The tool owns the bag. CopyLinear copies every DefaultProperty row once for the new tool id. While Preference developer-mode is 1, a DefaultProperty add or edit writes that row onto every ToolBag that contains the label, a delete removes that label, and a rename writes the new label onto each bag that had the old label. That rename rewrites formula text in every ToolBag. A bag that does not contain the label does not gain or lose that row. While developer-mode is off, that push does not run. A new instance of a custom tool copies these rows once into GeometryBag. A later change to this bag does not change the instance. A custom tool reads, adds, edits, deletes, and renames inside this bag only. Rename rewrites formulas only in that tool's rows. DefaultProperty is not written. Formula text names labels. A label that starts with _ or ! is not added, edited, deleted, or renamed.
+The tool owns the bag. CopyLinear copies every DefaultProperty row once for the new tool id. ToolBag is keyed by label, so a label stored in more than one group makes that copy fail. While Preference developer-mode is 1, a DefaultProperty add or edit writes that row onto every ToolBag that contains the label, a delete removes that label, and a rename writes the new label onto each bag that had the old label. That rename rewrites formula text in every ToolBag. A bag that does not contain the label does not gain or lose that row. While developer-mode is off, that push does not run. A new instance of a custom tool copies these rows once into GeometryBag. A later change to this bag does not change the instance. A custom tool reads, adds, edits, deletes, and renames inside this bag only. Rename rewrites formulas only in that tool's rows. DefaultProperty is not written. Formula text names labels. A label that starts with _ or ! is not added, edited, deleted, or renamed.
 
 - ToolId TEXT NOT NULL
 - Label TEXT NOT NULL
@@ -370,11 +370,12 @@ The push reads Item.Id and Item.TemplateId. It writes ItemBag.ItemId, ItemBag.Pr
 
 ## DefaultProperty
 
-The default property set. Label is the key. The linear defaults are inserted when they are missing. A seeded linear label starts with _. A system primitive label starts with !. An ordinary catalog write does not change a label that starts with _ or !. That label is not added, deleted, or renamed. Other columns on that row can be written.
+The default property set. Group and Label are the key. A seeded linear label starts with _. A system primitive label starts with !. An ordinary catalog write does not change a label that starts with _ or !. That label is not added, deleted, or renamed. Other columns on that row can be written.
 
-The seeded rows are the system primitives !LinearTotal, !PointCount, and !SegmentCount. ValueType is number. Input is 0. Locked is 1. Formula, Unit, Units, InputCondition, and FormPlacement are empty. Formula text names labels. A new instance of the default tool copies each row once into GeometryBag. PropertyKey is Label. Value is Formula, or empty. While Preference developer-mode is off, a later change does not change that instance or any ToolBag, and a rename rewrites formula text in DefaultProperty only. While it is 1, an add, edit, delete, or rename is written to every ToolBag and every GeometryBag that contains the label. A rename writes the new label onto each bag that had the old label and rewrites formula text in DefaultProperty, every ToolBag, and every GeometryBag. A bag that does not contain the label does not gain or lose that row.
+When the table has no rows, and when import runs, every row is replaced from artifacts/default-properties.csv. The same label may appear in more than one group. The system primitives !LinearTotal, !PointCount, and !SegmentCount are in group _Takeoff Item. Their ValueType is Number. Input is 0. Locked is 1. Formula and Units are empty. Other seeded ValueTypes are Number for Qty, Cost, Markup, Price, Area, Length, and Count fields, and Text otherwise. Formula, Unit, Units, InputCondition, and FormPlacement are empty on a seeded row. Formula text names labels. A new instance of the default tool copies each row once into GeometryBag. PropertyKey is Label. Value is Formula, or empty. While Preference developer-mode is off, a later change does not change that instance or any ToolBag, and a rename rewrites formula text in DefaultProperty only. While it is 1, an add, edit, delete, or rename of a label that occurs once is written to every ToolBag and every GeometryBag that contains the label. A rename writes the new label onto each bag that had the old label and rewrites formula text in DefaultProperty, every ToolBag, and every GeometryBag. A bag that does not contain the label does not gain or lose that row. A label that occurs in more than one group is not pushed. While developer-mode is 1, the Developer tab shows the rows grouped by Group.
 
-- Label TEXT NOT NULL PRIMARY KEY
+- Group TEXT NOT NULL
+- Label TEXT NOT NULL
 - ValueType TEXT NOT NULL
 - Unit TEXT NOT NULL
 - Formula TEXT NOT NULL
@@ -384,3 +385,4 @@ The seeded rows are the system primitives !LinearTotal, !PointCount, and !Segmen
 - OrderIndex INTEGER NOT NULL
 - FormPlacement TEXT NOT NULL
 - Locked INTEGER NOT NULL
+- PRIMARY KEY (Group, Label)

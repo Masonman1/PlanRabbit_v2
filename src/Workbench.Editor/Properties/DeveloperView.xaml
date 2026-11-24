@@ -30,7 +30,19 @@
                   SelectionMode="Single"
                   SelectionUnit="FullRow"
                   BeginningEdit="LayerCellBeginning"
-                  CellEditEnding="LayerCellEnding">
+                  CellEditEnding="LayerCellEnding"
+                  VirtualizingPanel.IsVirtualizingWhenGrouping="True">
+            <DataGrid.GroupStyle>
+                <GroupStyle>
+                    <GroupStyle.HeaderTemplate>
+                        <DataTemplate>
+                            <TextBlock Margin="8,4,0,2"
+                                       FontWeight="Bold"
+                                       Text="{Binding Name}" />
+                        </DataTemplate>
+                    </GroupStyle.HeaderTemplate>
+                </GroupStyle>
+            </DataGrid.GroupStyle>
             <DataGrid.Columns>
                 <DataGridTextColumn Header="PropertyKey"
                                     Binding="{Binding PropertyKey, UpdateSourceTrigger=LostFocus}"

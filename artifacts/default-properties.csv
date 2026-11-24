@@ -1,0 +1,115 @@
+Group,Label,ValueType,Formula,Input,Units,OrderIndex,Locked
+_Item,Name,Text,,0,,0,0
+_Item,Description,Text,,0,,1,0
+_Item,Item #,Text,,0,,2,0
+_Item,Color,Text,,0,,3,0
+_Item,Form Layout,Text,,0,,4,0
+_Item,Cost Code,Text,,0,,5,0
+_Item,Division,Text,,0,,6,0
+_Item,SubDivision,Text,,0,,7,0
+_Item,Phase,Text,,0,,8,0
+_Item,Load,Text,,0,,9,0
+_Item,Zone,Text,,0,,10,0
+_Item,Location,Text,,0,,11,0
+_Item,Folder Path,Text,,0,,12,0
+_Item,Qty,Number,,0,,13,0
+_Item,Cost Each,Number,,0,,14,0
+_Item,Markup %,Number,,0,,15,0
+_Item,Cost Type,Text,,0,,16,0
+_Item,Cost Total,Number,,0,,17,0
+_Item,Markup Each,Number,,0,,18,0
+_Item,Markup Total,Number,,0,,19,0
+_Item,Price Each,Number,,0,,20,0
+_Item,Price Total,Number,,0,,21,0
+_Item,IsItem,Text,,0,,22,0
+_Item,ShowChildInputs,Text,,0,,23,0
+_Item,Default Properties View,Text,,0,,24,0
+_Takeoff Item,Takeoff,Number,,0,,0,0
+_Takeoff Item,Area,Number,,0,,1,0
+_Takeoff Item,Linear Total,Number,,0,,2,0
+_Takeoff Item,Segment Count,Number,,0,,3,0
+_Takeoff Item,Point Count,Number,,0,,4,0
+_Takeoff Item,Section Count,Number,,0,,5,0
+_Takeoff Item,Scale Units,Text,,0,,6,0
+_Takeoff Item,Default,Text,,0,,7,0
+_Takeoff Item,Fill Type,Text,,0,,8,0
+_Takeoff Item,Hatch,Text,,0,,9,0
+_Takeoff Item,Hatch Pattern,Text,,0,,10,0
+_Takeoff Item,Hatch Pattern Scale,Text,,0,,11,0
+_Takeoff Item,Hatch Pattern Color,Text,,0,,12,0
+_Takeoff Item,Texture,Text,,0,,13,0
+_Takeoff Item,Texture Image,Text,,0,,14,0
+_Takeoff Item,Colorize Texture,Text,,0,,15,0
+_Takeoff Item,Texture Width,Number,,0,,16,0
+_Takeoff Item,Texture Height,Number,,0,,17,0
+_Takeoff Item,DoubleClickAction,Text,,0,,18,0
+_Takeoff Item,DragDropAction,Text,,0,,19,0
+_Takeoff Item,LaunchAction,Text,,0,,20,0
+_Takeoff Item,AllowDragDropOnPage,Text,,0,,21,0
+_Takeoff Item,AllowDragDropOnTakeoffItem,Text,,0,,22,0
+_Takeoff Item,IsTakeoffItem,Text,,0,,23,0
+_Takeoff Item,Subitem Type,Text,,0,,24,0
+_Takeoff Item,!LinearTotal,Number,,0,,25,1
+_Takeoff Item,!PointCount,Number,,0,,26,1
+_Takeoff Item,!SegmentCount,Number,,0,,27,1
+_Line,Wall Area,Number,,0,,0,0
+_Line,Wall Height,Number,,0,,1,0
+_Line,# of Wall Sides,Number,,0,,2,0
+_Line,Width,Number,,0,,3,0
+_Line,Depth,Number,,0,,4,0
+_Line,Line Width,Number,,0,,5,0
+_Line,Line Side,Text,,0,,6,0
+_Line,Volume,Text,,0,,7,0
+_Line,IsLine,Text,,0,,8,0
+_Linear,IsLinear,Text,,0,,0,0
+_Linear,Transparency,Text,,0,,1,0
+_Area,Line Width,Number,,0,,0,0
+_Area,Depth,Number,,0,,1,0
+_Area,Volume,Text,,0,,2,0
+_Area,Wall Height,Number,,0,,3,0
+_Area,Wall Area,Number,,0,,4,0
+_Area,IsArea,Text,,0,,5,0
+_Area,Transparency,Text,,0,,6,0
+_Count,Symbol Type,Text,,0,,0,0
+_Count,Shape,Text,,0,,1,0
+_Count,Symbol Icon,Text,,0,,2,0
+_Count,Symbol Shape,Text,,0,,3,0
+_Count,Symbol Height,Number,,0,,4,0
+_Count,Symbol Width,Number,,0,,5,0
+_Count,Symbol Rotate,Text,,0,,6,0
+_Count,Scaled,Text,,0,,7,0
+_Count,Length,Number,,0,,8,0
+_Count,Width,Number,,0,,9,0
+_Count,IsCount,Text,,0,,10,0
+_Count,Transparency,Text,,0,,11,0
+_Assembly,DoubleClickAction,Text,,0,,0,0
+_Assembly,DragDropAction,Text,,0,,1,0
+_Assembly,LaunchAction,Text,,0,,2,0
+_Assembly,AllowDragDropOnDigitizer,Text,,0,,3,0
+_Assembly,SuppressInputOnDragDrop,Text,,0,,4,0
+_Assembly,IsAssembly,Text,,0,,5,0
+_Assembly,Area,Number,,0,,6,0
+_Assembly,Linear Total,Number,,0,,7,0
+_Assembly,Point Count,Number,,0,,8,0
+_Assembly,Segment Count,Number,,0,,9,0
+_Assembly,Section Count,Number,,0,,10,0
+_Assembly,SubItem Type,Text,,0,,11,0
+_Part,Area,Number,,0,,0,0
+_Part,Linear Total,Number,,0,,1,0
+_Part,Segment Count,Number,,0,,2,0
+_Part,Point Count,Number,,0,,3,0
+_Part,Section Count,Number,,0,,4,0
+_Part,DoubleClickAction,Text,,0,,5,0
+_Part,DragDropAction,Text,,0,,6,0
+_Part,LaunchAction,Text,,0,,7,0
+_Part,SuppressInputOnDragDrop,Text,,0,,8,0
+_Part,IsPart,Text,,0,,9,0
+_Part,SubItem Type,Text,,0,,10,0
+_Part,Tax1,Text,,0,,11,0
+_Part,Tax2,Text,,0,,12,0
+_Part,Taxable,Text,,0,,13,0
+_Part,Sales Tax 1,Text,,0,,14,0
+_Part,Sales Tax 2,Text,,0,,15,0
+_Job,Sales Tax 1,Text,,0,,0,0
+_Job,Sales Tax 2,Text,,0,,1,0
+_Job,Default Properties View,Text,,0,,2,0

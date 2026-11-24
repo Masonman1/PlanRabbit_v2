@@ -1,3 +1,4 @@
+using System.Collections;
 using System.ComponentModel;
 using System.Data.Common;
 using System.Globalization;
@@ -5,6 +6,7 @@ using System.IO;
 using System.Runtime.CompilerServices;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Data;
 using Workbench.Data;
 
 namespace Workbench.Editor;
@@ -42,7 +44,7 @@ public partial class DeveloperView
         if (LayerPropertyGrid.SelectedItem is not LayerRow row)
             return;
 
-        if (row.Locked || !Catalog(() => new AppCatalog().DeletePropertyRow(row.StoredKey)))
+        if (row.Locked || !Catalog(() => new AppCatalog().DeletePropertyRow(row.Group, row.StoredKey)))
         {
             Tell("This property cannot be deleted.");
             LoadLayerProperties(null);
@@ -117,7 +119,7 @@ public partial class DeveloperView
             row.Input = input.ToString(CultureInfo.InvariantCulture);
             row.OrderIndex = order.ToString(CultureInfo.InvariantCulture);
             var renamed = !string.Equals(edit.PropertyKey, row.PropertyKey, StringComparison.Ordinal);
-            var saved = Catalog(() => new AppCatalog().WritePropertyRow(edit.StoredKey, row.ToRecord()));
+            var saved = Catalog(() => new AppCatalog().WritePropertyRow(edit.StoredKey, row.ToRecord(), edit.Group));
             if (saved && renamed)
                 row.StoredKey = row.PropertyKey;
 
@@ -153,7 +155,10 @@ public partial class DeveloperView
             rows.Add(row);
         }
 
-        LayerPropertyGrid.ItemsSource = rows;
+        var view = new ListCollectionView(rows);
+        view.CustomSort = GroupOrder.Instance;
+        view.GroupDescriptions.Add(new PropertyGroupDescription(nameof(LayerRow.Group)));
+        LayerPropertyGrid.ItemsSource = view;
         if (selectKey is null)
             return;
 
@@ -223,7 +228,7 @@ public partial class DeveloperView
         _writingLayerProperty = true;
         try
         {
-            var saved = Catalog(() => new AppCatalog().WritePropertyRow(row.StoredKey, row.ToRecord()));
+            var saved = Catalog(() => new AppCatalog().WritePropertyRow(row.StoredKey, row.ToRecord(), row.Group));
             if (!saved)
                 row.Locked = !row.Locked;
         }
@@ -308,6 +313,58 @@ public partial class DeveloperView
         }
 
         return int.TryParse(source, NumberStyles.Integer, CultureInfo.InvariantCulture, out number);
+    }
+
+    private static readonly string[] Groups =
+    {
+        "_Item",
+        "_Takeoff Item",
+        "_Line",
+        "_Linear",
+        "_Area",
+        "_Count",
+        "_Assembly",
+        "_Part",
+        "_Job"
+    };
+
+    private sealed class GroupOrder : IComparer
+    {
+        public static readonly GroupOrder Instance = new();
+
+        public int Compare(object? left, object? right)
+        {
+            if (left is not LayerRow a || right is not LayerRow b)
+                return 0;
+
+            var rank = Rank(a.Group).CompareTo(Rank(b.Group));
+            if (rank != 0)
+                return rank;
+
+            var name = string.CompareOrdinal(a.Group, b.Group);
+            if (name != 0)
+                return name;
+
+            TryInt(a.OrderIndex, out var aOrder);
+            TryInt(b.OrderIndex, out var bOrder);
+            var order = aOrder.CompareTo(bOrder);
+            if (order != 0)
+                return order;
+
+            return string.CompareOrdinal(a.PropertyKey, b.PropertyKey);
+        }
+
+        private static int Rank(string? group)
+        {
+            var name = group ?? "";
+            for (var i = 0; i < Groups.Length; i++)
+            {
+                if (string.Equals(Groups[i], name, StringComparison.Ordinal))
+                    return i;
+            }
+
+            return Groups.Length;
+        }
     }
 
     private sealed class LayerSnapshot
@@ -461,6 +518,7 @@ public partial class DeveloperView
                 StoredKey = record.Label ?? "",
                 PropertyKey = record.Label ?? "",
                 ValueType = record.ValueType ?? "",
+                Group = record.Group ?? "",
                 Formula = record.Formula ?? "",
                 Input = record.Input.ToString(CultureInfo.InvariantCulture),
                 InputCondition = record.InputCondition ?? "",
@@ -477,6 +535,7 @@ public partial class DeveloperView
             TryInt(OrderIndex, out var order);
             return new PropertyRecord
             {
+                Group = Group ?? "",
                 Label = PropertyKey ?? "",
                 ValueType = ValueType ?? "",
                 Formula = Formula ?? "",
