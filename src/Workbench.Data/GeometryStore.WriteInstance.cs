@@ -278,4 +278,48 @@ public partial class GeometryStore
             "DELETE FROM GeometryBag WHERE PropertyKey = @PropertyKey",
             new { PropertyKey = label });
     }
+
+    internal void InsertBagForTypes(IReadOnlyList<string> types, string label, string formula)
+    {
+        if (types is null || types.Count == 0 || label is null)
+            return;
+
+        var accepted = new HashSet<string>(types, StringComparer.Ordinal);
+        using var connection = Open();
+        using var transaction = connection.BeginTransaction();
+        var instances = connection.Query<InstanceType>(
+            "SELECT Id, Type FROM GeometryInstance",
+            transaction: transaction);
+        foreach (var instance in instances)
+        {
+            if (string.IsNullOrEmpty(instance.Id))
+                continue;
+
+            if (!accepted.Contains(AppCatalog.CanonicalType(instance.Type)))
+                continue;
+
+            connection.Execute(
+                """
+                INSERT INTO GeometryBag (InstanceId, PropertyKey, Value)
+                VALUES (@InstanceId, @PropertyKey, @Value)
+                ON CONFLICT(InstanceId, PropertyKey) DO NOTHING
+                """,
+                new
+                {
+                    InstanceId = instance.Id,
+                    PropertyKey = label,
+                    Value = formula ?? ""
+                },
+                transaction);
+        }
+
+        transaction.Commit();
+    }
+
+    private sealed class InstanceType
+    {
+        public string? Id { get; set; }
+
+        public string? Type { get; set; }
+    }
 }

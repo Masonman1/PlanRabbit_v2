@@ -189,6 +189,32 @@ public partial class AppCatalog
         }
     }
 
+    private static readonly string[] KnownTypes =
+    {
+        "Linear", "Area", "Count", "Segment", "Assembly", "Part", "Job", "Item"
+    };
+
+    public static IReadOnlyList<string> TypesForGroup(string? group)
+    {
+        if (string.IsNullOrEmpty(group))
+            return Array.Empty<string>();
+
+        var types = new List<string>();
+        foreach (var type in KnownTypes)
+        {
+            foreach (var name in GroupsForType(type))
+            {
+                if (!string.Equals(name, group, StringComparison.Ordinal))
+                    continue;
+
+                types.Add(type);
+                break;
+            }
+        }
+
+        return types;
+    }
+
     private static void EnsureProperty(SqliteConnection connection)
     {
         if (JobSqlite.TableExists(connection, "DefaultProperty")
@@ -291,7 +317,7 @@ public partial class AppCatalog
         return records;
     }
 
-    public string? AddPropertyRow(string? label = null)
+    public string? AddPropertyRow(string? label = null, string? group = null)
     {
         if (_surface == SurfaceKind.Closed)
             return null;
@@ -304,6 +330,12 @@ public partial class AppCatalog
 
         using var connection = Open();
         using var transaction = connection.BeginTransaction();
+        if (_surface == SurfaceKind.Catalog && !DeveloperModeOn(connection, transaction))
+        {
+            transaction.Commit();
+            return null;
+        }
+
         var labels = connection.Query<string>(
             "SELECT Label FROM DefaultProperty",
             transaction: transaction).ToHashSet(StringComparer.Ordinal);
@@ -322,17 +354,20 @@ public partial class AppCatalog
             }
         }
 
+        var storedGroup = group ?? "";
         var inserted = connection.Execute(
             """
             INSERT INTO DefaultProperty (
                 "Group", Label, ValueType, Unit, Formula, Input,
                 InputCondition, Units, OrderIndex, FormPlacement, Locked)
-            VALUES ('', @Label, '', '', '', 0, '', '', 0, '', 0)
+            VALUES (@Group, @Label, '', '', '', 0, '', '', 0, '', 0)
             """,
-            new { Label = stored },
+            new { Group = storedGroup, Label = stored },
             transaction);
-        if (inserted == 1)
-            PushDefaultLabel(connection, transaction, "", stored);
+        if (inserted == 1 && _surface == SurfaceKind.Catalog)
+            PushDefaultAdd(connection, transaction, storedGroup, stored);
+        else if (inserted == 1)
+            PushDefaultLabel(connection, transaction, storedGroup, stored);
 
         transaction.Commit();
         return inserted == 1 ? stored : null;

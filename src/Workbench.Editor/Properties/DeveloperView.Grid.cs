@@ -24,16 +24,25 @@ public partial class DeveloperView
         if (!OpenForEdit())
             return;
 
+        var group = AddGroup();
         string? added = null;
         var saved = Catalog(() =>
         {
-            added = new AppCatalog().AddPropertyRow();
+            added = new AppCatalog().AddPropertyRow(null, group);
             return added is not null;
         });
         if (!saved || added is null)
             return;
 
         LoadLayerProperties(added);
+    }
+
+    private string AddGroup()
+    {
+        if (LayerPropertyGrid.SelectedItem is LayerRow selected && selected.Group.Length > 0)
+            return selected.Group;
+
+        return Groups[0];
     }
 
     private void DeleteLayerPropertyClick(object sender, RoutedEventArgs e)
