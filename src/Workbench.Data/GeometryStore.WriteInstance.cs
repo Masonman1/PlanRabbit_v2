@@ -35,7 +35,10 @@ public partial class GeometryStore
                     instance.Type
                 },
                 transaction);
-            var rows = new AppCatalog().ReadToolProperties(instance.ToolId);
+            var catalog = new AppCatalog();
+            var rows = catalog.CustomToolBag(instance.ToolId)
+                ? catalog.ReadToolProperties(instance.ToolId)
+                : catalog.ReadTypeProperties(instance.Type);
             if (instance.Bag is not null)
                 instance.Bag.Values.Clear();
 

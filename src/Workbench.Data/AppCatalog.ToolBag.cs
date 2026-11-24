@@ -34,6 +34,18 @@ public partial class AppCatalog
         if (string.IsNullOrEmpty(toolId))
             return;
 
+        var kind = connection.ExecuteScalar<string>(
+            """
+            SELECT Kind
+            FROM ToolTemplate
+            WHERE Id = @Id
+            """,
+            new { Id = toolId },
+            transaction);
+        var groups = GroupsForType(kind);
+        if (groups.Count == 0)
+            return;
+
         connection.Execute(
             """
             INSERT INTO ToolBag (
@@ -42,8 +54,9 @@ public partial class AppCatalog
             SELECT @ToolId, Label, ValueType, Unit, Formula, Input,
                 InputCondition, Units, OrderIndex, FormPlacement, Locked
             FROM DefaultProperty
+            WHERE "Group" IN @Groups
             """,
-            new { ToolId = toolId },
+            new { ToolId = toolId, Groups = groups },
             transaction);
     }
 
@@ -53,7 +66,14 @@ public partial class AppCatalog
         if (CustomTool(connection, null, toolId))
             return ReadBag(connection, toolId);
 
-        return ReadStored(connection);
+        var kind = connection.ExecuteScalar<string>(
+            """
+            SELECT Kind
+            FROM ToolTemplate
+            WHERE Id = @Id
+            """,
+            new { Id = toolId });
+        return QueryProperties(connection, GroupsForType(kind));
     }
 
     public bool CustomToolBag(string toolId)

@@ -115,6 +115,80 @@ public partial class AppCatalog
         _surfaceInstance = instance;
     }
 
+    private static readonly string[] LinearGroups = { "_Item", "_Takeoff Item", "_Line", "_Linear" };
+
+    private static readonly string[] AreaGroups = { "_Item", "_Takeoff Item", "_Area" };
+
+    private static readonly string[] CountGroups = { "_Item", "_Takeoff Item", "_Count" };
+
+    private static readonly string[] SegmentGroups = { "_Item", "_Takeoff Item", "_Line", "_Segment" };
+
+    private static readonly string[] AssemblyGroups = { "_Item", "_Assembly" };
+
+    private static readonly string[] PartGroups = { "_Item", "_Part" };
+
+    private static readonly string[] JobGroups = { "_Job" };
+
+    private static readonly string[] ItemGroups = { "_Item" };
+
+    public static string CanonicalType(string? type)
+    {
+        if (string.IsNullOrWhiteSpace(type))
+            return "";
+
+        var name = type.Trim();
+        if (string.Equals(name, "Linear", StringComparison.OrdinalIgnoreCase))
+            return "Linear";
+
+        if (string.Equals(name, "Area", StringComparison.OrdinalIgnoreCase))
+            return "Area";
+
+        if (string.Equals(name, "Count", StringComparison.OrdinalIgnoreCase))
+            return "Count";
+
+        if (string.Equals(name, "Segment", StringComparison.OrdinalIgnoreCase))
+            return "Segment";
+
+        if (string.Equals(name, "Assembly", StringComparison.OrdinalIgnoreCase))
+            return "Assembly";
+
+        if (string.Equals(name, "Part", StringComparison.OrdinalIgnoreCase))
+            return "Part";
+
+        if (string.Equals(name, "Job", StringComparison.OrdinalIgnoreCase))
+            return "Job";
+
+        if (string.Equals(name, "Item", StringComparison.OrdinalIgnoreCase))
+            return "Item";
+
+        return "";
+    }
+
+    public static IReadOnlyList<string> GroupsForType(string? type)
+    {
+        switch (CanonicalType(type))
+        {
+            case "Linear":
+                return LinearGroups;
+            case "Area":
+                return AreaGroups;
+            case "Count":
+                return CountGroups;
+            case "Segment":
+                return SegmentGroups;
+            case "Assembly":
+                return AssemblyGroups;
+            case "Part":
+                return PartGroups;
+            case "Job":
+                return JobGroups;
+            case "Item":
+                return ItemGroups;
+            default:
+                return Array.Empty<string>();
+        }
+    }
+
     private static void EnsureProperty(SqliteConnection connection)
     {
         if (JobSqlite.TableExists(connection, "DefaultProperty")
@@ -160,10 +234,26 @@ public partial class AppCatalog
         return ReadStored(connection);
     }
 
+    public IReadOnlyList<PropertyRecord> ReadTypeProperties(string? type)
+    {
+        using var connection = Open();
+        return QueryProperties(connection, GroupsForType(type));
+    }
+
     private static List<PropertyRecord> ReadStored(SqliteConnection connection)
     {
-        var rows = connection.Query<PropertyStored>(
-            """
+        return QueryProperties(connection, null);
+    }
+
+    private static List<PropertyRecord> QueryProperties(
+        SqliteConnection connection,
+        IReadOnlyList<string>? groups)
+    {
+        if (groups is not null && groups.Count == 0)
+            return new List<PropertyRecord>();
+
+        var filter = groups is null ? "" : """ WHERE "Group" IN @Groups""";
+        var sql = """
             SELECT "Group",
                    Label,
                    ValueType,
@@ -175,6 +265,8 @@ public partial class AppCatalog
                    FormPlacement,
                    Locked
             FROM DefaultProperty
+            """ + filter + """
+            
             ORDER BY CASE "Group"
                 WHEN '_Item' THEN 0
                 WHEN '_Takeoff Item' THEN 1
@@ -188,7 +280,10 @@ public partial class AppCatalog
                 ELSE 9 END,
                 OrderIndex,
                 Label
-            """);
+            """;
+        var rows = groups is null
+            ? connection.Query<PropertyStored>(sql)
+            : connection.Query<PropertyStored>(sql, new { Groups = groups });
         var records = new List<PropertyRecord>();
         foreach (var row in rows)
             records.Add(MapProperty(row));

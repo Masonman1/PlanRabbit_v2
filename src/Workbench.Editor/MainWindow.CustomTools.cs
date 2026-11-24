@@ -243,7 +243,8 @@ public partial class MainWindow
             ToolId = LinearToolList.IsDefault(tool) || string.IsNullOrEmpty(tool.Id)
                 ? LinearToolId
                 : tool.Id,
-            Name = instanceName
+            Name = instanceName,
+            Type = AppCatalog.CanonicalType(tool.Kind)
         };
         if (values.TryGetValue(AppCatalog.ScaffoldColor, out var color))
             instance.Color = color ?? "";

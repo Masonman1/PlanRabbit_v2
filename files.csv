@@ -6,9 +6,9 @@ src/Workbench.Data/AppCatalog.Items.cs,5,63,,ItemTemplate and ItemTemplateBag; a
 src/Workbench.Data/AppCatalog.Keys.cs,57,1644,PropertyKey,PropertyKey and Definition tables live in the app catalog; definitions are looked up not copied,1,AppCatalog
 src/Workbench.Data/AppCatalog.Open.cs,102,3660,Store,Default store is %LocalAppData%\PlanRabbit\Jobs; created on catalog open; cannot be removed,1,AppCatalog
 src/Workbench.Data/AppCatalog.Project.cs,29,751,ProjectTemplate,ProjectTemplate and ProjectTemplatePrice; New Job copies once; save pushes missing keys only,1,AppCatalog
-src/Workbench.Data/AppCatalog.Property.cs,834,24985,Property,,1,AppCatalog
+src/Workbench.Data/AppCatalog.Property.cs,929,28126,Property,,1,AppCatalog
 src/Workbench.Data/AppCatalog.Scaffold.cs,248,7605,PropertyKey,Seeds the five scaffolding property keys when missing,1,AppCatalog
-src/Workbench.Data/AppCatalog.ToolBag.cs,320,9902,ToolBag,,1,AppCatalog
+src/Workbench.Data/AppCatalog.ToolBag.cs,340,10503,ToolBag,,1,AppCatalog
 src/Workbench.Data/AppCatalog.cs,380,11618,Templates tab persistence,,1,AppCatalog
 src/Workbench.Data/AppPreference.Invert.cs,22,389,Invert preference,,1,
 src/Workbench.Data/AppPreference.Snap.cs,22,402,Preference,Snap on/off is a Preference key; missing or non-zero means on,1,
@@ -25,7 +25,7 @@ src/Workbench.Data/GeometryStore.LoadPage.cs,28,681,GeometrySection,Load all sec
 src/Workbench.Data/GeometryStore.Open.cs,20,505,,,1,GeometryStore
 src/Workbench.Data/GeometryStore.ReadSection.cs,51,1396,,,1,GeometryStore
 src/Workbench.Data/GeometryStore.Visibility.cs,134,4436,GeometryInstancePage visibility,,1,GeometryStore
-src/Workbench.Data/GeometryStore.WriteInstance.cs,278,9026,,,1,GeometryStore
+src/Workbench.Data/GeometryStore.WriteInstance.cs,281,9178,,,1,GeometryStore
 src/Workbench.Data/GeometryStore.WriteSection.cs,124,4029,GeometrySection,Write one finished section and create the instance plus bag if this is the first section,1,GeometryStore
 src/Workbench.Data/Ingest.BlankPage.cs,130,4542,,,1,Ingest
 src/Workbench.Data/Ingest.CopyPdf.cs,160,5272,Page,Source PDFs are copied into plans; content duplicates skipped; name collisions get _2 _3,1,Ingest
@@ -129,7 +129,7 @@ src/Workbench.Editor/List/ListArmInstance.cs,38,962,GeometryDraft,While Linear i
 src/Workbench.Editor/List/ListRowFormat.cs,250,8661,Page,Remove the runtime left-docked host. The page list stays in the upper left panel. The on-page item list fills the lower left panel. The vertical splitter divides the left column from the sheet. The horizontal splitter divides the two left panels,1,
 src/Workbench.Editor/List/MainWindow.PageList.cs,31,730,GeometrySection,Page list shows the instances that have a section on this page,1,MainWindow
 src/Workbench.Editor/List/MainWindow.PageListLength.cs,28,701,GeometrySection,Page-list length is the sum of that instance's sections on the open page,1,MainWindow
-src/Workbench.Editor/MainWindow.CustomTools.cs,271,7636,Custom tools,,1,MainWindow
+src/Workbench.Editor/MainWindow.CustomTools.cs,272,7692,Custom tools,,1,MainWindow
 src/Workbench.Editor/MainWindow.Overlay.cs,104,2742,Overlay,,1,MainWindow
 src/Workbench.Editor/MainWindow.PageBanner.cs,151,4121,Tool owner banner,,1,MainWindow
 src/Workbench.Editor/MainWindow.PageTree.Edit.cs,49,1120,,,1,MainWindow
