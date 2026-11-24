@@ -332,7 +332,7 @@ public partial class AppCatalog
             new { Label = stored },
             transaction);
         if (inserted == 1)
-            PushDefaultLabel(connection, transaction, stored);
+            PushDefaultLabel(connection, transaction, "", stored);
 
         transaction.Commit();
         return inserted == 1 ? stored : null;
@@ -438,13 +438,11 @@ public partial class AppCatalog
                 else
                     RewriteDefaultFormulas(connection, transaction, current, label);
 
-                if (LabelCount(connection, transaction, current) == 0
-                    && LabelCount(connection, transaction, label) == 1)
-                    PushDefaultRename(connection, transaction, current, label);
+                PushDefaultRename(connection, transaction, current, group, label);
             }
-            else if (LabelCount(connection, transaction, label) == 1)
+            else
             {
-                PushDefaultLabel(connection, transaction, label);
+                PushDefaultLabel(connection, transaction, group, label);
             }
         }
 
@@ -562,7 +560,7 @@ public partial class AppCatalog
             """,
             new { Group = group ?? "", Label = current },
             transaction);
-        if (deleted == 1 && LabelCount(connection, transaction, current) == 0)
+        if (deleted == 1)
             PushDefaultDelete(connection, transaction, current);
 
         transaction.Commit();
@@ -781,17 +779,6 @@ public partial class AppCatalog
         }
 
         return rows;
-    }
-
-    private static long LabelCount(
-        SqliteConnection connection,
-        SqliteTransaction transaction,
-        string label)
-    {
-        return connection.ExecuteScalar<long>(
-            "SELECT COUNT(*) FROM DefaultProperty WHERE Label = @Label",
-            new { Label = label },
-            transaction);
     }
 
     private static bool HasColumn(SqliteConnection connection, string table, string column)

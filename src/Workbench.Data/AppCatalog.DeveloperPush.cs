@@ -8,12 +8,13 @@ public partial class AppCatalog
     private void PushDefaultLabel(
         SqliteConnection connection,
         SqliteTransaction transaction,
+        string group,
         string label)
     {
         if (!DeveloperModeOn(connection, transaction))
             return;
 
-        var row = ReadDefaultRow(connection, transaction, label);
+        var row = ReadDefaultRow(connection, transaction, group, label);
         if (row is null)
             return;
 
@@ -25,6 +26,7 @@ public partial class AppCatalog
         SqliteConnection connection,
         SqliteTransaction transaction,
         string previous,
+        string group,
         string label)
     {
         if (!DeveloperModeOn(connection, transaction))
@@ -32,11 +34,11 @@ public partial class AppCatalog
 
         if (string.Equals(previous, label, StringComparison.Ordinal))
         {
-            PushDefaultLabel(connection, transaction, label);
+            PushDefaultLabel(connection, transaction, group, label);
             return;
         }
 
-        var row = ReadDefaultRow(connection, transaction, label);
+        var row = ReadDefaultRow(connection, transaction, group, label);
         if (row is null)
             return;
 
@@ -68,6 +70,7 @@ public partial class AppCatalog
     private static DefaultRow? ReadDefaultRow(
         SqliteConnection connection,
         SqliteTransaction transaction,
+        string group,
         string label)
     {
         return connection.QuerySingleOrDefault<DefaultRow>(
@@ -75,9 +78,9 @@ public partial class AppCatalog
             SELECT Label, ValueType, Unit, Formula, Input,
                    InputCondition, Units, OrderIndex, FormPlacement, Locked
             FROM DefaultProperty
-            WHERE Label = @Label
+            WHERE "Group" = @Group AND Label = @Label
             """,
-            new { Label = label },
+            new { Group = group, Label = label },
             transaction);
     }
 
