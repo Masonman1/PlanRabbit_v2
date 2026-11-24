@@ -1,4 +1,4 @@
-Last completed: AdvancedGroup seeded and system properties hardcoded
+Last completed: AdvancedGroup column visible and editable in Developer grid
 Next allowed: wait for Jim
-Files: artifacts/default-properties.csv, src/Workbench.Data/AppCatalog.Property.cs, src/Workbench.Data/AppCatalog.ToolBag.cs, src/Workbench.Data/GeometryStore.WriteInstance.cs, src/Workbench.Editor/Properties/DeveloperView.Grid.cs, src/Workbench.Editor/Properties/AdvancedTree.Columns.cs, src/Workbench.Editor/Properties/FormDialog.xaml.cs, SCHEMA.md, .ai/STATUS.md, .ai/HANDOFF.md, files.csv
+Files: src/Workbench.Editor/Properties/DeveloperView.xaml, src/Workbench.Editor/Properties/DeveloperView.Grid.cs, src/Workbench.Data/AppCatalog.Property.cs, files.csv, .ai/STATUS.md, .ai/HANDOFF.md
 Deviation: none

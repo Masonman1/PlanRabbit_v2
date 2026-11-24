@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Data.Common;
 using System.Globalization;
@@ -18,6 +19,8 @@ public partial class DeveloperView
     private bool _lockQueued;
 
     private LayerSnapshot? _layerEdit;
+
+    private readonly ObservableCollection<string> _advancedGroups = new();
 
     private void AddLayerPropertyClick(object sender, RoutedEventArgs e)
     {
@@ -163,6 +166,7 @@ public partial class DeveloperView
         var view = new ListCollectionView(rows);
         view.CustomSort = GroupOrder.Instance;
         view.GroupDescriptions.Add(new PropertyGroupDescription(nameof(LayerRow.Group)));
+        ShowAdvancedGroups(rows);
         LayerPropertyGrid.ItemsSource = view;
         if (selectKey is null)
             return;
@@ -294,7 +298,7 @@ public partial class DeveloperView
             MessageBox.Show(owner, text, "Developer");
     }
 
-    private static void FlushEditor(DataGridCellEditEndingEventArgs e)
+    private void FlushEditor(DataGridCellEditEndingEventArgs e)
     {
         var element = e.EditingElement as FrameworkElement ?? e.Column.GetCellContent(e.Row);
         switch (element)
@@ -305,7 +309,63 @@ public partial class DeveloperView
             case CheckBox box:
                 box.GetBindingExpression(CheckBox.IsCheckedProperty)?.UpdateSource();
                 break;
+            case ComboBox box:
+                KeepAdvancedGroup(box.Text ?? "");
+                if ((box.Text ?? "").Length == 0)
+                    box.SelectedItem = null;
+                else
+                    box.SelectedItem = box.Text;
+
+                box.GetBindingExpression(ComboBox.SelectedItemProperty)?.UpdateSource();
+                break;
         }
+    }
+
+    private void ShowAdvancedGroups(IReadOnlyList<LayerRow> rows)
+    {
+        var names = new List<string>();
+        var seen = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var row in rows)
+        {
+            var name = row.AdvancedGroup ?? "";
+            if (name.Length == 0 || !seen.Add(name))
+                continue;
+
+            names.Add(name);
+        }
+
+        names.Sort(StringComparer.Ordinal);
+        _advancedGroups.Clear();
+        foreach (var name in names)
+            _advancedGroups.Add(name);
+
+        foreach (var column in LayerPropertyGrid.Columns)
+        {
+            if (column is not DataGridComboBoxColumn combo)
+                continue;
+
+            if ((combo.Header as string) != "AdvancedGroup")
+                continue;
+
+            if (!ReferenceEquals(combo.ItemsSource, _advancedGroups))
+                combo.ItemsSource = _advancedGroups;
+
+            return;
+        }
+    }
+
+    private void KeepAdvancedGroup(string name)
+    {
+        if (name.Length == 0)
+            return;
+
+        for (var i = 0; i < _advancedGroups.Count; i++)
+        {
+            if (string.Equals(_advancedGroups[i], name, StringComparison.Ordinal))
+                return;
+        }
+
+        _advancedGroups.Add(name);
     }
 
     private static bool TryInt(string? text, out int number)
@@ -382,6 +442,8 @@ public partial class DeveloperView
 
         public string Group { get; private init; } = "";
 
+        public string AdvancedGroup { get; private init; } = "";
+
         public string Formula { get; private init; } = "";
 
         public string Input { get; private init; } = "";
@@ -404,6 +466,7 @@ public partial class DeveloperView
                 PropertyKey = row.PropertyKey,
                 ValueType = row.ValueType,
                 Group = row.Group,
+                AdvancedGroup = row.AdvancedGroup,
                 Formula = row.Formula,
                 Input = row.Input,
                 InputCondition = row.InputCondition,
@@ -420,6 +483,7 @@ public partial class DeveloperView
             row.PropertyKey = PropertyKey;
             row.ValueType = ValueType;
             row.Group = Group;
+            row.AdvancedGroup = AdvancedGroup;
             row.Formula = Formula;
             row.Input = Input;
             row.InputCondition = InputCondition;
@@ -437,6 +501,8 @@ public partial class DeveloperView
         private string _valueType = "";
 
         private string _group = "";
+
+        private string _advancedGroup = "";
 
         private string _formula = "";
 
@@ -472,6 +538,12 @@ public partial class DeveloperView
         {
             get => _group;
             set => Set(ref _group, value);
+        }
+
+        public string AdvancedGroup
+        {
+            get => _advancedGroup;
+            set => Set(ref _advancedGroup, value);
         }
 
         public string Formula
@@ -524,6 +596,7 @@ public partial class DeveloperView
                 PropertyKey = record.Label ?? "",
                 ValueType = record.ValueType ?? "",
                 Group = record.Group ?? "",
+                AdvancedGroup = record.AdvancedGroup ?? "",
                 Formula = record.Formula ?? "",
                 Input = record.Input.ToString(CultureInfo.InvariantCulture),
                 InputCondition = record.InputCondition ?? "",
@@ -541,6 +614,7 @@ public partial class DeveloperView
             return new PropertyRecord
             {
                 Group = Group ?? "",
+                AdvancedGroup = AdvancedGroup ?? "",
                 Label = PropertyKey ?? "",
                 ValueType = ValueType ?? "",
                 Formula = Formula ?? "",

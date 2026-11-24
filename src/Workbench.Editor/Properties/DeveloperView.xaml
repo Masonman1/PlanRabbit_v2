@@ -53,6 +53,16 @@
                 <DataGridTextColumn Header="Group"
                                     Binding="{Binding Group, UpdateSourceTrigger=LostFocus}"
                                     Width="Auto" />
+                <DataGridComboBoxColumn Header="AdvancedGroup"
+                                        SelectedItemBinding="{Binding AdvancedGroup, UpdateSourceTrigger=LostFocus}"
+                                        Width="Auto">
+                    <DataGridComboBoxColumn.EditingElementStyle>
+                        <Style TargetType="ComboBox">
+                            <Setter Property="IsEditable"
+                                    Value="True" />
+                        </Style>
+                    </DataGridComboBoxColumn.EditingElementStyle>
+                </DataGridComboBoxColumn>
                 <DataGridTextColumn Header="Formula"
                                     Binding="{Binding Formula, UpdateSourceTrigger=LostFocus}"
                                     Width="*" />

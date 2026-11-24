@@ -444,7 +444,8 @@ public partial class AppCatalog
                 Units = @Units,
                 OrderIndex = @OrderIndex,
                 FormPlacement = @FormPlacement,
-                Locked = @Locked
+                Locked = @Locked,
+                AdvancedGroup = @AdvancedGroup
             WHERE "Group" = @Prior AND Label = @Current
               AND (@Renamed = 0 OR Locked = 0)
             """,
@@ -462,6 +463,7 @@ public partial class AppCatalog
                 OrderIndex = row.OrderIndex,
                 FormPlacement = row.FormPlacement ?? "",
                 Locked = row.Locked ? 1 : 0,
+                AdvancedGroup = row.AdvancedGroup ?? "",
                 Renamed = renamed ? 1 : 0
             },
             transaction);
