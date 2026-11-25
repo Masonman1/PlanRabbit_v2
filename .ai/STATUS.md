@@ -1,4 +1,4 @@
-Last completed: Group change updates the view in place, no full reload
+Last completed: Group change moves one row, no full view refresh
 Next allowed: wait for Jim
-Files: src/Workbench.Editor/Properties/DeveloperView.Grid.cs, src/Workbench.Data/AppCatalog.Property.cs, src/Workbench.Data/AppCatalog.DeveloperPush.cs, .ai/STATUS.md, .ai/HANDOFF.md, files.csv
+Files: src/Workbench.Editor/Properties/DeveloperView.Grid.cs, .ai/STATUS.md, .ai/HANDOFF.md, files.csv
 Deviation: none

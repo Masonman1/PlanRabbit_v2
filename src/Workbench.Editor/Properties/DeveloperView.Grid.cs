@@ -163,7 +163,11 @@ public partial class DeveloperView
                     {
                         LayerPropertyGrid.CommitEdit(DataGridEditingUnit.Row, true);
                         if (LayerPropertyGrid.ItemsSource is ListCollectionView view)
-                            view.Refresh();
+                            PlaceRow(view, moved);
+
+                        LayerPropertyGrid.UpdateLayout();
+                        if (RowShown(moved))
+                            return;
 
                         LayerPropertyGrid.SelectedItem = moved;
                         LayerPropertyGrid.ScrollIntoView(moved);
@@ -176,6 +180,46 @@ public partial class DeveloperView
             _writingLayerProperty = false;
             _layerEdit = null;
         }
+    }
+
+    private static void PlaceRow(ListCollectionView view, LayerRow row)
+    {
+        if (view.IsEditingItem)
+            view.CommitEdit();
+
+        if (RowInGroup(view, row))
+            return;
+
+        view.EditItem(row);
+        view.CommitEdit();
+    }
+
+    private static bool RowInGroup(ListCollectionView view, LayerRow row)
+    {
+        if (view.Groups is null)
+            return false;
+
+        foreach (var entry in view.Groups)
+        {
+            if (entry is not CollectionViewGroup group || !group.Items.Contains(row))
+                continue;
+
+            return string.Equals(group.Name as string, row.Group, StringComparison.Ordinal);
+        }
+
+        return false;
+    }
+
+    private bool RowShown(LayerRow row)
+    {
+        if (LayerPropertyGrid.ItemContainerGenerator.ContainerFromItem(row) is not FrameworkElement element)
+            return false;
+
+        if (!element.IsVisible || element.ActualHeight <= 0 || !LayerPropertyGrid.IsAncestorOf(element))
+            return false;
+
+        var top = element.TransformToAncestor(LayerPropertyGrid).Transform(new Point(0, 0)).Y;
+        return top < LayerPropertyGrid.ActualHeight && top + element.ActualHeight > 0;
     }
 
     private void LoadLayerProperties(string? selectKey)

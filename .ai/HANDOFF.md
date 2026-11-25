@@ -266,6 +266,6 @@ A Linear form reads `DefaultProperty`. A new instance reads `DefaultProperty` wh
 
 ## Packet
 
-- On a Group change in the Developer grid, write the single DefaultProperty row and move that one row inside the existing ListCollectionView. Do not do a full LoadLayerProperties rebuild. The ToolBag cascade runs on a background thread after that write. No compatibility layer.
-- Files: src/Workbench.Editor/Properties/DeveloperView.Grid.cs, src/Workbench.Data/AppCatalog.Property.cs, src/Workbench.Data/AppCatalog.DeveloperPush.cs, .ai/STATUS.md, .ai/HANDOFF.md, files.csv
+- On a Group change, move only that row inside the existing ListCollectionView. Do not call view.Refresh(). Do not re-select or scroll unless the row is no longer visible. No compatibility layer.
+- Files: src/Workbench.Editor/Properties/DeveloperView.Grid.cs, .ai/STATUS.md, .ai/HANDOFF.md, files.csv
 - Deviation: none
