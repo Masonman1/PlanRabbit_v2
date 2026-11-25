@@ -266,6 +266,6 @@ A Linear form reads `DefaultProperty`. A new instance reads `DefaultProperty` wh
 
 ## Packet
 
-- A Group change writes the one DefaultProperty row without a full catalog open. The schema and seed path does not run on this write. No compatibility layer.
-- Files: src/Workbench.Data/AppCatalog.Property.cs, .ai/STATUS.md, .ai/HANDOFF.md, files.csv
+- The ToolBag cascade cannot block a UI-thread catalog open. The cascade uses its own connection with a short busy timeout. No compatibility layer.
+- Files: src/Workbench.Data/AppCatalog.DeveloperPush.cs, .ai/STATUS.md, .ai/HANDOFF.md, files.csv
 - Deviation: none

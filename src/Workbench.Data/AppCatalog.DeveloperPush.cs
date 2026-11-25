@@ -16,7 +16,7 @@ public partial class AppCatalog
             {
                 try
                 {
-                    using var connection = Open();
+                    using var connection = OpenToolCascade();
                     using var transaction = connection.BeginTransaction();
                     if (renamed)
                         PushDefaultRename(connection, transaction, previous, group, label);
@@ -34,6 +34,29 @@ public partial class AppCatalog
                 }
             }
         });
+    }
+
+    private SqliteConnection OpenToolCascade()
+    {
+        var builder = new SqliteConnectionStringBuilder
+        {
+            DataSource = _databasePath,
+            Mode = SqliteOpenMode.ReadWrite,
+            ForeignKeys = true,
+            Pooling = false,
+            DefaultTimeout = 1
+        };
+        var connection = new SqliteConnection(builder.ConnectionString);
+        try
+        {
+            connection.Open();
+            return connection;
+        }
+        catch
+        {
+            connection.Dispose();
+            throw;
+        }
     }
 
     private void PushDefaultAdd(
