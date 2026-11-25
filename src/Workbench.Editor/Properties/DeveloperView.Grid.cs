@@ -24,11 +24,13 @@ public partial class DeveloperView
 
     private void AddLayerPropertyClick(object sender, RoutedEventArgs e)
     {
-        var group = AddGroup();
+        if (!AskProperty(out var name, out var group))
+            return;
+
         string? added = null;
         var saved = Catalog(() =>
         {
-            added = new AppCatalog().AddPropertyRow(null, group, catalog: true);
+            added = new AppCatalog().AddPropertyRow(name, group, catalog: true);
             return added is not null;
         });
         if (!saved || added is null)
@@ -37,12 +39,89 @@ public partial class DeveloperView
         LoadLayerProperties(added);
     }
 
-    private string AddGroup()
+    private bool AskProperty(out string name, out string group)
     {
-        if (LayerPropertyGrid.SelectedItem is LayerRow selected && selected.Group.Length > 0)
-            return selected.Group;
+        name = "";
+        group = "";
+        var nameCaption = new TextBlock
+        {
+            Text = "Name",
+            Margin = new Thickness(12, 12, 12, 0)
+        };
+        var nameBox = new TextBox
+        {
+            MinWidth = 280,
+            Margin = new Thickness(12, 8, 12, 0)
+        };
+        var groupCaption = new TextBlock
+        {
+            Text = "Group",
+            Margin = new Thickness(12, 12, 12, 0)
+        };
+        var groupBox = new ComboBox
+        {
+            MinWidth = 280,
+            Margin = new Thickness(12, 8, 12, 12),
+            ItemsSource = Groups
+        };
+        var accept = new Button
+        {
+            Content = "OK",
+            Width = 72,
+            Margin = new Thickness(0, 0, 8, 0),
+            IsDefault = true
+        };
+        var cancel = new Button
+        {
+            Content = "Cancel",
+            Width = 72,
+            IsCancel = true
+        };
+        var buttons = new StackPanel
+        {
+            Orientation = Orientation.Horizontal,
+            HorizontalAlignment = HorizontalAlignment.Right,
+            Margin = new Thickness(12, 0, 12, 12)
+        };
+        buttons.Children.Add(accept);
+        buttons.Children.Add(cancel);
+        var panel = new StackPanel();
+        panel.Children.Add(nameCaption);
+        panel.Children.Add(nameBox);
+        panel.Children.Add(groupCaption);
+        panel.Children.Add(groupBox);
+        panel.Children.Add(buttons);
+        var dialog = new Window
+        {
+            Title = "Add",
+            Content = panel,
+            SizeToContent = SizeToContent.WidthAndHeight,
+            WindowStartupLocation = WindowStartupLocation.CenterOwner,
+            ResizeMode = ResizeMode.NoResize,
+            ShowInTaskbar = false
+        };
+        var owner = Window.GetWindow(this);
+        if (owner is not null)
+            dialog.Owner = owner;
 
-        return Groups[0];
+        var entered = "";
+        var selected = "";
+        accept.Click += (_, _) =>
+        {
+            if (groupBox.SelectedItem is not string picked)
+                return;
+
+            entered = nameBox.Text ?? "";
+            selected = picked;
+            dialog.DialogResult = true;
+        };
+        dialog.Loaded += (_, _) => nameBox.Focus();
+        if (dialog.ShowDialog() != true)
+            return false;
+
+        name = entered;
+        group = selected;
+        return true;
     }
 
     private void DeleteLayerPropertyClick(object sender, RoutedEventArgs e)
