@@ -21,28 +21,27 @@
                     Content="Import"
                     Click="ImportLayerPropertiesClick" />
         </StackPanel>
-        <syncfusion:SfDataGrid x:Name="LayerPropertyGrid"
-                               Grid.Row="1"
-                               AllowDraggingRows="True"
-                               AllowDrop="True"
-                               AllowDraggingColumns="False"
-                               AllowEditing="True"
-                               AllowSorting="False"
-                               AllowGrouping="True"
-                               AutoExpandGroups="True"
-                               AutoGenerateColumns="False"
-                               ColumnSizer="Star"
-                               GroupCaptionTextFormat="{}{Key}"
-                               LiveDataUpdateMode="AllowDataShaping"
-                               SelectionMode="Single"
-                               SelectionUnit="Cell"
-                               ShowGroupDropArea="False"
-                               CurrentCellBeginEdit="LayerCellBeginning"
-                               CurrentCellEndEdit="LayerCellEnding">
-            <syncfusion:SfDataGrid.GroupColumnDescriptions>
+        <local:PropertyGrid x:Name="LayerPropertyGrid"
+                            Grid.Row="1"
+                            AllowDraggingRows="True"
+                            AllowDrop="True"
+                            AllowDraggingColumns="False"
+                            AllowEditing="True"
+                            AllowSorting="False"
+                            AllowGrouping="True"
+                            AutoExpandGroups="True"
+                            AutoGenerateColumns="False"
+                            ColumnSizer="Star"
+                            GroupCaptionTextFormat="{}{Key}"
+                            LiveDataUpdateMode="AllowDataShaping"
+                            SelectionMode="Single"
+                            SelectionUnit="Cell"
+                            ShowGroupDropArea="False"
+                            CurrentCellBeginEdit="LayerCellBeginning">
+            <local:PropertyGrid.GroupColumnDescriptions>
                 <syncfusion:GroupColumnDescription ColumnName="Group" />
-            </syncfusion:SfDataGrid.GroupColumnDescriptions>
-            <syncfusion:SfDataGrid.Columns>
+            </local:PropertyGrid.GroupColumnDescriptions>
+            <local:PropertyGrid.Columns>
                 <syncfusion:GridTextColumn HeaderText="PropertyKey"
                                            MappingName="PropertyKey"
                                            ColumnSizer="Star"
@@ -90,7 +89,7 @@
                                            MappingName="FormPlacement"
                                            ColumnSizer="Auto"
                                            AllowSorting="False" />
-            </syncfusion:SfDataGrid.Columns>
-        </syncfusion:SfDataGrid>
+            </local:PropertyGrid.Columns>
+        </local:PropertyGrid>
     </Grid>
 </UserControl>

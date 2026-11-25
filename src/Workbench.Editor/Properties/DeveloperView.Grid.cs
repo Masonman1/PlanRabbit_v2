@@ -39,6 +39,7 @@ public partial class DeveloperView
         if (LayerPropertyGrid.GroupColumnDescriptions.Count > 0)
             LayerPropertyGrid.GroupColumnDescriptions[0].Comparer = GroupRanks;
 
+        LayerPropertyGrid.CellCommitted += LayerCellEnding;
         LayerPropertyGrid.RowDragDropController.Drop += LayerRowDrop;
     }
 
@@ -370,7 +371,7 @@ public partial class DeveloperView
         _layerEdit = LayerSnapshot.Capture(row);
     }
 
-    private void LayerCellEnding(object sender, CurrentCellEndEditEventArgs e)
+    private void LayerCellEnding(object? sender, CurrentCellEndEditEventArgs e)
     {
         if (_writingLayerProperty)
             return;
