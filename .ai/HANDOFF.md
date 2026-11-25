@@ -266,6 +266,6 @@ A Linear form reads `DefaultProperty`. A new instance reads `DefaultProperty` wh
 
 ## Packet
 
-- The Group cell in the Developer grid is a dropdown of the known groups. New group names are not allowed from the cell. No compatibility layer.
-- Files: src/Workbench.Editor/Properties/DeveloperView.xaml, src/Workbench.Editor/Properties/DeveloperView.Grid.cs, SCHEMA.md, .ai/STATUS.md, .ai/HANDOFF.md, files.csv
+- After a Group change in the Developer grid, the row moves to the new group as soon as the cell commits. No later selection is required. No compatibility layer.
+- Files: src/Workbench.Editor/Properties/DeveloperView.Grid.cs, .ai/STATUS.md, .ai/HANDOFF.md, files.csv
 - Deviation: none

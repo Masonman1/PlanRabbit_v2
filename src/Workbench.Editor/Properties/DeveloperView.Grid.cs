@@ -160,8 +160,12 @@ public partial class DeveloperView
                 var selectKey = row.StoredKey;
                 // The grid rejects a new item source while this cell edit is still open.
                 Dispatcher.BeginInvoke(
-                    new Action(() => LoadLayerProperties(selectKey)),
-                    System.Windows.Threading.DispatcherPriority.Background);
+                    new Action(() =>
+                    {
+                        LayerPropertyGrid.CommitEdit(DataGridEditingUnit.Row, true);
+                        LoadLayerProperties(selectKey);
+                    }),
+                    System.Windows.Threading.DispatcherPriority.Loaded);
             }
         }
         finally

@@ -1,4 +1,4 @@
-Last completed: Developer Group cell is a dropdown of known groups
+Last completed: Developer Group change moves the row on cell commit
 Next allowed: wait for Jim
-Files: src/Workbench.Editor/Properties/DeveloperView.xaml, src/Workbench.Editor/Properties/DeveloperView.Grid.cs, SCHEMA.md, .ai/STATUS.md, .ai/HANDOFF.md, files.csv
+Files: src/Workbench.Editor/Properties/DeveloperView.Grid.cs, .ai/STATUS.md, .ai/HANDOFF.md, files.csv
 Deviation: none
