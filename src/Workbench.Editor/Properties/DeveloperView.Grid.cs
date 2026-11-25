@@ -56,7 +56,7 @@ public partial class DeveloperView
         if (LayerPropertyGrid.SelectedItem is not LayerRow row)
             return;
 
-        if (row.Locked || !Catalog(() => new AppCatalog().DeletePropertyRow(row.Group, row.StoredKey)))
+        if (SystemRow(row) || row.Locked || !Catalog(() => new AppCatalog().DeletePropertyRow(row.Group, row.StoredKey)))
         {
             Tell("This property cannot be deleted.");
             LoadLayerProperties(null);
@@ -69,6 +69,12 @@ public partial class DeveloperView
     private void LayerCellBeginning(object sender, DataGridBeginningEditEventArgs e)
     {
         if (!DeveloperEdits() || e.Row.Item is not LayerRow row)
+        {
+            e.Cancel = true;
+            return;
+        }
+
+        if (SystemRow(row))
         {
             e.Cancel = true;
             return;
@@ -111,6 +117,14 @@ public partial class DeveloperView
         var edit = _layerEdit;
         if (edit is null)
             return;
+
+        if (SystemRow(row))
+        {
+            edit.Restore(row);
+            e.Cancel = true;
+            _layerEdit = null;
+            return;
+        }
 
         _writingLayerProperty = true;
         try
@@ -163,6 +177,13 @@ public partial class DeveloperView
             rows.Add(row);
         }
 
+        if (DeveloperEdits())
+        {
+            AddSystemPrimitive(rows, "!LinearTotal", "25");
+            AddSystemPrimitive(rows, "!PointCount", "26");
+            AddSystemPrimitive(rows, "!SegmentCount", "27");
+        }
+
         var view = new ListCollectionView(rows);
         view.CustomSort = GroupOrder.Instance;
         view.GroupDescriptions.Add(new PropertyGroupDescription(nameof(LayerRow.Group)));
@@ -180,6 +201,33 @@ public partial class DeveloperView
             LayerPropertyGrid.ScrollIntoView(row);
             return;
         }
+    }
+
+    private void AddSystemPrimitive(List<LayerRow> rows, string key, string order)
+    {
+        foreach (var row in rows)
+        {
+            if (string.Equals(row.StoredKey, key, StringComparison.Ordinal))
+                return;
+        }
+
+        var primitive = new LayerRow
+        {
+            StoredKey = key,
+            PropertyKey = key,
+            ValueType = "Number",
+            Group = "_Takeoff Item",
+            AdvancedGroup = "Takeoff Data",
+            Locked = true,
+            OrderIndex = order
+        };
+        primitive.PropertyChanged += RowChanged;
+        rows.Add(primitive);
+    }
+
+    private static bool SystemRow(LayerRow row)
+    {
+        return row.StoredKey.StartsWith("!", StringComparison.Ordinal);
     }
 
     private static IReadOnlyList<PropertyRecord> ReadRows()
@@ -226,6 +274,14 @@ public partial class DeveloperView
 
     private void SaveLocked(LayerRow row)
     {
+        if (SystemRow(row))
+        {
+            _writingLayerProperty = true;
+            row.Locked = !row.Locked;
+            _writingLayerProperty = false;
+            return;
+        }
+
         if (!DeveloperEdits())
         {
             _writingLayerProperty = true;
