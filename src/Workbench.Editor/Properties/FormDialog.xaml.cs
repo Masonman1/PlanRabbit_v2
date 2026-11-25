@@ -1,4 +1,5 @@
 using System.Data.Common;
+using System.Globalization;
 using System.IO;
 using System.Runtime.InteropServices;
 using System.Windows;
@@ -164,6 +165,40 @@ public partial class FormDialog : Window
 
             _values[label] = pair.Value ?? "";
         }
+
+        if (_kind != FormBagKind.ExistingInstance)
+            return;
+
+        var takeoff = false;
+        foreach (var group in AppCatalog.GroupsForType(instance.Type))
+        {
+            if (!string.Equals(group, "_Takeoff Item", StringComparison.Ordinal))
+                continue;
+
+            takeoff = true;
+            break;
+        }
+
+        if (!takeoff)
+            return;
+
+        foreach (var label in new[] { "!LinearTotal", "!PointCount", "!SegmentCount" })
+        {
+            var present = false;
+            foreach (var row in shown)
+            {
+                if (!string.Equals(row.Key, label, StringComparison.Ordinal))
+                    continue;
+
+                present = true;
+                break;
+            }
+
+            if (!present)
+                shown.Add(Field(label, "Number"));
+
+            _values[label] = InstancePrimitives.Value(label).ToString(CultureInfo.InvariantCulture);
+        }
     }
 
     private void ReadRecords(List<PropertyKey> shown, IReadOnlyList<PropertyRecord> rows)
@@ -296,6 +331,7 @@ public partial class FormDialog : Window
             WriteToolFormulas();
 
         _values.Remove(AppCatalog.ScaffoldTakeoff);
+        DropComputed();
         DialogResult = true;
     }
 
@@ -385,6 +421,7 @@ public partial class FormDialog : Window
         {
             if (ColumnKey(row.Key)
                 || string.Equals(row.Key, AppCatalog.ScaffoldTakeoff, StringComparison.Ordinal)
+                || row.Key.StartsWith("!", StringComparison.Ordinal)
                 || !_values.TryGetValue(row.Key, out var text))
                 continue;
 
@@ -414,11 +451,27 @@ public partial class FormDialog : Window
             if (string.Equals(pair.Key, AppCatalog.ScaffoldTakeoff, StringComparison.Ordinal))
                 continue;
 
+            if (pair.Key.StartsWith("!", StringComparison.Ordinal))
+                continue;
+
             if (BoolField.Owns(pair.Value))
                 Write(pair.Key, BoolField.Read(pair.Value));
             else if (pair.Value is TextBox text)
                 Write(pair.Key, text.Text ?? "");
         }
+    }
+
+    private void DropComputed()
+    {
+        var drop = new List<string>();
+        foreach (var key in _values.Keys)
+        {
+            if (key.StartsWith("!", StringComparison.Ordinal))
+                drop.Add(key);
+        }
+
+        foreach (var key in drop)
+            _values.Remove(key);
     }
 
     private string Read(string key)

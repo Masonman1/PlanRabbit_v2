@@ -56,12 +56,6 @@ public partial class GeometryStore
                 writing.Add(new BagWrite { Label = label, Value = row.Formula ?? "" });
             }
 
-            if (TakeoffType(instance.Type))
-            {
-                foreach (var label in SystemPrimitives)
-                    writing.Add(new BagWrite { Label = label, Value = "" });
-            }
-
             foreach (var row in writing)
             {
                 if (instance.Bag is not null)
@@ -103,6 +97,9 @@ public partial class GeometryStore
             {
                 foreach (var entry in instance.Bag.Values)
                 {
+                    if (SystemPrimitive(entry.Key))
+                        continue;
+
                     connection.Execute(
                         """
                         INSERT INTO GeometryBag (InstanceId, PropertyKey, Value)
@@ -340,17 +337,6 @@ public partial class GeometryStore
         foreach (var name in SystemPrimitives)
         {
             if (string.Equals(name, label, StringComparison.Ordinal))
-                return true;
-        }
-
-        return false;
-    }
-
-    private static bool TakeoffType(string? type)
-    {
-        foreach (var group in AppCatalog.GroupsForType(type))
-        {
-            if (string.Equals(group, "_Takeoff Item", StringComparison.Ordinal))
                 return true;
         }
 
