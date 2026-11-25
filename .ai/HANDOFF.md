@@ -266,6 +266,6 @@ A Linear form reads `DefaultProperty`. A new instance reads `DefaultProperty` wh
 
 ## Packet
 
-- The Developer tab is always available and always editable. The developer-mode preference and the checks that gated the tab or the writes are removed. No compatibility layer.
-- Files: src/Workbench.Editor/Properties/DeveloperView.Grid.cs, src/Workbench.Data/AppCatalog.Property.cs, src/Workbench.Data/AppCatalog.DeveloperPush.cs, src/Workbench.Data/AppPreference.cs, src/Workbench.Editor/MainWindow.xaml, src/Workbench.Editor/MainWindow.xaml.cs, SCHEMA.md, files.csv, .ai/STATUS.md, .ai/HANDOFF.md
+- Add the permanent pre-packet file list rule to AGENTS.md.
+- Files: AGENTS.md, .ai/STATUS.md, .ai/HANDOFF.md
 - Deviation: none

@@ -14,6 +14,16 @@ If Build cannot complete the packet exactly as written without touching a file o
 The report contains only: the exact instruction it cannot satisfy, the file or type it needs that is not allowed, and the one-sentence reason that file is required.
 No suggested fix, no alternative design.
 
+## Packet file list
+
+Before writing a packet, search the current committed tree for every symbol the change will touch (method names, class names, preference keys, XAML element names, and any other identifier the change must alter).
+
+Every file that contains one of those symbols is listed in the Allowed files section.
+
+If the search returns incomplete or empty results, do not write the packet. Say what could not be found and stop.
+
+Do not write a packet from STATUS.md, HANDOFF.md, or earlier reads alone.
+
 A packet no longer needs an outline row. The Goal line is the concern.
 Every packet refreshes files.csv from src/, skips bin/ and obj/, and sets Concerns and Partial on every file it creates or changes. The header stays Path,Lines,Size,Owns,Job,Concerns,Partial. One row per file under src/ outside bin/ and obj/. Each file is listed once. Lines is the line count of that file. Size is the file size in bytes. A deleted file is absent. Rows are sorted by path. Owns and Job stay on a path that remains. Concerns and Partial stay on a path the packet does not change. A new file's Owns cell is filled in the packet that creates it. Job may stay empty. Concerns is the number of concerns in that file. Partial names each of MainWindow, SlotTreeView, SheetView, AppCatalog, GeometryStore, JobStore, PageStore, and Ingest that the file is part of, in that order, separated by a semicolon, and is empty when the file is part of none of them. A future packet cannot put build output back in the inventory.
 
