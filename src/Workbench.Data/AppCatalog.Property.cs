@@ -185,6 +185,53 @@ public partial class AppCatalog
         }
 
         EnsureToolBag(connection);
+        CorrectAdvancedGroups(connection);
+    }
+
+    private static void CorrectAdvancedGroups(SqliteConnection connection)
+    {
+        var path = FindDefaultPropertiesCsv();
+        if (path is null)
+            return;
+
+        var rows = ReadDefaultCsv(path);
+        using var transaction = connection.BeginTransaction();
+        var cascaded = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var row in rows)
+        {
+            var label = row.Label ?? "";
+            var group = row.Group ?? "";
+            if (label.Length == 0 || group.Length == 0)
+                continue;
+
+            var advanced = row.AdvancedGroup ?? "";
+            var updated = connection.Execute(
+                """
+                UPDATE DefaultProperty
+                SET AdvancedGroup = @AdvancedGroup
+                WHERE Label = @Label AND AdvancedGroup <> @AdvancedGroup
+                """,
+                new { Label = label, AdvancedGroup = advanced },
+                transaction);
+            if (updated == 0 || !cascaded.Add(label))
+                continue;
+
+            var storedGroup = connection.ExecuteScalar<string>(
+                """
+                SELECT "Group"
+                FROM DefaultProperty
+                WHERE Label = @Label
+                LIMIT 1
+                """,
+                new { Label = label },
+                transaction);
+            if (string.IsNullOrEmpty(storedGroup))
+                continue;
+
+            PushDefaultLabel(connection, transaction, storedGroup, label);
+        }
+
+        transaction.Commit();
     }
 
     public IReadOnlyList<PropertyRecord> ReadDefaultProperties()

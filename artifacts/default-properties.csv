@@ -2,27 +2,27 @@ Group,Label,ValueType,Formula,Input,Units,OrderIndex,Locked,AdvancedGroup
 _Item,Name,Text,,0,,0,0,Item
 _Item,Description,Text,,0,,1,0,Item
 _Item,Item #,Text,,0,,2,0,Item
-_Item,Color,Text,,0,,3,0,Item
-_Item,Form Layout,Text,,0,,4,0,Item
-_Item,Cost Code,Text,,0,,5,0,Item
-_Item,Division,Text,,0,,6,0,Item
-_Item,SubDivision,Text,,0,,7,0,Item
-_Item,Phase,Text,,0,,8,0,Item
-_Item,Load,Text,,0,,9,0,Item
-_Item,Zone,Text,,0,,10,0,Item
-_Item,Location,Text,,0,,11,0,Item
-_Item,Folder Path,Text,,0,,12,0,Item
-_Item,Qty,Number,,0,,13,0,Item
-_Item,Cost Each,Number,,0,,14,0,Item
-_Item,Markup %,Number,,0,,15,0,Item
-_Item,Cost Type,Text,,0,,16,0,Item
-_Item,Cost Total,Number,,0,,17,0,Item
-_Item,Markup Each,Number,,0,,18,0,Item
-_Item,Markup Total,Number,,0,,19,0,Item
-_Item,Price Each,Number,,0,,20,0,Item
-_Item,Price Total,Number,,0,,21,0,Item
-_Item,IsItem,Text,,0,,22,0,Item
-_Item,ShowChildInputs,Text,,0,,23,0,Item
+_Item,Color,Text,,0,,3,0,Fill
+_Item,Form Layout,Text,,0,,4,0,Other
+_Item,Cost Code,Text,,0,,5,0,Work Breakdown Structure
+_Item,Division,Text,,0,,6,0,Work Breakdown Structure
+_Item,SubDivision,Text,,0,,7,0,Work Breakdown Structure
+_Item,Phase,Text,,0,,8,0,Work Breakdown Structure
+_Item,Load,Text,,0,,9,0,Work Breakdown Structure
+_Item,Zone,Text,,0,,10,0,Work Breakdown Structure
+_Item,Location,Text,,0,,11,0,Work Breakdown Structure
+_Item,Folder Path,Text,,0,,12,0,Work Breakdown Structure
+_Item,Qty,Number,,0,,13,0,Estimating
+_Item,Cost Each,Number,,0,,14,0,Estimating
+_Item,Markup %,Number,,0,,15,0,Estimating
+_Item,Cost Type,Text,,0,,16,0,Estimating
+_Item,Cost Total,Number,,0,,17,0,Estimating
+_Item,Markup Each,Number,,0,,18,0,Estimating
+_Item,Markup Total,Number,,0,,19,0,Estimating
+_Item,Price Each,Number,,0,,20,0,Estimating
+_Item,Price Total,Number,,0,,21,0,Estimating
+_Item,IsItem,Text,,0,,22,0,Other
+_Item,ShowChildInputs,Text,,0,,23,0,Other
 _Item,Default Properties View,Text,,0,,24,0,Item
 _Takeoff Item,Takeoff,Number,,0,,0,0,Takeoff Data
 _Takeoff Item,Area,Number,,0,,1,0,Takeoff Data
@@ -32,84 +32,84 @@ _Takeoff Item,Point Count,Number,,0,,4,0,Takeoff Data
 _Takeoff Item,Section Count,Number,,0,,5,0,Takeoff Data
 _Takeoff Item,Scale Units,Text,,0,,6,0,Takeoff Data
 _Takeoff Item,Default,Text,,0,,7,0,Takeoff Data
-_Takeoff Item,Fill Type,Text,,0,,8,0,Takeoff Data
-_Takeoff Item,Hatch,Text,,0,,9,0,Takeoff Data
-_Takeoff Item,Hatch Pattern,Text,,0,,10,0,Takeoff Data
-_Takeoff Item,Hatch Pattern Scale,Text,,0,,11,0,Takeoff Data
-_Takeoff Item,Hatch Pattern Color,Text,,0,,12,0,Takeoff Data
-_Takeoff Item,Texture,Text,,0,,13,0,Takeoff Data
-_Takeoff Item,Texture Image,Text,,0,,14,0,Takeoff Data
-_Takeoff Item,Colorize Texture,Text,,0,,15,0,Takeoff Data
-_Takeoff Item,Texture Width,Number,,0,,16,0,Takeoff Data
-_Takeoff Item,Texture Height,Number,,0,,17,0,Takeoff Data
-_Takeoff Item,DoubleClickAction,Text,,0,,18,0,Takeoff Data
-_Takeoff Item,DragDropAction,Text,,0,,19,0,Takeoff Data
-_Takeoff Item,LaunchAction,Text,,0,,20,0,Takeoff Data
-_Takeoff Item,AllowDragDropOnPage,Text,,0,,21,0,Takeoff Data
-_Takeoff Item,AllowDragDropOnTakeoffItem,Text,,0,,22,0,Takeoff Data
-_Takeoff Item,IsTakeoffItem,Text,,0,,23,0,Takeoff Data
-_Takeoff Item,Subitem Type,Text,,0,,24,0,Takeoff Data
+_Takeoff Item,Fill Type,Text,,0,,8,0,Fill
+_Takeoff Item,Hatch,Text,,0,,9,0,Fill
+_Takeoff Item,Hatch Pattern,Text,,0,,10,0,Fill
+_Takeoff Item,Hatch Pattern Scale,Text,,0,,11,0,Fill
+_Takeoff Item,Hatch Pattern Color,Text,,0,,12,0,Fill
+_Takeoff Item,Texture,Text,,0,,13,0,Fill
+_Takeoff Item,Texture Image,Text,,0,,14,0,Fill
+_Takeoff Item,Colorize Texture,Text,,0,,15,0,Fill
+_Takeoff Item,Texture Width,Number,,0,,16,0,Fill
+_Takeoff Item,Texture Height,Number,,0,,17,0,Fill
+_Takeoff Item,DoubleClickAction,Text,,0,,18,0,Other
+_Takeoff Item,DragDropAction,Text,,0,,19,0,Other
+_Takeoff Item,LaunchAction,Text,,0,,20,0,Other
+_Takeoff Item,AllowDragDropOnPage,Text,,0,,21,0,Other
+_Takeoff Item,AllowDragDropOnTakeoffItem,Text,,0,,22,0,Other
+_Takeoff Item,IsTakeoffItem,Text,,0,,23,0,Other
+_Takeoff Item,Subitem Type,Text,,0,,24,0,Other
 _Takeoff Item,!LinearTotal,Number,,0,,25,1,Takeoff Data
 _Takeoff Item,!PointCount,Number,,0,,26,1,Takeoff Data
 _Takeoff Item,!SegmentCount,Number,,0,,27,1,Takeoff Data
 _Line,Wall Area,Number,,0,,0,0,Takeoff Data
 _Line,Wall Height,Number,,0,,1,0,Takeoff Data
 _Line,# of Wall Sides,Number,,0,,2,0,Takeoff Data
-_Line,Width,Number,,0,,3,0,Takeoff Data
+_Line,Width,Number,,0,,3,0,Size
 _Line,Depth,Number,,0,,4,0,Takeoff Data
-_Line,Line Width,Number,,0,,5,0,Takeoff Data
+_Line,Line Width,Number,,0,,5,0,Fill
 _Line,Line Side,Text,,0,,6,0,Takeoff Data
 _Line,Volume,Text,,0,,7,0,Takeoff Data
-_Line,IsLine,Text,,0,,8,0,Takeoff Data
-_Linear,IsLinear,Text,,0,,0,0,Takeoff Data
-_Linear,Transparency,Text,,0,,1,0,Takeoff Data
-_Area,Line Width,Number,,0,,0,0,Takeoff Data
+_Line,IsLine,Text,,0,,8,0,Other
+_Linear,IsLinear,Text,,0,,0,0,Other
+_Linear,Transparency,Text,,0,,1,0,Fill
+_Area,Line Width,Number,,0,,0,0,Fill
 _Area,Depth,Number,,0,,1,0,Takeoff Data
 _Area,Volume,Text,,0,,2,0,Takeoff Data
 _Area,Wall Height,Number,,0,,3,0,Takeoff Data
 _Area,Wall Area,Number,,0,,4,0,Takeoff Data
-_Area,IsArea,Text,,0,,5,0,Takeoff Data
-_Area,Transparency,Text,,0,,6,0,Takeoff Data
-_Count,Symbol Type,Text,,0,,0,0,Takeoff Data
-_Count,Shape,Text,,0,,1,0,Takeoff Data
-_Count,Symbol Icon,Text,,0,,2,0,Takeoff Data
-_Count,Symbol Shape,Text,,0,,3,0,Takeoff Data
-_Count,Symbol Height,Number,,0,,4,0,Takeoff Data
-_Count,Symbol Width,Number,,0,,5,0,Takeoff Data
-_Count,Symbol Rotate,Text,,0,,6,0,Takeoff Data
-_Count,Scaled,Text,,0,,7,0,Takeoff Data
-_Count,Length,Number,,0,,8,0,Takeoff Data
-_Count,Width,Number,,0,,9,0,Takeoff Data
-_Count,IsCount,Text,,0,,10,0,Takeoff Data
-_Count,Transparency,Text,,0,,11,0,Takeoff Data
-_Assembly,DoubleClickAction,Text,,0,,0,0,Estimating
-_Assembly,DragDropAction,Text,,0,,1,0,Estimating
-_Assembly,LaunchAction,Text,,0,,2,0,Estimating
-_Assembly,AllowDragDropOnDigitizer,Text,,0,,3,0,Estimating
-_Assembly,SuppressInputOnDragDrop,Text,,0,,4,0,Estimating
-_Assembly,IsAssembly,Text,,0,,5,0,Estimating
-_Assembly,Area,Number,,0,,6,0,Estimating
-_Assembly,Linear Total,Number,,0,,7,0,Estimating
-_Assembly,Point Count,Number,,0,,8,0,Estimating
-_Assembly,Segment Count,Number,,0,,9,0,Estimating
-_Assembly,Section Count,Number,,0,,10,0,Estimating
-_Assembly,SubItem Type,Text,,0,,11,0,Estimating
-_Part,Area,Number,,0,,0,0,Estimating
-_Part,Linear Total,Number,,0,,1,0,Estimating
-_Part,Segment Count,Number,,0,,2,0,Estimating
-_Part,Point Count,Number,,0,,3,0,Estimating
-_Part,Section Count,Number,,0,,4,0,Estimating
-_Part,DoubleClickAction,Text,,0,,5,0,Estimating
-_Part,DragDropAction,Text,,0,,6,0,Estimating
-_Part,LaunchAction,Text,,0,,7,0,Estimating
-_Part,SuppressInputOnDragDrop,Text,,0,,8,0,Estimating
-_Part,IsPart,Text,,0,,9,0,Estimating
-_Part,SubItem Type,Text,,0,,10,0,Estimating
+_Area,IsArea,Text,,0,,5,0,Other
+_Area,Transparency,Text,,0,,6,0,Fill
+_Count,Symbol Type,Text,,0,,0,0,Symbol Properties
+_Count,Shape,Text,,0,,1,0,Symbol Properties
+_Count,Symbol Icon,Text,,0,,2,0,Symbol Properties
+_Count,Symbol Shape,Text,,0,,3,0,Symbol Properties
+_Count,Symbol Height,Number,,0,,4,0,Symbol Properties
+_Count,Symbol Width,Number,,0,,5,0,Symbol Properties
+_Count,Symbol Rotate,Text,,0,,6,0,Symbol Properties
+_Count,Scaled,Text,,0,,7,0,Size
+_Count,Length,Number,,0,,8,0,Size
+_Count,Width,Number,,0,,9,0,Size
+_Count,IsCount,Text,,0,,10,0,Other
+_Count,Transparency,Text,,0,,11,0,Fill
+_Assembly,DoubleClickAction,Text,,0,,0,0,Other
+_Assembly,DragDropAction,Text,,0,,1,0,Other
+_Assembly,LaunchAction,Text,,0,,2,0,Other
+_Assembly,AllowDragDropOnDigitizer,Text,,0,,3,0,Other
+_Assembly,SuppressInputOnDragDrop,Text,,0,,4,0,Other
+_Assembly,IsAssembly,Text,,0,,5,0,Other
+_Assembly,Area,Number,,0,,6,0,Takeoff Data
+_Assembly,Linear Total,Number,,0,,7,0,Takeoff Data
+_Assembly,Point Count,Number,,0,,8,0,Takeoff Data
+_Assembly,Segment Count,Number,,0,,9,0,Takeoff Data
+_Assembly,Section Count,Number,,0,,10,0,Takeoff Data
+_Assembly,SubItem Type,Text,,0,,11,0,Other
+_Part,Area,Number,,0,,0,0,Takeoff Data
+_Part,Linear Total,Number,,0,,1,0,Takeoff Data
+_Part,Segment Count,Number,,0,,2,0,Takeoff Data
+_Part,Point Count,Number,,0,,3,0,Takeoff Data
+_Part,Section Count,Number,,0,,4,0,Takeoff Data
+_Part,DoubleClickAction,Text,,0,,5,0,Other
+_Part,DragDropAction,Text,,0,,6,0,Other
+_Part,LaunchAction,Text,,0,,7,0,Other
+_Part,SuppressInputOnDragDrop,Text,,0,,8,0,Other
+_Part,IsPart,Text,,0,,9,0,Other
+_Part,SubItem Type,Text,,0,,10,0,Other
 _Part,Tax1,Text,,0,,11,0,Estimating
 _Part,Tax2,Text,,0,,12,0,Estimating
 _Part,Taxable,Text,,0,,13,0,Estimating
 _Part,Sales Tax 1,Text,,0,,14,0,Estimating
 _Part,Sales Tax 2,Text,,0,,15,0,Estimating
-_Job,Sales Tax 1,Text,,0,,0,0,Job
-_Job,Sales Tax 2,Text,,0,,1,0,Job
-_Job,Default Properties View,Text,,0,,2,0,Job
+_Job,Sales Tax 1,Text,,0,,0,0,Estimating
+_Job,Sales Tax 2,Text,,0,,1,0,Estimating
+_Job,Default Properties View,Text,,0,,2,0,Item

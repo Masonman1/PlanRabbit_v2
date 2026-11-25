@@ -1,12 +1,12 @@
 Path,Lines,Size,Owns,Job,Concerns,Partial
 src/Workbench.Data/AppCatalog.Categories.cs,647,20237,Property categories,,1,AppCatalog
 src/Workbench.Data/AppCatalog.CopyLinear.cs,38,1164,Copy linear tool,,1,AppCatalog
-src/Workbench.Data/AppCatalog.DeveloperPush.cs,319,9536,Developer push,,1,AppCatalog
+src/Workbench.Data/AppCatalog.DeveloperPush.cs,326,9912,Developer push,,1,AppCatalog
 src/Workbench.Data/AppCatalog.Items.cs,5,63,,ItemTemplate and ItemTemplateBag; a change pushes to every live Item with that TemplateId,0,AppCatalog
 src/Workbench.Data/AppCatalog.Keys.cs,57,1644,PropertyKey,PropertyKey and Definition tables live in the app catalog; definitions are looked up not copied,1,AppCatalog
 src/Workbench.Data/AppCatalog.Open.cs,102,3660,Store,Default store is %LocalAppData%\PlanRabbit\Jobs; created on catalog open; cannot be removed,1,AppCatalog
 src/Workbench.Data/AppCatalog.Project.cs,29,751,ProjectTemplate,ProjectTemplate and ProjectTemplatePrice; New Job copies once; save pushes missing keys only,1,AppCatalog
-src/Workbench.Data/AppCatalog.Property.cs,1071,32422,Property,,1,AppCatalog
+src/Workbench.Data/AppCatalog.Property.cs,1118,34003,Property,,1,AppCatalog
 src/Workbench.Data/AppCatalog.Scaffold.cs,248,7605,PropertyKey,Seeds the five scaffolding property keys when missing,1,AppCatalog
 src/Workbench.Data/AppCatalog.ToolBag.cs,343,10679,ToolBag,,1,AppCatalog
 src/Workbench.Data/AppCatalog.cs,380,11618,Templates tab persistence,,1,AppCatalog

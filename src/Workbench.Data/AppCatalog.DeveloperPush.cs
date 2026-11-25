@@ -76,7 +76,7 @@ public partial class AppCatalog
         InsertToolLabel(connection, transaction, types, row);
     }
 
-    private void PushDefaultLabel(
+    private static void PushDefaultLabel(
         SqliteConnection connection,
         SqliteTransaction transaction,
         string group,
@@ -128,7 +128,7 @@ public partial class AppCatalog
     {
         return connection.QuerySingleOrDefault<DefaultRow>(
             """
-            SELECT Label, ValueType, Unit, Formula, Input,
+            SELECT Label, AdvancedGroup, ValueType, Unit, Formula, Input,
                    InputCondition, Units, OrderIndex, FormPlacement, Locked
             FROM DefaultProperty
             WHERE "Group" = @Group AND Label = @Label
@@ -163,10 +163,10 @@ public partial class AppCatalog
                 """
                 INSERT INTO ToolBag (
                     ToolId, Label, ValueType, Unit, Formula, Input,
-                    InputCondition, Units, OrderIndex, FormPlacement, Locked)
+                    InputCondition, Units, OrderIndex, FormPlacement, Locked, AdvancedGroup)
                 VALUES (
                     @ToolId, @Label, @ValueType, @Unit, @Formula, @Input,
-                    @InputCondition, @Units, @OrderIndex, @FormPlacement, @Locked)
+                    @InputCondition, @Units, @OrderIndex, @FormPlacement, @Locked, @AdvancedGroup)
                 ON CONFLICT(ToolId, Label) DO NOTHING
                 """,
                 new
@@ -181,7 +181,8 @@ public partial class AppCatalog
                     Units = row.Units ?? "",
                     OrderIndex = row.OrderIndex,
                     FormPlacement = row.FormPlacement ?? "",
-                    Locked = row.Locked
+                    Locked = row.Locked,
+                    AdvancedGroup = row.AdvancedGroup ?? ""
                 },
                 transaction);
         }
@@ -203,7 +204,8 @@ public partial class AppCatalog
                 Units = @Units,
                 OrderIndex = @OrderIndex,
                 FormPlacement = @FormPlacement,
-                Locked = @Locked
+                Locked = @Locked,
+                AdvancedGroup = @AdvancedGroup
             WHERE Label = @Label
             """,
             new
@@ -217,7 +219,8 @@ public partial class AppCatalog
                 Units = row.Units ?? "",
                 OrderIndex = row.OrderIndex,
                 FormPlacement = row.FormPlacement ?? "",
-                Locked = row.Locked
+                Locked = row.Locked,
+                AdvancedGroup = row.AdvancedGroup ?? ""
             },
             transaction);
     }
@@ -256,7 +259,8 @@ public partial class AppCatalog
                 Units = @Units,
                 OrderIndex = @OrderIndex,
                 FormPlacement = @FormPlacement,
-                Locked = @Locked
+                Locked = @Locked,
+                AdvancedGroup = @AdvancedGroup
             WHERE Label = @Previous
             """,
             new
@@ -271,7 +275,8 @@ public partial class AppCatalog
                 Units = row.Units ?? "",
                 OrderIndex = row.OrderIndex,
                 FormPlacement = row.FormPlacement ?? "",
-                Locked = row.Locked
+                Locked = row.Locked,
+                AdvancedGroup = row.AdvancedGroup ?? ""
             },
             transaction);
     }
@@ -297,6 +302,8 @@ public partial class AppCatalog
     private sealed class DefaultRow
     {
         public string? Label { get; set; }
+
+        public string? AdvancedGroup { get; set; }
 
         public string? ValueType { get; set; }
 

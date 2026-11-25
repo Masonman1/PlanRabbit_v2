@@ -1,4 +1,4 @@
-Last completed: Switch the Advanced tab from SfTreeGrid to SfDataGrid. Preserve grouping by AdvancedGroup (display only), the same columns and editing behavior, and keep the formula builder working. Double-click on the Formula column still opens FormulaEditor.TryEdit and commits the same way.
+Last completed: Correct the AdvancedGroup values in the Developer grid. Item group contains only Name, Description, Item #, and Default Properties View. All other default properties receive the AdvancedGroup from the approved PlanSwift scan list. Write the values into live DefaultProperty rows and cascade the AdvancedGroup to every ToolBag.
 Next allowed: wait for Jim
-Files: src/Workbench.Editor/Properties/AdvancedTree.xaml, src/Workbench.Editor/Properties/AdvancedTree.xaml.cs, src/Workbench.Editor/Properties/AdvancedTree.Columns.cs, .ai/STATUS.md, .ai/HANDOFF.md, files.csv
+Files: artifacts/default-properties.csv, src/Workbench.Data/AppCatalog.Property.cs, src/Workbench.Data/AppCatalog.DeveloperPush.cs, .ai/STATUS.md, .ai/HANDOFF.md, files.csv
 Deviation: none
