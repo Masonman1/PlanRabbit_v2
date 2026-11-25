@@ -100,12 +100,6 @@
                 <RibbonGroup Header="Line Width">
                     <editor:SettingsView />
                 </RibbonGroup>
-                <RibbonGroup>
-                    <RibbonToggleButton x:Name="DeveloperModeItem"
-                                        Label="Developer"
-                                        Loaded="DeveloperModeLoaded"
-                                        Click="DeveloperModeClick" />
-                </RibbonGroup>
             </RibbonTab>
             <RibbonTab x:Name="TemplatesRibbonTab" Header="Templates">
                 <RibbonGroup>
@@ -138,8 +132,7 @@
                 </RibbonGroup>
             </RibbonTab>
             <RibbonTab x:Name="DeveloperRibbonTab"
-                       Header="Developer"
-                       Visibility="Collapsed">
+                       Header="Developer">
                 <RibbonGroup Header="Properties">
                     <RibbonButton Label="Return"
                                   Click="PropertiesReturnClick" />

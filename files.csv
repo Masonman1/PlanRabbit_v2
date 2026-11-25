@@ -1,18 +1,18 @@
 Path,Lines,Size,Owns,Job,Concerns,Partial
 src/Workbench.Data/AppCatalog.Categories.cs,647,20237,Property categories,,1,AppCatalog
 src/Workbench.Data/AppCatalog.CopyLinear.cs,38,1164,Copy linear tool,,1,AppCatalog
-src/Workbench.Data/AppCatalog.DeveloperPush.cs,313,9725,Developer push,,1,AppCatalog
+src/Workbench.Data/AppCatalog.DeveloperPush.cs,295,9111,Developer push,,1,AppCatalog
 src/Workbench.Data/AppCatalog.Items.cs,5,63,,ItemTemplate and ItemTemplateBag; a change pushes to every live Item with that TemplateId,0,AppCatalog
 src/Workbench.Data/AppCatalog.Keys.cs,57,1644,PropertyKey,PropertyKey and Definition tables live in the app catalog; definitions are looked up not copied,1,AppCatalog
 src/Workbench.Data/AppCatalog.Open.cs,102,3660,Store,Default store is %LocalAppData%\PlanRabbit\Jobs; created on catalog open; cannot be removed,1,AppCatalog
 src/Workbench.Data/AppCatalog.Project.cs,29,751,ProjectTemplate,ProjectTemplate and ProjectTemplatePrice; New Job copies once; save pushes missing keys only,1,AppCatalog
-src/Workbench.Data/AppCatalog.Property.cs,952,28821,Property,,1,AppCatalog
+src/Workbench.Data/AppCatalog.Property.cs,942,28478,Property,,1,AppCatalog
 src/Workbench.Data/AppCatalog.Scaffold.cs,248,7605,PropertyKey,Seeds the five scaffolding property keys when missing,1,AppCatalog
 src/Workbench.Data/AppCatalog.ToolBag.cs,343,10679,ToolBag,,1,AppCatalog
 src/Workbench.Data/AppCatalog.cs,380,11618,Templates tab persistence,,1,AppCatalog
 src/Workbench.Data/AppPreference.Invert.cs,22,389,Invert preference,,1,
 src/Workbench.Data/AppPreference.Snap.cs,22,402,Preference,Snap on/off is a Preference key; missing or non-zero means on,1,
-src/Workbench.Data/AppPreference.cs,147,3447,Preference,Preference holds snap slop dwell last store and last job; missing key uses the hard-coded default,1,
+src/Workbench.Data/AppPreference.cs,124,2926,Preference,Preference holds snap slop dwell last store and last job; missing key uses the hard-coded default,1,
 src/Workbench.Data/AppStore.Registry.cs,123,3909,Store,Store list and last store live in the app catalog; Documents store is default and cannot be removed; cloud-sync paths are refused,1,
 src/Workbench.Data/Assembly.Write.cs,5,61,,Assembly is a child of GeometryInstance and owns AssemblyBag; bag is copied once,0,
 src/Workbench.Data/Class1.cs,6,61,,,1,
@@ -161,8 +161,8 @@ src/Workbench.Editor/MainWindow.Tabs.New.cs,39,969,,,1,MainWindow
 src/Workbench.Editor/MainWindow.Tabs.Paste.cs,82,2470,paste between sheets,,1,MainWindow
 src/Workbench.Editor/MainWindow.Tabs.cs,447,11917,,,1,MainWindow
 src/Workbench.Editor/MainWindow.Templates.cs,770,21812,Templates workspace,,1,MainWindow
-src/Workbench.Editor/MainWindow.xaml,498,26651,Editor window shell,Remove the Page Groups dialog and its menu item. The tree is the only tool.,1,MainWindow
-src/Workbench.Editor/MainWindow.xaml.cs,211,5439,,,2,MainWindow
+src/Workbench.Editor/MainWindow.xaml,491,26273,Editor window shell,Remove the Page Groups dialog and its menu item. The tree is the only tool.,1,MainWindow
+src/Workbench.Editor/MainWindow.xaml.cs,179,4501,,,1,MainWindow
 src/Workbench.Editor/Ortho/SheetView.Ortho.cs,83,2277,GeometryDraft,Ortho locks the rubber-band to 90 degrees and any checked extra angles,1,SheetView
 src/Workbench.Editor/Page/DeletePage.cs,240,6480,Page,Delete Page removes the page row its sections and a last-section instance bag; TIFF deleted only on confirm and only under pages,1,
 src/Workbench.Editor/Page/Legend.Drag.cs,66,1775,legend-box drag,,1,SheetView
@@ -213,7 +213,7 @@ src/Workbench.Editor/Properties/AdvancedTree.Toolbar.cs,102,2846,Advanced tree,,
 src/Workbench.Editor/Properties/AdvancedTree.xaml,30,1418,Advanced tree,,1,
 src/Workbench.Editor/Properties/AdvancedTree.xaml.cs,622,15653,Advanced tree,,1,
 src/Workbench.Editor/Properties/ColorDialog.cs,53,1689,Windows color dialog,,1,
-src/Workbench.Editor/Properties/DeveloperView.Grid.cs,705,19504,Layer property grid,,1,
+src/Workbench.Editor/Properties/DeveloperView.Grid.cs,666,18645,Layer property grid,,1,
 src/Workbench.Editor/Properties/DeveloperView.Import.cs,21,454,Layer property import,,1,
 src/Workbench.Editor/Properties/DeveloperView.xaml,89,4658,Developer,,1,
 src/Workbench.Editor/Properties/DeveloperView.xaml.cs,18,357,Developer,Lists the eight property layers,1,

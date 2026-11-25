@@ -12,8 +12,6 @@ public partial class AppPreference
 
     public const string ShowDefaultsTabKey = "show-defaults-tab";
 
-    public const string DeveloperModeKey = "developer-mode";
-
     public const string LineWidthKey = "line-width";
 
     private readonly AppCatalog _catalog;
@@ -83,27 +81,6 @@ public partial class AppPreference
         Write(new Preference
         {
             Key = ShowDefaultsTabKey,
-            Value = on ? "1" : "0"
-        });
-    }
-
-    public bool ReadDeveloperMode()
-    {
-        try
-        {
-            return Read(DeveloperModeKey).Value == "1";
-        }
-        catch (InvalidOperationException error) when (error.Message == "Preference is missing.")
-        {
-            return false;
-        }
-    }
-
-    public void WriteDeveloperMode(bool on)
-    {
-        Write(new Preference
-        {
-            Key = DeveloperModeKey,
             Value = on ? "1" : "0"
         });
     }

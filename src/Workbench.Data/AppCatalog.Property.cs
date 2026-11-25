@@ -335,12 +335,6 @@ public partial class AppCatalog
 
         using var connection = Open();
         using var transaction = connection.BeginTransaction();
-        if (_surface == SurfaceKind.Catalog && !DeveloperModeOn(connection, transaction))
-        {
-            transaction.Commit();
-            return null;
-        }
-
         var labels = connection.Query<string>(
             "SELECT Label FROM DefaultProperty",
             transaction: transaction).ToHashSet(StringComparer.Ordinal);
@@ -471,11 +465,7 @@ public partial class AppCatalog
         {
             if (renamed)
             {
-                if (DeveloperModeOn(connection, transaction))
-                    RewriteDeveloperFormulas(connection, transaction, current, label);
-                else
-                    RewriteDefaultFormulas(connection, transaction, current, label);
-
+                RewriteDeveloperFormulas(connection, transaction, current, label);
                 PushDefaultRename(connection, transaction, current, group, label);
             }
             else

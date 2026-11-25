@@ -24,9 +24,6 @@ public partial class DeveloperView
 
     private void AddLayerPropertyClick(object sender, RoutedEventArgs e)
     {
-        if (!OpenForEdit())
-            return;
-
         var group = AddGroup();
         string? added = null;
         var saved = Catalog(() =>
@@ -50,9 +47,6 @@ public partial class DeveloperView
 
     private void DeleteLayerPropertyClick(object sender, RoutedEventArgs e)
     {
-        if (!OpenForEdit())
-            return;
-
         if (LayerPropertyGrid.SelectedItem is not LayerRow row)
             return;
 
@@ -68,7 +62,7 @@ public partial class DeveloperView
 
     private void LayerCellBeginning(object sender, DataGridBeginningEditEventArgs e)
     {
-        if (!DeveloperEdits() || e.Row.Item is not LayerRow row)
+        if (e.Row.Item is not LayerRow row)
         {
             e.Cancel = true;
             return;
@@ -177,12 +171,9 @@ public partial class DeveloperView
             rows.Add(row);
         }
 
-        if (DeveloperEdits())
-        {
-            AddSystemPrimitive(rows, "!LinearTotal", "25");
-            AddSystemPrimitive(rows, "!PointCount", "26");
-            AddSystemPrimitive(rows, "!SegmentCount", "27");
-        }
+        AddSystemPrimitive(rows, "!LinearTotal", "25");
+        AddSystemPrimitive(rows, "!PointCount", "26");
+        AddSystemPrimitive(rows, "!SegmentCount", "27");
 
         var view = new ListCollectionView(rows);
         view.CustomSort = GroupOrder.Instance;
@@ -232,9 +223,6 @@ public partial class DeveloperView
 
     private static IReadOnlyList<PropertyRecord> ReadRows()
     {
-        if (!DeveloperEdits())
-            return Array.Empty<PropertyRecord>();
-
         try
         {
             return new AppCatalog().ReadDefaultProperties();
@@ -247,11 +235,7 @@ public partial class DeveloperView
 
     private bool OpenForEdit()
     {
-        if (DeveloperEdits())
-            return true;
-
-        LoadLayerProperties(null);
-        return false;
+        return true;
     }
 
     private void RowChanged(object? sender, PropertyChangedEventArgs e)
@@ -282,14 +266,6 @@ public partial class DeveloperView
             return;
         }
 
-        if (!DeveloperEdits())
-        {
-            _writingLayerProperty = true;
-            row.Locked = !row.Locked;
-            _writingLayerProperty = false;
-            return;
-        }
-
         _writingLayerProperty = true;
         try
         {
@@ -303,23 +279,8 @@ public partial class DeveloperView
         }
     }
 
-    private static bool DeveloperEdits()
-    {
-        try
-        {
-            return new AppPreference().ReadDeveloperMode();
-        }
-        catch (Exception error) when (CatalogFault(error))
-        {
-            return false;
-        }
-    }
-
     private static bool Catalog(Func<bool> action)
     {
-        if (!DeveloperEdits())
-            return false;
-
         var surface = AppCatalog.HoldSurface();
         AppCatalog.SetCatalogSurface();
         try

@@ -11,9 +11,6 @@ public partial class AppCatalog
         string group,
         string label)
     {
-        if (!DeveloperModeOn(connection, transaction))
-            return;
-
         var types = TypesForGroup(group);
         if (types.Count == 0)
             return;
@@ -35,9 +32,6 @@ public partial class AppCatalog
         string group,
         string label)
     {
-        if (!DeveloperModeOn(connection, transaction))
-            return;
-
         var row = ReadDefaultRow(connection, transaction, group, label);
         if (row is null)
             return;
@@ -53,9 +47,6 @@ public partial class AppCatalog
         string group,
         string label)
     {
-        if (!DeveloperModeOn(connection, transaction))
-            return;
-
         if (string.Equals(previous, label, StringComparison.Ordinal))
         {
             PushDefaultLabel(connection, transaction, group, label);
@@ -75,20 +66,11 @@ public partial class AppCatalog
         SqliteTransaction transaction,
         string label)
     {
-        if (!DeveloperModeOn(connection, transaction) || string.IsNullOrEmpty(label))
+        if (string.IsNullOrEmpty(label))
             return;
 
         DeleteToolLabel(connection, transaction, label);
         EachJob(connection, transaction, store => store.DeleteBagLabel(label));
-    }
-
-    private static bool DeveloperModeOn(SqliteConnection connection, SqliteTransaction transaction)
-    {
-        var value = connection.ExecuteScalar<string>(
-            "SELECT Value FROM Preference WHERE Key = @Key",
-            new { Key = AppPreference.DeveloperModeKey },
-            transaction);
-        return value == "1";
     }
 
     private static DefaultRow? ReadDefaultRow(
