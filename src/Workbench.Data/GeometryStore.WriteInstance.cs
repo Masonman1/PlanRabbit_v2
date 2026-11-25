@@ -120,6 +120,62 @@ public partial class GeometryStore
         transaction.Commit();
     }
 
+    public IReadOnlyDictionary<string, string> ReadInstanceBag(string instanceId)
+    {
+        var pairs = new Dictionary<string, string>(StringComparer.Ordinal);
+        if (string.IsNullOrEmpty(instanceId))
+            return pairs;
+
+        using var connection = Open();
+        var rows = connection.Query<BagFormula>(
+            """
+            SELECT PropertyKey, Value
+            FROM GeometryBag
+            WHERE InstanceId = @InstanceId
+            ORDER BY PropertyKey
+            """,
+            new { InstanceId = instanceId });
+        foreach (var row in rows)
+        {
+            if (string.IsNullOrEmpty(row.PropertyKey))
+                continue;
+
+            pairs[row.PropertyKey] = row.Value ?? "";
+        }
+
+        return pairs;
+    }
+
+    public void WriteInstanceBag(string instanceId, IReadOnlyDictionary<string, string> values)
+    {
+        if (string.IsNullOrEmpty(instanceId) || values is null)
+            return;
+
+        using var connection = Open();
+        using var transaction = connection.BeginTransaction();
+        foreach (var entry in values)
+        {
+            if (string.IsNullOrEmpty(entry.Key) || entry.Key.StartsWith("!", StringComparison.Ordinal))
+                continue;
+
+            connection.Execute(
+                """
+                INSERT INTO GeometryBag (InstanceId, PropertyKey, Value)
+                VALUES (@InstanceId, @PropertyKey, @Value)
+                ON CONFLICT(InstanceId, PropertyKey) DO UPDATE SET Value = excluded.Value
+                """,
+                new
+                {
+                    InstanceId = instanceId,
+                    PropertyKey = entry.Key,
+                    Value = entry.Value ?? ""
+                },
+                transaction);
+        }
+
+        transaction.Commit();
+    }
+
     internal void UpdateBagLabel(string label, string formula)
     {
         if (label is null)

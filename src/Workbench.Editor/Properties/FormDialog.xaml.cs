@@ -150,13 +150,17 @@ public partial class FormDialog : Window
     private void ReadInstance(List<PropertyKey> shown)
     {
         var instance = FormOpener.Instance;
-        if (instance?.Bag is null)
+        if (instance is null || string.IsNullOrEmpty(instance.Id))
             return;
 
-        foreach (var pair in instance.Bag.Values)
+        if (!JobStore.IsOpen || string.IsNullOrWhiteSpace(JobStore.OpenFolder))
+            return;
+
+        var path = Path.Combine(JobStore.OpenFolder, "project.sqlite");
+        foreach (var pair in new GeometryStore(path).ReadInstanceBag(instance.Id))
         {
             var label = pair.Key ?? "";
-            if (label.Length == 0)
+            if (label.Length == 0 || label.StartsWith("!", StringComparison.Ordinal))
                 continue;
 
             shown.Add(Field(label, TypeOf(label)));
@@ -166,37 +170,9 @@ public partial class FormDialog : Window
             _values[label] = pair.Value ?? "";
         }
 
-        if (_kind != FormBagKind.ExistingInstance)
-            return;
-
-        var takeoff = false;
-        foreach (var group in AppCatalog.GroupsForType(instance.Type))
-        {
-            if (!string.Equals(group, "_Takeoff Item", StringComparison.Ordinal))
-                continue;
-
-            takeoff = true;
-            break;
-        }
-
-        if (!takeoff)
-            return;
-
         foreach (var label in new[] { "!LinearTotal", "!PointCount", "!SegmentCount" })
         {
-            var present = false;
-            foreach (var row in shown)
-            {
-                if (!string.Equals(row.Key, label, StringComparison.Ordinal))
-                    continue;
-
-                present = true;
-                break;
-            }
-
-            if (!present)
-                shown.Add(Field(label, "Number"));
-
+            shown.Add(Field(label, "Number"));
             _values[label] = InstancePrimitives.Value(label).ToString(CultureInfo.InvariantCulture);
         }
     }
@@ -411,12 +387,13 @@ public partial class FormDialog : Window
     private void WriteInstanceValues()
     {
         var instance = FormOpener.Instance;
-        if (instance?.Bag is null || string.IsNullOrEmpty(instance.Id))
+        if (instance is null || string.IsNullOrEmpty(instance.Id))
             return;
 
         if (!JobStore.IsOpen || string.IsNullOrWhiteSpace(JobStore.OpenFolder))
             return;
 
+        var values = new Dictionary<string, string>(StringComparer.Ordinal);
         foreach (var row in _shown)
         {
             if (ColumnKey(row.Key)
@@ -425,13 +402,13 @@ public partial class FormDialog : Window
                 || !_values.TryGetValue(row.Key, out var text))
                 continue;
 
-            instance.Bag.Values[row.Key] = text ?? "";
+            values[row.Key] = text ?? "";
         }
 
         try
         {
             var path = Path.Combine(JobStore.OpenFolder, "project.sqlite");
-            new GeometryStore(path).WriteInstance(instance);
+            new GeometryStore(path).WriteInstanceBag(instance.Id, values);
         }
         catch (Exception error) when (error is InvalidOperationException
             or IOException

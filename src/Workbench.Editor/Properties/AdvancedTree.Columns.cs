@@ -324,10 +324,15 @@ public partial class AdvancedTree
 
             return false;
         });
-        if (saved)
+        if (!saved)
+            return false;
+
+        if (_source == BagSource.Instance)
+            Load(SelectedToken());
+        else
             TouchForm();
 
-        return saved;
+        return true;
     }
 
     private bool StoreDefault(PropertyNode node, Action<PropertyRecord> change)
@@ -355,15 +360,25 @@ public partial class AdvancedTree
     private bool StoreInstance(PropertyNode node, Action<PropertyRecord> change)
     {
         var instance = _bagInstance;
-        if (instance?.Bag is null || string.IsNullOrEmpty(instance.Id))
+        if (instance is null || string.IsNullOrEmpty(instance.Id))
             return false;
 
-        if (!instance.Bag.Values.TryGetValue(node.Key, out var formula))
+        var key = node.Key ?? "";
+        if (key.Length == 0 || key.StartsWith("!", StringComparison.Ordinal))
+            return false;
+
+        var path = JobFile();
+        if (path is null)
+            return false;
+
+        var store = new GeometryStore(path);
+        var bag = store.ReadInstanceBag(instance.Id);
+        if (!bag.TryGetValue(key, out var formula))
             return false;
 
         var row = new PropertyRecord
         {
-            Label = node.Key,
+            Label = key,
             Formula = formula ?? ""
         };
         change(row);
@@ -371,32 +386,17 @@ public partial class AdvancedTree
             return false;
 
         var next = row.Label ?? "";
-        var renamed = !string.Equals(next, node.Key, StringComparison.Ordinal);
-        if (renamed)
+        if (next.StartsWith("!", StringComparison.Ordinal))
+            return false;
+
+        if (!string.Equals(next, key, StringComparison.Ordinal))
         {
-            if (next.Length == 0 || instance.Bag.Values.ContainsKey(next))
+            if (next.Length == 0 || bag.ContainsKey(next))
                 return false;
 
-            var path = JobFile();
-            if (path is null)
-                return false;
-
-            var keys = instance.Bag.Values.Keys.ToList();
-            foreach (var key in keys)
-            {
-                instance.Bag.Values[key] = AppCatalog.ReplacePropertyLabel(
-                    instance.Bag.Values[key] ?? "",
-                    node.Key,
-                    next);
-            }
-
-            var kept = instance.Bag.Values[node.Key];
-            instance.Bag.Values.Remove(node.Key);
-            instance.Bag.Values[next] = kept ?? "";
-            new GeometryStore(path).RenameInstanceLabel(instance.Id, node.Key, next);
-            new GeometryStore(path).WriteInstance(instance);
-            FormOpener.Drop(node.Key);
-            FormOpener.Put(next, instance.Bag.Values[next]);
+            store.RenameInstanceLabel(instance.Id, key, next);
+            FormOpener.Drop(key);
+            FormOpener.Put(next, formula ?? "");
             return true;
         }
 
@@ -404,13 +404,12 @@ public partial class AdvancedTree
         if (string.Equals(text, formula ?? "", StringComparison.Ordinal))
             return true;
 
-        instance.Bag.Values[node.Key] = text;
-        var file = JobFile();
-        if (file is null)
-            return false;
-
-        new GeometryStore(file).WriteInstance(instance);
-        FormOpener.Put(node.Key, text);
+        var edited = new Dictionary<string, string>(StringComparer.Ordinal)
+        {
+            [key] = text
+        };
+        store.WriteInstanceBag(instance.Id, edited);
+        FormOpener.Put(key, text);
         return true;
     }
 

@@ -195,18 +195,32 @@ public partial class AdvancedTree : UserControl
     private IReadOnlyList<PropertyRecord> InstanceRecords()
     {
         var records = new List<PropertyRecord>();
-        if (_bagInstance?.Bag is null)
+        var instance = _bagInstance;
+        if (instance is null || string.IsNullOrEmpty(instance.Id))
             return records;
 
-        foreach (var pair in _bagInstance.Bag.Values)
+        var path = JobFile();
+        if (path is null)
+            return records;
+
+        foreach (var pair in new GeometryStore(path).ReadInstanceBag(instance.Id))
         {
-            if (string.IsNullOrEmpty(pair.Key))
+            if (string.IsNullOrEmpty(pair.Key) || pair.Key.StartsWith("!", StringComparison.Ordinal))
                 continue;
 
             records.Add(new PropertyRecord
             {
                 Label = pair.Key,
                 Formula = pair.Value ?? ""
+            });
+        }
+
+        foreach (var label in new[] { "!LinearTotal", "!PointCount", "!SegmentCount" })
+        {
+            records.Add(new PropertyRecord
+            {
+                Label = label,
+                Formula = InstancePrimitives.Value(label).ToString(CultureInfo.InvariantCulture)
             });
         }
 
