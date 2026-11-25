@@ -157,13 +157,16 @@ public partial class DeveloperView
 
             if (groupChanged)
             {
-                var selectKey = row.StoredKey;
-                // The grid rejects a new item source while this cell edit is still open.
+                var moved = row;
                 Dispatcher.BeginInvoke(
                     new Action(() =>
                     {
                         LayerPropertyGrid.CommitEdit(DataGridEditingUnit.Row, true);
-                        LoadLayerProperties(selectKey);
+                        if (LayerPropertyGrid.ItemsSource is ListCollectionView view)
+                            view.Refresh();
+
+                        LayerPropertyGrid.SelectedItem = moved;
+                        LayerPropertyGrid.ScrollIntoView(moved);
                     }),
                     System.Windows.Threading.DispatcherPriority.Loaded);
             }

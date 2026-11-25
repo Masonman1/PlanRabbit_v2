@@ -381,20 +381,13 @@ public partial class AppCatalog
                 Renamed = renamed ? 1 : 0
             },
             transaction);
-        if (updated == 1)
-        {
-            if (renamed)
-            {
-                RewriteDeveloperFormulas(connection, transaction, current, label);
-                PushDefaultRename(connection, transaction, current, group, label);
-            }
-            else
-            {
-                PushDefaultLabel(connection, transaction, group, label);
-            }
-        }
+        if (updated == 1 && renamed)
+            RewriteDeveloperFormulas(connection, transaction, current, label);
 
         transaction.Commit();
+        if (updated == 1)
+            QueueToolCascade(renamed, current, group, label);
+
         return updated == 1;
     }
 

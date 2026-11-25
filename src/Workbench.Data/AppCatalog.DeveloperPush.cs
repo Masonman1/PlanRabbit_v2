@@ -1,3 +1,4 @@
+using System.Data.Common;
 using Dapper;
 using Microsoft.Data.Sqlite;
 
@@ -5,6 +6,36 @@ namespace Workbench.Data;
 
 public partial class AppCatalog
 {
+    private static readonly object ToolCascadeGate = new();
+
+    private void QueueToolCascade(bool renamed, string previous, string group, string label)
+    {
+        ThreadPool.QueueUserWorkItem(_ =>
+        {
+            lock (ToolCascadeGate)
+            {
+                try
+                {
+                    using var connection = Open();
+                    using var transaction = connection.BeginTransaction();
+                    if (renamed)
+                        PushDefaultRename(connection, transaction, previous, group, label);
+                    else
+                        PushDefaultLabel(connection, transaction, group, label);
+
+                    transaction.Commit();
+                }
+                catch (Exception error) when (error is InvalidOperationException
+                    or IOException
+                    or ArgumentException
+                    or DbException
+                    or OverflowException)
+                {
+                }
+            }
+        });
+    }
+
     private void PushDefaultAdd(
         SqliteConnection connection,
         SqliteTransaction transaction,
