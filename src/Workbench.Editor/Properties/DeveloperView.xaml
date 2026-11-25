@@ -22,6 +22,7 @@
         </StackPanel>
         <DataGrid x:Name="LayerPropertyGrid"
                   Grid.Row="1"
+                  AllowDrop="True"
                   AutoGenerateColumns="False"
                   CanUserAddRows="False"
                   CanUserDeleteRows="False"
@@ -30,6 +31,11 @@
                   HeadersVisibility="Column"
                   SelectionMode="Single"
                   SelectionUnit="FullRow"
+                  PreviewMouseLeftButtonDown="LayerDragPress"
+                  PreviewMouseMove="LayerDragMove"
+                  PreviewMouseLeftButtonUp="LayerDragRelease"
+                  PreviewDragOver="LayerDragOver"
+                  PreviewDrop="LayerDragDrop"
                   BeginningEdit="LayerCellBeginning"
                   CellEditEnding="LayerCellEnding"
                   VirtualizingPanel.IsVirtualizingWhenGrouping="True">

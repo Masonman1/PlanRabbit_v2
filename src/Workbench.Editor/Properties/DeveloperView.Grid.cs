@@ -7,7 +7,10 @@ using System.IO;
 using System.Runtime.CompilerServices;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using System.Windows.Data;
+using System.Windows.Input;
+using System.Windows.Media;
 using Workbench.Data;
 
 namespace Workbench.Editor;
@@ -20,7 +23,15 @@ public partial class DeveloperView
 
     private LayerSnapshot? _layerEdit;
 
+    private LayerRow? _layerPress;
+
+    private Point _layerPressPoint;
+
+    private LayerRow? _layerDragging;
+
     private readonly ObservableCollection<string> _advancedGroups = new();
+
+    private static readonly string[] PrimitiveOrders = { "25", "26", "27" };
 
     private void AddLayerPropertyClick(object sender, RoutedEventArgs e)
     {
@@ -139,6 +150,220 @@ public partial class DeveloperView
         LoadLayerProperties(null);
     }
 
+    private void LayerDragPress(object sender, MouseButtonEventArgs e)
+    {
+        _layerPress = null;
+        if (e.ChangedButton != MouseButton.Left || _layerDragging is not null)
+            return;
+
+        var source = e.OriginalSource as DependencyObject;
+        if (DragBlocked(source))
+            return;
+
+        var row = RowAt(source);
+        if (row is null)
+            return;
+
+        _layerPress = row;
+        _layerPressPoint = e.GetPosition(LayerPropertyGrid);
+    }
+
+    private void LayerDragMove(object sender, MouseEventArgs e)
+    {
+        if (_layerPress is null || _layerDragging is not null)
+            return;
+
+        if (e.LeftButton != MouseButtonState.Pressed)
+            return;
+
+        var point = e.GetPosition(LayerPropertyGrid);
+        if (Math.Abs(point.X - _layerPressPoint.X) < SystemParameters.MinimumHorizontalDragDistance
+            && Math.Abs(point.Y - _layerPressPoint.Y) < SystemParameters.MinimumVerticalDragDistance)
+            return;
+
+        var row = _layerPress;
+        _layerPress = null;
+        _layerDragging = row;
+        try
+        {
+            DragDrop.DoDragDrop(LayerPropertyGrid, row, DragDropEffects.Move);
+        }
+        finally
+        {
+            _layerDragging = null;
+        }
+    }
+
+    private void LayerDragRelease(object sender, MouseButtonEventArgs e)
+    {
+        if (_layerDragging is null)
+            _layerPress = null;
+    }
+
+    private void LayerDragOver(object sender, DragEventArgs e)
+    {
+        e.Effects = DropTarget(e) is null ? DragDropEffects.None : DragDropEffects.Move;
+        e.Handled = true;
+    }
+
+    private void LayerDragDrop(object sender, DragEventArgs e)
+    {
+        e.Handled = true;
+        var source = _layerDragging;
+        var target = DropTarget(e);
+        if (source is null || target is null || ReferenceEquals(source, target))
+            return;
+
+        ReorderLayerGroup(source, target);
+    }
+
+    private void ReorderLayerGroup(LayerRow source, LayerRow target)
+    {
+        if (LayerPropertyGrid.ItemsSource is not ListCollectionView view)
+            return;
+
+        if (view.IsEditingItem || view.IsAddingNew)
+            view.CommitEdit();
+
+        LayerPropertyGrid.CommitEdit(DataGridEditingUnit.Row, true);
+        var rows = RowsInGroup(source.Group);
+        var from = rows.IndexOf(source);
+        var to = rows.IndexOf(target);
+        if (from < 0 || to < 0 || from == to)
+            return;
+
+        rows.RemoveAt(from);
+        rows.Insert(to, source);
+        _writingLayerProperty = true;
+        try
+        {
+            for (var i = 0; i < rows.Count; i++)
+                rows[i].OrderIndex = i.ToString(CultureInfo.InvariantCulture);
+        }
+        finally
+        {
+            _writingLayerProperty = false;
+        }
+
+        if (!SaveGroupOrder(rows))
+        {
+            LoadLayerProperties(source.StoredKey);
+            return;
+        }
+
+        view.Refresh();
+        LayerPropertyGrid.SelectedItem = source;
+        LayerPropertyGrid.ScrollIntoView(source);
+    }
+
+    private LayerRow? DropTarget(DragEventArgs e)
+    {
+        if (_layerDragging is null)
+            return null;
+
+        if (RowUnder(e) is not LayerRow hit)
+            return null;
+
+        if (!string.Equals(_layerDragging.Group, hit.Group, StringComparison.Ordinal))
+            return null;
+
+        return hit;
+    }
+
+    private List<LayerRow> RowsInGroup(string? group)
+    {
+        var rows = new List<LayerRow>();
+        if (LayerPropertyGrid.ItemsSource is not ListCollectionView view)
+            return rows;
+
+        foreach (var item in view.SourceCollection)
+        {
+            if (item is LayerRow row && string.Equals(row.Group, group, StringComparison.Ordinal))
+                rows.Add(row);
+        }
+
+        rows.Sort((left, right) => GroupOrder.Instance.Compare(left, right));
+        return rows;
+    }
+
+    private bool SaveGroupOrder(IReadOnlyList<LayerRow> rows)
+    {
+        var properties = new List<PropertyRecord>();
+        var primitives = new List<PrimitiveDisplay>();
+        foreach (var row in rows)
+        {
+            TryInt(row.OrderIndex, out var order);
+            if (SystemRow(row))
+            {
+                primitives.Add(new PrimitiveDisplay
+                {
+                    Label = row.StoredKey,
+                    Group = row.Group ?? "",
+                    AdvancedGroup = row.AdvancedGroup ?? "",
+                    OrderIndex = order
+                });
+                continue;
+            }
+
+            var record = row.ToRecord();
+            record.Label = row.StoredKey;
+            record.Group = row.Group ?? "";
+            record.OrderIndex = order;
+            properties.Add(record);
+        }
+
+        return Catalog(() => new AppCatalog().WriteGroupOrder(properties, primitives));
+    }
+
+    private static LayerRow? RowAt(DependencyObject? source)
+    {
+        while (source is not null)
+        {
+            if (source is DataGridRow row && row.Item is LayerRow layer)
+                return layer;
+
+            source = LayerParent(source);
+        }
+
+        return null;
+    }
+
+    private LayerRow? RowUnder(DragEventArgs e)
+    {
+        var point = e.GetPosition(LayerPropertyGrid);
+        var hit = VisualTreeHelper.HitTest(LayerPropertyGrid, point);
+        return RowAt(hit?.VisualHit);
+    }
+
+    private static bool DragBlocked(DependencyObject? source)
+    {
+        while (source is not null)
+        {
+            if (source is TextBox or ComboBox or CheckBox or Button or ScrollBar or Thumb or DataGridColumnHeader)
+                return true;
+
+            if (source is DataGridRow)
+                return false;
+
+            source = LayerParent(source);
+        }
+
+        return true;
+    }
+
+    private static DependencyObject? LayerParent(DependencyObject source)
+    {
+        if (source is Visual)
+            return VisualTreeHelper.GetParent(source);
+
+        return LogicalTreeHelper.GetParent(source);
+    }
+
+    private static bool DisplayField(string? header)
+    {
+        return header == "Group" || header == "AdvancedGroup" || header == "OrderIndex";
+    }
+
     private void LayerCellBeginning(object sender, DataGridBeginningEditEventArgs e)
     {
         if (e.Row.Item is not LayerRow row)
@@ -147,7 +372,7 @@ public partial class DeveloperView
             return;
         }
 
-        if (SystemRow(row))
+        if (SystemRow(row) && !DisplayField(e.Column.Header as string))
         {
             e.Cancel = true;
             return;
@@ -191,14 +416,6 @@ public partial class DeveloperView
         if (edit is null)
             return;
 
-        if (SystemRow(row))
-        {
-            edit.Restore(row);
-            e.Cancel = true;
-            _layerEdit = null;
-            return;
-        }
-
         _writingLayerProperty = true;
         try
         {
@@ -218,7 +435,13 @@ public partial class DeveloperView
             row.OrderIndex = order.ToString(CultureInfo.InvariantCulture);
             var renamed = !string.Equals(edit.PropertyKey, row.PropertyKey, StringComparison.Ordinal);
             var groupChanged = !string.Equals(edit.Group, row.Group, StringComparison.Ordinal);
-            var saved = Catalog(() => new AppCatalog().WritePropertyRow(edit.StoredKey, row.ToRecord(), edit.Group));
+            var saved = SystemRow(row)
+                ? Catalog(() => new AppCatalog().WritePrimitiveDisplay(
+                    row.StoredKey,
+                    row.Group ?? "",
+                    row.AdvancedGroup ?? "",
+                    order))
+                : Catalog(() => new AppCatalog().WritePropertyRow(edit.StoredKey, row.ToRecord(), edit.Group));
             if (saved && renamed)
                 row.StoredKey = row.PropertyKey;
 
@@ -303,17 +526,20 @@ public partial class DeveloperView
 
     private void LoadLayerProperties(string? selectKey)
     {
+        var displays = ReadPrimitiveDisplays();
         var rows = new List<LayerRow>();
         foreach (var record in ReadRows())
         {
+            if (AppCatalog.IsPrimitiveLabel(record.Label))
+                continue;
+
             var row = LayerRow.From(record);
             row.PropertyChanged += RowChanged;
             rows.Add(row);
         }
 
-        AddSystemPrimitive(rows, "!LinearTotal", "25");
-        AddSystemPrimitive(rows, "!PointCount", "26");
-        AddSystemPrimitive(rows, "!SegmentCount", "27");
+        for (var i = 0; i < AppCatalog.PrimitiveLabels.Length; i++)
+            AddSystemPrimitive(rows, AppCatalog.PrimitiveLabels[i], PrimitiveOrders[i], displays);
 
         var view = new ListCollectionView(rows);
         view.CustomSort = GroupOrder.Instance;
@@ -334,7 +560,11 @@ public partial class DeveloperView
         }
     }
 
-    private void AddSystemPrimitive(List<LayerRow> rows, string key, string order)
+    private void AddSystemPrimitive(
+        List<LayerRow> rows,
+        string key,
+        string order,
+        IReadOnlyDictionary<string, PrimitiveDisplay> displays)
     {
         foreach (var row in rows)
         {
@@ -342,13 +572,22 @@ public partial class DeveloperView
                 return;
         }
 
+        var group = "_Takeoff Item";
+        var advanced = "Takeoff Data";
+        if (displays.TryGetValue(key, out var stored))
+        {
+            group = stored.Group ?? "";
+            advanced = stored.AdvancedGroup ?? "";
+            order = stored.OrderIndex.ToString(CultureInfo.InvariantCulture);
+        }
+
         var primitive = new LayerRow
         {
             StoredKey = key,
             PropertyKey = key,
             ValueType = "Number",
-            Group = "_Takeoff Item",
-            AdvancedGroup = "Takeoff Data",
+            Group = group,
+            AdvancedGroup = advanced,
             Locked = true,
             OrderIndex = order
         };
@@ -356,9 +595,29 @@ public partial class DeveloperView
         rows.Add(primitive);
     }
 
+    private static Dictionary<string, PrimitiveDisplay> ReadPrimitiveDisplays()
+    {
+        var displays = new Dictionary<string, PrimitiveDisplay>(StringComparer.Ordinal);
+        try
+        {
+            foreach (var row in new AppCatalog().ReadPrimitiveDisplays())
+            {
+                if (string.IsNullOrEmpty(row.Label))
+                    continue;
+
+                displays[row.Label] = row;
+            }
+        }
+        catch (Exception error) when (CatalogFault(error))
+        {
+        }
+
+        return displays;
+    }
+
     private static bool SystemRow(LayerRow row)
     {
-        return row.StoredKey.StartsWith("!", StringComparison.Ordinal);
+        return AppCatalog.IsPrimitiveLabel(row.StoredKey);
     }
 
     private static IReadOnlyList<PropertyRecord> ReadRows()

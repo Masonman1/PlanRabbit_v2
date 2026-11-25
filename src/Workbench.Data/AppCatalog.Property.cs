@@ -32,6 +32,17 @@ public sealed class PropertyRecord
     public bool Locked { get; set; }
 }
 
+public sealed class PrimitiveDisplay
+{
+    public string Label { get; set; } = "";
+
+    public string Group { get; set; } = "";
+
+    public string AdvancedGroup { get; set; } = "";
+
+    public int OrderIndex { get; set; }
+}
+
 public partial class AppCatalog
 {
     private static readonly string[] LinearGroups = { "_Item", "_Takeoff Item", "_Line", "_Linear" };
@@ -159,6 +170,7 @@ public partial class AppCatalog
                 PRIMARY KEY ("Group", Label)
             )
             """);
+        EnsurePrimitiveDisplay(connection);
         var count = connection.ExecuteScalar<long>("SELECT COUNT(*) FROM DefaultProperty");
         if (count == 0)
         {
@@ -179,6 +191,32 @@ public partial class AppCatalog
     {
         using var connection = Open();
         return ReadStored(connection);
+    }
+
+    public IReadOnlyList<PrimitiveDisplay> ReadPrimitiveDisplays()
+    {
+        using var connection = Open();
+        var rows = connection.Query<PrimitiveStored>(
+            """
+            SELECT Label, "Group", AdvancedGroup, OrderIndex
+            FROM PrimitiveDisplay
+            """);
+        var displays = new List<PrimitiveDisplay>();
+        foreach (var row in rows)
+        {
+            if (!IsPrimitiveLabel(row.Label))
+                continue;
+
+            displays.Add(new PrimitiveDisplay
+            {
+                Label = row.Label ?? "",
+                Group = row.Group ?? "",
+                AdvancedGroup = row.AdvancedGroup ?? "",
+                OrderIndex = ToPropertyInt(row.OrderIndex)
+            });
+        }
+
+        return displays;
     }
 
     public IReadOnlyList<PropertyRecord> ReadTypeProperties(string? type)
@@ -406,6 +444,158 @@ public partial class AppCatalog
             QueueToolCascade(renamed, current, group, label);
 
         return updated == 1;
+    }
+
+    public bool WritePrimitiveDisplay(string label, string group, string advancedGroup, int orderIndex)
+    {
+        if (!IsPrimitiveLabel(label))
+            return false;
+
+        using var connection = OpenPropertyWrite();
+        EnsurePrimitiveDisplay(connection);
+        using var transaction = connection.BeginTransaction();
+        var stored = StorePrimitiveDisplay(
+            connection,
+            transaction,
+            label,
+            group,
+            advancedGroup,
+            orderIndex);
+        if (!stored)
+        {
+            transaction.Rollback();
+            return false;
+        }
+
+        transaction.Commit();
+        return true;
+    }
+
+    public bool WriteGroupOrder(
+        IReadOnlyList<PropertyRecord> properties,
+        IReadOnlyList<PrimitiveDisplay> primitives)
+    {
+        using var connection = OpenPropertyWrite();
+        EnsurePrimitiveDisplay(connection);
+        using var transaction = connection.BeginTransaction();
+        foreach (var row in properties)
+        {
+            if (!StorePropertyOrder(connection, transaction, row))
+            {
+                transaction.Rollback();
+                return false;
+            }
+        }
+
+        foreach (var row in primitives)
+        {
+            if (!StorePrimitiveDisplay(
+                connection,
+                transaction,
+                row.Label,
+                row.Group,
+                row.AdvancedGroup,
+                row.OrderIndex))
+            {
+                transaction.Rollback();
+                return false;
+            }
+        }
+
+        transaction.Commit();
+        return true;
+    }
+
+    public static readonly string[] PrimitiveLabels =
+    {
+        "!LinearTotal",
+        "!PointCount",
+        "!SegmentCount"
+    };
+
+    public static bool IsPrimitiveLabel(string? label)
+    {
+        var name = label ?? "";
+        foreach (var key in PrimitiveLabels)
+        {
+            if (string.Equals(key, name, StringComparison.Ordinal))
+                return true;
+        }
+
+        return false;
+    }
+
+    private static void EnsurePrimitiveDisplay(SqliteConnection connection)
+    {
+        connection.Execute(
+            """
+            CREATE TABLE IF NOT EXISTS PrimitiveDisplay (
+                Label TEXT NOT NULL PRIMARY KEY,
+                "Group" TEXT NOT NULL,
+                AdvancedGroup TEXT NOT NULL,
+                OrderIndex INTEGER NOT NULL
+            )
+            """);
+    }
+
+    private static bool StorePropertyOrder(
+        SqliteConnection connection,
+        SqliteTransaction transaction,
+        PropertyRecord row)
+    {
+        var label = row.Label ?? "";
+        var group = row.Group ?? "";
+        if (label.Length == 0 || IsPrimitiveLabel(label))
+            return false;
+
+        connection.Execute(
+            """
+            UPDATE DefaultProperty
+            SET OrderIndex = @OrderIndex
+            WHERE "Group" = @Group AND Label = @Label
+            """,
+            new { Group = group, Label = label, row.OrderIndex },
+            transaction);
+        var count = connection.ExecuteScalar<long>(
+            """
+            SELECT COUNT(*)
+            FROM DefaultProperty
+            WHERE "Group" = @Group AND Label = @Label AND OrderIndex = @OrderIndex
+            """,
+            new { Group = group, Label = label, row.OrderIndex },
+            transaction);
+        return count == 1;
+    }
+
+    private static bool StorePrimitiveDisplay(
+        SqliteConnection connection,
+        SqliteTransaction transaction,
+        string label,
+        string group,
+        string advancedGroup,
+        int orderIndex)
+    {
+        if (!IsPrimitiveLabel(label))
+            return false;
+
+        var written = connection.Execute(
+            """
+            INSERT INTO PrimitiveDisplay (Label, "Group", AdvancedGroup, OrderIndex)
+            VALUES (@Label, @Group, @AdvancedGroup, @OrderIndex)
+            ON CONFLICT(Label) DO UPDATE SET
+                "Group" = excluded."Group",
+                AdvancedGroup = excluded.AdvancedGroup,
+                OrderIndex = excluded.OrderIndex
+            """,
+            new
+            {
+                Label = label,
+                Group = group ?? "",
+                AdvancedGroup = advancedGroup ?? "",
+                OrderIndex = orderIndex
+            },
+            transaction);
+        return written == 1;
     }
 
     private void RewriteDeveloperFormulas(
@@ -866,5 +1056,16 @@ public partial class AppCatalog
         public string? Label { get; set; }
 
         public string? Formula { get; set; }
+    }
+
+    private sealed class PrimitiveStored
+    {
+        public string? Label { get; set; }
+
+        public string? Group { get; set; }
+
+        public string? AdvancedGroup { get; set; }
+
+        public long OrderIndex { get; set; }
     }
 }
