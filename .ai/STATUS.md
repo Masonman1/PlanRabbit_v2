@@ -1,4 +1,4 @@
-Last completed: Group change moves one row, no full view refresh
+Last completed: Group write skips full catalog open
 Next allowed: wait for Jim
-Files: src/Workbench.Editor/Properties/DeveloperView.Grid.cs, .ai/STATUS.md, .ai/HANDOFF.md, files.csv
+Files: src/Workbench.Data/AppCatalog.Property.cs, .ai/STATUS.md, .ai/HANDOFF.md, files.csv
 Deviation: none

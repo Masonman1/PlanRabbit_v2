@@ -292,6 +292,23 @@ public partial class AppCatalog
         return inserted == 1 ? stored : null;
     }
 
+    private SqliteConnection OpenPropertyWrite()
+    {
+        var folder = Path.GetDirectoryName(_databasePath);
+        if (!string.IsNullOrEmpty(folder))
+            Directory.CreateDirectory(folder);
+
+        var builder = new SqliteConnectionStringBuilder
+        {
+            DataSource = _databasePath,
+            Mode = SqliteOpenMode.ReadWriteCreate,
+            ForeignKeys = true
+        };
+        var connection = new SqliteConnection(builder.ConnectionString);
+        connection.Open();
+        return connection;
+    }
+
     public bool WritePropertyRow(string key, PropertyRecord row, string? priorGroup = null)
     {
         if (row is null)
@@ -304,7 +321,7 @@ public partial class AppCatalog
         if (current.Length == 0 || label.Length == 0)
             return false;
 
-        using var connection = Open();
+        using var connection = OpenPropertyWrite();
         using var transaction = connection.BeginTransaction();
         var stored = connection.QuerySingleOrDefault<PropertyLock>(
             """
