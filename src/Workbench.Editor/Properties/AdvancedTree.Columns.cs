@@ -2,7 +2,7 @@ using System.Globalization;
 using System.Windows;
 using System.Windows.Threading;
 using Syncfusion.UI.Xaml.Grid;
-using Syncfusion.UI.Xaml.TreeGrid;
+using Syncfusion.UI.Xaml.Grid.Helpers;
 using Workbench.Data;
 
 namespace Workbench.Editor;
@@ -24,7 +24,7 @@ public partial class AdvancedTree
         PropertyTree.Columns.Add(Text("Formula", "Formula", true, 180));
         PropertyTree.Columns.Add(Text("Input Units", "InputUnit", true, 110));
         PropertyTree.Columns.Add(Text("Output Units", "OutputUnit", true, 120));
-        PropertyTree.Columns.Add(new TreeGridCheckBoxColumn
+        PropertyTree.Columns.Add(new GridCheckBoxColumn
         {
             HeaderText = "Lock",
             MappingName = "Locked",
@@ -40,12 +40,12 @@ public partial class AdvancedTree
         PropertyTree.CellDoubleTapped += FormulaDoubleClick;
     }
 
-    private void FormulaDoubleClick(object? sender, TreeGridCellDoubleTappedEventArgs e)
+    private void FormulaDoubleClick(object? sender, GridCellDoubleTappedEventArgs e)
     {
         if (!string.Equals(e.Column?.MappingName, "Formula", StringComparison.Ordinal))
             return;
 
-        if (e.Node?.Item is not PropertyNode node || node.IsCategory)
+        if (e.Record is not PropertyNode node)
             return;
 
         var origin = node.Formula ?? "";
@@ -83,9 +83,9 @@ public partial class AdvancedTree
         return "";
     }
 
-    private static TreeGridTextColumn Text(string header, string map, bool edit, double width)
+    private static GridTextColumn Text(string header, string map, bool edit, double width)
     {
-        return new TreeGridTextColumn
+        return new GridTextColumn
         {
             HeaderText = header,
             MappingName = map,
@@ -96,11 +96,11 @@ public partial class AdvancedTree
         };
     }
 
-    private void CellBegin(object sender, TreeGridCurrentCellBeginEditEventArgs e)
+    private void CellBegin(object? sender, CurrentCellBeginEditEventArgs e)
     {
         var node = NodeAt(e.RowColumnIndex.RowIndex) ?? PropertyTree.SelectedItem as PropertyNode;
         var map = e.Column?.MappingName ?? "";
-        if (node is null || !CanEdit(node, map))
+        if (node is null || !CanEdit(map))
         {
             e.Cancel = true;
             return;
@@ -111,7 +111,7 @@ public partial class AdvancedTree
         _origin = Read(node, map);
     }
 
-    private void CellEnd(object sender, CurrentCellEndEditEventArgs e)
+    private void CellEnd(object? sender, CurrentCellEndEditEventArgs e)
     {
         var node = _editNode;
         var map = _editMap;
@@ -154,27 +154,16 @@ public partial class AdvancedTree
         }
     }
 
-    private void CellValueChanged(object? sender, TreeGridCurrentCellValueChangedEventArgs e)
+    private void CellValueChanged(object? sender, CurrentCellValueChangedEventArgs e)
     {
         if (_lockQuiet > 0 || (e.Column?.MappingName ?? "") != "Locked")
             return;
 
-        var node = NodeAt(e.RowColumnIndex.RowIndex) ?? LockNode(e.Record);
+        var node = NodeAt(e.RowColumnIndex.RowIndex) ?? e.Record as PropertyNode;
         if (node is null)
             return;
 
         Dispatcher.BeginInvoke(new Action(() => FinishLock(node)), DispatcherPriority.Background);
-    }
-
-    private static PropertyNode? LockNode(object? record)
-    {
-        if (record is PropertyNode node)
-            return node;
-
-        if (record is TreeNode tree)
-            return tree.Item as PropertyNode;
-
-        return null;
     }
 
     private void FinishLock(PropertyNode node)
@@ -299,9 +288,6 @@ public partial class AdvancedTree
 
     private bool CommitLocked(PropertyNode node)
     {
-        if (node.IsCategory)
-            return false;
-
         if (!Store(node, row => row.Locked = node.Locked))
             return false;
 
@@ -426,21 +412,17 @@ public partial class AdvancedTree
         return null;
     }
 
-    private static bool CanEdit(PropertyNode node, string map)
+    private static bool CanEdit(string map)
     {
         if (map == "Locked")
             return true;
-
-        if (node.IsCategory)
-            return false;
 
         return map is "Label" or "ValueType" or "InputUnit" or "OutputUnit";
     }
 
     private PropertyNode? NodeAt(int rowIndex)
     {
-        var treeNode = TreeGridIndexResolver.GetNodeAtRowIndex(PropertyTree, rowIndex);
-        return treeNode?.Item as PropertyNode;
+        return PropertyTree.GetRecordAtRowIndex(rowIndex) as PropertyNode;
     }
 
     private static string Read(PropertyNode node, string map)

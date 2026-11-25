@@ -266,6 +266,6 @@ A Linear form reads `DefaultProperty`. A new instance reads `DefaultProperty` wh
 
 ## Packet
 
-- The Developer grid uses Syncfusion SfDataGrid. Row drag-and-drop is native, shows a drop indicator, and reorders only within the same Developer Group. Groups can be collapsed and expanded. The three primitives can be moved. Their Developer Group, AdvancedGroup, and OrderIndex are persisted. No compatibility layer.
-- Files: src/Workbench.Editor/Properties/DeveloperView.xaml, src/Workbench.Editor/Properties/DeveloperView.Grid.cs, .ai/STATUS.md, .ai/HANDOFF.md, files.csv
+- Switch the Advanced tab from SfTreeGrid to SfDataGrid. Preserve grouping by AdvancedGroup (display only), the same columns and editing behavior, and keep the formula builder working. Double-click on the Formula column still opens FormulaEditor.TryEdit and commits the same way.
+- Files: src/Workbench.Editor/Properties/AdvancedTree.xaml, src/Workbench.Editor/Properties/AdvancedTree.xaml.cs, src/Workbench.Editor/Properties/AdvancedTree.Columns.cs, .ai/STATUS.md, .ai/HANDOFF.md, files.csv
 - Deviation: none

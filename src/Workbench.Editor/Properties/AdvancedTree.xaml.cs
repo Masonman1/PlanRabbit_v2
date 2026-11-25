@@ -144,7 +144,8 @@ public partial class AdvancedTree : UserControl
                 ValueType = record.ValueType ?? "",
                 Formula = record.Formula ?? "",
                 InputUnit = units,
-                OutputUnit = units
+                OutputUnit = units,
+                AdvancedGroup = record.AdvancedGroup ?? ""
             };
             roots.Add(node);
             _properties.Add(node);
@@ -155,7 +156,6 @@ public partial class AdvancedTree : UserControl
 
         _roots = roots;
         PropertyTree.ItemsSource = roots;
-        PropertyTree.ExpandAllNodes();
         PropertyTree.SelectedItem = string.IsNullOrEmpty(token) ? null : FindToken(token);
         TouchForm();
     }
@@ -186,6 +186,7 @@ public partial class AdvancedTree : UserControl
         if (path is null)
             return records;
 
+        var groups = InstanceAdvancedGroups(instance);
         foreach (var pair in new GeometryStore(path).ReadInstanceBag(instance.Id))
         {
             if (string.IsNullOrEmpty(pair.Key) || pair.Key.StartsWith("!", StringComparison.Ordinal))
@@ -194,7 +195,8 @@ public partial class AdvancedTree : UserControl
             records.Add(new PropertyRecord
             {
                 Label = pair.Key,
-                Formula = pair.Value ?? ""
+                Formula = pair.Value ?? "",
+                AdvancedGroup = FindRecord(groups, pair.Key)?.AdvancedGroup ?? ""
             });
         }
 
@@ -203,11 +205,43 @@ public partial class AdvancedTree : UserControl
             records.Add(new PropertyRecord
             {
                 Label = label,
-                Formula = InstancePrimitives.Value(label).ToString(CultureInfo.InvariantCulture)
+                Formula = InstancePrimitives.Value(label).ToString(CultureInfo.InvariantCulture),
+                AdvancedGroup = FindRecord(groups, label)?.AdvancedGroup ?? ""
             });
         }
 
         return records;
+    }
+
+    private IReadOnlyList<PropertyRecord> InstanceAdvancedGroups(GeometryInstance instance)
+    {
+        var rows = new List<PropertyRecord>();
+        try
+        {
+            var catalog = new AppCatalog();
+            if (ToolBagSource(instance.ToolId ?? ""))
+                rows.AddRange(catalog.ReadToolBag(instance.ToolId ?? ""));
+            else
+                rows.AddRange(catalog.ReadTypeProperties(instance.Type));
+
+            foreach (var display in catalog.ReadPrimitiveDisplays())
+            {
+                if (display is null || string.IsNullOrEmpty(display.Label))
+                    continue;
+
+                rows.Add(new PropertyRecord
+                {
+                    Label = display.Label,
+                    AdvancedGroup = display.AdvancedGroup ?? ""
+                });
+            }
+        }
+        catch (Exception error) when (CatalogFault(error))
+        {
+            return rows;
+        }
+
+        return rows;
     }
 
     private static void TouchForm()
@@ -237,15 +271,11 @@ public partial class AdvancedTree : UserControl
     private void Reveal()
     {
         Fit();
-        PropertyTree.ExpandAllNodes();
         PropertyTree.SelectedItem = string.IsNullOrEmpty(_token) ? null : FindToken(_token);
     }
 
     private string DisplayResult(PropertyNode node)
     {
-        if (node.IsCategory)
-            return "";
-
         if (TryEvaluate(node.Formula, out var result))
             return result.ToString("0.########", CultureInfo.InvariantCulture);
 
@@ -359,7 +389,7 @@ public partial class AdvancedTree : UserControl
         if (PropertyTree.SelectedItem is not PropertyNode node)
             return _token;
 
-        return node.IsCategory ? "c:" + node.Name : "p:" + node.Key;
+        return "p:" + node.Key;
     }
 
     private PropertyNode? FindToken(string token)
@@ -522,6 +552,8 @@ public partial class AdvancedTree : UserControl
 
         private string _result = "";
 
+        private string _advancedGroup = "";
+
         public PropertyNode(bool locked)
         {
             _locked = locked;
@@ -529,13 +561,7 @@ public partial class AdvancedTree : UserControl
 
         public event PropertyChangedEventHandler? PropertyChanged;
 
-        public ObservableCollection<PropertyNode>? Children { get; set; }
-
-        public bool IsCategory { get; set; }
-
         public string Key { get; set; } = "";
-
-        public string Category { get; set; } = "";
 
         public bool Locked
         {
@@ -590,6 +616,12 @@ public partial class AdvancedTree : UserControl
         {
             get => _result;
             set => Set(ref _result, value);
+        }
+
+        public string AdvancedGroup
+        {
+            get => _advancedGroup;
+            set => Set(ref _advancedGroup, value);
         }
 
         private void Set(ref string field, string? value, [CallerMemberName] string? property = null)
