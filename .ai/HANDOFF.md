@@ -266,6 +266,6 @@ A Linear form reads `DefaultProperty`. A new instance reads `DefaultProperty` wh
 
 ## Packet
 
-- A Developer change cascades only to ToolBags. Existing instances are not updated. They go stale. No multi-job walk. No compatibility layer.
-- Files: src/Workbench.Data/AppCatalog.DeveloperPush.cs, src/Workbench.Data/AppCatalog.Property.cs, src/Workbench.Data/GeometryStore.WriteInstance.cs, SCHEMA.md, .ai/STATUS.md, .ai/HANDOFF.md, files.csv
+- The Group cell in the Developer grid is a dropdown of the known groups. New group names are not allowed from the cell. No compatibility layer.
+- Files: src/Workbench.Editor/Properties/DeveloperView.xaml, src/Workbench.Editor/Properties/DeveloperView.Grid.cs, SCHEMA.md, .ai/STATUS.md, .ai/HANDOFF.md, files.csv
 - Deviation: none

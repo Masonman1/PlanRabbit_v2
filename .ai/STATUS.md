@@ -1,4 +1,4 @@
-Last completed: Developer cascade is ToolBag only, instances go stale
+Last completed: Developer Group cell is a dropdown of known groups
 Next allowed: wait for Jim
-Files: src/Workbench.Data/AppCatalog.DeveloperPush.cs, src/Workbench.Data/AppCatalog.Property.cs, src/Workbench.Data/GeometryStore.WriteInstance.cs, SCHEMA.md, .ai/STATUS.md, .ai/HANDOFF.md, files.csv
+Files: src/Workbench.Editor/Properties/DeveloperView.xaml, src/Workbench.Editor/Properties/DeveloperView.Grid.cs, SCHEMA.md, .ai/STATUS.md, .ai/HANDOFF.md, files.csv
 Deviation: none

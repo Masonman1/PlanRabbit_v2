@@ -138,6 +138,7 @@ public partial class DeveloperView
             row.Input = input.ToString(CultureInfo.InvariantCulture);
             row.OrderIndex = order.ToString(CultureInfo.InvariantCulture);
             var renamed = !string.Equals(edit.PropertyKey, row.PropertyKey, StringComparison.Ordinal);
+            var groupChanged = !string.Equals(edit.Group, row.Group, StringComparison.Ordinal);
             var saved = Catalog(() => new AppCatalog().WritePropertyRow(edit.StoredKey, row.ToRecord(), edit.Group));
             if (saved && renamed)
                 row.StoredKey = row.PropertyKey;
@@ -152,6 +153,15 @@ public partial class DeveloperView
                         ? "That name is already used."
                         : "The property could not be saved.");
                 return;
+            }
+
+            if (groupChanged)
+            {
+                var selectKey = row.StoredKey;
+                // The grid rejects a new item source while this cell edit is still open.
+                Dispatcher.BeginInvoke(
+                    new Action(() => LoadLayerProperties(selectKey)),
+                    System.Windows.Threading.DispatcherPriority.Background);
             }
         }
         finally
@@ -321,11 +331,14 @@ public partial class DeveloperView
                 box.GetBindingExpression(CheckBox.IsCheckedProperty)?.UpdateSource();
                 break;
             case ComboBox box:
-                KeepAdvancedGroup(box.Text ?? "");
-                if ((box.Text ?? "").Length == 0)
-                    box.SelectedItem = null;
-                else
-                    box.SelectedItem = box.Text;
+                if ((e.Column.Header as string) == "AdvancedGroup")
+                {
+                    KeepAdvancedGroup(box.Text ?? "");
+                    if ((box.Text ?? "").Length == 0)
+                        box.SelectedItem = null;
+                    else
+                        box.SelectedItem = box.Text;
+                }
 
                 box.GetBindingExpression(ComboBox.SelectedItemProperty)?.UpdateSource();
                 break;
@@ -391,7 +404,7 @@ public partial class DeveloperView
         return int.TryParse(source, NumberStyles.Integer, CultureInfo.InvariantCulture, out number);
     }
 
-    private static readonly string[] Groups =
+    public static readonly string[] Groups =
     {
         "_Item",
         "_Takeoff Item",
