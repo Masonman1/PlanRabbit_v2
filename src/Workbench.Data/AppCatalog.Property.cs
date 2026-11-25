@@ -406,7 +406,6 @@ public partial class AppCatalog
     {
         RewriteDefaultFormulas(connection, transaction, previous, next);
         RewriteToolFormulas(connection, transaction, null, previous, next);
-        EachJob(connection, transaction, store => store.RewriteBagFormulas(previous, next));
     }
 
     private static void RewriteDefaultFormulas(

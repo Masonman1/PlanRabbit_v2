@@ -20,10 +20,6 @@ public partial class AppCatalog
             return;
 
         InsertToolLabel(connection, transaction, types, row);
-        EachJob(
-            connection,
-            transaction,
-            store => store.InsertBagForTypes(types, row.Label ?? "", row.Formula ?? ""));
     }
 
     private void PushDefaultLabel(
@@ -37,7 +33,6 @@ public partial class AppCatalog
             return;
 
         WriteToolLabel(connection, transaction, row);
-        EachJob(connection, transaction, store => store.UpdateBagLabel(row.Label ?? "", row.Formula ?? ""));
     }
 
     private void PushDefaultRename(
@@ -58,7 +53,6 @@ public partial class AppCatalog
             return;
 
         WriteToolRename(connection, transaction, previous, row);
-        EachJob(connection, transaction, store => store.RenameBagLabel(previous, row.Label ?? "", row.Formula ?? ""));
     }
 
     private void PushDefaultDelete(
@@ -70,7 +64,6 @@ public partial class AppCatalog
             return;
 
         DeleteToolLabel(connection, transaction, label);
-        EachJob(connection, transaction, store => store.DeleteBagLabel(label));
     }
 
     private static DefaultRow? ReadDefaultRow(
@@ -238,29 +231,6 @@ public partial class AppCatalog
             "DELETE FROM ToolBag WHERE Label = @Label",
             new { Label = label },
             transaction);
-    }
-
-    private static void EachJob(
-        SqliteConnection connection,
-        SqliteTransaction transaction,
-        Action<GeometryStore> apply)
-    {
-        var stores = connection.Query<string>(
-            "SELECT Path FROM Store ORDER BY SortOrder, Path",
-            transaction: transaction);
-        foreach (var store in stores)
-        {
-            if (string.IsNullOrWhiteSpace(store) || !Directory.Exists(store))
-                continue;
-
-            foreach (var jobPath in Directory.EnumerateDirectories(store))
-            {
-                if (!JobStore.CanOpen(jobPath))
-                    continue;
-
-                apply(new GeometryStore(Path.Combine(jobPath, "project.sqlite")));
-            }
-        }
     }
 
     private sealed class ToolKind
