@@ -34,89 +34,6 @@ public sealed class PropertyRecord
 
 public partial class AppCatalog
 {
-    private enum SurfaceKind
-    {
-        Catalog,
-        Closed,
-        DefaultSet,
-        Tool,
-        Instance
-    }
-
-    private static SurfaceKind _surface = SurfaceKind.Catalog;
-
-    private static string _surfaceToolId = "";
-
-    private static GeometryInstance? _surfaceInstance;
-
-    public readonly struct BagSurface
-    {
-        private readonly SurfaceKind _kind;
-
-        private readonly string _toolId;
-
-        private readonly GeometryInstance? _instance;
-
-        private BagSurface(SurfaceKind kind, string toolId, GeometryInstance? instance)
-        {
-            _kind = kind;
-            _toolId = toolId;
-            _instance = instance;
-        }
-
-        public void Restore()
-        {
-            _surface = _kind;
-            _surfaceToolId = _toolId;
-            _surfaceInstance = _instance;
-        }
-
-        internal static BagSurface Capture()
-        {
-            return new BagSurface(_surface, _surfaceToolId, _surfaceInstance);
-        }
-    }
-
-    public static BagSurface HoldSurface()
-    {
-        return BagSurface.Capture();
-    }
-
-    public static void SetCatalogSurface()
-    {
-        _surface = SurfaceKind.Catalog;
-        _surfaceToolId = "";
-        _surfaceInstance = null;
-    }
-
-    public static void SetClosedSurface()
-    {
-        _surface = SurfaceKind.Closed;
-        _surfaceToolId = "";
-        _surfaceInstance = null;
-    }
-
-    public static void SetDefaultSurface()
-    {
-        _surface = SurfaceKind.DefaultSet;
-        _surfaceToolId = "";
-        _surfaceInstance = null;
-    }
-
-    public static void SetToolSurface(string toolId)
-    {
-        _surface = SurfaceKind.Tool;
-        _surfaceToolId = toolId ?? "";
-        _surfaceInstance = null;
-    }
-
-    public static void SetInstanceSurface(GeometryInstance? instance)
-    {
-        _surface = SurfaceKind.Instance;
-        _surfaceToolId = instance?.ToolId ?? "";
-        _surfaceInstance = instance;
-    }
-
     private static readonly string[] LinearGroups = { "_Item", "_Takeoff Item", "_Line", "_Linear" };
 
     private static readonly string[] AreaGroups = { "_Item", "_Takeoff Item", "_Area" };
@@ -322,16 +239,21 @@ public partial class AppCatalog
         return records;
     }
 
-    public string? AddPropertyRow(string? label = null, string? group = null)
+    public string? AddPropertyRow(
+        string? label = null,
+        string? group = null,
+        string? toolId = null,
+        GeometryInstance? instance = null,
+        bool catalog = false)
     {
-        if (_surface == SurfaceKind.Closed)
+        if (toolId is not null)
+            return AddToolBagRow(toolId, label);
+
+        if (instance is not null)
+            return AddInstanceRow(instance, label);
+
+        if (!catalog)
             return null;
-
-        if (_surface == SurfaceKind.Tool)
-            return AddToolBagRow(_surfaceToolId, label);
-
-        if (_surface == SurfaceKind.Instance)
-            return AddInstanceRow(label);
 
         using var connection = Open();
         using var transaction = connection.BeginTransaction();
@@ -363,10 +285,8 @@ public partial class AppCatalog
             """,
             new { Group = storedGroup, Label = stored },
             transaction);
-        if (inserted == 1 && _surface == SurfaceKind.Catalog)
+        if (inserted == 1)
             PushDefaultAdd(connection, transaction, storedGroup, stored);
-        else if (inserted == 1)
-            PushDefaultLabel(connection, transaction, storedGroup, stored);
 
         transaction.Commit();
         return inserted == 1 ? stored : null;
@@ -819,9 +739,8 @@ public partial class AppCatalog
         return present != 0;
     }
 
-    private string? AddInstanceRow(string? label)
+    private string? AddInstanceRow(GeometryInstance? instance, string? label)
     {
-        var instance = _surfaceInstance;
         if (instance?.Bag is null || string.IsNullOrEmpty(instance.Id) || !JobStore.IsOpen)
             return null;
 

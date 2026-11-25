@@ -60,8 +60,6 @@ public partial class AdvancedTree : UserControl
             HoldFormBag();
         else if (!_bagHeld)
             ReleaseBag();
-        else
-            BindSurface();
 
         Load(SelectedToken());
     }
@@ -82,8 +80,6 @@ public partial class AdvancedTree : UserControl
             _source = BagSource.Instance;
         else
             _source = BagSource.None;
-
-        BindSurface();
     }
 
     private void ReleaseBag()
@@ -91,19 +87,6 @@ public partial class AdvancedTree : UserControl
         _source = BagSource.None;
         _toolId = "";
         _bagInstance = null;
-        AppCatalog.SetClosedSurface();
-    }
-
-    private void BindSurface()
-    {
-        if (_source == BagSource.Tool)
-            AppCatalog.SetToolSurface(_toolId);
-        else if (_source == BagSource.Instance)
-            AppCatalog.SetInstanceSurface(_bagInstance);
-        else if (_source == BagSource.DefaultSet)
-            AppCatalog.SetDefaultSurface();
-        else
-            AppCatalog.SetClosedSurface();
     }
 
     private static bool ToolBagSource(string toolId)

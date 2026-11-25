@@ -28,7 +28,7 @@ public partial class DeveloperView
         string? added = null;
         var saved = Catalog(() =>
         {
-            added = new AppCatalog().AddPropertyRow(null, group);
+            added = new AppCatalog().AddPropertyRow(null, group, catalog: true);
             return added is not null;
         });
         if (!saved || added is null)
@@ -281,8 +281,6 @@ public partial class DeveloperView
 
     private static bool Catalog(Func<bool> action)
     {
-        var surface = AppCatalog.HoldSurface();
-        AppCatalog.SetCatalogSurface();
         try
         {
             return action();
@@ -290,10 +288,6 @@ public partial class DeveloperView
         catch (Exception error) when (CatalogFault(error))
         {
             return false;
-        }
-        finally
-        {
-            surface.Restore();
         }
     }
 

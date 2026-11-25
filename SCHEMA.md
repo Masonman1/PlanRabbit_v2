@@ -218,7 +218,7 @@ Future. No code creates, reads, or writes this table. Live values. A template ch
 
 # App catalog
 
-The app catalog sqlite is catalog.sqlite under %LocalAppData%\PlanRabbit. It is not the job sqlite.
+The app catalog sqlite is catalog.sqlite under %LocalAppData%\PlanRabbit. It is not the job sqlite. Catalog, tool, and instance property methods receive their target as a parameter.
 
 ## PropertyKey
 

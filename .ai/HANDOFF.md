@@ -266,6 +266,6 @@ A Linear form reads `DefaultProperty`. A new instance reads `DefaultProperty` wh
 
 ## Packet
 
-- Add the permanent pre-packet file list rule to AGENTS.md.
-- Files: AGENTS.md, .ai/STATUS.md, .ai/HANDOFF.md
+- Remove the static surface state machine. Each method receives the target it should read or write. No compatibility layer.
+- Files: src/Workbench.Data/AppCatalog.Property.cs, src/Workbench.Editor/Properties/AdvancedTree.xaml.cs, src/Workbench.Editor/Properties/AdvancedTree.Toolbar.cs, src/Workbench.Editor/Properties/DeveloperView.Grid.cs, SCHEMA.md, .ai/STATUS.md, .ai/HANDOFF.md, files.csv
 - Deviation: none

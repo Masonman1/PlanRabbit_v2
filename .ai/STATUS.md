@@ -1,4 +1,4 @@
-Last completed: Packet file list rule added to AGENTS.md
+Last completed: Static surface state machine removed
 Next allowed: wait for Jim
-Files: AGENTS.md, .ai/STATUS.md, .ai/HANDOFF.md, files.csv
+Files: src/Workbench.Data/AppCatalog.Property.cs, src/Workbench.Editor/Properties/AdvancedTree.xaml.cs, src/Workbench.Editor/Properties/AdvancedTree.Toolbar.cs, src/Workbench.Editor/Properties/DeveloperView.Grid.cs, SCHEMA.md, .ai/STATUS.md, .ai/HANDOFF.md, files.csv
 Deviation: none

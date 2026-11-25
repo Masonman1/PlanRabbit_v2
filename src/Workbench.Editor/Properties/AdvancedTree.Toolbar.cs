@@ -31,7 +31,15 @@ public partial class AdvancedTree
             return;
         }
 
-        if (!Catalog(() => new AppCatalog().AddPropertyRow(label) is not null))
+        var created = false;
+        if (_source == BagSource.Tool)
+            created = Catalog(() => new AppCatalog().AddPropertyRow(label, toolId: _toolId) is not null);
+        else if (_source == BagSource.Instance)
+            created = Catalog(() => new AppCatalog().AddPropertyRow(label, instance: _bagInstance) is not null);
+        else if (_source == BagSource.DefaultSet)
+            created = Catalog(() => new AppCatalog().AddPropertyRow(label, catalog: true) is not null);
+
+        if (!created)
         {
             MessageBox.Show(Window.GetWindow(this), "The property was not created.", "Advanced");
             return;
