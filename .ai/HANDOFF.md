@@ -266,6 +266,6 @@ A Linear form reads `DefaultProperty`. A new instance reads `DefaultProperty` wh
 
 ## Packet
 
-- Drag-and-drop on the Developer grid reorders rows within the same group and writes the new OrderIndex. The three system primitives can be moved by drag-and-drop and by the Group dropdown. Their Developer Group, AdvancedGroup, and OrderIndex are persisted. No compatibility layer.
-- Files: src/Workbench.Editor/Properties/DeveloperView.xaml, src/Workbench.Editor/Properties/DeveloperView.Grid.cs, src/Workbench.Data/AppCatalog.Property.cs, .ai/STATUS.md, .ai/HANDOFF.md, files.csv
+- The Developer grid uses Syncfusion SfDataGrid. Row drag-and-drop is native, shows a drop indicator, and reorders only within the same Developer Group. Groups can be collapsed and expanded. The three primitives can be moved. Their Developer Group, AdvancedGroup, and OrderIndex are persisted. No compatibility layer.
+- Files: src/Workbench.Editor/Properties/DeveloperView.xaml, src/Workbench.Editor/Properties/DeveloperView.Grid.cs, .ai/STATUS.md, .ai/HANDOFF.md, files.csv
 - Deviation: none
