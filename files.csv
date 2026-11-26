@@ -9,7 +9,7 @@ src/Workbench.Data/AppCatalog.Project.cs,29,751,ProjectTemplate,ProjectTemplate 
 src/Workbench.Data/AppCatalog.Property.cs,529,16009,Property,,1,AppCatalog
 src/Workbench.Data/AppCatalog.Scaffold.cs,248,7605,PropertyKey,Seeds the five scaffolding property keys when missing,1,AppCatalog
 src/Workbench.Data/AppCatalog.ToolBag.cs,278,8565,ToolBag,,1,AppCatalog
-src/Workbench.Data/AppCatalog.cs,380,11618,Templates tab persistence,,1,AppCatalog
+src/Workbench.Data/AppCatalog.cs,414,12851,Templates tab persistence,,1,AppCatalog
 src/Workbench.Data/AppPreference.Invert.cs,22,389,Invert preference,,1,
 src/Workbench.Data/AppPreference.Snap.cs,22,402,Preference,Snap on/off is a Preference key; missing or non-zero means on,1,
 src/Workbench.Data/AppPreference.cs,124,2926,Preference,Preference holds snap slop dwell last store and last job; missing key uses the hard-coded default,1,
@@ -17,7 +17,7 @@ src/Workbench.Data/AppStore.Registry.cs,123,3909,Store,Store list and last store
 src/Workbench.Data/Assembly.Write.cs,5,61,,Assembly is a child of GeometryInstance and owns AssemblyBag; bag is copied once,0,
 src/Workbench.Data/Class1.cs,6,61,,,1,
 src/Workbench.Data/FileNameSanitizer.cs,66,1824,Job,Sanitized names drop illegal characters and reserved device names; folder leaf is number space sanitized name,1,
-src/Workbench.Data/GeometryStore.DeleteSection.cs,130,3936,GeometrySection,Delete one section; delete the instance and bag if it was the last section,1,GeometryStore
+src/Workbench.Data/GeometryStore.DeleteSection.cs,191,6227,GeometrySection,Delete one section; delete the instance and bag if it was the last section,1,GeometryStore
 src/Workbench.Data/GeometryStore.EnsureInstancePage.cs,24,663,Ensure instance page,,1,GeometryStore
 src/Workbench.Data/GeometryStore.EnsureSchema.cs,205,7520,,,1,GeometryStore
 src/Workbench.Data/GeometryStore.LoadJob.cs,63,1795,GeometryInstance,Load every instance and its sections for the job,1,GeometryStore
@@ -138,9 +138,9 @@ src/Workbench.Editor/MainWindow.PageTree.Face.cs,346,10263,Page faces and scale 
 src/Workbench.Editor/MainWindow.PageTree.Instance.Face.cs,379,12068,Instance face,,1,MainWindow
 src/Workbench.Editor/MainWindow.PageTree.Instance.Mark.cs,38,983,Instance start stop,,1,MainWindow
 src/Workbench.Editor/MainWindow.PageTree.Instance.Properties.cs,134,4471,Instance properties,Right-click Properties writes the instance name and bag,1,MainWindow
-src/Workbench.Editor/MainWindow.PageTree.Instance.Sync.cs,248,6952,Instance structure,,1,MainWindow
+src/Workbench.Editor/MainWindow.PageTree.Instance.Sync.cs,276,7691,Instance structure,,1,MainWindow
 src/Workbench.Editor/MainWindow.PageTree.Instance.Tick.cs,53,1602,Instance render tick,,1,MainWindow
-src/Workbench.Editor/MainWindow.PageTree.Instance.cs,91,2530,Page instance child,,1,MainWindow
+src/Workbench.Editor/MainWindow.PageTree.Instance.cs,129,3706,Page instance child,,1,MainWindow
 src/Workbench.Editor/MainWindow.PageTree.Load.cs,187,5284,Page tree load,,1,MainWindow
 src/Workbench.Editor/MainWindow.PageTree.Menu.cs,138,3968,,,1,MainWindow
 src/Workbench.Editor/MainWindow.PageTree.Move.cs,49,1163,Page tree move,,1,MainWindow
@@ -154,13 +154,13 @@ src/Workbench.Editor/MainWindow.PageTree.TabView.cs,326,9242,,,1,MainWindow
 src/Workbench.Editor/MainWindow.PageTree.cs,81,1796,Page,Split MainWindow.PageTree.cs by concern. No behavior changes.,1,MainWindow
 src/Workbench.Editor/MainWindow.Properties.cs,659,19180,Properties,Shows and hides Advanced and Form builder and restores the previous ribbon tab,2,MainWindow
 src/Workbench.Editor/MainWindow.StatusBar.cs,143,4529,Job,OK closes New Job after the folder is created.,1,MainWindow
-src/Workbench.Editor/MainWindow.Summary.cs,183,5410,Summary list,,1,MainWindow
+src/Workbench.Editor/MainWindow.Summary.cs,214,6383,Summary list,,1,MainWindow
 src/Workbench.Editor/MainWindow.Tabs.Drag.cs,215,5975,sheet-tab reorder,,1,MainWindow
 src/Workbench.Editor/MainWindow.Tabs.Load.cs,183,5285,,Page show loads the raw 8-bit palette sidecar beside the TIFF.,1,MainWindow
 src/Workbench.Editor/MainWindow.Tabs.New.cs,39,969,,,1,MainWindow
 src/Workbench.Editor/MainWindow.Tabs.Paste.cs,82,2470,paste between sheets,,1,MainWindow
 src/Workbench.Editor/MainWindow.Tabs.cs,447,11917,,,1,MainWindow
-src/Workbench.Editor/MainWindow.Templates.cs,770,21812,Templates workspace,,1,MainWindow
+src/Workbench.Editor/MainWindow.Templates.cs,951,26614,Templates workspace,,1,MainWindow
 src/Workbench.Editor/MainWindow.xaml,496,26601,Editor window shell,Remove the Page Groups dialog and its menu item. The tree is the only tool.,1,MainWindow
 src/Workbench.Editor/MainWindow.xaml.cs,191,5027,,,1,MainWindow
 src/Workbench.Editor/Ortho/SheetView.Ortho.cs,83,2277,GeometryDraft,Ortho locks the rubber-band to 90 degrees and any checked extra angles,1,SheetView
@@ -289,7 +289,7 @@ src/Workbench.Editor/Tree/SlotTreeView.Edit.cs,182,4585,Slot folder edit,,1,Slot
 src/Workbench.Editor/Tree/SlotTreeView.Hover.cs,157,3995,Slot hover,,1,SlotTreeView
 src/Workbench.Editor/Tree/SlotTreeView.cs,325,7231,Slot tree,,1,SlotTreeView
 src/Workbench.Editor/Tree/SlotTreeView.xaml,80,4385,Slot tree,,1,SlotTreeView
-src/Workbench.Editor/Tree/ToolRow.cs,137,3753,Tool row,,1,
+src/Workbench.Editor/Tree/ToolRow.cs,183,5029,Tool row,,1,
 src/Workbench.Editor/View/InvertPage.cs,105,2878,Invert toggle,,1,MainWindow
 src/Workbench.Editor/Workbench.Editor.csproj,53,1998,,,1,
 src/Workbench.Raster/Program.cs,11,181,Raster process,,1,

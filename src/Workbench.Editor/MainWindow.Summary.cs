@@ -82,14 +82,45 @@ public partial class MainWindow
         item.IsSelected = true;
         var properties = new MenuItem { Header = "Properties" };
         properties.Click += (_, _) => EditInstanceProperties(instance, FormOpen.SummaryInstance, null);
+        var delete = new MenuItem { Header = "Delete" };
+        delete.Click += (_, _) => DeleteSummaryInstance(instance);
         var menu = new ContextMenu
         {
             PlacementTarget = PageItems,
             Placement = PlacementMode.MousePoint
         };
         menu.Items.Add(properties);
+        menu.Items.Add(delete);
         menu.IsOpen = true;
         e.Handled = true;
+    }
+
+    private void DeleteSummaryInstance(GeometryInstance instance)
+    {
+        if (instance.Id.Length == 0)
+            return;
+
+        if (!JobStore.IsOpen || string.IsNullOrWhiteSpace(JobStore.OpenFolder))
+            return;
+
+        try
+        {
+            var path = Path.Combine(JobStore.OpenFolder, "project.sqlite");
+            new GeometryStore(path).DeleteInstance(instance.Id);
+        }
+        catch (Exception error) when (error is InvalidOperationException
+            or IOException
+            or ArgumentException
+            or DbException)
+        {
+            return;
+        }
+
+        if (NextFinish is GeometryInstance armed
+            && string.Equals(armed.Id, instance.Id, StringComparison.Ordinal))
+            Sheet.ReleaseNextFinish();
+
+        ApplyStoredInstances(null);
     }
 
     private static ButtonBase? SummaryChrome(object? source)

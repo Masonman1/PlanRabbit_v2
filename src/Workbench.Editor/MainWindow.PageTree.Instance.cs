@@ -1,5 +1,8 @@
+using System.Data.Common;
+using System.IO;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
+using Workbench.Data;
 using Workbench.Domain;
 
 namespace Workbench.Editor;
@@ -66,6 +69,41 @@ public partial class MainWindow
             return name;
 
         return ToolTemplate.LinearName;
+    }
+
+    internal void DeletePageInstance(PageTreeNode node)
+    {
+        if (node.Kind != PageTreeKind.Instance)
+            return;
+
+        if (!_instanceNodes.TryGetValue(node, out var info))
+            return;
+
+        if (info.InstanceId.Length == 0 || info.PageId.Length == 0)
+            return;
+
+        if (!JobStore.IsOpen || string.IsNullOrWhiteSpace(JobStore.OpenFolder))
+            return;
+
+        try
+        {
+            var path = Path.Combine(JobStore.OpenFolder, "project.sqlite");
+            new GeometryStore(path).DeletePageSections(info.InstanceId, info.PageId);
+        }
+        catch (Exception error) when (error is InvalidOperationException
+            or IOException
+            or ArgumentException
+            or DbException)
+        {
+            return;
+        }
+
+        if (NextFinish is GeometryInstance armed
+            && string.Equals(armed.Id, info.InstanceId, StringComparison.Ordinal)
+            && string.Equals(info.PageId, ActiveInstancePage(), StringComparison.Ordinal))
+            Sheet.ReleaseNextFinish();
+
+        ApplyStoredInstances(info.PageId);
     }
 
     private sealed class InstanceNodeInfo

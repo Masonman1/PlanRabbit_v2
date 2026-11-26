@@ -1,4 +1,6 @@
 using System.Collections.Specialized;
+using System.Data.Common;
+using System.IO;
 using System.Windows.Threading;
 using Workbench.Domain;
 
@@ -231,6 +233,32 @@ public partial class MainWindow
         }
 
         _instanceNodes.Clear();
+    }
+
+    private void ApplyStoredInstances(string? pageId)
+    {
+        foreach (var tab in _sheetTabsOpen)
+        {
+            if (tab.PageId.Length == 0)
+                continue;
+
+            if (pageId is not null && !string.Equals(tab.PageId, pageId, StringComparison.Ordinal))
+                continue;
+
+            try
+            {
+                tab.View.ShowStoredSections(tab.PageId);
+            }
+            catch (Exception error) when (error is InvalidOperationException
+                or IOException
+                or ArgumentException
+                or DbException)
+            {
+            }
+        }
+
+        SyncInstanceStructure();
+        ReloadInstanceLists();
     }
 
     private readonly struct InstancePlace

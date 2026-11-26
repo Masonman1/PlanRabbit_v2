@@ -61,30 +61,62 @@ public static class ToolRow
         if (item is null)
             return;
 
-        if (onProperties is null)
+        if (item.ContextMenu is ContextMenu menu && Wired(menu))
         {
-            if (item.ContextMenu is ContextMenu existing && Wired(existing))
-                item.ContextMenu = null;
-
+            FillMenu(menu, item, onProperties);
             return;
         }
 
-        if (item.ContextMenu is ContextMenu menu && Wired(menu) && menu.Items.Count == 1 && menu.Items[0] is MenuItem held)
-        {
-            held.Tag = onProperties;
-            return;
-        }
-
-        var properties = new MenuItem { Header = "Properties", Tag = onProperties };
-        properties.Click += OnProperties;
         var created = new ContextMenu
         {
             PlacementTarget = item,
             Placement = PlacementMode.MousePoint
         };
         created.SetValue(WiredProperty, true);
-        created.Items.Add(properties);
+        FillMenu(created, item, onProperties);
         item.ContextMenu = created;
+    }
+
+    private static void FillMenu(ContextMenu menu, TreeViewItem item, Action? onProperties)
+    {
+        MenuItem? properties = null;
+        MenuItem? delete = null;
+        foreach (var entry in menu.Items)
+        {
+            if (entry is not MenuItem held || held.Header is not string header)
+                continue;
+
+            if (header == "Properties")
+                properties = held;
+            else if (header == "Delete")
+                delete = held;
+        }
+
+        if (onProperties is null)
+        {
+            if (properties is not null)
+                menu.Items.Remove(properties);
+        }
+        else if (properties is null)
+        {
+            properties = new MenuItem { Header = "Properties", Tag = onProperties };
+            properties.Click += OnProperties;
+            menu.Items.Insert(0, properties);
+        }
+        else
+        {
+            properties.Tag = onProperties;
+        }
+
+        if (delete is null)
+        {
+            delete = new MenuItem { Header = "Delete", Tag = item };
+            delete.Click += OnDelete;
+            menu.Items.Add(delete);
+            return;
+        }
+
+        delete.Tag = item;
     }
 
     private static Image? WiredMark(Canvas slot)
@@ -133,5 +165,19 @@ public static class ToolRow
     {
         if (sender is MenuItem item && item.Tag is Action onProperties)
             onProperties();
+    }
+
+    private static void OnDelete(object sender, RoutedEventArgs e)
+    {
+        if (sender is not MenuItem item || item.Tag is not TreeViewItem host)
+            return;
+
+        if (Window.GetWindow(host) is not MainWindow window)
+            return;
+
+        if (host.DataContext is PageTreeNode node)
+            window.DeletePageInstance(node);
+        else if (host.DataContext is SlotItem slot)
+            window.DeleteTemplateSlot(slot);
     }
 }

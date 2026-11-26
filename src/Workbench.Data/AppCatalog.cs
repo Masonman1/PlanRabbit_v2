@@ -105,6 +105,40 @@ public partial class AppCatalog
         transaction.Commit();
     }
 
+    public void DeleteTool(string toolId)
+    {
+        if (string.IsNullOrEmpty(toolId))
+            throw new ArgumentException("A tool is required.");
+
+        using var connection = Open();
+        EnsureToolBag(connection);
+        EnsureTemplateTabs(connection);
+        using var transaction = connection.BeginTransaction();
+        var marker = connection.QuerySingleOrDefault<long?>(
+            "SELECT IsDefault FROM ToolTemplate WHERE Id = @Id",
+            new { Id = toolId },
+            transaction);
+        if (marker is null || marker != 0)
+            throw new InvalidOperationException("Tool is not stored.");
+
+        connection.Execute(
+            "DELETE FROM ToolBag WHERE ToolId = @Id",
+            new { Id = toolId },
+            transaction);
+        connection.Execute(
+            "DELETE FROM TemplateTabItem WHERE ToolId = @Id",
+            new { Id = toolId },
+            transaction);
+        var removed = connection.Execute(
+            "DELETE FROM ToolTemplate WHERE Id = @Id AND IsDefault = 0",
+            new { Id = toolId },
+            transaction);
+        if (removed != 1)
+            throw new InvalidOperationException("Tool is not stored.");
+
+        transaction.Commit();
+    }
+
     private static void EnsureTemplateTabs(SqliteConnection connection)
     {
         connection.Execute(

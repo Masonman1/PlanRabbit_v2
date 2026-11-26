@@ -614,6 +614,187 @@ public partial class MainWindow
             item.ContextMenu.IsOpen = true;
     }
 
+    internal void DeleteTemplateSlot(SlotItem node)
+    {
+        if (node.Folder)
+        {
+            if (node.Children.Count > 0 || OnDefaultsTab(node) || FolderHasChildren(node.Id))
+                return;
+
+            ReleaseTemplateEdit(node);
+            RemoveTemplateSlot(node);
+            SaveCustomTemplateTabs();
+            ReloadCustomTools();
+            return;
+        }
+
+        if (node.Tag is not ToolTemplate tool || tool.IsDefault != 0 || string.IsNullOrEmpty(tool.Id))
+            return;
+
+        if (OnDefaultsTab(node))
+            return;
+
+        try
+        {
+            new AppCatalog().DeleteTool(tool.Id);
+        }
+        catch (Exception error) when (TemplateCatalogFault(error))
+        {
+            return;
+        }
+
+        RemoveTemplateId(tool.Id, folder: false);
+        SaveCustomTemplateTabs();
+        ReloadCustomTools();
+    }
+
+    private void RemoveTemplateSlot(SlotItem node)
+    {
+        if (node.Id.Length > 0)
+        {
+            RemoveTemplateId(node.Id, node.Folder);
+            return;
+        }
+
+        DetachTemplateSlot(node);
+    }
+
+    private void RemoveTemplateId(string id, bool folder)
+    {
+        foreach (TabItem item in TemplateTabs.Items)
+        {
+            if (IsDefaultsTab(item) || item.Content is not SlotTreeView tree)
+                continue;
+
+            DropTemplateId(tree.Items, id, folder);
+        }
+
+        DropTemplateId(CustomToolTree.Items, id, folder);
+    }
+
+    private static void DropTemplateId(IList nodes, string id, bool folder)
+    {
+        for (var i = nodes.Count - 1; i >= 0; i--)
+        {
+            if (nodes[i] is not SlotItem node)
+                continue;
+
+            if (node.Folder == folder && string.Equals(node.Id, id, StringComparison.Ordinal))
+            {
+                nodes.RemoveAt(i);
+                node.Parent = null;
+                continue;
+            }
+
+            if (node.Children.Count > 0)
+                DropTemplateId(node.Children, id, folder);
+        }
+    }
+
+    private void DetachTemplateSlot(SlotItem node)
+    {
+        if (node.Parent is SlotItem parent)
+            parent.Children.Remove(node);
+        else
+        {
+            foreach (TabItem item in TemplateTabs.Items)
+            {
+                if (item.Content is SlotTreeView tree)
+                    tree.Items.Remove(node);
+            }
+
+            CustomToolTree.Items.Remove(node);
+        }
+
+        node.Parent = null;
+    }
+
+    private bool OnDefaultsTab(SlotItem node)
+    {
+        foreach (TabItem item in TemplateTabs.Items)
+        {
+            if (item.Content is not SlotTreeView tree)
+                continue;
+
+            if (!ContainsTemplateSlot(tree.Items, node))
+                continue;
+
+            return IsDefaultsTab(item);
+        }
+
+        return false;
+    }
+
+    private static bool ContainsTemplateSlot(IList nodes, SlotItem target)
+    {
+        foreach (var entry in nodes)
+        {
+            if (entry is not SlotItem node)
+                continue;
+
+            if (ReferenceEquals(node, target))
+                return true;
+
+            if (node.Children.Count > 0 && ContainsTemplateSlot(node.Children, target))
+                return true;
+        }
+
+        return false;
+    }
+
+    private bool FolderHasChildren(string id)
+    {
+        if (id.Length == 0)
+            return false;
+
+        foreach (TabItem item in TemplateTabs.Items)
+        {
+            if (item.Content is SlotTreeView tree && TemplateFolderHasChildren(tree.Items, id))
+                return true;
+        }
+
+        return TemplateFolderHasChildren(CustomToolTree.Items, id);
+    }
+
+    private static bool TemplateFolderHasChildren(IList nodes, string id)
+    {
+        foreach (var entry in nodes)
+        {
+            if (entry is not SlotItem node)
+                continue;
+
+            if (node.Folder && string.Equals(node.Id, id, StringComparison.Ordinal))
+                return node.Children.Count > 0;
+
+            if (node.Children.Count > 0 && TemplateFolderHasChildren(node.Children, id))
+                return true;
+        }
+
+        return false;
+    }
+
+    private void ReleaseTemplateEdit(SlotItem node)
+    {
+        ReleaseTemplateEdit(CustomToolTree, node);
+        foreach (TabItem item in TemplateTabs.Items)
+        {
+            if (item.Content is SlotTreeView tree)
+                ReleaseTemplateEdit(tree, node);
+        }
+    }
+
+    private static void ReleaseTemplateEdit(SlotTreeView tree, SlotItem node)
+    {
+        if (tree.Editing is not SlotItem editing)
+            return;
+
+        if (ReferenceEquals(editing, node)
+            || (node.Id.Length > 0
+                && editing.Folder
+                && string.Equals(editing.Id, node.Id, StringComparison.Ordinal)))
+            tree.ClearEdit();
+    }
+
     private void EditCustomTool(SlotItem node)
     {
         if (node.Folder || node.Tag is not ToolTemplate tool || tool.IsDefault != 0 || string.IsNullOrEmpty(tool.Id))
