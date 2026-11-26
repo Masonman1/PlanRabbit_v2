@@ -10,9 +10,15 @@ public partial class DeveloperView : UserControl
         InitializeComponent();
     }
 
-    private void Shown(object sender, DependencyPropertyChangedEventArgs e)
+    private void AddLayerPropertyClick(object sender, RoutedEventArgs e)
     {
-        if (IsVisible)
-            LoadLayerProperties(null);
+    }
+
+    private void DeleteLayerPropertyClick(object sender, RoutedEventArgs e)
+    {
+    }
+
+    private void ImportLayerPropertiesClick(object sender, RoutedEventArgs e)
+    {
     }
 }

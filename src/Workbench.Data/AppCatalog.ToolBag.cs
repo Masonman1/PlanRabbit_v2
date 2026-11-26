@@ -7,10 +7,6 @@ public partial class AppCatalog
 {
     private static void EnsureToolBag(SqliteConnection connection)
     {
-        if (JobSqlite.TableExists(connection, "ToolBag")
-            && !HasColumn(connection, "ToolBag", "AdvancedGroup"))
-            connection.Execute("DROP TABLE ToolBag");
-
         connection.Execute(
             """
             CREATE TABLE IF NOT EXISTS ToolBag (
@@ -120,48 +116,6 @@ public partial class AppCatalog
             records.Add(MapProperty(row));
 
         return records;
-    }
-
-    public string? AddToolBagRow(string toolId, string? label = null)
-    {
-        using var connection = Open();
-        using var transaction = connection.BeginTransaction();
-        if (!CustomTool(connection, transaction, toolId))
-        {
-            transaction.Commit();
-            return null;
-        }
-
-        var labels = connection.Query<string>(
-            "SELECT Label FROM ToolBag WHERE ToolId = @ToolId",
-            new { ToolId = toolId },
-            transaction).ToHashSet(StringComparer.Ordinal);
-        string stored;
-        if (label is null)
-        {
-            stored = NextLabel(labels);
-        }
-        else
-        {
-            stored = label.Trim();
-            if (stored.Length == 0 || labels.Contains(stored))
-            {
-                transaction.Commit();
-                return null;
-            }
-        }
-
-        var inserted = connection.Execute(
-            """
-            INSERT INTO ToolBag (
-                ToolId, Label, ValueType, Unit, Formula, Input,
-                InputCondition, Units, OrderIndex, FormPlacement, Locked, AdvancedGroup)
-            VALUES (@ToolId, @Label, '', '', '', 0, '', '', 0, '', 0, '')
-            """,
-            new { ToolId = toolId, Label = stored },
-            transaction);
-        transaction.Commit();
-        return inserted == 1 ? stored : null;
     }
 
     public bool WriteToolBagRow(string toolId, string key, PropertyRecord row)
@@ -292,25 +246,6 @@ public partial class AppCatalog
                 new { row.ToolId, row.Label, Formula = rewritten },
                 transaction);
         }
-    }
-
-    public bool DeleteToolBagRow(string toolId, string key)
-    {
-        var current = key ?? "";
-        if (string.IsNullOrEmpty(toolId) || current.Length == 0)
-            return false;
-
-        using var connection = Open();
-        if (!CustomTool(connection, null, toolId))
-            return false;
-
-        var deleted = connection.Execute(
-            """
-            DELETE FROM ToolBag
-            WHERE ToolId = @ToolId AND Label = @Label AND Locked = 0
-            """,
-            new { ToolId = toolId, Label = current });
-        return deleted == 1;
     }
 
     private static bool CustomTool(

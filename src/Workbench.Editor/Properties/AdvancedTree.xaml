@@ -1,37 +1,4 @@
 <UserControl x:Class="Workbench.Editor.AdvancedTree"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:syncfusion="clr-namespace:Syncfusion.UI.Xaml.Grid;assembly=Syncfusion.SfGrid.WPF"
-             Background="White"
-             IsVisibleChanged="Shown">
-    <DockPanel>
-        <StackPanel DockPanel.Dock="Top"
-                    Orientation="Horizontal"
-                    Margin="8">
-            <Button HorizontalAlignment="Left"
-                    Margin="0,0,8,0"
-                    Content="Form Builder"
-                    Click="FormBuilderClick" />
-            <Button HorizontalAlignment="Left"
-                    Content="Add Property"
-                    Click="AddPropertyClick" />
-        </StackPanel>
-        <syncfusion:SfDataGrid x:Name="PropertyTree"
-                           AutoGenerateColumns="False"
-                           AllowEditing="True"
-                           AllowSorting="False"
-                           AllowDraggingColumns="False"
-                           AllowDraggingRows="False"
-                           AllowGrouping="True"
-                           AutoExpandGroups="True"
-                           ShowGroupDropArea="False"
-                           GroupCaptionTextFormat="{}{Key}"
-                           EditTrigger="OnDoubleTap"
-                           SelectionMode="Single"
-                           SelectionChanged="NodeSelected">
-            <syncfusion:SfDataGrid.GroupColumnDescriptions>
-                <syncfusion:GroupColumnDescription ColumnName="AdvancedGroup" />
-            </syncfusion:SfDataGrid.GroupColumnDescriptions>
-        </syncfusion:SfDataGrid>
-    </DockPanel>
-</UserControl>
+             Background="White" />

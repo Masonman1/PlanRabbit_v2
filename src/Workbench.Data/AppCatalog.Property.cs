@@ -1,9 +1,7 @@
-using System.Data.Common;
 using System.Globalization;
 using System.Text;
 using Dapper;
 using Microsoft.Data.Sqlite;
-using Workbench.Domain;
 
 namespace Workbench.Data;
 
@@ -30,17 +28,6 @@ public sealed class PropertyRecord
     public string FormPlacement { get; set; } = "";
 
     public bool Locked { get; set; }
-}
-
-public sealed class PrimitiveDisplay
-{
-    public string Label { get; set; } = "";
-
-    public string Group { get; set; } = "";
-
-    public string AdvancedGroup { get; set; } = "";
-
-    public int OrderIndex { get; set; }
 }
 
 public partial class AppCatalog
@@ -119,39 +106,8 @@ public partial class AppCatalog
         }
     }
 
-    private static readonly string[] KnownTypes =
-    {
-        "Linear", "Area", "Count", "Segment", "Assembly", "Part", "Job", "Item"
-    };
-
-    public static IReadOnlyList<string> TypesForGroup(string? group)
-    {
-        if (string.IsNullOrEmpty(group))
-            return Array.Empty<string>();
-
-        var types = new List<string>();
-        foreach (var type in KnownTypes)
-        {
-            foreach (var name in GroupsForType(type))
-            {
-                if (!string.Equals(name, group, StringComparison.Ordinal))
-                    continue;
-
-                types.Add(type);
-                break;
-            }
-        }
-
-        return types;
-    }
-
     private static void EnsureProperty(SqliteConnection connection)
     {
-        if (JobSqlite.TableExists(connection, "DefaultProperty")
-            && (!HasColumn(connection, "DefaultProperty", "Group")
-                || !HasColumn(connection, "DefaultProperty", "AdvancedGroup")))
-            connection.Execute("DROP TABLE DefaultProperty");
-
         connection.Execute(
             """
             CREATE TABLE IF NOT EXISTS DefaultProperty (
@@ -170,7 +126,6 @@ public partial class AppCatalog
                 PRIMARY KEY ("Group", Label)
             )
             """);
-        EnsurePrimitiveDisplay(connection);
         var count = connection.ExecuteScalar<long>("SELECT COUNT(*) FROM DefaultProperty");
         if (count == 0)
         {
@@ -185,85 +140,12 @@ public partial class AppCatalog
         }
 
         EnsureToolBag(connection);
-        CorrectAdvancedGroups(connection);
-    }
-
-    private static void CorrectAdvancedGroups(SqliteConnection connection)
-    {
-        var path = FindDefaultPropertiesCsv();
-        if (path is null)
-            return;
-
-        var rows = ReadDefaultCsv(path);
-        using var transaction = connection.BeginTransaction();
-        var cascaded = new HashSet<string>(StringComparer.Ordinal);
-        foreach (var row in rows)
-        {
-            var label = row.Label ?? "";
-            var group = row.Group ?? "";
-            if (label.Length == 0 || group.Length == 0)
-                continue;
-
-            var advanced = row.AdvancedGroup ?? "";
-            var updated = connection.Execute(
-                """
-                UPDATE DefaultProperty
-                SET AdvancedGroup = @AdvancedGroup
-                WHERE Label = @Label AND AdvancedGroup <> @AdvancedGroup
-                """,
-                new { Label = label, AdvancedGroup = advanced },
-                transaction);
-            if (updated == 0 || !cascaded.Add(label))
-                continue;
-
-            var storedGroup = connection.ExecuteScalar<string>(
-                """
-                SELECT "Group"
-                FROM DefaultProperty
-                WHERE Label = @Label
-                LIMIT 1
-                """,
-                new { Label = label },
-                transaction);
-            if (string.IsNullOrEmpty(storedGroup))
-                continue;
-
-            PushDefaultLabel(connection, transaction, storedGroup, label);
-        }
-
-        transaction.Commit();
     }
 
     public IReadOnlyList<PropertyRecord> ReadDefaultProperties()
     {
         using var connection = Open();
         return ReadStored(connection);
-    }
-
-    public IReadOnlyList<PrimitiveDisplay> ReadPrimitiveDisplays()
-    {
-        using var connection = Open();
-        var rows = connection.Query<PrimitiveStored>(
-            """
-            SELECT Label, "Group", AdvancedGroup, OrderIndex
-            FROM PrimitiveDisplay
-            """);
-        var displays = new List<PrimitiveDisplay>();
-        foreach (var row in rows)
-        {
-            if (!IsPrimitiveLabel(row.Label))
-                continue;
-
-            displays.Add(new PrimitiveDisplay
-            {
-                Label = row.Label ?? "",
-                Group = row.Group ?? "",
-                AdvancedGroup = row.AdvancedGroup ?? "",
-                OrderIndex = ToPropertyInt(row.OrderIndex)
-            });
-        }
-
-        return displays;
     }
 
     public IReadOnlyList<PropertyRecord> ReadTypeProperties(string? type)
@@ -324,365 +206,6 @@ public partial class AppCatalog
         return records;
     }
 
-    public string? AddPropertyRow(
-        string? label = null,
-        string? group = null,
-        string? toolId = null,
-        GeometryInstance? instance = null,
-        bool catalog = false)
-    {
-        if (toolId is not null)
-            return AddToolBagRow(toolId, label);
-
-        if (instance is not null)
-            return AddInstanceRow(instance, label);
-
-        if (!catalog)
-            return null;
-
-        using var connection = Open();
-        using var transaction = connection.BeginTransaction();
-        var labels = connection.Query<string>(
-            "SELECT Label FROM DefaultProperty",
-            transaction: transaction).ToHashSet(StringComparer.Ordinal);
-        string stored;
-        if (label is null)
-        {
-            stored = NextLabel(labels);
-        }
-        else
-        {
-            stored = label.Trim();
-            if (stored.Length == 0 || labels.Contains(stored))
-            {
-                transaction.Commit();
-                return null;
-            }
-        }
-
-        var storedGroup = group ?? "";
-        var inserted = connection.Execute(
-            """
-            INSERT INTO DefaultProperty (
-                "Group", Label, ValueType, Unit, Formula, Input,
-                InputCondition, Units, OrderIndex, FormPlacement, Locked, AdvancedGroup)
-            VALUES (@Group, @Label, '', '', '', 0, '', '', 0, '', 0, '')
-            """,
-            new { Group = storedGroup, Label = stored },
-            transaction);
-        if (inserted == 1)
-            PushDefaultAdd(connection, transaction, storedGroup, stored);
-
-        transaction.Commit();
-        return inserted == 1 ? stored : null;
-    }
-
-    private SqliteConnection OpenPropertyWrite()
-    {
-        var folder = Path.GetDirectoryName(_databasePath);
-        if (!string.IsNullOrEmpty(folder))
-            Directory.CreateDirectory(folder);
-
-        var builder = new SqliteConnectionStringBuilder
-        {
-            DataSource = _databasePath,
-            Mode = SqliteOpenMode.ReadWriteCreate,
-            ForeignKeys = true
-        };
-        var connection = new SqliteConnection(builder.ConnectionString);
-        connection.Open();
-        return connection;
-    }
-
-    public bool WritePropertyRow(string key, PropertyRecord row, string? priorGroup = null)
-    {
-        if (row is null)
-            return false;
-
-        var current = key ?? "";
-        var label = row.Label ?? "";
-        var group = row.Group ?? "";
-        var prior = priorGroup ?? group;
-        if (current.Length == 0 || label.Length == 0)
-            return false;
-
-        using var connection = OpenPropertyWrite();
-        using var transaction = connection.BeginTransaction();
-        var stored = connection.QuerySingleOrDefault<PropertyLock>(
-            """
-            SELECT Label, Locked
-            FROM DefaultProperty
-            WHERE "Group" = @Group AND Label = @Label
-            """,
-            new { Group = prior, Label = current },
-            transaction);
-        if (stored is null)
-        {
-            transaction.Commit();
-            return false;
-        }
-
-        var renamed = !string.Equals(stored.Label ?? "", label, StringComparison.Ordinal);
-        var moved = !string.Equals(prior, group, StringComparison.Ordinal);
-        if (renamed && stored.Locked != 0)
-        {
-            transaction.Commit();
-            return false;
-        }
-
-        if (renamed || moved)
-        {
-            var taken = connection.ExecuteScalar<long>(
-                """
-                SELECT COUNT(*)
-                FROM DefaultProperty
-                WHERE "Group" = @Group AND Label = @Label
-                  AND NOT ("Group" = @Prior AND Label = @Current)
-                """,
-                new { Group = group, Label = label, Prior = prior, Current = current },
-                transaction);
-            if (taken != 0)
-            {
-                transaction.Commit();
-                return false;
-            }
-        }
-
-        var updated = connection.Execute(
-            """
-            UPDATE DefaultProperty
-            SET "Group" = @Group,
-                Label = @Label,
-                ValueType = @ValueType,
-                Formula = @Formula,
-                Input = @Input,
-                InputCondition = @InputCondition,
-                Units = @Units,
-                OrderIndex = @OrderIndex,
-                FormPlacement = @FormPlacement,
-                Locked = @Locked,
-                AdvancedGroup = @AdvancedGroup
-            WHERE "Group" = @Prior AND Label = @Current
-              AND (@Renamed = 0 OR Locked = 0)
-            """,
-            new
-            {
-                Group = group,
-                Prior = prior,
-                Current = current,
-                Label = label,
-                ValueType = row.ValueType ?? "",
-                Formula = row.Formula ?? "",
-                Input = row.Input,
-                InputCondition = row.InputCondition ?? "",
-                Units = row.Units ?? "",
-                OrderIndex = row.OrderIndex,
-                FormPlacement = row.FormPlacement ?? "",
-                Locked = row.Locked ? 1 : 0,
-                AdvancedGroup = row.AdvancedGroup ?? "",
-                Renamed = renamed ? 1 : 0
-            },
-            transaction);
-        if (updated == 1 && renamed)
-            RewriteDeveloperFormulas(connection, transaction, current, label);
-
-        transaction.Commit();
-        if (updated == 1)
-            QueueToolCascade(renamed, current, group, label);
-
-        return updated == 1;
-    }
-
-    public bool WritePrimitiveDisplay(string label, string group, string advancedGroup, int orderIndex)
-    {
-        if (!IsPrimitiveLabel(label))
-            return false;
-
-        using var connection = OpenPropertyWrite();
-        EnsurePrimitiveDisplay(connection);
-        using var transaction = connection.BeginTransaction();
-        var stored = StorePrimitiveDisplay(
-            connection,
-            transaction,
-            label,
-            group,
-            advancedGroup,
-            orderIndex);
-        if (!stored)
-        {
-            transaction.Rollback();
-            return false;
-        }
-
-        transaction.Commit();
-        return true;
-    }
-
-    public bool WriteGroupOrder(
-        IReadOnlyList<PropertyRecord> properties,
-        IReadOnlyList<PrimitiveDisplay> primitives)
-    {
-        using var connection = OpenPropertyWrite();
-        EnsurePrimitiveDisplay(connection);
-        using var transaction = connection.BeginTransaction();
-        foreach (var row in properties)
-        {
-            if (!StorePropertyOrder(connection, transaction, row))
-            {
-                transaction.Rollback();
-                return false;
-            }
-        }
-
-        foreach (var row in primitives)
-        {
-            if (!StorePrimitiveDisplay(
-                connection,
-                transaction,
-                row.Label,
-                row.Group,
-                row.AdvancedGroup,
-                row.OrderIndex))
-            {
-                transaction.Rollback();
-                return false;
-            }
-        }
-
-        transaction.Commit();
-        return true;
-    }
-
-    public static readonly string[] PrimitiveLabels =
-    {
-        "!LinearTotal",
-        "!PointCount",
-        "!SegmentCount"
-    };
-
-    public static bool IsPrimitiveLabel(string? label)
-    {
-        var name = label ?? "";
-        foreach (var key in PrimitiveLabels)
-        {
-            if (string.Equals(key, name, StringComparison.Ordinal))
-                return true;
-        }
-
-        return false;
-    }
-
-    private static void EnsurePrimitiveDisplay(SqliteConnection connection)
-    {
-        connection.Execute(
-            """
-            CREATE TABLE IF NOT EXISTS PrimitiveDisplay (
-                Label TEXT NOT NULL PRIMARY KEY,
-                "Group" TEXT NOT NULL,
-                AdvancedGroup TEXT NOT NULL,
-                OrderIndex INTEGER NOT NULL
-            )
-            """);
-    }
-
-    private static bool StorePropertyOrder(
-        SqliteConnection connection,
-        SqliteTransaction transaction,
-        PropertyRecord row)
-    {
-        var label = row.Label ?? "";
-        var group = row.Group ?? "";
-        if (label.Length == 0 || IsPrimitiveLabel(label))
-            return false;
-
-        connection.Execute(
-            """
-            UPDATE DefaultProperty
-            SET OrderIndex = @OrderIndex
-            WHERE "Group" = @Group AND Label = @Label
-            """,
-            new { Group = group, Label = label, row.OrderIndex },
-            transaction);
-        var count = connection.ExecuteScalar<long>(
-            """
-            SELECT COUNT(*)
-            FROM DefaultProperty
-            WHERE "Group" = @Group AND Label = @Label AND OrderIndex = @OrderIndex
-            """,
-            new { Group = group, Label = label, row.OrderIndex },
-            transaction);
-        return count == 1;
-    }
-
-    private static bool StorePrimitiveDisplay(
-        SqliteConnection connection,
-        SqliteTransaction transaction,
-        string label,
-        string group,
-        string advancedGroup,
-        int orderIndex)
-    {
-        if (!IsPrimitiveLabel(label))
-            return false;
-
-        var written = connection.Execute(
-            """
-            INSERT INTO PrimitiveDisplay (Label, "Group", AdvancedGroup, OrderIndex)
-            VALUES (@Label, @Group, @AdvancedGroup, @OrderIndex)
-            ON CONFLICT(Label) DO UPDATE SET
-                "Group" = excluded."Group",
-                AdvancedGroup = excluded.AdvancedGroup,
-                OrderIndex = excluded.OrderIndex
-            """,
-            new
-            {
-                Label = label,
-                Group = group ?? "",
-                AdvancedGroup = advancedGroup ?? "",
-                OrderIndex = orderIndex
-            },
-            transaction);
-        return written == 1;
-    }
-
-    private void RewriteDeveloperFormulas(
-        SqliteConnection connection,
-        SqliteTransaction transaction,
-        string previous,
-        string next)
-    {
-        RewriteDefaultFormulas(connection, transaction, previous, next);
-        RewriteToolFormulas(connection, transaction, null, previous, next);
-    }
-
-    private static void RewriteDefaultFormulas(
-        SqliteConnection connection,
-        SqliteTransaction transaction,
-        string previous,
-        string next)
-    {
-        var rows = connection.Query<PropertyFormula>(
-            "SELECT Label, Formula FROM DefaultProperty",
-            transaction: transaction).ToList();
-        foreach (var row in rows)
-        {
-            if (string.IsNullOrEmpty(row.Label))
-                continue;
-
-            var rewritten = ReplacePropertyLabel(row.Formula ?? "", previous, next);
-            if (string.Equals(rewritten, row.Formula ?? "", StringComparison.Ordinal))
-                continue;
-
-            connection.Execute(
-                """
-                UPDATE DefaultProperty
-                SET Formula = @Formula
-                WHERE Label = @Label
-                """,
-                new { row.Label, Formula = rewritten },
-                transaction);
-        }
-    }
 
     public static string ReplacePropertyLabel(string expression, string oldName, string newName)
     {
@@ -737,42 +260,6 @@ public partial class AppCatalog
         {
             return letter == '_' || char.IsLetter(letter) || char.IsDigit(letter);
         }
-    }
-
-    public bool DeletePropertyRow(string group, string key)
-    {
-        var current = key ?? "";
-        if (current.Length == 0)
-            return false;
-
-        using var connection = Open();
-        using var transaction = connection.BeginTransaction();
-        var deleted = connection.Execute(
-            """
-            DELETE FROM DefaultProperty
-            WHERE "Group" = @Group AND Label = @Label AND Locked = 0
-            """,
-            new { Group = group ?? "", Label = current },
-            transaction);
-        if (deleted == 1)
-            PushDefaultDelete(connection, transaction, current);
-
-        transaction.Commit();
-        return deleted == 1;
-    }
-
-    public bool ImportPropertyRows()
-    {
-        using var connection = Open();
-        using var transaction = connection.BeginTransaction();
-        if (!ReplaceDefaultRows(connection, transaction))
-        {
-            transaction.Rollback();
-            return false;
-        }
-
-        transaction.Commit();
-        return true;
     }
 
     private static bool ReplaceDefaultRows(SqliteConnection connection, SqliteTransaction transaction)
@@ -978,65 +465,6 @@ public partial class AppCatalog
         return rows;
     }
 
-    private static bool HasColumn(SqliteConnection connection, string table, string column)
-    {
-        var present = connection.ExecuteScalar<long>(
-            "SELECT COUNT(*) FROM pragma_table_info('" + table + "') WHERE name = '" + column + "'");
-        return present != 0;
-    }
-
-    private string? AddInstanceRow(GeometryInstance? instance, string? label)
-    {
-        if (instance?.Bag is null || string.IsNullOrEmpty(instance.Id) || !JobStore.IsOpen)
-            return null;
-
-        var labels = instance.Bag.Values.Keys.ToHashSet(StringComparer.Ordinal);
-        string stored;
-        if (label is null)
-        {
-            stored = NextLabel(labels);
-        }
-        else
-        {
-            stored = label.Trim();
-            if (stored.Length == 0 || labels.Contains(stored))
-                return null;
-        }
-
-        instance.Bag.Values[stored] = "";
-        try
-        {
-            var path = Path.Combine(JobStore.OpenFolder, "project.sqlite");
-            new GeometryStore(path).WriteInstance(instance);
-        }
-        catch (Exception error) when (error is InvalidOperationException
-            or IOException
-            or ArgumentException
-            or DbException)
-        {
-            instance.Bag.Values.Remove(stored);
-            return null;
-        }
-
-        return stored;
-    }
-
-    private static string NextLabel(HashSet<string> labels)
-    {
-        if (!labels.Contains(""))
-            return "";
-
-        var index = 1;
-        while (true)
-        {
-            var label = index.ToString(CultureInfo.InvariantCulture);
-            if (!labels.Contains(label))
-                return label;
-
-            index++;
-        }
-    }
-
     private static PropertyRecord MapProperty(PropertyStored row)
     {
         return new PropertyRecord
@@ -1098,21 +526,4 @@ public partial class AppCatalog
         public long Locked { get; set; }
     }
 
-    private sealed class PropertyFormula
-    {
-        public string? Label { get; set; }
-
-        public string? Formula { get; set; }
-    }
-
-    private sealed class PrimitiveStored
-    {
-        public string? Label { get; set; }
-
-        public string? Group { get; set; }
-
-        public string? AdvancedGroup { get; set; }
-
-        public long OrderIndex { get; set; }
-    }
 }
