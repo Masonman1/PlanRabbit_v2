@@ -1,8 +1,8 @@
 {
   "summary": {
-    "generated": "2026-11-26T19:40:45Z",
+    "generated": "2026-11-26T20:56:52Z",
     "totalFiles": 289,
-    "totalLines": 38194,
+    "totalLines": 38201,
     "concernsOver1": [
       "src/Workbench.Data/JobStore.Open.cs",
       "src/Workbench.Data/PageStore.Rename.cs",
@@ -1940,8 +1940,8 @@
     },
     {
       "path": "src/Workbench.Editor/Properties/DeveloperView.xaml",
-      "lines": 60,
-      "size": 3220,
+      "lines": 67,
+      "size": 3642,
       "owns": "Developer",
       "job": "",
       "concerns": 1,

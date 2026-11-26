@@ -1,4 +1,4 @@
-Last completed: Add a files subcommand to agent-cli.ps1 that owns the files.json refresh, and update AGENTS.md to require packets to call it.
+Last completed: Developer grid shows visual group headers by the Group column
 Next allowed: wait for Jim
-Files: agent-cli.ps1, AGENTS.md, .ai/STATUS.md, .ai/HANDOFF.md, files.json
+Files: src/Workbench.Editor/Properties/DeveloperView.xaml, files.json, .ai/STATUS.md, .ai/HANDOFF.md, .ai/STATE.md
 Deviation: none

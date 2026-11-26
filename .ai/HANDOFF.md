@@ -1,7 +1,8 @@
 # HANDOFF
-Last completed: Add a files subcommand to agent-cli.ps1 that owns the files.json refresh, and update AGENTS.md to require packets to call it.
-Files: agent-cli.ps1, AGENTS.md, .ai/STATUS.md, .ai/HANDOFF.md, files.json
+Last completed: Developer grid shows visual group headers by the Group column
+Files: src/Workbench.Editor/Properties/DeveloperView.xaml, files.json, .ai/STATUS.md, .ai/HANDOFF.md, .ai/STATE.md
 Deviation: none
 Notes for next session:
-- files.json refresh is now owned by agent-cli.ps1 files. Do not edit the JSON by hand.
-- The empty partialGroups key is intentional and must be preserved.
+- Group captions are SfDataGrid GroupColumnDescriptions on Group, format {Key}, expanded, and the group drop area stays hidden.
+- The Group column stays visible. Add, Delete, and Import stay empty. Cell end still writes DefaultProperty.
+- files.json refresh is owned by agent-cli.ps1 files. Do not edit the JSON by hand.

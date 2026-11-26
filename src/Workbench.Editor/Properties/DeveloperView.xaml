@@ -24,11 +24,18 @@
                                Grid.Row="1"
                                AutoGenerateColumns="False"
                                AllowEditing="True"
+                               AllowGrouping="True"
+                               AutoExpandGroups="True"
                                ColumnSizer="Star"
+                               GroupCaptionTextFormat="{}{Key}"
                                SelectionMode="Single"
                                SelectionUnit="Cell"
+                               ShowGroupDropArea="False"
                                CurrentCellBeginEdit="CellBegin"
                                CurrentCellEndEdit="CellEnd">
+            <syncfusion:SfDataGrid.GroupColumnDescriptions>
+                <syncfusion:GroupColumnDescription ColumnName="Group" />
+            </syncfusion:SfDataGrid.GroupColumnDescriptions>
             <syncfusion:SfDataGrid.Columns>
                 <syncfusion:GridTextColumn HeaderText="Group"
                                            MappingName="Group"
