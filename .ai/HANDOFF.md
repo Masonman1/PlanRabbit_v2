@@ -266,6 +266,6 @@ A Linear form reads `DefaultProperty`. A new instance reads `DefaultProperty` wh
 
 ## Packet
 
-- Make Formula edits persist in the Developer grid. PropertyGrid must guarantee the model has the new cell value before any save handler runs.
-- Files: src/Workbench.Editor/Properties/PropertyGrid.cs, .ai/STATUS.md, .ai/HANDOFF.md, files.csv
+- Make Formula edits persist. Do not rely on binding timing. Explicitly copy the edited text onto LayerRow.Formula before ToRecord().
+- Files: src/Workbench.Editor/Properties/DeveloperView.Grid.cs, files.csv, .ai/STATUS.md, .ai/HANDOFF.md
 - Deviation: none

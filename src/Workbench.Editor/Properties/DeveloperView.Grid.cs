@@ -27,6 +27,8 @@ public partial class DeveloperView
 
     private string _layerMap = "";
 
+    private string? _formulaTyped;
+
     private readonly ObservableCollection<string> _advancedGroups = new();
 
     private static readonly string[] PrimitiveOrders = { "25", "26", "27" };
@@ -39,6 +41,7 @@ public partial class DeveloperView
         if (LayerPropertyGrid.GroupColumnDescriptions.Count > 0)
             LayerPropertyGrid.GroupColumnDescriptions[0].Comparer = GroupRanks;
 
+        LayerPropertyGrid.CurrentCellValidating += LayerFormulaValidating;
         LayerPropertyGrid.CellCommitted += LayerCellEnding;
         LayerPropertyGrid.RowDragDropController.Drop += LayerRowDrop;
     }
@@ -385,9 +388,21 @@ public partial class DeveloperView
         if (row is null || edit is null || map.Length == 0 || map == "Locked")
             return;
 
+        var formula = map == "Formula" ? _formulaTyped : null;
+        if (map == "Formula")
+            _formulaTyped = null;
+
         Dispatcher.BeginInvoke(
-            new Action(() => ApplyLayerProperty(map, row, edit)),
+            new Action(() => ApplyLayerProperty(map, row, edit, formula)),
             System.Windows.Threading.DispatcherPriority.Background);
+    }
+
+    private void LayerFormulaValidating(object? sender, CurrentCellValidatingEventArgs e)
+    {
+        if (e.Column?.MappingName != "Formula")
+            return;
+
+        _formulaTyped = e.NewValue?.ToString() ?? "";
     }
 
     private LayerRow? LayerRowAt(int rowIndex)
@@ -395,7 +410,7 @@ public partial class DeveloperView
         return LayerPropertyGrid.GetRecordAtRowIndex(rowIndex) as LayerRow;
     }
 
-    private void ApplyLayerProperty(string map, LayerRow row, LayerSnapshot edit)
+    private void ApplyLayerProperty(string map, LayerRow row, LayerSnapshot edit, string? formula)
     {
         _writingLayerProperty = true;
         try
@@ -414,6 +429,9 @@ public partial class DeveloperView
 
             row.Input = input.ToString(CultureInfo.InvariantCulture);
             row.OrderIndex = order.ToString(CultureInfo.InvariantCulture);
+            if (map == "Formula" && formula is not null)
+                row.Formula = formula;
+
             var renamed = !string.Equals(edit.PropertyKey, row.PropertyKey, StringComparison.Ordinal);
             var groupChanged = !string.Equals(edit.Group, row.Group, StringComparison.Ordinal);
             var orderChanged = !string.Equals(edit.OrderIndex, row.OrderIndex, StringComparison.Ordinal);
