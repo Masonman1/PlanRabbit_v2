@@ -1,4 +1,4 @@
-Last completed: Remove the copied write/catch/restore sequence in AdvancedTree.xaml.cs. One private helper. The three call sites use it.
+Last completed: The form and the Advanced grid load the same rows for a default tool. Both load the Linear groups.
 Next allowed: wait for Jim
-Files: src/Workbench.Editor/Properties/AdvancedTree.xaml.cs, .ai/STATUS.md, .ai/HANDOFF.md, files.csv
+Files: src/Workbench.Editor/Properties/FormDialog.xaml.cs, .ai/STATUS.md, .ai/HANDOFF.md, files.csv
 Deviation: none

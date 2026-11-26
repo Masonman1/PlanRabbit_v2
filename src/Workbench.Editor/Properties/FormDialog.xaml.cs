@@ -37,6 +37,8 @@ public partial class FormDialog : Window
 
     private readonly string _toolId;
 
+    private readonly List<PropertyRecord> _defaultRows = new();
+
     private readonly Dictionary<string, TextBlock> _captions = new(StringComparer.Ordinal);
 
     private readonly Dictionary<string, Control> _editors = new(StringComparer.Ordinal);
@@ -121,6 +123,7 @@ public partial class FormDialog : Window
     private IReadOnlyList<PropertyKey> ReadShown()
     {
         var shown = new List<PropertyKey>();
+        _defaultRows.Clear();
         try
         {
             if (_kind == FormBagKind.ExistingInstance)
@@ -130,7 +133,7 @@ public partial class FormDialog : Window
             else if (_kind == FormBagKind.CustomTool)
                 ReadRecords(shown, new AppCatalog().ReadToolBag(_toolId));
             else
-                ReadRecords(shown, new AppCatalog().ReadDefaultProperties());
+                ReadDefault(shown);
         }
         catch (Exception error) when (error is InvalidOperationException
             or IOException
@@ -140,6 +143,19 @@ public partial class FormDialog : Window
         }
 
         return shown;
+    }
+
+    private void ReadDefault(List<PropertyKey> shown)
+    {
+        foreach (var row in new AppCatalog().ReadToolProperties(_toolId))
+        {
+            if (row is null || string.IsNullOrEmpty(row.Label))
+                continue;
+
+            _defaultRows.Add(row);
+        }
+
+        ReadRecords(shown, _defaultRows);
     }
 
     private void ReadInstance(List<PropertyKey> shown)
@@ -300,6 +316,8 @@ public partial class FormDialog : Window
         WriteFields();
         if (_kind == FormBagKind.CustomTool)
             WriteToolFormulas();
+        else if (_kind == FormBagKind.DefaultTool)
+            WriteDefaultFormulas();
         else if (_kind == FormBagKind.ExistingInstance && !WriteExistingInstance())
             return;
 
@@ -339,6 +357,8 @@ public partial class FormDialog : Window
     {
         if (_kind == FormBagKind.CustomTool)
             WriteToolFormulas();
+        else if (_kind == FormBagKind.DefaultTool)
+            WriteDefaultFormulas();
         else if (_kind == FormBagKind.ExistingInstance)
             WriteInstanceValues();
     }
@@ -369,6 +389,55 @@ public partial class FormDialog : Window
                     continue;
 
                 catalog.UpdateToolBagFormula(_toolId, row.Label, text ?? "");
+            }
+        }
+        catch (Exception error) when (error is InvalidOperationException
+            or IOException
+            or ArgumentException
+            or DbException)
+        {
+        }
+    }
+
+    private void WriteDefaultFormulas()
+    {
+        if (_defaultRows.Count == 0)
+            return;
+
+        try
+        {
+            var catalog = new AppCatalog();
+            foreach (var row in _defaultRows)
+            {
+                if (row is null || string.IsNullOrEmpty(row.Group) || string.IsNullOrEmpty(row.Label))
+                    continue;
+
+                if (FormOpener.GridWrote(row.Label))
+                    continue;
+
+                if (ColumnKey(row.Label))
+                    continue;
+
+                if (string.Equals(row.Label, AppCatalog.ScaffoldTakeoff, StringComparison.Ordinal))
+                    continue;
+
+                if (!_values.TryGetValue(row.Label, out var text))
+                    continue;
+
+                if (string.Equals(text ?? "", row.Formula ?? "", StringComparison.Ordinal))
+                    continue;
+
+                var formula = text ?? "";
+                var written = catalog.WriteDefaultProperty(
+                    new PropertyRecord
+                    {
+                        Group = row.Group,
+                        Label = row.Label,
+                        Formula = formula
+                    },
+                    "Formula");
+                if (written != 0)
+                    row.Formula = formula;
             }
         }
         catch (Exception error) when (error is InvalidOperationException
@@ -492,7 +561,7 @@ public partial class FormDialog : Window
             if (string.Equals(pair.Key, AppCatalog.ScaffoldTakeoff, StringComparison.Ordinal))
                 continue;
 
-            if (pair.Key.StartsWith("!", StringComparison.Ordinal))
+            if (pair.Key.StartsWith("!", StringComparison.Ordinal) && _kind != FormBagKind.DefaultTool)
                 continue;
 
             if (BoolField.Owns(pair.Value))
