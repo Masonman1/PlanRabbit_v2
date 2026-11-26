@@ -315,13 +315,9 @@ public partial class MainWindow
             EditorRibbon.SelectedItem = AdvancedRibbonTab;
     }
 
-    internal void ShowFormBuilder()
+    internal void LoadAdvanced()
     {
-        FormBuilderRibbonTab.Visibility = Visibility.Visible;
-        if (ReferenceEquals(EditorRibbon.SelectedItem, FormBuilderRibbonTab))
-            ShowPropertySurface();
-        else
-            EditorRibbon.SelectedItem = FormBuilderRibbonTab;
+        _advancedTree?.Load();
     }
 
     private void ShowPropertySurface()
@@ -346,10 +342,9 @@ public partial class MainWindow
         if (developer)
             return;
 
-        if (advanced && _openFormBag is not null)
+        if (advanced)
         {
-            var rows = RowsFor(_openFormBag);
-            _advancedTree.Reload(_openFormBag.Keys, rows);
+            _advancedTree.Load();
             return;
         }
 
@@ -360,12 +355,9 @@ public partial class MainWindow
         }
 
         IReadOnlyList<PropertyKey> keys;
-        Dictionary<string, AppCatalog.ScaffoldBag> bag;
         try
         {
-            var catalog = new AppCatalog();
-            keys = catalog.LoadScaffoldingProperties();
-            bag = catalog.LoadScaffoldBag();
+            keys = new AppCatalog().LoadScaffoldingProperties();
         }
         catch (Exception error) when (error is InvalidOperationException
             or IOException
@@ -373,46 +365,9 @@ public partial class MainWindow
             or DbException)
         {
             keys = Array.Empty<PropertyKey>();
-            bag = new Dictionary<string, AppCatalog.ScaffoldBag>(StringComparer.Ordinal);
         }
 
-        if (advanced)
-            _advancedTree.Reload(keys, bag);
-        else
-            _formBuilderView.Reload(keys);
-    }
-
-    private static Dictionary<string, AppCatalog.ScaffoldBag> RowsFor(FormBag form)
-    {
-        var rows = new Dictionary<string, AppCatalog.ScaffoldBag>(StringComparer.Ordinal);
-        if (form.Kind == FormBagKind.DefaultTool)
-        {
-            try
-            {
-                rows = new AppCatalog().LoadScaffoldBag();
-            }
-            catch (Exception error) when (error is InvalidOperationException
-                or IOException
-                or ArgumentException
-                or DbException)
-            {
-                rows = new Dictionary<string, AppCatalog.ScaffoldBag>(StringComparer.Ordinal);
-            }
-        }
-
-        foreach (var key in form.Keys)
-        {
-            if (!rows.TryGetValue(key.Key, out var row))
-            {
-                row = new AppCatalog.ScaffoldBag();
-                rows[key.Key] = row;
-            }
-
-            if (form.Values.TryGetValue(key.Key, out var text))
-                row.Value = text ?? "";
-        }
-
-        return rows;
+        _formBuilderView.Reload(keys);
     }
 
     private IReadOnlyList<PropertyKey> FormOrder(IReadOnlyList<PropertyKey> keys)

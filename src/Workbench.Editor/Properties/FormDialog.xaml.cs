@@ -407,13 +407,19 @@ public partial class FormDialog : Window
             _values.TryGetValue(AppCatalog.ScaffoldName, out var entered);
             var typed = (entered ?? "").Trim();
             stored.TryGetValue(AppCatalog.ScaffoldName, out var storedName);
-            write[AppCatalog.ScaffoldName] = typed.Length == 0 ? storedName ?? "" : typed;
-            if (_values.TryGetValue(AppCatalog.ScaffoldColor, out var editedColor))
-                write[AppCatalog.ScaffoldColor] = editedColor ?? "";
-            else if (stored.TryGetValue(AppCatalog.ScaffoldColor, out var storedColor))
-                write[AppCatalog.ScaffoldColor] = storedColor ?? "";
-            else
-                write[AppCatalog.ScaffoldColor] = "";
+            var nameValue = typed.Length == 0 ? storedName ?? "" : typed;
+            if (!FormOpener.GridWrote(AppCatalog.ScaffoldName))
+                write[AppCatalog.ScaffoldName] = nameValue;
+
+            if (!FormOpener.GridWrote(AppCatalog.ScaffoldColor))
+            {
+                if (_values.TryGetValue(AppCatalog.ScaffoldColor, out var editedColor))
+                    write[AppCatalog.ScaffoldColor] = editedColor ?? "";
+                else if (stored.TryGetValue(AppCatalog.ScaffoldColor, out var storedColor))
+                    write[AppCatalog.ScaffoldColor] = storedColor ?? "";
+                else
+                    write[AppCatalog.ScaffoldColor] = "";
+            }
 
             foreach (var pair in _values)
             {
@@ -423,6 +429,9 @@ public partial class FormDialog : Window
                     continue;
 
                 var next = pair.Value ?? "";
+                if (FormOpener.GridWrote(pair.Key))
+                    continue;
+
                 if (stored.TryGetValue(pair.Key, out var current)
                     && string.Equals(current ?? "", next, StringComparison.Ordinal))
                     continue;
@@ -459,6 +468,9 @@ public partial class FormDialog : Window
                 || string.Equals(row.Key, AppCatalog.ScaffoldTakeoff, StringComparison.Ordinal)
                 || row.Key.StartsWith("!", StringComparison.Ordinal)
                 || !_values.TryGetValue(row.Key, out var text))
+                continue;
+
+            if (FormOpener.GridWrote(row.Key))
                 continue;
 
             values[row.Key] = text ?? "";

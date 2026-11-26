@@ -119,6 +119,26 @@ public partial class GeometryStore
         return value ?? "";
     }
 
+    public int UpdateBagValue(string instanceId, string propertyKey, string value)
+    {
+        if (string.IsNullOrEmpty(instanceId) || string.IsNullOrEmpty(propertyKey))
+            return 0;
+
+        using var connection = Open();
+        return connection.Execute(
+            """
+            UPDATE GeometryBag
+            SET Value = @Value
+            WHERE InstanceId = @InstanceId AND PropertyKey = @PropertyKey
+            """,
+            new
+            {
+                InstanceId = instanceId,
+                PropertyKey = propertyKey,
+                Value = value ?? ""
+            });
+    }
+
     public void WriteInstanceBag(string instanceId, IReadOnlyDictionary<string, string> values)
     {
         if (string.IsNullOrEmpty(instanceId) || values is null)
@@ -159,83 +179,8 @@ public partial class GeometryStore
             transaction);
     }
 
-    public void RenameInstanceLabel(string instanceId, string previous, string label)
-    {
-        if (string.IsNullOrEmpty(instanceId) || string.IsNullOrEmpty(previous) || string.IsNullOrEmpty(label))
-            return;
-
-        if (string.Equals(previous, label, StringComparison.Ordinal))
-            return;
-
-        using var connection = Open();
-        using var transaction = connection.BeginTransaction();
-        var taken = connection.ExecuteScalar<long>(
-            """
-            SELECT COUNT(*)
-            FROM GeometryBag
-            WHERE InstanceId = @InstanceId AND PropertyKey = @Label
-            """,
-            new { InstanceId = instanceId, Label = label },
-            transaction);
-        if (taken != 0)
-        {
-            transaction.Commit();
-            return;
-        }
-
-        var updated = connection.Execute(
-            """
-            UPDATE GeometryBag
-            SET PropertyKey = @Label
-            WHERE InstanceId = @InstanceId AND PropertyKey = @Previous
-            """,
-            new { InstanceId = instanceId, Label = label, Previous = previous },
-            transaction);
-        if (updated == 1)
-            RewriteBagValues(connection, transaction, instanceId, previous, label);
-
-        transaction.Commit();
-    }
-
-    private static void RewriteBagValues(
-        SqliteConnection connection,
-        SqliteTransaction transaction,
-        string instanceId,
-        string previous,
-        string next)
-    {
-        var rows = connection.Query<BagFormula>(
-            """
-            SELECT InstanceId, PropertyKey, Value
-            FROM GeometryBag
-            WHERE InstanceId = @InstanceId
-            """,
-            new { InstanceId = instanceId },
-            transaction).ToList();
-        foreach (var row in rows)
-        {
-            if (string.IsNullOrEmpty(row.InstanceId) || string.IsNullOrEmpty(row.PropertyKey))
-                continue;
-
-            var rewritten = AppCatalog.ReplacePropertyLabel(row.Value ?? "", previous, next);
-            if (string.Equals(rewritten, row.Value ?? "", StringComparison.Ordinal))
-                continue;
-
-            connection.Execute(
-                """
-                UPDATE GeometryBag
-                SET Value = @Value
-                WHERE InstanceId = @InstanceId AND PropertyKey = @PropertyKey
-                """,
-                new { row.InstanceId, row.PropertyKey, Value = rewritten },
-                transaction);
-        }
-    }
-
     private sealed class BagFormula
     {
-        public string? InstanceId { get; set; }
-
         public string? PropertyKey { get; set; }
 
         public string? Value { get; set; }

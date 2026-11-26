@@ -29,6 +29,8 @@ internal static class FormOpener
 
     private static GeometryInstance? _instance;
 
+    private static readonly HashSet<string> _gridWrote = new(StringComparer.Ordinal);
+
     internal static int Session => _session;
 
     internal static bool IsOpen => _open;
@@ -55,6 +57,7 @@ internal static class FormOpener
     {
         _session++;
         _open = true;
+        _gridWrote.Clear();
         _kind = KindOf(open);
         _toolId = toolId ?? "";
         if (_toolId.Length == 0 && instance is not null)
@@ -81,7 +84,20 @@ internal static class FormOpener
             _open = false;
             _keys = null;
             _values = null;
+            _gridWrote.Clear();
+            window.LoadAdvanced();
         }
+    }
+
+    internal static void NoteGridWrite(string key)
+    {
+        if (!string.IsNullOrEmpty(key))
+            _gridWrote.Add(key);
+    }
+
+    internal static bool GridWrote(string key)
+    {
+        return !string.IsNullOrEmpty(key) && _gridWrote.Contains(key);
     }
 
     internal static void Add(PropertyKey key)
