@@ -34,7 +34,14 @@ When finished:
   Next allowed: <one line>
   Files: <comma-separated list>
   Deviation: none | <one sentence>
-- Stage every allowed file that was created or modified, including .ai/STATUS.md.
+- Fully overwrite .ai/HANDOFF.md with this short template (no append, no history):
+  # HANDOFF
+  Last completed: <exact Goal line>
+  Files: <comma-separated list>
+  Deviation: none | <one sentence>
+  Notes for next session:
+  - <0-3 short bullets of facts that prevent drift>
+- Stage every allowed file that was created or modified, including .ai/STATUS.md and .ai/HANDOFF.md.
 - Commit them together and push.
 
 ## Clean code
