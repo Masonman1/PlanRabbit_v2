@@ -59,6 +59,7 @@ public partial class MainWindow
         if (tool is null)
             return;
 
+        tool.Name = "";
         var values = ShowToolForm(tool, FormOpen.DefaultTool);
         if (values is null)
             return;

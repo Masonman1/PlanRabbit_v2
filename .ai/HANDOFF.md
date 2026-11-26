@@ -265,6 +265,6 @@ A Linear form reads `DefaultProperty`. A new instance reads `DefaultProperty` wh
 
 ## Packet
 
-- Remove the unused ! exemption in WriteFields. It changes no stored data.
-- Files: src/Workbench.Editor/Properties/FormDialog.xaml.cs, .ai/STATUS.md, .ai/HANDOFF.md, files.csv
+- The Templates Linear button opens the form with a blank Name.
+- Files: src/Workbench.Editor/MainWindow.Templates.cs, .ai/STATUS.md, .ai/HANDOFF.md, files.csv
 - Deviation: none
