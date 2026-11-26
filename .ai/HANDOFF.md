@@ -265,6 +265,6 @@ A Linear form reads `DefaultProperty`. A new instance reads `DefaultProperty` wh
 
 ## Packet
 
-- Remove the extra DefaultProperty write that the form added. The form does not write to DefaultProperty on OK or when Advanced opens. Only the Advanced grid writes DefaultProperty.
+- Remove the unused ! exemption in WriteFields. It changes no stored data.
 - Files: src/Workbench.Editor/Properties/FormDialog.xaml.cs, .ai/STATUS.md, .ai/HANDOFF.md, files.csv
 - Deviation: none

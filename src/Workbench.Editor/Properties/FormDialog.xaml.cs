@@ -492,7 +492,7 @@ public partial class FormDialog : Window
             if (string.Equals(pair.Key, AppCatalog.ScaffoldTakeoff, StringComparison.Ordinal))
                 continue;
 
-            if (pair.Key.StartsWith("!", StringComparison.Ordinal) && _kind != FormBagKind.DefaultTool)
+            if (pair.Key.StartsWith("!", StringComparison.Ordinal))
                 continue;
 
             if (BoolField.Owns(pair.Value))
