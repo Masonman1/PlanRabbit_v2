@@ -6,17 +6,42 @@
     <syncfusion:SfDataGrid x:Name="AdvancedGrid"
                            AutoGenerateColumns="False"
                            AllowEditing="True"
+                           AllowGrouping="True"
+                           AutoExpandGroups="True"
                            ColumnSizer="Star"
+                           GroupCaptionTextFormat="{}{Key}"
                            SelectionMode="Single"
                            SelectionUnit="Cell"
+                           ShowGroupDropArea="False"
                            CurrentCellBeginEdit="CellBegin"
                            CurrentCellEndEdit="CellEnd">
+        <syncfusion:SfDataGrid.GroupColumnDescriptions>
+            <syncfusion:GroupColumnDescription ColumnName="AdvancedGroup" />
+        </syncfusion:SfDataGrid.GroupColumnDescriptions>
         <syncfusion:SfDataGrid.Columns>
-            <syncfusion:GridTextColumn HeaderText="PropertyKey"
-                                       MappingName="PropertyKey"
+            <syncfusion:GridTextColumn HeaderText="Name"
+                                       MappingName="Name"
                                        AllowEditing="False" />
-            <syncfusion:GridTextColumn HeaderText="Value"
-                                       MappingName="Value" />
+            <syncfusion:GridTextColumn HeaderText="Formula"
+                                       MappingName="Formula" />
+            <syncfusion:GridTextColumn HeaderText="Input Units"
+                                       MappingName="InputUnits"
+                                       AllowEditing="False" />
+            <syncfusion:GridTextColumn HeaderText="Result"
+                                       MappingName="Result"
+                                       AllowEditing="False" />
+            <syncfusion:GridTextColumn HeaderText="Output Units"
+                                       MappingName="OutputUnits"
+                                       AllowEditing="False" />
+            <syncfusion:GridTextColumn HeaderText="Lock"
+                                       MappingName="Lock"
+                                       AllowEditing="False" />
+            <syncfusion:GridTextColumn HeaderText="Lightbulb"
+                                       MappingName="Lightbulb"
+                                       AllowEditing="False" />
+            <syncfusion:GridTextColumn HeaderText="AdvancedGroup"
+                                       MappingName="AdvancedGroup"
+                                       AllowEditing="False" />
         </syncfusion:SfDataGrid.Columns>
     </syncfusion:SfDataGrid>
 </UserControl>

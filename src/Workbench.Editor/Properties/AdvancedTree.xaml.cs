@@ -1,5 +1,6 @@
 using System.Collections.ObjectModel;
 using System.Data.Common;
+using System.Globalization;
 using System.IO;
 using System.Windows;
 using System.Windows.Controls;
@@ -45,7 +46,13 @@ public partial class AdvancedTree : UserControl
                 if (store is not null)
                 {
                     foreach (var pair in store.ReadInstanceBag(instanceId))
-                        rows.Add(new AdvancedRow { PropertyKey = pair.Key, Value = pair.Value ?? "" });
+                    {
+                        rows.Add(new AdvancedRow
+                        {
+                            Name = pair.Key,
+                            Formula = pair.Value ?? ""
+                        });
+                    }
                 }
             }
             else if (TemplateTool(out var kind, out var toolId))
@@ -61,8 +68,12 @@ public partial class AdvancedTree : UserControl
 
                     rows.Add(new AdvancedRow
                     {
-                        PropertyKey = record.Label,
-                        Value = record.Formula ?? "",
+                        Name = record.Label,
+                        Formula = record.Formula ?? "",
+                        OutputUnits = record.Units ?? "",
+                        Lock = record.Locked ? "True" : "False",
+                        Lightbulb = record.Input.ToString(CultureInfo.InvariantCulture),
+                        AdvancedGroup = record.AdvancedGroup ?? "",
                         Group = record.Group ?? ""
                     });
                 }
@@ -83,7 +94,7 @@ public partial class AdvancedTree : UserControl
         _row = AdvancedGrid.GetRecordAtRowIndex(e.RowColumnIndex.RowIndex) as AdvancedRow;
         _column = e.Column?.MappingName ?? "";
         _typed = null;
-        _origin = _row is null ? "" : _row.Value ?? "";
+        _origin = _row is null ? "" : _row.Formula ?? "";
         _instanceId = OpenInstanceId();
         _toolId = "";
         _group = "";
@@ -124,7 +135,7 @@ public partial class AdvancedTree : UserControl
         _toolId = "";
         _group = "";
         _write = BagWrite.None;
-        if (row is null || column != "Value" || text is null)
+        if (row is null || column != "Formula" || text is null)
             return;
 
         if (string.Equals(text, origin, StringComparison.Ordinal))
@@ -142,7 +153,7 @@ public partial class AdvancedTree : UserControl
             return;
         }
 
-        if (instanceId.Length == 0 || string.IsNullOrEmpty(row.PropertyKey))
+        if (instanceId.Length == 0 || string.IsNullOrEmpty(row.Name))
         {
             Restore(row, origin, rowIndex, "The value was not saved.");
             return;
@@ -159,13 +170,13 @@ public partial class AdvancedTree : UserControl
             row,
             origin,
             rowIndex,
-            () => store.UpdateBagValue(instanceId, row.PropertyKey, text),
-            () => store.ReadBagValue(instanceId, row.PropertyKey));
+            () => store.UpdateBagValue(instanceId, row.Name, text),
+            () => store.ReadBagValue(instanceId, row.Name));
     }
 
     private void WriteDefault(AdvancedRow row, string group, string text, string origin, int rowIndex)
     {
-        if (group.Length == 0 || string.IsNullOrEmpty(row.PropertyKey))
+        if (group.Length == 0 || string.IsNullOrEmpty(row.Name))
         {
             Restore(row, origin, rowIndex, "The value was not saved.");
             return;
@@ -180,16 +191,16 @@ public partial class AdvancedTree : UserControl
                 new PropertyRecord
                 {
                     Group = group,
-                    Label = row.PropertyKey,
+                    Label = row.Name,
                     Formula = text
                 },
                 "Formula"),
-            () => catalog.ReadDefaultProperty(group, row.PropertyKey)?.Formula ?? "");
+            () => catalog.ReadDefaultProperty(group, row.Name)?.Formula ?? "");
     }
 
     private void WriteTool(AdvancedRow row, string toolId, string text, string origin, int rowIndex)
     {
-        if (toolId.Length == 0 || string.IsNullOrEmpty(row.PropertyKey))
+        if (toolId.Length == 0 || string.IsNullOrEmpty(row.Name))
         {
             Restore(row, origin, rowIndex, "The value was not saved.");
             return;
@@ -200,8 +211,8 @@ public partial class AdvancedTree : UserControl
             row,
             origin,
             rowIndex,
-            () => catalog.UpdateToolBagFormula(toolId, row.PropertyKey, text),
-            () => catalog.ReadToolBagFormula(toolId, row.PropertyKey));
+            () => catalog.UpdateToolBagFormula(toolId, row.Name, text),
+            () => catalog.ReadToolBagFormula(toolId, row.Name));
     }
 
     private void SaveValue(
@@ -232,8 +243,8 @@ public partial class AdvancedTree : UserControl
             return;
         }
 
-        FormOpener.NoteGridWrite(row.PropertyKey);
-        row.Value = read();
+        FormOpener.NoteGridWrite(row.Name);
+        row.Formula = read();
         AdvancedGrid.UpdateDataRow(rowIndex);
     }
 
@@ -261,7 +272,7 @@ public partial class AdvancedTree : UserControl
 
     private void Restore(AdvancedRow row, string origin, int rowIndex, string message)
     {
-        row.Value = origin;
+        row.Formula = origin;
         AdvancedGrid.UpdateDataRow(rowIndex);
         var owner = Window.GetWindow(this);
         if (owner is null)
@@ -288,9 +299,21 @@ public partial class AdvancedTree : UserControl
 
     internal sealed class AdvancedRow
     {
-        public string PropertyKey { get; set; } = "";
+        public string Name { get; set; } = "";
 
-        public string Value { get; set; } = "";
+        public string Formula { get; set; } = "";
+
+        public string InputUnits { get; set; } = "";
+
+        public string Result { get; set; } = "";
+
+        public string OutputUnits { get; set; } = "";
+
+        public string Lock { get; set; } = "";
+
+        public string Lightbulb { get; set; } = "";
+
+        public string AdvancedGroup { get; set; } = "";
 
         public string Group { get; set; } = "";
     }
