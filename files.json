@@ -1,0 +1,2635 @@
+{
+  "summary": {
+    "generated": "2026-11-26T18:49:05Z",
+    "totalFiles": 289,
+    "totalLines": 38194,
+    "concernsOver1": [
+      "src/Workbench.Data/JobStore.Open.cs",
+      "src/Workbench.Data/PageStore.Rename.cs",
+      "src/Workbench.Editor/MainWindow.PageTree.Select.cs",
+      "src/Workbench.Editor/MainWindow.Properties.cs"
+    ],
+    "largeFiles": [
+      "src/Workbench.Editor/Properties/FormFields.cs (1530)",
+      "src/Workbench.Editor/MainWindow.Templates.cs (959)",
+      "src/Workbench.Editor/Tree/SlotTreeView.Drag.cs (742)",
+      "src/Workbench.Data/AppCatalog.Categories.cs (647)",
+      "src/Workbench.Data/AppCatalog.Property.cs (579)"
+    ],
+    "partialGroups": {
+      "": 113,
+      "AppCatalog": 11,
+      "GeometryStore": 10,
+      "Ingest": 8,
+      "JobStore": 7,
+      "MainWindow": 43,
+      "MainWindow;SheetView": 2,
+      "PageStore": 5,
+      "SheetView": 84,
+      "SlotTreeView": 6
+    }
+  },
+  "files": [
+    {
+      "path": "src/Workbench.Data/AppCatalog.Categories.cs",
+      "lines": 647,
+      "size": 20237,
+      "owns": "Property categories",
+      "job": "",
+      "concerns": 1,
+      "partial": "AppCatalog"
+    },
+    {
+      "path": "src/Workbench.Data/AppCatalog.CopyLinear.cs",
+      "lines": 38,
+      "size": 1164,
+      "owns": "Copy linear tool",
+      "job": "",
+      "concerns": 1,
+      "partial": "AppCatalog"
+    },
+    {
+      "path": "src/Workbench.Data/AppCatalog.Items.cs",
+      "lines": 5,
+      "size": 63,
+      "owns": "",
+      "job": "ItemTemplate and ItemTemplateBag; a change pushes to every live Item with that TemplateId",
+      "concerns": 0,
+      "partial": "AppCatalog"
+    },
+    {
+      "path": "src/Workbench.Data/AppCatalog.Keys.cs",
+      "lines": 57,
+      "size": 1644,
+      "owns": "PropertyKey",
+      "job": "PropertyKey and Definition tables live in the app catalog; definitions are looked up not copied",
+      "concerns": 1,
+      "partial": "AppCatalog"
+    },
+    {
+      "path": "src/Workbench.Data/AppCatalog.Open.cs",
+      "lines": 102,
+      "size": 3660,
+      "owns": "Store",
+      "job": "Default store is %LocalAppData%\\PlanRabbit\\Jobs; created on catalog open; cannot be removed",
+      "concerns": 1,
+      "partial": "AppCatalog"
+    },
+    {
+      "path": "src/Workbench.Data/AppCatalog.Playground.cs",
+      "lines": 91,
+      "size": 2565,
+      "owns": "Playground",
+      "job": "",
+      "concerns": 1,
+      "partial": "AppCatalog"
+    },
+    {
+      "path": "src/Workbench.Data/AppCatalog.Project.cs",
+      "lines": 29,
+      "size": 751,
+      "owns": "ProjectTemplate",
+      "job": "ProjectTemplate and ProjectTemplatePrice; New Job copies once; save pushes missing keys only",
+      "concerns": 1,
+      "partial": "AppCatalog"
+    },
+    {
+      "path": "src/Workbench.Data/AppCatalog.Property.cs",
+      "lines": 579,
+      "size": 17730,
+      "owns": "Property",
+      "job": "",
+      "concerns": 1,
+      "partial": "AppCatalog"
+    },
+    {
+      "path": "src/Workbench.Data/AppCatalog.Scaffold.cs",
+      "lines": 230,
+      "size": 7151,
+      "owns": "PropertyKey",
+      "job": "Seeds the five scaffolding property keys when missing",
+      "concerns": 1,
+      "partial": "AppCatalog"
+    },
+    {
+      "path": "src/Workbench.Data/AppCatalog.ToolBag.cs",
+      "lines": 178,
+      "size": 5248,
+      "owns": "ToolBag",
+      "job": "",
+      "concerns": 1,
+      "partial": "AppCatalog"
+    },
+    {
+      "path": "src/Workbench.Data/AppCatalog.cs",
+      "lines": 414,
+      "size": 12851,
+      "owns": "Templates tab persistence",
+      "job": "",
+      "concerns": 1,
+      "partial": "AppCatalog"
+    },
+    {
+      "path": "src/Workbench.Data/AppPreference.Invert.cs",
+      "lines": 22,
+      "size": 389,
+      "owns": "Invert preference",
+      "job": "",
+      "concerns": 1,
+      "partial": ""
+    },
+    {
+      "path": "src/Workbench.Data/AppPreference.Snap.cs",
+      "lines": 22,
+      "size": 402,
+      "owns": "Preference",
+      "job": "Snap on/off is a Preference key; missing or non-zero means on",
+      "concerns": 1,
+      "partial": ""
+    },
+    {
+      "path": "src/Workbench.Data/AppPreference.cs",
+      "lines": 124,
+      "size": 2926,
+      "owns": "Preference",
+      "job": "Preference holds snap slop dwell last store and last job; missing key uses the hard-coded default",
+      "concerns": 1,
+      "partial": ""
+    },
+    {
+      "path": "src/Workbench.Data/AppStore.Registry.cs",
+      "lines": 123,
+      "size": 3909,
+      "owns": "Store",
+      "job": "Store list and last store live in the app catalog; Documents store is default and cannot be removed; cloud-sync paths are refused",
+      "concerns": 1,
+      "partial": ""
+    },
+    {
+      "path": "src/Workbench.Data/Assembly.Write.cs",
+      "lines": 5,
+      "size": 61,
+      "owns": "",
+      "job": "Assembly is a child of GeometryInstance and owns AssemblyBag; bag is copied once",
+      "concerns": 0,
+      "partial": ""
+    },
+    {
+      "path": "src/Workbench.Data/Class1.cs",
+      "lines": 6,
+      "size": 61,
+      "owns": "",
+      "job": "",
+      "concerns": 1,
+      "partial": ""
+    },
+    {
+      "path": "src/Workbench.Data/FileNameSanitizer.cs",
+      "lines": 66,
+      "size": 1824,
+      "owns": "Job",
+      "job": "Sanitized names drop illegal characters and reserved device names; folder leaf is number space sanitized name",
+      "concerns": 1,
+      "partial": ""
+    },
+    {
+      "path": "src/Workbench.Data/GeometryStore.DeleteSection.cs",
+      "lines": 191,
+      "size": 6227,
+      "owns": "GeometrySection",
+      "job": "Delete one section; delete the instance and bag if it was the last section",
+      "concerns": 1,
+      "partial": "GeometryStore"
+    },
+    {
+      "path": "src/Workbench.Data/GeometryStore.EnsureInstancePage.cs",
+      "lines": 24,
+      "size": 663,
+      "owns": "Ensure instance page",
+      "job": "",
+      "concerns": 1,
+      "partial": "GeometryStore"
+    },
+    {
+      "path": "src/Workbench.Data/GeometryStore.EnsureSchema.cs",
+      "lines": 203,
+      "size": 7430,
+      "owns": "",
+      "job": "",
+      "concerns": 1,
+      "partial": "GeometryStore"
+    },
+    {
+      "path": "src/Workbench.Data/GeometryStore.LoadJob.cs",
+      "lines": 44,
+      "size": 1172,
+      "owns": "GeometryInstance",
+      "job": "Load every instance and its sections for the job",
+      "concerns": 1,
+      "partial": "GeometryStore"
+    },
+    {
+      "path": "src/Workbench.Data/GeometryStore.LoadPage.cs",
+      "lines": 28,
+      "size": 681,
+      "owns": "GeometrySection",
+      "job": "Load all sections for one page id",
+      "concerns": 1,
+      "partial": "GeometryStore"
+    },
+    {
+      "path": "src/Workbench.Data/GeometryStore.Open.cs",
+      "lines": 20,
+      "size": 505,
+      "owns": "",
+      "job": "",
+      "concerns": 1,
+      "partial": "GeometryStore"
+    },
+    {
+      "path": "src/Workbench.Data/GeometryStore.ReadSection.cs",
+      "lines": 51,
+      "size": 1396,
+      "owns": "",
+      "job": "",
+      "concerns": 1,
+      "partial": "GeometryStore"
+    },
+    {
+      "path": "src/Workbench.Data/GeometryStore.Visibility.cs",
+      "lines": 134,
+      "size": 4436,
+      "owns": "GeometryInstancePage visibility",
+      "job": "",
+      "concerns": 1,
+      "partial": "GeometryStore"
+    },
+    {
+      "path": "src/Workbench.Data/GeometryStore.WriteInstance.cs",
+      "lines": 213,
+      "size": 6213,
+      "owns": "",
+      "job": "",
+      "concerns": 1,
+      "partial": "GeometryStore"
+    },
+    {
+      "path": "src/Workbench.Data/GeometryStore.WriteSection.cs",
+      "lines": 101,
+      "size": 3242,
+      "owns": "GeometrySection",
+      "job": "Write one finished section and create the instance plus bag if this is the first section",
+      "concerns": 1,
+      "partial": "GeometryStore"
+    },
+    {
+      "path": "src/Workbench.Data/Ingest.BlankPage.cs",
+      "lines": 130,
+      "size": 4542,
+      "owns": "",
+      "job": "",
+      "concerns": 1,
+      "partial": "Ingest"
+    },
+    {
+      "path": "src/Workbench.Data/Ingest.CopyPdf.cs",
+      "lines": 160,
+      "size": 5272,
+      "owns": "Page",
+      "job": "Source PDFs are copied into plans; content duplicates skipped; name collisions get _2 _3",
+      "concerns": 1,
+      "partial": "Ingest"
+    },
+    {
+      "path": "src/Workbench.Data/Ingest.PdfTokens.cs",
+      "lines": 104,
+      "size": 2926,
+      "owns": "PDF token helpers",
+      "job": "",
+      "concerns": 1,
+      "partial": "Ingest"
+    },
+    {
+      "path": "src/Workbench.Data/Ingest.RasterChild.cs",
+      "lines": 90,
+      "size": 2923,
+      "owns": "Raster child",
+      "job": "",
+      "concerns": 1,
+      "partial": "Ingest"
+    },
+    {
+      "path": "src/Workbench.Data/Ingest.SplitBookmarks.cs",
+      "lines": 340,
+      "size": 11428,
+      "owns": "Page",
+      "job": "Exactly one multi-page PDF with usable bookmarks is split into sheet-range PDFs under plans/sheets; otherwise file-name paging",
+      "concerns": 1,
+      "partial": "Ingest"
+    },
+    {
+      "path": "src/Workbench.Data/Ingest.TiffEncode.cs",
+      "lines": 382,
+      "size": 12047,
+      "owns": "PackBits TIFF encode",
+      "job": "",
+      "concerns": 1,
+      "partial": "Ingest"
+    },
+    {
+      "path": "src/Workbench.Data/Ingest.WriteParallel.cs",
+      "lines": 362,
+      "size": 10980,
+      "owns": "Parallel page raster",
+      "job": "",
+      "concerns": 1,
+      "partial": "Ingest"
+    },
+    {
+      "path": "src/Workbench.Data/Ingest.WriteTiff.cs",
+      "lines": 331,
+      "size": 11020,
+      "owns": "Page",
+      "job": "Each page is written as one 200 DPI TIFF under pages; single-strip PackBits; 8-bit palette; raw palette sidecar; white flatten; rotation stored not reapplied; scale unset",
+      "concerns": 1,
+      "partial": "Ingest"
+    },
+    {
+      "path": "src/Workbench.Data/Item.Write.cs",
+      "lines": 5,
+      "size": 57,
+      "owns": "",
+      "job": "Item is a child of Assembly; TemplateId points at ItemTemplate; ItemBag holds live values",
+      "concerns": 0,
+      "partial": ""
+    },
+    {
+      "path": "src/Workbench.Data/JobFolder.Ensure.cs",
+      "lines": 100,
+      "size": 3298,
+      "owns": "Job",
+      "job": "A job is one folder with project.sqlite plus plans and pages; stamps and exports are created but not required to open",
+      "concerns": 1,
+      "partial": ""
+    },
+    {
+      "path": "src/Workbench.Data/JobNumber.Next.cs",
+      "lines": 97,
+      "size": 2695,
+      "owns": "Job",
+      "job": "Job numbers are global across stores; first is 1000; next is one past the highest positive; gaps stay unused",
+      "concerns": 1,
+      "partial": ""
+    },
+    {
+      "path": "src/Workbench.Data/JobSqlite.cs",
+      "lines": 63,
+      "size": 1916,
+      "owns": "TableExists",
+      "job": "",
+      "concerns": 1,
+      "partial": ""
+    },
+    {
+      "path": "src/Workbench.Data/JobStore.Cloud.cs",
+      "lines": 106,
+      "size": 3147,
+      "owns": "cloud-path checks",
+      "job": "",
+      "concerns": 1,
+      "partial": "JobStore"
+    },
+    {
+      "path": "src/Workbench.Data/JobStore.Move.cs",
+      "lines": 370,
+      "size": 10993,
+      "owns": "",
+      "job": "",
+      "concerns": 1,
+      "partial": "JobStore"
+    },
+    {
+      "path": "src/Workbench.Data/JobStore.Open.cs",
+      "lines": 407,
+      "size": 11662,
+      "owns": "",
+      "job": "",
+      "concerns": 3,
+      "partial": "JobStore"
+    },
+    {
+      "path": "src/Workbench.Data/JobStore.Restore.cs",
+      "lines": 249,
+      "size": 7163,
+      "owns": "restore",
+      "job": "",
+      "concerns": 1,
+      "partial": "JobStore"
+    },
+    {
+      "path": "src/Workbench.Data/JobStore.SoftDelete.cs",
+      "lines": 77,
+      "size": 2233,
+      "owns": "soft-delete",
+      "job": "",
+      "concerns": 1,
+      "partial": "JobStore"
+    },
+    {
+      "path": "src/Workbench.Data/JobStore.State.cs",
+      "lines": 36,
+      "size": 1060,
+      "owns": "UiState",
+      "job": "",
+      "concerns": 1,
+      "partial": "JobStore"
+    },
+    {
+      "path": "src/Workbench.Data/JobStore.WriteBag.cs",
+      "lines": 122,
+      "size": 3525,
+      "owns": "JobBag",
+      "job": "New Job copies the project template bag once",
+      "concerns": 1,
+      "partial": "JobStore"
+    },
+    {
+      "path": "src/Workbench.Data/OpenTab.cs",
+      "lines": 134,
+      "size": 4249,
+      "owns": "OpenTab and OpenTabExpand",
+      "job": "",
+      "concerns": 1,
+      "partial": ""
+    },
+    {
+      "path": "src/Workbench.Data/PageGroup.Move.cs",
+      "lines": 338,
+      "size": 10864,
+      "owns": "PageGroup",
+      "job": "Page groups are a ParentId tree; moving a page or deleting a group does not move or delete the TIFF",
+      "concerns": 1,
+      "partial": ""
+    },
+    {
+      "path": "src/Workbench.Data/PageOverlay.cs",
+      "lines": 469,
+      "size": 13866,
+      "owns": "PageOverlay",
+      "job": "",
+      "concerns": 1,
+      "partial": ""
+    },
+    {
+      "path": "src/Workbench.Data/PageStore.Delete.cs",
+      "lines": 141,
+      "size": 5003,
+      "owns": "",
+      "job": "",
+      "concerns": 1,
+      "partial": "PageStore"
+    },
+    {
+      "path": "src/Workbench.Data/PageStore.Level.cs",
+      "lines": 97,
+      "size": 2998,
+      "owns": "Page.LevelDegrees",
+      "job": "",
+      "concerns": 1,
+      "partial": "PageStore"
+    },
+    {
+      "path": "src/Workbench.Data/PageStore.Rename.cs",
+      "lines": 380,
+      "size": 11624,
+      "owns": "",
+      "job": "",
+      "concerns": 2,
+      "partial": "PageStore"
+    },
+    {
+      "path": "src/Workbench.Data/PageStore.Rotate.cs",
+      "lines": 91,
+      "size": 2786,
+      "owns": "",
+      "job": "",
+      "concerns": 1,
+      "partial": "PageStore"
+    },
+    {
+      "path": "src/Workbench.Data/PageStore.Scale.cs",
+      "lines": 93,
+      "size": 3281,
+      "owns": "PageScale",
+      "job": "",
+      "concerns": 1,
+      "partial": "PageStore"
+    },
+    {
+      "path": "src/Workbench.Data/Workbench.Data.csproj",
+      "lines": 21,
+      "size": 696,
+      "owns": "",
+      "job": "",
+      "concerns": 1,
+      "partial": ""
+    },
+    {
+      "path": "src/Workbench.Domain/Class1.cs",
+      "lines": 6,
+      "size": 63,
+      "owns": "",
+      "job": "",
+      "concerns": 1,
+      "partial": ""
+    },
+    {
+      "path": "src/Workbench.Domain/Definition.cs",
+      "lines": 10,
+      "size": 193,
+      "owns": "",
+      "job": "",
+      "concerns": 1,
+      "partial": ""
+    },
+    {
+      "path": "src/Workbench.Domain/GeometryDraft.cs",
+      "lines": 8,
+      "size": 171,
+      "owns": "",
+      "job": "",
+      "concerns": 1,
+      "partial": ""
+    },
+    {
+      "path": "src/Workbench.Domain/GeometryInstance.cs",
+      "lines": 12,
+      "size": 255,
+      "owns": "",
+      "job": "",
+      "concerns": 1,
+      "partial": ""
+    },
+    {
+      "path": "src/Workbench.Domain/GeometryLength.cs",
+      "lines": 361,
+      "size": 10858,
+      "owns": "",
+      "job": "",
+      "concerns": 1,
+      "partial": ""
+    },
+    {
+      "path": "src/Workbench.Domain/GeometrySection.cs",
+      "lines": 16,
+      "size": 359,
+      "owns": "",
+      "job": "",
+      "concerns": 1,
+      "partial": ""
+    },
+    {
+      "path": "src/Workbench.Domain/JobBag.cs",
+      "lines": 8,
+      "size": 180,
+      "owns": "JobBag",
+      "job": "Job bag holds header values and the unit-price table",
+      "concerns": 1,
+      "partial": ""
+    },
+    {
+      "path": "src/Workbench.Domain/Preference.cs",
+      "lines": 8,
+      "size": 144,
+      "owns": "",
+      "job": "",
+      "concerns": 1,
+      "partial": ""
+    },
+    {
+      "path": "src/Workbench.Domain/PropertyKey.cs",
+      "lines": 12,
+      "size": 238,
+      "owns": "",
+      "job": "",
+      "concerns": 1,
+      "partial": ""
+    },
+    {
+      "path": "src/Workbench.Domain/Store.cs",
+      "lines": 10,
+      "size": 177,
+      "owns": "",
+      "job": "",
+      "concerns": 1,
+      "partial": ""
+    },
+    {
+      "path": "src/Workbench.Domain/ToolTemplate.cs",
+      "lines": 20,
+      "size": 426,
+      "owns": "",
+      "job": "",
+      "concerns": 1,
+      "partial": ""
+    },
+    {
+      "path": "src/Workbench.Domain/Workbench.Domain.csproj",
+      "lines": 13,
+      "size": 325,
+      "owns": "",
+      "job": "",
+      "concerns": 1,
+      "partial": ""
+    },
+    {
+      "path": "src/Workbench.Editor/App.xaml",
+      "lines": 8,
+      "size": 343,
+      "owns": "",
+      "job": "",
+      "concerns": 1,
+      "partial": ""
+    },
+    {
+      "path": "src/Workbench.Editor/App.xaml.cs",
+      "lines": 27,
+      "size": 674,
+      "owns": "",
+      "job": "",
+      "concerns": 1,
+      "partial": ""
+    },
+    {
+      "path": "src/Workbench.Editor/AssemblyInfo.cs",
+      "lines": 10,
+      "size": 643,
+      "owns": "",
+      "job": "",
+      "concerns": 1,
+      "partial": ""
+    },
+    {
+      "path": "src/Workbench.Editor/Catalog/AddProperty.cs",
+      "lines": 5,
+      "size": 65,
+      "owns": "",
+      "job": "Add property asks for key label type and unit; writes PropertyKey and that tool bag only",
+      "concerns": 0,
+      "partial": ""
+    },
+    {
+      "path": "src/Workbench.Editor/Catalog/CopyTool.cs",
+      "lines": 5,
+      "size": 62,
+      "owns": "",
+      "job": "Copy on a default tool asks for a name and copies kind and ToolBag; kind is fixed",
+      "concerns": 0,
+      "partial": ""
+    },
+    {
+      "path": "src/Workbench.Editor/Catalog/SaveDefaultTool.cs",
+      "lines": 16,
+      "size": 469,
+      "owns": "ToolTemplate",
+      "job": "Save on a default tool pushes only missing keys to custom tools of the same kind; formula save writes Definition and does not push to instances",
+      "concerns": 1,
+      "partial": ""
+    },
+    {
+      "path": "src/Workbench.Editor/Guide/SheetView.GeometryGuide.cs",
+      "lines": 160,
+      "size": 4760,
+      "owns": "GeometrySection",
+      "job": "Guidelines arm after a 400 ms dwell on a vertex while recording and Snap is on",
+      "concerns": 1,
+      "partial": "SheetView"
+    },
+    {
+      "path": "src/Workbench.Editor/Guide/SheetView.GeometryGuideLock.cs",
+      "lines": 42,
+      "size": 1095,
+      "owns": "GeometryDraft",
+      "job": "A green line locks the pointer onto that line",
+      "concerns": 1,
+      "partial": "SheetView"
+    },
+    {
+      "path": "src/Workbench.Editor/Icons/Add_Pages16.png",
+      "lines": 5,
+      "size": 110,
+      "owns": "Pages pane chrome",
+      "job": "",
+      "concerns": 1,
+      "partial": ""
+    },
+    {
+      "path": "src/Workbench.Editor/Icons/Cancel16.png",
+      "lines": 7,
+      "size": 362,
+      "owns": "Pages pane chrome",
+      "job": "",
+      "concerns": 1,
+      "partial": ""
+    },
+    {
+      "path": "src/Workbench.Editor/Icons/Collapse16.png",
+      "lines": 5,
+      "size": 158,
+      "owns": "Pages pane chrome",
+      "job": "",
+      "concerns": 1,
+      "partial": ""
+    },
+    {
+      "path": "src/Workbench.Editor/Icons/Converted16_Off.png",
+      "lines": 5,
+      "size": 190,
+      "owns": "Page-row faces",
+      "job": "",
+      "concerns": 1,
+      "partial": ""
+    },
+    {
+      "path": "src/Workbench.Editor/Icons/Delete16.png",
+      "lines": 6,
+      "size": 194,
+      "owns": "Pages pane chrome",
+      "job": "",
+      "concerns": 1,
+      "partial": ""
+    },
+    {
+      "path": "src/Workbench.Editor/Icons/Expand16.png",
+      "lines": 4,
+      "size": 176,
+      "owns": "Pages pane chrome",
+      "job": "",
+      "concerns": 1,
+      "partial": ""
+    },
+    {
+      "path": "src/Workbench.Editor/Icons/Lightbulb16.png",
+      "lines": 7,
+      "size": 214,
+      "owns": "Child and summary faces",
+      "job": "",
+      "concerns": 1,
+      "partial": ""
+    },
+    {
+      "path": "src/Workbench.Editor/Icons/Lightbulb16_Off.png",
+      "lines": 4,
+      "size": 209,
+      "owns": "Child and summary faces",
+      "job": "",
+      "concerns": 1,
+      "partial": ""
+    },
+    {
+      "path": "src/Workbench.Editor/Icons/Linear16.png",
+      "lines": 4,
+      "size": 128,
+      "owns": "Child and summary faces",
+      "job": "",
+      "concerns": 1,
+      "partial": ""
+    },
+    {
+      "path": "src/Workbench.Editor/Icons/Markup16.png",
+      "lines": 5,
+      "size": 163,
+      "owns": "Page-row faces",
+      "job": "",
+      "concerns": 1,
+      "partial": ""
+    },
+    {
+      "path": "src/Workbench.Editor/Icons/Markup16_Off.png",
+      "lines": 4,
+      "size": 163,
+      "owns": "Page-row faces",
+      "job": "",
+      "concerns": 1,
+      "partial": ""
+    },
+    {
+      "path": "src/Workbench.Editor/Icons/New_Folder16.png",
+      "lines": 4,
+      "size": 147,
+      "owns": "Pages pane chrome",
+      "job": "",
+      "concerns": 1,
+      "partial": ""
+    },
+    {
+      "path": "src/Workbench.Editor/Icons/New_Tab16.png",
+      "lines": 6,
+      "size": 200,
+      "owns": "Pages pane chrome",
+      "job": "",
+      "concerns": 1,
+      "partial": ""
+    },
+    {
+      "path": "src/Workbench.Editor/Icons/New_Window16.png",
+      "lines": 5,
+      "size": 168,
+      "owns": "Pages pane chrome",
+      "job": "",
+      "concerns": 1,
+      "partial": ""
+    },
+    {
+      "path": "src/Workbench.Editor/Icons/OnOffGreen16.png",
+      "lines": 5,
+      "size": 173,
+      "owns": "Child and summary faces",
+      "job": "",
+      "concerns": 1,
+      "partial": ""
+    },
+    {
+      "path": "src/Workbench.Editor/Icons/OnOffRed16.png",
+      "lines": 5,
+      "size": 174,
+      "owns": "Child and summary faces",
+      "job": "",
+      "concerns": 1,
+      "partial": ""
+    },
+    {
+      "path": "src/Workbench.Editor/Icons/Overlay16.png",
+      "lines": 4,
+      "size": 171,
+      "owns": "Child and summary faces",
+      "job": "",
+      "concerns": 1,
+      "partial": ""
+    },
+    {
+      "path": "src/Workbench.Editor/Icons/PageSheet16.png",
+      "lines": 5,
+      "size": 203,
+      "owns": "Page-row faces",
+      "job": "",
+      "concerns": 1,
+      "partial": ""
+    },
+    {
+      "path": "src/Workbench.Editor/Icons/Page_Visibility16.png",
+      "lines": 6,
+      "size": 195,
+      "owns": "Page-row faces",
+      "job": "",
+      "concerns": 1,
+      "partial": ""
+    },
+    {
+      "path": "src/Workbench.Editor/Icons/Properties16.png",
+      "lines": 6,
+      "size": 174,
+      "owns": "Pages pane chrome",
+      "job": "",
+      "concerns": 1,
+      "partial": ""
+    },
+    {
+      "path": "src/Workbench.Editor/Icons/Scaled16.png",
+      "lines": 6,
+      "size": 135,
+      "owns": "Child and summary faces",
+      "job": "",
+      "concerns": 1,
+      "partial": ""
+    },
+    {
+      "path": "src/Workbench.Editor/Icons/ScaledPage16.png",
+      "lines": 6,
+      "size": 173,
+      "owns": "Overlay scale button",
+      "job": "",
+      "concerns": 1,
+      "partial": ""
+    },
+    {
+      "path": "src/Workbench.Editor/Icons/Sort16.png",
+      "lines": 4,
+      "size": 178,
+      "owns": "Pages pane chrome",
+      "job": "",
+      "concerns": 1,
+      "partial": ""
+    },
+    {
+      "path": "src/Workbench.Editor/Job/AddPages.xaml",
+      "lines": 64,
+      "size": 2180,
+      "owns": "",
+      "job": "",
+      "concerns": 1,
+      "partial": ""
+    },
+    {
+      "path": "src/Workbench.Editor/Job/AddPages.xaml.cs",
+      "lines": 256,
+      "size": 5771,
+      "owns": "",
+      "job": "",
+      "concerns": 1,
+      "partial": ""
+    },
+    {
+      "path": "src/Workbench.Editor/Job/BlankPage.xaml",
+      "lines": 85,
+      "size": 2856,
+      "owns": "",
+      "job": "",
+      "concerns": 1,
+      "partial": ""
+    },
+    {
+      "path": "src/Workbench.Editor/Job/BlankPage.xaml.cs",
+      "lines": 70,
+      "size": 2008,
+      "owns": "",
+      "job": "",
+      "concerns": 1,
+      "partial": ""
+    },
+    {
+      "path": "src/Workbench.Editor/Job/IngestProgress.xaml",
+      "lines": 60,
+      "size": 2283,
+      "owns": "Ingest progress",
+      "job": "",
+      "concerns": 1,
+      "partial": ""
+    },
+    {
+      "path": "src/Workbench.Editor/Job/IngestProgress.xaml.cs",
+      "lines": 263,
+      "size": 6281,
+      "owns": "Ingest progress",
+      "job": "",
+      "concerns": 1,
+      "partial": ""
+    },
+    {
+      "path": "src/Workbench.Editor/Job/JobFolder.Ops.cs",
+      "lines": 41,
+      "size": 1024,
+      "owns": "Job",
+      "job": "A failed new folder is deleted.",
+      "concerns": 1,
+      "partial": "MainWindow"
+    },
+    {
+      "path": "src/Workbench.Editor/Job/JobProperties.xaml",
+      "lines": 77,
+      "size": 2630,
+      "owns": "",
+      "job": "",
+      "concerns": 1,
+      "partial": ""
+    },
+    {
+      "path": "src/Workbench.Editor/Job/JobProperties.xaml.cs",
+      "lines": 91,
+      "size": 2346,
+      "owns": "",
+      "job": "",
+      "concerns": 1,
+      "partial": ""
+    },
+    {
+      "path": "src/Workbench.Editor/Job/LastPage.cs",
+      "lines": 80,
+      "size": 1829,
+      "owns": "ShownPage",
+      "job": "Owns ShownPage",
+      "concerns": 1,
+      "partial": ""
+    },
+    {
+      "path": "src/Workbench.Editor/Job/MoveJob.AddStore.cs",
+      "lines": 44,
+      "size": 1075,
+      "owns": "",
+      "job": "",
+      "concerns": 1,
+      "partial": ""
+    },
+    {
+      "path": "src/Workbench.Editor/Job/MoveJob.Checks.cs",
+      "lines": 75,
+      "size": 1795,
+      "owns": "checked jobs",
+      "job": "",
+      "concerns": 1,
+      "partial": ""
+    },
+    {
+      "path": "src/Workbench.Editor/Job/MoveJob.xaml",
+      "lines": 84,
+      "size": 2943,
+      "owns": "",
+      "job": "",
+      "concerns": 1,
+      "partial": ""
+    },
+    {
+      "path": "src/Workbench.Editor/Job/MoveJob.xaml.cs",
+      "lines": 335,
+      "size": 9158,
+      "owns": "",
+      "job": "",
+      "concerns": 1,
+      "partial": ""
+    },
+    {
+      "path": "src/Workbench.Editor/Job/NewJob.AddStore.cs",
+      "lines": 40,
+      "size": 911,
+      "owns": "Job",
+      "job": "New Job Add Store button registers a non-cloud folder and refreshes the list",
+      "concerns": 1,
+      "partial": ""
+    },
+    {
+      "path": "src/Workbench.Editor/Job/NewJob.xaml",
+      "lines": 110,
+      "size": 3717,
+      "owns": "",
+      "job": "",
+      "concerns": 1,
+      "partial": ""
+    },
+    {
+      "path": "src/Workbench.Editor/Job/NewJob.xaml.cs",
+      "lines": 178,
+      "size": 4787,
+      "owns": "",
+      "job": "",
+      "concerns": 1,
+      "partial": ""
+    },
+    {
+      "path": "src/Workbench.Editor/Job/OpenJob.xaml",
+      "lines": 142,
+      "size": 5294,
+      "owns": "",
+      "job": "",
+      "concerns": 1,
+      "partial": ""
+    },
+    {
+      "path": "src/Workbench.Editor/Job/OpenJob.xaml.cs",
+      "lines": 379,
+      "size": 9853,
+      "owns": "",
+      "job": "",
+      "concerns": 1,
+      "partial": ""
+    },
+    {
+      "path": "src/Workbench.Editor/Job/OverlayPick.xaml",
+      "lines": 69,
+      "size": 2388,
+      "owns": "Overlay pick",
+      "job": "",
+      "concerns": 1,
+      "partial": ""
+    },
+    {
+      "path": "src/Workbench.Editor/Job/OverlayPick.xaml.cs",
+      "lines": 101,
+      "size": 2931,
+      "owns": "Overlay pick",
+      "job": "",
+      "concerns": 1,
+      "partial": ""
+    },
+    {
+      "path": "src/Workbench.Editor/Job/OverlayScalePick.xaml",
+      "lines": 25,
+      "size": 852,
+      "owns": "Overlay scale",
+      "job": "",
+      "concerns": 1,
+      "partial": ""
+    },
+    {
+      "path": "src/Workbench.Editor/Job/OverlayScalePick.xaml.cs",
+      "lines": 39,
+      "size": 803,
+      "owns": "Overlay scale",
+      "job": "",
+      "concerns": 1,
+      "partial": ""
+    },
+    {
+      "path": "src/Workbench.Editor/Job/PageWindow.xaml",
+      "lines": 21,
+      "size": 808,
+      "owns": "Open page in window",
+      "job": "",
+      "concerns": 1,
+      "partial": ""
+    },
+    {
+      "path": "src/Workbench.Editor/Job/PageWindow.xaml.cs",
+      "lines": 155,
+      "size": 3738,
+      "owns": "Open page in window",
+      "job": "",
+      "concerns": 1,
+      "partial": ""
+    },
+    {
+      "path": "src/Workbench.Editor/List/ListArmInstance.cs",
+      "lines": 38,
+      "size": 962,
+      "owns": "GeometryDraft",
+      "job": "While Linear is armed a list-row click sets the next finish to that instance",
+      "concerns": 1,
+      "partial": "MainWindow"
+    },
+    {
+      "path": "src/Workbench.Editor/List/ListRowFormat.cs",
+      "lines": 251,
+      "size": 8735,
+      "owns": "Page",
+      "job": "Remove the runtime left-docked host. The page list stays in the upper left panel. The on-page item list fills the lower left panel. The vertical splitter divides the left column from the sheet. The horizontal splitter divides the two left panels",
+      "concerns": 1,
+      "partial": ""
+    },
+    {
+      "path": "src/Workbench.Editor/List/MainWindow.PageList.cs",
+      "lines": 31,
+      "size": 730,
+      "owns": "GeometrySection",
+      "job": "Page list shows the instances that have a section on this page",
+      "concerns": 1,
+      "partial": "MainWindow"
+    },
+    {
+      "path": "src/Workbench.Editor/List/MainWindow.PageListLength.cs",
+      "lines": 28,
+      "size": 701,
+      "owns": "GeometrySection",
+      "job": "Page-list length is the sum of that instance's sections on the open page",
+      "concerns": 1,
+      "partial": "MainWindow"
+    },
+    {
+      "path": "src/Workbench.Editor/MainWindow.CustomTools.cs",
+      "lines": 268,
+      "size": 7555,
+      "owns": "Custom tools",
+      "job": "",
+      "concerns": 1,
+      "partial": "MainWindow"
+    },
+    {
+      "path": "src/Workbench.Editor/MainWindow.Overlay.cs",
+      "lines": 104,
+      "size": 2742,
+      "owns": "Overlay",
+      "job": "",
+      "concerns": 1,
+      "partial": "MainWindow"
+    },
+    {
+      "path": "src/Workbench.Editor/MainWindow.PageBanner.cs",
+      "lines": 151,
+      "size": 4121,
+      "owns": "Tool owner banner",
+      "job": "",
+      "concerns": 1,
+      "partial": "MainWindow"
+    },
+    {
+      "path": "src/Workbench.Editor/MainWindow.PageTree.Edit.cs",
+      "lines": 49,
+      "size": 1120,
+      "owns": "",
+      "job": "",
+      "concerns": 1,
+      "partial": "MainWindow"
+    },
+    {
+      "path": "src/Workbench.Editor/MainWindow.PageTree.Expand.cs",
+      "lines": 111,
+      "size": 2672,
+      "owns": "expand and collapse",
+      "job": "",
+      "concerns": 1,
+      "partial": "MainWindow"
+    },
+    {
+      "path": "src/Workbench.Editor/MainWindow.PageTree.Face.cs",
+      "lines": 346,
+      "size": 10263,
+      "owns": "Page faces and scale badges",
+      "job": "",
+      "concerns": 1,
+      "partial": "MainWindow"
+    },
+    {
+      "path": "src/Workbench.Editor/MainWindow.PageTree.Instance.Face.cs",
+      "lines": 365,
+      "size": 11877,
+      "owns": "Instance face",
+      "job": "",
+      "concerns": 1,
+      "partial": "MainWindow"
+    },
+    {
+      "path": "src/Workbench.Editor/MainWindow.PageTree.Instance.Mark.cs",
+      "lines": 38,
+      "size": 983,
+      "owns": "Instance start stop",
+      "job": "",
+      "concerns": 1,
+      "partial": "MainWindow"
+    },
+    {
+      "path": "src/Workbench.Editor/MainWindow.PageTree.Instance.Properties.cs",
+      "lines": 47,
+      "size": 1410,
+      "owns": "Instance properties",
+      "job": "Right-click Properties writes the instance name and bag",
+      "concerns": 1,
+      "partial": "MainWindow"
+    },
+    {
+      "path": "src/Workbench.Editor/MainWindow.PageTree.Instance.Sync.cs",
+      "lines": 276,
+      "size": 7691,
+      "owns": "Instance structure",
+      "job": "",
+      "concerns": 1,
+      "partial": "MainWindow"
+    },
+    {
+      "path": "src/Workbench.Editor/MainWindow.PageTree.Instance.Tick.cs",
+      "lines": 53,
+      "size": 1602,
+      "owns": "Instance render tick",
+      "job": "",
+      "concerns": 1,
+      "partial": "MainWindow"
+    },
+    {
+      "path": "src/Workbench.Editor/MainWindow.PageTree.Instance.cs",
+      "lines": 129,
+      "size": 3706,
+      "owns": "Page instance child",
+      "job": "",
+      "concerns": 1,
+      "partial": "MainWindow"
+    },
+    {
+      "path": "src/Workbench.Editor/MainWindow.PageTree.Load.cs",
+      "lines": 187,
+      "size": 5284,
+      "owns": "Page tree load",
+      "job": "",
+      "concerns": 1,
+      "partial": "MainWindow"
+    },
+    {
+      "path": "src/Workbench.Editor/MainWindow.PageTree.Menu.cs",
+      "lines": 138,
+      "size": 3968,
+      "owns": "",
+      "job": "",
+      "concerns": 1,
+      "partial": "MainWindow"
+    },
+    {
+      "path": "src/Workbench.Editor/MainWindow.PageTree.Move.cs",
+      "lines": 49,
+      "size": 1163,
+      "owns": "Page tree move",
+      "job": "",
+      "concerns": 1,
+      "partial": "MainWindow"
+    },
+    {
+      "path": "src/Workbench.Editor/MainWindow.PageTree.Open.cs",
+      "lines": 74,
+      "size": 1858,
+      "owns": "Page open",
+      "job": "",
+      "concerns": 1,
+      "partial": "MainWindow"
+    },
+    {
+      "path": "src/Workbench.Editor/MainWindow.PageTree.Overlay.cs",
+      "lines": 463,
+      "size": 13693,
+      "owns": "Page overlay child",
+      "job": "",
+      "concerns": 1,
+      "partial": "MainWindow"
+    },
+    {
+      "path": "src/Workbench.Editor/MainWindow.PageTree.OverlaySlot.cs",
+      "lines": 279,
+      "size": 9710,
+      "owns": "Overlay indent slot",
+      "job": "",
+      "concerns": 1,
+      "partial": "MainWindow"
+    },
+    {
+      "path": "src/Workbench.Editor/MainWindow.PageTree.Pane.cs",
+      "lines": 50,
+      "size": 1397,
+      "owns": "Page pane show and hide",
+      "job": "",
+      "concerns": 1,
+      "partial": "MainWindow"
+    },
+    {
+      "path": "src/Workbench.Editor/MainWindow.PageTree.Search.cs",
+      "lines": 54,
+      "size": 1318,
+      "owns": "Page tree search",
+      "job": "",
+      "concerns": 1,
+      "partial": "MainWindow"
+    },
+    {
+      "path": "src/Workbench.Editor/MainWindow.PageTree.Select.cs",
+      "lines": 301,
+      "size": 7891,
+      "owns": "",
+      "job": "",
+      "concerns": 2,
+      "partial": "MainWindow"
+    },
+    {
+      "path": "src/Workbench.Editor/MainWindow.PageTree.TabView.cs",
+      "lines": 326,
+      "size": 9242,
+      "owns": "",
+      "job": "",
+      "concerns": 1,
+      "partial": "MainWindow"
+    },
+    {
+      "path": "src/Workbench.Editor/MainWindow.PageTree.cs",
+      "lines": 81,
+      "size": 1796,
+      "owns": "Page",
+      "job": "Split MainWindow.PageTree.cs by concern. No behavior changes.",
+      "concerns": 1,
+      "partial": "MainWindow"
+    },
+    {
+      "path": "src/Workbench.Editor/MainWindow.Properties.cs",
+      "lines": 575,
+      "size": 16589,
+      "owns": "Properties",
+      "job": "Shows and hides Advanced and Form builder and restores the previous ribbon tab",
+      "concerns": 2,
+      "partial": "MainWindow"
+    },
+    {
+      "path": "src/Workbench.Editor/MainWindow.StatusBar.cs",
+      "lines": 143,
+      "size": 4529,
+      "owns": "Job",
+      "job": "OK closes New Job after the folder is created.",
+      "concerns": 1,
+      "partial": "MainWindow"
+    },
+    {
+      "path": "src/Workbench.Editor/MainWindow.Summary.cs",
+      "lines": 214,
+      "size": 6383,
+      "owns": "Summary list",
+      "job": "",
+      "concerns": 1,
+      "partial": "MainWindow"
+    },
+    {
+      "path": "src/Workbench.Editor/MainWindow.Tabs.Drag.cs",
+      "lines": 215,
+      "size": 5975,
+      "owns": "sheet-tab reorder",
+      "job": "",
+      "concerns": 1,
+      "partial": "MainWindow"
+    },
+    {
+      "path": "src/Workbench.Editor/MainWindow.Tabs.Load.cs",
+      "lines": 183,
+      "size": 5285,
+      "owns": "",
+      "job": "Page show loads the raw 8-bit palette sidecar beside the TIFF.",
+      "concerns": 1,
+      "partial": "MainWindow"
+    },
+    {
+      "path": "src/Workbench.Editor/MainWindow.Tabs.New.cs",
+      "lines": 39,
+      "size": 969,
+      "owns": "",
+      "job": "",
+      "concerns": 1,
+      "partial": "MainWindow"
+    },
+    {
+      "path": "src/Workbench.Editor/MainWindow.Tabs.Paste.cs",
+      "lines": 82,
+      "size": 2470,
+      "owns": "paste between sheets",
+      "job": "",
+      "concerns": 1,
+      "partial": "MainWindow"
+    },
+    {
+      "path": "src/Workbench.Editor/MainWindow.Tabs.cs",
+      "lines": 447,
+      "size": 11917,
+      "owns": "",
+      "job": "",
+      "concerns": 1,
+      "partial": "MainWindow"
+    },
+    {
+      "path": "src/Workbench.Editor/MainWindow.Templates.cs",
+      "lines": 959,
+      "size": 26558,
+      "owns": "Templates workspace",
+      "job": "",
+      "concerns": 1,
+      "partial": "MainWindow"
+    },
+    {
+      "path": "src/Workbench.Editor/MainWindow.xaml",
+      "lines": 496,
+      "size": 26601,
+      "owns": "Editor window shell",
+      "job": "Remove the Page Groups dialog and its menu item. The tree is the only tool.",
+      "concerns": 1,
+      "partial": "MainWindow"
+    },
+    {
+      "path": "src/Workbench.Editor/MainWindow.xaml.cs",
+      "lines": 191,
+      "size": 5027,
+      "owns": "",
+      "job": "",
+      "concerns": 1,
+      "partial": "MainWindow"
+    },
+    {
+      "path": "src/Workbench.Editor/Ortho/SheetView.Ortho.cs",
+      "lines": 83,
+      "size": 2277,
+      "owns": "GeometryDraft",
+      "job": "Ortho locks the rubber-band to 90 degrees and any checked extra angles",
+      "concerns": 1,
+      "partial": "SheetView"
+    },
+    {
+      "path": "src/Workbench.Editor/Page/DeletePage.cs",
+      "lines": 240,
+      "size": 6480,
+      "owns": "Page",
+      "job": "Delete Page removes the page row its sections and a last-section instance bag; TIFF deleted only on confirm and only under pages",
+      "concerns": 1,
+      "partial": ""
+    },
+    {
+      "path": "src/Workbench.Editor/Page/Legend.Drag.cs",
+      "lines": 66,
+      "size": 1775,
+      "owns": "legend-box drag",
+      "job": "",
+      "concerns": 1,
+      "partial": "SheetView"
+    },
+    {
+      "path": "src/Workbench.Editor/Page/Legend.Rows.cs",
+      "lines": 104,
+      "size": 2834,
+      "owns": "legend rows",
+      "job": "",
+      "concerns": 1,
+      "partial": "SheetView"
+    },
+    {
+      "path": "src/Workbench.Editor/Page/Legend.cs",
+      "lines": 342,
+      "size": 9347,
+      "owns": "On-sheet legend",
+      "job": "Legend lists linear rows on the page; drag saves box on the page; font clamped; not burned",
+      "concerns": 1,
+      "partial": "SheetView"
+    },
+    {
+      "path": "src/Workbench.Editor/Page/LevelPage.cs",
+      "lines": 249,
+      "size": 6475,
+      "owns": "",
+      "job": "",
+      "concerns": 1,
+      "partial": "MainWindow;SheetView"
+    },
+    {
+      "path": "src/Workbench.Editor/Page/PageFitPan.cs",
+      "lines": 243,
+      "size": 5958,
+      "owns": "Fit and pan of the page raster",
+      "job": "Opening a page fits the raster; middle mouse pans; double-click fits only for pan or no session; left button does not scroll",
+      "concerns": 1,
+      "partial": "SheetView"
+    },
+    {
+      "path": "src/Workbench.Editor/Page/Quarter.cs",
+      "lines": 16,
+      "size": 321,
+      "owns": "Quarter",
+      "job": "",
+      "concerns": 1,
+      "partial": ""
+    },
+    {
+      "path": "src/Workbench.Editor/Page/RenamePages.cs",
+      "lines": 206,
+      "size": 5732,
+      "owns": "Page",
+      "job": "After a rename the page list shows the new title. The bottom-right frame is zoomed out by half. The dialog opens at the top left of the sheet, not the main window.",
+      "concerns": 1,
+      "partial": ""
+    },
+    {
+      "path": "src/Workbench.Editor/Page/RotatePage.cs",
+      "lines": 178,
+      "size": 4703,
+      "owns": "Rotate and Batch Rotate",
+      "job": "",
+      "concerns": 1,
+      "partial": "MainWindow"
+    },
+    {
+      "path": "src/Workbench.Editor/Page/SheetView.Invert.cs",
+      "lines": 62,
+      "size": 1496,
+      "owns": "Invert on the page image",
+      "job": "",
+      "concerns": 1,
+      "partial": "SheetView"
+    },
+    {
+      "path": "src/Workbench.Editor/Page/SheetView.LegendToggle.cs",
+      "lines": 72,
+      "size": 1825,
+      "owns": "Page",
+      "job": "The legend starts off",
+      "concerns": 1,
+      "partial": "SheetView"
+    },
+    {
+      "path": "src/Workbench.Editor/Page/SheetView.LevelStore.cs",
+      "lines": 35,
+      "size": 766,
+      "owns": "Level angle store",
+      "job": "",
+      "concerns": 1,
+      "partial": "SheetView"
+    },
+    {
+      "path": "src/Workbench.Editor/Page/SheetView.PageOpen.cs",
+      "lines": 67,
+      "size": 1656,
+      "owns": "GeometryStore.LoadPage",
+      "job": "Selecting a page loads its sections and shows the 200 DPI TIFF",
+      "concerns": 1,
+      "partial": "SheetView"
+    },
+    {
+      "path": "src/Workbench.Editor/Page/SheetView.PageStroke.cs",
+      "lines": 57,
+      "size": 1803,
+      "owns": "page outline",
+      "job": "",
+      "concerns": 1,
+      "partial": "SheetView"
+    },
+    {
+      "path": "src/Workbench.Editor/Page/SheetView.PageTransform.cs",
+      "lines": 339,
+      "size": 9797,
+      "owns": "PageViewTransform",
+      "job": "Zoom and pan are a transform of the pixels already in memory",
+      "concerns": 1,
+      "partial": "SheetView"
+    },
+    {
+      "path": "src/Workbench.Editor/Page/TitleBand.cs",
+      "lines": 234,
+      "size": 6450,
+      "owns": "Page",
+      "job": "While Rename is open the view frames the lower-right quadrant of the page. The page is divided into four equal quadrants. The framed region is the lower right: half the page width and half the page height",
+      "concerns": 1,
+      "partial": "SheetView"
+    },
+    {
+      "path": "src/Workbench.Editor/PageTreeLines.xaml",
+      "lines": 168,
+      "size": 10349,
+      "owns": "Page tree lines",
+      "job": "",
+      "concerns": 1,
+      "partial": ""
+    },
+    {
+      "path": "src/Workbench.Editor/Paint/OverlayPlacement.cs",
+      "lines": 188,
+      "size": 7176,
+      "owns": "Overlay placement",
+      "job": "",
+      "concerns": 1,
+      "partial": ""
+    },
+    {
+      "path": "src/Workbench.Editor/Paint/SheetView.Crosshair.cs",
+      "lines": 132,
+      "size": 3292,
+      "owns": "GeometryDraft",
+      "job": "Crosshairs follow the pointer while it is over the sheet and stay in view pixels",
+      "concerns": 1,
+      "partial": "SheetView"
+    },
+    {
+      "path": "src/Workbench.Editor/Paint/SheetView.MeasureCard.cs",
+      "lines": 261,
+      "size": 7287,
+      "owns": "GeometryDraft",
+      "job": "While the linear tool is armed a measure card follows the pointer and shows the draft kind point count and length",
+      "concerns": 1,
+      "partial": "SheetView"
+    },
+    {
+      "path": "src/Workbench.Editor/Paint/SheetView.Overlay.cs",
+      "lines": 490,
+      "size": 15759,
+      "owns": "Page overlay",
+      "job": "Overlay source bitmaps come from page show.",
+      "concerns": 1,
+      "partial": "SheetView"
+    },
+    {
+      "path": "src/Workbench.Editor/Paint/SheetView.OverlayCache.cs",
+      "lines": 99,
+      "size": 2538,
+      "owns": "Overlay resident cache",
+      "job": "",
+      "concerns": 1,
+      "partial": "SheetView"
+    },
+    {
+      "path": "src/Workbench.Editor/Paint/SheetView.OverlayCard.cs",
+      "lines": 104,
+      "size": 3328,
+      "owns": "Overlay card",
+      "job": "",
+      "concerns": 1,
+      "partial": "SheetView"
+    },
+    {
+      "path": "src/Workbench.Editor/Paint/SheetView.OverlayScale.cs",
+      "lines": 514,
+      "size": 14489,
+      "owns": "Overlay scale",
+      "job": "",
+      "concerns": 1,
+      "partial": "SheetView"
+    },
+    {
+      "path": "src/Workbench.Editor/Paint/SheetView.OverlayStretch.cs",
+      "lines": 247,
+      "size": 7645,
+      "owns": "Overlay stretch",
+      "job": "",
+      "concerns": 1,
+      "partial": "SheetView"
+    },
+    {
+      "path": "src/Workbench.Editor/Paint/SheetView.PaintConstants.cs",
+      "lines": 10,
+      "size": 194,
+      "owns": "Paint constants",
+      "job": "",
+      "concerns": 1,
+      "partial": "SheetView"
+    },
+    {
+      "path": "src/Workbench.Editor/Paint/SheetView.PaintDraft.cs",
+      "lines": 195,
+      "size": 6015,
+      "owns": "GeometryDraft",
+      "job": "The open draft and rubber-band are painted while recording",
+      "concerns": 1,
+      "partial": "SheetView"
+    },
+    {
+      "path": "src/Workbench.Editor/Paint/SheetView.PaintHover.cs",
+      "lines": 118,
+      "size": 3170,
+      "owns": "Edge hover",
+      "job": "While recording is off a pointer within 8 view pixels of one stored edge paints a static orange dash on that segment",
+      "concerns": 1,
+      "partial": "SheetView"
+    },
+    {
+      "path": "src/Workbench.Editor/Paint/SheetView.PaintHoverNotes.cs",
+      "lines": 167,
+      "size": 4968,
+      "owns": "Hover notes",
+      "job": "",
+      "concerns": 1,
+      "partial": "SheetView"
+    },
+    {
+      "path": "src/Workbench.Editor/Paint/SheetView.PaintSections.cs",
+      "lines": 390,
+      "size": 11181,
+      "owns": "GeometrySection",
+      "job": "Stored sections are painted from the loaded Geometry rows",
+      "concerns": 1,
+      "partial": "SheetView"
+    },
+    {
+      "path": "src/Workbench.Editor/Paint/SheetView.PaintSelectWindow.cs",
+      "lines": 33,
+      "size": 990,
+      "owns": "Selection window paint",
+      "job": "",
+      "concerns": 1,
+      "partial": "SheetView"
+    },
+    {
+      "path": "src/Workbench.Editor/Paint/SheetView.PaintSnapNotes.cs",
+      "lines": 99,
+      "size": 2773,
+      "owns": "Snap notes",
+      "job": "",
+      "concerns": 1,
+      "partial": "SheetView"
+    },
+    {
+      "path": "src/Workbench.Editor/Paint/SheetView.PaintVertices.cs",
+      "lines": 45,
+      "size": 1570,
+      "owns": "GeometrySection",
+      "job": "Vertex marks are painted for every Geometry point",
+      "concerns": 1,
+      "partial": "SheetView"
+    },
+    {
+      "path": "src/Workbench.Editor/Paste/CopyDialog.cs",
+      "lines": 188,
+      "size": 5043,
+      "owns": "GeometryInstance",
+      "job": "Copy or Ctrl+C with sections selected opens same-instance or new-instance; Cancel writes nothing",
+      "concerns": 1,
+      "partial": "SheetView"
+    },
+    {
+      "path": "src/Workbench.Editor/Paste/GeometryPaste.Place.cs",
+      "lines": 28,
+      "size": 783,
+      "owns": "Paste section build",
+      "job": "",
+      "concerns": 1,
+      "partial": ""
+    },
+    {
+      "path": "src/Workbench.Editor/Paste/SheetView.GeometryPasteCancel.cs",
+      "lines": 23,
+      "size": 452,
+      "owns": "GeometryPaste",
+      "job": "Esc drops the ghost and writes nothing; sections already placed stay",
+      "concerns": 1,
+      "partial": "SheetView"
+    },
+    {
+      "path": "src/Workbench.Editor/Paste/SheetView.GeometryPasteClick.cs",
+      "lines": 92,
+      "size": 2466,
+      "owns": "GeometryPaste",
+      "job": "A left click pastes and drops the ghost. Ctrl+click pastes and keeps the ghost armed.",
+      "concerns": 1,
+      "partial": "SheetView"
+    },
+    {
+      "path": "src/Workbench.Editor/Paste/SheetView.GeometryPasteCorner.cs",
+      "lines": 55,
+      "size": 1162,
+      "owns": "GeometryPaste",
+      "job": "Ctrl cycles the paste corner; a held Ctrl does not cycle",
+      "concerns": 1,
+      "partial": "SheetView"
+    },
+    {
+      "path": "src/Workbench.Editor/Paste/SheetView.GeometryPasteGhost.cs",
+      "lines": 324,
+      "size": 9458,
+      "owns": "GeometryPaste",
+      "job": "The ghost follows the pointer and is not stored",
+      "concerns": 1,
+      "partial": "SheetView"
+    },
+    {
+      "path": "src/Workbench.Editor/Paste/SheetView.GeometryPasteKey.cs",
+      "lines": 64,
+      "size": 1606,
+      "owns": "GeometryPaste",
+      "job": "Ctrl+V writes one paste at the pointer and leaves the ghost armed",
+      "concerns": 1,
+      "partial": "MainWindow;SheetView"
+    },
+    {
+      "path": "src/Workbench.Editor/Paste/SheetView.GeometryPasteNew.cs",
+      "lines": 54,
+      "size": 1523,
+      "owns": "GeometryStore.WriteInstance",
+      "job": "New-instance paste creates an instance copies the bag once and names it the source name plus \" copy\"",
+      "concerns": 1,
+      "partial": "SheetView"
+    },
+    {
+      "path": "src/Workbench.Editor/Paste/SheetView.GeometryPastePage.cs",
+      "lines": 83,
+      "size": 2017,
+      "owns": "GeometryPaste",
+      "job": "Changing pages leaves the paste armed and the placed copy uses the open page",
+      "concerns": 1,
+      "partial": "SheetView"
+    },
+    {
+      "path": "src/Workbench.Editor/Paste/SheetView.GeometryPasteSame.cs",
+      "lines": 35,
+      "size": 898,
+      "owns": "GeometryStore.WriteSection",
+      "job": "Same-instance paste adds the copied sections under the source instance and does not copy the bag",
+      "concerns": 1,
+      "partial": "SheetView"
+    },
+    {
+      "path": "src/Workbench.Editor/Paste/SheetView.PasteLoop.cs",
+      "lines": 41,
+      "size": 1024,
+      "owns": "PasteLoop",
+      "job": "",
+      "concerns": 1,
+      "partial": "SheetView"
+    },
+    {
+      "path": "src/Workbench.Editor/PlaygroundView.xaml",
+      "lines": 24,
+      "size": 1273,
+      "owns": "Playground",
+      "job": "",
+      "concerns": 1,
+      "partial": ""
+    },
+    {
+      "path": "src/Workbench.Editor/PlaygroundView.xaml.cs",
+      "lines": 106,
+      "size": 2980,
+      "owns": "Playground",
+      "job": "",
+      "concerns": 1,
+      "partial": ""
+    },
+    {
+      "path": "src/Workbench.Editor/Properties/AdvancedTree.xaml",
+      "lines": 22,
+      "size": 1183,
+      "owns": "Advanced tree",
+      "job": "",
+      "concerns": 1,
+      "partial": ""
+    },
+    {
+      "path": "src/Workbench.Editor/Properties/AdvancedTree.xaml.cs",
+      "lines": 305,
+      "size": 8927,
+      "owns": "Advanced tree",
+      "job": "",
+      "concerns": 1,
+      "partial": ""
+    },
+    {
+      "path": "src/Workbench.Editor/Properties/ColorDialog.cs",
+      "lines": 53,
+      "size": 1689,
+      "owns": "Windows color dialog",
+      "job": "",
+      "concerns": 1,
+      "partial": ""
+    },
+    {
+      "path": "src/Workbench.Editor/Properties/DeveloperView.xaml",
+      "lines": 60,
+      "size": 3220,
+      "owns": "Developer",
+      "job": "",
+      "concerns": 1,
+      "partial": ""
+    },
+    {
+      "path": "src/Workbench.Editor/Properties/DeveloperView.xaml.cs",
+      "lines": 233,
+      "size": 7157,
+      "owns": "Developer",
+      "job": "Lists the eight property layers",
+      "concerns": 1,
+      "partial": ""
+    },
+    {
+      "path": "src/Workbench.Editor/Properties/FormBuilderView.xaml",
+      "lines": 64,
+      "size": 3158,
+      "owns": "Form builder",
+      "job": "",
+      "concerns": 1,
+      "partial": ""
+    },
+    {
+      "path": "src/Workbench.Editor/Properties/FormBuilderView.xaml.cs",
+      "lines": 473,
+      "size": 12737,
+      "owns": "Form builder",
+      "job": "Orders the five scaffolding properties",
+      "concerns": 1,
+      "partial": ""
+    },
+    {
+      "path": "src/Workbench.Editor/Properties/FormDialog.xaml",
+      "lines": 24,
+      "size": 826,
+      "owns": "Form",
+      "job": "",
+      "concerns": 1,
+      "partial": ""
+    },
+    {
+      "path": "src/Workbench.Editor/Properties/FormDialog.xaml.cs",
+      "lines": 554,
+      "size": 16532,
+      "owns": "Form",
+      "job": "Edits the five scaffolding properties",
+      "concerns": 1,
+      "partial": ""
+    },
+    {
+      "path": "src/Workbench.Editor/Properties/FormFields.Bool.cs",
+      "lines": 31,
+      "size": 739,
+      "owns": "Bool field",
+      "job": "",
+      "concerns": 1,
+      "partial": ""
+    },
+    {
+      "path": "src/Workbench.Editor/Properties/FormFields.Color.cs",
+      "lines": 34,
+      "size": 829,
+      "owns": "Color field",
+      "job": "",
+      "concerns": 1,
+      "partial": ""
+    },
+    {
+      "path": "src/Workbench.Editor/Properties/FormFields.Line.cs",
+      "lines": 14,
+      "size": 238,
+      "owns": "Line field",
+      "job": "",
+      "concerns": 1,
+      "partial": ""
+    },
+    {
+      "path": "src/Workbench.Editor/Properties/FormFields.Memo.cs",
+      "lines": 26,
+      "size": 710,
+      "owns": "Memo field",
+      "job": "",
+      "concerns": 1,
+      "partial": ""
+    },
+    {
+      "path": "src/Workbench.Editor/Properties/FormFields.Number.cs",
+      "lines": 21,
+      "size": 523,
+      "owns": "Number field",
+      "job": "",
+      "concerns": 1,
+      "partial": ""
+    },
+    {
+      "path": "src/Workbench.Editor/Properties/FormFields.cs",
+      "lines": 1530,
+      "size": 44055,
+      "owns": "Form fields",
+      "job": "",
+      "concerns": 1,
+      "partial": ""
+    },
+    {
+      "path": "src/Workbench.Editor/Properties/FormOpener.cs",
+      "lines": 191,
+      "size": 4879,
+      "owns": "Form open",
+      "job": "",
+      "concerns": 1,
+      "partial": ""
+    },
+    {
+      "path": "src/Workbench.Editor/Properties/InstancePrimitives.cs",
+      "lines": 34,
+      "size": 861,
+      "owns": "Geometry primitives",
+      "job": "",
+      "concerns": 1,
+      "partial": ""
+    },
+    {
+      "path": "src/Workbench.Editor/Record/SheetView.GeometryFinishClick.cs",
+      "lines": 133,
+      "size": 3654,
+      "owns": "GeometryStore.WriteSection",
+      "job": "Double-click or Enter finishes the draft and writes one section",
+      "concerns": 1,
+      "partial": "SheetView"
+    },
+    {
+      "path": "src/Workbench.Editor/Record/SheetView.GeometryFinishLastPoint.cs",
+      "lines": 53,
+      "size": 1650,
+      "owns": "GeometryDraft",
+      "job": "Double-click drops one last point that sits within 5 view pixels of the point before it unless that point ends an arc",
+      "concerns": 1,
+      "partial": "SheetView"
+    },
+    {
+      "path": "src/Workbench.Editor/Record/SheetView.GeometryRecordArc.cs",
+      "lines": 135,
+      "size": 3276,
+      "owns": "GeometryDraft",
+      "job": "Press A while freehand and at least one vertex is stored; the next click is an arc through-point and the click after that is the end",
+      "concerns": 1,
+      "partial": "SheetView"
+    },
+    {
+      "path": "src/Workbench.Editor/Record/SheetView.GeometryRecordBox.cs",
+      "lines": 56,
+      "size": 1432,
+      "owns": "GeometryDraft",
+      "job": "A box stores the first click as one corner; the next click stores the opposite corner and finishes; a flat box is refused",
+      "concerns": 1,
+      "partial": "SheetView"
+    },
+    {
+      "path": "src/Workbench.Editor/Record/SheetView.GeometryRecordCancel.cs",
+      "lines": 15,
+      "size": 239,
+      "owns": "GeometryDraft",
+      "job": "Esc disarms the tool and drops the open draft with no write",
+      "concerns": 1,
+      "partial": "SheetView"
+    },
+    {
+      "path": "src/Workbench.Editor/Record/SheetView.GeometryRecordCircle.cs",
+      "lines": 34,
+      "size": 868,
+      "owns": "GeometryDraft",
+      "job": "An end on the start stores a full circle and finishes",
+      "concerns": 1,
+      "partial": "SheetView"
+    },
+    {
+      "path": "src/Workbench.Editor/Record/SheetView.GeometryRecordClick.cs",
+      "lines": 63,
+      "size": 1663,
+      "owns": "GeometryDraft",
+      "job": "Left-click on the sheet adds one point to the open draft",
+      "concerns": 1,
+      "partial": "SheetView"
+    },
+    {
+      "path": "src/Workbench.Editor/Record/SheetView.GeometryRecordMove.cs",
+      "lines": 75,
+      "size": 2266,
+      "owns": "GeometryDraft",
+      "job": "Pointer move while recording draws the rubber-band from the last point",
+      "concerns": 1,
+      "partial": "SheetView"
+    },
+    {
+      "path": "src/Workbench.Editor/Record/SheetView.GeometryRecordTyped.cs",
+      "lines": 223,
+      "size": 6351,
+      "owns": "GeometryDraft",
+      "job": "An arrow key opens Add Line; OK adds one point from the last point by the typed distance and angle",
+      "concerns": 1,
+      "partial": "SheetView"
+    },
+    {
+      "path": "src/Workbench.Editor/Record/SheetView.RecordingState.cs",
+      "lines": 153,
+      "size": 3784,
+      "owns": "RecordingState",
+      "job": "",
+      "concerns": 1,
+      "partial": "SheetView"
+    },
+    {
+      "path": "src/Workbench.Editor/Scale/CalibrateDialog.cs",
+      "lines": 85,
+      "size": 2276,
+      "owns": "calibrate dialog",
+      "job": "",
+      "concerns": 1,
+      "partial": ""
+    },
+    {
+      "path": "src/Workbench.Editor/Scale/ScalePresets.cs",
+      "lines": 228,
+      "size": 7505,
+      "owns": "PageScale",
+      "job": "Scale menu lists Architectural Engineer and Ratio presets; calibrate dialog accepts digits and a fraction",
+      "concerns": 1,
+      "partial": "SheetView"
+    },
+    {
+      "path": "src/Workbench.Editor/Scale/SheetView.Scale.cs",
+      "lines": 45,
+      "size": 1286,
+      "owns": "PageScale",
+      "job": "Page scale is set on the current page only",
+      "concerns": 1,
+      "partial": "SheetView"
+    },
+    {
+      "path": "src/Workbench.Editor/Scale/SheetView.ScaleCalibrate.cs",
+      "lines": 112,
+      "size": 3067,
+      "owns": "PageScale",
+      "job": "Calibrate is two clicks then an entered length; stored rate is entered feet divided by paper inches",
+      "concerns": 1,
+      "partial": "SheetView"
+    },
+    {
+      "path": "src/Workbench.Editor/Scale/SheetView.ScaleStore.cs",
+      "lines": 19,
+      "size": 491,
+      "owns": "Page rate store",
+      "job": "",
+      "concerns": 1,
+      "partial": "SheetView"
+    },
+    {
+      "path": "src/Workbench.Editor/Select/SheetView.ClosestOnEdge.cs",
+      "lines": 26,
+      "size": 621,
+      "owns": "ClosestOnEdge",
+      "job": "",
+      "concerns": 1,
+      "partial": "SheetView"
+    },
+    {
+      "path": "src/Workbench.Editor/Select/SheetView.ContextMenu.cs",
+      "lines": 19,
+      "size": 511,
+      "owns": "OpenContextMenu",
+      "job": "",
+      "concerns": 1,
+      "partial": "SheetView"
+    },
+    {
+      "path": "src/Workbench.Editor/Select/SheetView.EdgeHit.cs",
+      "lines": 22,
+      "size": 559,
+      "owns": "EdgeHit",
+      "job": "",
+      "concerns": 1,
+      "partial": "SheetView"
+    },
+    {
+      "path": "src/Workbench.Editor/Select/SheetView.FlagSplit.cs",
+      "lines": 27,
+      "size": 697,
+      "owns": "FlagSplit",
+      "job": "",
+      "concerns": 1,
+      "partial": "SheetView"
+    },
+    {
+      "path": "src/Workbench.Editor/Select/SheetView.GeometryContext.cs",
+      "lines": 181,
+      "size": 5356,
+      "owns": "GeometrySection",
+      "job": "Right-click a vertex and choose Delete point or Break; Break splits the section into two pieces that share that point",
+      "concerns": 1,
+      "partial": "SheetView"
+    },
+    {
+      "path": "src/Workbench.Editor/Select/SheetView.GeometryDeleteKey.cs",
+      "lines": 158,
+      "size": 4338,
+      "owns": "GeometryStore.DeleteSection",
+      "job": "Delete key removes all selected sections",
+      "concerns": 1,
+      "partial": "SheetView"
+    },
+    {
+      "path": "src/Workbench.Editor/Select/SheetView.GeometryEdgeContext.cs",
+      "lines": 148,
+      "size": 4439,
+      "owns": "GeometrySection",
+      "job": "Right-click an edge and choose Add point or Add arc point",
+      "concerns": 1,
+      "partial": "SheetView"
+    },
+    {
+      "path": "src/Workbench.Editor/Select/SheetView.GeometryPointEdit.cs",
+      "lines": 179,
+      "size": 4790,
+      "owns": "GeometrySection",
+      "job": "Double-click a vertex deletes that point; a section left with fewer than two points is removed",
+      "concerns": 1,
+      "partial": "SheetView"
+    },
+    {
+      "path": "src/Workbench.Editor/Select/SheetView.GeometryPointInsert.cs",
+      "lines": 376,
+      "size": 11238,
+      "owns": "GeometrySection",
+      "job": "Double-click an edge inserts a point",
+      "concerns": 1,
+      "partial": "SheetView"
+    },
+    {
+      "path": "src/Workbench.Editor/Select/SheetView.GeometrySectionMove.cs",
+      "lines": 152,
+      "size": 4238,
+      "owns": "GeometrySection",
+      "job": "Alt and a left drag on a selected section move every selected section by the same page-pixel amount",
+      "concerns": 1,
+      "partial": "SheetView"
+    },
+    {
+      "path": "src/Workbench.Editor/Select/SheetView.GeometrySelectClear.cs",
+      "lines": 13,
+      "size": 257,
+      "owns": "GeometrySection",
+      "job": "A click on empty sheet clears the selection; Control or Shift on empty sheet leaves the selection",
+      "concerns": 1,
+      "partial": "SheetView"
+    },
+    {
+      "path": "src/Workbench.Editor/Select/SheetView.GeometrySelectClick.cs",
+      "lines": 234,
+      "size": 6927,
+      "owns": "GeometrySection",
+      "job": "Left-click on a section selects only that section",
+      "concerns": 1,
+      "partial": "SheetView"
+    },
+    {
+      "path": "src/Workbench.Editor/Select/SheetView.GeometrySelectControlClick.cs",
+      "lines": 58,
+      "size": 1641,
+      "owns": "GeometrySection",
+      "job": "Control-click on a section adds it to the selection",
+      "concerns": 1,
+      "partial": "SheetView"
+    },
+    {
+      "path": "src/Workbench.Editor/Select/SheetView.GeometrySelectShiftClick.cs",
+      "lines": 58,
+      "size": 1585,
+      "owns": "GeometrySection",
+      "job": "Shift-click on a section removes it from the selection",
+      "concerns": 1,
+      "partial": "SheetView"
+    },
+    {
+      "path": "src/Workbench.Editor/Select/SheetView.GeometrySelectWindow.cs",
+      "lines": 120,
+      "size": 3464,
+      "owns": "GeometrySection",
+      "job": "Left-drag on empty glass adds the sections the window crosses; already-selected stay",
+      "concerns": 1,
+      "partial": "SheetView"
+    },
+    {
+      "path": "src/Workbench.Editor/Select/SheetView.GeometryVertexDrag.cs",
+      "lines": 407,
+      "size": 11498,
+      "owns": "GeometrySection",
+      "job": "Drag a vertex past 5 view pixels and release to store the new point; release inside 5 view pixels writes nothing",
+      "concerns": 1,
+      "partial": "SheetView"
+    },
+    {
+      "path": "src/Workbench.Editor/Select/SheetView.RectFromCorners.cs",
+      "lines": 13,
+      "size": 327,
+      "owns": "RectFromCorners",
+      "job": "",
+      "concerns": 1,
+      "partial": "SheetView"
+    },
+    {
+      "path": "src/Workbench.Editor/Select/SheetView.SectionCommit.cs",
+      "lines": 21,
+      "size": 596,
+      "owns": "SectionCommit",
+      "job": "",
+      "concerns": 1,
+      "partial": "SheetView"
+    },
+    {
+      "path": "src/Workbench.Editor/Select/SheetView.SectionCopy.cs",
+      "lines": 19,
+      "size": 537,
+      "owns": "SectionCopy",
+      "job": "",
+      "concerns": 1,
+      "partial": "SheetView"
+    },
+    {
+      "path": "src/Workbench.Editor/Select/SheetView.SectionDrop.cs",
+      "lines": 12,
+      "size": 274,
+      "owns": "SectionDrop",
+      "job": "",
+      "concerns": 1,
+      "partial": "SheetView"
+    },
+    {
+      "path": "src/Workbench.Editor/Select/SheetView.ViewPixels.cs",
+      "lines": 15,
+      "size": 383,
+      "owns": "ViewPixels",
+      "job": "",
+      "concerns": 1,
+      "partial": "SheetView"
+    },
+    {
+      "path": "src/Workbench.Editor/Select/SheetView.ViewScale.cs",
+      "lines": 13,
+      "size": 259,
+      "owns": "ViewScale",
+      "job": "",
+      "concerns": 1,
+      "partial": "SheetView"
+    },
+    {
+      "path": "src/Workbench.Editor/Settings/SettingsView.xaml",
+      "lines": 9,
+      "size": 353,
+      "owns": "Line width",
+      "job": "",
+      "concerns": 1,
+      "partial": ""
+    },
+    {
+      "path": "src/Workbench.Editor/Settings/SettingsView.xaml.cs",
+      "lines": 58,
+      "size": 1391,
+      "owns": "Line width",
+      "job": "",
+      "concerns": 1,
+      "partial": ""
+    },
+    {
+      "path": "src/Workbench.Editor/SheetView.Box.cs",
+      "lines": 53,
+      "size": 1506,
+      "owns": "Box helpers",
+      "job": "",
+      "concerns": 1,
+      "partial": "SheetView"
+    },
+    {
+      "path": "src/Workbench.Editor/SheetView.TabMenu.cs",
+      "lines": 87,
+      "size": 2553,
+      "owns": "",
+      "job": "",
+      "concerns": 1,
+      "partial": "SheetView"
+    },
+    {
+      "path": "src/Workbench.Editor/SheetView.xaml",
+      "lines": 12,
+      "size": 505,
+      "owns": "",
+      "job": "",
+      "concerns": 1,
+      "partial": "SheetView"
+    },
+    {
+      "path": "src/Workbench.Editor/SheetView.xaml.cs",
+      "lines": 11,
+      "size": 176,
+      "owns": "",
+      "job": "",
+      "concerns": 1,
+      "partial": "SheetView"
+    },
+    {
+      "path": "src/Workbench.Editor/Snap/SheetView.Snap.cs",
+      "lines": 6,
+      "size": 112,
+      "owns": "GeometrySection",
+      "job": "Vertex snap is on or off; when on a click near a vertex lands on that vertex",
+      "concerns": 1,
+      "partial": "SheetView"
+    },
+    {
+      "path": "src/Workbench.Editor/Snap/SheetView.SnapCandidates.cs",
+      "lines": 126,
+      "size": 3406,
+      "owns": "Snap candidates",
+      "job": "The list is the geometry the stroke just drew",
+      "concerns": 1,
+      "partial": "SheetView"
+    },
+    {
+      "path": "src/Workbench.Editor/Snap/SheetView.SnapCrossing.cs",
+      "lines": 22,
+      "size": 472,
+      "owns": "GeometrySection",
+      "job": "If no vertex is inside range two green guidelines that cross inside it store the crossing",
+      "concerns": 1,
+      "partial": "SheetView"
+    },
+    {
+      "path": "src/Workbench.Editor/Snap/SheetView.SnapEdge.cs",
+      "lines": 83,
+      "size": 2110,
+      "owns": "GeometrySection",
+      "job": "A rubber-band or green guideline that meets a stored edge inside the range stores that meeting",
+      "concerns": 1,
+      "partial": "SheetView"
+    },
+    {
+      "path": "src/Workbench.Editor/Snap/SheetView.SnapWinner.cs",
+      "lines": 408,
+      "size": 12225,
+      "owns": "GeometryDraft",
+      "job": "One method owns the snap. Click, move, box, and arc call it.",
+      "concerns": 1,
+      "partial": "SheetView"
+    },
+    {
+      "path": "src/Workbench.Editor/Tool/MainWindow.ToolArm.cs",
+      "lines": 43,
+      "size": 943,
+      "owns": "GeometryDraft",
+      "job": "Linear tool arm sets the armed tool and starts a new draft",
+      "concerns": 1,
+      "partial": "MainWindow"
+    },
+    {
+      "path": "src/Workbench.Editor/Tool/MainWindow.ToolDisarm.cs",
+      "lines": 53,
+      "size": 1176,
+      "owns": "GeometryDraft",
+      "job": "Esc while armed disarms the tool and drops the draft",
+      "concerns": 1,
+      "partial": "MainWindow"
+    },
+    {
+      "path": "src/Workbench.Editor/Tool/MainWindow.ToolPick.cs",
+      "lines": 217,
+      "size": 5757,
+      "owns": "Linear tool pick",
+      "job": "The Linear button opens a pick of the default linear tool then custom linear tools by name; Cancel leaves the tool that was already armed and writes nothing",
+      "concerns": 1,
+      "partial": "MainWindow"
+    },
+    {
+      "path": "src/Workbench.Editor/Tool/SheetView.GeometryDraftKind.cs",
+      "lines": 26,
+      "size": 536,
+      "owns": "GeometryDraft",
+      "job": "Freehand and Box set the draft kind and drop the open points; the tool stays armed",
+      "concerns": 1,
+      "partial": "SheetView"
+    },
+    {
+      "path": "src/Workbench.Editor/Tree/SlotTreeView.Align.cs",
+      "lines": 143,
+      "size": 4086,
+      "owns": "Slot pin",
+      "job": "",
+      "concerns": 1,
+      "partial": "SlotTreeView"
+    },
+    {
+      "path": "src/Workbench.Editor/Tree/SlotTreeView.Drag.cs",
+      "lines": 742,
+      "size": 19464,
+      "owns": "Slot drag",
+      "job": "",
+      "concerns": 1,
+      "partial": "SlotTreeView"
+    },
+    {
+      "path": "src/Workbench.Editor/Tree/SlotTreeView.Edit.cs",
+      "lines": 182,
+      "size": 4585,
+      "owns": "Slot folder edit",
+      "job": "",
+      "concerns": 1,
+      "partial": "SlotTreeView"
+    },
+    {
+      "path": "src/Workbench.Editor/Tree/SlotTreeView.Hover.cs",
+      "lines": 157,
+      "size": 3995,
+      "owns": "Slot hover",
+      "job": "",
+      "concerns": 1,
+      "partial": "SlotTreeView"
+    },
+    {
+      "path": "src/Workbench.Editor/Tree/SlotTreeView.cs",
+      "lines": 325,
+      "size": 7231,
+      "owns": "Slot tree",
+      "job": "",
+      "concerns": 1,
+      "partial": "SlotTreeView"
+    },
+    {
+      "path": "src/Workbench.Editor/Tree/SlotTreeView.xaml",
+      "lines": 80,
+      "size": 4385,
+      "owns": "Slot tree",
+      "job": "",
+      "concerns": 1,
+      "partial": "SlotTreeView"
+    },
+    {
+      "path": "src/Workbench.Editor/Tree/ToolRow.cs",
+      "lines": 183,
+      "size": 5029,
+      "owns": "Tool row",
+      "job": "",
+      "concerns": 1,
+      "partial": ""
+    },
+    {
+      "path": "src/Workbench.Editor/View/InvertPage.cs",
+      "lines": 105,
+      "size": 2878,
+      "owns": "Invert toggle",
+      "job": "",
+      "concerns": 1,
+      "partial": "MainWindow"
+    },
+    {
+      "path": "src/Workbench.Editor/Workbench.Editor.csproj",
+      "lines": 53,
+      "size": 1998,
+      "owns": "",
+      "job": "",
+      "concerns": 1,
+      "partial": ""
+    },
+    {
+      "path": "src/Workbench.Raster/Program.cs",
+      "lines": 11,
+      "size": 181,
+      "owns": "Raster process",
+      "job": "",
+      "concerns": 1,
+      "partial": ""
+    },
+    {
+      "path": "src/Workbench.Raster/Workbench.Raster.csproj",
+      "lines": 28,
+      "size": 1088,
+      "owns": "Raster console exe",
+      "job": "",
+      "concerns": 1,
+      "partial": ""
+    }
+  ]
+}

@@ -1,7 +1,7 @@
 # HANDOFF
-Last completed: The Templates Linear button opens the form with a blank Name.
-Files: src/Workbench.Editor/MainWindow.Templates.cs, .ai/STATUS.md, .ai/HANDOFF.md, files.csv
+Last completed: Replace files.csv with files.json (AI-optimized with summary at top) and update AGENTS.md to refresh the JSON every packet.
+Files: files.json, AGENTS.md, .ai/STATUS.md, .ai/HANDOFF.md
 Deviation: none
 Notes for next session:
-- Form-first. Templates Linear opens the form with a blank Name.
-- One write path for ToolBag Formula remains UpdateToolBagFormula.
+- Inventory is now files.json with a summary object and a files array.
+- Every future packet regenerates files.json from src/ while preserving owns and job on unchanged paths.
