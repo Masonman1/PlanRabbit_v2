@@ -154,6 +154,126 @@ public partial class AppCatalog
         return QueryProperties(connection, GroupsForType(type));
     }
 
+    public PropertyRecord? ReadDefaultProperty(string group, string label)
+    {
+        using var connection = Open();
+        var row = connection.QuerySingleOrDefault<PropertyStored>(
+            """
+            SELECT "Group",
+                   AdvancedGroup,
+                   Label,
+                   ValueType,
+                   Formula,
+                   Input,
+                   InputCondition,
+                   Units,
+                   OrderIndex,
+                   FormPlacement,
+                   Locked
+            FROM DefaultProperty
+            WHERE "Group" = @Group AND Label = @Label
+            """,
+            new { Group = group ?? "", Label = label ?? "" });
+        return row is null ? null : MapProperty(row);
+    }
+
+    public void WriteDefaultProperty(PropertyRecord row, string column)
+    {
+        if (row is null)
+            throw new ArgumentNullException(nameof(row));
+
+        using var connection = Open();
+        switch (column)
+        {
+            case "ValueType":
+                connection.Execute(
+                    """
+                    UPDATE DefaultProperty
+                    SET ValueType = @ValueType
+                    WHERE "Group"=@Group AND Label=@Label
+                    """,
+                    row);
+                return;
+            case "Formula":
+                connection.Execute(
+                    """
+                    UPDATE DefaultProperty
+                    SET Formula = @Formula
+                    WHERE "Group"=@Group AND Label=@Label
+                    """,
+                    row);
+                return;
+            case "Input":
+                connection.Execute(
+                    """
+                    UPDATE DefaultProperty
+                    SET Input = @Input
+                    WHERE "Group"=@Group AND Label=@Label
+                    """,
+                    row);
+                return;
+            case "InputCondition":
+                connection.Execute(
+                    """
+                    UPDATE DefaultProperty
+                    SET InputCondition = @InputCondition
+                    WHERE "Group"=@Group AND Label=@Label
+                    """,
+                    row);
+                return;
+            case "Units":
+                connection.Execute(
+                    """
+                    UPDATE DefaultProperty
+                    SET Units = @Units
+                    WHERE "Group"=@Group AND Label=@Label
+                    """,
+                    row);
+                return;
+            case "OrderIndex":
+                connection.Execute(
+                    """
+                    UPDATE DefaultProperty
+                    SET OrderIndex = @OrderIndex
+                    WHERE "Group"=@Group AND Label=@Label
+                    """,
+                    row);
+                return;
+            case "FormPlacement":
+                connection.Execute(
+                    """
+                    UPDATE DefaultProperty
+                    SET FormPlacement = @FormPlacement
+                    WHERE "Group"=@Group AND Label=@Label
+                    """,
+                    row);
+                return;
+            case "Locked":
+                connection.Execute(
+                    """
+                    UPDATE DefaultProperty
+                    SET Locked = @Locked
+                    WHERE "Group"=@Group AND Label=@Label
+                    """,
+                    new
+                    {
+                        row.Group,
+                        row.Label,
+                        Locked = row.Locked ? 1 : 0
+                    });
+                return;
+            case "AdvancedGroup":
+                connection.Execute(
+                    """
+                    UPDATE DefaultProperty
+                    SET AdvancedGroup = @AdvancedGroup
+                    WHERE "Group"=@Group AND Label=@Label
+                    """,
+                    row);
+                return;
+        }
+    }
+
     private static List<PropertyRecord> ReadStored(SqliteConnection connection)
     {
         return QueryProperties(connection, null);

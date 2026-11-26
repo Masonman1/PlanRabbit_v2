@@ -1,7 +1,9 @@
 <UserControl x:Class="Workbench.Editor.DeveloperView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             Background="White">
+             xmlns:syncfusion="clr-namespace:Syncfusion.UI.Xaml.Grid;assembly=Syncfusion.SfGrid.WPF"
+             Background="White"
+             IsVisibleChanged="Shown">
     <Grid>
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
@@ -18,5 +20,40 @@
                     Content="Import"
                     Click="ImportLayerPropertiesClick" />
         </StackPanel>
+        <syncfusion:SfDataGrid x:Name="DeveloperGrid"
+                               Grid.Row="1"
+                               AutoGenerateColumns="False"
+                               AllowEditing="True"
+                               ColumnSizer="Star"
+                               SelectionMode="Single"
+                               SelectionUnit="Cell"
+                               CurrentCellEndEdit="CellEnd">
+            <syncfusion:SfDataGrid.Columns>
+                <syncfusion:GridTextColumn HeaderText="Group"
+                                           MappingName="Group"
+                                           AllowEditing="False" />
+                <syncfusion:GridTextColumn HeaderText="Label"
+                                           MappingName="Label"
+                                           AllowEditing="False" />
+                <syncfusion:GridTextColumn HeaderText="ValueType"
+                                           MappingName="ValueType" />
+                <syncfusion:GridTextColumn HeaderText="Formula"
+                                           MappingName="Formula" />
+                <syncfusion:GridTextColumn HeaderText="Input"
+                                           MappingName="Input" />
+                <syncfusion:GridTextColumn HeaderText="InputCondition"
+                                           MappingName="InputCondition" />
+                <syncfusion:GridTextColumn HeaderText="Units"
+                                           MappingName="Units" />
+                <syncfusion:GridTextColumn HeaderText="OrderIndex"
+                                           MappingName="OrderIndex" />
+                <syncfusion:GridTextColumn HeaderText="FormPlacement"
+                                           MappingName="FormPlacement" />
+                <syncfusion:GridTextColumn HeaderText="Locked"
+                                           MappingName="Locked" />
+                <syncfusion:GridTextColumn HeaderText="AdvancedGroup"
+                                           MappingName="AdvancedGroup" />
+            </syncfusion:SfDataGrid.Columns>
+        </syncfusion:SfDataGrid>
     </Grid>
 </UserControl>
