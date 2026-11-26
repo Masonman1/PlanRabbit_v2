@@ -365,7 +365,13 @@ public partial class FormDialog : Window
             var catalog = new AppCatalog();
             foreach (var row in catalog.ReadToolBag(_toolId))
             {
-                if (row is null || string.IsNullOrEmpty(row.Label) || ColumnKey(row.Label))
+                if (row is null || string.IsNullOrEmpty(row.Label))
+                    continue;
+
+                if (FormOpener.GridWrote(row.Label))
+                    continue;
+
+                if (ColumnKey(row.Label))
                     continue;
 
                 if (!_values.TryGetValue(row.Label, out var text))
