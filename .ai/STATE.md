@@ -1,4 +1,4 @@
 # State
 
-- Last completed: SCHEMA.md adds the stored columns so DefaultProperty, ToolBag, and GeometryBag match for clean copy (Result remains computed)
+- Last completed: Developer grid unlocks the stored columns and writes them to DefaultProperty
 - Next allowed change: wait for Jim

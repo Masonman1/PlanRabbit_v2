@@ -1,8 +1,8 @@
 # HANDOFF
-Last completed: SCHEMA.md adds the stored columns so DefaultProperty, ToolBag, and GeometryBag match for clean copy (Result remains computed)
-Files: SCHEMA.md, .ai/HANDOFF.md, .ai/STATE.md, .ai/STATUS.md
+Last completed: Developer grid unlocks the stored columns and writes them to DefaultProperty
+Files: src/Workbench.Editor/Properties/DeveloperView.xaml, src/Workbench.Editor/Properties/DeveloperView.xaml.cs, src/Workbench.Data/AppCatalog.Property.cs, .ai/HANDOFF.md, .ai/STATE.md, .ai/STATUS.md, files.json
 Deviation: none
 Notes for next session:
-- Common stored columns are Name/Label (Label), Formula, Input Units (InputUnits), Output Units (Units), Lock (Locked), Lightbulb (Input), and AdvancedGroup. Group is only on DefaultProperty.
-- Result is computed and is not stored.
-- A Developer cascade and a new ToolBag or GeometryBag instance copy that full stored set from the source. Code and write paths were not changed. A GeometryBag missing those columns is dropped.
+- Name writes Label, Input Units writes InputUnits, Output Units writes Units, Lock writes Locked, Lightbulb writes Input, and Group writes Group. Result stays read-only.
+- Group is a dropdown of AppCatalog.KnownGroups. !LinearTotal, !PointCount, and !SegmentCount stay read-only.
+- A DefaultProperty table missing Group, AdvancedGroup, or InputUnits is dropped and reseeded on open. ToolBag and GeometryBag write paths were not changed.

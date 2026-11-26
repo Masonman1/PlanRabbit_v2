@@ -11,6 +11,8 @@ public sealed class PropertyRecord
 
     public string AdvancedGroup { get; set; } = "";
 
+    public string InputUnits { get; set; } = "";
+
     public string Label { get; set; } = "";
 
     public string ValueType { get; set; } = "";
@@ -47,6 +49,8 @@ public partial class AppCatalog
     private static readonly string[] JobGroups = { "_Job" };
 
     private static readonly string[] ItemGroups = { "_Item" };
+
+    public static IReadOnlyList<string> KnownGroups { get; } = CollectKnownGroups();
 
     public static string CanonicalType(string? type)
     {
@@ -108,6 +112,12 @@ public partial class AppCatalog
 
     private static void EnsureProperty(SqliteConnection connection)
     {
+        if (JobSqlite.TableExists(connection, "DefaultProperty")
+            && (!ColumnPresent(connection, "DefaultProperty", "Group")
+                || !ColumnPresent(connection, "DefaultProperty", "AdvancedGroup")
+                || !ColumnPresent(connection, "DefaultProperty", "InputUnits")))
+            connection.Execute("DROP TABLE DefaultProperty");
+
         connection.Execute(
             """
             CREATE TABLE IF NOT EXISTS DefaultProperty (
@@ -123,6 +133,7 @@ public partial class AppCatalog
                 FormPlacement TEXT NOT NULL,
                 Locked INTEGER NOT NULL,
                 AdvancedGroup TEXT NOT NULL DEFAULT '',
+                InputUnits TEXT NOT NULL DEFAULT '',
                 PRIMARY KEY ("Group", Label)
             )
             """);
@@ -169,7 +180,8 @@ public partial class AppCatalog
                    Units,
                    OrderIndex,
                    FormPlacement,
-                   Locked
+                   Locked,
+                   InputUnits
             FROM DefaultProperty
             WHERE "Group" = @Group AND Label = @Label
             """,
@@ -177,7 +189,7 @@ public partial class AppCatalog
         return row is null ? null : MapProperty(row);
     }
 
-    public int WriteDefaultProperty(PropertyRecord row, string column)
+    public int WriteDefaultProperty(PropertyRecord row, string column, string? previous = null)
     {
         if (row is null)
             throw new ArgumentNullException(nameof(row));
@@ -185,6 +197,55 @@ public partial class AppCatalog
         using var connection = Open();
         switch (column)
         {
+            case "Label":
+                var label = (row.Label ?? "").Trim();
+                var labelKey = previous ?? label;
+                if (label.Length == 0 || (row.Group ?? "").Length == 0 || labelKey.Length == 0)
+                    return 0;
+
+                return connection.Execute(
+                    """
+                    UPDATE DefaultProperty
+                    SET Label = @Label
+                    WHERE "Group" = @Group AND Label = @Key
+                    """,
+                    new
+                    {
+                        Label = label,
+                        Group = row.Group ?? "",
+                        Key = labelKey
+                    });
+            case "Group":
+                var group = row.Group ?? "";
+                var groupKey = previous ?? group;
+                if (!IsKnownGroup(group) || (row.Label ?? "").Length == 0 || groupKey.Length == 0)
+                    return 0;
+
+                return connection.Execute(
+                    """
+                    UPDATE DefaultProperty
+                    SET "Group" = @Group
+                    WHERE "Group" = @Key AND Label = @Label
+                    """,
+                    new
+                    {
+                        Group = group,
+                        Key = groupKey,
+                        Label = row.Label ?? ""
+                    });
+            case "InputUnits":
+                return connection.Execute(
+                    """
+                    UPDATE DefaultProperty
+                    SET InputUnits = @InputUnits
+                    WHERE "Group" = @Group AND Label = @Label
+                    """,
+                    new
+                    {
+                        InputUnits = row.InputUnits ?? "",
+                        Group = row.Group ?? "",
+                        Label = row.Label ?? ""
+                    });
             case "ValueType":
                 return connection.Execute(
                     """
@@ -291,7 +352,8 @@ public partial class AppCatalog
                    Units,
                    OrderIndex,
                    FormPlacement,
-                   Locked
+                   Locked,
+                   InputUnits
             FROM DefaultProperty
             """ + filter + """
             
@@ -333,10 +395,10 @@ public partial class AppCatalog
                 """
                 INSERT INTO DefaultProperty (
                     "Group", Label, ValueType, Unit, Formula, Input,
-                    InputCondition, Units, OrderIndex, FormPlacement, Locked, AdvancedGroup)
+                    InputCondition, Units, OrderIndex, FormPlacement, Locked, AdvancedGroup, InputUnits)
                 VALUES (
                     @Group, @Label, @ValueType, '', @Formula, @Input,
-                    '', @Units, @OrderIndex, '', @Locked, @AdvancedGroup)
+                    '', @Units, @OrderIndex, '', @Locked, @AdvancedGroup, '')
                 """,
                 new
                 {
@@ -528,6 +590,7 @@ public partial class AppCatalog
         {
             Group = row.Group ?? "",
             AdvancedGroup = row.AdvancedGroup ?? "",
+            InputUnits = row.InputUnits ?? "",
             Label = row.Label ?? "",
             ValueType = row.ValueType ?? "",
             Formula = row.Formula ?? "",
@@ -557,6 +620,8 @@ public partial class AppCatalog
 
         public string? AdvancedGroup { get; set; }
 
+        public string? InputUnits { get; set; }
+
         public string? Label { get; set; }
 
         public string? ValueType { get; set; }
@@ -574,6 +639,59 @@ public partial class AppCatalog
         public string? FormPlacement { get; set; }
 
         public long Locked { get; set; }
+    }
+
+    private static string[] CollectKnownGroups()
+    {
+        var groups = new List<string>();
+        foreach (var set in new[]
+        {
+            LinearGroups,
+            AreaGroups,
+            CountGroups,
+            SegmentGroups,
+            AssemblyGroups,
+            PartGroups,
+            JobGroups,
+            ItemGroups
+        })
+        {
+            foreach (var name in set)
+            {
+                var known = false;
+                foreach (var have in groups)
+                {
+                    if (string.Equals(have, name, StringComparison.Ordinal))
+                    {
+                        known = true;
+                        break;
+                    }
+                }
+
+                if (!known)
+                    groups.Add(name);
+            }
+        }
+
+        return groups.ToArray();
+    }
+
+    private static bool IsKnownGroup(string group)
+    {
+        foreach (var name in KnownGroups)
+        {
+            if (string.Equals(name, group, StringComparison.Ordinal))
+                return true;
+        }
+
+        return false;
+    }
+
+    private static bool ColumnPresent(SqliteConnection connection, string table, string column)
+    {
+        var present = connection.ExecuteScalar<long>(
+            "SELECT COUNT(*) FROM pragma_table_info('" + table + "') WHERE name = '" + column + "'");
+        return present != 0;
     }
 
 }

@@ -1,4 +1,4 @@
-Last completed: SCHEMA.md adds the stored columns so DefaultProperty, ToolBag, and GeometryBag match for clean copy (Result remains computed)
+Last completed: Developer grid unlocks the stored columns and writes them to DefaultProperty
 Next allowed: wait for Jim
-Files: SCHEMA.md, .ai/HANDOFF.md, .ai/STATE.md, .ai/STATUS.md
+Files: src/Workbench.Editor/Properties/DeveloperView.xaml, src/Workbench.Editor/Properties/DeveloperView.xaml.cs, src/Workbench.Data/AppCatalog.Property.cs, .ai/HANDOFF.md, .ai/STATE.md, .ai/STATUS.md, files.json
 Deviation: none
