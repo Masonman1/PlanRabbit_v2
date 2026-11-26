@@ -266,6 +266,6 @@ A Linear form reads `DefaultProperty`. A new instance reads `DefaultProperty` wh
 
 ## Packet
 
-- Make Formula edits persist. Do not rely on binding timing. Explicitly copy the edited text onto LayerRow.Formula before ToRecord().
-- Files: src/Workbench.Editor/Properties/DeveloperView.Grid.cs, files.csv, .ai/STATUS.md, .ai/HANDOFF.md
+- Add a Playground tab with a plain SfDataGrid bound to a new Playground table in the app catalog. Sample data is seeded only when the table is empty. A cell edit writes directly to the table and survives restart.
+- Files: src/Workbench.Editor/PlaygroundView.xaml, src/Workbench.Editor/PlaygroundView.xaml.cs, src/Workbench.Data/AppCatalog.Playground.cs, src/Workbench.Editor/MainWindow.xaml, src/Workbench.Editor/MainWindow.xaml.cs, .ai/STATUS.md, .ai/HANDOFF.md, files.csv
 - Deviation: none

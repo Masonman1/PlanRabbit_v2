@@ -5,6 +5,7 @@ src/Workbench.Data/AppCatalog.DeveloperPush.cs,326,9912,Developer push,,1,AppCat
 src/Workbench.Data/AppCatalog.Items.cs,5,63,,ItemTemplate and ItemTemplateBag; a change pushes to every live Item with that TemplateId,0,AppCatalog
 src/Workbench.Data/AppCatalog.Keys.cs,57,1644,PropertyKey,PropertyKey and Definition tables live in the app catalog; definitions are looked up not copied,1,AppCatalog
 src/Workbench.Data/AppCatalog.Open.cs,102,3660,Store,Default store is %LocalAppData%\PlanRabbit\Jobs; created on catalog open; cannot be removed,1,AppCatalog
+src/Workbench.Data/AppCatalog.Playground.cs,91,2565,Playground,,1,AppCatalog
 src/Workbench.Data/AppCatalog.Project.cs,29,751,ProjectTemplate,ProjectTemplate and ProjectTemplatePrice; New Job copies once; save pushes missing keys only,1,AppCatalog
 src/Workbench.Data/AppCatalog.Property.cs,1118,34003,Property,,1,AppCatalog
 src/Workbench.Data/AppCatalog.Scaffold.cs,248,7605,PropertyKey,Seeds the five scaffolding property keys when missing,1,AppCatalog
@@ -161,8 +162,8 @@ src/Workbench.Editor/MainWindow.Tabs.New.cs,39,969,,,1,MainWindow
 src/Workbench.Editor/MainWindow.Tabs.Paste.cs,82,2470,paste between sheets,,1,MainWindow
 src/Workbench.Editor/MainWindow.Tabs.cs,447,11917,,,1,MainWindow
 src/Workbench.Editor/MainWindow.Templates.cs,770,21812,Templates workspace,,1,MainWindow
-src/Workbench.Editor/MainWindow.xaml,491,26273,Editor window shell,Remove the Page Groups dialog and its menu item. The tree is the only tool.,1,MainWindow
-src/Workbench.Editor/MainWindow.xaml.cs,179,4501,,,1,MainWindow
+src/Workbench.Editor/MainWindow.xaml,496,26601,Editor window shell,Remove the Page Groups dialog and its menu item. The tree is the only tool.,1,MainWindow
+src/Workbench.Editor/MainWindow.xaml.cs,191,5027,,,1,MainWindow
 src/Workbench.Editor/Ortho/SheetView.Ortho.cs,83,2277,GeometryDraft,Ortho locks the rubber-band to 90 degrees and any checked extra angles,1,SheetView
 src/Workbench.Editor/Page/DeletePage.cs,240,6480,Page,Delete Page removes the page row its sections and a last-section instance bag; TIFF deleted only on confirm and only under pages,1,
 src/Workbench.Editor/Page/Legend.Drag.cs,66,1775,legend-box drag,,1,SheetView
@@ -208,6 +209,8 @@ src/Workbench.Editor/Paste/SheetView.GeometryPasteNew.cs,55,1481,GeometryStore.W
 src/Workbench.Editor/Paste/SheetView.GeometryPastePage.cs,83,2017,GeometryPaste,Changing pages leaves the paste armed and the placed copy uses the open page,1,SheetView
 src/Workbench.Editor/Paste/SheetView.GeometryPasteSame.cs,37,988,GeometryStore.WriteSection,Same-instance paste adds the copied sections under the source instance and does not copy the bag,1,SheetView
 src/Workbench.Editor/Paste/SheetView.PasteLoop.cs,41,1024,PasteLoop,,1,SheetView
+src/Workbench.Editor/PlaygroundView.xaml,24,1273,Playground,,1,
+src/Workbench.Editor/PlaygroundView.xaml.cs,106,2980,Playground,,1,
 src/Workbench.Editor/Properties/AdvancedTree.Columns.cs,462,12932,Advanced tree,,1,
 src/Workbench.Editor/Properties/AdvancedTree.Toolbar.cs,110,3278,Advanced tree,,1,
 src/Workbench.Editor/Properties/AdvancedTree.xaml,37,1795,Advanced tree,,1,

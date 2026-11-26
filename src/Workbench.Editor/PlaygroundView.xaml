@@ -1,0 +1,24 @@
+<UserControl x:Class="Workbench.Editor.PlaygroundView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:syncfusion="clr-namespace:Syncfusion.UI.Xaml.Grid;assembly=Syncfusion.SfGrid.WPF"
+             Background="White"
+             IsVisibleChanged="Shown">
+    <syncfusion:SfDataGrid x:Name="PlaygroundGrid"
+                           AutoGenerateColumns="False"
+                           AllowEditing="True"
+                           ColumnSizer="Star"
+                           SelectionMode="Single"
+                           SelectionUnit="Cell"
+                           CurrentCellBeginEdit="CellBegin"
+                           CurrentCellEndEdit="CellEnd">
+        <syncfusion:SfDataGrid.Columns>
+            <syncfusion:GridTextColumn HeaderText="Name"
+                                       MappingName="Name" />
+            <syncfusion:GridTextColumn HeaderText="Value"
+                                       MappingName="Value" />
+            <syncfusion:GridTextColumn HeaderText="Number"
+                                       MappingName="Number" />
+        </syncfusion:SfDataGrid.Columns>
+    </syncfusion:SfDataGrid>
+</UserControl>
