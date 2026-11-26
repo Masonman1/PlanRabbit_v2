@@ -6,7 +6,7 @@ namespace Workbench.Data;
 
 public partial class GeometryStore
 {
-    public void WriteInstance(GeometryInstance instance)
+    public void WriteInstance(GeometryInstance instance, string name, string color)
     {
         if (instance is null || string.IsNullOrEmpty(instance.Id))
             return;
@@ -19,104 +19,61 @@ public partial class GeometryStore
             "SELECT COUNT(*) FROM GeometryInstance WHERE Id = @Id",
             new { instance.Id },
             transaction);
-        if (instanceCount == 0)
+        if (instanceCount != 0)
+        {
+            transaction.Commit();
+            return;
+        }
+
+        connection.Execute(
+            """
+            INSERT INTO GeometryInstance (Id, ToolId, Type)
+            VALUES (@Id, @ToolId, @Type)
+            """,
+            new
+            {
+                instance.Id,
+                instance.ToolId,
+                instance.Type
+            },
+            transaction);
+        var catalog = new AppCatalog();
+        var custom = catalog.CustomToolBag(instance.ToolId);
+        var rows = custom
+            ? catalog.ReadToolProperties(instance.ToolId)
+            : catalog.ReadTypeProperties(instance.Type);
+
+        var writing = new List<BagWrite>();
+        foreach (var row in rows)
+        {
+            if (row is null)
+                continue;
+
+            var label = row.Label ?? "";
+            if (SystemPrimitive(label))
+                continue;
+
+            writing.Add(new BagWrite { Label = label, Value = row.Formula ?? "" });
+        }
+
+        foreach (var row in writing)
         {
             connection.Execute(
                 """
-                INSERT INTO GeometryInstance (Id, ToolId, Name, Color, Type)
-                VALUES (@Id, @ToolId, @Name, @Color, @Type)
+                INSERT INTO GeometryBag (InstanceId, PropertyKey, Value)
+                VALUES (@InstanceId, @PropertyKey, @Value)
                 """,
                 new
                 {
-                    instance.Id,
-                    instance.ToolId,
-                    instance.Name,
-                    instance.Color,
-                    instance.Type
+                    InstanceId = instance.Id,
+                    PropertyKey = row.Label,
+                    Value = row.Value
                 },
                 transaction);
-            var catalog = new AppCatalog();
-            var custom = catalog.CustomToolBag(instance.ToolId);
-            var rows = custom
-                ? catalog.ReadToolProperties(instance.ToolId)
-                : catalog.ReadTypeProperties(instance.Type);
-            if (instance.Bag is not null)
-                instance.Bag.Values.Clear();
-
-            var writing = new List<BagWrite>();
-            foreach (var row in rows)
-            {
-                if (row is null)
-                    continue;
-
-                var label = row.Label ?? "";
-                if (SystemPrimitive(label))
-                    continue;
-
-                writing.Add(new BagWrite { Label = label, Value = row.Formula ?? "" });
-            }
-
-            foreach (var row in writing)
-            {
-                if (instance.Bag is not null)
-                    instance.Bag.Values[row.Label] = row.Value;
-
-                connection.Execute(
-                    """
-                    INSERT INTO GeometryBag (InstanceId, PropertyKey, Value)
-                    VALUES (@InstanceId, @PropertyKey, @Value)
-                    """,
-                    new
-                    {
-                        InstanceId = instance.Id,
-                        PropertyKey = row.Label,
-                        Value = row.Value
-                    },
-                    transaction);
-            }
-        }
-        else
-        {
-            var updated = connection.Execute(
-                """
-                UPDATE GeometryInstance
-                SET Name = @Name, Color = @Color
-                WHERE Id = @Id
-                """,
-                new
-                {
-                    instance.Id,
-                    instance.Name,
-                    instance.Color
-                },
-                transaction);
-            if (updated != 1)
-                throw new InvalidOperationException("Instance is not stored.");
-
-            if (instance.Bag is not null)
-            {
-                foreach (var entry in instance.Bag.Values)
-                {
-                    if (SystemPrimitive(entry.Key))
-                        continue;
-
-                    connection.Execute(
-                        """
-                        INSERT INTO GeometryBag (InstanceId, PropertyKey, Value)
-                        VALUES (@InstanceId, @PropertyKey, @Value)
-                        ON CONFLICT(InstanceId, PropertyKey) DO UPDATE SET Value = excluded.Value
-                        """,
-                        new
-                        {
-                            InstanceId = instance.Id,
-                            PropertyKey = entry.Key,
-                            Value = entry.Value ?? ""
-                        },
-                        transaction);
-                }
-            }
         }
 
+        UpsertBagRow(connection, transaction, instance.Id, AppCatalog.ScaffoldName, name ?? "");
+        UpsertBagRow(connection, transaction, instance.Id, AppCatalog.ScaffoldColor, color ?? "");
         transaction.Commit();
     }
 
@@ -146,6 +103,22 @@ public partial class GeometryStore
         return pairs;
     }
 
+    public string ReadBagValue(string instanceId, string key)
+    {
+        if (string.IsNullOrEmpty(instanceId) || string.IsNullOrEmpty(key))
+            return "";
+
+        using var connection = Open();
+        var value = connection.ExecuteScalar<string>(
+            """
+            SELECT Value
+            FROM GeometryBag
+            WHERE InstanceId = @InstanceId AND PropertyKey = @Key
+            """,
+            new { InstanceId = instanceId, Key = key });
+        return value ?? "";
+    }
+
     public void WriteInstanceBag(string instanceId, IReadOnlyDictionary<string, string> values)
     {
         if (string.IsNullOrEmpty(instanceId) || values is null)
@@ -158,22 +131,32 @@ public partial class GeometryStore
             if (string.IsNullOrEmpty(entry.Key) || entry.Key.StartsWith("!", StringComparison.Ordinal))
                 continue;
 
-            connection.Execute(
-                """
-                INSERT INTO GeometryBag (InstanceId, PropertyKey, Value)
-                VALUES (@InstanceId, @PropertyKey, @Value)
-                ON CONFLICT(InstanceId, PropertyKey) DO UPDATE SET Value = excluded.Value
-                """,
-                new
-                {
-                    InstanceId = instanceId,
-                    PropertyKey = entry.Key,
-                    Value = entry.Value ?? ""
-                },
-                transaction);
+            UpsertBagRow(connection, transaction, instanceId, entry.Key, entry.Value ?? "");
         }
 
         transaction.Commit();
+    }
+
+    private static void UpsertBagRow(
+        SqliteConnection connection,
+        SqliteTransaction transaction,
+        string instanceId,
+        string key,
+        string value)
+    {
+        connection.Execute(
+            """
+            INSERT INTO GeometryBag (InstanceId, PropertyKey, Value)
+            VALUES (@InstanceId, @PropertyKey, @Value)
+            ON CONFLICT(InstanceId, PropertyKey) DO UPDATE SET Value = excluded.Value
+            """,
+            new
+            {
+                InstanceId = instanceId,
+                PropertyKey = key,
+                Value = value ?? ""
+            },
+            transaction);
     }
 
     public void RenameInstanceLabel(string instanceId, string previous, string label)

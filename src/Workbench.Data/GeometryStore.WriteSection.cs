@@ -25,41 +25,18 @@ public partial class GeometryStore
             {
                 connection.Execute(
                     """
-                    INSERT INTO GeometryInstance (Id, ToolId, Name, Color, Type)
-                    VALUES (@Id, @ToolId, @Name, @Color, @Type)
+                    INSERT INTO GeometryInstance (Id, ToolId, Type)
+                    VALUES (@Id, @ToolId, @Type)
                     """,
                     new
                     {
                         instance.Id,
                         instance.ToolId,
-                        instance.Name,
-                        instance.Color,
                         instance.Type
                     },
                     transaction);
-            }
-
-            var bagCount = connection.ExecuteScalar<long>(
-                "SELECT COUNT(*) FROM GeometryBag WHERE InstanceId = @Id",
-                new { instance.Id },
-                transaction);
-            if (bagCount == 0)
-            {
-                foreach (var entry in instance.Bag.Values)
-                {
-                    connection.Execute(
-                        """
-                        INSERT INTO GeometryBag (InstanceId, PropertyKey, Value)
-                        VALUES (@InstanceId, @PropertyKey, @Value)
-                        """,
-                        new
-                        {
-                            InstanceId = instance.Id,
-                            PropertyKey = entry.Key,
-                            Value = entry.Value
-                        },
-                        transaction);
-                }
+                UpsertBagRow(connection, transaction, instance.Id, AppCatalog.ScaffoldName, "");
+                UpsertBagRow(connection, transaction, instance.Id, AppCatalog.ScaffoldColor, "");
             }
         }
 

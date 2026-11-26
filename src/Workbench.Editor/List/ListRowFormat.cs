@@ -4,6 +4,7 @@ using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
+using Workbench.Data;
 using Workbench.Domain;
 
 namespace Workbench.Editor;
@@ -211,7 +212,7 @@ public static class ListRowFormat
             BorderThickness = new Thickness(1),
             HorizontalAlignment = HorizontalAlignment.Center,
             VerticalAlignment = VerticalAlignment.Center,
-            Background = Swatch(instance.Color),
+            Background = Swatch(MainWindow.InstanceBagValue(instance.Id, AppCatalog.ScaffoldColor)),
             Style = PlainButton,
             Focusable = false,
             IsTabStop = false,

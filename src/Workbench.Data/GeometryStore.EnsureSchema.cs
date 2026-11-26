@@ -105,8 +105,6 @@ public partial class GeometryStore
             CREATE TABLE IF NOT EXISTS GeometryInstance (
                 Id TEXT PRIMARY KEY NOT NULL,
                 ToolId TEXT NOT NULL,
-                Name TEXT NOT NULL,
-                Color TEXT NOT NULL,
                 Type TEXT NOT NULL
             )
             """);
@@ -196,7 +194,7 @@ public partial class GeometryStore
         JobSqlite.RequireColumns(connection, null, "UiState", "Key", "Value");
         JobSqlite.RequireColumns(connection, null, "OpenTab", "Ordinal", "PageId", "Active");
         JobSqlite.RequireColumns(connection, null, "OpenTabExpand", "Ordinal", "FolderId");
-        JobSqlite.RequireColumns(connection, null, "GeometryInstance", "Id", "ToolId", "Name", "Color", "Type");
+        JobSqlite.RequireColumns(connection, null, "GeometryInstance", "Id", "ToolId", "Type");
         JobSqlite.RequireColumns(connection, null, "GeometryBag", "InstanceId", "PropertyKey", "Value");
         JobSqlite.RequireColumns(connection, null, "GeometrySection", "Id", "InstanceId", "PageId", "Length", "Closed");
         JobSqlite.RequireColumns(connection, null, "GeometryPoint", "SectionId", "Ordinal", "X", "Y");

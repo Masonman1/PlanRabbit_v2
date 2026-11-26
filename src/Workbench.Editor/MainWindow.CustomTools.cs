@@ -237,27 +237,23 @@ public partial class MainWindow
         values.TryGetValue(AppCatalog.ScaffoldName, out var entered);
         var typed = (entered ?? "").Trim();
         var instanceName = typed.Length == 0 ? toolName : typed;
+        var instanceColor = "";
+        if (values.TryGetValue(AppCatalog.ScaffoldColor, out var color))
+            instanceColor = color ?? "";
+
         var instance = new GeometryInstance
         {
             Id = Guid.NewGuid().ToString("D"),
             ToolId = LinearToolList.IsDefault(tool) || string.IsNullOrEmpty(tool.Id)
                 ? LinearToolId
                 : tool.Id,
-            Name = instanceName,
             Type = AppCatalog.CanonicalType(tool.Kind)
         };
-        if (values.TryGetValue(AppCatalog.ScaffoldColor, out var color))
-            instance.Color = color ?? "";
-
-        foreach (var pair in values)
-            instance.Bag.Values[pair.Key] = pair.Value ?? "";
-
-        instance.Bag.Values.Remove(AppCatalog.ScaffoldTakeoff);
 
         try
         {
             var path = Path.Combine(JobStore.OpenFolder, "project.sqlite");
-            new GeometryStore(path).WriteInstance(instance);
+            new GeometryStore(path).WriteInstance(instance, instanceName, instanceColor);
         }
         catch (Exception error) when (error is InvalidOperationException
             or IOException

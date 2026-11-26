@@ -305,6 +305,8 @@ public partial class FormDialog : Window
         WriteFields();
         if (_kind == FormBagKind.CustomTool)
             WriteToolFormulas();
+        else if (_kind == FormBagKind.ExistingInstance && !WriteExistingInstance())
+            return;
 
         _values.Remove(AppCatalog.ScaffoldTakeoff);
         DropComputed();
@@ -381,6 +383,63 @@ public partial class FormDialog : Window
             or ArgumentException
             or DbException)
         {
+        }
+    }
+
+    private bool WriteExistingInstance()
+    {
+        var instance = FormOpener.Instance;
+        if (instance is null || string.IsNullOrEmpty(instance.Id))
+            return true;
+
+        if (!JobStore.IsOpen || string.IsNullOrWhiteSpace(JobStore.OpenFolder))
+        {
+            MessageBox.Show(this, "Job is not open.", "Instance", MessageBoxButton.OK, MessageBoxImage.Warning);
+            return false;
+        }
+
+        try
+        {
+            var path = Path.Combine(JobStore.OpenFolder, "project.sqlite");
+            var store = new GeometryStore(path);
+            var stored = store.ReadInstanceBag(instance.Id);
+            var write = new Dictionary<string, string>(StringComparer.Ordinal);
+            _values.TryGetValue(AppCatalog.ScaffoldName, out var entered);
+            var typed = (entered ?? "").Trim();
+            stored.TryGetValue(AppCatalog.ScaffoldName, out var storedName);
+            write[AppCatalog.ScaffoldName] = typed.Length == 0 ? storedName ?? "" : typed;
+            if (_values.TryGetValue(AppCatalog.ScaffoldColor, out var editedColor))
+                write[AppCatalog.ScaffoldColor] = editedColor ?? "";
+            else if (stored.TryGetValue(AppCatalog.ScaffoldColor, out var storedColor))
+                write[AppCatalog.ScaffoldColor] = storedColor ?? "";
+            else
+                write[AppCatalog.ScaffoldColor] = "";
+
+            foreach (var pair in _values)
+            {
+                if (ColumnKey(pair.Key)
+                    || string.Equals(pair.Key, AppCatalog.ScaffoldTakeoff, StringComparison.Ordinal)
+                    || pair.Key.StartsWith("!", StringComparison.Ordinal))
+                    continue;
+
+                var next = pair.Value ?? "";
+                if (stored.TryGetValue(pair.Key, out var current)
+                    && string.Equals(current ?? "", next, StringComparison.Ordinal))
+                    continue;
+
+                write[pair.Key] = next;
+            }
+
+            store.WriteInstanceBag(instance.Id, write);
+            return true;
+        }
+        catch (Exception error) when (error is InvalidOperationException
+            or IOException
+            or ArgumentException
+            or DbException)
+        {
+            MessageBox.Show(this, error.Message, "Instance", MessageBoxButton.OK, MessageBoxImage.Warning);
+            return false;
         }
     }
 

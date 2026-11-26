@@ -1,5 +1,6 @@
 using System.Data.Common;
 using System.IO;
+using Workbench.Data;
 using Workbench.Domain;
 
 namespace Workbench.Editor;
@@ -30,16 +31,14 @@ public partial class SheetView
         {
             Id = Guid.NewGuid().ToString("D"),
             ToolId = paste.Source.ToolId ?? "",
-            Name = (paste.Source.Name ?? "") + " copy",
-            Color = paste.Source.Color ?? "",
             Type = paste.Source.Type ?? ""
         };
-        if (paste.Source.Bag is not null)
-            GeometryBagCopy.Copy(paste.Source.Bag, created);
+        var sourceName = store.ReadBagValue(paste.Source.Id, AppCatalog.ScaffoldName);
+        var sourceColor = store.ReadBagValue(paste.Source.Id, AppCatalog.ScaffoldColor);
 
         try
         {
-            store.WriteInstance(created);
+            store.WriteInstance(created, (sourceName ?? "") + " copy", sourceColor ?? "");
         }
         catch (Exception error) when (error is InvalidOperationException
             or IOException

@@ -47,15 +47,38 @@ public partial class MainWindow
 
     internal static string InstanceFaceName(GeometryInstance instance, string toolName)
     {
-        if (instance.Name.Length > 0)
-            return instance.Name;
+        var name = InstanceBagValue(instance.Id, AppCatalog.ScaffoldName);
+        if (name.Length > 0)
+            return name;
 
         return toolName;
     }
 
+    internal static string InstanceBagValue(string instanceId, string key)
+    {
+        if (string.IsNullOrEmpty(instanceId) || string.IsNullOrEmpty(key))
+            return "";
+
+        if (!JobStore.IsOpen || string.IsNullOrWhiteSpace(JobStore.OpenFolder))
+            return "";
+
+        try
+        {
+            var path = System.IO.Path.Combine(JobStore.OpenFolder, "project.sqlite");
+            return new GeometryStore(path).ReadBagValue(instanceId, key);
+        }
+        catch (Exception error) when (error is IOException
+            or ArgumentException
+            or InvalidOperationException
+            or DbException)
+        {
+            return "";
+        }
+    }
+
     private static void PaintInstanceCluster(InstanceNodeInfo info, GeometryInstance instance)
     {
-        var color = instance.Color ?? "";
+        var color = InstanceBagValue(instance.Id, AppCatalog.ScaffoldColor);
         if (info.Swatch is not null && !string.Equals(info.ShownColor, color, StringComparison.Ordinal))
         {
             info.Swatch.Background = ListRowFormat.Swatch(color);
@@ -84,7 +107,7 @@ public partial class MainWindow
             return;
 
         var owner = Window.GetWindow(target) ?? this;
-        if (!ColorDialog.TryPick(owner, instance.Color, out var hex))
+        if (!ColorDialog.TryPick(owner, InstanceBagValue(instance.Id, AppCatalog.ScaffoldColor), out var hex))
             return;
 
         ApplyInstanceColor(instance, hex);
@@ -96,23 +119,19 @@ public partial class MainWindow
             return;
 
         var stored = color.ToUpperInvariant();
-        var previous = instance.Color;
-        instance.Color = stored;
         try
         {
-            SaveInstanceFace(instance);
+            SaveInstanceColor(instance.Id, stored);
         }
         catch (Exception error)
         {
-            instance.Color = previous;
             MessageBox.Show(this, error.Message, "Instance", MessageBoxButton.OK, MessageBoxImage.Warning);
             return;
         }
 
-        ShareInstanceFace(instance);
         PaintInstanceFaces();
         RepaintInstanceSections();
-        PaintSummaryColor(instance);
+        PaintSummaryColor(instance, stored);
     }
 
     private void InstanceVisibleClick(object sender, RoutedEventArgs e)
@@ -181,13 +200,15 @@ public partial class MainWindow
         return true;
     }
 
-    private static void SaveInstanceFace(GeometryInstance instance)
+    private static void SaveInstanceColor(string instanceId, string color)
     {
         if (!JobStore.IsOpen || string.IsNullOrWhiteSpace(JobStore.OpenFolder))
             throw new InvalidOperationException("Job is not open.");
 
         var path = System.IO.Path.Combine(JobStore.OpenFolder, "project.sqlite");
-        new GeometryStore(path).WriteInstance(instance);
+        new GeometryStore(path).WriteInstanceBag(
+            instanceId,
+            new Dictionary<string, string> { [AppCatalog.ScaffoldColor] = color ?? "" });
     }
 
     private static void SaveInstancePage(string instanceId, string pageId, bool visible)
@@ -299,9 +320,8 @@ public partial class MainWindow
         }
     }
 
-    private void PaintSummaryColor(GeometryInstance source)
+    private void PaintSummaryColor(GeometryInstance source, string color)
     {
-        var color = source.Color ?? "";
         foreach (var entry in PageItems.Items)
         {
             if (entry is not ListBoxItem item || item.Tag is not GeometryInstance instance)
@@ -310,7 +330,6 @@ public partial class MainWindow
             if (!string.Equals(instance.Id, source.Id, StringComparison.Ordinal))
                 continue;
 
-            instance.Color = color;
             if (item.Content is not Panel panel)
                 continue;
 
@@ -342,38 +361,5 @@ public partial class MainWindow
             return;
 
         view.RepaintSections();
-    }
-
-    private void ShareInstanceFace(GeometryInstance source)
-    {
-        foreach (var row in _instanceRows)
-        {
-            if (ReferenceEquals(row, source))
-                continue;
-
-            if (!string.Equals(row.Id, source.Id, StringComparison.Ordinal))
-                continue;
-
-            row.Color = source.Color;
-        }
-
-        foreach (var pair in _instanceNodes)
-        {
-            var other = pair.Value.Instance;
-            if (other is null || ReferenceEquals(other, source))
-                continue;
-
-            if (!string.Equals(other.Id, source.Id, StringComparison.Ordinal))
-                continue;
-
-            other.Color = source.Color;
-        }
-
-        if (NextFinish is not GeometryInstance armed
-            || ReferenceEquals(armed, source)
-            || !string.Equals(armed.Id, source.Id, StringComparison.Ordinal))
-            return;
-
-        armed.Color = source.Color;
     }
 }

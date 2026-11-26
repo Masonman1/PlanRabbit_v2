@@ -2,6 +2,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
+using Workbench.Data;
 
 namespace Workbench.Editor;
 
@@ -119,7 +120,10 @@ public partial class SheetView
                 if (!onPage)
                     continue;
 
-                rows.Add(new LegendRow(RowName(instance.Name), length));
+                var name = _geometryStore is null
+                    ? ""
+                    : _geometryStore.ReadBagValue(instance.Id, AppCatalog.ScaffoldName);
+                rows.Add(new LegendRow(RowName(name), length));
             }
 
             return rows;

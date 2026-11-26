@@ -124,12 +124,10 @@ One row is one page drawn on a host sheet. The TIFF files are not rewritten. Col
 
 ## GeometryInstance
 
-Type selects the locked DefaultProperty groups copied onto a new instance of a default tool. Those groups are listed under DefaultProperty. A custom tool's new instance copies that tool's ToolBag. That bag was filled from the groups for the tool's Kind.
+Type selects the locked DefaultProperty groups copied onto a new instance of a default tool. Those groups are listed under DefaultProperty. A custom tool's new instance copies that tool's ToolBag. That bag was filled from the groups for the tool's Kind. Name and Color are not columns. They are GeometryBag rows.
 
 - Id TEXT NOT NULL PRIMARY KEY
 - ToolId TEXT NOT NULL
-- Name TEXT NOT NULL
-- Color TEXT NOT NULL
 - Type TEXT NOT NULL
 
 ## GeometrySection
@@ -162,7 +160,7 @@ PageId is Page.Id. Closed is 1 when the section is closed and 0 when it is open.
 
 ## GeometryBag
 
-The instance owns the bag. A new instance clears any passed bag and copies its type once. DefaultProperty rows in the groups for GeometryInstance.Type are the source when the tool is the default. ToolBag is the source when the tool is custom. The engine does not read !LinearTotal, !PointCount, or !SegmentCount from DefaultProperty. The Advanced tab and the Form for an existing instance read and write GeometryBag directly. The three primitives are displayed live from InstancePrimitives.Value and are never stored. PropertyKey is the label. Value is the formula, or empty. Formula text names labels. A user-mode rename of one instance rewrites formula text only in that instance's rows. An existing instance updates only its own rows. It does not re-read the tool. A later change to the tool bag does not change the instance. A Developer change cascades to ToolBags only. Existing instances are not updated and go stale. A new instance copies the current bag at create time.
+The instance owns the bag. There is no in-memory bag. Name and Color are rows on every instance. A new instance copies its type once, then sets the Name and Color rows. DefaultProperty rows in the groups for GeometryInstance.Type are the source when the tool is the default. ToolBag is the source when the tool is custom. The engine does not read !LinearTotal, !PointCount, or !SegmentCount from DefaultProperty. The Advanced tab and the Form for an existing instance read and write GeometryBag directly. The form reads and writes the Name and Color rows. A color change writes the Color row. A form OK writes the Name and Color rows and does not replace other rows. The three primitives are displayed live from InstancePrimitives.Value and are never stored. PropertyKey is the label. Value is the formula, or empty. Formula text names labels. A user-mode rename of one instance rewrites formula text only in that instance's rows. An existing instance updates only its own rows. It does not re-read the tool. A later change to the tool bag does not change the instance. A Developer change cascades to ToolBags only. Existing instances are not updated and go stale. A new instance copies the current bag at create time.
 
 - InstanceId TEXT NOT NULL
 - PropertyKey TEXT NOT NULL

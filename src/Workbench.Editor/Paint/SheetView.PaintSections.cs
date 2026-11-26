@@ -181,6 +181,7 @@ public partial class SheetView
         var brushes = new Dictionary<GeometrySection, Brush>();
         var colored = new HashSet<GeometrySection>();
         var hidden = new HashSet<GeometrySection>();
+        var colors = new Dictionary<string, string>(StringComparer.Ordinal);
         foreach (var section in Sections)
         {
             GeometryInstance? owner = null;
@@ -205,10 +206,16 @@ public partial class SheetView
             if (pageVisible.TryGetValue(owner.Id + "\n" + section.PageId, out var visible) && !visible)
                 hidden.Add(section);
 
-            if (string.IsNullOrWhiteSpace(owner.Color))
+            if (!colors.TryGetValue(owner.Id, out var color))
+            {
+                color = store.ReadBagValue(owner.Id, AppCatalog.ScaffoldColor);
+                colors[owner.Id] = color;
+            }
+
+            if (string.IsNullOrWhiteSpace(color))
                 continue;
 
-            brushes[section] = ListRowFormat.Swatch(owner.Color);
+            brushes[section] = ListRowFormat.Swatch(color);
             colored.Add(section);
         }
 

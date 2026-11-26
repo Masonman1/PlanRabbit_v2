@@ -57,7 +57,7 @@ public partial class PageStore
         JobSqlite.RequireColumns(connection, transaction, "GeometryPoint", "SectionId", "Ordinal", "X", "Y");
         JobSqlite.RequireColumns(connection, transaction, "GeometryEdgeFlag", "SectionId", "Ordinal", "Flag");
         JobSqlite.RequireColumns(connection, transaction, "GeometryBag", "InstanceId", "PropertyKey", "Value");
-        JobSqlite.RequireColumns(connection, transaction, "GeometryInstance", "Id", "ToolId", "Name", "Color", "Type");
+        JobSqlite.RequireColumns(connection, transaction, "GeometryInstance", "Id", "ToolId", "Type");
 
         var sections = connection.Query<SectionDeleteRow>(
             "SELECT Id, InstanceId FROM GeometrySection WHERE PageId = @pageId",

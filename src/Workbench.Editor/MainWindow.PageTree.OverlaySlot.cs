@@ -2,6 +2,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Media;
+using Workbench.Data;
 
 namespace Workbench.Editor;
 
@@ -98,7 +99,9 @@ public partial class MainWindow
         SlotTreeView.FitSlot(slot, row);
 
         instance.Total = AddChildTotal(shared, "");
-        var color = instance.Instance?.Color ?? "";
+        var color = instance.Instance is null
+            ? ""
+            : InstanceBagValue(instance.Instance.Id, AppCatalog.ScaffoldColor);
         instance.Swatch = AddChildSwatch(shared, node, color, InstanceColorClick);
         instance.ShownColor = color;
         instance.VisibleToggle = AddChildVisible(shared, node, instance.Visible, InstanceVisibleClick);

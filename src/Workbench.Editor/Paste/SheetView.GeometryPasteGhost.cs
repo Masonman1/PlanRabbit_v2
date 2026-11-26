@@ -38,12 +38,8 @@ public sealed partial class GeometryPaste
         {
             Id = source.Id,
             ToolId = source.ToolId,
-            Name = source.Name,
-            Color = source.Color,
             Type = source.Type
         };
-        if (source.Bag is not null)
-            GeometryBagCopy.Copy(source.Bag, header);
 
         var copies = new List<GeometrySection>();
         foreach (var section in sections)

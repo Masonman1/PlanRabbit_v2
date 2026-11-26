@@ -19,14 +19,14 @@ src/Workbench.Data/Class1.cs,6,61,,,1,
 src/Workbench.Data/FileNameSanitizer.cs,66,1824,Job,Sanitized names drop illegal characters and reserved device names; folder leaf is number space sanitized name,1,
 src/Workbench.Data/GeometryStore.DeleteSection.cs,191,6227,GeometrySection,Delete one section; delete the instance and bag if it was the last section,1,GeometryStore
 src/Workbench.Data/GeometryStore.EnsureInstancePage.cs,24,663,Ensure instance page,,1,GeometryStore
-src/Workbench.Data/GeometryStore.EnsureSchema.cs,205,7520,,,1,GeometryStore
-src/Workbench.Data/GeometryStore.LoadJob.cs,63,1795,GeometryInstance,Load every instance and its sections for the job,1,GeometryStore
+src/Workbench.Data/GeometryStore.EnsureSchema.cs,203,7430,,,1,GeometryStore
+src/Workbench.Data/GeometryStore.LoadJob.cs,44,1172,GeometryInstance,Load every instance and its sections for the job,1,GeometryStore
 src/Workbench.Data/GeometryStore.LoadPage.cs,28,681,GeometrySection,Load all sections for one page id,1,GeometryStore
 src/Workbench.Data/GeometryStore.Open.cs,20,505,,,1,GeometryStore
 src/Workbench.Data/GeometryStore.ReadSection.cs,51,1396,,,1,GeometryStore
 src/Workbench.Data/GeometryStore.Visibility.cs,134,4436,GeometryInstancePage visibility,,1,GeometryStore
-src/Workbench.Data/GeometryStore.WriteInstance.cs,285,9002,,,1,GeometryStore
-src/Workbench.Data/GeometryStore.WriteSection.cs,124,4029,GeometrySection,Write one finished section and create the instance plus bag if this is the first section,1,GeometryStore
+src/Workbench.Data/GeometryStore.WriteInstance.cs,268,8129,,,1,GeometryStore
+src/Workbench.Data/GeometryStore.WriteSection.cs,101,3242,GeometrySection,Write one finished section and create the instance plus bag if this is the first section,1,GeometryStore
 src/Workbench.Data/Ingest.BlankPage.cs,130,4542,,,1,Ingest
 src/Workbench.Data/Ingest.CopyPdf.cs,160,5272,Page,Source PDFs are copied into plans; content duplicates skipped; name collisions get _2 _3,1,Ingest
 src/Workbench.Data/Ingest.PdfTokens.cs,104,2926,PDF token helpers,,1,Ingest
@@ -49,7 +49,7 @@ src/Workbench.Data/JobStore.WriteBag.cs,122,3525,JobBag,New Job copies the proje
 src/Workbench.Data/OpenTab.cs,134,4249,OpenTab and OpenTabExpand,,1,
 src/Workbench.Data/PageGroup.Move.cs,338,10864,PageGroup,Page groups are a ParentId tree; moving a page or deleting a group does not move or delete the TIFF,1,
 src/Workbench.Data/PageOverlay.cs,469,13866,PageOverlay,,1,
-src/Workbench.Data/PageStore.Delete.cs,141,5020,,,1,PageStore
+src/Workbench.Data/PageStore.Delete.cs,141,5003,,,1,PageStore
 src/Workbench.Data/PageStore.Level.cs,97,2998,Page.LevelDegrees,,1,PageStore
 src/Workbench.Data/PageStore.Rename.cs,380,11624,,,2,PageStore
 src/Workbench.Data/PageStore.Rotate.cs,91,2786,,,1,PageStore
@@ -57,10 +57,8 @@ src/Workbench.Data/PageStore.Scale.cs,93,3281,PageScale,,1,PageStore
 src/Workbench.Data/Workbench.Data.csproj,21,696,,,1,
 src/Workbench.Domain/Class1.cs,6,63,,,1,
 src/Workbench.Domain/Definition.cs,10,193,,,1,
-src/Workbench.Domain/GeometryBag.cs,6,121,,,1,
-src/Workbench.Domain/GeometryBagCopy.cs,13,323,GeometryBag,First finish of an instance copies the tool bag once into the instance bag,1,
 src/Workbench.Domain/GeometryDraft.cs,8,171,,,1,
-src/Workbench.Domain/GeometryInstance.cs,20,442,,,1,
+src/Workbench.Domain/GeometryInstance.cs,12,255,,,1,
 src/Workbench.Domain/GeometryLength.cs,361,10858,,,1,
 src/Workbench.Domain/GeometrySection.cs,16,359,,,1,
 src/Workbench.Domain/JobBag.cs,8,180,JobBag,Job bag holds header values and the unit-price table,1,
@@ -126,18 +124,18 @@ src/Workbench.Editor/Job/OverlayScalePick.xaml.cs,39,803,Overlay scale,,1,
 src/Workbench.Editor/Job/PageWindow.xaml,21,808,Open page in window,,1,
 src/Workbench.Editor/Job/PageWindow.xaml.cs,155,3738,Open page in window,,1,
 src/Workbench.Editor/List/ListArmInstance.cs,38,962,GeometryDraft,While Linear is armed a list-row click sets the next finish to that instance,1,MainWindow
-src/Workbench.Editor/List/ListRowFormat.cs,250,8661,Page,Remove the runtime left-docked host. The page list stays in the upper left panel. The on-page item list fills the lower left panel. The vertical splitter divides the left column from the sheet. The horizontal splitter divides the two left panels,1,
+src/Workbench.Editor/List/ListRowFormat.cs,251,8735,Page,Remove the runtime left-docked host. The page list stays in the upper left panel. The on-page item list fills the lower left panel. The vertical splitter divides the left column from the sheet. The horizontal splitter divides the two left panels,1,
 src/Workbench.Editor/List/MainWindow.PageList.cs,31,730,GeometrySection,Page list shows the instances that have a section on this page,1,MainWindow
 src/Workbench.Editor/List/MainWindow.PageListLength.cs,28,701,GeometrySection,Page-list length is the sum of that instance's sections on the open page,1,MainWindow
-src/Workbench.Editor/MainWindow.CustomTools.cs,272,7692,Custom tools,,1,MainWindow
+src/Workbench.Editor/MainWindow.CustomTools.cs,268,7555,Custom tools,,1,MainWindow
 src/Workbench.Editor/MainWindow.Overlay.cs,104,2742,Overlay,,1,MainWindow
 src/Workbench.Editor/MainWindow.PageBanner.cs,151,4121,Tool owner banner,,1,MainWindow
 src/Workbench.Editor/MainWindow.PageTree.Edit.cs,49,1120,,,1,MainWindow
 src/Workbench.Editor/MainWindow.PageTree.Expand.cs,111,2672,expand and collapse,,1,MainWindow
 src/Workbench.Editor/MainWindow.PageTree.Face.cs,346,10263,Page faces and scale badges,,1,MainWindow
-src/Workbench.Editor/MainWindow.PageTree.Instance.Face.cs,379,12068,Instance face,,1,MainWindow
+src/Workbench.Editor/MainWindow.PageTree.Instance.Face.cs,365,11877,Instance face,,1,MainWindow
 src/Workbench.Editor/MainWindow.PageTree.Instance.Mark.cs,38,983,Instance start stop,,1,MainWindow
-src/Workbench.Editor/MainWindow.PageTree.Instance.Properties.cs,134,4471,Instance properties,Right-click Properties writes the instance name and bag,1,MainWindow
+src/Workbench.Editor/MainWindow.PageTree.Instance.Properties.cs,47,1410,Instance properties,Right-click Properties writes the instance name and bag,1,MainWindow
 src/Workbench.Editor/MainWindow.PageTree.Instance.Sync.cs,276,7691,Instance structure,,1,MainWindow
 src/Workbench.Editor/MainWindow.PageTree.Instance.Tick.cs,53,1602,Instance render tick,,1,MainWindow
 src/Workbench.Editor/MainWindow.PageTree.Instance.cs,129,3706,Page instance child,,1,MainWindow
@@ -146,7 +144,7 @@ src/Workbench.Editor/MainWindow.PageTree.Menu.cs,138,3968,,,1,MainWindow
 src/Workbench.Editor/MainWindow.PageTree.Move.cs,49,1163,Page tree move,,1,MainWindow
 src/Workbench.Editor/MainWindow.PageTree.Open.cs,74,1858,Page open,,1,MainWindow
 src/Workbench.Editor/MainWindow.PageTree.Overlay.cs,463,13693,Page overlay child,,1,MainWindow
-src/Workbench.Editor/MainWindow.PageTree.OverlaySlot.cs,276,9597,Overlay indent slot,,1,MainWindow
+src/Workbench.Editor/MainWindow.PageTree.OverlaySlot.cs,279,9710,Overlay indent slot,,1,MainWindow
 src/Workbench.Editor/MainWindow.PageTree.Pane.cs,50,1397,Page pane show and hide,,1,MainWindow
 src/Workbench.Editor/MainWindow.PageTree.Search.cs,54,1318,Page tree search,,1,MainWindow
 src/Workbench.Editor/MainWindow.PageTree.Select.cs,301,7891,,,2,MainWindow
@@ -167,7 +165,7 @@ src/Workbench.Editor/Ortho/SheetView.Ortho.cs,83,2277,GeometryDraft,Ortho locks 
 src/Workbench.Editor/Page/DeletePage.cs,240,6480,Page,Delete Page removes the page row its sections and a last-section instance bag; TIFF deleted only on confirm and only under pages,1,
 src/Workbench.Editor/Page/Legend.Drag.cs,66,1775,legend-box drag,,1,SheetView
 src/Workbench.Editor/Page/Legend.Rows.cs,104,2834,legend rows,,1,SheetView
-src/Workbench.Editor/Page/Legend.cs,338,9170,On-sheet legend,Legend lists linear rows on the page; drag saves box on the page; font clamped; not burned,1,SheetView
+src/Workbench.Editor/Page/Legend.cs,342,9347,On-sheet legend,Legend lists linear rows on the page; drag saves box on the page; font clamped; not burned,1,SheetView
 src/Workbench.Editor/Page/LevelPage.cs,249,6475,,,1,MainWindow;SheetView
 src/Workbench.Editor/Page/PageFitPan.cs,243,5958,Fit and pan of the page raster,Opening a page fits the raster; middle mouse pans; double-click fits only for pan or no session; left button does not scroll,1,SheetView
 src/Workbench.Editor/Page/Quarter.cs,16,321,Quarter,,1,
@@ -193,7 +191,7 @@ src/Workbench.Editor/Paint/SheetView.PaintConstants.cs,10,194,Paint constants,,1
 src/Workbench.Editor/Paint/SheetView.PaintDraft.cs,195,6015,GeometryDraft,The open draft and rubber-band are painted while recording,1,SheetView
 src/Workbench.Editor/Paint/SheetView.PaintHover.cs,118,3170,Edge hover,While recording is off a pointer within 8 view pixels of one stored edge paints a static orange dash on that segment,1,SheetView
 src/Workbench.Editor/Paint/SheetView.PaintHoverNotes.cs,167,4968,Hover notes,,1,SheetView
-src/Workbench.Editor/Paint/SheetView.PaintSections.cs,383,10903,GeometrySection,Stored sections are painted from the loaded Geometry rows,1,SheetView
+src/Workbench.Editor/Paint/SheetView.PaintSections.cs,390,11181,GeometrySection,Stored sections are painted from the loaded Geometry rows,1,SheetView
 src/Workbench.Editor/Paint/SheetView.PaintSelectWindow.cs,33,990,Selection window paint,,1,SheetView
 src/Workbench.Editor/Paint/SheetView.PaintSnapNotes.cs,99,2773,Snap notes,,1,SheetView
 src/Workbench.Editor/Paint/SheetView.PaintVertices.cs,45,1570,GeometrySection,Vertex marks are painted for every Geometry point,1,SheetView
@@ -202,11 +200,11 @@ src/Workbench.Editor/Paste/GeometryPaste.Place.cs,28,783,Paste section build,,1,
 src/Workbench.Editor/Paste/SheetView.GeometryPasteCancel.cs,23,452,GeometryPaste,Esc drops the ghost and writes nothing; sections already placed stay,1,SheetView
 src/Workbench.Editor/Paste/SheetView.GeometryPasteClick.cs,92,2466,GeometryPaste,A left click pastes and drops the ghost. Ctrl+click pastes and keeps the ghost armed.,1,SheetView
 src/Workbench.Editor/Paste/SheetView.GeometryPasteCorner.cs,55,1162,GeometryPaste,Ctrl cycles the paste corner; a held Ctrl does not cycle,1,SheetView
-src/Workbench.Editor/Paste/SheetView.GeometryPasteGhost.cs,328,9614,GeometryPaste,The ghost follows the pointer and is not stored,1,SheetView
+src/Workbench.Editor/Paste/SheetView.GeometryPasteGhost.cs,324,9458,GeometryPaste,The ghost follows the pointer and is not stored,1,SheetView
 src/Workbench.Editor/Paste/SheetView.GeometryPasteKey.cs,64,1606,GeometryPaste,Ctrl+V writes one paste at the pointer and leaves the ghost armed,1,MainWindow;SheetView
-src/Workbench.Editor/Paste/SheetView.GeometryPasteNew.cs,55,1481,GeometryStore.WriteInstance,"New-instance paste creates an instance copies the bag once and names it the source name plus "" copy""",1,SheetView
+src/Workbench.Editor/Paste/SheetView.GeometryPasteNew.cs,54,1523,GeometryStore.WriteInstance,"New-instance paste creates an instance copies the bag once and names it the source name plus "" copy""",1,SheetView
 src/Workbench.Editor/Paste/SheetView.GeometryPastePage.cs,83,2017,GeometryPaste,Changing pages leaves the paste armed and the placed copy uses the open page,1,SheetView
-src/Workbench.Editor/Paste/SheetView.GeometryPasteSame.cs,37,988,GeometryStore.WriteSection,Same-instance paste adds the copied sections under the source instance and does not copy the bag,1,SheetView
+src/Workbench.Editor/Paste/SheetView.GeometryPasteSame.cs,35,898,GeometryStore.WriteSection,Same-instance paste adds the copied sections under the source instance and does not copy the bag,1,SheetView
 src/Workbench.Editor/Paste/SheetView.PasteLoop.cs,41,1024,PasteLoop,,1,SheetView
 src/Workbench.Editor/PlaygroundView.xaml,24,1273,Playground,,1,
 src/Workbench.Editor/PlaygroundView.xaml.cs,106,2980,Playground,,1,
@@ -218,7 +216,7 @@ src/Workbench.Editor/Properties/DeveloperView.xaml.cs,233,7157,Developer,Lists t
 src/Workbench.Editor/Properties/FormBuilderView.xaml,64,3158,Form builder,,1,
 src/Workbench.Editor/Properties/FormBuilderView.xaml.cs,473,12737,Form builder,Orders the five scaffolding properties,1,
 src/Workbench.Editor/Properties/FormDialog.xaml,24,826,Form,,1,
-src/Workbench.Editor/Properties/FormDialog.xaml.cs,490,14009,Form,Edits the five scaffolding properties,1,
+src/Workbench.Editor/Properties/FormDialog.xaml.cs,549,16496,Form,Edits the five scaffolding properties,1,
 src/Workbench.Editor/Properties/FormFields.Bool.cs,31,739,Bool field,,1,
 src/Workbench.Editor/Properties/FormFields.Color.cs,34,829,Color field,,1,
 src/Workbench.Editor/Properties/FormFields.Line.cs,14,238,Line field,,1,
@@ -228,9 +226,6 @@ src/Workbench.Editor/Properties/FormFields.cs,1530,44055,Form fields,,1,
 src/Workbench.Editor/Properties/FormOpener.cs,175,4429,Form open,,1,
 src/Workbench.Editor/Properties/FormulaEvaluator.cs,889,22795,Formula evaluator,,1,
 src/Workbench.Editor/Properties/InstancePrimitives.cs,34,861,Geometry primitives,,1,
-src/Workbench.Editor/Properties/InstanceSheet.Length.cs,39,780,GeometryBag,The first row of the instance sheet is Length; its value and formula are blank and cannot be edited; its result is the stored length,1,
-src/Workbench.Editor/Properties/InstanceSheet.Save.cs,12,241,GeometryBag,Save writes the bag values only; it does not write the catalog and does not change the section points or edges,1,
-src/Workbench.Editor/Properties/InstanceSheet.cs,45,1018,GeometryBag,Instance sheet shows bag values as editable and definition formulas as display-only,1,
 src/Workbench.Editor/Record/SheetView.GeometryFinishClick.cs,133,3654,GeometryStore.WriteSection,Double-click or Enter finishes the draft and writes one section,1,SheetView
 src/Workbench.Editor/Record/SheetView.GeometryFinishLastPoint.cs,53,1650,GeometryDraft,Double-click drops one last point that sits within 5 view pixels of the point before it unless that point ends an arc,1,SheetView
 src/Workbench.Editor/Record/SheetView.GeometryRecordArc.cs,135,3276,GeometryDraft,Press A while freehand and at least one vertex is stored; the next click is an arc through-point and the click after that is the end,1,SheetView

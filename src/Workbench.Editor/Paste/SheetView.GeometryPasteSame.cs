@@ -28,8 +28,6 @@ public partial class SheetView
         {
             Id = paste.Source.Id,
             ToolId = paste.Source.ToolId ?? "",
-            Name = paste.Source.Name ?? "",
-            Color = paste.Source.Color ?? "",
             Type = paste.Source.Type ?? ""
         };
         return PasteLoop(store, target, paste, pageId, pointer);
