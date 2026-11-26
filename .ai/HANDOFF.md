@@ -1,7 +1,7 @@
 # HANDOFF
-Last completed: Replace files.csv with files.json (AI-optimized with summary at top) and update AGENTS.md to refresh the JSON every packet.
-Files: files.json, AGENTS.md, .ai/STATUS.md, .ai/HANDOFF.md
+Last completed: Add Properties packets section to AGENTS.md locking the process rules for the properties layer.
+Files: AGENTS.md, .ai/STATUS.md, .ai/HANDOFF.md, files.json
 Deviation: none
 Notes for next session:
-- Inventory is now files.json with a summary object and a files array.
-- Every future packet regenerates files.json from src/ while preserving owns and job on unchanged paths.
+- Properties packets require the scan bot, one surface only, a "This packet does not:" list, and a restart smoke.
+- Model changes are SCHEMA.md packets first.

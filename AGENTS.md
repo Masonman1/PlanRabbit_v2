@@ -56,3 +56,15 @@ When finished:
 - One concern per file. A second concern is a new file in that packet. There is no line-count cap.
 - No copied helper. If an owner exists, the packet calls it and lists that file. If none exists, the packet creates it and lists every caller.
 - One named apply point. A view effect names the single place that applies it. A second hook is a second path.
+
+## Properties packets
+
+Before writing a packet that touches the properties layer (DefaultProperty, ToolBag, GeometryBag, form, Advanced grid, Developer tab, or Formula write path), wait for the PlanRabbit_v2 packet scan bot. List every file that contains a symbol the change will touch. If the search is incomplete, do not write the packet.
+
+A properties packet changes one surface only. The Goal line names the surface (form, Advanced grid, Developer cascade, or a single bag write path).
+
+Every properties packet includes a short "This packet does not:" list that restates the locked rules it must not violate.
+
+Any change to bag ownership, cascade rules, or which surface may write which table is a SCHEMA.md update packet first. UI packets do not change the model.
+
+The Done when for a properties packet includes a restart smoke: open the surface, change one value, restart the app, confirm the value survived.

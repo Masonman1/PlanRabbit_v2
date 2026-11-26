@@ -1,4 +1,4 @@
-Last completed: Replace files.csv with files.json (AI-optimized with summary at top) and update AGENTS.md to refresh the JSON every packet.
+Last completed: Add Properties packets section to AGENTS.md locking the process rules for the properties layer.
 Next allowed: wait for Jim
-Files: files.json, AGENTS.md, .ai/STATUS.md, .ai/HANDOFF.md
+Files: AGENTS.md, .ai/STATUS.md, .ai/HANDOFF.md, files.json
 Deviation: none
