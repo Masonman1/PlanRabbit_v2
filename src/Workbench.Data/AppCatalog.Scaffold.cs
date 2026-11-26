@@ -61,15 +61,6 @@ public partial class AppCatalog
         return rows;
     }
 
-    public Dictionary<string, ScaffoldBag> LoadScaffoldBag()
-    {
-        var bag = new Dictionary<string, ScaffoldBag>(StringComparer.Ordinal);
-        foreach (var seed in Seeds())
-            bag[seed.Key] = new ScaffoldBag();
-
-        return bag;
-    }
-
     public Dictionary<string, string> ReadFormText(string toolId)
     {
         _ = toolId;
@@ -235,14 +226,5 @@ public partial class AppCatalog
             ValueType = valueType,
             Unit = ""
         };
-    }
-
-    public sealed class ScaffoldBag
-    {
-        public string Value { get; set; } = "";
-
-        public string Unit { get; set; } = "";
-
-        public bool FormVisibility { get; set; }
     }
 }

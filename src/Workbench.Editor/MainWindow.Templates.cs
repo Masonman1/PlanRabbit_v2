@@ -46,29 +46,21 @@ public partial class MainWindow
 
     private void TemplatesLinearClick(object sender, RoutedEventArgs e)
     {
-        IReadOnlyList<PropertyKey> keys;
-        Dictionary<string, string> values;
-        var refusal = "";
-        try
+        ToolTemplate? tool = null;
+        foreach (var row in LinearToolList.Load())
         {
-            var catalog = new AppCatalog();
-            keys = catalog.LoadScaffoldingProperties();
-            values = PropertyValues(keys, catalog.LoadScaffoldBag());
-        }
-        catch (Exception error) when (TemplateCatalogFault(error))
-        {
-            keys = Array.Empty<PropertyKey>();
-            values = new Dictionary<string, string>(StringComparer.Ordinal);
-            refusal = error.Message;
+            if (!string.Equals(row.Id, ToolTemplate.LinearDefaultId, StringComparison.Ordinal))
+                continue;
+
+            tool = row;
+            break;
         }
 
-        if (!FormOpener.Show(
-                this,
-                FormOpen.DefaultTool,
-                FormOrder(keys),
-                values,
-                refusal,
-                toolId: ToolTemplate.LinearDefaultId))
+        if (tool is null)
+            return;
+
+        var values = ShowToolForm(tool, FormOpen.DefaultTool);
+        if (values is null)
             return;
 
         var item = CustomTemplateTab();

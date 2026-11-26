@@ -1,4 +1,4 @@
-Last completed: One write path for ToolBag Formula. The form and the Advanced grid both use UpdateToolBagFormula. WriteToolBagRow and its dead helpers are deleted.
+Last completed: The Templates Linear button opens the default tool in the Advanced tab the same way a Templates row does. Reuse ShowToolForm. Do not add a new flag.
 Next allowed: wait for Jim
-Files: src/Workbench.Data/AppCatalog.ToolBag.cs, src/Workbench.Data/AppCatalog.Property.cs, src/Workbench.Editor/Properties/FormDialog.xaml.cs, .ai/STATUS.md, .ai/HANDOFF.md, files.csv
+Files: src/Workbench.Editor/MainWindow.Templates.cs, src/Workbench.Editor/MainWindow.Properties.cs, src/Workbench.Data/AppCatalog.Scaffold.cs, .ai/STATUS.md, .ai/HANDOFF.md, files.csv
 Deviation: none

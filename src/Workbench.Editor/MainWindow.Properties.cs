@@ -398,22 +398,6 @@ public partial class MainWindow
         return ordered;
     }
 
-    private static Dictionary<string, string> PropertyValues(
-        IReadOnlyList<PropertyKey> keys,
-        IReadOnlyDictionary<string, AppCatalog.ScaffoldBag> bag)
-    {
-        var values = new Dictionary<string, string>(StringComparer.Ordinal);
-        foreach (var key in keys)
-        {
-            if (bag.TryGetValue(key.Key, out var row))
-                values[key.Key] = row.Value;
-            else
-                values[key.Key] = "";
-        }
-
-        return values;
-    }
-
     private bool IsPropertyTab(object? item)
     {
         return ReferenceEquals(item, AdvancedRibbonTab)
