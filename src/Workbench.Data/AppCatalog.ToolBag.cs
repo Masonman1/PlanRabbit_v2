@@ -92,6 +92,45 @@ public partial class AppCatalog
         return ReadBag(connection, toolId);
     }
 
+    public int UpdateToolBagFormula(string toolId, string label, string formula)
+    {
+        if (string.IsNullOrEmpty(toolId) || string.IsNullOrEmpty(label))
+            return 0;
+
+        using var connection = Open();
+        if (!CustomTool(connection, null, toolId))
+            return 0;
+
+        return connection.Execute(
+            """
+            UPDATE ToolBag
+            SET Formula = @Formula
+            WHERE ToolId = @ToolId AND Label = @Label
+            """,
+            new
+            {
+                ToolId = toolId,
+                Label = label,
+                Formula = formula ?? ""
+            });
+    }
+
+    public string ReadToolBagFormula(string toolId, string label)
+    {
+        if (string.IsNullOrEmpty(toolId) || string.IsNullOrEmpty(label))
+            return "";
+
+        using var connection = Open();
+        var formula = connection.ExecuteScalar<string>(
+            """
+            SELECT Formula
+            FROM ToolBag
+            WHERE ToolId = @ToolId AND Label = @Label
+            """,
+            new { ToolId = toolId, Label = label });
+        return formula ?? "";
+    }
+
     private static List<PropertyRecord> ReadBag(SqliteConnection connection, string toolId)
     {
         var rows = connection.Query<PropertyStored>(

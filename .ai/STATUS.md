@@ -1,4 +1,4 @@
-Last completed: Rebuild the Advanced tab with a plain SfDataGrid bound to the open instance's GeometryBag. On cell end, direct UPDATE of Value. Re-read the row. Survives restart. Same pattern as the Developer grid. No in-memory bag.
+Last completed: Every item on the Templates tab opens in the Advanced tab for editing. Form-first. Reuse the existing Advanced grid load and write path. Default tool loads its DefaultProperty rows. Custom tool loads its ToolBag rows. On cell end, direct UPDATE to the correct table. Survives restart. No second grid. No second write path. No in-memory bag.
 Next allowed: wait for Jim
-Files: src/Workbench.Editor/Properties/AdvancedTree.xaml, src/Workbench.Editor/Properties/AdvancedTree.xaml.cs, src/Workbench.Editor/MainWindow.Properties.cs, src/Workbench.Data/GeometryStore.WriteInstance.cs, src/Workbench.Editor/Properties/FormDialog.xaml.cs, src/Workbench.Editor/Properties/FormOpener.cs, src/Workbench.Editor/Properties/FormulaEvaluator.cs, .ai/STATUS.md, .ai/HANDOFF.md, files.csv
+Files: src/Workbench.Editor/Properties/AdvancedTree.xaml.cs, src/Workbench.Editor/MainWindow.Templates.cs, src/Workbench.Editor/MainWindow.Properties.cs, src/Workbench.Data/AppCatalog.ToolBag.cs, src/Workbench.Data/AppCatalog.Property.cs, .ai/STATUS.md, .ai/HANDOFF.md, files.csv
 Deviation: none

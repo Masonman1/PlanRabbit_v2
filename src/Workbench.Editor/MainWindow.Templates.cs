@@ -22,6 +22,10 @@ public partial class MainWindow
 
     private bool _showDefaultsReady;
 
+    private bool _templateAdvanced;
+
+    internal bool TemplateAdvancedOpen => _templateAdvanced;
+
     private void TemplatesRibbonChanged(object sender, SelectionChangedEventArgs e)
     {
         if (!ReferenceEquals(e.OriginalSource, EditorRibbon))
@@ -841,7 +845,18 @@ public partial class MainWindow
             refusal = error.Message;
         }
 
-        if (!FormOpener.Show(this, open, FormOrder(keys), values, refusal, toolId: tool.Id))
+        _templateAdvanced = true;
+        bool accepted;
+        try
+        {
+            accepted = FormOpener.Show(this, open, FormOrder(keys), values, refusal, toolId: tool.Id);
+        }
+        finally
+        {
+            _templateAdvanced = false;
+        }
+
+        if (!accepted)
             return null;
 
         return values;

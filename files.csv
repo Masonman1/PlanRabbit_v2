@@ -8,7 +8,7 @@ src/Workbench.Data/AppCatalog.Playground.cs,91,2565,Playground,,1,AppCatalog
 src/Workbench.Data/AppCatalog.Project.cs,29,751,ProjectTemplate,ProjectTemplate and ProjectTemplatePrice; New Job copies once; save pushes missing keys only,1,AppCatalog
 src/Workbench.Data/AppCatalog.Property.cs,642,19895,Property,,1,AppCatalog
 src/Workbench.Data/AppCatalog.Scaffold.cs,248,7605,PropertyKey,Seeds the five scaffolding property keys when missing,1,AppCatalog
-src/Workbench.Data/AppCatalog.ToolBag.cs,278,8565,ToolBag,,1,AppCatalog
+src/Workbench.Data/AppCatalog.ToolBag.cs,317,9695,ToolBag,,1,AppCatalog
 src/Workbench.Data/AppCatalog.cs,414,12851,Templates tab persistence,,1,AppCatalog
 src/Workbench.Data/AppPreference.Invert.cs,22,389,Invert preference,,1,
 src/Workbench.Data/AppPreference.Snap.cs,22,402,Preference,Snap on/off is a Preference key; missing or non-zero means on,1,
@@ -158,7 +158,7 @@ src/Workbench.Editor/MainWindow.Tabs.Load.cs,183,5285,,Page show loads the raw 8
 src/Workbench.Editor/MainWindow.Tabs.New.cs,39,969,,,1,MainWindow
 src/Workbench.Editor/MainWindow.Tabs.Paste.cs,82,2470,paste between sheets,,1,MainWindow
 src/Workbench.Editor/MainWindow.Tabs.cs,447,11917,,,1,MainWindow
-src/Workbench.Editor/MainWindow.Templates.cs,951,26614,Templates workspace,,1,MainWindow
+src/Workbench.Editor/MainWindow.Templates.cs,966,26911,Templates workspace,,1,MainWindow
 src/Workbench.Editor/MainWindow.xaml,496,26601,Editor window shell,Remove the Page Groups dialog and its menu item. The tree is the only tool.,1,MainWindow
 src/Workbench.Editor/MainWindow.xaml.cs,191,5027,,,1,MainWindow
 src/Workbench.Editor/Ortho/SheetView.Ortho.cs,83,2277,GeometryDraft,Ortho locks the rubber-band to 90 degrees and any checked extra angles,1,SheetView
@@ -209,7 +209,7 @@ src/Workbench.Editor/Paste/SheetView.PasteLoop.cs,41,1024,PasteLoop,,1,SheetView
 src/Workbench.Editor/PlaygroundView.xaml,24,1273,Playground,,1,
 src/Workbench.Editor/PlaygroundView.xaml.cs,106,2980,Playground,,1,
 src/Workbench.Editor/Properties/AdvancedTree.xaml,22,1183,Advanced tree,,1,
-src/Workbench.Editor/Properties/AdvancedTree.xaml.cs,160,4760,Advanced tree,,1,
+src/Workbench.Editor/Properties/AdvancedTree.xaml.cs,327,9819,Advanced tree,,1,
 src/Workbench.Editor/Properties/ColorDialog.cs,53,1689,Windows color dialog,,1,
 src/Workbench.Editor/Properties/DeveloperView.xaml,60,3220,Developer,,1,
 src/Workbench.Editor/Properties/DeveloperView.xaml.cs,233,7157,Developer,Lists the eight property layers,1,
