@@ -10,7 +10,7 @@ namespace Workbench.Editor;
 
 public partial class DeveloperView : UserControl
 {
-    private PropertyRecord? _row;
+    private DeveloperRow? _row;
 
     private string _column = "";
 
@@ -32,15 +32,23 @@ public partial class DeveloperView : UserControl
 
     private void LoadRows()
     {
-        DeveloperGrid.ItemsSource = new ObservableCollection<PropertyRecord>(new AppCatalog().ReadDefaultProperties());
+        var rows = new ObservableCollection<DeveloperRow>();
+        foreach (var record in new AppCatalog().ReadDefaultProperties())
+        {
+            var row = new DeveloperRow();
+            ApplyStored(row, record);
+            rows.Add(row);
+        }
+
+        DeveloperGrid.ItemsSource = rows;
     }
 
     private void CellBegin(object sender, CurrentCellBeginEditEventArgs e)
     {
-        _row = DeveloperGrid.GetRecordAtRowIndex(e.RowColumnIndex.RowIndex) as PropertyRecord;
+        _row = DeveloperGrid.GetRecordAtRowIndex(e.RowColumnIndex.RowIndex) as DeveloperRow;
         _column = e.Column?.MappingName ?? "";
         _typed = null;
-        _origin = _row is null ? "" : Read(_row, _column);
+        _origin = _row is null ? "" : _row.Formula ?? "";
     }
 
     private void CellValidating(object? sender, CurrentCellValidatingEventArgs e)
@@ -48,16 +56,11 @@ public partial class DeveloperView : UserControl
         _typed = e.NewValue?.ToString() ?? "";
         if (_column.Length == 0)
             _column = e.Column?.MappingName ?? "";
-
-        if (_column == "Locked")
-            e.NewValue = LockedText(_typed) ? "True" : "False";
-        else if (_column is "Input" or "OrderIndex" && !WholeNumber(_typed, out _))
-            e.NewValue = _origin;
     }
 
     private void CellEnd(object sender, CurrentCellEndEditEventArgs e)
     {
-        var row = _row ?? DeveloperGrid.GetRecordAtRowIndex(e.RowColumnIndex.RowIndex) as PropertyRecord;
+        var row = _row ?? DeveloperGrid.GetRecordAtRowIndex(e.RowColumnIndex.RowIndex) as DeveloperRow;
         var column = _column;
         var text = _typed;
         var origin = _origin;
@@ -66,18 +69,15 @@ public partial class DeveloperView : UserControl
         _column = "";
         _typed = null;
         _origin = "";
-        if (row is null || column.Length == 0 || text is null)
-            return;
-
-        if (!Editable(column))
+        if (row is null || column != "Formula" || text is null)
             return;
 
         if (string.Equals(text, origin, StringComparison.Ordinal))
             return;
 
-        if (!Apply(row, column, text))
+        if (row.Group.Length == 0 || row.Name.Length == 0)
         {
-            Restore(row, column, origin, rowIndex, column + " must be a number.");
+            Restore(row, origin, rowIndex, "The value was not saved.");
             return;
         }
 
@@ -85,22 +85,29 @@ public partial class DeveloperView : UserControl
         int written;
         try
         {
-            written = catalog.WriteDefaultProperty(row, column);
+            written = catalog.WriteDefaultProperty(
+                new PropertyRecord
+                {
+                    Group = row.Group,
+                    Label = row.Name,
+                    Formula = text
+                },
+                "Formula");
         }
         catch (Exception error)
         {
             var message = string.IsNullOrEmpty(error.Message) ? "The value was not saved." : error.Message;
-            Restore(row, column, origin, rowIndex, message);
+            Restore(row, origin, rowIndex, message);
             return;
         }
 
         if (written == 0)
         {
-            Restore(row, column, origin, rowIndex, "The value was not saved.");
+            Restore(row, origin, rowIndex, "The value was not saved.");
             return;
         }
 
-        var stored = catalog.ReadDefaultProperty(row.Group, row.Label);
+        var stored = catalog.ReadDefaultProperty(row.Group, row.Name);
         if (stored is null)
             return;
 
@@ -108,9 +115,9 @@ public partial class DeveloperView : UserControl
         DeveloperGrid.UpdateDataRow(rowIndex);
     }
 
-    private void Restore(PropertyRecord row, string column, string origin, int rowIndex, string message)
+    private void Restore(DeveloperRow row, string origin, int rowIndex, string message)
     {
-        Apply(row, column, origin);
+        row.Formula = origin;
         DeveloperGrid.UpdateDataRow(rowIndex);
         var owner = Window.GetWindow(this);
         if (owner is null)
@@ -119,104 +126,15 @@ public partial class DeveloperView : UserControl
             MessageBox.Show(owner, message, "Developer", MessageBoxButton.OK, MessageBoxImage.Warning);
     }
 
-    private static bool Editable(string column)
+    private static void ApplyStored(DeveloperRow row, PropertyRecord stored)
     {
-        return column is "ValueType"
-            or "Formula"
-            or "Input"
-            or "InputCondition"
-            or "Units"
-            or "OrderIndex"
-            or "FormPlacement"
-            or "Locked"
-            or "AdvancedGroup";
-    }
-
-    private static string Read(PropertyRecord row, string column)
-    {
-        return column switch
-        {
-            "ValueType" => row.ValueType,
-            "Formula" => row.Formula,
-            "Input" => row.Input.ToString(CultureInfo.InvariantCulture),
-            "InputCondition" => row.InputCondition,
-            "Units" => row.Units,
-            "OrderIndex" => row.OrderIndex.ToString(CultureInfo.InvariantCulture),
-            "FormPlacement" => row.FormPlacement,
-            "Locked" => row.Locked ? "True" : "False",
-            "AdvancedGroup" => row.AdvancedGroup,
-            _ => ""
-        };
-    }
-
-    private static bool Apply(PropertyRecord row, string column, string text)
-    {
-        switch (column)
-        {
-            case "ValueType":
-                row.ValueType = text;
-                return true;
-            case "Formula":
-                row.Formula = text;
-                return true;
-            case "Input":
-                if (!WholeNumber(text, out var input))
-                    return false;
-
-                row.Input = input;
-                return true;
-            case "InputCondition":
-                row.InputCondition = text;
-                return true;
-            case "Units":
-                row.Units = text;
-                return true;
-            case "OrderIndex":
-                if (!WholeNumber(text, out var order))
-                    return false;
-
-                row.OrderIndex = order;
-                return true;
-            case "FormPlacement":
-                row.FormPlacement = text;
-                return true;
-            case "Locked":
-                row.Locked = LockedText(text);
-                return true;
-            case "AdvancedGroup":
-                row.AdvancedGroup = text;
-                return true;
-            default:
-                return false;
-        }
-    }
-
-    private static bool WholeNumber(string text, out int number)
-    {
-        return int.TryParse((text ?? "").Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out number);
-    }
-
-    private static bool LockedText(string text)
-    {
-        var token = (text ?? "").Trim();
-        return token.Equals("1", StringComparison.OrdinalIgnoreCase)
-            || token.Equals("true", StringComparison.OrdinalIgnoreCase)
-            || token.Equals("yes", StringComparison.OrdinalIgnoreCase);
-    }
-
-    private static void ApplyStored(PropertyRecord row, PropertyRecord stored)
-    {
-        row.Group = stored.Group;
-        row.AdvancedGroup = stored.AdvancedGroup;
-        row.Label = stored.Label;
-        row.ValueType = stored.ValueType;
-        row.Formula = stored.Formula;
-        row.Input = stored.Input;
-        row.InputCondition = stored.InputCondition;
-        row.Units = stored.Units;
-        row.OrderIndex = stored.OrderIndex;
-        row.FormPlacement = stored.FormPlacement;
-        row.Locked = stored.Locked;
+        row.Group = stored.Group ?? "";
+        row.Name = stored.Label ?? "";
+        row.Formula = stored.Formula ?? "";
+        row.OutputUnits = stored.Units ?? "";
+        row.Lock = stored.Locked ? "True" : "False";
+        row.Lightbulb = stored.Input.ToString(CultureInfo.InvariantCulture);
+        row.AdvancedGroup = stored.AdvancedGroup ?? "";
     }
 
     private void AddLayerPropertyClick(object sender, RoutedEventArgs e)
@@ -229,5 +147,26 @@ public partial class DeveloperView : UserControl
 
     private void ImportLayerPropertiesClick(object sender, RoutedEventArgs e)
     {
+    }
+
+    private sealed class DeveloperRow
+    {
+        public string Group { get; set; } = "";
+
+        public string Name { get; set; } = "";
+
+        public string Formula { get; set; } = "";
+
+        public string InputUnits { get; set; } = "";
+
+        public string Result { get; set; } = "";
+
+        public string OutputUnits { get; set; } = "";
+
+        public string Lock { get; set; } = "";
+
+        public string Lightbulb { get; set; } = "";
+
+        public string AdvancedGroup { get; set; } = "";
     }
 }

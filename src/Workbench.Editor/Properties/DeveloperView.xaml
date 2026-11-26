@@ -40,27 +40,29 @@
                 <syncfusion:GridTextColumn HeaderText="Group"
                                            MappingName="Group"
                                            AllowEditing="False" />
-                <syncfusion:GridTextColumn HeaderText="Label"
-                                           MappingName="Label"
+                <syncfusion:GridTextColumn HeaderText="Name"
+                                           MappingName="Name"
                                            AllowEditing="False" />
-                <syncfusion:GridTextColumn HeaderText="ValueType"
-                                           MappingName="ValueType" />
                 <syncfusion:GridTextColumn HeaderText="Formula"
                                            MappingName="Formula" />
-                <syncfusion:GridTextColumn HeaderText="Input"
-                                           MappingName="Input" />
-                <syncfusion:GridTextColumn HeaderText="InputCondition"
-                                           MappingName="InputCondition" />
-                <syncfusion:GridTextColumn HeaderText="Units"
-                                           MappingName="Units" />
-                <syncfusion:GridTextColumn HeaderText="OrderIndex"
-                                           MappingName="OrderIndex" />
-                <syncfusion:GridTextColumn HeaderText="FormPlacement"
-                                           MappingName="FormPlacement" />
-                <syncfusion:GridTextColumn HeaderText="Locked"
-                                           MappingName="Locked" />
+                <syncfusion:GridTextColumn HeaderText="Input Units"
+                                           MappingName="InputUnits"
+                                           AllowEditing="False" />
+                <syncfusion:GridTextColumn HeaderText="Result"
+                                           MappingName="Result"
+                                           AllowEditing="False" />
+                <syncfusion:GridTextColumn HeaderText="Output Units"
+                                           MappingName="OutputUnits"
+                                           AllowEditing="False" />
+                <syncfusion:GridTextColumn HeaderText="Lock"
+                                           MappingName="Lock"
+                                           AllowEditing="False" />
+                <syncfusion:GridTextColumn HeaderText="Lightbulb"
+                                           MappingName="Lightbulb"
+                                           AllowEditing="False" />
                 <syncfusion:GridTextColumn HeaderText="AdvancedGroup"
-                                           MappingName="AdvancedGroup" />
+                                           MappingName="AdvancedGroup"
+                                           AllowEditing="False" />
             </syncfusion:SfDataGrid.Columns>
         </syncfusion:SfDataGrid>
     </Grid>

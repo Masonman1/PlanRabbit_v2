@@ -1,4 +1,4 @@
 # State
 
-- Last completed: Advanced grid shows PlanSwift columns and visual group headers by AdvancedGroup
+- Last completed: Developer grid shows PlanSwift columns (with Group) and visual group headers by Group
 - Next allowed change: wait for Jim

@@ -1,4 +1,4 @@
-Last completed: Advanced grid shows PlanSwift columns and visual group headers by AdvancedGroup
+Last completed: Developer grid shows PlanSwift columns (with Group) and visual group headers by Group
 Next allowed: wait for Jim
-Files: src/Workbench.Editor/Properties/AdvancedTree.xaml, src/Workbench.Editor/Properties/AdvancedTree.xaml.cs, files.json, .ai/STATUS.md, .ai/HANDOFF.md, .ai/STATE.md
+Files: src/Workbench.Editor/Properties/DeveloperView.xaml, src/Workbench.Editor/Properties/DeveloperView.xaml.cs, files.json, .ai/STATUS.md, .ai/HANDOFF.md, .ai/STATE.md
 Deviation: none

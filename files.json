@@ -1,8 +1,8 @@
 {
   "summary": {
-    "generated": "2026-11-26T21:36:13Z",
+    "generated": "2026-11-26T21:55:01Z",
     "totalFiles": 289,
-    "totalLines": 38249,
+    "totalLines": 38190,
     "concernsOver1": [
       "src/Workbench.Data/JobStore.Open.cs",
       "src/Workbench.Data/PageStore.Rename.cs",
@@ -1940,8 +1940,8 @@
     },
     {
       "path": "src/Workbench.Editor/Properties/DeveloperView.xaml",
-      "lines": 67,
-      "size": 3642,
+      "lines": 69,
+      "size": 3746,
       "owns": "Developer",
       "job": "",
       "concerns": 1,
@@ -1949,8 +1949,8 @@
     },
     {
       "path": "src/Workbench.Editor/Properties/DeveloperView.xaml.cs",
-      "lines": 233,
-      "size": 7157,
+      "lines": 172,
+      "size": 4951,
       "owns": "Developer",
       "job": "Lists the eight property layers",
       "concerns": 1,
