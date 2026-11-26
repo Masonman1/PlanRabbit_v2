@@ -37,10 +37,6 @@ public partial class MainWindow
 
     private bool _propertiesHooked;
 
-    private bool _formBagHeld;
-
-    private FormBagKind _heldFormKind;
-
     private FormBag? _openFormBag;
 
     private FormDialog? _openForm;
@@ -280,25 +276,6 @@ public partial class MainWindow
         AdvancedRibbonTab.Visibility = Visibility.Visible;
         FormBuilderRibbonTab.Visibility = Visibility.Visible;
         DeveloperRibbonTab.Visibility = Visibility.Visible;
-    }
-
-    internal void HoldFormBag(FormBagKind kind)
-    {
-        _formBagHeld = true;
-        _heldFormKind = kind;
-    }
-
-    internal bool TakeFormBag(out FormBagKind kind)
-    {
-        kind = _heldFormKind;
-        var held = _formBagHeld;
-        _formBagHeld = false;
-        return held;
-    }
-
-    internal void ClearFormBag()
-    {
-        _formBagHeld = false;
     }
 
     internal void OpenAdvanced(FormBag bag)

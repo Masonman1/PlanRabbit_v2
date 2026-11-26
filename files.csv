@@ -150,7 +150,7 @@ src/Workbench.Editor/MainWindow.PageTree.Search.cs,54,1318,Page tree search,,1,M
 src/Workbench.Editor/MainWindow.PageTree.Select.cs,301,7891,,,2,MainWindow
 src/Workbench.Editor/MainWindow.PageTree.TabView.cs,326,9242,,,1,MainWindow
 src/Workbench.Editor/MainWindow.PageTree.cs,81,1796,Page,Split MainWindow.PageTree.cs by concern. No behavior changes.,1,MainWindow
-src/Workbench.Editor/MainWindow.Properties.cs,598,17036,Properties,Shows and hides Advanced and Form builder and restores the previous ribbon tab,2,MainWindow
+src/Workbench.Editor/MainWindow.Properties.cs,575,16589,Properties,Shows and hides Advanced and Form builder and restores the previous ribbon tab,2,MainWindow
 src/Workbench.Editor/MainWindow.StatusBar.cs,143,4529,Job,OK closes New Job after the folder is created.,1,MainWindow
 src/Workbench.Editor/MainWindow.Summary.cs,214,6383,Summary list,,1,MainWindow
 src/Workbench.Editor/MainWindow.Tabs.Drag.cs,215,5975,sheet-tab reorder,,1,MainWindow
