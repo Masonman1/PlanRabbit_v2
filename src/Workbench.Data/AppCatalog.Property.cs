@@ -177,7 +177,7 @@ public partial class AppCatalog
         return row is null ? null : MapProperty(row);
     }
 
-    public void WriteDefaultProperty(PropertyRecord row, string column)
+    public int WriteDefaultProperty(PropertyRecord row, string column)
     {
         if (row is null)
             throw new ArgumentNullException(nameof(row));
@@ -186,70 +186,63 @@ public partial class AppCatalog
         switch (column)
         {
             case "ValueType":
-                connection.Execute(
+                return connection.Execute(
                     """
                     UPDATE DefaultProperty
                     SET ValueType = @ValueType
                     WHERE "Group"=@Group AND Label=@Label
                     """,
                     row);
-                return;
             case "Formula":
-                connection.Execute(
+                return connection.Execute(
                     """
                     UPDATE DefaultProperty
                     SET Formula = @Formula
                     WHERE "Group"=@Group AND Label=@Label
                     """,
                     row);
-                return;
             case "Input":
-                connection.Execute(
+                return connection.Execute(
                     """
                     UPDATE DefaultProperty
                     SET Input = @Input
                     WHERE "Group"=@Group AND Label=@Label
                     """,
                     row);
-                return;
             case "InputCondition":
-                connection.Execute(
+                return connection.Execute(
                     """
                     UPDATE DefaultProperty
                     SET InputCondition = @InputCondition
                     WHERE "Group"=@Group AND Label=@Label
                     """,
                     row);
-                return;
             case "Units":
-                connection.Execute(
+                return connection.Execute(
                     """
                     UPDATE DefaultProperty
                     SET Units = @Units
                     WHERE "Group"=@Group AND Label=@Label
                     """,
                     row);
-                return;
             case "OrderIndex":
-                connection.Execute(
+                return connection.Execute(
                     """
                     UPDATE DefaultProperty
                     SET OrderIndex = @OrderIndex
                     WHERE "Group"=@Group AND Label=@Label
                     """,
                     row);
-                return;
             case "FormPlacement":
-                connection.Execute(
+                return connection.Execute(
                     """
                     UPDATE DefaultProperty
                     SET FormPlacement = @FormPlacement
                     WHERE "Group"=@Group AND Label=@Label
                     """,
                     row);
-                return;
             case "Locked":
-                connection.Execute(
+                return connection.Execute(
                     """
                     UPDATE DefaultProperty
                     SET Locked = @Locked
@@ -261,16 +254,16 @@ public partial class AppCatalog
                         row.Label,
                         Locked = row.Locked ? 1 : 0
                     });
-                return;
             case "AdvancedGroup":
-                connection.Execute(
+                return connection.Execute(
                     """
                     UPDATE DefaultProperty
                     SET AdvancedGroup = @AdvancedGroup
                     WHERE "Group"=@Group AND Label=@Label
                     """,
                     row);
-                return;
+            default:
+                return 0;
         }
     }
 

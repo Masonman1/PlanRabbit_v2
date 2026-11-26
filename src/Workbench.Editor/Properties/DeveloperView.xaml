@@ -27,6 +27,7 @@
                                ColumnSizer="Star"
                                SelectionMode="Single"
                                SelectionUnit="Cell"
+                               CurrentCellBeginEdit="CellBegin"
                                CurrentCellEndEdit="CellEnd">
             <syncfusion:SfDataGrid.Columns>
                 <syncfusion:GridTextColumn HeaderText="Group"
