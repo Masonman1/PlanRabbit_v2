@@ -6,9 +6,9 @@ src/Workbench.Data/AppCatalog.Keys.cs,57,1644,PropertyKey,PropertyKey and Defini
 src/Workbench.Data/AppCatalog.Open.cs,102,3660,Store,Default store is %LocalAppData%\PlanRabbit\Jobs; created on catalog open; cannot be removed,1,AppCatalog
 src/Workbench.Data/AppCatalog.Playground.cs,91,2565,Playground,,1,AppCatalog
 src/Workbench.Data/AppCatalog.Project.cs,29,751,ProjectTemplate,ProjectTemplate and ProjectTemplatePrice; New Job copies once; save pushes missing keys only,1,AppCatalog
-src/Workbench.Data/AppCatalog.Property.cs,642,19895,Property,,1,AppCatalog
+src/Workbench.Data/AppCatalog.Property.cs,579,17730,Property,,1,AppCatalog
 src/Workbench.Data/AppCatalog.Scaffold.cs,248,7605,PropertyKey,Seeds the five scaffolding property keys when missing,1,AppCatalog
-src/Workbench.Data/AppCatalog.ToolBag.cs,317,9695,ToolBag,,1,AppCatalog
+src/Workbench.Data/AppCatalog.ToolBag.cs,178,5248,ToolBag,,1,AppCatalog
 src/Workbench.Data/AppCatalog.cs,414,12851,Templates tab persistence,,1,AppCatalog
 src/Workbench.Data/AppPreference.Invert.cs,22,389,Invert preference,,1,
 src/Workbench.Data/AppPreference.Snap.cs,22,402,Preference,Snap on/off is a Preference key; missing or non-zero means on,1,
@@ -216,7 +216,7 @@ src/Workbench.Editor/Properties/DeveloperView.xaml.cs,233,7157,Developer,Lists t
 src/Workbench.Editor/Properties/FormBuilderView.xaml,64,3158,Form builder,,1,
 src/Workbench.Editor/Properties/FormBuilderView.xaml.cs,473,12737,Form builder,Orders the five scaffolding properties,1,
 src/Workbench.Editor/Properties/FormDialog.xaml,24,826,Form,,1,
-src/Workbench.Editor/Properties/FormDialog.xaml.cs,567,17011,Form,Edits the five scaffolding properties,1,
+src/Workbench.Editor/Properties/FormDialog.xaml.cs,554,16528,Form,Edits the five scaffolding properties,1,
 src/Workbench.Editor/Properties/FormFields.Bool.cs,31,739,Bool field,,1,
 src/Workbench.Editor/Properties/FormFields.Color.cs,34,829,Color field,,1,
 src/Workbench.Editor/Properties/FormFields.Line.cs,14,238,Line field,,1,

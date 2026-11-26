@@ -319,62 +319,6 @@ public partial class AppCatalog
         return records;
     }
 
-
-    public static string ReplacePropertyLabel(string expression, string oldName, string newName)
-    {
-        var builder = new System.Text.StringBuilder(expression.Length);
-        var cursor = 0;
-        while (cursor < expression.Length)
-        {
-            var found = expression.IndexOf(oldName, cursor, StringComparison.Ordinal);
-            if (found < 0)
-            {
-                builder.Append(expression, cursor, expression.Length - cursor);
-                break;
-            }
-
-            var before = found == 0 ? '\0' : expression[found - 1];
-            var afterAt = found + oldName.Length;
-            var after = afterAt >= expression.Length ? '\0' : expression[afterAt];
-            if (IsNamePart(before) || before == '!' || IsNamePart(after) || InsideLabel(expression, found))
-            {
-                builder.Append(expression, cursor, found - cursor + 1);
-                cursor = found + 1;
-                continue;
-            }
-
-            builder.Append(expression, cursor, found - cursor);
-            builder.Append(newName);
-            cursor = afterAt;
-        }
-
-        return builder.ToString();
-
-        bool InsideLabel(string text, int found)
-        {
-            var window = found + newName.Length - 1;
-            if (window >= text.Length)
-                window = text.Length - 1;
-
-            if (window < 0)
-                return false;
-
-            var cover = text.LastIndexOf(newName, window, StringComparison.Ordinal);
-            if (cover < 0 || cover > found || cover + newName.Length < found + oldName.Length)
-                return false;
-
-            var head = cover == 0 ? '\0' : text[cover - 1];
-            var tailAt = cover + newName.Length;
-            var tail = tailAt >= text.Length ? '\0' : text[tailAt];
-            return !IsNamePart(head) && head != '!' && !IsNamePart(tail);
-        }
-
-        static bool IsNamePart(char letter)
-        {
-            return letter == '_' || char.IsLetter(letter) || char.IsDigit(letter);
-        }
-    }
-
     private static bool ReplaceDefaultRows(SqliteConnection connection, SqliteTransaction transaction)
     {
         var path = FindDefaultPropertiesCsv();
@@ -628,13 +572,6 @@ public partial class AppCatalog
         public long OrderIndex { get; set; }
 
         public string? FormPlacement { get; set; }
-
-        public long Locked { get; set; }
-    }
-
-    private sealed class PropertyLock
-    {
-        public string? Label { get; set; }
 
         public long Locked { get; set; }
     }

@@ -20,12 +20,7 @@ internal enum FormBagKind
 
 internal sealed class FormBag
 {
-    public FormBagKind? Kind { get; init; }
-
     public IReadOnlyList<PropertyKey> Keys { get; init; } = Array.Empty<PropertyKey>();
-
-    public IReadOnlyDictionary<string, string> Values { get; init; } =
-        new Dictionary<string, string>(StringComparer.Ordinal);
 }
 
 public partial class FormDialog : Window
@@ -320,16 +315,9 @@ public partial class FormDialog : Window
         if (Owner is not MainWindow window)
             return;
 
-        var shown = new Dictionary<string, string>(StringComparer.Ordinal);
-        foreach (var pair in _values)
-            shown[pair.Key] = pair.Value ?? "";
-
-        shown[AppCatalog.ScaffoldTakeoff] = _quantity;
         window.OpenAdvanced(new FormBag
         {
-            Kind = _kind,
-            Keys = _keys,
-            Values = shown
+            Keys = _keys
         });
         DropBehind(window);
     }
@@ -380,8 +368,7 @@ public partial class FormDialog : Window
                 if (string.Equals(text ?? "", row.Formula ?? "", StringComparison.Ordinal))
                     continue;
 
-                row.Formula = text ?? "";
-                catalog.WriteToolBagRow(_toolId, row.Label, row);
+                catalog.UpdateToolBagFormula(_toolId, row.Label, text ?? "");
             }
         }
         catch (Exception error) when (error is InvalidOperationException
