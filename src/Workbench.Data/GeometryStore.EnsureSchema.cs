@@ -108,13 +108,21 @@ public partial class GeometryStore
                 Type TEXT NOT NULL
             )
             """);
+        if (JobSqlite.TableExists(connection, "GeometryBag") && !BagReady(connection))
+            connection.Execute("DROP TABLE GeometryBag");
+
         connection.Execute(
             """
             CREATE TABLE IF NOT EXISTS GeometryBag (
                 InstanceId TEXT NOT NULL,
-                PropertyKey TEXT NOT NULL,
-                Value TEXT NOT NULL,
-                PRIMARY KEY (InstanceId, PropertyKey),
+                Label TEXT NOT NULL,
+                Formula TEXT NOT NULL,
+                InputUnits TEXT NOT NULL DEFAULT '',
+                Units TEXT NOT NULL,
+                Locked INTEGER NOT NULL,
+                Input INTEGER NOT NULL,
+                AdvancedGroup TEXT NOT NULL DEFAULT '',
+                PRIMARY KEY (InstanceId, Label),
                 FOREIGN KEY (InstanceId) REFERENCES GeometryInstance(Id) ON DELETE CASCADE
             )
             """);
@@ -195,9 +203,42 @@ public partial class GeometryStore
         JobSqlite.RequireColumns(connection, null, "OpenTab", "Ordinal", "PageId", "Active");
         JobSqlite.RequireColumns(connection, null, "OpenTabExpand", "Ordinal", "FolderId");
         JobSqlite.RequireColumns(connection, null, "GeometryInstance", "Id", "ToolId", "Type");
-        JobSqlite.RequireColumns(connection, null, "GeometryBag", "InstanceId", "PropertyKey", "Value");
+        JobSqlite.RequireColumns(
+            connection,
+            null,
+            "GeometryBag",
+            "InstanceId",
+            "Label",
+            "Formula",
+            "InputUnits",
+            "Units",
+            "Locked",
+            "Input",
+            "AdvancedGroup");
         JobSqlite.RequireColumns(connection, null, "GeometrySection", "Id", "InstanceId", "PageId", "Length", "Closed");
         JobSqlite.RequireColumns(connection, null, "GeometryPoint", "SectionId", "Ordinal", "X", "Y");
         JobSqlite.RequireColumns(connection, null, "GeometryEdgeFlag", "SectionId", "Ordinal", "Flag");
+    }
+
+    private static bool BagReady(SqliteConnection connection)
+    {
+        foreach (var column in new[]
+        {
+            "Label",
+            "Formula",
+            "InputUnits",
+            "Units",
+            "Locked",
+            "Input",
+            "AdvancedGroup"
+        })
+        {
+            var present = connection.ExecuteScalar<long>(
+                "SELECT COUNT(*) FROM pragma_table_info('GeometryBag') WHERE name = '" + column + "'");
+            if (present == 0)
+                return false;
+        }
+
+        return true;
     }
 }

@@ -1,8 +1,8 @@
 # HANDOFF
-Last completed: Developer grid unlocks the stored columns and writes them to DefaultProperty
-Files: src/Workbench.Editor/Properties/DeveloperView.xaml, src/Workbench.Editor/Properties/DeveloperView.xaml.cs, src/Workbench.Data/AppCatalog.Property.cs, .ai/HANDOFF.md, .ai/STATE.md, .ai/STATUS.md, files.json
+Last completed: Advanced grid loads and writes the full stored columns from the correct bag
+Files: src/Workbench.Editor/Properties/AdvancedTree.xaml, src/Workbench.Editor/Properties/AdvancedTree.xaml.cs, src/Workbench.Data/AppCatalog.ToolBag.cs, src/Workbench.Data/GeometryStore.WriteInstance.cs, src/Workbench.Data/GeometryStore.EnsureSchema.cs, src/Workbench.Data/PageStore.Delete.cs, .ai/HANDOFF.md, .ai/STATE.md, .ai/STATUS.md, files.json
 Deviation: none
 Notes for next session:
-- Name writes Label, Input Units writes InputUnits, Output Units writes Units, Lock writes Locked, Lightbulb writes Input, and Group writes Group. Result stays read-only.
-- Group is a dropdown of AppCatalog.KnownGroups. !LinearTotal, !PointCount, and !SegmentCount stay read-only.
-- A DefaultProperty table missing Group, AdvancedGroup, or InputUnits is dropped and reseeded on open. ToolBag and GeometryBag write paths were not changed.
+- Name writes Label, Input Units writes InputUnits, Output Units writes Units, Lock writes Locked, Lightbulb writes Input, and AdvancedGroup writes AdvancedGroup. Result stays read-only.
+- A default tool writes DefaultProperty, a custom tool writes ToolBag, and an existing instance writes GeometryBag. !LinearTotal, !PointCount, and !SegmentCount stay read-only.
+- A ToolBag missing AdvancedGroup or InputUnits, and a GeometryBag missing the stored columns, are dropped. Old rows are not copied. Instance Name and Color text stays in Formula.

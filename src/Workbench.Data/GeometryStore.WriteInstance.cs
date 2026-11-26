@@ -43,31 +43,32 @@ public partial class GeometryStore
             ? catalog.ReadToolProperties(instance.ToolId)
             : catalog.ReadTypeProperties(instance.Type);
 
-        var writing = new List<BagWrite>();
         foreach (var row in rows)
         {
             if (row is null)
                 continue;
 
             var label = row.Label ?? "";
-            if (SystemPrimitive(label))
+            if (label.Length == 0 || SystemPrimitive(label))
                 continue;
 
-            writing.Add(new BagWrite { Label = label, Value = row.Formula ?? "" });
-        }
-
-        foreach (var row in writing)
-        {
             connection.Execute(
                 """
-                INSERT INTO GeometryBag (InstanceId, PropertyKey, Value)
-                VALUES (@InstanceId, @PropertyKey, @Value)
+                INSERT INTO GeometryBag (
+                    InstanceId, Label, Formula, InputUnits, Units, Locked, Input, AdvancedGroup)
+                VALUES (
+                    @InstanceId, @Label, @Formula, @InputUnits, @Units, @Locked, @Input, @AdvancedGroup)
                 """,
                 new
                 {
                     InstanceId = instance.Id,
-                    PropertyKey = row.Label,
-                    Value = row.Value
+                    Label = label,
+                    Formula = row.Formula ?? "",
+                    InputUnits = row.InputUnits ?? "",
+                    Units = row.Units ?? "",
+                    Locked = row.Locked ? 1 : 0,
+                    Input = row.Input,
+                    AdvancedGroup = row.AdvancedGroup ?? ""
                 },
                 transaction);
         }
@@ -77,27 +78,64 @@ public partial class GeometryStore
         transaction.Commit();
     }
 
-    public IReadOnlyDictionary<string, string> ReadInstanceBag(string instanceId)
+    public IReadOnlyList<PropertyRecord> ReadInstanceProperties(string instanceId)
     {
-        var pairs = new Dictionary<string, string>(StringComparer.Ordinal);
+        var records = new List<PropertyRecord>();
         if (string.IsNullOrEmpty(instanceId))
-            return pairs;
+            return records;
 
         using var connection = Open();
-        var rows = connection.Query<BagFormula>(
+        var rows = connection.Query<BagStored>(
             """
-            SELECT PropertyKey, Value
+            SELECT Label,
+                   Formula,
+                   InputUnits,
+                   Units,
+                   Locked,
+                   Input,
+                   AdvancedGroup
             FROM GeometryBag
             WHERE InstanceId = @InstanceId
-            ORDER BY PropertyKey
+            ORDER BY Label
             """,
             new { InstanceId = instanceId });
         foreach (var row in rows)
+            records.Add(MapBag(row));
+
+        return records;
+    }
+
+    public PropertyRecord? ReadInstanceProperty(string instanceId, string label)
+    {
+        if (string.IsNullOrEmpty(instanceId) || string.IsNullOrEmpty(label))
+            return null;
+
+        using var connection = Open();
+        var row = connection.QuerySingleOrDefault<BagStored>(
+            """
+            SELECT Label,
+                   Formula,
+                   InputUnits,
+                   Units,
+                   Locked,
+                   Input,
+                   AdvancedGroup
+            FROM GeometryBag
+            WHERE InstanceId = @InstanceId AND Label = @Label
+            """,
+            new { InstanceId = instanceId, Label = label });
+        return row is null ? null : MapBag(row);
+    }
+
+    public IReadOnlyDictionary<string, string> ReadInstanceBag(string instanceId)
+    {
+        var pairs = new Dictionary<string, string>(StringComparer.Ordinal);
+        foreach (var row in ReadInstanceProperties(instanceId))
         {
-            if (string.IsNullOrEmpty(row.PropertyKey))
+            if (string.IsNullOrEmpty(row.Label))
                 continue;
 
-            pairs[row.PropertyKey] = row.Value ?? "";
+            pairs[row.Label] = row.Formula ?? "";
         }
 
         return pairs;
@@ -105,38 +143,119 @@ public partial class GeometryStore
 
     public string ReadBagValue(string instanceId, string key)
     {
-        if (string.IsNullOrEmpty(instanceId) || string.IsNullOrEmpty(key))
-            return "";
-
-        using var connection = Open();
-        var value = connection.ExecuteScalar<string>(
-            """
-            SELECT Value
-            FROM GeometryBag
-            WHERE InstanceId = @InstanceId AND PropertyKey = @Key
-            """,
-            new { InstanceId = instanceId, Key = key });
-        return value ?? "";
+        return ReadInstanceProperty(instanceId, key)?.Formula ?? "";
     }
 
-    public int UpdateBagValue(string instanceId, string propertyKey, string value)
+    public int WriteBagColumn(string instanceId, PropertyRecord row, string column, string? previous = null)
     {
-        if (string.IsNullOrEmpty(instanceId) || string.IsNullOrEmpty(propertyKey))
+        if (string.IsNullOrEmpty(instanceId) || row is null)
+            return 0;
+
+        var key = string.IsNullOrEmpty(previous) ? (row.Label ?? "") : previous;
+        if (key.Length == 0)
             return 0;
 
         using var connection = Open();
-        return connection.Execute(
-            """
-            UPDATE GeometryBag
-            SET Value = @Value
-            WHERE InstanceId = @InstanceId AND PropertyKey = @PropertyKey
-            """,
-            new
-            {
-                InstanceId = instanceId,
-                PropertyKey = propertyKey,
-                Value = value ?? ""
-            });
+        switch (column)
+        {
+            case "Label":
+                var label = (row.Label ?? "").Trim();
+                if (label.Length == 0)
+                    return 0;
+
+                return connection.Execute(
+                    """
+                    UPDATE GeometryBag
+                    SET Label = @Label
+                    WHERE InstanceId = @InstanceId AND Label = @Key
+                    """,
+                    new
+                    {
+                        Label = label,
+                        InstanceId = instanceId,
+                        Key = key
+                    });
+            case "Formula":
+                return connection.Execute(
+                    """
+                    UPDATE GeometryBag
+                    SET Formula = @Formula
+                    WHERE InstanceId = @InstanceId AND Label = @Label
+                    """,
+                    new
+                    {
+                        Formula = row.Formula ?? "",
+                        InstanceId = instanceId,
+                        Label = key
+                    });
+            case "InputUnits":
+                return connection.Execute(
+                    """
+                    UPDATE GeometryBag
+                    SET InputUnits = @InputUnits
+                    WHERE InstanceId = @InstanceId AND Label = @Label
+                    """,
+                    new
+                    {
+                        InputUnits = row.InputUnits ?? "",
+                        InstanceId = instanceId,
+                        Label = key
+                    });
+            case "Units":
+                return connection.Execute(
+                    """
+                    UPDATE GeometryBag
+                    SET Units = @Units
+                    WHERE InstanceId = @InstanceId AND Label = @Label
+                    """,
+                    new
+                    {
+                        Units = row.Units ?? "",
+                        InstanceId = instanceId,
+                        Label = key
+                    });
+            case "Locked":
+                return connection.Execute(
+                    """
+                    UPDATE GeometryBag
+                    SET Locked = @Locked
+                    WHERE InstanceId = @InstanceId AND Label = @Label
+                    """,
+                    new
+                    {
+                        Locked = row.Locked ? 1 : 0,
+                        InstanceId = instanceId,
+                        Label = key
+                    });
+            case "Input":
+                return connection.Execute(
+                    """
+                    UPDATE GeometryBag
+                    SET Input = @Input
+                    WHERE InstanceId = @InstanceId AND Label = @Label
+                    """,
+                    new
+                    {
+                        Input = row.Input,
+                        InstanceId = instanceId,
+                        Label = key
+                    });
+            case "AdvancedGroup":
+                return connection.Execute(
+                    """
+                    UPDATE GeometryBag
+                    SET AdvancedGroup = @AdvancedGroup
+                    WHERE InstanceId = @InstanceId AND Label = @Label
+                    """,
+                    new
+                    {
+                        AdvancedGroup = row.AdvancedGroup ?? "",
+                        InstanceId = instanceId,
+                        Label = key
+                    });
+            default:
+                return 0;
+        }
     }
 
     public void WriteInstanceBag(string instanceId, IReadOnlyDictionary<string, string> values)
@@ -166,24 +285,60 @@ public partial class GeometryStore
     {
         connection.Execute(
             """
-            INSERT INTO GeometryBag (InstanceId, PropertyKey, Value)
-            VALUES (@InstanceId, @PropertyKey, @Value)
-            ON CONFLICT(InstanceId, PropertyKey) DO UPDATE SET Value = excluded.Value
+            INSERT INTO GeometryBag (
+                InstanceId, Label, Formula, InputUnits, Units, Locked, Input, AdvancedGroup)
+            VALUES (@InstanceId, @Label, @Formula, '', '', 0, 0, '')
+            ON CONFLICT(InstanceId, Label) DO UPDATE SET Formula = excluded.Formula
             """,
             new
             {
                 InstanceId = instanceId,
-                PropertyKey = key,
-                Value = value ?? ""
+                Label = key,
+                Formula = value ?? ""
             },
             transaction);
     }
 
-    private sealed class BagFormula
+    private static PropertyRecord MapBag(BagStored row)
     {
-        public string? PropertyKey { get; set; }
+        return new PropertyRecord
+        {
+            Label = row.Label ?? "",
+            Formula = row.Formula ?? "",
+            InputUnits = row.InputUnits ?? "",
+            Units = row.Units ?? "",
+            Locked = row.Locked != 0,
+            Input = ToBagInt(row.Input),
+            AdvancedGroup = row.AdvancedGroup ?? ""
+        };
+    }
 
-        public string? Value { get; set; }
+    private static int ToBagInt(long value)
+    {
+        if (value > int.MaxValue)
+            return int.MaxValue;
+
+        if (value < int.MinValue)
+            return int.MinValue;
+
+        return (int)value;
+    }
+
+    private sealed class BagStored
+    {
+        public string? Label { get; set; }
+
+        public string? Formula { get; set; }
+
+        public string? InputUnits { get; set; }
+
+        public string? Units { get; set; }
+
+        public long Locked { get; set; }
+
+        public long Input { get; set; }
+
+        public string? AdvancedGroup { get; set; }
     }
 
     private static readonly string[] SystemPrimitives =
@@ -202,12 +357,5 @@ public partial class GeometryStore
         }
 
         return false;
-    }
-
-    private sealed class BagWrite
-    {
-        public string Label { get; set; } = "";
-
-        public string Value { get; set; } = "";
     }
 }

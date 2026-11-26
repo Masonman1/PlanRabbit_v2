@@ -20,28 +20,22 @@
         </syncfusion:SfDataGrid.GroupColumnDescriptions>
         <syncfusion:SfDataGrid.Columns>
             <syncfusion:GridTextColumn HeaderText="Name"
-                                       MappingName="Name"
-                                       AllowEditing="False" />
+                                       MappingName="Name" />
             <syncfusion:GridTextColumn HeaderText="Formula"
                                        MappingName="Formula" />
             <syncfusion:GridTextColumn HeaderText="Input Units"
-                                       MappingName="InputUnits"
-                                       AllowEditing="False" />
+                                       MappingName="InputUnits" />
             <syncfusion:GridTextColumn HeaderText="Result"
                                        MappingName="Result"
                                        AllowEditing="False" />
             <syncfusion:GridTextColumn HeaderText="Output Units"
-                                       MappingName="OutputUnits"
-                                       AllowEditing="False" />
+                                       MappingName="OutputUnits" />
             <syncfusion:GridTextColumn HeaderText="Lock"
-                                       MappingName="Lock"
-                                       AllowEditing="False" />
+                                       MappingName="Lock" />
             <syncfusion:GridTextColumn HeaderText="Lightbulb"
-                                       MappingName="Lightbulb"
-                                       AllowEditing="False" />
+                                       MappingName="Lightbulb" />
             <syncfusion:GridTextColumn HeaderText="AdvancedGroup"
-                                       MappingName="AdvancedGroup"
-                                       AllowEditing="False" />
+                                       MappingName="AdvancedGroup" />
         </syncfusion:SfDataGrid.Columns>
     </syncfusion:SfDataGrid>
 </UserControl>

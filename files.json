@@ -1,8 +1,8 @@
 {
   "summary": {
-    "generated": "2026-11-26T22:52:22Z",
+    "generated": "2026-11-26T23:39:04Z",
     "totalFiles": 289,
-    "totalLines": 38488,
+    "totalLines": 38981,
     "concernsOver1": [
       "src/Workbench.Data/JobStore.Open.cs",
       "src/Workbench.Data/PageStore.Rename.cs",
@@ -113,8 +113,8 @@
     },
     {
       "path": "src/Workbench.Data/AppCatalog.ToolBag.cs",
-      "lines": 178,
-      "size": 5248,
+      "lines": 300,
+      "size": 9440,
       "owns": "ToolBag",
       "job": "",
       "concerns": 1,
@@ -212,8 +212,8 @@
     },
     {
       "path": "src/Workbench.Data/GeometryStore.EnsureSchema.cs",
-      "lines": 203,
-      "size": 7430,
+      "lines": 244,
+      "size": 8540,
       "owns": "",
       "job": "",
       "concerns": 1,
@@ -266,8 +266,8 @@
     },
     {
       "path": "src/Workbench.Data/GeometryStore.WriteInstance.cs",
-      "lines": 213,
-      "size": 6213,
+      "lines": 361,
+      "size": 11339,
       "owns": "",
       "job": "",
       "concerns": 1,
@@ -482,8 +482,8 @@
     },
     {
       "path": "src/Workbench.Data/PageStore.Delete.cs",
-      "lines": 141,
-      "size": 5003,
+      "lines": 153,
+      "size": 5240,
       "owns": "",
       "job": "",
       "concerns": 1,
@@ -1913,8 +1913,8 @@
     },
     {
       "path": "src/Workbench.Editor/Properties/AdvancedTree.xaml",
-      "lines": 47,
-      "size": 2703,
+      "lines": 41,
+      "size": 2343,
       "owns": "Advanced tree",
       "job": "",
       "concerns": 1,
@@ -1922,8 +1922,8 @@
     },
     {
       "path": "src/Workbench.Editor/Properties/AdvancedTree.xaml.cs",
-      "lines": 328,
-      "size": 9623,
+      "lines": 504,
+      "size": 15493,
       "owns": "Advanced tree",
       "job": "",
       "concerns": 1,

@@ -1,4 +1,4 @@
 # State
 
-- Last completed: Developer grid unlocks the stored columns and writes them to DefaultProperty
+- Last completed: Advanced grid loads and writes the full stored columns from the correct bag
 - Next allowed change: wait for Jim

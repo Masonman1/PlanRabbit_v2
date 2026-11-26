@@ -7,6 +7,11 @@ public partial class AppCatalog
 {
     private static void EnsureToolBag(SqliteConnection connection)
     {
+        if (JobSqlite.TableExists(connection, "ToolBag")
+            && (!ColumnPresent(connection, "ToolBag", "AdvancedGroup")
+                || !ColumnPresent(connection, "ToolBag", "InputUnits")))
+            connection.Execute("DROP TABLE ToolBag");
+
         connection.Execute(
             """
             CREATE TABLE IF NOT EXISTS ToolBag (
@@ -22,6 +27,7 @@ public partial class AppCatalog
                 FormPlacement TEXT NOT NULL,
                 Locked INTEGER NOT NULL,
                 AdvancedGroup TEXT NOT NULL DEFAULT '',
+                InputUnits TEXT NOT NULL DEFAULT '',
                 PRIMARY KEY (ToolId, Label)
             )
             """);
@@ -51,9 +57,9 @@ public partial class AppCatalog
             """
             INSERT INTO ToolBag (
                 ToolId, Label, ValueType, Unit, Formula, Input,
-                InputCondition, Units, OrderIndex, FormPlacement, Locked, AdvancedGroup)
+                InputCondition, Units, OrderIndex, FormPlacement, Locked, AdvancedGroup, InputUnits)
             SELECT @ToolId, Label, ValueType, Unit, Formula, Input,
-                InputCondition, Units, OrderIndex, FormPlacement, Locked, AdvancedGroup
+                InputCondition, Units, OrderIndex, FormPlacement, Locked, AdvancedGroup, InputUnits
             FROM DefaultProperty
             WHERE "Group" IN @Groups
             """,
@@ -115,20 +121,135 @@ public partial class AppCatalog
             });
     }
 
-    public string ReadToolBagFormula(string toolId, string label)
+    public PropertyRecord? ReadToolBagRow(string toolId, string label)
     {
         if (string.IsNullOrEmpty(toolId) || string.IsNullOrEmpty(label))
-            return "";
+            return null;
 
         using var connection = Open();
-        var formula = connection.ExecuteScalar<string>(
+        if (!CustomTool(connection, null, toolId))
+            return null;
+
+        var row = connection.QuerySingleOrDefault<PropertyStored>(
             """
-            SELECT Formula
+            SELECT Label,
+                   AdvancedGroup,
+                   ValueType,
+                   Formula,
+                   Input,
+                   InputCondition,
+                   Units,
+                   OrderIndex,
+                   FormPlacement,
+                   Locked,
+                   InputUnits
             FROM ToolBag
             WHERE ToolId = @ToolId AND Label = @Label
             """,
             new { ToolId = toolId, Label = label });
-        return formula ?? "";
+        return row is null ? null : MapProperty(row);
+    }
+
+    public int WriteToolBag(string toolId, PropertyRecord row, string column, string? previous = null)
+    {
+        if (string.IsNullOrEmpty(toolId) || row is null)
+            return 0;
+
+        var key = string.IsNullOrEmpty(previous) ? (row.Label ?? "") : previous;
+        if (key.Length == 0)
+            return 0;
+
+        using var connection = Open();
+        if (!CustomTool(connection, null, toolId))
+            return 0;
+
+        switch (column)
+        {
+            case "Label":
+                var label = (row.Label ?? "").Trim();
+                if (label.Length == 0)
+                    return 0;
+
+                return connection.Execute(
+                    """
+                    UPDATE ToolBag
+                    SET Label = @Label
+                    WHERE ToolId = @ToolId AND Label = @Key
+                    """,
+                    new
+                    {
+                        Label = label,
+                        ToolId = toolId,
+                        Key = key
+                    });
+            case "InputUnits":
+                return connection.Execute(
+                    """
+                    UPDATE ToolBag
+                    SET InputUnits = @InputUnits
+                    WHERE ToolId = @ToolId AND Label = @Label
+                    """,
+                    new
+                    {
+                        InputUnits = row.InputUnits ?? "",
+                        ToolId = toolId,
+                        Label = key
+                    });
+            case "Units":
+                return connection.Execute(
+                    """
+                    UPDATE ToolBag
+                    SET Units = @Units
+                    WHERE ToolId = @ToolId AND Label = @Label
+                    """,
+                    new
+                    {
+                        Units = row.Units ?? "",
+                        ToolId = toolId,
+                        Label = key
+                    });
+            case "Locked":
+                return connection.Execute(
+                    """
+                    UPDATE ToolBag
+                    SET Locked = @Locked
+                    WHERE ToolId = @ToolId AND Label = @Label
+                    """,
+                    new
+                    {
+                        Locked = row.Locked ? 1 : 0,
+                        ToolId = toolId,
+                        Label = key
+                    });
+            case "Input":
+                return connection.Execute(
+                    """
+                    UPDATE ToolBag
+                    SET Input = @Input
+                    WHERE ToolId = @ToolId AND Label = @Label
+                    """,
+                    new
+                    {
+                        Input = row.Input,
+                        ToolId = toolId,
+                        Label = key
+                    });
+            case "AdvancedGroup":
+                return connection.Execute(
+                    """
+                    UPDATE ToolBag
+                    SET AdvancedGroup = @AdvancedGroup
+                    WHERE ToolId = @ToolId AND Label = @Label
+                    """,
+                    new
+                    {
+                        AdvancedGroup = row.AdvancedGroup ?? "",
+                        ToolId = toolId,
+                        Label = key
+                    });
+            default:
+                return 0;
+        }
     }
 
     private static List<PropertyRecord> ReadBag(SqliteConnection connection, string toolId)
@@ -144,7 +265,8 @@ public partial class AppCatalog
                    Units,
                    OrderIndex,
                    FormPlacement,
-                   Locked
+                   Locked,
+                   InputUnits
             FROM ToolBag
             WHERE ToolId = @ToolId
             ORDER BY OrderIndex, Label

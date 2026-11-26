@@ -18,6 +18,7 @@ public partial class PageStore
             throw new ArgumentException("Incomplete job folder is refused.");
 
         using var connection = Connect(folder);
+        GeometryStore.RequireSchema(connection);
         using var transaction = connection.BeginTransaction();
         RequirePage(connection, transaction);
 
@@ -56,7 +57,18 @@ public partial class PageStore
         JobSqlite.RequireColumns(connection, transaction, "GeometrySection", "Id", "InstanceId", "PageId", "Length", "Closed");
         JobSqlite.RequireColumns(connection, transaction, "GeometryPoint", "SectionId", "Ordinal", "X", "Y");
         JobSqlite.RequireColumns(connection, transaction, "GeometryEdgeFlag", "SectionId", "Ordinal", "Flag");
-        JobSqlite.RequireColumns(connection, transaction, "GeometryBag", "InstanceId", "PropertyKey", "Value");
+        JobSqlite.RequireColumns(
+            connection,
+            transaction,
+            "GeometryBag",
+            "InstanceId",
+            "Label",
+            "Formula",
+            "InputUnits",
+            "Units",
+            "Locked",
+            "Input",
+            "AdvancedGroup");
         JobSqlite.RequireColumns(connection, transaction, "GeometryInstance", "Id", "ToolId", "Type");
 
         var sections = connection.Query<SectionDeleteRow>(
