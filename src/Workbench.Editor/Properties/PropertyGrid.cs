@@ -33,7 +33,9 @@ public class PropertyGrid : SfDataGrid
         try
         {
             SelectionController.CurrentCellManager.EndEdit(true);
-            CellCommitted?.Invoke(this, e);
+            Dispatcher.BeginInvoke(
+                new Action(() => CellCommitted?.Invoke(this, e)),
+                System.Windows.Threading.DispatcherPriority.Background);
         }
         finally
         {

@@ -235,7 +235,7 @@ src/Workbench.Editor/Properties/InstancePrimitives.cs,34,861,Geometry primitives
 src/Workbench.Editor/Properties/InstanceSheet.Length.cs,39,780,GeometryBag,The first row of the instance sheet is Length; its value and formula are blank and cannot be edited; its result is the stored length,1,
 src/Workbench.Editor/Properties/InstanceSheet.Save.cs,12,241,GeometryBag,Save writes the bag values only; it does not write the catalog and does not change the section points or edges,1,
 src/Workbench.Editor/Properties/InstanceSheet.cs,45,1018,GeometryBag,Instance sheet shows bag values as editable and definition formulas as display-only,1,
-src/Workbench.Editor/Properties/PropertyGrid.cs,43,1093,Property grid,,1,
+src/Workbench.Editor/Properties/PropertyGrid.cs,45,1224,Property grid,,1,
 src/Workbench.Editor/Record/SheetView.GeometryFinishClick.cs,133,3654,GeometryStore.WriteSection,Double-click or Enter finishes the draft and writes one section,1,SheetView
 src/Workbench.Editor/Record/SheetView.GeometryFinishLastPoint.cs,53,1650,GeometryDraft,Double-click drops one last point that sits within 5 view pixels of the point before it unless that point ends an arc,1,SheetView
 src/Workbench.Editor/Record/SheetView.GeometryRecordArc.cs,135,3276,GeometryDraft,Press A while freehand and at least one vertex is stored; the next click is an arc through-point and the click after that is the end,1,SheetView
