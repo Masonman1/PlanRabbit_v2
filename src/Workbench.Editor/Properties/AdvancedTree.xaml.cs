@@ -155,30 +155,12 @@ public partial class AdvancedTree : UserControl
             return;
         }
 
-        int written;
-        try
-        {
-            written = store.UpdateBagValue(instanceId, row.PropertyKey, text);
-        }
-        catch (Exception error) when (error is InvalidOperationException
-            or IOException
-            or ArgumentException
-            or DbException)
-        {
-            var message = string.IsNullOrEmpty(error.Message) ? "The value was not saved." : error.Message;
-            Restore(row, origin, rowIndex, message);
-            return;
-        }
-
-        if (written == 0)
-        {
-            Restore(row, origin, rowIndex, "The value was not saved.");
-            return;
-        }
-
-        FormOpener.NoteGridWrite(row.PropertyKey);
-        row.Value = store.ReadBagValue(instanceId, row.PropertyKey);
-        AdvancedGrid.UpdateDataRow(rowIndex);
+        SaveValue(
+            row,
+            origin,
+            rowIndex,
+            () => store.UpdateBagValue(instanceId, row.PropertyKey, text),
+            () => store.ReadBagValue(instanceId, row.PropertyKey));
     }
 
     private void WriteDefault(AdvancedRow row, string group, string text, string origin, int rowIndex)
@@ -190,38 +172,19 @@ public partial class AdvancedTree : UserControl
         }
 
         var catalog = new AppCatalog();
-        int written;
-        try
-        {
-            written = catalog.WriteDefaultProperty(
+        SaveValue(
+            row,
+            origin,
+            rowIndex,
+            () => catalog.WriteDefaultProperty(
                 new PropertyRecord
                 {
                     Group = group,
                     Label = row.PropertyKey,
                     Formula = text
                 },
-                "Formula");
-        }
-        catch (Exception error) when (error is InvalidOperationException
-            or IOException
-            or ArgumentException
-            or DbException)
-        {
-            var message = string.IsNullOrEmpty(error.Message) ? "The value was not saved." : error.Message;
-            Restore(row, origin, rowIndex, message);
-            return;
-        }
-
-        if (written == 0)
-        {
-            Restore(row, origin, rowIndex, "The value was not saved.");
-            return;
-        }
-
-        var stored = catalog.ReadDefaultProperty(group, row.PropertyKey);
-        FormOpener.NoteGridWrite(row.PropertyKey);
-        row.Value = stored?.Formula ?? "";
-        AdvancedGrid.UpdateDataRow(rowIndex);
+                "Formula"),
+            () => catalog.ReadDefaultProperty(group, row.PropertyKey)?.Formula ?? "");
     }
 
     private void WriteTool(AdvancedRow row, string toolId, string text, string origin, int rowIndex)
@@ -233,10 +196,25 @@ public partial class AdvancedTree : UserControl
         }
 
         var catalog = new AppCatalog();
+        SaveValue(
+            row,
+            origin,
+            rowIndex,
+            () => catalog.UpdateToolBagFormula(toolId, row.PropertyKey, text),
+            () => catalog.ReadToolBagFormula(toolId, row.PropertyKey));
+    }
+
+    private void SaveValue(
+        AdvancedRow row,
+        string origin,
+        int rowIndex,
+        Func<int> write,
+        Func<string> read)
+    {
         int written;
         try
         {
-            written = catalog.UpdateToolBagFormula(toolId, row.PropertyKey, text);
+            written = write();
         }
         catch (Exception error) when (error is InvalidOperationException
             or IOException
@@ -255,7 +233,7 @@ public partial class AdvancedTree : UserControl
         }
 
         FormOpener.NoteGridWrite(row.PropertyKey);
-        row.Value = catalog.ReadToolBagFormula(toolId, row.PropertyKey);
+        row.Value = read();
         AdvancedGrid.UpdateDataRow(rowIndex);
     }
 
