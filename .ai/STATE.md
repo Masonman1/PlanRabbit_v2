@@ -1,4 +1,4 @@
 # State
 
-- Last completed: SCHEMA.md adds stored Result to GeometryBag only
+- Last completed: Advanced grid evaluates Formula live and writes Result for instances
 - Next allowed change: wait for Jim

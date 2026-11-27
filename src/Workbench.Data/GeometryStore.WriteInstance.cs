@@ -55,9 +55,9 @@ public partial class GeometryStore
             connection.Execute(
                 """
                 INSERT INTO GeometryBag (
-                    InstanceId, Label, Formula, InputUnits, Units, Locked, Input, AdvancedGroup)
+                    InstanceId, Label, Formula, InputUnits, Units, Locked, Input, AdvancedGroup, Result)
                 VALUES (
-                    @InstanceId, @Label, @Formula, @InputUnits, @Units, @Locked, @Input, @AdvancedGroup)
+                    @InstanceId, @Label, @Formula, @InputUnits, @Units, @Locked, @Input, @AdvancedGroup, '')
                 """,
                 new
                 {
@@ -175,19 +175,6 @@ public partial class GeometryStore
                         InstanceId = instanceId,
                         Key = key
                     });
-            case "Formula":
-                return connection.Execute(
-                    """
-                    UPDATE GeometryBag
-                    SET Formula = @Formula
-                    WHERE InstanceId = @InstanceId AND Label = @Label
-                    """,
-                    new
-                    {
-                        Formula = row.Formula ?? "",
-                        InstanceId = instanceId,
-                        Label = key
-                    });
             case "InputUnits":
                 return connection.Execute(
                     """
@@ -258,6 +245,88 @@ public partial class GeometryStore
         }
     }
 
+    public int WriteFormulaResults(
+        string instanceId,
+        string label,
+        string formula,
+        IReadOnlyDictionary<string, string> results)
+    {
+        if (string.IsNullOrEmpty(instanceId) || string.IsNullOrEmpty(label))
+            return 0;
+
+        using var connection = Open();
+        using var transaction = connection.BeginTransaction();
+        var written = connection.Execute(
+            """
+            UPDATE GeometryBag
+            SET Formula = @Formula
+            WHERE InstanceId = @InstanceId AND Label = @Label
+            """,
+            new
+            {
+                Formula = formula ?? "",
+                InstanceId = instanceId,
+                Label = label
+            },
+            transaction);
+        if (written == 0)
+        {
+            transaction.Rollback();
+            return 0;
+        }
+
+        if (results is not null)
+        {
+            foreach (var entry in results)
+            {
+                if (string.IsNullOrEmpty(entry.Key) || SystemPrimitive(entry.Key))
+                    continue;
+
+                connection.Execute(
+                    """
+                    UPDATE GeometryBag
+                    SET Result = @Result
+                    WHERE InstanceId = @InstanceId AND Label = @Label
+                    """,
+                    new
+                    {
+                        Result = entry.Value ?? "",
+                        InstanceId = instanceId,
+                        Label = entry.Key
+                    },
+                    transaction);
+            }
+        }
+
+        transaction.Commit();
+        return written;
+    }
+
+    public IReadOnlyDictionary<string, string> ReadBagResults(string instanceId)
+    {
+        var map = new Dictionary<string, string>(StringComparer.Ordinal);
+        if (string.IsNullOrEmpty(instanceId))
+            return map;
+
+        using var connection = Open();
+        var rows = connection.Query<BagResult>(
+            """
+            SELECT Label, Result
+            FROM GeometryBag
+            WHERE InstanceId = @InstanceId
+            """,
+            new { InstanceId = instanceId });
+        foreach (var row in rows)
+        {
+            if (string.IsNullOrEmpty(row.Label))
+                continue;
+
+            map[row.Label] = row.Result ?? "";
+        }
+
+        return map;
+    }
+
     public void WriteInstanceBag(string instanceId, IReadOnlyDictionary<string, string> values)
     {
         if (string.IsNullOrEmpty(instanceId) || values is null)
@@ -286,8 +355,8 @@ public partial class GeometryStore
         connection.Execute(
             """
             INSERT INTO GeometryBag (
-                InstanceId, Label, Formula, InputUnits, Units, Locked, Input, AdvancedGroup)
-            VALUES (@InstanceId, @Label, @Formula, '', '', 0, 0, '')
+                InstanceId, Label, Formula, InputUnits, Units, Locked, Input, AdvancedGroup, Result)
+            VALUES (@InstanceId, @Label, @Formula, '', '', 0, 0, '', '')
             ON CONFLICT(InstanceId, Label) DO UPDATE SET Formula = excluded.Formula
             """,
             new
@@ -339,6 +408,13 @@ public partial class GeometryStore
         public long Input { get; set; }
 
         public string? AdvancedGroup { get; set; }
+    }
+
+    private sealed class BagResult
+    {
+        public string? Label { get; set; }
+
+        public string? Result { get; set; }
     }
 
     private static readonly string[] SystemPrimitives =

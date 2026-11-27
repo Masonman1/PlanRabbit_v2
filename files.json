@@ -1,8 +1,8 @@
 {
   "summary": {
-    "generated": "2026-11-26T23:39:04Z",
+    "generated": "2026-11-27T01:00:57Z",
     "totalFiles": 289,
-    "totalLines": 38981,
+    "totalLines": 40106,
     "concernsOver1": [
       "src/Workbench.Data/JobStore.Open.cs",
       "src/Workbench.Data/PageStore.Rename.cs",
@@ -10,11 +10,11 @@
       "src/Workbench.Editor/MainWindow.Properties.cs"
     ],
     "largeFiles": [
+      "src/Workbench.Editor/Properties/AdvancedTree.xaml.cs (1550)",
       "src/Workbench.Editor/Properties/FormFields.cs (1530)",
       "src/Workbench.Editor/MainWindow.Templates.cs (959)",
       "src/Workbench.Editor/Tree/SlotTreeView.Drag.cs (742)",
-      "src/Workbench.Data/AppCatalog.Property.cs (697)",
-      "src/Workbench.Data/AppCatalog.Categories.cs (647)"
+      "src/Workbench.Data/AppCatalog.Property.cs (697)"
     ],
     "partialGroups": {
       "": 113,
@@ -212,8 +212,8 @@
     },
     {
       "path": "src/Workbench.Data/GeometryStore.EnsureSchema.cs",
-      "lines": 244,
-      "size": 8540,
+      "lines": 247,
+      "size": 8633,
       "owns": "",
       "job": "",
       "concerns": 1,
@@ -266,8 +266,8 @@
     },
     {
       "path": "src/Workbench.Data/GeometryStore.WriteInstance.cs",
-      "lines": 361,
-      "size": 11339,
+      "lines": 437,
+      "size": 13369,
       "owns": "",
       "job": "",
       "concerns": 1,
@@ -1922,8 +1922,8 @@
     },
     {
       "path": "src/Workbench.Editor/Properties/AdvancedTree.xaml.cs",
-      "lines": 504,
-      "size": 15493,
+      "lines": 1550,
+      "size": 46518,
       "owns": "Advanced tree",
       "job": "",
       "concerns": 1,

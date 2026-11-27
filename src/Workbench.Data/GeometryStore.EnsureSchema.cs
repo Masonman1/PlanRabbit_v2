@@ -122,6 +122,7 @@ public partial class GeometryStore
                 Locked INTEGER NOT NULL,
                 Input INTEGER NOT NULL,
                 AdvancedGroup TEXT NOT NULL DEFAULT '',
+                Result TEXT NOT NULL DEFAULT '',
                 PRIMARY KEY (InstanceId, Label),
                 FOREIGN KEY (InstanceId) REFERENCES GeometryInstance(Id) ON DELETE CASCADE
             )
@@ -214,7 +215,8 @@ public partial class GeometryStore
             "Units",
             "Locked",
             "Input",
-            "AdvancedGroup");
+            "AdvancedGroup",
+            "Result");
         JobSqlite.RequireColumns(connection, null, "GeometrySection", "Id", "InstanceId", "PageId", "Length", "Closed");
         JobSqlite.RequireColumns(connection, null, "GeometryPoint", "SectionId", "Ordinal", "X", "Y");
         JobSqlite.RequireColumns(connection, null, "GeometryEdgeFlag", "SectionId", "Ordinal", "Flag");
@@ -230,7 +232,8 @@ public partial class GeometryStore
             "Units",
             "Locked",
             "Input",
-            "AdvancedGroup"
+            "AdvancedGroup",
+            "Result"
         })
         {
             var present = connection.ExecuteScalar<long>(
