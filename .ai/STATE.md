@@ -1,4 +1,4 @@
 # State
 
-- Last completed: Advanced grid loads and writes the full stored columns from the correct bag
+- Last completed: SCHEMA.md adds stored Result to GeometryBag only
 - Next allowed change: wait for Jim
