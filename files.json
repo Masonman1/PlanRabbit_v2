@@ -1,8 +1,8 @@
 {
   "summary": {
-    "generated": "2026-11-28T17:29:15Z",
-    "totalFiles": 291,
-    "totalLines": 40732,
+    "generated": "2026-11-28T18:11:10Z",
+    "totalFiles": 292,
+    "totalLines": 40853,
     "concernsOver1": [
       "src/Workbench.Data/JobStore.Open.cs",
       "src/Workbench.Data/PageStore.Rename.cs",
@@ -17,7 +17,7 @@
       "src/Workbench.Data/AppCatalog.Property.cs (697)"
     ],
     "partialGroups": {
-      "": 115,
+      "": 116,
       "AppCatalog": 11,
       "GeometryStore": 10,
       "Ingest": 8,
@@ -1922,9 +1922,18 @@
     },
     {
       "path": "src/Workbench.Editor/Properties/AdvancedTree.xaml.cs",
-      "lines": 550,
-      "size": 17129,
+      "lines": 591,
+      "size": 18702,
       "owns": "Advanced tree",
+      "job": "",
+      "concerns": 1,
+      "partial": ""
+    },
+    {
+      "path": "src/Workbench.Editor/Properties/CellEdit.cs",
+      "lines": 78,
+      "size": 1698,
+      "owns": "Cell edit",
       "job": "",
       "concerns": 1,
       "partial": ""
@@ -2075,8 +2084,8 @@
     },
     {
       "path": "src/Workbench.Editor/Properties/PropertyGrid.cs",
-      "lines": 631,
-      "size": 17323,
+      "lines": 633,
+      "size": 17372,
       "owns": "Property grid",
       "job": "",
       "concerns": 1,

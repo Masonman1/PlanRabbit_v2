@@ -1,4 +1,4 @@
-Last completed: Move FormulaMath out of DeveloperView.xaml.cs into its own file. No behavior change.
+Last completed: Advanced grid uses one CellEdit session and AdvancedRow notifies. CellEnd writes the bag then calls Compute once. WriteInstanceResults no longer calls Compute.
 Next allowed: wait for Jim
-Files: src/Workbench.Editor/Properties/DeveloperView.xaml.cs, src/Workbench.Editor/Properties/FormulaMath.cs, files.json, .ai/HANDOFF.md, .ai/STATUS.md
+Files: src/Workbench.Editor/Properties/AdvancedTree.xaml.cs, src/Workbench.Editor/Properties/PropertyGrid.cs, src/Workbench.Editor/Properties/CellEdit.cs, files.json, .ai/HANDOFF.md, .ai/STATUS.md
 Deviation: none

@@ -23,6 +23,8 @@ public class PropertyGrid : SfDataGrid
 
     private string _saved = "";
 
+    internal CellEdit Session { get; } = new();
+
     public PropertyGrid()
     {
         AllowResizingColumns = true;
