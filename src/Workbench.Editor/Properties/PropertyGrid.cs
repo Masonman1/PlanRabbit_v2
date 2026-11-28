@@ -1,0 +1,241 @@
+using System.Data.Common;
+using System.Globalization;
+using System.IO;
+using System.Windows;
+using System.Windows.Controls;
+using Syncfusion.UI.Xaml.Grid;
+using Workbench.Data;
+using Workbench.Domain;
+
+namespace Workbench.Editor;
+
+public class PropertyGrid : SfDataGrid
+{
+    private const string KeyPrefix = "property-grid-columns";
+
+    private bool _applying;
+
+    private string _saved = "";
+
+    public PropertyGrid()
+    {
+        AllowResizingColumns = true;
+        AlternatingRowStyle = AlternateRows();
+        var menu = new ContextMenu();
+        menu.Opened += ShowColumns;
+        HeaderContextMenu = menu;
+        Loaded += ApplyWidths;
+        ResizingColumns += ColumnResized;
+    }
+
+    private static Style AlternateRows()
+    {
+        var style = new Style(typeof(VirtualizingCellsControl));
+        style.Setters.Add(new Setter(Control.BackgroundProperty, SystemColors.ControlLightBrush));
+        return style;
+    }
+
+    private void ShowColumns(object sender, RoutedEventArgs e)
+    {
+        if (sender is not ContextMenu menu)
+            return;
+
+        menu.Items.Clear();
+        foreach (var column in Columns)
+        {
+            var caption = ColumnCaption(column);
+            if (caption.Length == 0)
+                continue;
+
+            var item = new MenuItem
+            {
+                Header = caption,
+                IsCheckable = true,
+                IsChecked = !column.IsHidden,
+                Tag = column
+            };
+            item.Click += ToggleColumn;
+            menu.Items.Add(item);
+        }
+    }
+
+    private void ToggleColumn(object sender, RoutedEventArgs e)
+    {
+        if (sender is not MenuItem item || item.Tag is not GridColumn column)
+            return;
+
+        var show = item.IsChecked == true;
+        if (!show && !column.IsHidden && VisibleCount() <= 1)
+        {
+            item.IsChecked = true;
+            return;
+        }
+
+        column.IsHidden = !show;
+        SaveWidths();
+    }
+
+    private void ColumnResized(object? sender, ResizingColumnsEventArgs e)
+    {
+        if (e.Reason != ColumnResizingReason.Resized)
+            return;
+
+        SaveWidths();
+    }
+
+    private void ApplyWidths(object sender, RoutedEventArgs e)
+    {
+        string stored;
+        try
+        {
+            stored = new AppPreference().Read(StorageKey()).Value ?? "";
+        }
+        catch (InvalidOperationException error) when (error.Message == "Preference is missing.")
+        {
+            return;
+        }
+        catch (Exception error) when (StoreFault(error))
+        {
+            return;
+        }
+
+        _applying = true;
+        try
+        {
+            foreach (var line in stored.Split('\n'))
+                ApplyLine(line.Trim());
+
+            _saved = stored;
+        }
+        finally
+        {
+            _applying = false;
+        }
+    }
+
+    private void ApplyLine(string line)
+    {
+        if (!TryRead(line, out var name, out var width, out var hidden))
+            return;
+
+        var column = FindColumn(name);
+        if (column is null)
+            return;
+
+        if (!double.IsNaN(width))
+            column.Width = width;
+
+        column.IsHidden = hidden;
+    }
+
+    private void SaveWidths()
+    {
+        if (_applying)
+            return;
+
+        var lines = new List<string>();
+        foreach (var column in Columns)
+        {
+            var name = column.MappingName ?? "";
+            if (name.Length == 0)
+                continue;
+
+            var width = column.Width;
+            var widthText = double.IsNaN(width)
+                ? ""
+                : width.ToString("0.########", CultureInfo.InvariantCulture);
+            lines.Add(name + "|" + widthText + "|" + (column.IsHidden ? "1" : "0"));
+        }
+
+        var text = string.Join("\n", lines);
+        if (string.Equals(text, _saved, StringComparison.Ordinal))
+            return;
+
+        try
+        {
+            new AppPreference().Write(new Preference
+            {
+                Key = StorageKey(),
+                Value = text
+            });
+            _saved = text;
+        }
+        catch (Exception error) when (StoreFault(error))
+        {
+        }
+    }
+
+    private GridColumn? FindColumn(string name)
+    {
+        foreach (var column in Columns)
+        {
+            if (string.Equals(column.MappingName ?? "", name, StringComparison.Ordinal))
+                return column;
+        }
+
+        return null;
+    }
+
+    private int VisibleCount()
+    {
+        var count = 0;
+        foreach (var column in Columns)
+        {
+            if (!column.IsHidden)
+                count++;
+        }
+
+        return count;
+    }
+
+    private string StorageKey()
+    {
+        var name = Name ?? "";
+        if (name.Length == 0)
+            return KeyPrefix;
+
+        return KeyPrefix + "-" + name;
+    }
+
+    private static string ColumnCaption(GridColumn column)
+    {
+        if (column.HeaderText is { Length: > 0 } text)
+            return text;
+
+        return column.MappingName ?? "";
+    }
+
+    private static bool TryRead(string line, out string name, out double width, out bool hidden)
+    {
+        name = "";
+        width = double.NaN;
+        hidden = false;
+        var parts = line.Split('|');
+        if (parts.Length != 3 || parts[0].Length == 0)
+            return false;
+
+        name = parts[0];
+        if (parts[1].Length > 0)
+        {
+            if (!double.TryParse(parts[1], NumberStyles.Float, CultureInfo.InvariantCulture, out width)
+                || !double.IsFinite(width)
+                || width < 0)
+                return false;
+        }
+
+        if (parts[2] == "1")
+            hidden = true;
+        else if (parts[2] != "0")
+            return false;
+
+        return true;
+    }
+
+    private static bool StoreFault(Exception error)
+    {
+        return error is InvalidOperationException
+            or IOException
+            or ArgumentException
+            or DbException;
+    }
+}

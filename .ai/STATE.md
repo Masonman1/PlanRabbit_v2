@@ -1,4 +1,4 @@
 # State
 
-- Last completed: Form and Advanced load against an already-written instance and evaluate on load
+- Last completed: Create PropertyGrid class that owns shared grid behavior
 - Next allowed change: wait for Jim

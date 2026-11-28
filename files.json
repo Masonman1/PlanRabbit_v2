@@ -1,8 +1,8 @@
 {
   "summary": {
-    "generated": "2026-11-28T04:17:14Z",
-    "totalFiles": 289,
-    "totalLines": 40100,
+    "generated": "2026-11-28T05:27:10Z",
+    "totalFiles": 290,
+    "totalLines": 40341,
     "concernsOver1": [
       "src/Workbench.Data/JobStore.Open.cs",
       "src/Workbench.Data/PageStore.Rename.cs",
@@ -17,7 +17,7 @@
       "src/Workbench.Data/AppCatalog.Property.cs (697)"
     ],
     "partialGroups": {
-      "": 113,
+      "": 114,
       "AppCatalog": 11,
       "GeometryStore": 10,
       "Ingest": 8,
@@ -2060,6 +2060,15 @@
       "lines": 34,
       "size": 861,
       "owns": "Geometry primitives",
+      "job": "",
+      "concerns": 1,
+      "partial": ""
+    },
+    {
+      "path": "src/Workbench.Editor/Properties/PropertyGrid.cs",
+      "lines": 241,
+      "size": 5944,
+      "owns": "Property grid",
       "job": "",
       "concerns": 1,
       "partial": ""

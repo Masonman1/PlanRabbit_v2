@@ -1,4 +1,4 @@
-Last completed: Form and Advanced load against an already-written instance and evaluate on load
+Last completed: Create PropertyGrid class that owns shared grid behavior
 Next allowed: wait for Jim
-Files: src/Workbench.Editor/Properties/FormOpener.cs, src/Workbench.Editor/Properties/AdvancedTree.xaml.cs, src/Workbench.Editor/MainWindow.CustomTools.cs, files.json, .ai/HANDOFF.md, .ai/STATE.md, .ai/STATUS.md
+Files: src/Workbench.Editor/Properties/PropertyGrid.cs, files.json, .ai/HANDOFF.md, .ai/STATE.md, .ai/STATUS.md
 Deviation: none
