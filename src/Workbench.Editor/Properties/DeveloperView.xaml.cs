@@ -1,4 +1,5 @@
 using System.Collections.ObjectModel;
+using System.ComponentModel;
 using System.Globalization;
 using System.Windows;
 using System.Windows.Controls;
@@ -10,18 +11,6 @@ namespace Workbench.Editor;
 
 public partial class DeveloperView : UserControl
 {
-    private DeveloperRow? _row;
-
-    private string _column = "";
-
-    private string? _typed;
-
-    private string _origin = "";
-
-    private string _keyGroup = "";
-
-    private string _keyName = "";
-
     public DeveloperView()
     {
         InitializeComponent();
@@ -50,48 +39,46 @@ public partial class DeveloperView : UserControl
 
     private void CellBegin(object sender, CurrentCellBeginEditEventArgs e)
     {
-        _row = DeveloperGrid.GetRecordAtRowIndex(e.RowColumnIndex.RowIndex) as DeveloperRow;
-        _column = e.Column?.MappingName ?? "";
-        _typed = null;
-        _origin = "";
-        _keyGroup = "";
-        _keyName = "";
-        if (_row is null || _column == "Result" || Primitive(_row.Name))
+        var row = DeveloperGrid.GetRecordAtRowIndex(e.RowColumnIndex.RowIndex) as DeveloperRow;
+        var column = e.Column?.MappingName ?? "";
+        DeveloperGrid.Session.Clear();
+        if (row is null || column == "Result" || Primitive(row.Name))
         {
             e.Cancel = true;
-            _row = null;
-            _column = "";
             return;
         }
 
-        _origin = ValueOf(_row, _column);
-        _keyGroup = _row.Group ?? "";
-        _keyName = _row.Name ?? "";
+        DeveloperGrid.Session.Begin(
+            row,
+            column,
+            ValueOf(row, column),
+            row.Name ?? "",
+            "",
+            "",
+            row.Group ?? "",
+            CellEdit.Bag.DefaultProperty);
     }
 
     private void CellValidating(object? sender, CurrentCellValidatingEventArgs e)
     {
-        _typed = e.NewValue?.ToString() ?? "";
-        if (_column.Length == 0)
-            _column = e.Column?.MappingName ?? "";
+        DeveloperGrid.Session.Note(e.NewValue?.ToString() ?? "", e.Column?.MappingName ?? "");
     }
 
     private void CellEnd(object sender, CurrentCellEndEditEventArgs e)
     {
-        var row = _row ?? DeveloperGrid.GetRecordAtRowIndex(e.RowColumnIndex.RowIndex) as DeveloperRow;
-        var column = _column;
-        var text = _typed ?? (row is null ? null : ValueOf(row, column));
-        var origin = _origin;
-        var keyGroup = _keyGroup;
-        var keyName = _keyName;
+        var session = DeveloperGrid.Session;
+        var row = session.Row as DeveloperRow
+            ?? DeveloperGrid.GetRecordAtRowIndex(e.RowColumnIndex.RowIndex) as DeveloperRow;
+        var column = session.Column;
+        var text = session.Typed ?? (row is null ? null : ValueOf(row, column));
+        var origin = session.Origin;
+        var keyGroup = session.Group;
+        var keyName = session.KeyName;
+        var write = session.Target;
+        var open = session.Open;
         var rowIndex = e.RowColumnIndex.RowIndex;
-        _row = null;
-        _column = "";
-        _typed = null;
-        _origin = "";
-        _keyGroup = "";
-        _keyName = "";
-        if (row is null || text is null || StoredColumn(column).Length == 0)
+        session.Clear();
+        if (!open || write != CellEdit.Bag.DefaultProperty || row is null || text is null || StoredColumn(column).Length == 0)
             return;
 
         if (column == "Name" || column == "Lock" || column == "Lightbulb")
@@ -340,24 +327,89 @@ public partial class DeveloperView : UserControl
     {
     }
 
-    private sealed class DeveloperRow : IComputedRow
+    private sealed class DeveloperRow : IComputedRow, INotifyPropertyChanged
     {
-        public string Group { get; set; } = "";
+        private string _group = "";
 
-        public string Name { get; set; } = "";
+        private string _name = "";
 
-        public string Formula { get; set; } = "";
+        private string _formula = "";
 
-        public string InputUnits { get; set; } = "";
+        private string _inputUnits = "";
 
-        public string Result { get; set; } = "";
+        private string _result = "";
 
-        public string OutputUnits { get; set; } = "";
+        private string _outputUnits = "";
 
-        public string Lock { get; set; } = "";
+        private string _lock = "";
 
-        public string Lightbulb { get; set; } = "";
+        private string _lightbulb = "";
 
-        public string AdvancedGroup { get; set; } = "";
+        private string _advancedGroup = "";
+
+        public event PropertyChangedEventHandler? PropertyChanged;
+
+        public string Group
+        {
+            get => _group;
+            set => Set(ref _group, value, nameof(Group));
+        }
+
+        public string Name
+        {
+            get => _name;
+            set => Set(ref _name, value, nameof(Name));
+        }
+
+        public string Formula
+        {
+            get => _formula;
+            set => Set(ref _formula, value, nameof(Formula));
+        }
+
+        public string InputUnits
+        {
+            get => _inputUnits;
+            set => Set(ref _inputUnits, value, nameof(InputUnits));
+        }
+
+        public string Result
+        {
+            get => _result;
+            set => Set(ref _result, value, nameof(Result));
+        }
+
+        public string OutputUnits
+        {
+            get => _outputUnits;
+            set => Set(ref _outputUnits, value, nameof(OutputUnits));
+        }
+
+        public string Lock
+        {
+            get => _lock;
+            set => Set(ref _lock, value, nameof(Lock));
+        }
+
+        public string Lightbulb
+        {
+            get => _lightbulb;
+            set => Set(ref _lightbulb, value, nameof(Lightbulb));
+        }
+
+        public string AdvancedGroup
+        {
+            get => _advancedGroup;
+            set => Set(ref _advancedGroup, value, nameof(AdvancedGroup));
+        }
+
+        private void Set(ref string field, string value, string name)
+        {
+            if (string.Equals(field, value, StringComparison.Ordinal))
+                return;
+
+            field = value;
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
+        }
     }
 }
