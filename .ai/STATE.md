@@ -1,4 +1,4 @@
 # State
 
-- Last completed: Advanced grid evaluates Formula live and writes Result for instances
+- Last completed: Form and Advanced load against an already-written instance and evaluate on load
 - Next allowed change: wait for Jim

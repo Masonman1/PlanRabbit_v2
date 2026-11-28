@@ -58,15 +58,15 @@ internal static class FormOpener
         _session++;
         _open = true;
         _gridWrote.Clear();
-        _kind = KindOf(open);
         _toolId = toolId ?? "";
         if (_toolId.Length == 0 && instance is not null)
             _toolId = instance.ToolId ?? "";
 
+        _instance = instance;
         _instanceId = instance?.Id ?? "";
+        _kind = KindOf(open, instance);
         _keys = keys as IList<PropertyKey>;
         _values = values;
-        _instance = instance;
         window.EnsureFormLayout();
         try
         {
@@ -146,8 +146,11 @@ internal static class FormOpener
         _values.Remove(key);
     }
 
-    private static FormBagKind KindOf(FormOpen open)
+    private static FormBagKind KindOf(FormOpen open, GeometryInstance? instance)
     {
+        if (instance is not null && !string.IsNullOrEmpty(instance.Id))
+            return FormBagKind.ExistingInstance;
+
         if (open == FormOpen.DefaultTool)
             return FormBagKind.DefaultTool;
 

@@ -1,8 +1,8 @@
 {
   "summary": {
-    "generated": "2026-11-27T01:00:57Z",
+    "generated": "2026-11-28T04:17:14Z",
     "totalFiles": 289,
-    "totalLines": 40106,
+    "totalLines": 40100,
     "concernsOver1": [
       "src/Workbench.Data/JobStore.Open.cs",
       "src/Workbench.Data/PageStore.Rename.cs",
@@ -10,8 +10,8 @@
       "src/Workbench.Editor/MainWindow.Properties.cs"
     ],
     "largeFiles": [
-      "src/Workbench.Editor/Properties/AdvancedTree.xaml.cs (1550)",
       "src/Workbench.Editor/Properties/FormFields.cs (1530)",
+      "src/Workbench.Editor/Properties/AdvancedTree.xaml.cs (1527)",
       "src/Workbench.Editor/MainWindow.Templates.cs (959)",
       "src/Workbench.Editor/Tree/SlotTreeView.Drag.cs (742)",
       "src/Workbench.Data/AppCatalog.Property.cs (697)"
@@ -1184,8 +1184,8 @@
     },
     {
       "path": "src/Workbench.Editor/MainWindow.CustomTools.cs",
-      "lines": 268,
-      "size": 7555,
+      "lines": 282,
+      "size": 7625,
       "owns": "Custom tools",
       "job": "",
       "concerns": 1,
@@ -1922,8 +1922,8 @@
     },
     {
       "path": "src/Workbench.Editor/Properties/AdvancedTree.xaml.cs",
-      "lines": 1550,
-      "size": 46518,
+      "lines": 1527,
+      "size": 45734,
       "owns": "Advanced tree",
       "job": "",
       "concerns": 1,
@@ -2048,8 +2048,8 @@
     },
     {
       "path": "src/Workbench.Editor/Properties/FormOpener.cs",
-      "lines": 191,
-      "size": 4879,
+      "lines": 194,
+      "size": 5039,
       "owns": "Form open",
       "job": "",
       "concerns": 1,

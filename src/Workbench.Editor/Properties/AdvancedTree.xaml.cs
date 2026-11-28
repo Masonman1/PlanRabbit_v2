@@ -53,7 +53,7 @@ public partial class AdvancedTree : UserControl
                 {
                     foreach (var record in store.ReadInstanceProperties(instanceId))
                         AddRecord(rows, record);
-                    PaintSaved(rows, store.ReadBagResults(instanceId), false);
+                    ApplyComputed(rows, false);
                 }
             }
             else if (TemplateTool(out var kind, out var toolId))
@@ -296,20 +296,8 @@ public partial class AdvancedTree : UserControl
         }
 
         ApplyStored(row, stored);
-        if (column == "Formula")
-        {
-            if (write == BagWrite.Instance)
-            {
-                var savedRows = GridRows();
-                var savedStore = OpenStore();
-                if (savedRows is not null && savedStore is not null)
-                    PaintSaved(savedRows, savedStore.ReadBagResults(instanceId), true);
-            }
-            else if (GridRows() is ObservableCollection<AdvancedRow> shown)
-            {
-                ApplyComputed(shown, true);
-            }
-        }
+        if (column == "Formula" && GridRows() is ObservableCollection<AdvancedRow> formulaRows)
+            ApplyComputed(formulaRows, true);
 
         AdvancedGrid.UpdateDataRow(rowIndex);
     }
@@ -321,17 +309,6 @@ public partial class AdvancedTree : UserControl
         {
             var name = item.Name ?? "";
             item.Result = results.TryGetValue(name, out var text) ? text : "";
-            if (refresh)
-                RefreshRow(item);
-        }
-    }
-
-    private void PaintSaved(ObservableCollection<AdvancedRow> rows, IReadOnlyDictionary<string, string> saved, bool refresh)
-    {
-        foreach (var item in rows)
-        {
-            var name = item.Name ?? "";
-            item.Result = saved.TryGetValue(name, out var text) ? text ?? "" : "";
             if (refresh)
                 RefreshRow(item);
         }

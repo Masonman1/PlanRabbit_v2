@@ -206,40 +206,23 @@ public partial class MainWindow
             return null;
 
         IReadOnlyList<PropertyKey> keys;
-        Dictionary<string, string> values;
+        var values = new Dictionary<string, string>(StringComparer.Ordinal);
         var refusal = "";
         try
         {
-            var catalog = new AppCatalog();
-            keys = catalog.LoadScaffoldingProperties();
-            values = catalog.ReadFormText(tool.Id);
+            keys = new AppCatalog().LoadScaffoldingProperties();
         }
         catch (Exception error) when (TemplateCatalogFault(error))
         {
             keys = Array.Empty<PropertyKey>();
-            values = new Dictionary<string, string>(StringComparer.Ordinal);
             refusal = error.Message;
         }
-
-        var toolName = tool.Name ?? "";
-        if (toolName.Trim().Length > 0)
-            values[AppCatalog.ScaffoldName] = toolName;
 
         var open = FormOpen.NewInstance;
         if (kind == FormBagKind.DefaultTool)
             open = FormOpen.DefaultTool;
         else if (kind == FormBagKind.CustomTool)
             open = FormOpen.CustomTool;
-
-        if (!FormOpener.Show(this, open, FormOrder(keys), values, refusal, toolId: tool.Id))
-            return null;
-
-        values.TryGetValue(AppCatalog.ScaffoldName, out var entered);
-        var typed = (entered ?? "").Trim();
-        var instanceName = typed.Length == 0 ? toolName : typed;
-        var instanceColor = "";
-        if (values.TryGetValue(AppCatalog.ScaffoldColor, out var color))
-            instanceColor = color ?? "";
 
         var instance = new GeometryInstance
         {
@@ -250,10 +233,12 @@ public partial class MainWindow
             Type = AppCatalog.CanonicalType(tool.Kind)
         };
 
+        var path = Path.Combine(JobStore.OpenFolder, "project.sqlite");
+        GeometryStore store;
         try
         {
-            var path = Path.Combine(JobStore.OpenFolder, "project.sqlite");
-            new GeometryStore(path).WriteInstance(instance, instanceName, instanceColor);
+            store = new GeometryStore(path);
+            store.WriteInstance(instance, tool.Name ?? "", "");
         }
         catch (Exception error) when (error is InvalidOperationException
             or IOException
@@ -263,6 +248,35 @@ public partial class MainWindow
             return null;
         }
 
-        return instance;
+        var accepted = false;
+        try
+        {
+            accepted = FormOpener.Show(
+                this,
+                open,
+                FormOrder(keys),
+                values,
+                refusal,
+                instance,
+                toolId: tool.Id);
+        }
+        finally
+        {
+            if (!accepted)
+            {
+                try
+                {
+                    store.DeleteInstance(instance.Id);
+                }
+                catch (Exception error) when (error is InvalidOperationException
+                    or IOException
+                    or ArgumentException
+                    or DbException)
+                {
+                }
+            }
+        }
+
+        return accepted ? instance : null;
     }
 }
