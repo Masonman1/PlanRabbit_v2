@@ -1,4 +1,4 @@
 # State
 
-- Last completed: Create PropertyGrid class that owns shared grid behavior
+- Last completed: AdvancedTree uses PropertyGrid
 - Next allowed change: wait for Jim

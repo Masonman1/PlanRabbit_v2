@@ -1,4 +1,4 @@
-Last completed: Create PropertyGrid class that owns shared grid behavior
+Last completed: AdvancedTree uses PropertyGrid
 Next allowed: wait for Jim
-Files: src/Workbench.Editor/Properties/PropertyGrid.cs, files.json, .ai/HANDOFF.md, .ai/STATE.md, .ai/STATUS.md
+Files: src/Workbench.Editor/Properties/AdvancedTree.xaml, files.json, .ai/HANDOFF.md, .ai/STATE.md, .ai/STATUS.md
 Deviation: none

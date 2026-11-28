@@ -1,24 +1,25 @@
 <UserControl x:Class="Workbench.Editor.AdvancedTree"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="clr-namespace:Workbench.Editor"
              xmlns:syncfusion="clr-namespace:Syncfusion.UI.Xaml.Grid;assembly=Syncfusion.SfGrid.WPF"
              Background="White">
-    <syncfusion:SfDataGrid x:Name="AdvancedGrid"
-                           AutoGenerateColumns="False"
-                           AllowEditing="True"
-                           AllowGrouping="True"
-                           AutoExpandGroups="True"
-                           ColumnSizer="Star"
-                           GroupCaptionTextFormat="{}{Key}"
-                           SelectionMode="Single"
-                           SelectionUnit="Cell"
-                           ShowGroupDropArea="False"
-                           CurrentCellBeginEdit="CellBegin"
-                           CurrentCellEndEdit="CellEnd">
-        <syncfusion:SfDataGrid.GroupColumnDescriptions>
+    <local:PropertyGrid x:Name="AdvancedGrid"
+                        AutoGenerateColumns="False"
+                        AllowEditing="True"
+                        AllowGrouping="True"
+                        AutoExpandGroups="True"
+                        ColumnSizer="Star"
+                        GroupCaptionTextFormat="{}{Key}"
+                        SelectionMode="Single"
+                        SelectionUnit="Cell"
+                        ShowGroupDropArea="False"
+                        CurrentCellBeginEdit="CellBegin"
+                        CurrentCellEndEdit="CellEnd">
+        <local:PropertyGrid.GroupColumnDescriptions>
             <syncfusion:GroupColumnDescription ColumnName="AdvancedGroup" />
-        </syncfusion:SfDataGrid.GroupColumnDescriptions>
-        <syncfusion:SfDataGrid.Columns>
+        </local:PropertyGrid.GroupColumnDescriptions>
+        <local:PropertyGrid.Columns>
             <syncfusion:GridTextColumn HeaderText="Name"
                                        MappingName="Name" />
             <syncfusion:GridTextColumn HeaderText="Formula"
@@ -36,6 +37,6 @@
                                        MappingName="Lightbulb" />
             <syncfusion:GridTextColumn HeaderText="AdvancedGroup"
                                        MappingName="AdvancedGroup" />
-        </syncfusion:SfDataGrid.Columns>
-    </syncfusion:SfDataGrid>
+        </local:PropertyGrid.Columns>
+    </local:PropertyGrid>
 </UserControl>

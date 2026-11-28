@@ -1,8 +1,8 @@
 {
   "summary": {
-    "generated": "2026-11-28T05:27:10Z",
+    "generated": "2026-11-28T05:37:29Z",
     "totalFiles": 290,
-    "totalLines": 40341,
+    "totalLines": 40342,
     "concernsOver1": [
       "src/Workbench.Data/JobStore.Open.cs",
       "src/Workbench.Data/PageStore.Rename.cs",
@@ -1913,8 +1913,8 @@
     },
     {
       "path": "src/Workbench.Editor/Properties/AdvancedTree.xaml",
-      "lines": 41,
-      "size": 2343,
+      "lines": 42,
+      "size": 2350,
       "owns": "Advanced tree",
       "job": "",
       "concerns": 1,
