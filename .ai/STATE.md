@@ -1,4 +1,4 @@
 # State
 
-- Last completed: Any cell edit triggers Compute (shared in PropertyGrid)
+- Last completed: PropertyGrid supports within-group row drag-and-drop with a visible insertion line
 - Next allowed change: wait for Jim

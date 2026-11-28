@@ -1,11 +1,14 @@
 using System.Collections;
+using System.Collections.ObjectModel;
 using System.Data.Common;
 using System.Globalization;
 using System.IO;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Media;
 using Syncfusion.UI.Xaml.Grid;
 using Syncfusion.UI.Xaml.Grid.Helpers;
+using Syncfusion.UI.Xaml.ScrollAxis;
 using Workbench.Data;
 using Workbench.Domain;
 
@@ -22,6 +25,10 @@ public class PropertyGrid : SfDataGrid
     public PropertyGrid()
     {
         AllowResizingColumns = true;
+        AllowDraggingRows = true;
+        AllowDrop = true;
+        RowDropIndicatorMode = DropIndicatorMode.Line;
+        RowDragDropController = new GroupDrag(this);
         AlternatingRowStyle = AlternateRows();
         var menu = new ContextMenu();
         menu.Opened += ShowColumns;
@@ -273,6 +280,184 @@ public class PropertyGrid : SfDataGrid
             or IOException
             or ArgumentException
             or DbException;
+    }
+
+    private bool CanDrop(
+        DragEventArgs args,
+        ObservableCollection<object>? records,
+        RowColumnIndex index,
+        DropPosition position)
+    {
+        if (records is null || records.Count == 0 || position == DropPosition.None)
+            return false;
+
+        if (args.Data.GetDataPresent("SourceDataGrid")
+            && !ReferenceEquals(args.Data.GetData("SourceDataGrid"), this))
+            return false;
+
+        var target = this.GetRecordAtRowIndex(index.RowIndex);
+        if (target is null)
+            return false;
+
+        foreach (var record in records)
+        {
+            if (record is null || !SameGroup(record, target))
+                return false;
+        }
+
+        return true;
+    }
+
+    private void Reorder(ObservableCollection<object> records, RowColumnIndex index, DropPosition position)
+    {
+        if (ItemsSource is not IList list || list.IsReadOnly || list.IsFixedSize)
+            return;
+
+        var target = this.GetRecordAtRowIndex(index.RowIndex);
+        if (target is null)
+            return;
+
+        foreach (var record in records)
+        {
+            if (record is null || ReferenceEquals(record, target))
+                continue;
+
+            var from = list.IndexOf(record);
+            var to = list.IndexOf(target);
+            if (from < 0 || to < 0)
+                continue;
+
+            if (position == DropPosition.DropBelow || position == DropPosition.DropHere)
+                to++;
+
+            if (from < to)
+                to--;
+
+            if (from == to)
+                continue;
+
+            list.RemoveAt(from);
+            list.Insert(to, record);
+            if (position == DropPosition.DropBelow || position == DropPosition.DropHere)
+                target = record;
+        }
+
+        View?.Refresh();
+    }
+
+    private void ShowInsertionLine()
+    {
+        if (RowGenerator?.Items is null)
+            return;
+
+        foreach (var row in RowGenerator.Items)
+        {
+            if (row?.Element is not DependencyObject element)
+                continue;
+
+            var line = FindDragLine(element);
+            if (line is null || line.Visibility != Visibility.Visible)
+                continue;
+
+            line.BorderThickness = new Thickness(0);
+            line.Background = SystemColors.WindowTextBrush;
+            line.Height = 3;
+            line.VerticalAlignment = VerticalAlignment.Bottom;
+            line.HorizontalAlignment = HorizontalAlignment.Stretch;
+            line.Margin = new Thickness(0);
+            Panel.SetZIndex(line, 1);
+        }
+    }
+
+    private bool SameGroup(object dragged, object target)
+    {
+        foreach (var column in GroupColumnDescriptions)
+        {
+            var name = column.ColumnName ?? "";
+            if (name.Length == 0)
+                continue;
+
+            if (!string.Equals(GroupValue(dragged, name), GroupValue(target, name), StringComparison.Ordinal))
+                return false;
+        }
+
+        return true;
+    }
+
+    private static ObservableCollection<object>? DragRecords(DragEventArgs args)
+    {
+        if (!args.Data.GetDataPresent("Records"))
+            return null;
+
+        return args.Data.GetData("Records") as ObservableCollection<object>;
+    }
+
+    private static string GroupValue(object row, string name)
+    {
+        var property = row.GetType().GetProperty(name);
+        return property?.GetValue(row)?.ToString() ?? "";
+    }
+
+    private static Border? FindDragLine(DependencyObject node)
+    {
+        if (node is Border border && border.Name == "PART_DragLineIndicator")
+            return border;
+
+        var count = VisualTreeHelper.GetChildrenCount(node);
+        for (var i = 0; i < count; i++)
+        {
+            var found = FindDragLine(VisualTreeHelper.GetChild(node, i));
+            if (found is not null)
+                return found;
+        }
+
+        return null;
+    }
+
+    private sealed class GroupDrag : GridRowDragDropController
+    {
+        private readonly PropertyGrid _grid;
+
+        internal GroupDrag(PropertyGrid grid)
+        {
+            _grid = grid;
+        }
+
+        protected override void ProcessOnDragOver(DragEventArgs args, RowColumnIndex rowColumnIndex)
+        {
+            var records = DragRecords(args);
+            var position = GetDropPosition(args, rowColumnIndex, records);
+            if (!_grid.CanDrop(args, records, rowColumnIndex, position))
+            {
+                CloseDragIndicators();
+                if (DataGrid is not null)
+                    DataGrid.AutoScroller.AutoScrolling = AutoScrollOrientation.None;
+
+                args.Effects = DragDropEffects.None;
+                args.Handled = true;
+                return;
+            }
+
+            args.Effects = DragDropEffects.Move;
+            base.ProcessOnDragOver(args, rowColumnIndex);
+            _grid.ShowInsertionLine();
+        }
+
+        protected override void ProcessOnDrop(DragEventArgs args, RowColumnIndex rowColumnIndex)
+        {
+            var records = DragRecords(args);
+            var position = GetDropPosition(args, rowColumnIndex, records);
+            if (records is not null && _grid.CanDrop(args, records, rowColumnIndex, position))
+                _grid.Reorder(records, rowColumnIndex, position);
+
+            CloseDragIndicators();
+            CloseDraggablePopUp();
+            if (DataGrid is not null)
+                DataGrid.AutoScroller.AutoScrolling = AutoScrollOrientation.None;
+
+            args.Effects = DragDropEffects.None;
+            args.Handled = true;
+        }
     }
 }
 

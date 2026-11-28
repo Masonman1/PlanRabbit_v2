@@ -1,8 +1,8 @@
 # HANDOFF
-Last completed: Any cell edit triggers Compute (shared in PropertyGrid)
-Files: src/Workbench.Editor/Properties/PropertyGrid.cs, src/Workbench.Editor/Properties/AdvancedTree.xaml.cs, src/Workbench.Editor/Properties/DeveloperView.xaml.cs, files.json, .ai/HANDOFF.md, .ai/STATE.md, .ai/STATUS.md
+Last completed: PropertyGrid supports within-group row drag-and-drop with a visible insertion line
+Files: src/Workbench.Editor/Properties/PropertyGrid.cs, files.json, .ai/HANDOFF.md, .ai/STATE.md, .ai/STATUS.md
 Deviation: none
 Notes for next session:
-- PropertyGrid.Compute is the only place that sets Result. Advanced and Developer call it on load and after a stored-column edit.
-- Instance edits write that Result map through WriteFormulaResults. A non-formula instance edit writes the formula text just read back. Tool and Developer edits do not write Result.
-- FormulaMath stays in DeveloperView.xaml.cs.
+- The new order lives only in the grid item list. Drop does not write GeometryBag, DefaultProperty, ToolBag, or OrderIndex.
+- ShowInsertionLine paints the drop line on PART_DragLineIndicator, and only when the target row is in the dragged row's group.
+- A drop on another group, a group caption, or another grid is rejected. Reloading the grid restores the stored order.
