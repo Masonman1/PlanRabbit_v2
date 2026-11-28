@@ -1,8 +1,8 @@
 {
   "summary": {
-    "generated": "2026-11-28T05:37:29Z",
+    "generated": "2026-11-28T06:00:04Z",
     "totalFiles": 290,
-    "totalLines": 40342,
+    "totalLines": 40371,
     "concernsOver1": [
       "src/Workbench.Data/JobStore.Open.cs",
       "src/Workbench.Data/PageStore.Rename.cs",
@@ -11,7 +11,7 @@
     ],
     "largeFiles": [
       "src/Workbench.Editor/Properties/FormFields.cs (1530)",
-      "src/Workbench.Editor/Properties/AdvancedTree.xaml.cs (1527)",
+      "src/Workbench.Editor/Properties/DeveloperView.xaml.cs (1349)",
       "src/Workbench.Editor/MainWindow.Templates.cs (959)",
       "src/Workbench.Editor/Tree/SlotTreeView.Drag.cs (742)",
       "src/Workbench.Data/AppCatalog.Property.cs (697)"
@@ -1922,8 +1922,8 @@
     },
     {
       "path": "src/Workbench.Editor/Properties/AdvancedTree.xaml.cs",
-      "lines": 1527,
-      "size": 45734,
+      "lines": 562,
+      "size": 17479,
       "owns": "Advanced tree",
       "job": "",
       "concerns": 1,
@@ -1940,8 +1940,8 @@
     },
     {
       "path": "src/Workbench.Editor/Properties/DeveloperView.xaml",
-      "lines": 65,
-      "size": 3551,
+      "lines": 66,
+      "size": 3555,
       "owns": "Developer",
       "job": "",
       "concerns": 1,
@@ -1949,8 +1949,8 @@
     },
     {
       "path": "src/Workbench.Editor/Properties/DeveloperView.xaml.cs",
-      "lines": 356,
-      "size": 10399,
+      "lines": 1349,
+      "size": 36373,
       "owns": "Developer",
       "job": "Lists the eight property layers",
       "concerns": 1,
