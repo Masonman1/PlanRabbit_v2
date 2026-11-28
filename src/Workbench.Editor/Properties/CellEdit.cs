@@ -2,7 +2,7 @@ namespace Workbench.Editor;
 
 internal sealed class CellEdit
 {
-    internal AdvancedTree.AdvancedRow? Row { get; private set; }
+    internal IComputedRow? Row { get; private set; }
 
     internal string Column { get; private set; } = "";
 
@@ -23,7 +23,7 @@ internal sealed class CellEdit
     internal bool Open { get; private set; }
 
     internal void Begin(
-        AdvancedTree.AdvancedRow row,
+        IComputedRow row,
         string column,
         string origin,
         string keyName,

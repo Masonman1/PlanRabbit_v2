@@ -119,7 +119,8 @@ public partial class AdvancedTree : UserControl
     private void CellEnd(object sender, CurrentCellEndEditEventArgs e)
     {
         var session = AdvancedGrid.Session;
-        var row = session.Row ?? AdvancedGrid.GetRecordAtRowIndex(e.RowColumnIndex.RowIndex) as AdvancedRow;
+        var row = session.Row as AdvancedRow
+            ?? AdvancedGrid.GetRecordAtRowIndex(e.RowColumnIndex.RowIndex) as AdvancedRow;
         var column = session.Column;
         var text = session.Typed ?? (row is null ? null : ValueOf(row, column));
         var origin = session.Origin;
