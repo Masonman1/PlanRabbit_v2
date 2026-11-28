@@ -25,7 +25,7 @@ public class PropertyGrid : SfDataGrid
 
     internal CellEdit Session { get; } = new();
 
-    internal Func<bool>? CommitOrder { get; set; }
+    internal Func<IReadOnlyList<object>, bool>? CommitOrder { get; set; }
 
     public PropertyGrid()
     {
@@ -294,7 +294,7 @@ public class PropertyGrid : SfDataGrid
         RowColumnIndex index,
         DropPosition position)
     {
-        if (records is null || records.Count == 0 || position == DropPosition.None)
+        if (CommitOrder is null || records is null || records.Count == 0 || position == DropPosition.None)
             return false;
 
         if (args.Data.GetDataPresent("SourceDataGrid")
@@ -316,16 +316,29 @@ public class PropertyGrid : SfDataGrid
 
     private void Reorder(ObservableCollection<object> records, RowColumnIndex index, DropPosition position)
     {
-        if (ItemsSource is not IList list || list.IsReadOnly || list.IsFixedSize)
+        if (CommitOrder is null || ItemsSource is not IList list)
             return;
 
+        var planned = Plan(list, records, index, position);
+        if (planned is null)
+            return;
+
+        TryStoreOrder(planned);
+    }
+
+    private List<object>? Plan(
+        IList list,
+        ObservableCollection<object> records,
+        RowColumnIndex index,
+        DropPosition position)
+    {
         var target = this.GetRecordAtRowIndex(index.RowIndex);
         if (target is null)
-            return;
+            return null;
 
-        var prior = new object[list.Count];
-        for (var i = 0; i < prior.Length; i++)
-            prior[i] = list[i]!;
+        var planned = new List<object>(list.Count);
+        for (var i = 0; i < list.Count; i++)
+            planned.Add(list[i]!);
 
         var moved = false;
         foreach (var record in records)
@@ -333,8 +346,8 @@ public class PropertyGrid : SfDataGrid
             if (record is null || ReferenceEquals(record, target))
                 continue;
 
-            var from = list.IndexOf(record);
-            var to = list.IndexOf(target);
+            var from = planned.IndexOf(record);
+            var to = planned.IndexOf(target);
             if (from < 0 || to < 0)
                 continue;
 
@@ -347,42 +360,29 @@ public class PropertyGrid : SfDataGrid
             if (from == to)
                 continue;
 
-            list.RemoveAt(from);
-            list.Insert(to, record);
+            planned.RemoveAt(from);
+            planned.Insert(to, record);
             moved = true;
             if (position == DropPosition.DropBelow || position == DropPosition.DropHere)
                 target = record;
         }
 
-        if (!moved)
-            return;
-
-        if (!TryStoreOrder())
-            Replace(list, prior);
-
-        View?.Refresh();
+        return moved ? planned : null;
     }
 
-    private bool TryStoreOrder()
+    private bool TryStoreOrder(IReadOnlyList<object> order)
     {
         if (CommitOrder is null)
-            return true;
+            return false;
 
         try
         {
-            return CommitOrder();
+            return CommitOrder(order);
         }
         catch (Exception error) when (StoreFault(error))
         {
             return false;
         }
-    }
-
-    private static void Replace(IList list, object[] prior)
-    {
-        list.Clear();
-        foreach (var item in prior)
-            list.Add(item);
     }
 
     private void ShowInsertionLine(RowColumnIndex index, DropPosition position)
@@ -632,13 +632,14 @@ public class PropertyGrid : SfDataGrid
         {
             var records = DragRecords(args);
             var position = GetDropPosition(args, rowColumnIndex, records);
-            if (records is not null && _grid.CanDrop(args, records, rowColumnIndex, position))
-                _grid.Reorder(records, rowColumnIndex, position);
-
+            var accept = records is not null && _grid.CanDrop(args, records, rowColumnIndex, position);
             CloseDragIndicators();
             CloseDraggablePopUp();
             if (DataGrid is not null)
                 DataGrid.AutoScroller.AutoScrolling = AutoScrollOrientation.None;
+
+            if (accept)
+                _grid.Reorder(records!, rowColumnIndex, position);
 
             args.Effects = DragDropEffects.None;
             args.Handled = true;

@@ -1,8 +1,8 @@
 {
   "summary": {
-    "generated": "2026-11-28T19:57:34Z",
+    "generated": "2026-11-28T20:38:53Z",
     "totalFiles": 292,
-    "totalLines": 41144,
+    "totalLines": 41146,
     "concernsOver1": [
       "src/Workbench.Data/JobStore.Open.cs",
       "src/Workbench.Data/PageStore.Rename.cs",
@@ -1922,8 +1922,8 @@
     },
     {
       "path": "src/Workbench.Editor/Properties/AdvancedTree.xaml.cs",
-      "lines": 647,
-      "size": 20281,
+      "lines": 648,
+      "size": 20341,
       "owns": "Advanced tree",
       "job": "",
       "concerns": 1,
@@ -1959,7 +1959,7 @@
     {
       "path": "src/Workbench.Editor/Properties/DeveloperView.xaml.cs",
       "lines": 459,
-      "size": 13291,
+      "size": 13279,
       "owns": "Developer",
       "job": "Lists the eight property layers",
       "concerns": 1,
@@ -2084,8 +2084,8 @@
     },
     {
       "path": "src/Workbench.Editor/Properties/PropertyGrid.cs",
-      "lines": 688,
-      "size": 18913,
+      "lines": 689,
+      "size": 19098,
       "owns": "Property grid",
       "job": "",
       "concerns": 1,

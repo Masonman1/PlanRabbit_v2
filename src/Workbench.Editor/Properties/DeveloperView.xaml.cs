@@ -1,4 +1,3 @@
-using System.Collections;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Data.Common;
@@ -146,15 +145,12 @@ public partial class DeveloperView : UserControl
         DeveloperGrid.UpdateDataRow(rowIndex);
     }
 
-    private bool StoreOrder()
+    private bool StoreOrder(IReadOnlyList<object> order)
     {
-        if (DeveloperGrid.ItemsSource is not IList list)
-            return false;
-
         var records = new List<PropertyRecord>();
-        for (var i = 0; i < list.Count; i++)
+        for (var i = 0; i < order.Count; i++)
         {
-            if (list[i] is not DeveloperRow row)
+            if (order[i] is not DeveloperRow row)
                 continue;
 
             var label = row.Name ?? "";
@@ -175,7 +171,8 @@ public partial class DeveloperView : UserControl
 
         try
         {
-            return new AppCatalog().WriteDefaultOrder(records) == records.Count;
+            if (new AppCatalog().WriteDefaultOrder(records) != records.Count)
+                return false;
         }
         catch (Exception error) when (error is InvalidOperationException
             or IOException
@@ -184,6 +181,9 @@ public partial class DeveloperView : UserControl
         {
             return false;
         }
+
+        LoadRows();
+        return true;
     }
 
     private void Restore(DeveloperRow row, string column, string origin, int rowIndex, string message)
