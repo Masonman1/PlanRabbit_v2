@@ -22,6 +22,8 @@ public class PropertyGrid : SfDataGrid
 
     private string _saved = "";
 
+    private List<object>? _copied;
+
     public PropertyGrid()
     {
         AllowResizingColumns = true;
@@ -29,6 +31,7 @@ public class PropertyGrid : SfDataGrid
         AllowDrop = true;
         RowDropIndicatorMode = DropIndicatorMode.Line;
         RowDragDropController = new GroupDrag(this);
+        GridCopyPaste = new RowPaste(this);
         AlternatingRowStyle = AlternateRows();
         var menu = new ContextMenu();
         menu.Opened += ShowColumns;
@@ -414,6 +417,204 @@ public class PropertyGrid : SfDataGrid
         return null;
     }
 
+    private List<object>? CopiedRows()
+    {
+        var records = SelectedRecords();
+        if (records.Count == 0)
+            return null;
+
+        var copies = new List<object>();
+        foreach (var record in records)
+        {
+            var copy = CloneRow(record);
+            if (copy is not null)
+                copies.Add(copy);
+        }
+
+        if (copies.Count == 0)
+            return null;
+
+        return copies;
+    }
+
+    private List<object>? CopiedSpan(int start, int end)
+    {
+        if (ItemsSource is not IList list || list.Count == 0)
+            return null;
+
+        if (start > end)
+        {
+            var swap = start;
+            start = end;
+            end = swap;
+        }
+
+        if (start < 0)
+            start = 0;
+
+        if (end >= list.Count)
+            end = list.Count - 1;
+
+        var copies = new List<object>();
+        for (var i = start; i <= end; i++)
+        {
+            if (list[i] is not { } record)
+                continue;
+
+            var copy = CloneRow(record);
+            if (copy is not null)
+                copies.Add(copy);
+        }
+
+        if (copies.Count == 0)
+            return null;
+
+        return copies;
+    }
+
+    private void PasteRows(IReadOnlyList<object>? rows)
+    {
+        if (rows is null || rows.Count == 0)
+            return;
+
+        if (ItemsSource is not IList list || list.IsReadOnly || list.IsFixedSize)
+            return;
+
+        var target = InsertionRecord();
+        if (target is null)
+            return;
+
+        var index = list.IndexOf(target);
+        if (index < 0)
+            return;
+
+        index++;
+        var inserted = false;
+        foreach (var row in rows)
+        {
+            if (row.GetType() != target.GetType())
+                continue;
+
+            var copy = CloneRow(row);
+            if (copy is null)
+                continue;
+
+            ApplyGroup(copy, target);
+            list.Insert(index, copy);
+            index++;
+            inserted = true;
+        }
+
+        if (!inserted)
+            return;
+
+        View?.Refresh();
+    }
+
+    private List<object> SelectedRecords()
+    {
+        var records = new List<object>();
+        if (ItemsSource is not IList list)
+            return records;
+
+        var controller = SelectionController;
+        if (controller?.SelectedRows is not null)
+        {
+            foreach (var row in controller.SelectedRows)
+            {
+                if (row is not GridRowInfo info || !info.IsDataRow)
+                    continue;
+
+                AddRecord(records, list, info.RowData);
+            }
+        }
+
+        if (controller?.SelectedCells is not null)
+        {
+            foreach (var cell in controller.SelectedCells)
+            {
+                if (cell is not GridCellInfo info || !info.IsDataRowCell)
+                    continue;
+
+                AddRecord(records, list, info.RowData);
+            }
+        }
+
+        AddRecord(records, list, SelectedItem);
+        AddRecord(records, list, CurrentItem);
+        records.Sort((left, right) => list.IndexOf(left).CompareTo(list.IndexOf(right)));
+        return records;
+    }
+
+    private object? InsertionRecord()
+    {
+        if (ItemsSource is not IList list)
+            return null;
+
+        var manager = SelectionController?.CurrentCellManager;
+        if (manager is { HasCurrentCell: true })
+        {
+            var record = this.GetRecordAtRowIndex(manager.CurrentRowColumnIndex.RowIndex);
+            if (record is not null && list.Contains(record))
+                return record;
+        }
+
+        if (CurrentItem is not null && list.Contains(CurrentItem))
+            return CurrentItem;
+
+        if (SelectedItem is not null && list.Contains(SelectedItem))
+            return SelectedItem;
+
+        return null;
+    }
+
+    private void ApplyGroup(object copy, object target)
+    {
+        foreach (var column in GroupColumnDescriptions)
+        {
+            var name = column.ColumnName ?? "";
+            if (name.Length == 0)
+                continue;
+
+            var property = copy.GetType().GetProperty(name);
+            if (property is null || !property.CanWrite || property.GetIndexParameters().Length > 0)
+                continue;
+
+            var value = target.GetType().GetProperty(name)?.GetValue(target);
+            if (value is not null && !property.PropertyType.IsInstanceOfType(value))
+                continue;
+
+            property.SetValue(copy, value);
+        }
+    }
+
+    private static void AddRecord(List<object> records, IList list, object? row)
+    {
+        if (row is null || !list.Contains(row) || records.Contains(row))
+            return;
+
+        records.Add(row);
+    }
+
+    private static object? CloneRow(object row)
+    {
+        var type = row.GetType();
+        var ctor = type.GetConstructor(Type.EmptyTypes);
+        if (ctor is null)
+            return null;
+
+        var copy = ctor.Invoke(null);
+        foreach (var property in type.GetProperties())
+        {
+            if (!property.CanRead || !property.CanWrite || property.GetIndexParameters().Length > 0)
+                continue;
+
+            property.SetValue(copy, property.GetValue(row));
+        }
+
+        return copy;
+    }
+
     private sealed class GroupDrag : GridRowDragDropController
     {
         private readonly PropertyGrid _grid;
@@ -457,6 +658,40 @@ public class PropertyGrid : SfDataGrid
 
             args.Effects = DragDropEffects.None;
             args.Handled = true;
+        }
+    }
+
+    private sealed class RowPaste : IGridCopyPaste
+    {
+        private readonly PropertyGrid _grid;
+
+        internal RowPaste(PropertyGrid grid)
+        {
+            _grid = grid;
+        }
+
+        public void Copy()
+        {
+            var rows = _grid.CopiedRows();
+            if (rows is not null)
+                _grid._copied = rows;
+        }
+
+        public void Cut()
+        {
+            Copy();
+        }
+
+        public void Paste()
+        {
+            _grid.PasteRows(_grid._copied);
+        }
+
+        public void CopyRowsToClipboard(int startRecordIndex, int endRecordIndex)
+        {
+            var rows = _grid.CopiedSpan(startRecordIndex, endRecordIndex);
+            if (rows is not null)
+                _grid._copied = rows;
         }
     }
 }

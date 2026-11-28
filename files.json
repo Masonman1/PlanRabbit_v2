@@ -1,8 +1,8 @@
 {
   "summary": {
-    "generated": "2026-11-28T07:22:20Z",
+    "generated": "2026-11-28T16:05:33Z",
     "totalFiles": 290,
-    "totalLines": 40569,
+    "totalLines": 40804,
     "concernsOver1": [
       "src/Workbench.Data/JobStore.Open.cs",
       "src/Workbench.Data/PageStore.Rename.cs",
@@ -14,7 +14,7 @@
       "src/Workbench.Editor/Properties/DeveloperView.xaml.cs (1329)",
       "src/Workbench.Editor/MainWindow.Templates.cs (959)",
       "src/Workbench.Editor/Tree/SlotTreeView.Drag.cs (742)",
-      "src/Workbench.Data/AppCatalog.Property.cs (697)"
+      "src/Workbench.Editor/Properties/PropertyGrid.cs (706)"
     ],
     "partialGroups": {
       "": 114,
@@ -2066,8 +2066,8 @@
     },
     {
       "path": "src/Workbench.Editor/Properties/PropertyGrid.cs",
-      "lines": 471,
-      "size": 12989,
+      "lines": 706,
+      "size": 19062,
       "owns": "Property grid",
       "job": "",
       "concerns": 1,
