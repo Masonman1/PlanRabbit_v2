@@ -1,8 +1,8 @@
 {
   "summary": {
-    "generated": "2026-11-28T19:02:57Z",
+    "generated": "2026-11-28T19:19:49Z",
     "totalFiles": 292,
-    "totalLines": 40906,
+    "totalLines": 40915,
     "concernsOver1": [
       "src/Workbench.Data/JobStore.Open.cs",
       "src/Workbench.Data/PageStore.Rename.cs",
@@ -2084,8 +2084,8 @@
     },
     {
       "path": "src/Workbench.Editor/Properties/PropertyGrid.cs",
-      "lines": 633,
-      "size": 17372,
+      "lines": 642,
+      "size": 17785,
       "owns": "Property grid",
       "job": "",
       "concerns": 1,

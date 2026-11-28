@@ -1,8 +1,8 @@
 # HANDOFF
-Last completed: Developer grid uses the same CellEdit session and DeveloperRow notifies. CellEnd writes DefaultProperty then calls Compute once.
-Files: src/Workbench.Editor/Properties/DeveloperView.xaml.cs, files.json, .ai/HANDOFF.md, .ai/STATUS.md
+Last completed: Paste commits through the same CellEnd path on both surfaces so the bag is written and Compute runs.
+Files: src/Workbench.Editor/Properties/PropertyGrid.cs, files.json, .ai/HANDOFF.md, .ai/STATUS.md
 Deviation: none
 Notes for next session:
-- Developer CellBegin opens DeveloperGrid.Session on DefaultProperty. CellEnd writes that table, then Compute runs once.
-- DeveloperRow raises PropertyChanged. Result is computed and is not stored on DefaultProperty.
-- Paste does not write. AdvancedTree, AdvancedRow, and FormulaMath were not changed.
+- Paste calls BeginEdit, sets the editor value, then EndEdit. That raises the existing CellEnd on Advanced and Developer.
+- CellEnd writes the bag and calls Compute. The direct property write is gone.
+- Paste does not insert rows. Result and a cancelled edit are not written.

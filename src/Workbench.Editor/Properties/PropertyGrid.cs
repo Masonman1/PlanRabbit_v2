@@ -437,19 +437,38 @@ public class PropertyGrid : SfDataGrid
 
     private void ReplaceCell(string text)
     {
-        var manager = SelectionController?.CurrentCellManager;
-        if (manager?.CurrentCell is { IsEditing: true })
-            manager.EndEdit(false);
-
         if (!TrySelectedCell(out var row, out var column) || row is null || column is null)
             return;
 
-        if (!TryWriteCell(row, column, text))
+        var manager = SelectionController?.CurrentCellManager;
+        if (manager is null)
             return;
 
-        var index = this.ResolveToRowIndex(row);
-        if (index >= 0)
-            this.UpdateDataRow(index);
+        var rowIndex = this.ResolveToRowIndex(row);
+        var columnIndex = this.ResolveToScrollColumnIndex(Columns.IndexOf(column));
+        if (rowIndex < 0 || columnIndex < 0)
+            return;
+
+        var placed = manager.HasCurrentCell
+            && manager.CurrentRowColumnIndex.RowIndex == rowIndex
+            && manager.CurrentRowColumnIndex.ColumnIndex == columnIndex;
+        if (!placed)
+            MoveCurrentCell(new RowColumnIndex(rowIndex, columnIndex), false);
+
+        if (!manager.HasCurrentCell
+            || manager.CurrentRowColumnIndex.RowIndex != rowIndex
+            || manager.CurrentRowColumnIndex.ColumnIndex != columnIndex)
+            return;
+
+        if (manager.CurrentCell is not { IsEditing: true } && !manager.BeginEdit())
+            return;
+
+        var renderer = manager.CurrentCell?.Renderer;
+        if (renderer is null)
+            return;
+
+        renderer.SetControlValue(text);
+        manager.EndEdit(true);
     }
 
     private bool TryClipboard(out string text)
@@ -518,16 +537,6 @@ public class PropertyGrid : SfDataGrid
             return false;
 
         text = property.GetValue(row)?.ToString() ?? "";
-        return true;
-    }
-
-    private static bool TryWriteCell(object row, GridColumn column, string text)
-    {
-        var property = MappedProperty(row, column);
-        if (property is null || !property.CanWrite || property.PropertyType != typeof(string))
-            return false;
-
-        property.SetValue(row, text);
         return true;
     }
 
