@@ -25,6 +25,8 @@ public class PropertyGrid : SfDataGrid
 
     internal CellEdit Session { get; } = new();
 
+    internal Func<bool>? CommitOrder { get; set; }
+
     public PropertyGrid()
     {
         AllowResizingColumns = true;
@@ -321,6 +323,11 @@ public class PropertyGrid : SfDataGrid
         if (target is null)
             return;
 
+        var prior = new object[list.Count];
+        for (var i = 0; i < prior.Length; i++)
+            prior[i] = list[i]!;
+
+        var moved = false;
         foreach (var record in records)
         {
             if (record is null || ReferenceEquals(record, target))
@@ -342,31 +349,70 @@ public class PropertyGrid : SfDataGrid
 
             list.RemoveAt(from);
             list.Insert(to, record);
+            moved = true;
             if (position == DropPosition.DropBelow || position == DropPosition.DropHere)
                 target = record;
         }
 
+        if (!moved)
+            return;
+
+        if (!TryStoreOrder())
+            Replace(list, prior);
+
         View?.Refresh();
     }
 
-    private void ShowInsertionLine()
+    private bool TryStoreOrder()
+    {
+        if (CommitOrder is null)
+            return true;
+
+        try
+        {
+            return CommitOrder();
+        }
+        catch (Exception error) when (StoreFault(error))
+        {
+            return false;
+        }
+    }
+
+    private static void Replace(IList list, object[] prior)
+    {
+        list.Clear();
+        foreach (var item in prior)
+            list.Add(item);
+    }
+
+    private void ShowInsertionLine(RowColumnIndex index, DropPosition position)
     {
         if (RowGenerator?.Items is null)
             return;
 
+        var edge = position == DropPosition.DropAbove
+            ? VerticalAlignment.Top
+            : VerticalAlignment.Bottom;
         foreach (var row in RowGenerator.Items)
         {
-            if (row?.Element is not DependencyObject element)
+            if (row is null || row.Element is not DependencyObject element)
                 continue;
 
             var line = FindDragLine(element);
-            if (line is null || line.Visibility != Visibility.Visible)
+            if (line is null)
                 continue;
 
+            if (row.RowIndex != index.RowIndex)
+            {
+                line.Visibility = Visibility.Collapsed;
+                continue;
+            }
+
+            line.Visibility = Visibility.Visible;
             line.BorderThickness = new Thickness(0);
             line.Background = SystemColors.WindowTextBrush;
             line.Height = 3;
-            line.VerticalAlignment = VerticalAlignment.Bottom;
+            line.VerticalAlignment = edge;
             line.HorizontalAlignment = HorizontalAlignment.Stretch;
             line.Margin = new Thickness(0);
             Panel.SetZIndex(line, 1);
@@ -579,7 +625,7 @@ public class PropertyGrid : SfDataGrid
 
             args.Effects = DragDropEffects.Move;
             base.ProcessOnDragOver(args, rowColumnIndex);
-            _grid.ShowInsertionLine();
+            _grid.ShowInsertionLine(rowColumnIndex, position);
         }
 
         protected override void ProcessOnDrop(DragEventArgs args, RowColumnIndex rowColumnIndex)

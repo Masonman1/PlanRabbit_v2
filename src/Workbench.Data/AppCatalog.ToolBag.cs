@@ -252,6 +252,51 @@ public partial class AppCatalog
         }
     }
 
+    public int WriteToolOrder(string toolId, IReadOnlyList<PropertyRecord> rows)
+    {
+        if (string.IsNullOrEmpty(toolId) || rows is null || rows.Count == 0)
+            return 0;
+
+        using var connection = Open();
+        if (!CustomTool(connection, null, toolId))
+            return 0;
+
+        using var transaction = connection.BeginTransaction();
+        var written = 0;
+        foreach (var row in rows)
+        {
+            if (row is null || string.IsNullOrEmpty(row.Label))
+            {
+                transaction.Rollback();
+                return 0;
+            }
+
+            var count = connection.Execute(
+                """
+                UPDATE ToolBag
+                SET OrderIndex = @OrderIndex
+                WHERE ToolId = @ToolId AND Label = @Label
+                """,
+                new
+                {
+                    OrderIndex = row.OrderIndex,
+                    ToolId = toolId,
+                    Label = row.Label
+                },
+                transaction);
+            if (count == 0)
+            {
+                transaction.Rollback();
+                return 0;
+            }
+
+            written += count;
+        }
+
+        transaction.Commit();
+        return written;
+    }
+
     private static List<PropertyRecord> ReadBag(SqliteConnection connection, string toolId)
     {
         var rows = connection.Query<PropertyStored>(

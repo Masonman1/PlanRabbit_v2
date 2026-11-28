@@ -1,6 +1,9 @@
+using System.Collections;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
+using System.Data.Common;
 using System.Globalization;
+using System.IO;
 using System.Windows;
 using System.Windows.Controls;
 using Syncfusion.UI.Xaml.Grid;
@@ -15,6 +18,7 @@ public partial class DeveloperView : UserControl
     {
         InitializeComponent();
         DeveloperGrid.CurrentCellValidating += CellValidating;
+        DeveloperGrid.CommitOrder = StoreOrder;
     }
 
     private void Shown(object sender, DependencyPropertyChangedEventArgs e)
@@ -140,6 +144,46 @@ public partial class DeveloperView : UserControl
         ApplyStored(row, stored);
         DeveloperGrid.Compute();
         DeveloperGrid.UpdateDataRow(rowIndex);
+    }
+
+    private bool StoreOrder()
+    {
+        if (DeveloperGrid.ItemsSource is not IList list)
+            return false;
+
+        var records = new List<PropertyRecord>();
+        for (var i = 0; i < list.Count; i++)
+        {
+            if (list[i] is not DeveloperRow row)
+                continue;
+
+            var label = row.Name ?? "";
+            var group = row.Group ?? "";
+            if (label.Length == 0 || group.Length == 0 || Primitive(label))
+                continue;
+
+            records.Add(new PropertyRecord
+            {
+                Group = group,
+                Label = label,
+                OrderIndex = i
+            });
+        }
+
+        if (records.Count == 0)
+            return false;
+
+        try
+        {
+            return new AppCatalog().WriteDefaultOrder(records) == records.Count;
+        }
+        catch (Exception error) when (error is InvalidOperationException
+            or IOException
+            or ArgumentException
+            or DbException)
+        {
+            return false;
+        }
     }
 
     private void Restore(DeveloperRow row, string column, string origin, int rowIndex, string message)

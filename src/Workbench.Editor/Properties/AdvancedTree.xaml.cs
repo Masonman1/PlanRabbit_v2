@@ -1,3 +1,4 @@
+using System.Collections;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Data.Common;
@@ -17,6 +18,7 @@ public partial class AdvancedTree : UserControl
     {
         InitializeComponent();
         AdvancedGrid.CurrentCellValidating += CellValidating;
+        AdvancedGrid.CommitOrder = StoreOrder;
     }
 
     internal void Load()
@@ -301,6 +303,59 @@ public partial class AdvancedTree : UserControl
             return 0;
 
         return store.WriteFormulaResults(instanceId, label, formula, results);
+    }
+
+    private bool StoreOrder()
+    {
+        // GeometryBag has no OrderIndex column.
+        if (OpenInstanceId().Length > 0)
+            return true;
+
+        if (AdvancedGrid.ItemsSource is not IList list)
+            return false;
+
+        if (!TemplateTool(out var kind, out var toolId))
+            return false;
+
+        var records = new List<PropertyRecord>();
+        for (var i = 0; i < list.Count; i++)
+        {
+            if (list[i] is not AdvancedRow row)
+                continue;
+
+            var label = row.Name ?? "";
+            if (label.Length == 0 || Primitive(label))
+                continue;
+
+            if (kind != FormBagKind.CustomTool && (row.Group ?? "").Length == 0)
+                continue;
+
+            records.Add(new PropertyRecord
+            {
+                Group = row.Group ?? "",
+                Label = label,
+                OrderIndex = i
+            });
+        }
+
+        if (records.Count == 0)
+            return false;
+
+        try
+        {
+            var catalog = new AppCatalog();
+            var written = kind == FormBagKind.CustomTool
+                ? catalog.WriteToolOrder(toolId, records)
+                : catalog.WriteDefaultOrder(records);
+            return written == records.Count;
+        }
+        catch (Exception error) when (error is InvalidOperationException
+            or IOException
+            or ArgumentException
+            or DbException)
+        {
+            return false;
+        }
     }
 
     private void Restore(AdvancedRow row, string column, string origin, int rowIndex, string message)

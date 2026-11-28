@@ -1,8 +1,8 @@
 {
   "summary": {
-    "generated": "2026-11-28T19:19:49Z",
+    "generated": "2026-11-28T19:57:34Z",
     "totalFiles": 292,
-    "totalLines": 40915,
+    "totalLines": 41144,
     "concernsOver1": [
       "src/Workbench.Data/JobStore.Open.cs",
       "src/Workbench.Data/PageStore.Rename.cs",
@@ -14,7 +14,7 @@
       "src/Workbench.Editor/Properties/FormulaMath.cs (969)",
       "src/Workbench.Editor/MainWindow.Templates.cs (959)",
       "src/Workbench.Editor/Tree/SlotTreeView.Drag.cs (742)",
-      "src/Workbench.Data/AppCatalog.Property.cs (697)"
+      "src/Workbench.Data/AppCatalog.Property.cs (736)"
     ],
     "partialGroups": {
       "": 116,
@@ -95,8 +95,8 @@
     },
     {
       "path": "src/Workbench.Data/AppCatalog.Property.cs",
-      "lines": 697,
-      "size": 21748,
+      "lines": 736,
+      "size": 22742,
       "owns": "Property",
       "job": "",
       "concerns": 1,
@@ -113,8 +113,8 @@
     },
     {
       "path": "src/Workbench.Data/AppCatalog.ToolBag.cs",
-      "lines": 300,
-      "size": 9440,
+      "lines": 345,
+      "size": 10686,
       "owns": "ToolBag",
       "job": "",
       "concerns": 1,
@@ -1922,8 +1922,8 @@
     },
     {
       "path": "src/Workbench.Editor/Properties/AdvancedTree.xaml.cs",
-      "lines": 592,
-      "size": 18729,
+      "lines": 647,
+      "size": 20281,
       "owns": "Advanced tree",
       "job": "",
       "concerns": 1,
@@ -1958,8 +1958,8 @@
     },
     {
       "path": "src/Workbench.Editor/Properties/DeveloperView.xaml.cs",
-      "lines": 415,
-      "size": 12126,
+      "lines": 459,
+      "size": 13291,
       "owns": "Developer",
       "job": "Lists the eight property layers",
       "concerns": 1,
@@ -2084,8 +2084,8 @@
     },
     {
       "path": "src/Workbench.Editor/Properties/PropertyGrid.cs",
-      "lines": 642,
-      "size": 17785,
+      "lines": 688,
+      "size": 18913,
       "owns": "Property grid",
       "job": "",
       "concerns": 1,

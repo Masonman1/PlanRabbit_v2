@@ -287,13 +287,7 @@ public partial class AppCatalog
                     """,
                     row);
             case "OrderIndex":
-                return connection.Execute(
-                    """
-                    UPDATE DefaultProperty
-                    SET OrderIndex = @OrderIndex
-                    WHERE "Group"=@Group AND Label=@Label
-                    """,
-                    row);
+                return SetDefaultOrder(connection, null, row);
             case "FormPlacement":
                 return connection.Execute(
                     """
@@ -326,6 +320,51 @@ public partial class AppCatalog
             default:
                 return 0;
         }
+    }
+
+    public int WriteDefaultOrder(IReadOnlyList<PropertyRecord> rows)
+    {
+        if (rows is null || rows.Count == 0)
+            return 0;
+
+        using var connection = Open();
+        using var transaction = connection.BeginTransaction();
+        var written = 0;
+        foreach (var row in rows)
+        {
+            if (row is null || string.IsNullOrEmpty(row.Group) || string.IsNullOrEmpty(row.Label))
+            {
+                transaction.Rollback();
+                return 0;
+            }
+
+            var count = SetDefaultOrder(connection, transaction, row);
+            if (count == 0)
+            {
+                transaction.Rollback();
+                return 0;
+            }
+
+            written += count;
+        }
+
+        transaction.Commit();
+        return written;
+    }
+
+    private static int SetDefaultOrder(
+        SqliteConnection connection,
+        SqliteTransaction? transaction,
+        PropertyRecord row)
+    {
+        return connection.Execute(
+            """
+            UPDATE DefaultProperty
+            SET OrderIndex = @OrderIndex
+            WHERE "Group"=@Group AND Label=@Label
+            """,
+            row,
+            transaction);
     }
 
     private static List<PropertyRecord> ReadStored(SqliteConnection connection)
