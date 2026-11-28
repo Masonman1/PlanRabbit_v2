@@ -1,8 +1,8 @@
 {
   "summary": {
-    "generated": "2026-11-28T21:19:35Z",
+    "generated": "2026-11-28T21:42:58Z",
     "totalFiles": 292,
-    "totalLines": 41144,
+    "totalLines": 41147,
     "concernsOver1": [
       "src/Workbench.Data/JobStore.Open.cs",
       "src/Workbench.Data/PageStore.Rename.cs",
@@ -212,8 +212,8 @@
     },
     {
       "path": "src/Workbench.Data/GeometryStore.EnsureSchema.cs",
-      "lines": 247,
-      "size": 8633,
+      "lines": 250,
+      "size": 8740,
       "owns": "",
       "job": "",
       "concerns": 1,

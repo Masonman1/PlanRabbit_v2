@@ -1,4 +1,4 @@
-Last completed: A drop is accepted on Developer and on a tool. An instance drop stays refused.
+Last completed: Add OrderIndex to GeometryBag.
 Next allowed: wait for Jim
-Files: src/Workbench.Editor/Properties/PropertyGrid.cs, files.json, .ai/HANDOFF.md, .ai/STATUS.md
+Files: SCHEMA.md, src/Workbench.Data/GeometryStore.EnsureSchema.cs, files.json, .ai/HANDOFF.md, .ai/STATUS.md
 Deviation: none
