@@ -1,8 +1,8 @@
 {
   "summary": {
-    "generated": "2026-11-28T16:28:24Z",
-    "totalFiles": 290,
-    "totalLines": 40729,
+    "generated": "2026-11-28T17:29:15Z",
+    "totalFiles": 291,
+    "totalLines": 40732,
     "concernsOver1": [
       "src/Workbench.Data/JobStore.Open.cs",
       "src/Workbench.Data/PageStore.Rename.cs",
@@ -11,13 +11,13 @@
     ],
     "largeFiles": [
       "src/Workbench.Editor/Properties/FormFields.cs (1530)",
-      "src/Workbench.Editor/Properties/DeveloperView.xaml.cs (1329)",
+      "src/Workbench.Editor/Properties/FormulaMath.cs (969)",
       "src/Workbench.Editor/MainWindow.Templates.cs (959)",
       "src/Workbench.Editor/Tree/SlotTreeView.Drag.cs (742)",
       "src/Workbench.Data/AppCatalog.Property.cs (697)"
     ],
     "partialGroups": {
-      "": 114,
+      "": 115,
       "AppCatalog": 11,
       "GeometryStore": 10,
       "Ingest": 8,
@@ -1949,8 +1949,8 @@
     },
     {
       "path": "src/Workbench.Editor/Properties/DeveloperView.xaml.cs",
-      "lines": 1329,
-      "size": 35658,
+      "lines": 363,
+      "size": 10611,
       "owns": "Developer",
       "job": "Lists the eight property layers",
       "concerns": 1,
@@ -2051,6 +2051,15 @@
       "lines": 194,
       "size": 5039,
       "owns": "Form open",
+      "job": "",
+      "concerns": 1,
+      "partial": ""
+    },
+    {
+      "path": "src/Workbench.Editor/Properties/FormulaMath.cs",
+      "lines": 969,
+      "size": 25104,
+      "owns": "Formula evaluator",
       "job": "",
       "concerns": 1,
       "partial": ""

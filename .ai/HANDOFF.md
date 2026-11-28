@@ -1,8 +1,8 @@
 # HANDOFF
-Last completed: PropertyGrid supports cell-level copy and paste
-Files: src/Workbench.Editor/Properties/PropertyGrid.cs, files.json, .ai/HANDOFF.md, .ai/STATE.md, .ai/STATUS.md
+Last completed: Move FormulaMath out of DeveloperView.xaml.cs into its own file. No behavior change.
+Files: src/Workbench.Editor/Properties/DeveloperView.xaml.cs, src/Workbench.Editor/Properties/FormulaMath.cs, files.json, .ai/HANDOFF.md, .ai/STATUS.md
 Deviation: none
 Notes for next session:
-- Ctrl+C copies the selected cell's mapped text onto the clipboard. It does not clone the row.
-- Ctrl+V writes that clipboard text onto the target cell and refreshes the row. It does not insert a row and does not write GeometryBag, DefaultProperty, or ToolBag.
-- Ctrl+X copies the cell text and leaves the cell unchanged. Reloading the grid drops the pasted text.
+- FormulaMath is the internal static class in FormulaMath.cs. DeveloperView.xaml.cs no longer contains it.
+- PropertyGrid.Compute still calls FormulaMath.Results. Developer and Advanced Enter still evaluate through that call.
+- Evaluation rules and Result storage are unchanged.
