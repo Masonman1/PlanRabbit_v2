@@ -1,8 +1,8 @@
 {
   "summary": {
-    "generated": "2026-11-28T06:00:04Z",
+    "generated": "2026-11-28T06:42:41Z",
     "totalFiles": 290,
-    "totalLines": 40371,
+    "totalLines": 40384,
     "concernsOver1": [
       "src/Workbench.Data/JobStore.Open.cs",
       "src/Workbench.Data/PageStore.Rename.cs",
@@ -11,7 +11,7 @@
     ],
     "largeFiles": [
       "src/Workbench.Editor/Properties/FormFields.cs (1530)",
-      "src/Workbench.Editor/Properties/DeveloperView.xaml.cs (1349)",
+      "src/Workbench.Editor/Properties/DeveloperView.xaml.cs (1329)",
       "src/Workbench.Editor/MainWindow.Templates.cs (959)",
       "src/Workbench.Editor/Tree/SlotTreeView.Drag.cs (742)",
       "src/Workbench.Data/AppCatalog.Property.cs (697)"
@@ -1922,8 +1922,8 @@
     },
     {
       "path": "src/Workbench.Editor/Properties/AdvancedTree.xaml.cs",
-      "lines": 562,
-      "size": 17479,
+      "lines": 550,
+      "size": 17129,
       "owns": "Advanced tree",
       "job": "",
       "concerns": 1,
@@ -1949,8 +1949,8 @@
     },
     {
       "path": "src/Workbench.Editor/Properties/DeveloperView.xaml.cs",
-      "lines": 1349,
-      "size": 36373,
+      "lines": 1329,
+      "size": 35658,
       "owns": "Developer",
       "job": "Lists the eight property layers",
       "concerns": 1,
@@ -2066,8 +2066,8 @@
     },
     {
       "path": "src/Workbench.Editor/Properties/PropertyGrid.cs",
-      "lines": 241,
-      "size": 5944,
+      "lines": 286,
+      "size": 7160,
       "owns": "Property grid",
       "job": "",
       "concerns": 1,

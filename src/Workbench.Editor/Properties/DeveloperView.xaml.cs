@@ -44,7 +44,7 @@ public partial class DeveloperView : UserControl
             rows.Add(row);
         }
 
-        ApplyComputed(rows, false);
+        DeveloperGrid.Compute(rows);
         DeveloperGrid.ItemsSource = rows;
     }
 
@@ -101,6 +101,7 @@ public partial class DeveloperView : UserControl
         {
             Assign(row, column, origin);
             DeveloperGrid.UpdateDataRow(rowIndex);
+            DeveloperGrid.Compute();
             return;
         }
 
@@ -138,7 +139,10 @@ public partial class DeveloperView : UserControl
 
         var stored = catalog.ReadDefaultProperty(record.Group, record.Label);
         if (stored is null)
+        {
+            DeveloperGrid.Compute();
             return;
+        }
 
         if (column == "Group")
         {
@@ -147,39 +151,15 @@ public partial class DeveloperView : UserControl
         }
 
         ApplyStored(row, stored);
-        if (column == "Formula" && DeveloperGrid.ItemsSource is ObservableCollection<DeveloperRow> formulaRows)
-            ApplyComputed(formulaRows, true);
-
+        DeveloperGrid.Compute();
         DeveloperGrid.UpdateDataRow(rowIndex);
-    }
-
-    private void ApplyComputed(ObservableCollection<DeveloperRow> rows, bool refresh)
-    {
-        var items = new List<(string? Name, string? Formula)>(rows.Count);
-        foreach (var item in rows)
-            items.Add((item.Name, item.Formula));
-
-        var results = FormulaMath.Results(items);
-        foreach (var item in rows)
-        {
-            var name = item.Name ?? "";
-            item.Result = results.TryGetValue(name, out var text) ? text : "";
-            if (refresh)
-                RefreshRow(item);
-        }
-    }
-
-    private void RefreshRow(DeveloperRow row)
-    {
-        var index = DeveloperGrid.ResolveToRowIndex(row);
-        if (index >= 0)
-            DeveloperGrid.UpdateDataRow(index);
     }
 
     private void Restore(DeveloperRow row, string column, string origin, int rowIndex, string message)
     {
         Assign(row, column, origin);
         DeveloperGrid.UpdateDataRow(rowIndex);
+        DeveloperGrid.Compute();
         var owner = Window.GetWindow(this);
         if (owner is null)
             MessageBox.Show(message, "Developer", MessageBoxButton.OK, MessageBoxImage.Warning);
@@ -360,7 +340,7 @@ public partial class DeveloperView : UserControl
     {
     }
 
-    private sealed class DeveloperRow
+    private sealed class DeveloperRow : IComputedRow
     {
         public string Group { get; set; } = "";
 

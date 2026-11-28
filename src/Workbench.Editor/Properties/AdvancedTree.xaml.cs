@@ -49,7 +49,7 @@ public partial class AdvancedTree : UserControl
                 {
                     foreach (var record in store.ReadInstanceProperties(instanceId))
                         AddRecord(rows, record);
-                    ApplyComputed(rows, false);
+                    AdvancedGrid.Compute(rows);
                 }
             }
             else if (TemplateTool(out var kind, out var toolId))
@@ -60,7 +60,7 @@ public partial class AdvancedTree : UserControl
                     : catalog.ReadToolProperties(toolId);
                 foreach (var record in records)
                     AddRecord(rows, record);
-                ApplyComputed(rows, false);
+                AdvancedGrid.Compute(rows);
             }
         }
         catch (Exception error) when (error is InvalidOperationException
@@ -162,6 +162,7 @@ public partial class AdvancedTree : UserControl
         {
             Assign(row, column, origin);
             AdvancedGrid.UpdateDataRow(rowIndex);
+            AdvancedGrid.Compute();
             return;
         }
 
@@ -230,18 +231,12 @@ public partial class AdvancedTree : UserControl
                     if (column == "Formula")
                     {
                         Assign(row, column, record.Formula ?? "");
-                        var shown = GridRows();
-                        if (shown is null)
-                        {
-                            shown = new ObservableCollection<AdvancedRow>();
-                            shown.Add(row);
-                        }
-
-                        written = store.WriteFormulaResults(
+                        written = WriteInstanceResults(
+                            store,
                             instanceId,
                             keyName,
                             record.Formula ?? "",
-                            Compute(shown));
+                            row);
                     }
                     else
                     {
@@ -255,6 +250,17 @@ public partial class AdvancedTree : UserControl
                     stored = written == 0
                         ? null
                         : store.ReadInstanceProperty(instanceId, column == "Name" ? record.Label : keyName);
+                    if (column != "Formula" && written != 0 && stored is not null)
+                    {
+                        ApplyStored(row, stored);
+                        WriteInstanceResults(
+                            store,
+                            instanceId,
+                            stored.Label ?? "",
+                            stored.Formula ?? "",
+                            row);
+                    }
+
                     break;
                 default:
                     Restore(row, column, origin, rowIndex, "The value was not saved.");
@@ -292,49 +298,31 @@ public partial class AdvancedTree : UserControl
         }
 
         ApplyStored(row, stored);
-        if (column == "Formula" && GridRows() is ObservableCollection<AdvancedRow> formulaRows)
-            ApplyComputed(formulaRows, true);
-
+        AdvancedGrid.Compute();
         AdvancedGrid.UpdateDataRow(rowIndex);
     }
 
-    private void ApplyComputed(ObservableCollection<AdvancedRow> rows, bool refresh)
+    private int WriteInstanceResults(
+        GeometryStore store,
+        string instanceId,
+        string label,
+        string formula,
+        AdvancedRow row)
     {
-        var results = Compute(rows);
-        foreach (var item in rows)
-        {
-            var name = item.Name ?? "";
-            item.Result = results.TryGetValue(name, out var text) ? text : "";
-            if (refresh)
-                RefreshRow(item);
-        }
-    }
+        if (label.Length == 0 || Primitive(label))
+            return 0;
 
-    private Dictionary<string, string> Compute(ObservableCollection<AdvancedRow> rows)
-    {
-        var items = new List<(string? Name, string? Formula)>(rows.Count);
-        foreach (var item in rows)
-            items.Add((item.Name, item.Formula));
-
-        return FormulaMath.Results(items);
-    }
-
-    private ObservableCollection<AdvancedRow>? GridRows()
-    {
-        return AdvancedGrid.ItemsSource as ObservableCollection<AdvancedRow>;
-    }
-
-    private void RefreshRow(AdvancedRow row)
-    {
-        var index = AdvancedGrid.ResolveToRowIndex(row);
-        if (index >= 0)
-            AdvancedGrid.UpdateDataRow(index);
+        var results = AdvancedGrid.ItemsSource is System.Collections.IEnumerable
+            ? AdvancedGrid.Compute()
+            : AdvancedGrid.Compute(new[] { row });
+        return store.WriteFormulaResults(instanceId, label, formula, results);
     }
 
     private void Restore(AdvancedRow row, string column, string origin, int rowIndex, string message)
     {
         Assign(row, column, origin);
         AdvancedGrid.UpdateDataRow(rowIndex);
+        AdvancedGrid.Compute();
         var owner = Window.GetWindow(this);
         if (owner is null)
             MessageBox.Show(message, "Advanced", MessageBoxButton.OK, MessageBoxImage.Warning);
@@ -531,7 +519,7 @@ public partial class AdvancedTree : UserControl
         return new GeometryStore(Path.Combine(JobStore.OpenFolder, "project.sqlite"));
     }
 
-    internal sealed class AdvancedRow
+    internal sealed class AdvancedRow : IComputedRow
     {
         public string Name { get; set; } = "";
 

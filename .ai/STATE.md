@@ -1,4 +1,4 @@
 # State
 
-- Last completed: DeveloperView uses PropertyGrid and evaluates Formula the same way as Advanced (Result not stored)
+- Last completed: Any cell edit triggers Compute (shared in PropertyGrid)
 - Next allowed change: wait for Jim

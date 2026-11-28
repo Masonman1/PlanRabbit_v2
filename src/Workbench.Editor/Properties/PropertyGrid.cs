@@ -1,9 +1,11 @@
+using System.Collections;
 using System.Data.Common;
 using System.Globalization;
 using System.IO;
 using System.Windows;
 using System.Windows.Controls;
 using Syncfusion.UI.Xaml.Grid;
+using Syncfusion.UI.Xaml.Grid.Helpers;
 using Workbench.Data;
 using Workbench.Domain;
 
@@ -26,6 +28,40 @@ public class PropertyGrid : SfDataGrid
         HeaderContextMenu = menu;
         Loaded += ApplyWidths;
         ResizingColumns += ColumnResized;
+    }
+
+    internal Dictionary<string, string> Compute(IEnumerable? rows = null)
+    {
+        var source = rows ?? (ItemsSource as IEnumerable);
+        var list = new List<IComputedRow>();
+        var items = new List<(string? Name, string? Formula)>();
+        if (source is not null)
+        {
+            foreach (var entry in source)
+            {
+                if (entry is not IComputedRow row)
+                    continue;
+
+                list.Add(row);
+                items.Add((row.Name, row.Formula));
+            }
+        }
+
+        var refresh = ReferenceEquals(source, ItemsSource);
+        var results = FormulaMath.Results(items);
+        foreach (var row in list)
+        {
+            var name = row.Name ?? "";
+            row.Result = results.TryGetValue(name, out var text) ? text : "";
+            if (!refresh)
+                continue;
+
+            var index = this.ResolveToRowIndex(row);
+            if (index >= 0)
+                this.UpdateDataRow(index);
+        }
+
+        return results;
     }
 
     private static Style AlternateRows()
@@ -238,4 +274,13 @@ public class PropertyGrid : SfDataGrid
             or ArgumentException
             or DbException;
     }
+}
+
+internal interface IComputedRow
+{
+    string Name { get; }
+
+    string Formula { get; }
+
+    string Result { get; set; }
 }
