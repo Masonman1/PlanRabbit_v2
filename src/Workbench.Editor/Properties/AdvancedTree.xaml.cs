@@ -24,7 +24,6 @@ public partial class AdvancedTree : UserControl
     {
         var rows = new ObservableCollection<AdvancedRow>();
         var instanceId = OpenInstanceId();
-        AdvancedGrid.CommitOrder = instanceId.Length > 0 ? null : StoreOrder;
         try
         {
             if (instanceId.Length > 0)
@@ -307,11 +306,11 @@ public partial class AdvancedTree : UserControl
 
     private bool StoreOrder(IReadOnlyList<object> order)
     {
-        // GeometryBag has no OrderIndex column.
-        if (OpenInstanceId().Length > 0)
-            return false;
-
-        if (!TemplateTool(out var kind, out var toolId))
+        var instanceId = OpenInstanceId();
+        var instance = instanceId.Length > 0;
+        var kind = FormBagKind.DefaultTool;
+        var toolId = "";
+        if (!instance && !TemplateTool(out kind, out toolId))
             return false;
 
         var records = new List<PropertyRecord>();
@@ -324,7 +323,7 @@ public partial class AdvancedTree : UserControl
             if (label.Length == 0 || Primitive(label))
                 continue;
 
-            if (kind != FormBagKind.CustomTool && (row.Group ?? "").Length == 0)
+            if (!instance && kind != FormBagKind.CustomTool && (row.Group ?? "").Length == 0)
                 continue;
 
             records.Add(new PropertyRecord
@@ -340,10 +339,23 @@ public partial class AdvancedTree : UserControl
 
         try
         {
-            var catalog = new AppCatalog();
-            var written = kind == FormBagKind.CustomTool
-                ? catalog.WriteToolOrder(toolId, records)
-                : catalog.WriteDefaultOrder(records);
+            int written;
+            if (instance)
+            {
+                var store = OpenStore();
+                if (store is null)
+                    return false;
+
+                written = store.WriteInstanceOrder(instanceId, records);
+            }
+            else
+            {
+                var catalog = new AppCatalog();
+                written = kind == FormBagKind.CustomTool
+                    ? catalog.WriteToolOrder(toolId, records)
+                    : catalog.WriteDefaultOrder(records);
+            }
+
             if (written != records.Count)
                 return false;
         }

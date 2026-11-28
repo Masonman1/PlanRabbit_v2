@@ -1,8 +1,8 @@
 {
   "summary": {
-    "generated": "2026-11-28T21:42:58Z",
+    "generated": "2026-11-28T21:51:52Z",
     "totalFiles": 292,
-    "totalLines": 41147,
+    "totalLines": 41201,
     "concernsOver1": [
       "src/Workbench.Data/JobStore.Open.cs",
       "src/Workbench.Data/PageStore.Rename.cs",
@@ -266,8 +266,8 @@
     },
     {
       "path": "src/Workbench.Data/GeometryStore.WriteInstance.cs",
-      "lines": 437,
-      "size": 13369,
+      "lines": 479,
+      "size": 14585,
       "owns": "",
       "job": "",
       "concerns": 1,
@@ -1922,8 +1922,8 @@
     },
     {
       "path": "src/Workbench.Editor/Properties/AdvancedTree.xaml.cs",
-      "lines": 648,
-      "size": 20341,
+      "lines": 660,
+      "size": 20643,
       "owns": "Advanced tree",
       "job": "",
       "concerns": 1,

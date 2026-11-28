@@ -1,4 +1,4 @@
-Last completed: Add OrderIndex to GeometryBag.
+Last completed: An instance drop writes GeometryBag.OrderIndex and reloads, same as Developer and a tool.
 Next allowed: wait for Jim
-Files: SCHEMA.md, src/Workbench.Data/GeometryStore.EnsureSchema.cs, files.json, .ai/HANDOFF.md, .ai/STATUS.md
+Files: src/Workbench.Editor/Properties/AdvancedTree.xaml.cs, src/Workbench.Data/GeometryStore.WriteInstance.cs, files.json, .ai/HANDOFF.md, .ai/STATUS.md
 Deviation: none

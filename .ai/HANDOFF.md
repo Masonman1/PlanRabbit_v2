@@ -1,8 +1,8 @@
 # HANDOFF
-Last completed: Add OrderIndex to GeometryBag.
-Files: SCHEMA.md, src/Workbench.Data/GeometryStore.EnsureSchema.cs, files.json, .ai/HANDOFF.md, .ai/STATUS.md
+Last completed: An instance drop writes GeometryBag.OrderIndex and reloads, same as Developer and a tool.
+Files: src/Workbench.Editor/Properties/AdvancedTree.xaml.cs, src/Workbench.Data/GeometryStore.WriteInstance.cs, files.json, .ai/HANDOFF.md, .ai/STATUS.md
 Deviation: none
 Notes for next session:
-- GeometryBag.OrderIndex is INTEGER NOT NULL DEFAULT 0. A bag missing that column is dropped. No code writes OrderIndex.
-- An instance drop stays refused. CommitOrder is null while an instance is open.
-- Developer and a default tool write DefaultProperty.OrderIndex. A custom tool writes ToolBag.OrderIndex.
+- An instance drop calls GeometryStore.WriteInstanceOrder. OrderIndex is that row's index in the planned order. Load reads GeometryBag ORDER BY OrderIndex, Label.
+- CommitOrder stays StoreOrder while an instance is open. A drop into a different AdvancedGroup stays refused.
+- Developer and a default tool still write DefaultProperty.OrderIndex. A custom tool still writes ToolBag.OrderIndex. New bag inserts still omit OrderIndex and store 0.

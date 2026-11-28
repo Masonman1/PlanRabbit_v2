@@ -96,13 +96,55 @@ public partial class GeometryStore
                    AdvancedGroup
             FROM GeometryBag
             WHERE InstanceId = @InstanceId
-            ORDER BY Label
+            ORDER BY OrderIndex, Label
             """,
             new { InstanceId = instanceId });
         foreach (var row in rows)
             records.Add(MapBag(row));
 
         return records;
+    }
+
+    public int WriteInstanceOrder(string instanceId, IReadOnlyList<PropertyRecord> rows)
+    {
+        if (string.IsNullOrEmpty(instanceId) || rows is null || rows.Count == 0)
+            return 0;
+
+        using var connection = Open();
+        using var transaction = connection.BeginTransaction();
+        var written = 0;
+        foreach (var row in rows)
+        {
+            if (row is null || string.IsNullOrEmpty(row.Label))
+            {
+                transaction.Rollback();
+                return 0;
+            }
+
+            var count = connection.Execute(
+                """
+                UPDATE GeometryBag
+                SET OrderIndex = @OrderIndex
+                WHERE InstanceId = @InstanceId AND Label = @Label
+                """,
+                new
+                {
+                    OrderIndex = row.OrderIndex,
+                    InstanceId = instanceId,
+                    Label = row.Label
+                },
+                transaction);
+            if (count == 0)
+            {
+                transaction.Rollback();
+                return 0;
+            }
+
+            written += count;
+        }
+
+        transaction.Commit();
+        return written;
     }
 
     public PropertyRecord? ReadInstanceProperty(string instanceId, string label)
