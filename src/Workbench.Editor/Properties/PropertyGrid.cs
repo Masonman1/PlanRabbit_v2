@@ -314,16 +314,16 @@ public class PropertyGrid : SfDataGrid
         return true;
     }
 
-    private void Reorder(ObservableCollection<object> records, RowColumnIndex index, DropPosition position)
+    private bool Reorder(ObservableCollection<object> records, RowColumnIndex index, DropPosition position)
     {
         if (CommitOrder is null || ItemsSource is not IList list)
-            return;
+            return false;
 
         var planned = Plan(list, records, index, position);
         if (planned is null)
-            return;
+            return false;
 
-        TryStoreOrder(planned);
+        return TryStoreOrder(planned);
     }
 
     private List<object>? Plan(
@@ -638,10 +638,8 @@ public class PropertyGrid : SfDataGrid
             if (DataGrid is not null)
                 DataGrid.AutoScroller.AutoScrolling = AutoScrollOrientation.None;
 
-            if (accept)
-                _grid.Reorder(records!, rowColumnIndex, position);
-
-            args.Effects = DragDropEffects.None;
+            var stored = accept && _grid.Reorder(records!, rowColumnIndex, position);
+            args.Effects = stored ? DragDropEffects.Move : DragDropEffects.None;
             args.Handled = true;
         }
     }

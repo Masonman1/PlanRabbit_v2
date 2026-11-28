@@ -1,8 +1,8 @@
 # HANDOFF
-Last completed: A drop writes OrderIndex first. The grid then reloads from the stored order. The in-memory list is not the source of truth.
-Files: src/Workbench.Editor/Properties/PropertyGrid.cs, src/Workbench.Editor/Properties/AdvancedTree.xaml.cs, src/Workbench.Editor/Properties/DeveloperView.xaml.cs, files.json, .ai/HANDOFF.md, .ai/STATUS.md
+Last completed: A drop is accepted on Developer and on a tool. An instance drop stays refused.
+Files: src/Workbench.Editor/Properties/PropertyGrid.cs, files.json, .ai/HANDOFF.md, .ai/STATUS.md
 Deviation: none
 Notes for next session:
-- A drop writes OrderIndex, then Developer reloads ReadDefaultProperties and a tool reloads ReadToolBag or ReadToolProperties. The grid list is not moved.
-- An instance drop does nothing. CommitOrder is cleared while an instance is open. GeometryBag has no OrderIndex column.
-- Developer and a default tool write DefaultProperty.OrderIndex. A custom tool writes ToolBag.OrderIndex. The value is that row's index in the planned order. A drop stays inside the same group.
+- A same-group drop is Move only after the order is stored and the grid reloads. The in-memory list is not moved.
+- An instance drop is None. CommitOrder is null while an instance is open. A drop into a different group is refused.
+- Developer and a default tool write DefaultProperty.OrderIndex. A custom tool writes ToolBag.OrderIndex. GeometryBag has no OrderIndex column.
