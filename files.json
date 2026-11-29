@@ -1,10 +1,9 @@
 {
   "summary": {
-    "generated": "2026-11-29T19:52:03Z",
-    "totalFiles": 298,
-    "totalLines": 40379,
+    "generated": "2026-11-29T20:02:58Z",
+    "totalFiles": 300,
+    "totalLines": 40389,
     "concernsOver1": [
-      "src/Workbench.Data/JobStore.Open.cs",
       "src/Workbench.Data/PageStore.Rename.cs",
       "src/Workbench.Editor/MainWindow.PageTree.Select.cs"
     ],
@@ -20,7 +19,7 @@
       "AppCatalog": 12,
       "GeometryStore": 12,
       "Ingest": 8,
-      "JobStore": 7,
+      "JobStore": 9,
       "MainWindow": 47,
       "MainWindow;SheetView": 2,
       "PageStore": 5,
@@ -417,12 +416,30 @@
       "partial": "JobStore"
     },
     {
-      "path": "src/Workbench.Data/JobStore.Open.cs",
-      "lines": 407,
-      "size": 11662,
-      "owns": "Open job",
+      "path": "src/Workbench.Data/JobStore.Open.Core.cs",
+      "lines": 345,
+      "size": 10023,
+      "owns": "Open and list",
       "job": "",
-      "concerns": 3,
+      "concerns": 1,
+      "partial": "JobStore"
+    },
+    {
+      "path": "src/Workbench.Data/JobStore.Open.JobFile.cs",
+      "lines": 39,
+      "size": 1009,
+      "owns": "JobFile",
+      "job": "",
+      "concerns": 1,
+      "partial": "JobStore"
+    },
+    {
+      "path": "src/Workbench.Data/JobStore.Open.PageIds.cs",
+      "lines": 33,
+      "size": 765,
+      "owns": "PageIds",
+      "job": "",
+      "concerns": 1,
       "partial": "JobStore"
     },
     {

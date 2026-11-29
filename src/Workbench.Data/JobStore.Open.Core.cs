@@ -198,33 +198,6 @@ public partial class JobStore
         return matched;
     }
 
-    public IReadOnlyList<string> PageIds()
-    {
-        if (_held is null)
-            throw new InvalidOperationException("A job is not open.");
-
-        JobSqlite.RequireColumns(
-            _held,
-            null,
-            "Page",
-            "Id",
-            "SortOrder",
-            "Title",
-            "FilePath",
-            "Dpi",
-            "SourcePath",
-            "SourcePageIndex",
-            "PixelWidth",
-            "PixelHeight",
-            "Photometric",
-            "Rotation",
-            "WidthInches",
-            "HeightInches",
-            "LevelDegrees");
-
-        return _held.Query<string>("SELECT Id FROM Page ORDER BY SortOrder, Id").ToList();
-    }
-
     internal static void WriteHeader(
         SqliteConnection connection,
         long number,
@@ -368,40 +341,5 @@ public partial class JobStore
     private static SqliteConnection Connect(string jobFolder, bool write = true)
     {
         return JobSqlite.Open(jobFolder, write ? SqliteOpenMode.ReadWrite : SqliteOpenMode.ReadOnly);
-    }
-
-    public static string JobFile(string? filePath, bool required = false)
-    {
-        if (string.IsNullOrWhiteSpace(filePath))
-        {
-            if (required)
-                throw new InvalidOperationException("Page file is missing.");
-
-            return "";
-        }
-
-        var folder = OpenFolder;
-        if (string.IsNullOrWhiteSpace(folder))
-        {
-            if (required)
-                throw new InvalidOperationException("A job is not open.");
-
-            return "";
-        }
-
-        try
-        {
-            return Path.IsPathRooted(filePath)
-                ? Path.GetFullPath(filePath)
-                : Path.GetFullPath(Path.Combine(folder, filePath));
-        }
-        catch (Exception error) when (!required
-            && error is ArgumentException
-                or NotSupportedException
-                or PathTooLongException
-                or IOException)
-        {
-            return "";
-        }
     }
 }
