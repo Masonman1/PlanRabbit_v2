@@ -1,7 +1,7 @@
-Success: Split GeometryRecordTyped.cs so each new file holds one concern. No behavior change.
-Files: src/Workbench.Editor/Record/SheetView.GeometryRecordTyped.cs, src/Workbench.Editor/Record/SheetView.GeometryRecordTyped.Input.cs, files.json, .ai/HANDOFF.md, .ai/STATUS.md
+Success: Add folder/connection methods for the JobStore members that currently read _held and _openFolder. Keep the existing properties and parameterless methods as thin wrappers that still read the statics. Update only Data callers to the new methods. No Editor files change. Solution still builds.
+Files: src/Workbench.Data/JobStore.Open.Core.cs, src/Workbench.Data/JobStore.Open.PageIds.cs, src/Workbench.Data/JobStore.Open.JobFile.cs, src/Workbench.Data/JobStore.Move.cs, src/Workbench.Data/JobStore.Restore.cs, src/Workbench.Data/JobStore.SoftDelete.cs, src/Workbench.Data/JobStore.State.cs, src/Workbench.Data/JobStore.SaveProperties.cs, src/Workbench.Data/OpenTab.cs, src/Workbench.Data/PageGroup.Move.cs, src/Workbench.Data/PageOverlay.cs, src/Workbench.Data/PageStore.Delete.cs, src/Workbench.Data/PageStore.Level.cs, src/Workbench.Data/PageStore.Rename.cs, src/Workbench.Data/PageStore.Rotate.cs, src/Workbench.Data/PageStore.Scale.cs, files.json, .ai/HANDOFF.md, .ai/STATUS.md
 Deviation: none
 Notes for next session:
-- SheetView.GeometryRecordTyped.cs holds AddLineDialog, GeometryRecordTyped, OpenAddLine, and the arrow-key hook. SheetView.GeometryRecordTyped.Input.cs holds OnContentChanged and _recordInputHooked. Both are one SheetView partial.
-- OnContentChanged still attaches arc, box, typed, finish, last-point, freehand, and record-move. AttachTypedInput stays on the typed-point file.
-- Input owns is Recording input. Job is empty. GeometryRecordTyped.cs owns stays GeometryDraft. concerns is 1 on each.
+- IsOpen still reads _held. OpenFolder calls FolderOf. IsJobOpen(folder) is IsOpen plus a non-empty folder.
+- PageIds, ReadState, and WriteState take the held connection. ReadHeader and SaveProperties take the folder and the connection. JobFileFor, MoveTo, SoftDelete, and Restore take the open folder.
+- Data callers pass FolderOf(OpenFolder). Editor still calls the parameterless members. PageStore.List.cs had no JobStore call and was not edited.

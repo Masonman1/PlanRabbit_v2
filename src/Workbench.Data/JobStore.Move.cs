@@ -53,6 +53,11 @@ public partial class JobStore
 
     public string MoveTo(string jobFolder, string destinationStore, Action releaseOpen)
     {
+        return MoveTo(_openFolder, jobFolder, destinationStore, releaseOpen);
+    }
+
+    public string MoveTo(string openFolder, string jobFolder, string destinationStore, Action releaseOpen)
+    {
         if (string.IsNullOrWhiteSpace(jobFolder))
             throw new ArgumentException("Job folder leaf is missing.");
 
@@ -76,7 +81,7 @@ public partial class JobStore
         if (Directory.Exists(target) || File.Exists(target))
             throw new ArgumentException("Destination already has that folder.");
 
-        var movingOpen = OpenFolder.Length > 0 && PathsEqual(source, OpenFolder);
+        var movingOpen = openFolder.Length > 0 && PathsEqual(source, openFolder);
         if (movingOpen)
         {
             releaseOpen();

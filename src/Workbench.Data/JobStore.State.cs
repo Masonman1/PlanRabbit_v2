@@ -7,14 +7,19 @@ public partial class JobStore
 {
     public void WriteState(string key, string value)
     {
-        if (_held is null)
+        WriteState(_held, key, value);
+    }
+
+    public void WriteState(SqliteConnection? held, string key, string value)
+    {
+        if (held is null)
             throw new InvalidOperationException("A job is not open.");
 
         if (string.IsNullOrEmpty(key))
             throw new ArgumentException("Key is required.");
 
-        JobSqlite.RequireColumns(_held, null, "UiState", "Key", "Value");
-        _held.Execute(
+        JobSqlite.RequireColumns(held, null, "UiState", "Key", "Value");
+        held.Execute(
             """
             INSERT INTO UiState (Key, Value)
             VALUES (@Key, @Value)
@@ -25,11 +30,16 @@ public partial class JobStore
 
     public string? ReadState(string key)
     {
-        if (_held is null)
+        return ReadState(_held, key);
+    }
+
+    public string? ReadState(SqliteConnection? held, string key)
+    {
+        if (held is null)
             throw new InvalidOperationException("A job is not open.");
 
-        JobSqlite.RequireColumns(_held, null, "UiState", "Key", "Value");
-        return _held.QuerySingleOrDefault<string>(
+        JobSqlite.RequireColumns(held, null, "UiState", "Key", "Value");
+        return held.QuerySingleOrDefault<string>(
             "SELECT Value FROM UiState WHERE Key = @Key",
             new { Key = key });
     }

@@ -9,10 +9,10 @@ public partial class PageStore
     {
         feetPerPaperInch = 0;
         caption = "";
-        if (string.IsNullOrEmpty(pageId) || !JobStore.IsOpen || string.IsNullOrEmpty(JobStore.OpenFolder))
+        var folder = JobStore.FolderOf(JobStore.OpenFolder);
+        if (string.IsNullOrEmpty(pageId) || !JobStore.IsJobOpen(folder))
             return false;
 
-        var folder = JobStore.OpenFolder;
         if (!JobStore.IsComplete(folder))
             return false;
 
@@ -41,7 +41,8 @@ public partial class PageStore
     // Writes PageScale only. Rotation, level, and the TIFF stay as stored.
     public void Scale(string pageId, double feetPerPaperInch, string caption)
     {
-        if (!JobStore.IsOpen || string.IsNullOrEmpty(JobStore.OpenFolder))
+        var folder = JobStore.FolderOf(JobStore.OpenFolder);
+        if (!JobStore.IsJobOpen(folder))
             throw new InvalidOperationException("A job is not open.");
 
         if (string.IsNullOrEmpty(pageId))
@@ -50,7 +51,6 @@ public partial class PageStore
         if (!double.IsFinite(feetPerPaperInch))
             throw new ArgumentException("Scale rate is not finite.");
 
-        var folder = JobStore.OpenFolder;
         if (!JobStore.IsComplete(folder))
             throw new ArgumentException("Incomplete job folder is refused.");
 

@@ -1,4 +1,5 @@
 using Dapper;
+using Microsoft.Data.Sqlite;
 
 namespace Workbench.Data;
 
@@ -6,11 +7,16 @@ public partial class JobStore
 {
     public IReadOnlyList<string> PageIds()
     {
-        if (_held is null)
+        return PageIds(_held);
+    }
+
+    public IReadOnlyList<string> PageIds(SqliteConnection? held)
+    {
+        if (held is null)
             throw new InvalidOperationException("A job is not open.");
 
         JobSqlite.RequireColumns(
-            _held,
+            held,
             null,
             "Page",
             "Id",
@@ -28,6 +34,6 @@ public partial class JobStore
             "HeightInches",
             "LevelDegrees");
 
-        return _held.Query<string>("SELECT Id FROM Page ORDER BY SortOrder, Id").ToList();
+        return held.Query<string>("SELECT Id FROM Page ORDER BY SortOrder, Id").ToList();
     }
 }

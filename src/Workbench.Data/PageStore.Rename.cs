@@ -26,7 +26,7 @@ public partial class PageStore
     {
         var id = RequiredPage(pageId);
         var storedTitle = RequiredTitle(title);
-        var folder = JobStore.OpenFolder;
+        var folder = JobStore.FolderOf(JobStore.OpenFolder);
         using var connection = OpenRename();
         using var transaction = connection.BeginTransaction();
         RequirePage(connection, transaction);
@@ -339,10 +339,10 @@ public partial class PageStore
 
     private static SqliteConnection OpenRename()
     {
-        if (!JobStore.IsOpen || string.IsNullOrEmpty(JobStore.OpenFolder))
+        var folder = JobStore.FolderOf(JobStore.OpenFolder);
+        if (!JobStore.IsJobOpen(folder))
             throw new InvalidOperationException("A job is not open.");
 
-        var folder = JobStore.OpenFolder;
         if (!JobStore.IsComplete(folder))
             throw new ArgumentException("Incomplete job folder is refused.");
 

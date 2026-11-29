@@ -17,6 +17,11 @@ public partial class JobStore
 
     public string Restore(string jobFolder, Action releaseOpen)
     {
+        return Restore(_openFolder, _held, jobFolder, releaseOpen);
+    }
+
+    public string Restore(string openFolder, SqliteConnection? held, string jobFolder, Action releaseOpen)
+    {
         if (string.IsNullOrWhiteSpace(jobFolder))
             throw new ArgumentException("Job folder leaf is missing.");
 
@@ -33,7 +38,7 @@ public partial class JobStore
             throw new ArgumentException("Job folder leaf is missing.");
 
         var registered = VisibleStore(store);
-        var headers = Headers(source);
+        var headers = Headers(held, openFolder, source);
         var current = Leaf(source);
         if (current.Length == 0)
             throw new ArgumentException("Job folder leaf is missing.");
@@ -53,7 +58,7 @@ public partial class JobStore
                 throw new ArgumentException("Number is already used.");
         }
 
-        var restoringOpen = OpenFolder.Length > 0 && PathsEqual(source, OpenFolder);
+        var restoringOpen = openFolder.Length > 0 && PathsEqual(source, openFolder);
         if (restoringOpen)
         {
             releaseOpen();
@@ -139,9 +144,14 @@ public partial class JobStore
 
     private static List<JobRecord> Headers(string folder)
     {
-        if (_held is not null && _openFolder.Length > 0 && PathsEqual(folder, _openFolder))
+        return Headers(_held, _openFolder, folder);
+    }
+
+    private static List<JobRecord> Headers(SqliteConnection? held, string openFolder, string folder)
+    {
+        if (held is not null && openFolder.Length > 0 && PathsEqual(folder, openFolder))
         {
-            var openRows = _held.Query<JobRecord>(
+            var openRows = held.Query<JobRecord>(
                 "SELECT Number, Name, Description, CreatedUtc, FolderPath FROM Job").ToList();
             if (openRows.Count == 0)
                 throw new ArgumentException("Job header is missing.");

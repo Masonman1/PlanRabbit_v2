@@ -1,10 +1,17 @@
+using Microsoft.Data.Sqlite;
+
 namespace Workbench.Data;
 
 public partial class JobStore
 {
     public string SaveProperties(long number, string name, string description)
     {
-        if (!IsOpen || _held is null || _openFolder.Length == 0)
+        return SaveProperties(_openFolder, _held, number, name, description);
+    }
+
+    public string SaveProperties(string folder, SqliteConnection? held, long number, string name, string description)
+    {
+        if (held is null || string.IsNullOrEmpty(folder))
             throw new InvalidOperationException("A job is not open.");
 
         name = name?.Trim() ?? "";
@@ -18,18 +25,18 @@ public partial class JobStore
         if (number > int.MaxValue)
             throw new ArgumentException("Number is too large.");
 
-        if (NumberTaken(number, _openFolder))
+        if (NumberTaken(number, folder))
             throw new ArgumentException("Number is already used.");
 
-        var header = ReadHeader();
-        var source = _openFolder;
+        var header = ReadHeader(folder, held);
+        var source = folder;
         var leaf = FileNameSanitizer.FolderLeaf((int)number, name);
         var numberChanged = number != header.Number;
         var nameChanged = !string.Equals(name, header.Name, StringComparison.Ordinal);
         var rename = (numberChanged || nameChanged) && !string.Equals(Leaf(source), leaf, StringComparison.Ordinal);
         if (!rename)
         {
-            WriteHeader(_held, number, name, description, source);
+            WriteHeader(held, number, name, description, source);
             return source;
         }
 

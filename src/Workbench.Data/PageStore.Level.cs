@@ -7,10 +7,10 @@ public partial class PageStore
 {
     public double LevelOf(string pageId)
     {
-        if (string.IsNullOrEmpty(pageId) || !JobStore.IsOpen || string.IsNullOrEmpty(JobStore.OpenFolder))
+        var folder = JobStore.FolderOf(JobStore.OpenFolder);
+        if (string.IsNullOrEmpty(pageId) || !JobStore.IsJobOpen(folder))
             return 0;
 
-        var folder = JobStore.OpenFolder;
         if (!JobStore.IsComplete(folder))
             return 0;
 
@@ -25,7 +25,8 @@ public partial class PageStore
     // Writes Page.LevelDegrees only. Rotation, the TIFF file, and geometry points stay as stored.
     public double Level(string pageId, double degrees)
     {
-        if (!JobStore.IsOpen || string.IsNullOrEmpty(JobStore.OpenFolder))
+        var folder = JobStore.FolderOf(JobStore.OpenFolder);
+        if (!JobStore.IsJobOpen(folder))
             throw new InvalidOperationException("A job is not open.");
 
         if (string.IsNullOrEmpty(pageId))
@@ -34,7 +35,6 @@ public partial class PageStore
         if (!double.IsFinite(degrees))
             throw new ArgumentException("Level angle is not finite.");
 
-        var folder = JobStore.OpenFolder;
         if (!JobStore.IsComplete(folder))
             throw new ArgumentException("Incomplete job folder is refused.");
 

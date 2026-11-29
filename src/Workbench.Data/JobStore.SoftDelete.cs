@@ -7,6 +7,11 @@ public partial class JobStore
 {
     public string SoftDelete(string jobFolder, Action releaseOpen)
     {
+        return SoftDelete(_openFolder, jobFolder, releaseOpen);
+    }
+
+    public string SoftDelete(string openFolder, string jobFolder, Action releaseOpen)
+    {
         if (string.IsNullOrWhiteSpace(jobFolder))
             throw new ArgumentException("Job folder leaf is missing.");
 
@@ -25,7 +30,7 @@ public partial class JobStore
         var bin = Path.Combine(store, "_deleted");
         Directory.CreateDirectory(bin);
         var target = DeletedTarget(bin, leaf);
-        var deletingOpen = OpenFolder.Length > 0 && PathsEqual(source, OpenFolder);
+        var deletingOpen = openFolder.Length > 0 && PathsEqual(source, openFolder);
         if (deletingOpen)
         {
             releaseOpen();

@@ -7,10 +7,10 @@ public partial class PageStore
 {
     public int RotationOf(string pageId)
     {
-        if (string.IsNullOrEmpty(pageId) || !JobStore.IsOpen || string.IsNullOrEmpty(JobStore.OpenFolder))
+        var folder = JobStore.FolderOf(JobStore.OpenFolder);
+        if (string.IsNullOrEmpty(pageId) || !JobStore.IsJobOpen(folder))
             return 0;
 
-        var folder = JobStore.OpenFolder;
         if (!JobStore.IsComplete(folder))
             return 0;
 
@@ -26,13 +26,13 @@ public partial class PageStore
     // Writes Page.Rotation only. The TIFF file and geometry points stay as stored.
     public int Rotate(string pageId, int deltaDegrees)
     {
-        if (!JobStore.IsOpen || string.IsNullOrEmpty(JobStore.OpenFolder))
+        var folder = JobStore.FolderOf(JobStore.OpenFolder);
+        if (!JobStore.IsJobOpen(folder))
             throw new InvalidOperationException("A job is not open.");
 
         if (string.IsNullOrEmpty(pageId))
             throw new ArgumentException("A page is required.");
 
-        var folder = JobStore.OpenFolder;
         if (!JobStore.IsComplete(folder))
             throw new ArgumentException("Incomplete job folder is refused.");
 

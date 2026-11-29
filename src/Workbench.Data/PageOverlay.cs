@@ -70,10 +70,10 @@ public sealed class PageOverlay
 
     private IReadOnlyList<PageOverlayRow> Read()
     {
-        if (!JobStore.IsOpen || string.IsNullOrEmpty(JobStore.OpenFolder))
+        var folder = JobStore.FolderOf(JobStore.OpenFolder);
+        if (!JobStore.IsJobOpen(folder))
             return Array.Empty<PageOverlayRow>();
 
-        var folder = JobStore.OpenFolder;
         if (!JobStore.IsComplete(folder))
             return Array.Empty<PageOverlayRow>();
 
@@ -107,7 +107,7 @@ public sealed class PageOverlay
         transaction.Commit();
         var rows = new List<PageOverlayRow>(records.Count);
         foreach (var record in records)
-            rows.Add(ToRow(record));
+            rows.Add(ToRow(folder, record));
 
         return rows;
     }
@@ -320,7 +320,7 @@ public sealed class PageOverlay
             "Visible");
     }
 
-    private static PageOverlayRow ToRow(OverlayRecord record)
+    private static PageOverlayRow ToRow(string folder, OverlayRecord record)
     {
         return new PageOverlayRow
         {
@@ -328,7 +328,7 @@ public sealed class PageOverlay
             HostPageId = record.HostPageId ?? "",
             SourcePageId = record.SourcePageId ?? "",
             Color = record.Color ?? "",
-            SourcePath = JobStore.JobFile(record.FilePath),
+            SourcePath = JobStore.JobFileFor(folder, record.FilePath),
             OverlayX1 = record.OverlayX1,
             OverlayY1 = record.OverlayY1,
             SheetX1 = record.SheetX1,
@@ -420,10 +420,10 @@ public sealed class PageOverlay
 
     private static SqliteConnection OpenJob()
     {
-        if (!JobStore.IsOpen || string.IsNullOrEmpty(JobStore.OpenFolder))
+        var folder = JobStore.FolderOf(JobStore.OpenFolder);
+        if (!JobStore.IsJobOpen(folder))
             throw new InvalidOperationException("A job is not open.");
 
-        var folder = JobStore.OpenFolder;
         if (!JobStore.IsComplete(folder))
             throw new ArgumentException("Incomplete job folder is refused.");
 

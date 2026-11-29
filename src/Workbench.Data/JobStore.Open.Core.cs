@@ -30,7 +30,17 @@ public partial class JobStore
 
     public static bool IsOpen => _held is not null;
 
-    public static string OpenFolder => _openFolder;
+    public static string OpenFolder => FolderOf(_openFolder);
+
+    public static bool IsJobOpen(string? folder)
+    {
+        return IsOpen && !string.IsNullOrEmpty(folder);
+    }
+
+    public static string FolderOf(string? folder)
+    {
+        return folder ?? "";
+    }
 
     public static bool IsComplete(string? jobPath)
     {
@@ -73,16 +83,21 @@ public partial class JobStore
 
     public JobRecord ReadHeader()
     {
-        if (_held is null || _openFolder.Length == 0)
+        return ReadHeader(_openFolder, _held);
+    }
+
+    public JobRecord ReadHeader(string? folder, SqliteConnection? held)
+    {
+        if (held is null || string.IsNullOrEmpty(folder))
             throw new InvalidOperationException("A job is not open.");
 
-        var row = _held.QueryFirst<JobRecord>(
+        var row = held.QueryFirst<JobRecord>(
             "SELECT Number, Name, Description, CreatedUtc, FolderPath FROM Job");
         row.Name ??= "";
         row.Description ??= "";
         row.CreatedUtc ??= "";
-        row.FolderPath = _openFolder;
-        row.StorePath = Path.GetDirectoryName(_openFolder) ?? "";
+        row.FolderPath = folder;
+        row.StorePath = Path.GetDirectoryName(folder) ?? "";
         FillCreated(row);
         return row;
     }
