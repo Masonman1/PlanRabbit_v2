@@ -1,8 +1,8 @@
 {
   "summary": {
-    "generated": "2026-11-28T21:51:52Z",
+    "generated": "2026-11-29T00:07:25Z",
     "totalFiles": 292,
-    "totalLines": 41201,
+    "totalLines": 41281,
     "concernsOver1": [
       "src/Workbench.Data/JobStore.Open.cs",
       "src/Workbench.Data/PageStore.Rename.cs",
@@ -266,8 +266,8 @@
     },
     {
       "path": "src/Workbench.Data/GeometryStore.WriteInstance.cs",
-      "lines": 479,
-      "size": 14585,
+      "lines": 485,
+      "size": 14818,
       "owns": "",
       "job": "",
       "concerns": 1,
@@ -482,8 +482,8 @@
     },
     {
       "path": "src/Workbench.Data/PageStore.Delete.cs",
-      "lines": 153,
-      "size": 5240,
+      "lines": 227,
+      "size": 7665,
       "owns": "",
       "job": "",
       "concerns": 1,

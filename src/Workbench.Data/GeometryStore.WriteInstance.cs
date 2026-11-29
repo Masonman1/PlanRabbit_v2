@@ -55,9 +55,9 @@ public partial class GeometryStore
             connection.Execute(
                 """
                 INSERT INTO GeometryBag (
-                    InstanceId, Label, Formula, InputUnits, Units, Locked, Input, AdvancedGroup, Result)
+                    InstanceId, Label, Formula, InputUnits, Units, Locked, Input, AdvancedGroup, Result, OrderIndex)
                 VALUES (
-                    @InstanceId, @Label, @Formula, @InputUnits, @Units, @Locked, @Input, @AdvancedGroup, '')
+                    @InstanceId, @Label, @Formula, @InputUnits, @Units, @Locked, @Input, @AdvancedGroup, '', @OrderIndex)
                 """,
                 new
                 {
@@ -68,7 +68,8 @@ public partial class GeometryStore
                     Units = row.Units ?? "",
                     Locked = row.Locked ? 1 : 0,
                     Input = row.Input,
-                    AdvancedGroup = row.AdvancedGroup ?? ""
+                    AdvancedGroup = row.AdvancedGroup ?? "",
+                    OrderIndex = row.OrderIndex
                 },
                 transaction);
         }
@@ -93,7 +94,8 @@ public partial class GeometryStore
                    Units,
                    Locked,
                    Input,
-                   AdvancedGroup
+                   AdvancedGroup,
+                   OrderIndex
             FROM GeometryBag
             WHERE InstanceId = @InstanceId
             ORDER BY OrderIndex, Label
@@ -161,7 +163,8 @@ public partial class GeometryStore
                    Units,
                    Locked,
                    Input,
-                   AdvancedGroup
+                   AdvancedGroup,
+                   OrderIndex
             FROM GeometryBag
             WHERE InstanceId = @InstanceId AND Label = @Label
             """,
@@ -420,7 +423,8 @@ public partial class GeometryStore
             Units = row.Units ?? "",
             Locked = row.Locked != 0,
             Input = ToBagInt(row.Input),
-            AdvancedGroup = row.AdvancedGroup ?? ""
+            AdvancedGroup = row.AdvancedGroup ?? "",
+            OrderIndex = ToBagInt(row.OrderIndex)
         };
     }
 
@@ -450,6 +454,8 @@ public partial class GeometryStore
         public long Input { get; set; }
 
         public string? AdvancedGroup { get; set; }
+
+        public long OrderIndex { get; set; }
     }
 
     private sealed class BagResult

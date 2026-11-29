@@ -29,7 +29,7 @@ Unit-price rows. JobFolder.Create creates this table on a new project.sqlite bef
 
 ## UiState
 
-One key and one value in the job sqlite. Writing a key replaces its value. Key last-page-id is the page to reopen. Showing a page does not write last-page-id. It is used when no OpenTab rows exist.
+One key and one value in the job sqlite. Writing a key replaces its value. Key last-page-id is the page to reopen. It is written when open tabs are saved: a tab is added outside restore, the selected tab changes, a tab closes, the window closes, or a page-tree folder expands or collapses. Showing a page on a tab that already exists does not write it. It is read when the job opens and no OpenTab rows exist.
 
 - Key TEXT NOT NULL PRIMARY KEY
 - Value TEXT NOT NULL
@@ -67,7 +67,7 @@ Expanded page-tree folders for the OpenTab row with the same Ordinal. A tab with
 - HeightInches REAL NOT NULL
 - LevelDegrees REAL NOT NULL
 
-Dpi is 200. FilePath is the working TIFF, relative to the job. Each page TIFF has a sibling .raw file (768-byte palette + width × height indices) used for display. The sibling path is the TIFF path plus .raw. It is not a sqlite column. SourcePath is the copied PDF, relative to the job. WidthInches and HeightInches are the pixel size divided by 200. A new page inserts Rotation 0, and the TIFF is upright. A PDF /Rotate is applied to the pixels at ingest and is not written to Page.Rotation. An existing page keeps its stored Rotation, which is still applied as a view transform. Rotation is 0, 90, 180, or 270. A later rotate writes Page.Rotation and does not apply it to the TIFF again. LevelDegrees is in the CREATE. EnsureLevelColumn adds it with ALTER TABLE for a job that does not have the column. LevelDegrees defaults to 0. It is applied as a view transform after Rotation. A later level replaces it. The TIFF file and geometry points are not rewritten. Scale is not written on the page.
+Dpi is 200. FilePath is the working TIFF, relative to the job. Each page TIFF has a sibling .raw file (768-byte palette + width × height indices) used for display. The sibling path is the TIFF path plus .raw. It is not a sqlite column. SourcePath is the copied PDF, relative to the job. WidthInches and HeightInches are the pixel size divided by 200. A new page inserts Rotation 0, and the TIFF is upright. A PDF /Rotate is applied to the pixels at ingest and is not written to Page.Rotation. An existing page keeps its stored Rotation, which is still applied as a view transform. Rotation is 0, 90, 180, or 270. A later rotate writes Page.Rotation and does not apply it to the TIFF again. LevelDegrees is in the CREATE and defaults to 0. A missing LevelDegrees column fails. It is applied as a view transform after Rotation. A later level replaces it. The TIFF file and geometry points are not rewritten. Scale is not written on the page.
 
 Exactly one multi-page PDF whose bookmarks yield at least one sheet is split into one PDF per sheet range under plans/sheets. Several PDFs, a one-page PDF, or a PDF with no usable bookmark keep file-name paging. Bookmarks are read with container nodes kept. A destination page is stored zero-based after subtracting one. No roots counts as no bookmarks. A missing destination, page 0, or a page outside the document is skipped. A container with no page of its own is not a sheet and its children are still walked. The first bookmark on a page, in depth-first order, wins. Kept bookmarks are ordered by page. A sheet runs from its bookmark page through the page before the next kept bookmark, or through the last page. Pages before the first kept bookmark are not copied. Every page rasterized from one sheet PDF uses that bookmark's sanitized title.
 
@@ -84,7 +84,7 @@ Groups form a ParentId tree. A blank name is refused. A group cannot be its own 
 
 ## PageGroupPage
 
-One row places one page in one group. Moving a page writes this row only. Page.FilePath is not written. Deleting a group deletes these rows for that group and sets each child group's ParentId to the deleted group's ParentId. The TIFF under pages/ is not moved or deleted.
+One row places one page in one group. Moving a page writes this row only. Page.FilePath is not written. Deleting a group deletes these rows for that group and sets each child group's ParentId to the deleted group's ParentId. Deleting a page deletes this row. The TIFF under pages/ is not moved or deleted.
 
 - PageId TEXT NOT NULL PRIMARY KEY
 - GroupId TEXT NOT NULL
@@ -93,7 +93,7 @@ One row places one page in one group. Moving a page writes this row only. Page.F
 
 ## PageScale
 
-One row for that page. The stored rate is feet per paper inch. Zero is no scale.
+One row for that page. The stored rate is feet per paper inch. Zero is no scale. Deleting the page deletes this row.
 
 - PageId TEXT NOT NULL PRIMARY KEY
 - FeetPerPaperInch REAL NOT NULL
@@ -102,7 +102,7 @@ One row for that page. The stored rate is feet per paper inch. Zero is no scale.
 
 ## PageOverlay
 
-One row is one page drawn on a host sheet. The TIFF files are not rewritten. Color is #RRGGBB. The eight point columns are page pixels. Null point columns mean the overlay is placed and not scaled. The first pair is the anchor. For Move, Uniform, and Align, the distance between the sheet points divided by the distance between the overlay points is the uniform scale. Scale is not a column. Mode is Move, Uniform, Align, or Stretch. It is in the CREATE. EnsureModeColumn adds it with ALTER TABLE for a job that does not have the column. Mode defaults to Move. The next Scale starts in the mode that last locked that overlay. Angle is degrees. It is in the CREATE. EnsureAngleColumn adds it with ALTER TABLE for a job that does not have the column. Angle defaults to 0. It is applied when the overlay is drawn. It does not write PageScale and it does not change Page.LevelDegrees. Visible is 1 when the overlay is drawn and 0 when it is hidden. It is in the CREATE. EnsureVisibleColumn adds it with ALTER TABLE for a job that does not have the column. Visible defaults to 1. A hidden overlay is not drawn. Stretch stores the line-match angle in Angle and draws it. That match does not move or scale the overlay. The pin is the first pair. The second pair locks ScaleX and ScaleY and does not change Angle. ScaleX is the sheet X delta divided by the rotated overlay X delta. ScaleY is the sheet Y delta divided by the rotated overlay Y delta. Those scales are not columns. They do not write PageScale and they do not change Page.LevelDegrees.
+One row is one page drawn on a host sheet. The TIFF files are not rewritten. Color is #RRGGBB. The eight point columns are page pixels. Null point columns mean the overlay is placed and not scaled. The first pair is the anchor. For Move, Uniform, and Align, the distance between the sheet points divided by the distance between the overlay points is the uniform scale. Scale is not a column. Mode is Move, Uniform, Align, or Stretch. It is in the CREATE and defaults to Move. A missing Mode column fails. The next Scale starts in the mode that last locked that overlay. Angle is degrees. It is in the CREATE and defaults to 0. A missing Angle column fails. It is applied when the overlay is drawn. It does not write PageScale and it does not change Page.LevelDegrees. Visible is 1 when the overlay is drawn and 0 when it is hidden. It is in the CREATE and defaults to 1. A missing Visible column fails. Deleting the host page or the source page deletes this row. A hidden overlay is not drawn. Stretch stores the line-match angle in Angle and draws it. That match does not move or scale the overlay. The pin is the first pair. The second pair locks ScaleX and ScaleY and does not change Angle. ScaleX is the sheet X delta divided by the rotated overlay X delta. ScaleY is the sheet Y delta divided by the rotated overlay Y delta. Those scales are not columns. They do not write PageScale and they do not change Page.LevelDegrees.
 
 - Id TEXT NOT NULL PRIMARY KEY
 - HostPageId TEXT NOT NULL
@@ -132,7 +132,7 @@ Type selects the locked DefaultProperty groups copied onto a new instance of a d
 
 ## GeometrySection
 
-PageId is Page.Id. Closed is 1 when the section is closed and 0 when it is open. It is in the CREATE. EnsureClosedColumn adds it with ALTER TABLE for a job that does not have the column. Closed defaults to 0. A box writes 1. A freehand polyline writes 0. An existing section whose last point equals the first is read as closed.
+PageId is Page.Id. Closed is 1 when the section is closed and 0 when it is open. It is in the CREATE and defaults to 0. A missing Closed column fails. A box writes 1. A circle writes 1. A freehand polyline writes 0. Read uses the stored flag. A section whose last point equals the first stays open when the stored flag is 0.
 
 - Id INTEGER PRIMARY KEY
 - InstanceId TEXT NOT NULL
@@ -160,7 +160,7 @@ PageId is Page.Id. Closed is 1 when the section is closed and 0 when it is open.
 
 ## GeometryBag
 
-The instance owns the bag. There is no in-memory bag. Name and Color are rows on every instance. A new instance copies the full stored set from its source once. That copy includes Result. It then sets the Name and Color rows. DefaultProperty rows in the groups for GeometryInstance.Type are the source when the tool is the default. ToolBag is the source when the tool is custom. The engine does not read !LinearTotal, !PointCount, or !SegmentCount from DefaultProperty. The Advanced tab and the Form for an existing instance read and write GeometryBag directly. The form reads and writes the Name and Color rows. A color change writes the Color row. A form OK writes the Name and Color rows and does not replace other rows. The three primitives are displayed live from InstancePrimitives.Value and are never stored. The common stored columns are Name/Label, Formula, Input Units, Output Units, Lock, Lightbulb, and AdvancedGroup. Name/Label is Label. Input Units is InputUnits. Output Units is Units. Lock is Locked. Lightbulb is Input. Group is stored only on DefaultProperty. Result is a stored column. Formula text names labels. A user-mode rename of one instance rewrites formula text only in that instance's rows. An existing instance updates only its own rows. It does not re-read the tool. A later change to the tool bag does not change the instance. A Developer change cascades to ToolBags only. Existing instances are not updated and go stale. A Developer cascade and a new ToolBag or GeometryBag instance copy the full stored set from the source. A GeometryBag that has no Label, Formula, InputUnits, Units, Locked, Input, AdvancedGroup, Result, or OrderIndex column is dropped.
+The instance owns the bag. There is no in-memory bag. Name and Color are rows on every instance. A new instance copies the stored rows from its source once, including OrderIndex. Result is stored empty on that copy. It then sets the Name and Color rows. DefaultProperty rows in the groups for GeometryInstance.Type are the source when the tool is the default. ToolBag is the source when the tool is custom. The copy skips !LinearTotal, !PointCount, and !SegmentCount. The Advanced tab and the Form for an existing instance read and write GeometryBag directly. The form reads and writes the Name and Color rows. A color change writes the Color row. A form OK writes the Name and Color rows and does not replace other rows. The three primitives are displayed live from InstancePrimitives.Value and are never stored. The common stored columns are Name/Label, Formula, Input Units, Output Units, Lock, Lightbulb, and AdvancedGroup. Name/Label is Label. Input Units is InputUnits. Output Units is Units. Lock is Locked. Lightbulb is Input. Group is stored only on DefaultProperty. Result is a stored column. Formula text names labels. Load reads OrderIndex and sorts by OrderIndex, then Label. A drop stores OrderIndex as the row's index in the planned order. Developer and Advanced use that same index for DefaultProperty, ToolBag, and GeometryBag. An existing instance updates only its own rows. It does not re-read the tool. A later change to the tool bag does not change the instance. A Developer change cascades to ToolBags only. Existing instances are not updated and go stale. A new instance copies the current bag at create time. A GeometryBag that has no Label, Formula, InputUnits, Units, Locked, Input, AdvancedGroup, Result, or OrderIndex column is dropped.
 
 - InstanceId TEXT NOT NULL
 - Label TEXT NOT NULL
@@ -177,7 +177,7 @@ The instance owns the bag. There is no in-memory bag. Name and Color are rows on
 
 ## GeometryInstancePage
 
-The properties stretch creates, reads, and writes this table. Visible is 1 or 0.
+The properties stretch creates, reads, and writes this table. Visible is 1 or 0. Deleting a page deletes rows for that page. Deleting an instance that has no sections left deletes its rows. A job with no GeometryInstancePage table has no rows to delete.
 
 - InstanceId TEXT NOT NULL
 - PageId TEXT NOT NULL
@@ -265,16 +265,17 @@ One row on the Advanced property grid. Category is a PropertyCategory name. A jo
 
 ## Preference
 
-A missing key uses the hard-coded default and does not insert a row.
+Read throws when the key has no row. Write inserts a row when the key is absent and replaces the value when the key is present.
 
 - Key TEXT NOT NULL PRIMARY KEY
 - Value TEXT NOT NULL
 
-Snap key is snap-points. Missing or any text other than 0 means on.
-Invert key is invert. Missing or any text other than 1 means off.
-Last store key is last-store. A missing key means %LocalAppData%\PlanRabbit\Jobs.
-Show defaults tab key is show-defaults-tab. The default is 0. Missing or any text other than 1 means off. A missing key does not insert a row.
-Custom tool tab key is custom-tool-tab. It stores the last selected Templates sub-tab id for the right-panel list. A missing key does not insert a row.
+Snap key is snap-points. Read throws when the key is missing. Any stored text other than 0 means on.
+Invert key is invert. Read throws when the key is missing. Stored text 1 means on. Any other stored text means off.
+Last store key is last-store. Read throws when the key is missing. An empty stored value means the canonical %LocalAppData%\PlanRabbit\Jobs path.
+Show defaults tab key is show-defaults-tab. A missing key returns off and does not insert a row. Any stored text other than 1 means off.
+Custom tool tab key is custom-tool-tab. It stores the last selected Templates sub-tab id for the right-panel list. A missing key returns empty and does not insert a row.
+Line width key is line-width. A missing key returns 1 and does not insert a row. A stored value that is not a finite number returns 1. A value below 0.5 is read as 0.5.
 The Developer tab is always available.
 
 ## Store
@@ -301,7 +302,7 @@ The name of a default is written only while the Defaults tab is open. IsDefault 
 
 ## ToolBag
 
-The tool owns the bag. CopyLinear copies the full stored set from the DefaultProperty rows for the Linear type once for the new tool id. A custom tool of another type copies the full stored set from the groups for that type. Those groups are listed under DefaultProperty. ToolBag is keyed by label. The common stored columns are Name/Label, Formula, Input Units, Output Units, Lock, Lightbulb, and AdvancedGroup. Name/Label is Label. Input Units is InputUnits. Output Units is Units. Lock is Locked. Lightbulb is Input. Group is stored only on DefaultProperty. Result is computed and is not stored. A Developer change cascades to ToolBags only. Existing instances are not updated and go stale. A new instance copies the current bag at create time. A DefaultProperty add inserts the new label into every ToolBag whose tool has IsDefault 0 and whose Kind receives that row's group. A rename, delete, or value change writes that row onto every ToolBag that contains the label. A delete removes that label. A rename writes the new label onto each bag that had the old label and rewrites formula text in every ToolBag. A value change does not add the label to a bag that lacks it. A new instance of a custom tool copies the full stored set once into GeometryBag, except !LinearTotal, !PointCount, and !SegmentCount, which are never stored in GeometryBag. A later change to this bag does not change the instance. A custom tool reads, adds, edits, deletes, and renames inside this bag only. Rename rewrites formulas only in that tool's rows. DefaultProperty is not written. Formula text names labels. A Developer cascade and a new ToolBag or GeometryBag instance copy the full stored set from the source. A tool bag that has no AdvancedGroup or InputUnits column is dropped.
+The tool owns the bag. CopyLinear copies the full stored set from the DefaultProperty rows for the Linear type once for the new tool id. A custom tool of another type copies the full stored set from the groups for that type. Those groups are listed under DefaultProperty. ToolBag is keyed by label. The common stored columns are Name/Label, Formula, Input Units, Output Units, Lock, Lightbulb, and AdvancedGroup. Name/Label is Label. Input Units is InputUnits. Output Units is Units. Lock is Locked. Lightbulb is Input. Group is stored only on DefaultProperty. Result is computed and is not stored. A Developer change cascades to ToolBags only. Existing instances are not updated and go stale. A new instance copies the current bag at create time. A new instance of a custom tool copies that bag once into GeometryBag, including OrderIndex, except !LinearTotal, !PointCount, and !SegmentCount, which are never stored in GeometryBag. A later change to this bag does not change the instance. A custom tool reads and edits rows in this bag. It does not add or delete a label here, and it does not write DefaultProperty. Formula text names labels. A tool bag that has no AdvancedGroup or InputUnits column is dropped.
 
 - ToolId TEXT NOT NULL
 - Label TEXT NOT NULL
@@ -328,7 +329,7 @@ Templates sub-tabs. Id stays the same for the life of the tab. IsDefaults is 1 o
 - SortOrder INTEGER NOT NULL
 - Exclude INTEGER NOT NULL
 
-Exclude is 1 when the tab is omitted from the custom-tool ComboBox. Any other value means the tab is listed. When the column is missing it is added with default 0, so a tab with no flag stays listed. The Defaults tab is omitted from that ComboBox either way.
+Exclude is 1 when the tab is omitted from the custom-tool ComboBox. Any other value means the tab is listed. Exclude is in the CREATE and defaults to 0. A missing Exclude column fails. The Defaults tab is omitted from that ComboBox either way.
 
 The Defaults tab is inserted when no IsDefaults row exists. Id is defaults. Name is Defaults. IsDefaults is 1. SortOrder is 0. Exclude is 0.
 
@@ -381,7 +382,7 @@ The push reads Item.Id and Item.TemplateId. It writes ItemBag.ItemId, ItemBag.Pr
 
 The default property set. Group and Label are the key. AdvancedGroup is the Advanced grid group. A seeded _Item row stores Item. A seeded _Takeoff Item, _Line, _Linear, _Area, or _Count row stores Takeoff Data. A seeded _Assembly or _Part row stores Estimating. A seeded _Job row stores Job. A table without Group, AdvancedGroup, or InputUnits is dropped. The common stored columns are Name/Label, Formula, Input Units, Output Units, Lock, Lightbulb, and AdvancedGroup. Name/Label is Label. Input Units is InputUnits. Output Units is Units. Lock is Locked. Lightbulb is Input. Group is stored only on DefaultProperty. Result is computed and is not stored.
 
-When the table has no rows, and when import runs, every row is replaced from artifacts/default-properties.csv. The same label may appear in more than one group. The system primitives !LinearTotal, !PointCount, and !SegmentCount are in group _Takeoff Item. Their ValueType is Number. Input is 0. Locked is 1. Formula and Units are empty. AdvancedGroup is Takeoff Data. The takeoff engine hardcodes those three labels and does not read them from DefaultProperty. The three system primitives appear in the Developer grid as read-only synthetic rows so they can be referenced in formulas; they are never stored in DefaultProperty and are hardcoded by the engine. Other seeded ValueTypes are Number for Qty, Cost, Markup, Price, Area, Length, and Count fields, and Text otherwise. Formula, Unit, Units, InputUnits, InputCondition, and FormPlacement are empty on a seeded row. Formula text names labels. Type selects which groups a new instance or a new custom tool copies. Linear receives _Item, _Takeoff Item, _Line, and _Linear. Area receives _Item, _Takeoff Item, and _Area. Count receives _Item, _Takeoff Item, and _Count. Segment receives _Item, _Takeoff Item, _Line, and _Segment. Assembly receives _Item and _Assembly. Part receives _Item and _Part. Job receives _Job. Item receives _Item. A type outside that map receives no rows. A new instance of the default tool copies the full stored set from the rows in its Type's groups once into GeometryBag. A Developer cascade and a new ToolBag or GeometryBag instance copy the full stored set from the source. The three system primitives are written by the engine, not from those DefaultProperty rows. The Developer tab is always available. It shows the rows grouped by Group. Add, delete, rename, and lock save to DefaultProperty. Add stores the selected row's group. When no row is selected, or that group is empty, Add stores `_Item`. A Developer change cascades to ToolBags only. Existing instances are not updated and go stale. A new instance copies the current bag at create time. That add inserts the new label into every ToolBag whose tool has IsDefault 0 and whose Kind receives the group. The row is still there after the catalog is opened again. Import replaces every row from artifacts/default-properties.csv and keeps each row's group. A rename, delete, or value change is written to every ToolBag that contains the label. A rename writes the new label onto each ToolBag that had the old label and rewrites formula text in DefaultProperty and every ToolBag. A delete removes that label from every ToolBag. A value change copies the full stored set onto each ToolBag that has the label. The Developer grid Group cell is a dropdown of the known groups; free-text group names are not allowed.
+When the table has no rows, every row is replaced from artifacts/default-properties.csv. The same label may appear in more than one group. The system primitives !LinearTotal, !PointCount, and !SegmentCount are in group _Takeoff Item. Their ValueType is Number. Input is 0. Locked is 1. Formula and Units are empty. AdvancedGroup is Takeoff Data. The takeoff engine hardcodes those three labels and does not read them from DefaultProperty. A seeded primitive row is stored and is read-only in the Developer grid. Other seeded ValueTypes are Number for Qty, Cost, Markup, Price, Area, Length, and Count fields, and Text otherwise. Formula, Unit, Units, InputUnits, InputCondition, and FormPlacement are empty on a seeded row. Formula text names labels. Type selects which groups a new instance or a new custom tool copies. Linear receives _Item, _Takeoff Item, _Line, and _Linear. Area receives _Item, _Takeoff Item, and _Area. Count receives _Item, _Takeoff Item, and _Count. Segment receives _Item, _Takeoff Item, _Line, and _Segment. Assembly receives _Item and _Assembly. Part receives _Item and _Part. Job receives _Job. Item receives _Item. A type outside that map receives no rows. A new instance of the default tool copies the rows in its Type's groups once into GeometryBag, including OrderIndex, and skips those three labels. The Developer tab is always available. It shows the rows grouped by Group. A Developer change cascades to ToolBags only. Existing instances are not updated and go stale. A new instance copies the current bag at create time. The Developer grid Group cell is a dropdown of the known groups; free-text group names are not allowed.
 
 - Group TEXT NOT NULL
 - Label TEXT NOT NULL

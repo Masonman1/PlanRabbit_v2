@@ -37,6 +37,7 @@ public partial class PageStore
             throw new InvalidOperationException("Page file is missing.");
 
         RemoveGeometry(connection, transaction, pageId);
+        RemovePageLinks(connection, transaction, pageId);
         var removed = connection.Execute(
             "DELETE FROM Page WHERE Id = @pageId",
             new { pageId },
@@ -106,6 +107,7 @@ public partial class PageStore
                 "DELETE FROM GeometryBag WHERE InstanceId = @instanceId",
                 new { instanceId },
                 transaction);
+            DeleteInstancePages(connection, transaction, instanceId);
             connection.Execute(
                 "DELETE FROM GeometryInstance WHERE Id = @instanceId",
                 new { instanceId },
@@ -128,9 +130,81 @@ public partial class PageStore
         return ids;
     }
 
+    private static void RemovePageLinks(
+        SqliteConnection connection,
+        SqliteTransaction transaction,
+        string pageId)
+    {
+        JobSqlite.RequireColumns(connection, transaction, "PageScale", "PageId", "FeetPerPaperInch", "Caption");
+        JobSqlite.RequireColumns(
+            connection,
+            transaction,
+            "PageOverlay",
+            "Id",
+            "HostPageId",
+            "SourcePageId");
+        JobSqlite.RequireColumns(connection, transaction, "PageGroupPage", "PageId", "GroupId");
+        connection.Execute(
+            "DELETE FROM PageScale WHERE PageId = @pageId",
+            new { pageId },
+            transaction);
+        connection.Execute(
+            "DELETE FROM PageOverlay WHERE HostPageId = @pageId OR SourcePageId = @pageId",
+            new { pageId },
+            transaction);
+        connection.Execute(
+            "DELETE FROM PageGroupPage WHERE PageId = @pageId",
+            new { pageId },
+            transaction);
+        DeletePageInstancePages(connection, transaction, pageId);
+    }
+
+    private static void DeleteInstancePages(
+        SqliteConnection connection,
+        SqliteTransaction transaction,
+        string instanceId)
+    {
+        if (!InstancePageReady(connection, transaction))
+            return;
+
+        connection.Execute(
+            "DELETE FROM GeometryInstancePage WHERE InstanceId = @instanceId",
+            new { instanceId },
+            transaction);
+    }
+
+    private static void DeletePageInstancePages(
+        SqliteConnection connection,
+        SqliteTransaction transaction,
+        string pageId)
+    {
+        if (!InstancePageReady(connection, transaction))
+            return;
+
+        connection.Execute(
+            "DELETE FROM GeometryInstancePage WHERE PageId = @pageId",
+            new { pageId },
+            transaction);
+    }
+
+    private static bool InstancePageReady(SqliteConnection connection, SqliteTransaction transaction)
+    {
+        if (!JobSqlite.TableExists(connection, transaction, "GeometryInstancePage"))
+            return false;
+
+        JobSqlite.RequireColumns(
+            connection,
+            transaction,
+            "GeometryInstancePage",
+            "InstanceId",
+            "PageId",
+            "Visible");
+        return true;
+    }
+
     private static SqliteConnection Connect(string jobFolder)
     {
-        // Foreign keys stay off so the page row can be removed while every other table stays unchanged.
+        // Foreign keys stay off. The delete removes the page row and the rows that name it.
         var builder = new SqliteConnectionStringBuilder
         {
             DataSource = Path.Combine(jobFolder, "project.sqlite"),
