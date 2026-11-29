@@ -185,9 +185,7 @@ public partial class PageStore
         SqliteTransaction transaction,
         string instanceId)
     {
-        if (!InstancePageReady(connection, transaction))
-            return;
-
+        RequireInstancePage(connection, transaction);
         connection.Execute(
             "DELETE FROM GeometryInstancePage WHERE InstanceId = @instanceId",
             new { instanceId },
@@ -199,20 +197,15 @@ public partial class PageStore
         SqliteTransaction transaction,
         string pageId)
     {
-        if (!InstancePageReady(connection, transaction))
-            return;
-
+        RequireInstancePage(connection, transaction);
         connection.Execute(
             "DELETE FROM GeometryInstancePage WHERE PageId = @pageId",
             new { pageId },
             transaction);
     }
 
-    private static bool InstancePageReady(SqliteConnection connection, SqliteTransaction transaction)
+    private static void RequireInstancePage(SqliteConnection connection, SqliteTransaction transaction)
     {
-        if (!JobSqlite.TableExists(connection, transaction, "GeometryInstancePage"))
-            return false;
-
         JobSqlite.RequireColumns(
             connection,
             transaction,
@@ -220,7 +213,6 @@ public partial class PageStore
             "InstanceId",
             "PageId",
             "Visible");
-        return true;
     }
 
     private static SqliteConnection Connect(string jobFolder)

@@ -6,11 +6,11 @@ namespace Workbench.Editor;
 
 public partial class BlankPage : Window
 {
-    private static readonly PresetChoice[] Presets =
+    private static readonly ScalePreset[] Presets =
     {
-        new("Architectural 1/8\" = 1' 0\"", 1.5),
-        new("Engineer 1\" = 10'", 10d),
-        new("Ratio 1:100", 100d / 12d)
+        Preset(ScalePresets.Architectural, "1/8\" = 1' 0\""),
+        Preset(ScalePresets.Engineer, "1\" = 10'"),
+        Preset(ScalePresets.Ratio, "1:100")
     };
 
     public BlankPage()
@@ -38,7 +38,7 @@ public partial class BlankPage : Window
 
         var name = NameBox.Text ?? "";
         Ingest.BlankScale? scale = null;
-        if (PresetBox.SelectedItem is PresetChoice preset)
+        if (PresetBox.SelectedItem is ScalePreset preset)
             scale = new Ingest.BlankScale(preset.FeetPerPaperInch, preset.Caption);
 
         PageName = string.IsNullOrWhiteSpace(name) ? "New Page" : name.Trim();
@@ -55,16 +55,14 @@ public partial class BlankPage : Window
             && inches > 0;
     }
 
-    private sealed class PresetChoice
+    private static ScalePreset Preset(IReadOnlyList<ScalePreset> presets, string label)
     {
-        public PresetChoice(string caption, double feetPerPaperInch)
+        foreach (var preset in presets)
         {
-            Caption = caption;
-            FeetPerPaperInch = feetPerPaperInch;
+            if (string.Equals(preset.Label, label, StringComparison.Ordinal))
+                return preset;
         }
 
-        public string Caption { get; }
-
-        public double FeetPerPaperInch { get; }
+        throw new InvalidOperationException("Scale preset is missing.");
     }
 }

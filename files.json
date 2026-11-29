@@ -1,8 +1,8 @@
 {
   "summary": {
-    "generated": "2026-11-29T06:24:53Z",
+    "generated": "2026-11-29T15:17:24Z",
     "totalFiles": 285,
-    "totalLines": 40274,
+    "totalLines": 40236,
     "concernsOver1": [
       "src/Workbench.Data/JobStore.Open.cs",
       "src/Workbench.Data/PageStore.Rename.cs",
@@ -95,8 +95,8 @@
     },
     {
       "path": "src/Workbench.Data/AppCatalog.ToolBag.cs",
-      "lines": 345,
-      "size": 10686,
+      "lines": 357,
+      "size": 10845,
       "owns": "ToolBag",
       "job": "",
       "concerns": 1,
@@ -248,8 +248,8 @@
     },
     {
       "path": "src/Workbench.Data/GeometryStore.WriteSection.cs",
-      "lines": 101,
-      "size": 3242,
+      "lines": 71,
+      "size": 2113,
       "owns": "GeometrySection",
       "job": "Write one finished section and create the instance plus bag if this is the first section",
       "concerns": 1,
@@ -446,8 +446,8 @@
     },
     {
       "path": "src/Workbench.Data/PageStore.Delete.cs",
-      "lines": 242,
-      "size": 8205,
+      "lines": 234,
+      "size": 8026,
       "owns": "Delete page",
       "job": "",
       "concerns": 1,
@@ -887,8 +887,8 @@
     },
     {
       "path": "src/Workbench.Editor/Job/BlankPage.xaml.cs",
-      "lines": 70,
-      "size": 2008,
+      "lines": 68,
+      "size": 2070,
       "owns": "Blank page",
       "job": "",
       "concerns": 1,
@@ -1463,8 +1463,8 @@
     },
     {
       "path": "src/Workbench.Editor/Page/Legend.cs",
-      "lines": 342,
-      "size": 9347,
+      "lines": 332,
+      "size": 9045,
       "owns": "On-sheet legend",
       "job": "Legend lists linear rows on the page; drag saves box on the page; font clamped; not burned",
       "concerns": 1,

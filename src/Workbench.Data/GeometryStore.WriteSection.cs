@@ -10,36 +10,6 @@ public partial class GeometryStore
         using var connection = Open();
         using var transaction = connection.BeginTransaction();
 
-        var sectionCount = connection.ExecuteScalar<long>(
-            "SELECT COUNT(*) FROM GeometrySection WHERE InstanceId = @Id",
-            new { instance.Id },
-            transaction);
-
-        if (sectionCount == 0)
-        {
-            var instanceCount = connection.ExecuteScalar<long>(
-                "SELECT COUNT(*) FROM GeometryInstance WHERE Id = @Id",
-                new { instance.Id },
-                transaction);
-            if (instanceCount == 0)
-            {
-                connection.Execute(
-                    """
-                    INSERT INTO GeometryInstance (Id, ToolId, Type)
-                    VALUES (@Id, @ToolId, @Type)
-                    """,
-                    new
-                    {
-                        instance.Id,
-                        instance.ToolId,
-                        instance.Type
-                    },
-                    transaction);
-                UpsertBagRow(connection, transaction, instance.Id, AppCatalog.ScaffoldName, "");
-                UpsertBagRow(connection, transaction, instance.Id, AppCatalog.ScaffoldColor, "");
-            }
-        }
-
         var length = pageScale is double feetPerPaperInch
             ? GeometryLength.Feet(section, feetPerPaperInch)
             : 0;

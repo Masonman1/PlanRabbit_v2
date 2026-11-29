@@ -7,11 +7,6 @@ public partial class AppCatalog
 {
     private static void EnsureToolBag(SqliteConnection connection)
     {
-        if (JobSqlite.TableExists(connection, "ToolBag")
-            && (!ColumnPresent(connection, "ToolBag", "AdvancedGroup")
-                || !ColumnPresent(connection, "ToolBag", "InputUnits")))
-            connection.Execute("DROP TABLE ToolBag");
-
         connection.Execute(
             """
             CREATE TABLE IF NOT EXISTS ToolBag (
@@ -31,6 +26,23 @@ public partial class AppCatalog
                 PRIMARY KEY (ToolId, Label)
             )
             """);
+        JobSqlite.RequireColumns(
+            connection,
+            null,
+            "ToolBag",
+            "ToolId",
+            "Label",
+            "ValueType",
+            "Unit",
+            "Formula",
+            "Input",
+            "InputCondition",
+            "Units",
+            "OrderIndex",
+            "FormPlacement",
+            "Locked",
+            "AdvancedGroup",
+            "InputUnits");
     }
 
     private static void CopyDefaultBag(

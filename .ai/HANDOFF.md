@@ -1,7 +1,7 @@
-Success: Collapse the five confirmed copied helpers onto their owners. Callers use the owner. Delete each copy. Preserve existing connection flags and error behavior where noted. No other behavior change.
-Files: src/Workbench.Editor/Tree/SlotTreeView.Align.cs, src/Workbench.Editor/MainWindow.PageTree.OverlaySlot.cs, src/Workbench.Editor/MainWindow.PageTree.Overlay.cs, src/Workbench.Editor/MainWindow.PageTree.Select.cs, src/Workbench.Editor/MainWindow.Summary.cs, src/Workbench.Editor/Select/SheetView.GeometrySectionMove.cs, src/Workbench.Data/JobSqlite.cs, src/Workbench.Data/GeometryStore.Open.cs, src/Workbench.Data/PageStore.Delete.cs, src/Workbench.Data/JobNumber.Next.cs, src/Workbench.Editor/Tool/MainWindow.ToolPick.cs, src/Workbench.Data/Ingest.WriteTiff.cs, src/Workbench.Editor/MainWindow.Tabs.Load.cs, files.json, .ai/HANDOFF.md, .ai/STATUS.md
-Deviation: PaletteColors is public so Workbench.Editor can read the Workbench.Data constant.
+Success: Remove the remaining dual-path and old-shape fallbacks. The current behavior is the only behavior. No adapters, no “treat missing as empty,” no second create path, no dual scale-caption representations.
+Files: src/Workbench.Data/AppCatalog.ToolBag.cs, src/Workbench.Data/PageStore.Delete.cs, src/Workbench.Editor/Page/Legend.cs, src/Workbench.Editor/Job/BlankPage.xaml.cs, src/Workbench.Data/GeometryStore.WriteSection.cs, files.json, .ai/HANDOFF.md, .ai/STATUS.md
+Deviation: none
 Notes for next session:
-- PaletteColors is public on Ingest. RawPaletteBytes is that count times 3.
-- JobSqlite.Open optional arguments default to the previous flags. Page Connect passes foreign keys off. GeometryStore keeps pooling on, timeout 30, and does not dispose when open fails. Job number read stays read-only, omits the foreign-key pragma, and keeps timeout 30.
-- LinearToolList.Read uses AppCatalog.Open and throws when the catalog is missing.
+- SCHEMA.md still says a ToolBag missing AdvancedGroup or InputUnits is dropped, and a job with no GeometryInstancePage table has no rows to delete.
+- Blank-page scale captions and rates come from ScalePresets. The 1/8 inch architectural preset is 8 feet per paper inch.
+- WriteSection inserts the section only. WriteInstance is the only instance create.

@@ -99,42 +99,32 @@ public partial class SheetView
         var rows = new List<LegendRow>();
         var id = pageId ?? "";
         var instances = LoadLegendInstances();
-        if (instances is not null)
-        {
-            foreach (var instance in instances)
-            {
-                if (!IsLinear(instance))
-                    continue;
-
-                double length = 0;
-                var onPage = false;
-                foreach (var section in instance.Sections)
-                {
-                    if (!SectionOnPage(section, id))
-                        continue;
-
-                    onPage = true;
-                    length += section.Length;
-                }
-
-                if (!onPage)
-                    continue;
-
-                var name = _geometryStore is null
-                    ? ""
-                    : _geometryStore.ReadBagValue(instance.Id, AppCatalog.ScaffoldName);
-                rows.Add(new LegendRow(RowName(name), length));
-            }
-
+        if (instances is null)
             return rows;
-        }
 
-        foreach (var section in Sections)
+        foreach (var instance in instances)
         {
-            if (!SectionOnPage(section, id))
+            if (!IsLinear(instance))
                 continue;
 
-            rows.Add(new LegendRow("Linear", section.Length));
+            double length = 0;
+            var onPage = false;
+            foreach (var section in instance.Sections)
+            {
+                if (!SectionOnPage(section, id))
+                    continue;
+
+                onPage = true;
+                length += section.Length;
+            }
+
+            if (!onPage)
+                continue;
+
+            var name = _geometryStore is null
+                ? ""
+                : _geometryStore.ReadBagValue(instance.Id, AppCatalog.ScaffoldName);
+            rows.Add(new LegendRow(RowName(name), length));
         }
 
         return rows;
