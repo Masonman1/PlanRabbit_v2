@@ -1,8 +1,8 @@
 {
   "summary": {
-    "generated": "2026-11-29T00:07:25Z",
+    "generated": "2026-11-29T00:49:43Z",
     "totalFiles": 292,
-    "totalLines": 41281,
+    "totalLines": 41286,
     "concernsOver1": [
       "src/Workbench.Data/JobStore.Open.cs",
       "src/Workbench.Data/PageStore.Rename.cs",
@@ -13,8 +13,8 @@
       "src/Workbench.Editor/Properties/FormFields.cs (1530)",
       "src/Workbench.Editor/Properties/FormulaMath.cs (969)",
       "src/Workbench.Editor/MainWindow.Templates.cs (959)",
-      "src/Workbench.Editor/Tree/SlotTreeView.Drag.cs (742)",
-      "src/Workbench.Data/AppCatalog.Property.cs (736)"
+      "src/Workbench.Data/AppCatalog.Property.cs (747)",
+      "src/Workbench.Editor/Tree/SlotTreeView.Drag.cs (742)"
     ],
     "partialGroups": {
       "": 116,
@@ -95,8 +95,8 @@
     },
     {
       "path": "src/Workbench.Data/AppCatalog.Property.cs",
-      "lines": 736,
-      "size": 22742,
+      "lines": 747,
+      "size": 22802,
       "owns": "Property",
       "job": "",
       "concerns": 1,
@@ -212,8 +212,8 @@
     },
     {
       "path": "src/Workbench.Data/GeometryStore.EnsureSchema.cs",
-      "lines": 250,
-      "size": 8740,
+      "lines": 223,
+      "size": 7987,
       "owns": "",
       "job": "",
       "concerns": 1,
@@ -482,8 +482,8 @@
     },
     {
       "path": "src/Workbench.Data/PageStore.Delete.cs",
-      "lines": 227,
-      "size": 7665,
+      "lines": 248,
+      "size": 8449,
       "owns": "",
       "job": "",
       "concerns": 1,

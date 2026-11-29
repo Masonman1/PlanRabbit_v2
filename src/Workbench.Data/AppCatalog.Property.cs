@@ -112,12 +112,6 @@ public partial class AppCatalog
 
     private static void EnsureProperty(SqliteConnection connection)
     {
-        if (JobSqlite.TableExists(connection, "DefaultProperty")
-            && (!ColumnPresent(connection, "DefaultProperty", "Group")
-                || !ColumnPresent(connection, "DefaultProperty", "AdvancedGroup")
-                || !ColumnPresent(connection, "DefaultProperty", "InputUnits")))
-            connection.Execute("DROP TABLE DefaultProperty");
-
         connection.Execute(
             """
             CREATE TABLE IF NOT EXISTS DefaultProperty (
@@ -137,6 +131,23 @@ public partial class AppCatalog
                 PRIMARY KEY ("Group", Label)
             )
             """);
+        JobSqlite.RequireColumns(
+            connection,
+            null,
+            "DefaultProperty",
+            "Group",
+            "Label",
+            "ValueType",
+            "Unit",
+            "Formula",
+            "Input",
+            "InputCondition",
+            "Units",
+            "OrderIndex",
+            "FormPlacement",
+            "Locked",
+            "AdvancedGroup",
+            "InputUnits");
         var count = connection.ExecuteScalar<long>("SELECT COUNT(*) FROM DefaultProperty");
         if (count == 0)
         {

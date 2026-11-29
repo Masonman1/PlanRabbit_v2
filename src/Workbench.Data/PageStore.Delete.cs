@@ -157,6 +157,27 @@ public partial class PageStore
             new { pageId },
             transaction);
         DeletePageInstancePages(connection, transaction, pageId);
+        DeleteOpenTabs(connection, transaction, pageId);
+    }
+
+    private static void DeleteOpenTabs(
+        SqliteConnection connection,
+        SqliteTransaction transaction,
+        string pageId)
+    {
+        JobSqlite.RequireColumns(connection, transaction, "OpenTab", "Ordinal", "PageId", "Active");
+        JobSqlite.RequireColumns(connection, transaction, "OpenTabExpand", "Ordinal", "FolderId");
+        connection.Execute(
+            """
+            DELETE FROM OpenTabExpand
+            WHERE Ordinal IN (SELECT Ordinal FROM OpenTab WHERE PageId = @pageId)
+            """,
+            new { pageId },
+            transaction);
+        connection.Execute(
+            "DELETE FROM OpenTab WHERE PageId = @pageId",
+            new { pageId },
+            transaction);
     }
 
     private static void DeleteInstancePages(

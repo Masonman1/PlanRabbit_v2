@@ -108,9 +108,6 @@ public partial class GeometryStore
                 Type TEXT NOT NULL
             )
             """);
-        if (JobSqlite.TableExists(connection, "GeometryBag") && !BagReady(connection))
-            connection.Execute("DROP TABLE GeometryBag");
-
         connection.Execute(
             """
             CREATE TABLE IF NOT EXISTS GeometryBag (
@@ -222,29 +219,5 @@ public partial class GeometryStore
         JobSqlite.RequireColumns(connection, null, "GeometrySection", "Id", "InstanceId", "PageId", "Length", "Closed");
         JobSqlite.RequireColumns(connection, null, "GeometryPoint", "SectionId", "Ordinal", "X", "Y");
         JobSqlite.RequireColumns(connection, null, "GeometryEdgeFlag", "SectionId", "Ordinal", "Flag");
-    }
-
-    private static bool BagReady(SqliteConnection connection)
-    {
-        foreach (var column in new[]
-        {
-            "Label",
-            "Formula",
-            "InputUnits",
-            "Units",
-            "Locked",
-            "Input",
-            "AdvancedGroup",
-            "Result",
-            "OrderIndex"
-        })
-        {
-            var present = connection.ExecuteScalar<long>(
-                "SELECT COUNT(*) FROM pragma_table_info('GeometryBag') WHERE name = '" + column + "'");
-            if (present == 0)
-                return false;
-        }
-
-        return true;
     }
 }
