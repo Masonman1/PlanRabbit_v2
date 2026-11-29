@@ -14,7 +14,7 @@ public static partial class Ingest
 {
     private const int Dpi = 200;
     private const int TileEdge = 4000;
-    private const int PaletteColors = 256;
+    public const int PaletteColors = 256;
     private const double PointsPerInch = 72;
     private static readonly object TiffNames = new();
 

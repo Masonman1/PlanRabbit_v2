@@ -61,14 +61,11 @@ public partial class JobNumber
 
     private static List<long> ReadStoredNumbers(string databasePath)
     {
-        var builder = new SqliteConnectionStringBuilder
-        {
-            DataSource = databasePath,
-            Mode = SqliteOpenMode.ReadOnly,
-            Pooling = false
-        };
-        using var connection = new SqliteConnection(builder.ConnectionString);
-        connection.Open();
+        using var connection = JobSqlite.Open(
+            Path.GetDirectoryName(databasePath) ?? "",
+            SqliteOpenMode.ReadOnly,
+            foreignKeys: null,
+            defaultTimeout: 30);
         RequireJob(connection);
 
         var found = new List<long>();

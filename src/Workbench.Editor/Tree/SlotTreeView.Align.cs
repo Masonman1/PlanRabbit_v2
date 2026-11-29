@@ -127,7 +127,7 @@ public partial class SlotTreeView
         return true;
     }
 
-    private static T? Ancestor<T>(DependencyObject start) where T : DependencyObject
+    internal static T? Ancestor<T>(DependencyObject start) where T : DependencyObject
     {
         var current = VisualTreeHelper.GetParent(start);
         while (current is not null)

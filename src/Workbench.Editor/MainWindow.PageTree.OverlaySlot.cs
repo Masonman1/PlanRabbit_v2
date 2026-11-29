@@ -262,18 +262,4 @@ public partial class MainWindow
         host.Children.Add(toggle);
         return toggle;
     }
-
-    private static T? FindAncestor<T>(DependencyObject start) where T : DependencyObject
-    {
-        var current = VisualTreeHelper.GetParent(start);
-        while (current is not null)
-        {
-            if (current is T found)
-                return found;
-
-            current = VisualTreeHelper.GetParent(current);
-        }
-
-        return null;
-    }
 }

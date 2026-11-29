@@ -1,7 +1,7 @@
-Success: Clean files.json owner-column drift. Remove rows for files that no longer exist. Fill every empty owns cell with the concern the file actually owns. Correct every owns cell that names a different concern from the one the file owns. Do not change lines, size, job, concerns, or partial except where a deleted-file row is removed. No code changes.
-Files: files.json, .ai/HANDOFF.md, .ai/STATUS.md
-Deviation: none
+Success: Collapse the five confirmed copied helpers onto their owners. Callers use the owner. Delete each copy. Preserve existing connection flags and error behavior where noted. No other behavior change.
+Files: src/Workbench.Editor/Tree/SlotTreeView.Align.cs, src/Workbench.Editor/MainWindow.PageTree.OverlaySlot.cs, src/Workbench.Editor/MainWindow.PageTree.Overlay.cs, src/Workbench.Editor/MainWindow.PageTree.Select.cs, src/Workbench.Editor/MainWindow.Summary.cs, src/Workbench.Editor/Select/SheetView.GeometrySectionMove.cs, src/Workbench.Data/JobSqlite.cs, src/Workbench.Data/GeometryStore.Open.cs, src/Workbench.Data/PageStore.Delete.cs, src/Workbench.Data/JobNumber.Next.cs, src/Workbench.Editor/Tool/MainWindow.ToolPick.cs, src/Workbench.Data/Ingest.WriteTiff.cs, src/Workbench.Editor/MainWindow.Tabs.Load.cs, files.json, .ai/HANDOFF.md, .ai/STATUS.md
+Deviation: PaletteColors is public so Workbench.Editor can read the Workbench.Data constant.
 Notes for next session:
-- src/Workbench.Data/Class1.cs, src/Workbench.Domain/Class1.cs, and src/Workbench.Editor/AssemblyInfo.cs still exist, so their rows stayed.
-- ListArmInstance.cs owns Next finish. The list-row arm method is gone.
-- No inventory row was removed. lines, size, job, concerns, and partial were not changed.
+- PaletteColors is public on Ingest. RawPaletteBytes is that count times 3.
+- JobSqlite.Open optional arguments default to the previous flags. Page Connect passes foreign keys off. GeometryStore keeps pooling on, timeout 30, and does not dispose when open fails. Job number read stays read-only, omits the foreign-key pragma, and keeps timeout 30.
+- LinearToolList.Read uses AppCatalog.Open and throws when the catalog is missing.

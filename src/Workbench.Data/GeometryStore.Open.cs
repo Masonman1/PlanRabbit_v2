@@ -6,14 +6,12 @@ public partial class GeometryStore
 {
     private SqliteConnection Open()
     {
-        var builder = new SqliteConnectionStringBuilder
-        {
-            DataSource = _databasePath,
-            Mode = SqliteOpenMode.ReadWriteCreate,
-            ForeignKeys = true
-        };
-        var connection = new SqliteConnection(builder.ConnectionString);
-        connection.Open();
+        var connection = JobSqlite.Open(
+            Path.GetDirectoryName(_databasePath) ?? "",
+            SqliteOpenMode.ReadWriteCreate,
+            pooling: true,
+            defaultTimeout: 30,
+            disposeOnOpenFailure: false);
         RequireSchema(connection);
         return connection;
     }

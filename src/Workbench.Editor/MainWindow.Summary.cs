@@ -131,7 +131,7 @@ public partial class MainWindow
         if (current is ButtonBase button)
             return button;
 
-        return FindAncestor<ButtonBase>(current);
+        return SlotTreeView.Ancestor<ButtonBase>(current);
     }
 
     private void ReloadInstanceLists()

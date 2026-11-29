@@ -112,30 +112,16 @@ public partial class SheetView
 
     private bool CommitMoveSection(GeometrySection section, GeometrySection snapshot)
     {
-        var instance = InstanceForMove(snapshot);
+        if (_geometryStore is null)
+            return false;
+
+        var instance = InstanceForSection(_geometryStore, snapshot);
         if (instance is null)
             return false;
 
         var rate = FeetPerPaperInch(section.PageId);
         SectionCommit(_geometryStore, instance, snapshot, rate == 0 ? null : rate, section);
         return true;
-    }
-
-    private GeometryInstance? InstanceForMove(GeometrySection section)
-    {
-        if (_geometryStore is null)
-            return null;
-
-        foreach (var instance in _geometryStore.LoadJob())
-        {
-            foreach (var stored in instance.Sections)
-            {
-                if (SameStoredSection(stored, section))
-                    return instance;
-            }
-        }
-
-        return null;
     }
 
     private static GeometrySection CopyMoveSection(GeometrySection section)

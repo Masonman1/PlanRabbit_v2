@@ -1,8 +1,8 @@
 {
   "summary": {
-    "generated": "2026-11-29T05:35:27Z",
+    "generated": "2026-11-29T06:24:53Z",
     "totalFiles": 285,
-    "totalLines": 40318,
+    "totalLines": 40274,
     "concernsOver1": [
       "src/Workbench.Data/JobStore.Open.cs",
       "src/Workbench.Data/PageStore.Rename.cs",
@@ -212,8 +212,8 @@
     },
     {
       "path": "src/Workbench.Data/GeometryStore.Open.cs",
-      "lines": 20,
-      "size": 505,
+      "lines": 18,
+      "size": 448,
       "owns": "Geometry store open",
       "job": "",
       "concerns": 1,
@@ -321,7 +321,7 @@
     {
       "path": "src/Workbench.Data/Ingest.WriteTiff.cs",
       "lines": 331,
-      "size": 11020,
+      "size": 11019,
       "owns": "Page",
       "job": "Each page is written as one 200 DPI TIFF under pages; single-strip PackBits; 8-bit palette; raw palette sidecar; white flatten; rotation stored not reapplied; scale unset",
       "concerns": 1,
@@ -338,8 +338,8 @@
     },
     {
       "path": "src/Workbench.Data/JobNumber.Next.cs",
-      "lines": 97,
-      "size": 2695,
+      "lines": 94,
+      "size": 2604,
       "owns": "Job",
       "job": "Job numbers are global across stores; first is 1000; next is one past the highest positive; gaps stay unused",
       "concerns": 1,
@@ -347,8 +347,8 @@
     },
     {
       "path": "src/Workbench.Data/JobSqlite.cs",
-      "lines": 63,
-      "size": 1916,
+      "lines": 73,
+      "size": 2182,
       "owns": "TableExists",
       "job": "",
       "concerns": 1,
@@ -446,8 +446,8 @@
     },
     {
       "path": "src/Workbench.Data/PageStore.Delete.cs",
-      "lines": 248,
-      "size": 8449,
+      "lines": 242,
+      "size": 8205,
       "owns": "Delete page",
       "job": "",
       "concerns": 1,
@@ -1266,7 +1266,7 @@
     {
       "path": "src/Workbench.Editor/MainWindow.PageTree.Overlay.cs",
       "lines": 463,
-      "size": 13693,
+      "size": 13702,
       "owns": "Page overlay child",
       "job": "",
       "concerns": 1,
@@ -1274,8 +1274,8 @@
     },
     {
       "path": "src/Workbench.Editor/MainWindow.PageTree.OverlaySlot.cs",
-      "lines": 279,
-      "size": 9710,
+      "lines": 265,
+      "size": 9347,
       "owns": "Overlay indent slot",
       "job": "",
       "concerns": 1,
@@ -1302,7 +1302,7 @@
     {
       "path": "src/Workbench.Editor/MainWindow.PageTree.Select.cs",
       "lines": 300,
-      "size": 7862,
+      "size": 7880,
       "owns": "Page tree selection",
       "job": "",
       "concerns": 2,
@@ -1347,7 +1347,7 @@
     {
       "path": "src/Workbench.Editor/MainWindow.Summary.cs",
       "lines": 214,
-      "size": 6383,
+      "size": 6392,
       "owns": "Summary list",
       "job": "",
       "concerns": 1,
@@ -1364,8 +1364,8 @@
     },
     {
       "path": "src/Workbench.Editor/MainWindow.Tabs.Load.cs",
-      "lines": 182,
-      "size": 5253,
+      "lines": 180,
+      "size": 5218,
       "owns": "Sheet tab load",
       "job": "Page show loads the raw 8-bit palette sidecar beside the TIFF.",
       "concerns": 1,
@@ -2246,8 +2246,8 @@
     },
     {
       "path": "src/Workbench.Editor/Select/SheetView.GeometrySectionMove.cs",
-      "lines": 152,
-      "size": 4238,
+      "lines": 138,
+      "size": 3898,
       "owns": "GeometrySection",
       "job": "Alt and a left drag on a selected section move every selected section by the same page-pixel amount",
       "concerns": 1,
@@ -2480,8 +2480,8 @@
     },
     {
       "path": "src/Workbench.Editor/Tool/MainWindow.ToolPick.cs",
-      "lines": 217,
-      "size": 5757,
+      "lines": 204,
+      "size": 5399,
       "owns": "Linear tool pick",
       "job": "The Linear button opens a pick of the default linear tool then custom linear tools by name; Cancel leaves the tool that was already armed and writes nothing",
       "concerns": 1,
@@ -2499,7 +2499,7 @@
     {
       "path": "src/Workbench.Editor/Tree/SlotTreeView.Align.cs",
       "lines": 143,
-      "size": 4086,
+      "size": 4087,
       "owns": "Slot pin",
       "job": "",
       "concerns": 1,

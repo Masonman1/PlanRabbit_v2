@@ -38,16 +38,24 @@ public static class JobSqlite
         }
     }
 
-    public static SqliteConnection Open(string jobFolder, SqliteOpenMode mode)
+    public static SqliteConnection Open(
+        string jobFolder,
+        SqliteOpenMode mode,
+        bool? foreignKeys = true,
+        bool pooling = false,
+        int defaultTimeout = 1,
+        bool disposeOnOpenFailure = true)
     {
         var builder = new SqliteConnectionStringBuilder
         {
             DataSource = Path.Combine(jobFolder, "project.sqlite"),
             Mode = mode,
-            ForeignKeys = true,
-            Pooling = false,
-            DefaultTimeout = 1
+            Pooling = pooling,
+            DefaultTimeout = defaultTimeout
         };
+        if (foreignKeys is not null)
+            builder.ForeignKeys = foreignKeys;
+
         var connection = new SqliteConnection(builder.ConnectionString);
         try
         {
@@ -56,7 +64,9 @@ public static class JobSqlite
         }
         catch
         {
-            connection.Dispose();
+            if (disposeOnOpenFailure)
+                connection.Dispose();
+
             throw;
         }
     }

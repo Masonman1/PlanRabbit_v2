@@ -1,4 +1,4 @@
-Last completed: Clean files.json owner-column drift. Remove rows for files that no longer exist. Fill every empty owns cell with the concern the file actually owns. Correct every owns cell that names a different concern from the one the file owns. Do not change lines, size, job, concerns, or partial except where a deleted-file row is removed. No code changes.
+Last completed: Collapse the five confirmed copied helpers onto their owners. Callers use the owner. Delete each copy. Preserve existing connection flags and error behavior where noted. No other behavior change.
 Next allowed: wait for Jim
-Files: files.json, .ai/HANDOFF.md, .ai/STATUS.md
-Deviation: none
+Files: src/Workbench.Editor/Tree/SlotTreeView.Align.cs, src/Workbench.Editor/MainWindow.PageTree.OverlaySlot.cs, src/Workbench.Editor/MainWindow.PageTree.Overlay.cs, src/Workbench.Editor/MainWindow.PageTree.Select.cs, src/Workbench.Editor/MainWindow.Summary.cs, src/Workbench.Editor/Select/SheetView.GeometrySectionMove.cs, src/Workbench.Data/JobSqlite.cs, src/Workbench.Data/GeometryStore.Open.cs, src/Workbench.Data/PageStore.Delete.cs, src/Workbench.Data/JobNumber.Next.cs, src/Workbench.Editor/Tool/MainWindow.ToolPick.cs, src/Workbench.Data/Ingest.WriteTiff.cs, src/Workbench.Editor/MainWindow.Tabs.Load.cs, files.json, .ai/HANDOFF.md, .ai/STATUS.md
+Deviation: PaletteColors is public so Workbench.Editor can read the Workbench.Data constant.

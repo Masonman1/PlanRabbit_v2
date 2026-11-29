@@ -202,7 +202,7 @@ public partial class MainWindow
             return;
 
         if (e.OriginalSource is DependencyObject source
-            && (source is ButtonBase || FindAncestor<ButtonBase>(source) is not null))
+            && (source is ButtonBase || SlotTreeView.Ancestor<ButtonBase>(source) is not null))
             return;
 
         QueueTreeClick(node);

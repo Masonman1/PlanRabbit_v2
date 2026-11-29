@@ -10,9 +10,7 @@ namespace Workbench.Editor;
 
 public partial class MainWindow
 {
-    private const int RawPaletteColors = 256;
-
-    private const int RawPaletteBytes = RawPaletteColors * 3;
+    private const int RawPaletteBytes = Ingest.PaletteColors * 3;
 
     private const double RawPaletteDpi = 200;
 
@@ -160,8 +158,8 @@ public partial class MainWindow
                 return null;
         }
 
-        var table = new Color[RawPaletteColors];
-        for (var index = 0; index < RawPaletteColors; index++)
+        var table = new Color[Ingest.PaletteColors];
+        for (var index = 0; index < Ingest.PaletteColors; index++)
         {
             var at = index * 3;
             table[index] = Color.FromRgb(colors[at], colors[at + 1], colors[at + 2]);

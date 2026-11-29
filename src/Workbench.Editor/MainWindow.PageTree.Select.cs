@@ -287,9 +287,9 @@ public partial class MainWindow
 
         if (e.OriginalSource is DependencyObject source
             && (source is Image
-                || FindAncestor<Image>(source) is not null
+                || SlotTreeView.Ancestor<Image>(source) is not null
                 || source is ButtonBase
-                || FindAncestor<ButtonBase>(source) is not null))
+                || SlotTreeView.Ancestor<ButtonBase>(source) is not null))
             return;
 
         QueueTreeClick(node);

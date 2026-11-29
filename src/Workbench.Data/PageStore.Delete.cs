@@ -226,17 +226,11 @@ public partial class PageStore
     private static SqliteConnection Connect(string jobFolder)
     {
         // Foreign keys stay off. The delete removes the page row and the rows that name it.
-        var builder = new SqliteConnectionStringBuilder
-        {
-            DataSource = Path.Combine(jobFolder, "project.sqlite"),
-            Mode = SqliteOpenMode.ReadWrite,
-            ForeignKeys = false,
-            Pooling = false,
-            DefaultTimeout = 1
-        };
-        var connection = new SqliteConnection(builder.ConnectionString);
-        connection.Open();
-        return connection;
+        return JobSqlite.Open(
+            jobFolder,
+            SqliteOpenMode.ReadWrite,
+            foreignKeys: false,
+            disposeOnOpenFailure: false);
     }
 
     private sealed class SectionDeleteRow

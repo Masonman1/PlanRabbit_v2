@@ -2,7 +2,6 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using Dapper;
-using Microsoft.Data.Sqlite;
 using Workbench.Data;
 using Workbench.Domain;
 
@@ -61,29 +60,17 @@ public static class LinearToolList
         return tool.IsDefault != 0;
     }
 
+    // A missing catalog throws. Read no longer returns an empty list.
     private static List<ToolTemplate> Read()
     {
-        try
-        {
-            var builder = new SqliteConnectionStringBuilder
-            {
-                DataSource = AppCatalog.DefaultPath(),
-                Mode = SqliteOpenMode.ReadOnly
-            };
-            using var connection = new SqliteConnection(builder.ConnectionString);
-            connection.Open();
-            return connection.Query<ToolTemplate>(
-                """
-                SELECT Id, Kind, Name, SourceId, IsDefault
-                FROM ToolTemplate
-                WHERE Kind = @Kind
-                """,
-                new { Kind = ToolTemplate.LinearKind }).ToList();
-        }
-        catch (Exception)
-        {
-            return new List<ToolTemplate>();
-        }
+        using var connection = new AppCatalog().Open();
+        return connection.Query<ToolTemplate>(
+            """
+            SELECT Id, Kind, Name, SourceId, IsDefault
+            FROM ToolTemplate
+            WHERE Kind = @Kind
+            """,
+            new { Kind = ToolTemplate.LinearKind }).ToList();
     }
 
     private static bool IsLinear(ToolTemplate tool)
