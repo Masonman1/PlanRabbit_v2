@@ -17,7 +17,7 @@ public partial class MainWindow
         {
             item.IsSelected = true;
             if (item.ContextMenu is not null)
-                item.ContextMenu.IsOpen = true;
+                SlotTreeView.OpenRowMenu(item.ContextMenu);
 
             e.Handled = true;
             return;
@@ -51,7 +51,7 @@ public partial class MainWindow
             menu.Items.Add(ungroup);
         }
 
-        menu.IsOpen = true;
+        SlotTreeView.OpenRowMenu(menu);
         e.Handled = true;
     }
 

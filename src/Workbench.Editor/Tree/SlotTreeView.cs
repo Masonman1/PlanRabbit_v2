@@ -57,6 +57,11 @@ public partial class SlotTreeView : TreeView
         return null;
     }
 
+    public static void OpenRowMenu(ContextMenu menu)
+    {
+        menu.IsOpen = true;
+    }
+
     private void PaintBrushes(object sender, RoutedEventArgs e)
     {
         Resources[SystemColors.HighlightBrushKey] = new SolidColorBrush(Colors.Transparent);

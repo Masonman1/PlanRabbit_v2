@@ -1,8 +1,8 @@
 {
   "summary": {
-    "generated": "2026-11-29T15:17:24Z",
+    "generated": "2026-11-29T15:44:34Z",
     "totalFiles": 285,
-    "totalLines": 40236,
+    "totalLines": 40234,
     "concernsOver1": [
       "src/Workbench.Data/JobStore.Open.cs",
       "src/Workbench.Data/PageStore.Rename.cs",
@@ -12,7 +12,7 @@
     "largeFiles": [
       "src/Workbench.Editor/Properties/FormFields.cs (1530)",
       "src/Workbench.Editor/Properties/FormulaMath.cs (969)",
-      "src/Workbench.Editor/MainWindow.Templates.cs (959)",
+      "src/Workbench.Editor/MainWindow.Templates.cs (961)",
       "src/Workbench.Editor/Tree/SlotTreeView.Drag.cs (742)",
       "src/Workbench.Data/AppCatalog.Property.cs (731)"
     ],
@@ -1121,8 +1121,8 @@
     },
     {
       "path": "src/Workbench.Editor/MainWindow.CustomTools.cs",
-      "lines": 282,
-      "size": 7625,
+      "lines": 275,
+      "size": 7434,
       "owns": "Custom tools",
       "job": "",
       "concerns": 1,
@@ -1239,7 +1239,7 @@
     {
       "path": "src/Workbench.Editor/MainWindow.PageTree.Menu.cs",
       "lines": 138,
-      "size": 3968,
+      "size": 3992,
       "owns": "Page tree menu",
       "job": "",
       "concerns": 1,
@@ -1274,8 +1274,8 @@
     },
     {
       "path": "src/Workbench.Editor/MainWindow.PageTree.OverlaySlot.cs",
-      "lines": 265,
-      "size": 9347,
+      "lines": 263,
+      "size": 9265,
       "owns": "Overlay indent slot",
       "job": "",
       "concerns": 1,
@@ -1400,8 +1400,8 @@
     },
     {
       "path": "src/Workbench.Editor/MainWindow.Templates.cs",
-      "lines": 959,
-      "size": 26558,
+      "lines": 961,
+      "size": 26597,
       "owns": "Templates workspace",
       "job": "",
       "concerns": 1,
@@ -2534,8 +2534,8 @@
     },
     {
       "path": "src/Workbench.Editor/Tree/SlotTreeView.cs",
-      "lines": 325,
-      "size": 7231,
+      "lines": 330,
+      "size": 7325,
       "owns": "Slot tree",
       "job": "",
       "concerns": 1,

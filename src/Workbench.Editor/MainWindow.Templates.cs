@@ -541,17 +541,22 @@ public partial class MainWindow
         if (node is null || node.Folder || node.Tag is not ToolTemplate tool || string.IsNullOrEmpty(tool.Id))
             return false;
 
-        if (tool.IsDefault != 0)
-        {
-            if (!IsDefaultsTab(tab))
-                return false;
+        if (tool.IsDefault != 0 && !IsDefaultsTab(tab))
+            return false;
 
-            EditDefaultTool(node);
-            return true;
-        }
-
-        EditCustomTool(node);
+        OpenToolEditor(node);
         return true;
+    }
+
+    private void OpenToolEditor(SlotItem node)
+    {
+        if (node.Tag is not ToolTemplate tool)
+            return;
+
+        if (tool.IsDefault != 0)
+            EditDefaultTool(node);
+        else
+            EditCustomTool(node);
     }
 
     private void EditDefaultTool(SlotItem node)
@@ -586,10 +591,7 @@ public partial class MainWindow
             return;
         }
 
-        Action? properties = tool.IsDefault == 0
-            ? () => EditCustomTool(node)
-            : () => EditDefaultTool(node);
-        ToolRow.Apply(e.Row, () => StartCustomTool(tool), properties);
+        ToolRow.Apply(e.Row, () => StartCustomTool(tool), () => OpenToolEditor(node));
     }
 
     private void TemplateTreeRightClick(object sender, MouseButtonEventArgs e)
@@ -608,7 +610,7 @@ public partial class MainWindow
 
         e.Handled = true;
         if (item.ContextMenu is not null)
-            item.ContextMenu.IsOpen = true;
+            SlotTreeView.OpenRowMenu(item.ContextMenu);
     }
 
     internal void DeleteTemplateSlot(SlotItem node)

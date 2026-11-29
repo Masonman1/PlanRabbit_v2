@@ -152,10 +152,7 @@ public partial class MainWindow
             return;
         }
 
-        Action? properties = tool.IsDefault == 0
-            ? () => EditCustomTool(node)
-            : () => EditDefaultTool(node);
-        ToolRow.Apply(e.Row, () => StartCustomTool(tool), properties);
+        ToolRow.Apply(e.Row, () => StartCustomTool(tool), () => OpenToolEditor(node));
     }
 
     private void CustomToolRightClick(object sender, MouseButtonEventArgs e)
@@ -164,7 +161,7 @@ public partial class MainWindow
         if (item?.ContextMenu is null)
             return;
 
-        item.ContextMenu.IsOpen = true;
+        SlotTreeView.OpenRowMenu(item.ContextMenu);
         e.Handled = true;
     }
 
@@ -177,11 +174,7 @@ public partial class MainWindow
         if (node is null || node.Folder || node.Tag is not ToolTemplate tool || string.IsNullOrEmpty(tool.Id))
             return;
 
-        if (tool.IsDefault != 0)
-            EditDefaultTool(node);
-        else
-            EditCustomTool(node);
-
+        OpenToolEditor(node);
         e.Handled = true;
     }
 

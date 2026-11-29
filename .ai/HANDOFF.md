@@ -1,7 +1,7 @@
-Success: Remove the remaining dual-path and old-shape fallbacks. The current behavior is the only behavior. No adapters, no “treat missing as empty,” no second create path, no dual scale-caption representations.
-Files: src/Workbench.Data/AppCatalog.ToolBag.cs, src/Workbench.Data/PageStore.Delete.cs, src/Workbench.Editor/Page/Legend.cs, src/Workbench.Editor/Job/BlankPage.xaml.cs, src/Workbench.Data/GeometryStore.WriteSection.cs, files.json, .ai/HANDOFF.md, .ai/STATUS.md
+Success: Give each shared SlotTreeView behavior one apply point. Remove the second apply on the Page tree. Extract shared apply points for the row context menu and for opening the tool editor so every host calls the same method.
+Files: src/Workbench.Editor/MainWindow.PageTree.OverlaySlot.cs, src/Workbench.Editor/MainWindow.PageTree.Menu.cs, src/Workbench.Editor/MainWindow.CustomTools.cs, src/Workbench.Editor/MainWindow.Templates.cs, src/Workbench.Editor/Tree/SlotTreeView.cs, files.json, .ai/HANDOFF.md, .ai/STATUS.md
 Deviation: none
 Notes for next session:
-- SCHEMA.md still says a ToolBag missing AdvancedGroup or InputUnits is dropped, and a job with no GeometryInstancePage table has no rows to delete.
-- Blank-page scale captions and rates come from ScalePresets. The 1/8 inch architectural preset is 8 feet per paper inch.
-- WriteSection inserts the section only. WriteInstance is the only instance create.
+- FitSlot runs only from AlignRow. The page tree does not call it from FillOverlayColumns or FillInstanceColumns.
+- SlotTreeView.OpenRowMenu is the only row context menu open. The template tab menu is not a row menu.
+- OpenToolEditor is the only default-versus-custom tool editor open. EditDefaultTool still calls SaveToolBag.

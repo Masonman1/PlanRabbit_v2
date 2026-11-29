@@ -76,7 +76,6 @@ public partial class MainWindow
         SlotTreeView.SetShowOnHover(scale, true);
         scale.Click += OverlayScaleRowClick;
         slot.Children.Add(scale);
-        SlotTreeView.FitSlot(slot, row);
         row.PreviewMouseLeftButtonDown += OnOverlayRowDown;
 
         AddChildTotal(shared, "");
@@ -96,7 +95,6 @@ public partial class MainWindow
 
         instance.StartStop = ToolRow.Apply(row, () => StartInstance(node), () => EditInstanceProperties(node));
         row.PreviewMouseLeftButtonDown += OnInstanceRowDown;
-        SlotTreeView.FitSlot(slot, row);
 
         instance.Total = AddChildTotal(shared, "");
         var color = instance.Instance is null
