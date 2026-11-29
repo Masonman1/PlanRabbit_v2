@@ -115,24 +115,6 @@ public partial class SheetView
         ApplyFrame();
     }
 
-    public void DropPageFiles()
-    {
-        _prefetched.Clear();
-        _keep.Clear();
-        _shownKept = false;
-        _openPlace = null;
-        if (_pageImage is not null)
-        {
-            _pageImage.Source = null;
-            _pageImage.Visibility = Visibility.Collapsed;
-        }
-
-        _shown = null;
-        GC.Collect();
-        GC.WaitForPendingFinalizers();
-        GC.Collect();
-    }
-
     private void EnsureFrameHook()
     {
         if (_frameHooked)

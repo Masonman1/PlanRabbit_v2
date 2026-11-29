@@ -1,8 +1,8 @@
 {
   "summary": {
-    "generated": "2026-11-29T21:58:09Z",
-    "totalFiles": 306,
-    "totalLines": 40420,
+    "generated": "2026-11-29T22:23:26Z",
+    "totalFiles": 307,
+    "totalLines": 40426,
     "concernsOver1": [],
     "largeFiles": [
       "src/Workbench.Editor/Properties/FormFields.Chrome.cs (977)",
@@ -20,7 +20,7 @@
       "MainWindow": 48,
       "MainWindow;SheetView": 2,
       "PageStore": 6,
-      "SheetView": 86,
+      "SheetView": 87,
       "SlotTreeView": 6
     }
   },
@@ -1718,9 +1718,18 @@
       "partial": "SheetView"
     },
     {
+      "path": "src/Workbench.Editor/Page/TitleBand.Drop.cs",
+      "lines": 24,
+      "size": 497,
+      "owns": "Drop page files",
+      "job": "",
+      "concerns": 1,
+      "partial": "SheetView"
+    },
+    {
       "path": "src/Workbench.Editor/Page/TitleBand.cs",
-      "lines": 234,
-      "size": 6450,
+      "lines": 216,
+      "size": 6039,
       "owns": "Title band",
       "job": "While Rename is open the view frames the lower-right quadrant of the page. The page is divided into four equal quadrants. The framed region is the lower right: half the page width and half the page height",
       "concerns": 1,
