@@ -1,10 +1,16 @@
+using Workbench.Domain;
+
 namespace Workbench.Editor;
 
 internal static class InstancePrimitives
 {
     internal static double Value(string name)
     {
-        var instance = FormOpener.Instance;
+        return Value(name, FormDialog.Open()?.Instance);
+    }
+
+    internal static double Value(string name, GeometryInstance? instance)
+    {
         if (instance is null)
             return 0;
 

@@ -4,6 +4,7 @@ using System.IO;
 using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Input;
 using System.Windows.Interop;
 using Workbench.Data;
 using Workbench.Domain;
@@ -27,9 +28,9 @@ public partial class FormDialog : Window
 {
     private readonly IReadOnlyList<PropertyKey> _keys;
 
-    private IReadOnlyList<PropertyKey> _shown;
+    private readonly IDictionary<string, string>? _caller;
 
-    private readonly IDictionary<string, string> _values;
+    private IReadOnlyList<PropertyKey> _shown;
 
     private readonly string _quantity;
 
@@ -37,26 +38,34 @@ public partial class FormDialog : Window
 
     private readonly string _toolId;
 
+    private readonly GeometryInstance? _instance;
+
     private readonly Dictionary<string, TextBlock> _captions = new(StringComparer.Ordinal);
 
     private readonly Dictionary<string, Control> _editors = new(StringComparer.Ordinal);
 
+    private bool _applying;
+
+    private bool _closed;
+
     private FormDialog(
         IReadOnlyList<PropertyKey> keys,
-        IDictionary<string, string> values,
+        IDictionary<string, string>? caller,
         string refusal,
         string quantity,
         FormBagKind kind,
         string toolId,
+        GeometryInstance? instance,
         Window owner)
     {
         InitializeComponent();
         FormFields.ApplyPadding(Fields);
         _keys = keys;
-        _values = values;
+        _caller = caller;
         _quantity = quantity;
         _kind = kind;
         _toolId = toolId ?? "";
+        _instance = instance;
         _shown = ReadShown();
         if (owner.IsVisible)
         {
@@ -73,30 +82,62 @@ public partial class FormDialog : Window
             main.AttachForm(this);
     }
 
+    internal FormBagKind Kind => _kind;
+
+    internal string ToolId => _toolId;
+
+    internal string InstanceId => _instance?.Id ?? "";
+
+    internal GeometryInstance? Instance => _instance;
+
+    internal static FormDialog? Open()
+    {
+        var app = Application.Current;
+        if (app is null)
+            return null;
+
+        foreach (Window window in app.Windows)
+        {
+            if (window is FormDialog dialog && dialog.IsLoaded && dialog.IsVisible && !dialog._closed)
+                return dialog;
+        }
+
+        return null;
+    }
+
     protected override void OnClosed(EventArgs e)
     {
+        _closed = true;
         if (Owner is MainWindow window)
             window.DetachForm(this);
 
         base.OnClosed(e);
     }
 
+    protected override void OnActivated(EventArgs e)
+    {
+        base.OnActivated(e);
+        Refresh();
+    }
+
     internal static bool Show(
         Window owner,
         IReadOnlyList<PropertyKey> keys,
-        IDictionary<string, string> values,
         string refusal,
         string quantity,
         FormBagKind kind,
-        string toolId)
+        string toolId,
+        GeometryInstance? instance,
+        IDictionary<string, string>? caller)
     {
         var dialog = new FormDialog(
             keys,
-            values,
+            caller,
             refusal,
             string.IsNullOrEmpty(quantity) ? "0" : quantity,
             kind,
             toolId,
+            instance,
             owner);
         return dialog.ShowDialog() == true;
     }
@@ -132,10 +173,7 @@ public partial class FormDialog : Window
             else
                 ReadRecords(shown, new AppCatalog().ReadToolProperties(_toolId));
         }
-        catch (Exception error) when (error is InvalidOperationException
-            or IOException
-            or ArgumentException
-            or DbException)
+        catch (Exception error) when (Fault(error))
         {
         }
 
@@ -144,32 +182,24 @@ public partial class FormDialog : Window
 
     private void ReadInstance(List<PropertyKey> shown)
     {
-        var instance = FormOpener.Instance;
-        if (instance is null || string.IsNullOrEmpty(instance.Id))
+        if (_instance is null || string.IsNullOrEmpty(_instance.Id))
             return;
 
-        if (!JobStore.IsOpen || string.IsNullOrWhiteSpace(JobStore.OpenFolder))
+        var store = OpenStore();
+        if (store is null)
             return;
 
-        var path = Path.Combine(JobStore.OpenFolder, "project.sqlite");
-        foreach (var pair in new GeometryStore(path).ReadInstanceBag(instance.Id))
+        foreach (var row in store.ReadInstanceProperties(_instance.Id))
         {
-            var label = pair.Key ?? "";
+            var label = row.Label ?? "";
             if (label.Length == 0 || label.StartsWith("!", StringComparison.Ordinal))
                 continue;
 
             shown.Add(Field(label, TypeOf(label)));
-            if (ColumnKey(label) && _values.ContainsKey(label))
-                continue;
-
-            _values[label] = pair.Value ?? "";
         }
 
         foreach (var label in new[] { "!LinearTotal", "!PointCount", "!SegmentCount" })
-        {
             shown.Add(Field(label, "Number"));
-            _values[label] = InstancePrimitives.Value(label).ToString(CultureInfo.InvariantCulture);
-        }
     }
 
     private void ReadRecords(List<PropertyKey> shown, IReadOnlyList<PropertyRecord> rows)
@@ -180,10 +210,6 @@ public partial class FormDialog : Window
                 continue;
 
             shown.Add(Field(row.Label, row.ValueType ?? ""));
-            if (ColumnKey(row.Label) && _values.ContainsKey(row.Label))
-                continue;
-
-            _values[row.Label] = row.Formula ?? "";
         }
     }
 
@@ -206,12 +232,6 @@ public partial class FormDialog : Window
             Label = label,
             ValueType = valueType
         };
-    }
-
-    private static bool ColumnKey(string label)
-    {
-        return string.Equals(label, AppCatalog.ScaffoldName, StringComparison.Ordinal)
-            || string.Equals(label, AppCatalog.ScaffoldColor, StringComparison.Ordinal);
     }
 
     internal void ReturnForward()
@@ -284,34 +304,65 @@ public partial class FormDialog : Window
     private Control EditorFor(PropertyKey key)
     {
         if (_editors.TryGetValue(key.Key, out var editor))
-            return editor;
+        {
+            if (TryRead(key.Key, out var fresh, false))
+                ShowValue(key.Key, fresh);
 
-        var value = string.Equals(key.Key, AppCatalog.ScaffoldTakeoff, StringComparison.Ordinal)
-            ? _quantity
-            : Read(key.Key);
+            return editor;
+        }
+
+        var value = "";
+        if (TryRead(key.Key, out var stored, false))
+            value = stored;
+
         editor = FormFields.Create(key, value);
+        if (editor is TextBox box)
+        {
+            if (Skipped(key.Key))
+                box.IsReadOnly = true;
+
+            box.LostFocus += EditorChanged;
+            if (ColorField.Matches(key.ValueType))
+                box.TextChanged += EditorChanged;
+        }
+        else if (editor is CheckBox check)
+        {
+            check.Click += EditorChanged;
+        }
+
         Fields.Children.Add(editor);
         _editors[key.Key] = editor;
         return editor;
     }
 
-    private void AcceptClick(object sender, RoutedEventArgs e)
+    private void EditorChanged(object sender, RoutedEventArgs e)
     {
-        WriteFields();
-        if (_kind == FormBagKind.CustomTool)
-            WriteToolFormulas();
-        else if (_kind == FormBagKind.ExistingInstance && !WriteExistingInstance())
+        if (_applying || sender is not Control editor)
             return;
 
-        _values.Remove(AppCatalog.ScaffoldTakeoff);
-        DropComputed();
+        foreach (var pair in _editors)
+        {
+            if (!ReferenceEquals(pair.Value, editor))
+                continue;
+
+            Store(pair.Key, EditorText(editor));
+            return;
+        }
+    }
+
+    private void AcceptClick(object sender, RoutedEventArgs e)
+    {
+        if (!CommitFocused())
+            return;
+
         DialogResult = true;
     }
 
     private void AdvancedClick(object sender, RoutedEventArgs e)
     {
-        WriteFields();
-        FlushBag();
+        if (!CommitFocused())
+            return;
+
         if (Owner is not MainWindow window)
             return;
 
@@ -335,195 +386,250 @@ public partial class FormDialog : Window
         window.Activate();
     }
 
-    private void FlushBag()
+    private bool CommitFocused()
     {
-        if (_kind == FormBagKind.CustomTool)
-            WriteToolFormulas();
-        else if (_kind == FormBagKind.ExistingInstance)
-            WriteInstanceValues();
-    }
-
-    private void WriteToolFormulas()
-    {
-        if (_toolId.Length == 0)
-            return;
-
-        try
-        {
-            var catalog = new AppCatalog();
-            foreach (var row in catalog.ReadToolBag(_toolId))
-            {
-                if (row is null || string.IsNullOrEmpty(row.Label))
-                    continue;
-
-                if (FormOpener.GridWrote(row.Label))
-                    continue;
-
-                if (ColumnKey(row.Label))
-                    continue;
-
-                if (!_values.TryGetValue(row.Label, out var text))
-                    continue;
-
-                if (string.Equals(text ?? "", row.Formula ?? "", StringComparison.Ordinal))
-                    continue;
-
-                catalog.UpdateToolBagFormula(_toolId, row.Label, text ?? "");
-            }
-        }
-        catch (Exception error) when (error is InvalidOperationException
-            or IOException
-            or ArgumentException
-            or DbException)
-        {
-        }
-    }
-
-    private bool WriteExistingInstance()
-    {
-        var instance = FormOpener.Instance;
-        if (instance is null || string.IsNullOrEmpty(instance.Id))
+        if (Keyboard.FocusedElement is not Control focused)
             return true;
 
-        if (!JobStore.IsOpen || string.IsNullOrWhiteSpace(JobStore.OpenFolder))
-        {
-            MessageBox.Show(this, "Job is not open.", "Instance", MessageBoxButton.OK, MessageBoxImage.Warning);
-            return false;
-        }
-
-        try
-        {
-            var path = Path.Combine(JobStore.OpenFolder, "project.sqlite");
-            var store = new GeometryStore(path);
-            var stored = store.ReadInstanceBag(instance.Id);
-            var write = new Dictionary<string, string>(StringComparer.Ordinal);
-            _values.TryGetValue(AppCatalog.ScaffoldName, out var entered);
-            var typed = (entered ?? "").Trim();
-            stored.TryGetValue(AppCatalog.ScaffoldName, out var storedName);
-            var nameValue = typed.Length == 0 ? storedName ?? "" : typed;
-            if (!FormOpener.GridWrote(AppCatalog.ScaffoldName))
-                write[AppCatalog.ScaffoldName] = nameValue;
-
-            if (!FormOpener.GridWrote(AppCatalog.ScaffoldColor))
-            {
-                if (_values.TryGetValue(AppCatalog.ScaffoldColor, out var editedColor))
-                    write[AppCatalog.ScaffoldColor] = editedColor ?? "";
-                else if (stored.TryGetValue(AppCatalog.ScaffoldColor, out var storedColor))
-                    write[AppCatalog.ScaffoldColor] = storedColor ?? "";
-                else
-                    write[AppCatalog.ScaffoldColor] = "";
-            }
-
-            foreach (var pair in _values)
-            {
-                if (ColumnKey(pair.Key)
-                    || string.Equals(pair.Key, AppCatalog.ScaffoldTakeoff, StringComparison.Ordinal)
-                    || pair.Key.StartsWith("!", StringComparison.Ordinal))
-                    continue;
-
-                var next = pair.Value ?? "";
-                if (FormOpener.GridWrote(pair.Key))
-                    continue;
-
-                if (stored.TryGetValue(pair.Key, out var current)
-                    && string.Equals(current ?? "", next, StringComparison.Ordinal))
-                    continue;
-
-                write[pair.Key] = next;
-            }
-
-            store.WriteInstanceBag(instance.Id, write);
-            return true;
-        }
-        catch (Exception error) when (error is InvalidOperationException
-            or IOException
-            or ArgumentException
-            or DbException)
-        {
-            MessageBox.Show(this, error.Message, "Instance", MessageBoxButton.OK, MessageBoxImage.Warning);
-            return false;
-        }
-    }
-
-    private void WriteInstanceValues()
-    {
-        var instance = FormOpener.Instance;
-        if (instance is null || string.IsNullOrEmpty(instance.Id))
-            return;
-
-        if (!JobStore.IsOpen || string.IsNullOrWhiteSpace(JobStore.OpenFolder))
-            return;
-
-        var values = new Dictionary<string, string>(StringComparer.Ordinal);
-        foreach (var row in _shown)
-        {
-            if (ColumnKey(row.Key)
-                || string.Equals(row.Key, AppCatalog.ScaffoldTakeoff, StringComparison.Ordinal)
-                || row.Key.StartsWith("!", StringComparison.Ordinal)
-                || !_values.TryGetValue(row.Key, out var text))
-                continue;
-
-            if (FormOpener.GridWrote(row.Key))
-                continue;
-
-            values[row.Key] = text ?? "";
-        }
-
-        try
-        {
-            var path = Path.Combine(JobStore.OpenFolder, "project.sqlite");
-            new GeometryStore(path).WriteInstanceBag(instance.Id, values);
-        }
-        catch (Exception error) when (error is InvalidOperationException
-            or IOException
-            or ArgumentException
-            or DbException)
-        {
-        }
-    }
-
-    private void WriteFields()
-    {
         foreach (var pair in _editors)
         {
-            if (pair.Value.Visibility != Visibility.Visible)
+            if (!ReferenceEquals(pair.Value, focused))
                 continue;
 
-            if (string.Equals(pair.Key, AppCatalog.ScaffoldTakeoff, StringComparison.Ordinal))
-                continue;
-
-            if (pair.Key.StartsWith("!", StringComparison.Ordinal))
-                continue;
-
-            if (BoolField.Owns(pair.Value))
-                Write(pair.Key, BoolField.Read(pair.Value));
-            else if (pair.Value is TextBox text)
-                Write(pair.Key, text.Text ?? "");
+            return Store(pair.Key, EditorText(focused));
         }
+
+        return true;
     }
 
-    private void DropComputed()
+    private void Refresh()
     {
-        var drop = new List<string>();
-        foreach (var key in _values.Keys)
+        if (_applying)
+            return;
+
+        foreach (var pair in _editors)
         {
-            if (key.StartsWith("!", StringComparison.Ordinal))
-                drop.Add(key);
+            if (!TryRead(pair.Key, out var stored, false))
+                continue;
+
+            ShowValue(pair.Key, stored);
+        }
+    }
+
+    private bool Store(string label, string text)
+    {
+        if (string.IsNullOrEmpty(label) || !_editors.TryGetValue(label, out var editor))
+            return true;
+
+        if (editor.Visibility != Visibility.Visible)
+            return true;
+
+        if (!TryRead(label, out var current, true))
+            return false;
+
+        if (Skipped(label))
+        {
+            ShowValue(label, current);
+            return true;
         }
 
-        foreach (var key in drop)
-            _values.Remove(key);
+        text ??= "";
+        if (ToolName(label) || InstanceName(label))
+            text = text.Trim();
+
+        if (string.Equals(current, text, StringComparison.Ordinal))
+            return true;
+
+        if ((ToolName(label) || InstanceName(label)) && text.Length == 0)
+        {
+            ShowValue(label, current);
+            return true;
+        }
+
+        try
+        {
+            var written = Write(label, text);
+            if (written == 0)
+            {
+                if (TryRead(label, out var kept, false))
+                    ShowValue(label, kept);
+
+                MessageBox.Show(this, "The value was not saved.", "Form", MessageBoxButton.OK, MessageBoxImage.Warning);
+                return false;
+            }
+        }
+        catch (Exception error) when (Fault(error))
+        {
+            if (TryRead(label, out var kept, false))
+                ShowValue(label, kept);
+
+            var message = string.IsNullOrEmpty(error.Message) ? "The value was not saved." : error.Message;
+            MessageBox.Show(this, message, "Form", MessageBoxButton.OK, MessageBoxImage.Warning);
+            return false;
+        }
+
+        if (!TryRead(label, out var stored, true))
+            return false;
+
+        ShowValue(label, stored);
+        if (ToolName(label) && _caller is not null)
+            _caller[AppCatalog.ScaffoldName] = stored;
+
+        return true;
     }
 
-    private string Read(string key)
+    private int Write(string label, string text)
     {
-        return _values.TryGetValue(key, out var value) ? value : "";
+        if (ToolName(label))
+            return new AppCatalog().WriteToolName(_toolId, text);
+
+        if (_kind == FormBagKind.ExistingInstance)
+        {
+            var store = OpenStore();
+            if (store is null)
+                throw new InvalidOperationException("Job is not open.");
+
+            var id = _instance?.Id ?? "";
+            if (id.Length == 0)
+                return 0;
+
+            store.WriteInstanceBag(id, new Dictionary<string, string>(StringComparer.Ordinal)
+            {
+                [label] = text
+            });
+            return 1;
+        }
+
+        if (_kind == FormBagKind.CustomTool)
+            return new AppCatalog().UpdateToolBagFormula(_toolId, label, text);
+
+        var row = DefaultRow(label);
+        if (row is null)
+            return 0;
+
+        row.Formula = text;
+        return new AppCatalog().WriteDefaultProperty(row, "Formula");
     }
 
-    private void Write(string key, string value)
+    private string StoredValue(string label)
     {
-        if (_shown.Any(row => string.Equals(row.Key, key, StringComparison.Ordinal)))
-            _values[key] = value;
+        if (string.Equals(label, AppCatalog.ScaffoldTakeoff, StringComparison.Ordinal))
+            return _quantity;
+
+        if (label.StartsWith("!", StringComparison.Ordinal))
+            return InstancePrimitives.Value(label, _instance).ToString(CultureInfo.InvariantCulture);
+
+        if (ToolName(label))
+            return new AppCatalog().ReadToolName(_toolId);
+
+        if (_kind == FormBagKind.ExistingInstance)
+        {
+            var store = OpenStore();
+            if (store is null || _instance is null || string.IsNullOrEmpty(_instance.Id))
+                return "";
+
+            return store.ReadBagValue(_instance.Id, label);
+        }
+
+        if (_kind == FormBagKind.CustomTool)
+            return new AppCatalog().ReadToolBagRow(_toolId, label)?.Formula ?? "";
+
+        return DefaultRow(label)?.Formula ?? "";
+    }
+
+    private PropertyRecord? DefaultRow(string label)
+    {
+        PropertyRecord? found = null;
+        foreach (var row in new AppCatalog().ReadToolProperties(_toolId))
+        {
+            if (row is null || !string.Equals(row.Label, label, StringComparison.Ordinal))
+                continue;
+
+            found = row;
+        }
+
+        return found;
+    }
+
+    private bool TryRead(string label, out string value, bool report)
+    {
+        try
+        {
+            value = StoredValue(label);
+            return true;
+        }
+        catch (Exception error) when (Fault(error))
+        {
+            value = "";
+            if (report)
+            {
+                var message = string.IsNullOrEmpty(error.Message) ? "The value was not saved." : error.Message;
+                MessageBox.Show(this, message, "Form", MessageBoxButton.OK, MessageBoxImage.Warning);
+            }
+
+            return false;
+        }
+    }
+
+    private void ShowValue(string label, string value)
+    {
+        if (!_editors.TryGetValue(label, out var editor))
+            return;
+
+        _applying = true;
+        try
+        {
+            if (editor is CheckBox box)
+                box.IsChecked = string.Equals(value, "1", StringComparison.Ordinal);
+            else if (editor is TextBox text && !string.Equals(text.Text, value ?? "", StringComparison.Ordinal))
+                text.Text = value ?? "";
+        }
+        finally
+        {
+            _applying = false;
+        }
+    }
+
+    private static string EditorText(Control editor)
+    {
+        if (BoolField.Owns(editor))
+            return BoolField.Read(editor);
+
+        return editor is TextBox text ? text.Text ?? "" : "";
+    }
+
+    private static bool Skipped(string label)
+    {
+        return string.Equals(label, AppCatalog.ScaffoldTakeoff, StringComparison.Ordinal)
+            || label.StartsWith("!", StringComparison.Ordinal);
+    }
+
+    private bool ToolName(string label)
+    {
+        return _kind != FormBagKind.ExistingInstance
+            && string.Equals(label, AppCatalog.ScaffoldName, StringComparison.Ordinal);
+    }
+
+    private bool InstanceName(string label)
+    {
+        return _kind == FormBagKind.ExistingInstance
+            && string.Equals(label, AppCatalog.ScaffoldName, StringComparison.Ordinal);
+    }
+
+    private static GeometryStore? OpenStore()
+    {
+        if (!JobStore.IsOpen || string.IsNullOrWhiteSpace(JobStore.OpenFolder))
+            return null;
+
+        return new GeometryStore(Path.Combine(JobStore.OpenFolder, "project.sqlite"));
+    }
+
+    private static bool Fault(Exception error)
+    {
+        return error is InvalidOperationException
+            or IOException
+            or ArgumentException
+            or DbException;
     }
 
     private const int HwndParent = -8;

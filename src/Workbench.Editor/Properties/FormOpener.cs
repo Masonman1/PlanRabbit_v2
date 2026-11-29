@@ -13,36 +13,6 @@ internal enum FormOpen
 
 internal static class FormOpener
 {
-    private static int _session;
-
-    private static bool _open;
-
-    private static FormBagKind _kind;
-
-    private static string _toolId = "";
-
-    private static string _instanceId = "";
-
-    private static IList<PropertyKey>? _keys;
-
-    private static IDictionary<string, string>? _values;
-
-    private static GeometryInstance? _instance;
-
-    private static readonly HashSet<string> _gridWrote = new(StringComparer.Ordinal);
-
-    internal static int Session => _session;
-
-    internal static bool IsOpen => _open;
-
-    internal static FormBagKind Kind => _kind;
-
-    internal static string ToolId => _toolId;
-
-    internal static string InstanceId => _instanceId;
-
-    internal static GeometryInstance? Instance => _instance;
-
     internal static bool Show(
         MainWindow window,
         FormOpen open,
@@ -53,87 +23,27 @@ internal static class FormOpener
         string? pageId = null,
         string? toolId = null)
     {
-        _session++;
-        _open = true;
-        _gridWrote.Clear();
-        _toolId = toolId ?? "";
-        if (_toolId.Length == 0 && instance is not null)
-            _toolId = instance.ToolId ?? "";
+        var id = toolId ?? "";
+        if (id.Length == 0 && instance is not null)
+            id = instance.ToolId ?? "";
 
-        _instance = instance;
-        _instanceId = instance?.Id ?? "";
-        _kind = KindOf(open, instance);
-        _keys = keys as IList<PropertyKey>;
-        _values = values;
         window.EnsureFormLayout();
         try
         {
             return FormDialog.Show(
                 window,
                 keys,
-                values,
                 refusal,
                 Quantity(window, open, instance, pageId),
-                _kind,
-                _toolId);
+                KindOf(open, instance),
+                id,
+                instance,
+                values);
         }
         finally
         {
-            _open = false;
-            _keys = null;
-            _values = null;
-            _gridWrote.Clear();
             window.LoadAdvanced();
         }
-    }
-
-    internal static void NoteGridWrite(string key)
-    {
-        if (!string.IsNullOrEmpty(key))
-            _gridWrote.Add(key);
-    }
-
-    internal static bool GridWrote(string key)
-    {
-        return !string.IsNullOrEmpty(key) && _gridWrote.Contains(key);
-    }
-
-    internal static void Add(PropertyKey key)
-    {
-        if (string.IsNullOrEmpty(key.Key))
-            return;
-
-        if (_keys is not null)
-        {
-            PropertyKey? found = null;
-            foreach (var row in _keys)
-            {
-                if (!string.Equals(row.Key, key.Key, StringComparison.Ordinal))
-                    continue;
-
-                found = row;
-                break;
-            }
-
-            if (found is null)
-                _keys.Add(key);
-            else
-            {
-                found.Label = key.Label;
-                found.ValueType = key.ValueType;
-            }
-        }
-
-        if (_values is not null && !_values.ContainsKey(key.Key))
-            _values[key.Key] = "";
-    }
-
-    internal static void Drop(string key)
-    {
-        if (_values is null || string.IsNullOrEmpty(key))
-            return;
-
-        _values.Remove(key);
     }
 
     private static FormBagKind KindOf(FormOpen open, GeometryInstance? instance)

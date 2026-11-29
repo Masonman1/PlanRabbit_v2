@@ -1,8 +1,8 @@
 {
   "summary": {
-    "generated": "2026-11-29T15:44:34Z",
+    "generated": "2026-11-29T16:40:22Z",
     "totalFiles": 285,
-    "totalLines": 40234,
+    "totalLines": 40285,
     "concernsOver1": [
       "src/Workbench.Data/JobStore.Open.cs",
       "src/Workbench.Data/PageStore.Rename.cs",
@@ -13,8 +13,8 @@
       "src/Workbench.Editor/Properties/FormFields.cs (1530)",
       "src/Workbench.Editor/Properties/FormulaMath.cs (969)",
       "src/Workbench.Editor/MainWindow.Templates.cs (961)",
-      "src/Workbench.Editor/Tree/SlotTreeView.Drag.cs (742)",
-      "src/Workbench.Data/AppCatalog.Property.cs (731)"
+      "src/Workbench.Data/AppCatalog.Property.cs (765)",
+      "src/Workbench.Editor/Tree/SlotTreeView.Drag.cs (742)"
     ],
     "partialGroups": {
       "": 111,
@@ -77,8 +77,8 @@
     },
     {
       "path": "src/Workbench.Data/AppCatalog.Property.cs",
-      "lines": 731,
-      "size": 22183,
+      "lines": 765,
+      "size": 23029,
       "owns": "Property",
       "job": "",
       "concerns": 1,
@@ -1859,8 +1859,8 @@
     },
     {
       "path": "src/Workbench.Editor/Properties/AdvancedTree.xaml.cs",
-      "lines": 660,
-      "size": 20643,
+      "lines": 655,
+      "size": 20500,
       "owns": "Advanced tree",
       "job": "",
       "concerns": 1,
@@ -1931,8 +1931,8 @@
     },
     {
       "path": "src/Workbench.Editor/Properties/FormDialog.xaml.cs",
-      "lines": 554,
-      "size": 16532,
+      "lines": 660,
+      "size": 17928,
       "owns": "Form",
       "job": "Edits the five scaffolding properties",
       "concerns": 1,
@@ -1994,8 +1994,8 @@
     },
     {
       "path": "src/Workbench.Editor/Properties/FormOpener.cs",
-      "lines": 184,
-      "size": 4799,
+      "lines": 94,
+      "size": 2553,
       "owns": "Form open",
       "job": "",
       "concerns": 1,
@@ -2012,8 +2012,8 @@
     },
     {
       "path": "src/Workbench.Editor/Properties/InstancePrimitives.cs",
-      "lines": 34,
-      "size": 861,
+      "lines": 40,
+      "size": 986,
       "owns": "Geometry primitives",
       "job": "",
       "concerns": 1,

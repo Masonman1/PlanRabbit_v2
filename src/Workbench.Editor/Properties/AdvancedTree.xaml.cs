@@ -22,8 +22,9 @@ public partial class AdvancedTree : UserControl
 
     internal void Load()
     {
+        var dialog = FormDialog.Open();
         var rows = new ObservableCollection<AdvancedRow>();
-        var instanceId = OpenInstanceId();
+        var instanceId = InstanceId(dialog);
         try
         {
             if (instanceId.Length > 0)
@@ -36,7 +37,7 @@ public partial class AdvancedTree : UserControl
                     AdvancedGrid.Compute(rows);
                 }
             }
-            else if (TemplateTool(out var kind, out var toolId))
+            else if (TemplateTool(dialog, out var kind, out var toolId))
             {
                 var catalog = new AppCatalog();
                 var records = kind == FormBagKind.CustomTool
@@ -80,7 +81,8 @@ public partial class AdvancedTree : UserControl
 
         var origin = ValueOf(row, column);
         var keyName = row.Name ?? "";
-        var instanceId = OpenInstanceId();
+        var dialog = FormDialog.Open();
+        var instanceId = InstanceId(dialog);
         if (instanceId.Length > 0)
         {
             AdvancedGrid.Session.Begin(
@@ -95,7 +97,7 @@ public partial class AdvancedTree : UserControl
             return;
         }
 
-        if (TemplateTool(out var kind, out var toolId))
+        if (TemplateTool(dialog, out var kind, out var toolId))
         {
             AdvancedGrid.Session.Begin(
                 row,
@@ -270,14 +272,6 @@ public partial class AdvancedTree : UserControl
             return;
         }
 
-        if (column == "Formula" || column == "Name")
-        {
-            FormOpener.NoteGridWrite(keyName);
-            var noted = stored?.Label ?? record.Label;
-            if (!string.Equals(keyName, noted, StringComparison.Ordinal))
-                FormOpener.NoteGridWrite(noted);
-        }
-
         if (stored is null || column == "AdvancedGroup")
         {
             Load();
@@ -306,11 +300,12 @@ public partial class AdvancedTree : UserControl
 
     private bool StoreOrder(IReadOnlyList<object> order)
     {
-        var instanceId = OpenInstanceId();
+        var dialog = FormDialog.Open();
+        var instanceId = InstanceId(dialog);
         var instance = instanceId.Length > 0;
         var kind = FormBagKind.DefaultTool;
         var toolId = "";
-        if (!instance && !TemplateTool(out kind, out toolId))
+        if (!instance && !TemplateTool(dialog, out kind, out toolId))
             return false;
 
         var records = new List<PropertyRecord>();
@@ -534,34 +529,34 @@ public partial class AdvancedTree : UserControl
             || string.Equals(name, "!SegmentCount", StringComparison.Ordinal);
     }
 
-    private bool TemplateTool(out FormBagKind kind, out string toolId)
+    private bool TemplateTool(FormDialog? dialog, out FormBagKind kind, out string toolId)
     {
         kind = FormBagKind.DefaultTool;
         toolId = "";
+        if (dialog is null)
+            return false;
+
         if (Window.GetWindow(this) is not MainWindow window || !window.TemplateAdvancedOpen)
             return false;
 
-        if (!FormOpener.IsOpen)
+        if (dialog.Kind is not (FormBagKind.DefaultTool or FormBagKind.CustomTool))
             return false;
 
-        if (FormOpener.Kind is not (FormBagKind.DefaultTool or FormBagKind.CustomTool))
-            return false;
-
-        var id = FormOpener.ToolId ?? "";
+        var id = dialog.ToolId ?? "";
         if (id.Length == 0)
             return false;
 
-        kind = FormOpener.Kind;
+        kind = dialog.Kind;
         toolId = id;
         return true;
     }
 
-    private static string OpenInstanceId()
+    private static string InstanceId(FormDialog? dialog)
     {
-        if (!FormOpener.IsOpen || FormOpener.Kind != FormBagKind.ExistingInstance)
+        if (dialog is null || dialog.Kind != FormBagKind.ExistingInstance)
             return "";
 
-        return FormOpener.InstanceId ?? "";
+        return dialog.InstanceId ?? "";
     }
 
     private static GeometryStore? OpenStore()
