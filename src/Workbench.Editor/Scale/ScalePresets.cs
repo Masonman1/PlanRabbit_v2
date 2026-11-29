@@ -1,10 +1,5 @@
 using System.Globalization;
 using System.Text.RegularExpressions;
-using System.Windows;
-using System.Windows.Controls;
-using System.Windows.Media;
-using System.Windows.Shapes;
-using Workbench.Domain;
 
 namespace Workbench.Editor;
 
@@ -116,128 +111,11 @@ public partial class SheetView
 {
     private readonly Dictionary<string, string> _scaleCaption = new();
 
-    private bool _calibrating;
-
-    private string _calibratePageId = "";
-
-    private GeometryPoint? _calibrateStart;
-
-    private Line? _calibrateLine;
-
     public string ScaleCaption(string? pageId)
     {
         if (pageId is not null && _scaleCaption.TryGetValue(pageId, out var caption))
             return caption;
 
         return "";
-    }
-
-    // Ortho on locks this segment to the same angles as the rubber band. The origin is the calibrate start.
-    public GeometryPoint CalibrateLine(GeometryPoint start, double x, double y)
-    {
-        if (!double.IsFinite(x) || !double.IsFinite(y) || !double.IsFinite(start.X) || !double.IsFinite(start.Y))
-            return new GeometryPoint(x, y);
-
-        return Ortho(start, x, y);
-    }
-
-    private void ShowCalibrateLine(GeometryPoint start, GeometryPoint end)
-    {
-        if (SheetCanvas is null)
-            return;
-
-        if (_calibrateLine is null)
-        {
-            _calibrateLine = new Line
-            {
-                Stroke = Brushes.Black,
-                IsHitTestVisible = false
-            };
-            Panel.SetZIndex(_calibrateLine, 1);
-            SheetCanvas.Children.Add(_calibrateLine);
-        }
-
-        ReadCalibrateView(out var scale, out _, out _);
-        _calibrateLine.StrokeThickness = 1 / scale;
-        _calibrateLine.X1 = start.X;
-        _calibrateLine.Y1 = start.Y;
-        _calibrateLine.X2 = end.X;
-        _calibrateLine.Y2 = end.Y;
-        if (_pageImage?.RenderTransform is Transform transform)
-            _calibrateLine.RenderTransform = transform;
-    }
-
-    private GeometryPoint ViewToPage(Point view)
-    {
-        if (_pageImage?.RenderTransform?.Inverse is GeneralTransform inverse)
-        {
-            var page = inverse.Transform(view);
-            if (double.IsFinite(page.X) && double.IsFinite(page.Y))
-                return new GeometryPoint(page.X, page.Y);
-        }
-
-        ReadCalibrateView(out var scale, out var offsetX, out var offsetY);
-        return new GeometryPoint((view.X - offsetX) / scale, (view.Y - offsetY) / scale);
-    }
-
-    private void ReadCalibrateView(out double scale, out double offsetX, out double offsetY)
-    {
-        scale = 1;
-        offsetX = 0;
-        offsetY = 0;
-        if (_pageImage?.RenderTransform is TransformGroup group
-            && group.Children.Count >= 2
-            && group.Children[0] is ScaleTransform item
-            && group.Children[1] is TranslateTransform move
-            && item.ScaleX > 0
-            && double.IsFinite(item.ScaleX))
-        {
-            scale = item.ScaleX;
-            offsetX = move.X;
-            offsetY = move.Y;
-            return;
-        }
-
-        if (_view.Scale > 0 && double.IsFinite(_view.Scale))
-        {
-            scale = _view.Scale;
-            offsetX = _view.OffsetX;
-            offsetY = _view.OffsetY;
-        }
-    }
-
-    public string ScalePageId()
-    {
-        var pageId = LastPage.ShownPage(MainShownTabPageId());
-        if (!string.IsNullOrEmpty(pageId))
-            return pageId;
-
-        return ScalePageIdFromPlace(_openPlace);
-    }
-
-    private string MainShownTabPageId()
-    {
-        if (HostWindow() is MainWindow host)
-            return host.ShownTabPageId();
-
-        if (Window.GetWindow(this) is MainWindow window)
-            return window.ShownTabPageId();
-
-        if (Application.Current?.MainWindow is MainWindow main)
-            return main.ShownTabPageId();
-
-        return "";
-    }
-
-    private static string ScalePageIdFromPlace(string? place)
-    {
-        if (string.IsNullOrEmpty(place))
-            return "";
-
-        var split = place.IndexOf('\n');
-        if (split <= 0)
-            return "";
-
-        return place.Substring(0, split);
     }
 }

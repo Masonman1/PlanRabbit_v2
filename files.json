@@ -1,8 +1,8 @@
 {
   "summary": {
-    "generated": "2026-11-29T22:23:26Z",
-    "totalFiles": 307,
-    "totalLines": 40426,
+    "generated": "2026-11-29T22:50:15Z",
+    "totalFiles": 309,
+    "totalLines": 40438,
     "concernsOver1": [],
     "largeFiles": [
       "src/Workbench.Editor/Properties/FormFields.Chrome.cs (977)",
@@ -20,7 +20,7 @@
       "MainWindow": 48,
       "MainWindow;SheetView": 2,
       "PageStore": 6,
-      "SheetView": 87,
+      "SheetView": 89,
       "SlotTreeView": 6
     }
   },
@@ -2321,9 +2321,27 @@
       "partial": ""
     },
     {
+      "path": "src/Workbench.Editor/Scale/ScalePresets.Calibrate.cs",
+      "lines": 78,
+      "size": 2334,
+      "owns": "Calibrate line",
+      "job": "",
+      "concerns": 1,
+      "partial": "SheetView"
+    },
+    {
+      "path": "src/Workbench.Editor/Scale/ScalePresets.Convert.cs",
+      "lines": 56,
+      "size": 1507,
+      "owns": "View to page",
+      "job": "",
+      "concerns": 1,
+      "partial": "SheetView"
+    },
+    {
       "path": "src/Workbench.Editor/Scale/ScalePresets.cs",
-      "lines": 243,
-      "size": 7909,
+      "lines": 121,
+      "size": 4248,
       "owns": "PageScale",
       "job": "Scale menu lists Architectural Engineer and Ratio presets; calibrate dialog accepts digits and a fraction",
       "concerns": 1,
