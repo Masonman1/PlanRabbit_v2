@@ -212,7 +212,7 @@ public partial class SheetView
 
     private void OpenShownPage()
     {
-        var pageId = LastPage.ShownPage();
+        var pageId = LastPage.ShownPage(MainShownTabPageId());
         if (string.IsNullOrEmpty(pageId) || !JobStore.IsOpen)
             return;
 

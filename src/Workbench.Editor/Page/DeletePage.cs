@@ -18,7 +18,7 @@ public static class DeletePage
         if (window is MainWindow main && main.MarkedPages().Count > 0)
             return true;
 
-        return !string.IsNullOrEmpty(LastPage.ShownPage());
+        return !string.IsNullOrEmpty(CurrentPage(window));
     }
 
     public static void Run(Window window)
@@ -34,7 +34,7 @@ public static class DeletePage
         if (deleteTiff is null)
             return;
 
-        var kept = LastPage.ShownPage();
+        var kept = CurrentPage(window);
         var failed = DeleteEach(pages, deleteTiff.Value);
         if (failed is not null)
         {
@@ -90,7 +90,7 @@ public static class DeletePage
         if (pages.Count > 0)
             return pages;
 
-        var shown = LastPage.ShownPage();
+        var shown = CurrentPage(window);
         if (string.IsNullOrEmpty(shown))
             return pages;
 
@@ -149,7 +149,7 @@ public static class DeletePage
     {
         if (!OpenJob.IsOpen)
         {
-            LastPage.ClearShown();
+            LastPage.ClearShown(window, "");
             return;
         }
 
@@ -159,13 +159,14 @@ public static class DeletePage
             if (PageRemains(keptPageId) && window is MainWindow main)
             {
                 window.Title = LastPage.Title(header.Number, header.Name);
-                LastPage.SetShown(keptPageId);
-                main.LoadPagePane();
+                LastPage.SetShown(window, keptPageId);
+                main.LoadPagePane(keptPageId);
                 return;
             }
 
-            LastPage.Show(window, header.Number, header.Name);
-            if (string.IsNullOrEmpty(LastPage.ShownPage()) && window is MainWindow host)
+            var pageId = LastPage.ShownPage(null);
+            LastPage.Show(window, header.Number, header.Name, pageId);
+            if (string.IsNullOrEmpty(pageId) && window is MainWindow host)
                 host.ClearShownPage();
         }
         catch (Exception error)
@@ -177,6 +178,12 @@ public static class DeletePage
                 MessageBoxButton.OK,
                 MessageBoxImage.Warning);
         }
+    }
+
+    private static string CurrentPage(Window? window)
+    {
+        var pageId = window is MainWindow main ? main.ShownTabPageId() : "";
+        return LastPage.ShownPage(pageId);
     }
 
     private static bool PageRemains(string pageId)

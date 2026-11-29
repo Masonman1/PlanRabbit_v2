@@ -78,13 +78,13 @@ public partial class OpenJob : Window
 
         SheetView.PopulateOverlayCaches();
         var header = store.ReadHeader();
-        LastPage.Show(window, header.Number, header.Name);
+        LastPage.Show(window, header.Number, header.Name, LastPage.ShownPage(null));
     }
 
     public static void Release()
     {
         new JobStore().Release();
-        LastPage.ClearShown();
+        LastPage.ClearShown(Application.Current?.MainWindow, "");
         SheetView.ClearOverlayCaches();
     }
 
@@ -230,7 +230,7 @@ public partial class OpenJob : Window
             SheetView.ClearOverlayCaches();
             try
             {
-                LastPage.ClearShown();
+                LastPage.ClearShown(window, "");
                 ClearLastJob(folder);
             }
             catch (Exception error)
@@ -317,7 +317,7 @@ public partial class OpenJob : Window
             SheetView.ClearOverlayCaches();
             try
             {
-                LastPage.ClearShown();
+                LastPage.ClearShown(window, "");
                 ClearLastJob(folder);
             }
             catch (Exception error)

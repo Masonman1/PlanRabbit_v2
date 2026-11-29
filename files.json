@@ -1,8 +1,8 @@
 {
   "summary": {
-    "generated": "2026-11-29T17:20:58Z",
+    "generated": "2026-11-29T17:48:19Z",
     "totalFiles": 285,
-    "totalLines": 40266,
+    "totalLines": 40292,
     "concernsOver1": [
       "src/Workbench.Data/JobStore.Open.cs",
       "src/Workbench.Data/PageStore.Rename.cs",
@@ -941,8 +941,8 @@
     },
     {
       "path": "src/Workbench.Editor/Job/LastPage.cs",
-      "lines": 75,
-      "size": 1727,
+      "lines": 74,
+      "size": 1753,
       "owns": "ShownPage",
       "job": "Owns ShownPage",
       "concerns": 1,
@@ -1023,7 +1023,7 @@
     {
       "path": "src/Workbench.Editor/Job/OpenJob.xaml.cs",
       "lines": 379,
-      "size": 9853,
+      "size": 9934,
       "owns": "Open job",
       "job": "",
       "concerns": 1,
@@ -1077,7 +1077,7 @@
     {
       "path": "src/Workbench.Editor/Job/PageWindow.xaml.cs",
       "lines": 156,
-      "size": 3876,
+      "size": 3928,
       "owns": "Open page in window",
       "job": "",
       "concerns": 1,
@@ -1113,7 +1113,7 @@
     {
       "path": "src/Workbench.Editor/List/MainWindow.PageListLength.cs",
       "lines": 28,
-      "size": 701,
+      "size": 717,
       "owns": "Page list length",
       "job": "Page-list length is the sum of that instance's sections on the open page",
       "concerns": 1,
@@ -1167,7 +1167,7 @@
     {
       "path": "src/Workbench.Editor/MainWindow.PageTree.Face.cs",
       "lines": 346,
-      "size": 10263,
+      "size": 10279,
       "owns": "Page faces and scale badges",
       "job": "",
       "concerns": 1,
@@ -1221,7 +1221,7 @@
     {
       "path": "src/Workbench.Editor/MainWindow.PageTree.Instance.cs",
       "lines": 129,
-      "size": 3706,
+      "size": 3722,
       "owns": "Page instance child",
       "job": "",
       "concerns": 1,
@@ -1229,8 +1229,8 @@
     },
     {
       "path": "src/Workbench.Editor/MainWindow.PageTree.Load.cs",
-      "lines": 186,
-      "size": 5255,
+      "lines": 187,
+      "size": 5327,
       "owns": "Page tree load",
       "job": "",
       "concerns": 1,
@@ -1257,7 +1257,7 @@
     {
       "path": "src/Workbench.Editor/MainWindow.PageTree.Open.cs",
       "lines": 71,
-      "size": 1785,
+      "size": 1811,
       "owns": "Page open",
       "job": "",
       "concerns": 1,
@@ -1301,8 +1301,8 @@
     },
     {
       "path": "src/Workbench.Editor/MainWindow.PageTree.Select.cs",
-      "lines": 300,
-      "size": 7880,
+      "lines": 299,
+      "size": 7842,
       "owns": "Page tree selection",
       "job": "",
       "concerns": 2,
@@ -1311,7 +1311,7 @@
     {
       "path": "src/Workbench.Editor/MainWindow.PageTree.TabView.cs",
       "lines": 324,
-      "size": 9157,
+      "size": 9139,
       "owns": "Page tree tab view",
       "job": "",
       "concerns": 1,
@@ -1365,7 +1365,7 @@
     {
       "path": "src/Workbench.Editor/MainWindow.Tabs.Load.cs",
       "lines": 180,
-      "size": 5218,
+      "size": 5224,
       "owns": "Sheet tab load",
       "job": "Page show loads the raw 8-bit palette sidecar beside the TIFF.",
       "concerns": 1,
@@ -1374,7 +1374,7 @@
     {
       "path": "src/Workbench.Editor/MainWindow.Tabs.New.cs",
       "lines": 38,
-      "size": 940,
+      "size": 946,
       "owns": "New sheet tab",
       "job": "",
       "concerns": 1,
@@ -1391,8 +1391,8 @@
     },
     {
       "path": "src/Workbench.Editor/MainWindow.Tabs.cs",
-      "lines": 442,
-      "size": 11727,
+      "lines": 447,
+      "size": 11888,
       "owns": "Sheet tabs",
       "job": "",
       "concerns": 1,
@@ -1436,8 +1436,8 @@
     },
     {
       "path": "src/Workbench.Editor/Page/DeletePage.cs",
-      "lines": 240,
-      "size": 6480,
+      "lines": 247,
+      "size": 6737,
       "owns": "Page",
       "job": "Delete Page removes the page row its sections and a last-section instance bag; TIFF deleted only on confirm and only under pages",
       "concerns": 1,
@@ -1482,7 +1482,7 @@
     {
       "path": "src/Workbench.Editor/Page/PageFitPan.cs",
       "lines": 243,
-      "size": 5958,
+      "size": 5978,
       "owns": "Fit and pan of the page raster",
       "job": "Opening a page fits the raster; middle mouse pans; double-click fits only for pan or no session; left button does not scroll",
       "concerns": 1,
@@ -1617,7 +1617,7 @@
     {
       "path": "src/Workbench.Editor/Paint/SheetView.Overlay.cs",
       "lines": 490,
-      "size": 15759,
+      "size": 15779,
       "owns": "Page overlay",
       "job": "Overlay source bitmaps come from page show.",
       "concerns": 1,
@@ -1806,7 +1806,7 @@
     {
       "path": "src/Workbench.Editor/Paste/SheetView.GeometryPastePage.cs",
       "lines": 83,
-      "size": 2017,
+      "size": 2037,
       "owns": "GeometryPaste",
       "job": "Changing pages leaves the paste armed and the placed copy uses the open page",
       "concerns": 1,
@@ -2129,8 +2129,8 @@
     },
     {
       "path": "src/Workbench.Editor/Scale/ScalePresets.cs",
-      "lines": 228,
-      "size": 7505,
+      "lines": 243,
+      "size": 7909,
       "owns": "PageScale",
       "job": "Scale menu lists Architectural Engineer and Ratio presets; calibrate dialog accepts digits and a fraction",
       "concerns": 1,

@@ -208,10 +208,25 @@ public partial class SheetView
 
     public string ScalePageId()
     {
-        if (!string.IsNullOrEmpty(LastPage.ShownPage()))
-            return LastPage.ShownPage();
+        var pageId = LastPage.ShownPage(MainShownTabPageId());
+        if (!string.IsNullOrEmpty(pageId))
+            return pageId;
 
         return ScalePageIdFromPlace(_openPlace);
+    }
+
+    private string MainShownTabPageId()
+    {
+        if (HostWindow() is MainWindow host)
+            return host.ShownTabPageId();
+
+        if (Window.GetWindow(this) is MainWindow window)
+            return window.ShownTabPageId();
+
+        if (Application.Current?.MainWindow is MainWindow main)
+            return main.ShownTabPageId();
+
+        return "";
     }
 
     private static string ScalePageIdFromPlace(string? place)

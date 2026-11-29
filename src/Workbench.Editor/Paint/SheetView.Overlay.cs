@@ -46,7 +46,7 @@ public partial class SheetView
                 return pageId;
         }
 
-        var shown = LastPage.ShownPage();
+        var shown = LastPage.ShownPage(MainShownTabPageId());
         if (shown.Length > 0)
             return shown;
 

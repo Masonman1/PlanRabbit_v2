@@ -8,37 +8,36 @@ public static class LastPage
 {
     public const string Key = "last-page-id";
 
-    internal static string ShownPageId { get; private set; } = "";
-
-    public static string ShownPage()
+    public static string ShownPage(string? pageId)
     {
-        return ShownPageId;
-    }
+        if (pageId is not null)
+            return pageId;
 
-    private static MainWindow? _host;
-
-    public static void Write(string key, string value)
-    {
-        new JobStore().WriteState(key, value);
-    }
-
-    public static void Show(Window window, long number, string name)
-    {
-        window.Title = Title(number, name);
-        _host = window as MainWindow;
         var store = new JobStore();
         var pages = store.PageIds();
         string? stored = null;
         if (pages.Count > 0)
             stored = store.ReadState(Key);
 
-        ShownPageId = Choose(pages, stored);
-        _host?.LoadPagePane();
+        return Choose(pages, stored);
     }
 
-    public static void SetShown(string? pageId)
+    public static void Write(string key, string value)
     {
-        ShownPageId = pageId ?? "";
+        new JobStore().WriteState(key, value);
+    }
+
+    public static void Show(Window window, long number, string name, string? pageId)
+    {
+        window.Title = Title(number, name);
+        if (window is MainWindow host)
+            host.LoadPagePane(pageId ?? "");
+    }
+
+    public static void SetShown(Window? window, string? pageId)
+    {
+        _ = window;
+        _ = pageId;
     }
 
     public static string Choose(IReadOnlyList<string> pageIds, string? stored)
@@ -66,10 +65,10 @@ public static class LastPage
             + name;
     }
 
-    public static void ClearShown()
+    public static void ClearShown(Window? window, string? pageId)
     {
-        ShownPageId = "";
-        _host?.ClearPagePane();
-        _host = null;
+        _ = pageId;
+        if (window is MainWindow host)
+            host.ClearPagePane();
     }
 }

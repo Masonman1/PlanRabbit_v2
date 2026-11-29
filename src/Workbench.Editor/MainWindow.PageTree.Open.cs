@@ -31,13 +31,13 @@ public partial class MainWindow
         var tab = SelectedSheetTab();
         if (tab is not null && tab.PageId == node.Id && tab.Frame is not null)
         {
-            LastPage.SetShown(node.Id);
-            SyncShownHighlight();
+            LastPage.SetShown(this, node.Id);
+            SyncShownHighlight(node.Id);
             return;
         }
 
-        LastPage.SetShown(node.Id);
-        SyncShownHighlight();
+        LastPage.SetShown(this, node.Id);
+        SyncShownHighlight(node.Id);
         OpenListed(node);
         ReloadInstanceLists();
     }

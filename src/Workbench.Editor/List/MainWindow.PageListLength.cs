@@ -20,7 +20,7 @@ public partial class MainWindow
         }
 
         if (pageId.Length == 0)
-            pageId = LastPage.ShownPage();
+            pageId = LastPage.ShownPage(ShownTabPageId());
 
         sum += Sheet.OpenDraftLength(instance, pageId);
         return sum;

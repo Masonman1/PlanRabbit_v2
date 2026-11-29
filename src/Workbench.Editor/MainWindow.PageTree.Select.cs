@@ -211,9 +211,9 @@ public partial class MainWindow
         }
     }
 
-    private void SyncShownHighlight()
+    private void SyncShownHighlight(string pageId)
     {
-        var pageId = LastPage.ShownPage();
+        pageId = LastPage.ShownPage(pageId);
         if (string.Equals(pageId, _shownHighlightPage, StringComparison.Ordinal))
             return;
 
@@ -226,12 +226,11 @@ public partial class MainWindow
 
     private void CollapseToActivePage()
     {
-        var tab = SelectedSheetTab();
-        var pageId = tab is null ? LastPage.ShownPage() : tab.PageId ?? "";
+        var pageId = LastPage.ShownPage(SelectedSheetTab()?.PageId ?? "");
         if (PageTree.ItemsSource is not IEnumerable<PageTreeNode>)
             return;
 
-        _shownHighlightPage = LastPage.ShownPage();
+        _shownHighlightPage = pageId;
         ApplyTreeHighlight(pageId);
     }
 

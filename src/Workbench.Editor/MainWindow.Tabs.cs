@@ -97,6 +97,11 @@ public partial class MainWindow
         return item.Tag as SheetTab;
     }
 
+    internal string ShownTabPageId()
+    {
+        return SelectedSheetTab()?.PageId ?? "";
+    }
+
     private SheetView SheetStandby()
     {
         if (_sheetStandby is not null)
@@ -186,7 +191,7 @@ public partial class MainWindow
         var leaving = SheetFrom(e.RemovedItems);
         var arriving = SheetFrom(e.AddedItems) ?? SelectedSheetTab()?.View;
         var tab = SelectedSheetTab();
-        LastPage.SetShown(tab?.PageId ?? "");
+        LastPage.SetShown(this, tab?.PageId ?? "");
         MovePaste(leaving, arriving ?? SheetStandby());
         ApplyArrivingPageTree(SheetTabFrom(e.AddedItems) ?? tab);
         StampSheetPlaces();
@@ -226,13 +231,13 @@ public partial class MainWindow
         if (_sheetTabsOpen.Count == 0)
         {
             LeaveSheetMode();
-            LastPage.SetShown("");
+            LastPage.SetShown(this, "");
             MovePaste(tab.View, SheetStandby());
         }
         else if (ReferenceEquals(active, tab))
         {
             var next = SelectedSheetTab();
-            LastPage.SetShown(next?.PageId ?? "");
+            LastPage.SetShown(this, next?.PageId ?? "");
             MovePaste(tab.View, next?.View ?? SheetStandby());
             // Remove suppresses SelectionChanged, so the tab that remains restores itself.
             ApplyArrivingPageTree(next);
@@ -254,7 +259,7 @@ public partial class MainWindow
             LeaveSheetMode();
             if (clearShown)
             {
-                LastPage.SetShown("");
+                LastPage.SetShown(this, "");
                 StampSheetPlaces();
                 SaveOpenTabs();
             }
@@ -285,7 +290,7 @@ public partial class MainWindow
             return;
         }
 
-        LastPage.SetShown("");
+        LastPage.SetShown(this, "");
         StampSheetPlaces();
         ReloadInstanceLists();
         SaveOpenTabs();
@@ -356,7 +361,7 @@ public partial class MainWindow
             return;
         }
 
-        SyncShownHighlight();
+        SyncShownHighlight(ShownTabPageId());
     }
 
     private void StampSheet(SheetView view)
@@ -394,7 +399,7 @@ public partial class MainWindow
 
     private string? ShownPlace()
     {
-        var pageId = LastPage.ShownPage();
+        var pageId = LastPage.ShownPage(ShownTabPageId());
         if (string.IsNullOrEmpty(pageId) || !JobStore.IsOpen)
             return null;
 

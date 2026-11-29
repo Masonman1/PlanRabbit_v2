@@ -120,7 +120,7 @@ public partial class PageWindow : Window
         }
     }
 
-    // OpenShownPage reloads LastPage when this place differs.
+    // OpenShownPage reloads when this place differs from the main window tab.
     private void HoldShownPlace()
     {
         typeof(SheetView)
@@ -128,9 +128,9 @@ public partial class PageWindow : Window
             ?.SetValue(View, ShownPlace());
     }
 
-    private static string? ShownPlace()
+    private string? ShownPlace()
     {
-        var pageId = LastPage.ShownPageId;
+        var pageId = _host is null ? "" : LastPage.ShownPage(_host.ShownTabPageId());
         if (string.IsNullOrEmpty(pageId) || !JobStore.IsOpen)
             return null;
 

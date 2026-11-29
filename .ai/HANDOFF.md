@@ -1,7 +1,7 @@
-Success: Remove the _pageBannerHost static. Callers pass the MainWindow (or banner host) instead of reading a shared field. No other surface state changes.
-Files: src/Workbench.Editor/MainWindow.PageBanner.cs, src/Workbench.Editor/Job/PageWindow.xaml.cs, src/Workbench.Editor/MainWindow.Tabs.Paste.cs, files.json, .ai/HANDOFF.md, .ai/STATUS.md
+Success: Remove LastPage.ShownPageId and LastPage._host. ShownPage() takes a page id (or the caller already has it). SetShown / ClearShown / Show receive their target instead of writing a static. No other surface state changes.
+Files: src/Workbench.Editor/Job/LastPage.cs, src/Workbench.Editor/List/MainWindow.PageListLength.cs, src/Workbench.Editor/MainWindow.PageTree.Load.cs, src/Workbench.Editor/MainWindow.PageTree.Select.cs, src/Workbench.Editor/MainWindow.PageTree.Instance.cs, src/Workbench.Editor/MainWindow.PageTree.Face.cs, src/Workbench.Editor/Paste/SheetView.GeometryPastePage.cs, src/Workbench.Editor/Page/DeletePage.cs, src/Workbench.Editor/Page/PageFitPan.cs, src/Workbench.Editor/Scale/ScalePresets.cs, src/Workbench.Editor/Paint/SheetView.Overlay.cs, src/Workbench.Editor/Job/PageWindow.xaml.cs, src/Workbench.Editor/Job/OpenJob.xaml.cs, src/Workbench.Editor/MainWindow.PageTree.Open.cs, src/Workbench.Editor/MainWindow.Tabs.New.cs, src/Workbench.Editor/MainWindow.PageTree.TabView.cs, src/Workbench.Editor/MainWindow.Tabs.cs, src/Workbench.Editor/MainWindow.Tabs.Load.cs, files.json, .ai/HANDOFF.md, .ai/STATUS.md
 Deviation: none
 Notes for next session:
-- PageBannerOpened, PageBannerClosed, PageBannerClaim, PageBannerRelinquish, and FollowPaste take the MainWindow. PageWindow passes _host from Open.
-- PageBannerLoaded still applies the banner. It no longer stores a host or hooks Closed.
-- The page window was not opened in the running app.
+- ShownPage returns the page id it is given. Passing null reads UiState last-page-id through Choose.
+- The live sheet page is the selected tab (ShownTabPageId). Show loads that page on the window. ClearShown clears that window's page pane. SetShown does not store a page id.
+- The running app was not restarted. A job with no OpenTab rows still opens the database last-page-id.

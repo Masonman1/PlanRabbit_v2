@@ -11,7 +11,7 @@ public partial class MainWindow
 
     private int _pageTreeFillHold;
 
-    public void LoadPagePane()
+    public void LoadPagePane(string? shownPageId = null)
     {
         SyncSheetJob();
         PageTree.ClearEdit();
@@ -24,11 +24,12 @@ public partial class MainWindow
         if (_sheetTabsOpen.Count == 0 && JobStore.IsOpen)
             stored = new OpenTab().Read();
 
+        var pageId = LastPage.ShownPage(shownPageId ?? ShownTabPageId());
         PageTreeNode? shown = null;
         if (stored is null || stored.Count == 0)
         {
-            if (!string.IsNullOrEmpty(LastPage.ShownPage()))
-                shown = FindPage(roots, LastPage.ShownPage());
+            if (!string.IsNullOrEmpty(pageId))
+                shown = FindPage(roots, pageId);
         }
 
         _pageTreeFilling = true;

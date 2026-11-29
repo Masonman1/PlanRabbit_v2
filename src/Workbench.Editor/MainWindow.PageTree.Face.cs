@@ -144,7 +144,7 @@ public partial class MainWindow
         if (sender is not ToggleButton toggle || toggle.Tag is not PageTreeNode page)
             return;
 
-        var shownId = LastPage.ShownPage();
+        var shownId = LastPage.ShownPage(ShownTabPageId());
         if (shownId.Length == 0 || string.Equals(page.Id, shownId, StringComparison.Ordinal))
             return;
 

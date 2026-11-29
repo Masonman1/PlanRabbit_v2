@@ -13,7 +13,7 @@ public partial class MainWindow
 
     private string ActiveInstancePage()
     {
-        var shown = LastPage.ShownPage();
+        var shown = LastPage.ShownPage(ShownTabPageId());
         if (!string.IsNullOrEmpty(shown))
             return shown;
 

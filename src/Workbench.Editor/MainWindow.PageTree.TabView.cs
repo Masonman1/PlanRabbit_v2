@@ -109,11 +109,11 @@ public partial class MainWindow
             var shown = SelectedSheetTab();
             if (shown is null)
             {
-                LastPage.SetShown("");
+                LastPage.SetShown(this, "");
                 return;
             }
 
-            LastPage.SetShown(shown.PageId ?? "");
+            LastPage.SetShown(this, shown.PageId ?? "");
             var folders = shown.ExpandedFolders;
             Dispatcher.BeginInvoke(
                 new Action(() => ApplyActiveFolders(folders)),
@@ -199,11 +199,11 @@ public partial class MainWindow
     private void MarkShownPage()
     {
         var tab = SelectedSheetTab();
-        var pageId = tab is null ? LastPage.ShownPage() : tab.PageId ?? "";
+        var pageId = LastPage.ShownPage(tab?.PageId ?? "");
         if (PageTree.ItemsSource is not IEnumerable<PageTreeNode> roots)
             return;
 
-        _shownHighlightPage = LastPage.ShownPage();
+        _shownHighlightPage = pageId;
         var node = pageId.Length == 0 ? null : FindPage(roots, pageId);
         _pageTreeHoldOpen = true;
         try

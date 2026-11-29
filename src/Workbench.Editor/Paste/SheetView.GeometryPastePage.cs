@@ -53,7 +53,7 @@ public partial class SheetView
 
         var pageId = PageIdOfThisSheet();
         if (string.IsNullOrEmpty(pageId))
-            pageId = LastPage.ShownPage();
+            pageId = LastPage.ShownPage(MainShownTabPageId());
 
         if (string.IsNullOrEmpty(pageId))
             pageId = ScalePageId();
