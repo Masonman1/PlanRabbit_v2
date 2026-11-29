@@ -1,8 +1,8 @@
 {
   "summary": {
-    "generated": "2026-11-29T21:17:11Z",
-    "totalFiles": 301,
-    "totalLines": 40395,
+    "generated": "2026-11-29T21:29:39Z",
+    "totalFiles": 302,
+    "totalLines": 40399,
     "concernsOver1": [
       "src/Workbench.Editor/MainWindow.PageTree.Select.cs"
     ],
@@ -18,7 +18,7 @@
       "AppCatalog": 12,
       "GeometryStore": 12,
       "Ingest": 8,
-      "JobStore": 9,
+      "JobStore": 10,
       "MainWindow": 47,
       "MainWindow;SheetView": 2,
       "PageStore": 6,
@@ -407,8 +407,8 @@
     },
     {
       "path": "src/Workbench.Data/JobStore.Move.cs",
-      "lines": 370,
-      "size": 10993,
+      "lines": 306,
+      "size": 8919,
       "owns": "Move job",
       "job": "",
       "concerns": 1,
@@ -446,6 +446,15 @@
       "lines": 249,
       "size": 7163,
       "owns": "restore",
+      "job": "",
+      "concerns": 1,
+      "partial": "JobStore"
+    },
+    {
+      "path": "src/Workbench.Data/JobStore.SaveProperties.cs",
+      "lines": 68,
+      "size": 2134,
+      "owns": "Save job properties",
       "job": "",
       "concerns": 1,
       "partial": "JobStore"
