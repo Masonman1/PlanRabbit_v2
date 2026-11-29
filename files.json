@@ -1,8 +1,8 @@
 {
   "summary": {
-    "generated": "2026-11-29T18:46:33Z",
-    "totalFiles": 290,
-    "totalLines": 40332,
+    "generated": "2026-11-29T19:20:34Z",
+    "totalFiles": 293,
+    "totalLines": 40345,
     "concernsOver1": [
       "src/Workbench.Data/JobStore.Open.cs",
       "src/Workbench.Data/PageStore.Rename.cs",
@@ -12,13 +12,13 @@
     "largeFiles": [
       "src/Workbench.Editor/Properties/FormFields.Chrome.cs (977)",
       "src/Workbench.Editor/Properties/FormulaMath.cs (969)",
-      "src/Workbench.Data/AppCatalog.Property.cs (765)",
       "src/Workbench.Editor/Tree/SlotTreeView.Drag.cs (742)",
-      "src/Workbench.Editor/Properties/PropertyGrid.cs (687)"
+      "src/Workbench.Editor/Properties/PropertyGrid.cs (687)",
+      "src/Workbench.Editor/Properties/FormDialog.xaml.cs (660)"
     ],
     "partialGroups": {
       "": 113,
-      "AppCatalog": 9,
+      "AppCatalog": 12,
       "GeometryStore": 10,
       "Ingest": 8,
       "JobStore": 7,
@@ -76,10 +76,37 @@
       "partial": "AppCatalog"
     },
     {
-      "path": "src/Workbench.Data/AppCatalog.Property.cs",
-      "lines": 765,
-      "size": 23029,
-      "owns": "Property",
+      "path": "src/Workbench.Data/AppCatalog.Property.Crud.cs",
+      "lines": 384,
+      "size": 11773,
+      "owns": "DefaultProperty",
+      "job": "",
+      "concerns": 1,
+      "partial": "AppCatalog"
+    },
+    {
+      "path": "src/Workbench.Data/AppCatalog.Property.Groups.cs",
+      "lines": 126,
+      "size": 3664,
+      "owns": "DefaultProperty groups",
+      "job": "",
+      "concerns": 1,
+      "partial": "AppCatalog"
+    },
+    {
+      "path": "src/Workbench.Data/AppCatalog.Property.Seed.cs",
+      "lines": 228,
+      "size": 6749,
+      "owns": "DefaultProperty seed",
+      "job": "",
+      "concerns": 1,
+      "partial": "AppCatalog"
+    },
+    {
+      "path": "src/Workbench.Data/AppCatalog.Property.ToolName.cs",
+      "lines": 40,
+      "size": 923,
+      "owns": "ToolTemplate name",
       "job": "",
       "concerns": 1,
       "partial": "AppCatalog"
