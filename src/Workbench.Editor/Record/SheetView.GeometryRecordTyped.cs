@@ -127,8 +127,6 @@ public sealed class AddLineDialog : Window
 
 public partial class SheetView
 {
-    private bool _recordInputHooked;
-
     private Window? _typedKeyWindow;
 
     // Distance is feet on the page scale. Angle is degrees from +X in page space.
@@ -168,22 +166,6 @@ public partial class SheetView
             return;
 
         GeometryRecordTyped(distance, angle);
-    }
-
-    protected override void OnContentChanged(object oldContent, object newContent)
-    {
-        base.OnContentChanged(oldContent, newContent);
-        if (_recordInputHooked)
-            return;
-
-        _recordInputHooked = true;
-        AttachArcInput();
-        AttachBoxInput();
-        AttachTypedInput();
-        AttachFinishInput();
-        AttachLastPointInput();
-        AttachFreehandInput();
-        AttachRecordMove();
     }
 
     private void AttachTypedInput()

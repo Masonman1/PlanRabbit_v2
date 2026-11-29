@@ -1,8 +1,8 @@
 {
   "summary": {
-    "generated": "2026-11-29T22:50:15Z",
-    "totalFiles": 309,
-    "totalLines": 40438,
+    "generated": "2026-11-29T22:57:37Z",
+    "totalFiles": 310,
+    "totalLines": 40442,
     "concernsOver1": [],
     "largeFiles": [
       "src/Workbench.Editor/Properties/FormFields.Chrome.cs (977)",
@@ -20,7 +20,7 @@
       "MainWindow": 48,
       "MainWindow;SheetView": 2,
       "PageStore": 6,
-      "SheetView": 89,
+      "SheetView": 90,
       "SlotTreeView": 6
     }
   },
@@ -2294,9 +2294,18 @@
       "partial": "SheetView"
     },
     {
+      "path": "src/Workbench.Editor/Record/SheetView.GeometryRecordTyped.Input.cs",
+      "lines": 22,
+      "size": 540,
+      "owns": "Recording input",
+      "job": "",
+      "concerns": 1,
+      "partial": "SheetView"
+    },
+    {
       "path": "src/Workbench.Editor/Record/SheetView.GeometryRecordTyped.cs",
-      "lines": 223,
-      "size": 6351,
+      "lines": 205,
+      "size": 5874,
       "owns": "GeometryDraft",
       "job": "An arrow key opens Add Line; OK adds one point from the last point by the typed distance and angle",
       "concerns": 1,
