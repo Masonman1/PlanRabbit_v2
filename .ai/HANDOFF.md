@@ -1,7 +1,7 @@
-Success: Split MainWindow.Properties.cs so each new file holds one concern. No behavior change.
-Files: src/Workbench.Editor/MainWindow.Properties.cs, src/Workbench.Editor/MainWindow.Properties.Ribbon.cs, src/Workbench.Editor/MainWindow.Properties.Layout.cs, files.json, .ai/HANDOFF.md, .ai/STATUS.md
+Success: Split SheetView.Overlay.cs so each new file holds one concern. No behavior change.
+Files: src/Workbench.Editor/Paint/SheetView.Overlay.cs, src/Workbench.Editor/Paint/SheetView.Overlay.Sync.cs, src/Workbench.Editor/Paint/SheetView.Overlay.Hit.cs, src/Workbench.Editor/Paint/SheetView.Overlay.Tint.cs, files.json, .ai/HANDOFF.md, .ai/STATUS.md
 Deviation: none
 Notes for next session:
-- MainWindow.Properties.cs is gone. The two files are one MainWindow partial. Private members stay visible across them.
-- Ribbon show and hide stays on MainWindow.Properties.Ribbon.cs. PropertiesLoaded still calls EnsureFormLayout.
-- Form layout memory, including _openForm, stays on MainWindow.Properties.Layout.cs. ReturnFromFormBuilder reads _openForm.
+- SheetView.Overlay.cs is gone. The three files are one SheetView partial. Private members stay visible across them.
+- Sync and register, including OverlayView and _overlayViews, stay on SheetView.Overlay.Sync.cs. HitOverlay reads that list.
+- TintOverlay, TryOverlayColor, and OverlayOpacity stay on SheetView.Overlay.Tint.cs. OverlayCache still calls TintOverlay and TryOverlayColor.

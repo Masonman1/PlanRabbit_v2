@@ -1,8 +1,8 @@
 {
   "summary": {
-    "generated": "2026-11-29T19:42:15Z",
-    "totalFiles": 296,
-    "totalLines": 40366,
+    "generated": "2026-11-29T19:52:03Z",
+    "totalFiles": 298,
+    "totalLines": 40379,
     "concernsOver1": [
       "src/Workbench.Data/JobStore.Open.cs",
       "src/Workbench.Data/PageStore.Rename.cs",
@@ -24,7 +24,7 @@
       "MainWindow": 47,
       "MainWindow;SheetView": 2,
       "PageStore": 5,
-      "SheetView": 84,
+      "SheetView": 86,
       "SlotTreeView": 6
     }
   },
@@ -1695,11 +1695,29 @@
       "partial": "SheetView"
     },
     {
-      "path": "src/Workbench.Editor/Paint/SheetView.Overlay.cs",
-      "lines": 490,
-      "size": 15779,
-      "owns": "Page overlay",
-      "job": "Overlay source bitmaps come from page show.",
+      "path": "src/Workbench.Editor/Paint/SheetView.Overlay.Hit.cs",
+      "lines": 38,
+      "size": 1125,
+      "owns": "Overlay hit-test",
+      "job": "",
+      "concerns": 1,
+      "partial": "SheetView"
+    },
+    {
+      "path": "src/Workbench.Editor/Paint/SheetView.Overlay.Sync.cs",
+      "lines": 381,
+      "size": 12176,
+      "owns": "Overlay sync and register",
+      "job": "",
+      "concerns": 1,
+      "partial": "SheetView"
+    },
+    {
+      "path": "src/Workbench.Editor/Paint/SheetView.Overlay.Tint.cs",
+      "lines": 84,
+      "size": 2692,
+      "owns": "Overlay tint",
+      "job": "",
       "concerns": 1,
       "partial": "SheetView"
     },
