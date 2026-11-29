@@ -1,8 +1,8 @@
 {
   "summary": {
-    "generated": "2026-11-29T17:12:48Z",
+    "generated": "2026-11-29T17:20:58Z",
     "totalFiles": 285,
-    "totalLines": 40299,
+    "totalLines": 40266,
     "concernsOver1": [
       "src/Workbench.Data/JobStore.Open.cs",
       "src/Workbench.Data/PageStore.Rename.cs",
@@ -1077,7 +1077,7 @@
     {
       "path": "src/Workbench.Editor/Job/PageWindow.xaml.cs",
       "lines": 156,
-      "size": 3827,
+      "size": 3876,
       "owns": "Open page in window",
       "job": "",
       "concerns": 1,
@@ -1139,8 +1139,8 @@
     },
     {
       "path": "src/Workbench.Editor/MainWindow.PageBanner.cs",
-      "lines": 151,
-      "size": 4121,
+      "lines": 119,
+      "size": 3352,
       "owns": "Tool owner banner",
       "job": "",
       "concerns": 1,
@@ -1382,8 +1382,8 @@
     },
     {
       "path": "src/Workbench.Editor/MainWindow.Tabs.Paste.cs",
-      "lines": 82,
-      "size": 2470,
+      "lines": 81,
+      "size": 2451,
       "owns": "paste between sheets",
       "job": "",
       "concerns": 1,

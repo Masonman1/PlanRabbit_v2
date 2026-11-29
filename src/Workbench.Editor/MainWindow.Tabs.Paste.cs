@@ -22,9 +22,8 @@ public partial class MainWindow
         AimPaste(to);
     }
 
-    internal static void FollowPaste(SheetView? to)
+    internal static void FollowPaste(MainWindow? host, SheetView? to)
     {
-        var host = PageBannerHost();
         if (host is null || to is null)
             return;
 

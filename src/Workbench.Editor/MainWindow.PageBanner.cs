@@ -5,13 +5,9 @@ namespace Workbench.Editor;
 
 public partial class MainWindow
 {
-    private static MainWindow? _pageBannerHost;
-
     private PageWindow? _pageBannerWindow;
 
     private bool _pageBannerWindowOwns;
-
-    private bool _pageBannerHooked;
 
     private bool _pageBannerApplying;
 
@@ -24,9 +20,8 @@ public partial class MainWindow
         return _pageBannerWindow?.View;
     }
 
-    internal static bool PageBannerOpened(PageWindow window)
+    internal static bool PageBannerOpened(MainWindow? host, PageWindow window)
     {
-        var host = PageBannerHost();
         if (host is null)
             return false;
 
@@ -39,9 +34,8 @@ public partial class MainWindow
         return true;
     }
 
-    internal static void PageBannerClosed(PageWindow window)
+    internal static void PageBannerClosed(MainWindow? host, PageWindow window)
     {
-        var host = PageBannerHost();
         if (host is null || !ReferenceEquals(host._pageBannerWindow, window))
             return;
 
@@ -50,9 +44,8 @@ public partial class MainWindow
         host.ApplyPageBanner();
     }
 
-    internal static void PageBannerClaim(PageWindow window)
+    internal static void PageBannerClaim(MainWindow? host, PageWindow window)
     {
-        var host = PageBannerHost();
         if (host is null || !ReferenceEquals(host._pageBannerWindow, window))
             return;
 
@@ -60,9 +53,8 @@ public partial class MainWindow
         host.ApplyPageBanner();
     }
 
-    internal static void PageBannerRelinquish(PageWindow window)
+    internal static void PageBannerRelinquish(MainWindow? host, PageWindow window)
     {
-        var host = PageBannerHost();
         if (host is null || !ReferenceEquals(host._pageBannerWindow, window))
             return;
 
@@ -72,13 +64,6 @@ public partial class MainWindow
 
     private void PageBannerLoaded(object sender, RoutedEventArgs e)
     {
-        _pageBannerHost = this;
-        if (!_pageBannerHooked)
-        {
-            _pageBannerHooked = true;
-            Closed += PageBannerHostClosed;
-        }
-
         ApplyPageBanner();
     }
 
@@ -86,23 +71,6 @@ public partial class MainWindow
     {
         _pageBannerWindowOwns = false;
         ApplyPageBanner();
-    }
-
-    private static MainWindow? PageBannerHost()
-    {
-        if (_pageBannerHost is not null)
-            return _pageBannerHost;
-
-        if (Application.Current?.MainWindow is MainWindow main)
-            _pageBannerHost = main;
-
-        return _pageBannerHost;
-    }
-
-    private void PageBannerHostClosed(object? sender, EventArgs e)
-    {
-        if (ReferenceEquals(_pageBannerHost, this))
-            _pageBannerHost = null;
     }
 
     private void ApplyPageBanner()

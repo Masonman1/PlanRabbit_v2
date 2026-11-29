@@ -21,7 +21,7 @@ public partial class PageWindow : Window
         Activated += (_, _) =>
         {
             HoldShownPlace();
-            MainWindow.FollowPaste(View);
+            MainWindow.FollowPaste(_host, View);
         };
     }
 
@@ -56,19 +56,19 @@ public partial class PageWindow : Window
         if (sender is not PageWindow window)
             return;
 
-        MainWindow.PageBannerClosed(window);
+        MainWindow.PageBannerClosed(window._host, window);
         window._host?.DetachPageWindow(window);
         window._host = null;
     }
 
     private void ClaimClick(object sender, RoutedEventArgs e)
     {
-        MainWindow.PageBannerClaim(this);
+        MainWindow.PageBannerClaim(_host, this);
     }
 
     private void RelinquishClick(object sender, RoutedEventArgs e)
     {
-        MainWindow.PageBannerRelinquish(this);
+        MainWindow.PageBannerRelinquish(_host, this);
     }
 
     internal void ShowToolRole(bool live)
@@ -90,10 +90,10 @@ public partial class PageWindow : Window
         ShowStoredView();
         UpdateLayout();
         View.FitRaster();
-        if (!MainWindow.PageBannerOpened(this))
+        if (!MainWindow.PageBannerOpened(_host, this))
             ShowToolRole(false);
 
-        MainWindow.FollowPaste(View);
+        MainWindow.FollowPaste(_host, View);
     }
 
     private void ShowStoredView()
