@@ -1,10 +1,9 @@
 {
   "summary": {
-    "generated": "2026-11-29T20:02:58Z",
-    "totalFiles": 300,
-    "totalLines": 40389,
+    "generated": "2026-11-29T21:17:11Z",
+    "totalFiles": 301,
+    "totalLines": 40395,
     "concernsOver1": [
-      "src/Workbench.Data/PageStore.Rename.cs",
       "src/Workbench.Editor/MainWindow.PageTree.Select.cs"
     ],
     "largeFiles": [
@@ -22,7 +21,7 @@
       "JobStore": 9,
       "MainWindow": 47,
       "MainWindow;SheetView": 2,
-      "PageStore": 5,
+      "PageStore": 6,
       "SheetView": 86,
       "SlotTreeView": 6
     }
@@ -524,12 +523,21 @@
       "partial": "PageStore"
     },
     {
+      "path": "src/Workbench.Data/PageStore.List.cs",
+      "lines": 28,
+      "size": 747,
+      "owns": "List pages",
+      "job": "",
+      "concerns": 1,
+      "partial": "PageStore"
+    },
+    {
       "path": "src/Workbench.Data/PageStore.Rename.cs",
-      "lines": 380,
-      "size": 11624,
+      "lines": 358,
+      "size": 10953,
       "owns": "Rename page",
       "job": "",
-      "concerns": 2,
+      "concerns": 1,
       "partial": "PageStore"
     },
     {
