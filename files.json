@@ -1,8 +1,8 @@
 {
   "summary": {
-    "generated": "2026-11-29T04:08:40Z",
+    "generated": "2026-11-29T04:32:31Z",
     "totalFiles": 292,
-    "totalLines": 41286,
+    "totalLines": 41268,
     "concernsOver1": [
       "src/Workbench.Data/JobStore.Open.cs",
       "src/Workbench.Data/PageStore.Rename.cs",
@@ -13,8 +13,8 @@
       "src/Workbench.Editor/Properties/FormFields.cs (1530)",
       "src/Workbench.Editor/Properties/FormulaMath.cs (969)",
       "src/Workbench.Editor/MainWindow.Templates.cs (959)",
-      "src/Workbench.Data/AppCatalog.Property.cs (747)",
-      "src/Workbench.Editor/Tree/SlotTreeView.Drag.cs (742)"
+      "src/Workbench.Editor/Tree/SlotTreeView.Drag.cs (742)",
+      "src/Workbench.Data/AppCatalog.Property.cs (731)"
     ],
     "partialGroups": {
       "": 116,
@@ -68,8 +68,8 @@
     },
     {
       "path": "src/Workbench.Data/AppCatalog.Open.cs",
-      "lines": 102,
-      "size": 3660,
+      "lines": 100,
+      "size": 3477,
       "owns": "Store",
       "job": "Default store is %LocalAppData%\\PlanRabbit\\Jobs; created on catalog open; cannot be removed",
       "concerns": 1,
@@ -95,8 +95,8 @@
     },
     {
       "path": "src/Workbench.Data/AppCatalog.Property.cs",
-      "lines": 747,
-      "size": 22802,
+      "lines": 731,
+      "size": 22183,
       "owns": "Property",
       "job": "",
       "concerns": 1,

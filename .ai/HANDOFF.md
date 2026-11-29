@@ -1,7 +1,7 @@
-Success: Replace AGENTS.md with the locked Build-only version, create CHAT.md at the repo root with the locked Chat rules, and delete .ai/STATE.md.
-Files: AGENTS.md, CHAT.md, .ai/STATE.md, .ai/STATUS.md, .ai/HANDOFF.md, files.json
+Success: Align SCHEMA.md with remaining dead, missing, and always-empty schema pieces so the file is a reliable source of truth.
+Files: SCHEMA.md, src/Workbench.Data/AppCatalog.Open.cs, src/Workbench.Data/AppCatalog.Property.cs, .ai/STATUS.md, .ai/HANDOFF.md, files.json
 Deviation: none
 Notes for next session:
-- AGENTS.md is Build-only. Chat rules live in CHAT.md. Build is not required to read CHAT.md.
-- .ai/STATE.md is deleted. Chat does not tell Build to read SUITE_CONTEXT.md or .ai/STATE.md.
-- This packet changed no file under src/. files.json refresh named no src paths and updated only summary.generated.
+- Playground is a catalog table created on read or write. An empty table is seeded with three sample rows.
+- ItemTemplate and ItemTemplateBag are Future. Open does not require them. Definition is unused and Open still requires it. PropertyCategory and PropertyField have no caller.
+- DefaultProperty and ToolBag Unit, InputCondition, and FormPlacement stay empty and unused. Page Dpi, SourcePath, SourcePageIndex, Photometric, WidthInches, and HeightInches are written on insert and not read.

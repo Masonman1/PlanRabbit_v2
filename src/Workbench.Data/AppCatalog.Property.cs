@@ -281,14 +281,6 @@ public partial class AppCatalog
                     WHERE "Group"=@Group AND Label=@Label
                     """,
                     row);
-            case "InputCondition":
-                return connection.Execute(
-                    """
-                    UPDATE DefaultProperty
-                    SET InputCondition = @InputCondition
-                    WHERE "Group"=@Group AND Label=@Label
-                    """,
-                    row);
             case "Units":
                 return connection.Execute(
                     """
@@ -299,14 +291,6 @@ public partial class AppCatalog
                     row);
             case "OrderIndex":
                 return SetDefaultOrder(connection, null, row);
-            case "FormPlacement":
-                return connection.Execute(
-                    """
-                    UPDATE DefaultProperty
-                    SET FormPlacement = @FormPlacement
-                    WHERE "Group"=@Group AND Label=@Label
-                    """,
-                    row);
             case "Locked":
                 return connection.Execute(
                     """

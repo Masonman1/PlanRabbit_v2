@@ -55,8 +55,6 @@ public partial class AppCatalog
         JobSqlite.RequireColumns(connection, null, "ToolTemplate", "Id", "Kind", "Name", "SourceId", "IsDefault");
         JobSqlite.RequireColumns(connection, null, "ProjectTemplate", "Key", "Value");
         JobSqlite.RequireColumns(connection, null, "ProjectTemplatePrice", "Key", "Value");
-        JobSqlite.RequireColumns(connection, null, "ItemTemplate", "Id");
-        JobSqlite.RequireColumns(connection, null, "ItemTemplateBag", "TemplateId", "PropertyKey", "Value");
     }
 
     private static void EnsureLinearDefault(SqliteConnection connection)

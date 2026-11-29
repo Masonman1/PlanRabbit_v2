@@ -1,4 +1,4 @@
-Last completed: Replace AGENTS.md with the locked Build-only version, create CHAT.md at the repo root with the locked Chat rules, and delete .ai/STATE.md.
+Last completed: Align SCHEMA.md with remaining dead, missing, and always-empty schema pieces so the file is a reliable source of truth.
 Next allowed: wait for Jim
-Files: AGENTS.md, CHAT.md, .ai/STATE.md, .ai/STATUS.md, .ai/HANDOFF.md, files.json
+Files: SCHEMA.md, src/Workbench.Data/AppCatalog.Open.cs, src/Workbench.Data/AppCatalog.Property.cs, .ai/STATUS.md, .ai/HANDOFF.md, files.json
 Deviation: none
