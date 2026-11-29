@@ -1,7 +1,7 @@
-Success: Remove LastPage.ShownPageId and LastPage._host. ShownPage() takes a page id (or the caller already has it). SetShown / ClearShown / Show receive their target instead of writing a static. No other surface state changes.
-Files: src/Workbench.Editor/Job/LastPage.cs, src/Workbench.Editor/List/MainWindow.PageListLength.cs, src/Workbench.Editor/MainWindow.PageTree.Load.cs, src/Workbench.Editor/MainWindow.PageTree.Select.cs, src/Workbench.Editor/MainWindow.PageTree.Instance.cs, src/Workbench.Editor/MainWindow.PageTree.Face.cs, src/Workbench.Editor/Paste/SheetView.GeometryPastePage.cs, src/Workbench.Editor/Page/DeletePage.cs, src/Workbench.Editor/Page/PageFitPan.cs, src/Workbench.Editor/Scale/ScalePresets.cs, src/Workbench.Editor/Paint/SheetView.Overlay.cs, src/Workbench.Editor/Job/PageWindow.xaml.cs, src/Workbench.Editor/Job/OpenJob.xaml.cs, src/Workbench.Editor/MainWindow.PageTree.Open.cs, src/Workbench.Editor/MainWindow.Tabs.New.cs, src/Workbench.Editor/MainWindow.PageTree.TabView.cs, src/Workbench.Editor/MainWindow.Tabs.cs, src/Workbench.Editor/MainWindow.Tabs.Load.cs, files.json, .ai/HANDOFF.md, .ai/STATUS.md
+Success: Split FormFields.cs so each new file holds one concern. No behavior change.
+Files: src/Workbench.Editor/Properties/FormFields.cs, src/Workbench.Editor/Properties/FormFields.Factory.cs, src/Workbench.Editor/Properties/FormFields.Layout.cs, src/Workbench.Editor/Properties/FormFields.Chrome.cs, files.json, .ai/HANDOFF.md, .ai/STATUS.md
 Deviation: none
 Notes for next session:
-- ShownPage returns the page id it is given. Passing null reads UiState last-page-id through Choose.
-- The live sheet page is the selected tab (ShownTabPageId). Show loads that page on the window. ClearShown clears that window's page pane. SetShown does not store a page id.
-- The running app was not restarted. A job with no OpenTab rows still opens the database last-page-id.
+- FormFields is one static partial class. Factory is Create only. Layout loads and saves gap, leading, extent, and field points. Chrome owns snap, place, padding, and the handle adorners.
+- Width and height stay in memory on the chrome partial. MainWindow still mirrors them through SetWidth and SetHeight.
+- Private members stay visible across the three partials. Callers outside FormFields are unchanged.

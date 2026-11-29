@@ -1,8 +1,8 @@
 {
   "summary": {
-    "generated": "2026-11-29T17:48:19Z",
-    "totalFiles": 285,
-    "totalLines": 40292,
+    "generated": "2026-11-29T18:31:23Z",
+    "totalFiles": 287,
+    "totalLines": 40304,
     "concernsOver1": [
       "src/Workbench.Data/JobStore.Open.cs",
       "src/Workbench.Data/PageStore.Rename.cs",
@@ -10,14 +10,14 @@
       "src/Workbench.Editor/MainWindow.Properties.cs"
     ],
     "largeFiles": [
-      "src/Workbench.Editor/Properties/FormFields.cs (1530)",
+      "src/Workbench.Editor/Properties/FormFields.Chrome.cs (977)",
       "src/Workbench.Editor/Properties/FormulaMath.cs (969)",
       "src/Workbench.Editor/MainWindow.Templates.cs (961)",
       "src/Workbench.Data/AppCatalog.Property.cs (765)",
       "src/Workbench.Editor/Tree/SlotTreeView.Drag.cs (742)"
     ],
     "partialGroups": {
-      "": 111,
+      "": 113,
       "AppCatalog": 9,
       "GeometryStore": 10,
       "Ingest": 8,
@@ -1948,10 +1948,37 @@
       "partial": ""
     },
     {
+      "path": "src/Workbench.Editor/Properties/FormFields.Chrome.cs",
+      "lines": 977,
+      "size": 29149,
+      "owns": "Chrome, snap, and place",
+      "job": "",
+      "concerns": 1,
+      "partial": ""
+    },
+    {
       "path": "src/Workbench.Editor/Properties/FormFields.Color.cs",
       "lines": 34,
       "size": 829,
       "owns": "Color field",
+      "job": "",
+      "concerns": 1,
+      "partial": ""
+    },
+    {
+      "path": "src/Workbench.Editor/Properties/FormFields.Factory.cs",
+      "lines": 27,
+      "size": 825,
+      "owns": "Field factory",
+      "job": "",
+      "concerns": 1,
+      "partial": ""
+    },
+    {
+      "path": "src/Workbench.Editor/Properties/FormFields.Layout.cs",
+      "lines": 538,
+      "size": 14319,
+      "owns": "Form layout",
       "job": "",
       "concerns": 1,
       "partial": ""
@@ -1979,15 +2006,6 @@
       "lines": 21,
       "size": 523,
       "owns": "Number field",
-      "job": "",
-      "concerns": 1,
-      "partial": ""
-    },
-    {
-      "path": "src/Workbench.Editor/Properties/FormFields.cs",
-      "lines": 1530,
-      "size": 44055,
-      "owns": "Form fields",
       "job": "",
       "concerns": 1,
       "partial": ""
