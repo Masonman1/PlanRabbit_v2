@@ -1,11 +1,9 @@
 {
   "summary": {
-    "generated": "2026-11-29T21:50:26Z",
-    "totalFiles": 305,
-    "totalLines": 40416,
-    "concernsOver1": [
-      "src/Workbench.Editor/MainWindow.PageTree.Select.cs"
-    ],
+    "generated": "2026-11-29T21:58:09Z",
+    "totalFiles": 306,
+    "totalLines": 40420,
+    "concernsOver1": [],
     "largeFiles": [
       "src/Workbench.Editor/Properties/FormFields.Chrome.cs (977)",
       "src/Workbench.Editor/Properties/FormulaMath.cs (969)",
@@ -19,7 +17,7 @@
       "GeometryStore": 12,
       "Ingest": 11,
       "JobStore": 10,
-      "MainWindow": 47,
+      "MainWindow": 48,
       "MainWindow;SheetView": 2,
       "PageStore": 6,
       "SheetView": 86,
@@ -1252,6 +1250,15 @@
       "partial": "MainWindow"
     },
     {
+      "path": "src/Workbench.Editor/MainWindow.PageTree.ClearShown.cs",
+      "lines": 10,
+      "size": 176,
+      "owns": "Clear shown page",
+      "job": "",
+      "concerns": 1,
+      "partial": "MainWindow"
+    },
+    {
       "path": "src/Workbench.Editor/MainWindow.PageTree.Edit.cs",
       "lines": 49,
       "size": 1120,
@@ -1406,11 +1413,11 @@
     },
     {
       "path": "src/Workbench.Editor/MainWindow.PageTree.Select.cs",
-      "lines": 299,
-      "size": 7842,
+      "lines": 293,
+      "size": 7730,
       "owns": "Page tree selection",
       "job": "",
-      "concerns": 2,
+      "concerns": 1,
       "partial": "MainWindow"
     },
     {

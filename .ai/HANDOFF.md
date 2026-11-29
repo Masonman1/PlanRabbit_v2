@@ -1,7 +1,7 @@
-Success: Split Ingest.WriteTiff.cs so each new file holds one concern. No behavior change.
-Files: src/Workbench.Data/Ingest.WriteTiff.cs, src/Workbench.Data/Ingest.WriteTiff.Walk.cs, src/Workbench.Data/Ingest.WriteTiff.Raster.cs, src/Workbench.Data/Ingest.WriteTiff.Palette.cs, src/Workbench.Data/Ingest.WriteTiff.Insert.cs, files.json, .ai/HANDOFF.md, .ai/STATUS.md
+Success: Split MainWindow.PageTree.Select.cs so each new file holds one concern. No behavior change.
+Files: src/Workbench.Editor/MainWindow.PageTree.Select.cs, src/Workbench.Editor/MainWindow.PageTree.ClearShown.cs, files.json, .ai/HANDOFF.md, .ai/STATUS.md
 Deviation: none
 Notes for next session:
-- Walk owns WriteTiff, ReadPages, and SourcePage. Raster owns WritePage, PageRowFor, TiffPath, DevicePixels, Dpi, TileEdge, PointsPerInch, and TiffNames. Palette owns FlattenOnWhite, FlattenChannel, ChoosePhotometric, and public PaletteColors. Insert owns InsertPages and PageRow.
-- Those four files are one Ingest partial. Private members stay visible across them. Callers outside this split were not edited.
-- New files.json rows have an empty job. The old WriteTiff job sentence was not copied.
+- Select.cs holds page-tree selection. ClearShown.cs holds ClearShownPage only. Both are one MainWindow partial.
+- ClearShownPage still calls CloseAllSheetTabs(true) then Sheet.DropPageFiles. DeletePage.cs was not edited.
+- ClearShown.cs owns is Clear shown page and job is empty. Select.cs owns stays Page tree selection. concerns is 1 on each.

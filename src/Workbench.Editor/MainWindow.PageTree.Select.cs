@@ -193,12 +193,6 @@ public partial class MainWindow
         return node?.Name ?? "";
     }
 
-    internal void ClearShownPage()
-    {
-        CloseAllSheetTabs(true);
-        Sheet.DropPageFiles();
-    }
-
     private static void CollectMarkedPages(IEnumerable<PageTreeNode> nodes, List<PageTreeNode> pages)
     {
         foreach (var node in nodes)
