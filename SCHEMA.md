@@ -4,7 +4,7 @@ The job sqlite holds these tables. The app-level catalog is not in the job sqlit
 
 ## Job
 
-One row. Header values. Numbers are global across stores. The first is 1000. The next is one past the highest positive stored number. A number that is not positive is ignored. Gaps stay unused. A job is one folder with project.sqlite plus plans and pages. stamps and exports are created but not required to open. Open is complete only when project.sqlite, plans, and pages exist. A blank path, a missing folder, and a folder that has only some of those three are refused. The folder leaf is the number, a space, and the sanitized name. FolderPath is the absolute job folder.
+One row. Header values. Numbers are global across stores. The first is 1000. The next is one past the highest positive stored number. A number that is not positive is ignored. Gaps stay unused. A job is one folder with project.sqlite plus plans and pages. stamps and exports are created but not required to open. Open is complete only when project.sqlite, plans, and pages exist. A blank path, a missing folder, and a folder that has only some of those three are refused. The folder leaf is the number, a space, and the sanitized name. FolderPath is the absolute job folder. JobFolder.WriteJob inserts a Job row even when the Job table already exists. Called on an existing folder, that insert can add a second Job row when Number is not already the primary key.
 
 - Number INTEGER NOT NULL PRIMARY KEY
 - Name TEXT NOT NULL
@@ -14,14 +14,14 @@ One row. Header values. Numbers are global across stores. The first is 1000. The
 
 ## JobBag
 
-Header values. Key and value. JobFolder.Create creates this table on a new project.sqlite before it returns. A table that already exists is left unchanged. New Job copies ProjectTemplate once into these rows. Save inserts a missing key only. A stored value is not overwritten. No key is deleted. No live push.
+Header values. Key and value. JobFolder.Create creates this table on a new project.sqlite before it returns. A table that already exists is left unchanged. New Job copies ProjectTemplate once into these rows. Save inserts a missing key only. A stored value is not overwritten. No key is deleted. No live push. Rows are written and never read.
 
 - Key TEXT NOT NULL PRIMARY KEY
 - Value TEXT NOT NULL
 
 ## JobPrice
 
-Unit-price rows. JobFolder.Create creates this table on a new project.sqlite before it returns. A table that already exists is left unchanged. New Job copies them once, key and value only. Save inserts a missing key only. A stored value is not overwritten. No key is deleted. No live push.
+Unit-price rows. JobFolder.Create creates this table on a new project.sqlite before it returns. A table that already exists is left unchanged. New Job copies them once, key and value only. Save inserts a missing key only. A stored value is not overwritten. No key is deleted. No live push. Rows are written and never read.
 
 - Key TEXT NOT NULL
 - Value TEXT NOT NULL
@@ -65,9 +65,9 @@ Expanded page-tree folders for the OpenTab row with the same Ordinal. A tab with
 - Rotation INTEGER NOT NULL
 - WidthInches REAL NOT NULL
 - HeightInches REAL NOT NULL
-- LevelDegrees REAL NOT NULL
+- LevelDegrees REAL NOT NULL DEFAULT 0
 
-Dpi is 200. FilePath is the working TIFF, relative to the job. Each page TIFF has a sibling .raw file (768-byte palette + width × height indices) used for display. The sibling path is the TIFF path plus .raw. It is not a sqlite column. SourcePath is the copied PDF, relative to the job. WidthInches and HeightInches are the pixel size divided by 200. Dpi, SourcePath, SourcePageIndex, Photometric, WidthInches, and HeightInches are intentionally unused. Insert writes them. No query reads them. A new page inserts Rotation 0, and the TIFF is upright. A PDF /Rotate is applied to the pixels at ingest and is not written to Page.Rotation. An existing page keeps its stored Rotation, which is still applied as a view transform. Rotation is 0, 90, 180, or 270. A later rotate writes Page.Rotation and does not apply it to the TIFF again. LevelDegrees is in the CREATE and defaults to 0. A missing LevelDegrees column fails. It is applied as a view transform after Rotation. A later level replaces it. The TIFF file and geometry points are not rewritten. Scale is not written on the page.
+Dpi is 200. FilePath is the working TIFF, relative to the job. Each page TIFF has a sibling .raw file (768-byte palette + width × height indices) used for display. The sibling path is the TIFF path plus .raw. It is not a sqlite column. SourcePath is the copied PDF, relative to the job. WidthInches and HeightInches are the pixel size divided by 200. Dpi, SourcePath, SourcePageIndex, Photometric, WidthInches, and HeightInches are intentionally unused. Insert writes them. No query reads them. A new page inserts Rotation 0, and the TIFF is upright. A PDF /Rotate is applied to the pixels at ingest and is not written to Page.Rotation. An existing page keeps its stored Rotation, which is still applied as a view transform. Rotation is 0, 90, 180, or 270. A later rotate writes Page.Rotation and does not apply it to the TIFF again. LevelDegrees is created with DEFAULT 0. A missing LevelDegrees column fails. It is applied as a view transform after Rotation. A later level replaces it. The TIFF file and geometry points are not rewritten. Scale is not written on the page.
 
 Exactly one multi-page PDF whose bookmarks yield at least one sheet is split into one PDF per sheet range under plans/sheets. Several PDFs, a one-page PDF, or a PDF with no usable bookmark keep file-name paging. Bookmarks are read with container nodes kept. A destination page is stored zero-based after subtracting one. No roots counts as no bookmarks. A missing destination, page 0, or a page outside the document is skipped. A container with no page of its own is not a sheet and its children are still walked. The first bookmark on a page, in depth-first order, wins. Kept bookmarks are ordered by page. A sheet runs from its bookmark page through the page before the next kept bookmark, or through the last page. Pages before the first kept bookmark are not copied. Every page rasterized from one sheet PDF uses that bookmark's sanitized title.
 
@@ -160,7 +160,7 @@ PageId is Page.Id. Closed is 1 when the section is closed and 0 when it is open.
 
 ## GeometryBag
 
-The instance owns the bag. There is no in-memory bag. Name and Color are rows on every instance. A new instance copies the stored rows from its source once, including OrderIndex. Result is stored empty on that copy. It then sets the Name and Color rows. DefaultProperty rows in the groups for GeometryInstance.Type are the source when the tool is the default. ToolBag is the source when the tool is custom. The copy skips !LinearTotal, !PointCount, and !SegmentCount. The Advanced tab and the Form for an existing instance read and write GeometryBag directly. The form reads and writes the Name and Color rows. A color change writes the Color row. A form OK writes the Name and Color rows and does not replace other rows. The three primitives are displayed live from InstancePrimitives.Value and are never stored. The common stored columns are Name/Label, Formula, Input Units, Output Units, Lock, Lightbulb, and AdvancedGroup. Name/Label is Label. Input Units is InputUnits. Output Units is Units. Lock is Locked. Lightbulb is Input. Group is stored only on DefaultProperty. Result is a stored column. Formula text names labels. Load reads OrderIndex and sorts by OrderIndex, then Label. A drop stores OrderIndex as the row's index in the planned order. Developer and Advanced use that same index for DefaultProperty, ToolBag, and GeometryBag. An existing instance updates only its own rows. It does not re-read the tool. A later change to the tool bag does not change the instance. A Developer change cascades to ToolBags only. Existing instances are not updated and go stale. A new instance copies the current bag at create time. A missing column fails.
+The instance owns the bag. There is no in-memory bag. Name and Color are rows on every instance. A new instance copies the stored rows from its source once, including OrderIndex. Result is stored empty on that copy. Result is written and never read. It then sets the Name and Color rows. UpsertBagRow leaves OrderIndex at 0 on a new Name or Color row. DefaultProperty rows in the groups for GeometryInstance.Type are the source when the tool is the default. ToolBag is the source when the tool is custom. The copy skips !LinearTotal, !PointCount, and !SegmentCount. The Advanced tab and the Form for an existing instance read and write GeometryBag directly. The form reads and writes the Name and Color rows. A color change writes the Color row. A form OK writes the Name and Color rows and does not replace other rows. The three primitives are displayed live from InstancePrimitives.Value and are never stored. The common stored columns are Name/Label, Formula, Input Units, Output Units, Lock, Lightbulb, and AdvancedGroup. Name/Label is Label. Input Units is InputUnits. Output Units is Units. Lock is Locked. Lightbulb is Input. Group is stored only on DefaultProperty. Formula text names labels. Load reads OrderIndex and sorts by OrderIndex, then Label. Advanced stores OrderIndex as the row's index in the planned order for DefaultProperty, ToolBag, and GeometryBag. Developer OrderIndex numbering does not match that planned order. Developer StoreOrder skips a system primitive and a row with an empty name or group, and those rows keep the previous OrderIndex. A row it writes gets the index in the full list. An existing instance updates only its own rows. It does not re-read the tool. A later change to the tool bag does not change the instance. A Developer change cascades to ToolBags only. Existing instances are not updated and go stale. A new instance copies the current bag at create time. A missing column fails.
 
 - InstanceId TEXT NOT NULL
 - Label TEXT NOT NULL
@@ -223,9 +223,11 @@ Future. No code creates, reads, or writes this table. Live values. A template ch
 
 # App catalog
 
-The app catalog sqlite is catalog.sqlite under %LocalAppData%\PlanRabbit. It is not the job sqlite. Catalog, tool, and instance property methods receive their target as a parameter.
+The app catalog sqlite is catalog.sqlite under %LocalAppData%\PlanRabbit. It is not the job sqlite. Catalog, tool, and instance property methods receive their target as a parameter. PropertyKey, Definition, Preference, Store, ToolTemplate, ProjectTemplate, and ProjectTemplatePrice have no CREATE in code. Open checks their columns only.
 
 ## PropertyKey
+
+No code creates this table. Open checks the columns.
 
 - Key TEXT NOT NULL PRIMARY KEY
 - Label TEXT NOT NULL
@@ -234,7 +236,7 @@ The app catalog sqlite is catalog.sqlite under %LocalAppData%\PlanRabbit. It is 
 
 ## Definition
 
-Unused. No caller reads or writes a row. Open requires the table.
+Unused. No caller reads or writes a row. Open requires the table. No code creates this table.
 
 - Key TEXT NOT NULL
 - Kind TEXT NOT NULL
@@ -265,7 +267,7 @@ Unused. No caller creates, reads, or writes this table. Open does not require it
 
 ## Preference
 
-Read throws when the key has no row. Write inserts a row when the key is absent and replaces the value when the key is present.
+No code creates this table. Open checks the columns. Read throws when the key has no row. Write inserts a row when the key is absent and replaces the value when the key is present.
 
 - Key TEXT NOT NULL PRIMARY KEY
 - Value TEXT NOT NULL
@@ -287,7 +289,7 @@ The Developer tab is always available.
 
 ## Store
 
-The store list. The %LocalAppData%\PlanRabbit\Jobs row is inserted when it is missing. IsDefault is 1 only on that row. That row cannot be removed. A cloud-sync path is refused.
+The store list. No code creates this table. Open checks the columns. A missing %LocalAppData%\PlanRabbit\Jobs row throws "Store is missing." It is not inserted. IsDefault is 1 only on that row. That row cannot be removed. A cloud-sync path is refused.
 
 - Path TEXT NOT NULL PRIMARY KEY
 - IsDefault INTEGER NOT NULL
@@ -295,7 +297,7 @@ The store list. The %LocalAppData%\PlanRabbit\Jobs row is inserted when it is mi
 
 ## ToolTemplate
 
-One default per kind. A custom tool is a named copy. Kind is fixed at copy. Area and count defaults stay later.
+One default per kind. A custom tool is a named copy. Kind is fixed at copy. Area and count defaults stay later. No code creates this table. Open checks the columns. SourceId is written and mapped and is unused for decisions.
 
 - Id TEXT NOT NULL PRIMARY KEY
 - Kind TEXT NOT NULL
@@ -334,9 +336,9 @@ Templates sub-tabs. Id stays the same for the life of the tab. IsDefaults is 1 o
 - Name TEXT NOT NULL
 - IsDefaults INTEGER NOT NULL
 - SortOrder INTEGER NOT NULL
-- Exclude INTEGER NOT NULL
+- Exclude INTEGER NOT NULL DEFAULT 0
 
-Exclude is 1 when the tab is omitted from the custom-tool ComboBox. Any other value means the tab is listed. Exclude is in the CREATE and defaults to 0. A missing Exclude column fails. The Defaults tab is omitted from that ComboBox either way.
+Exclude is 1 when the tab is omitted from the custom-tool ComboBox. Any other value means the tab is listed. Exclude is created with DEFAULT 0. A missing Exclude column fails. The Defaults tab is omitted from that ComboBox either way.
 
 The Defaults tab is inserted when no IsDefaults row exists. Id is defaults. Name is Defaults. IsDefaults is 1. SortOrder is 0. Exclude is 0.
 
@@ -356,14 +358,14 @@ The factory Linear tool is placed on the Defaults tab when that ToolId is missin
 
 ## ProjectTemplate
 
-Header values. New Job copies them once into the job. Save pushes missing keys only. Existing job values are not overwritten. No key is deleted. No live push. An empty template is allowed.
+Header values. New Job copies them once into the job. Save pushes missing keys only. Existing job values are not overwritten. No key is deleted. No live push. An empty template is allowed. No code creates this table. Open checks the columns.
 
 - Key TEXT NOT NULL PRIMARY KEY
 - Value TEXT NOT NULL
 
 ## ProjectTemplatePrice
 
-Unit prices. New Job copies them once into JobPrice. Save pushes missing keys only. Existing job values are not overwritten. No key is deleted. No live push.
+Unit prices. New Job copies them once into JobPrice. Save pushes missing keys only. Existing job values are not overwritten. No key is deleted. No live push. No code creates this table. Open checks the columns.
 
 - Key TEXT NOT NULL PRIMARY KEY
 - Value TEXT NOT NULL
@@ -389,7 +391,7 @@ The push reads Item.Id and Item.TemplateId. It writes ItemBag.ItemId, ItemBag.Pr
 
 The default property set. Group and Label are the key. AdvancedGroup is the Advanced grid group. A seeded _Item row stores Item. A seeded _Takeoff Item, _Line, _Linear, _Area, or _Count row stores Takeoff Data. A seeded _Assembly or _Part row stores Estimating. A seeded _Job row stores Job. A missing column fails. The common stored columns are Name/Label, Formula, Input Units, Output Units, Lock, Lightbulb, and AdvancedGroup. Name/Label is Label. Input Units is InputUnits. Output Units is Units. Lock is Locked. Lightbulb is Input. Group is stored only on DefaultProperty. Result is computed and is not stored.
 
-When the table has no rows, every row is replaced from artifacts/default-properties.csv. The same label may appear in more than one group. The system primitives !LinearTotal, !PointCount, and !SegmentCount are in group _Takeoff Item. Their ValueType is Number. Input is 0. Locked is 1. Formula and Units are empty. AdvancedGroup is Takeoff Data. The takeoff engine hardcodes those three labels and does not read them from DefaultProperty. A seeded primitive row is stored and is read-only in the Developer grid. Other seeded ValueTypes are Number for Qty, Cost, Markup, Price, Area, Length, and Count fields, and Text otherwise. Formula, Unit, Units, InputUnits, InputCondition, and FormPlacement are empty on a seeded row. Unit, InputCondition, and FormPlacement are intentionally unused. No screen reads or edits them. Copying a tool bag copies those empty values. GeometryBag does not store them. Formula text names labels. Type selects which groups a new instance or a new custom tool copies. Linear receives _Item, _Takeoff Item, _Line, and _Linear. Area receives _Item, _Takeoff Item, and _Area. Count receives _Item, _Takeoff Item, and _Count. Segment receives _Item, _Takeoff Item, _Line, and _Segment. Assembly receives _Item and _Assembly. Part receives _Item and _Part. Job receives _Job. Item receives _Item. A type outside that map receives no rows. A new instance of the default tool copies the rows in its Type's groups once into GeometryBag, including OrderIndex, and skips those three labels. The Developer tab is always available. It shows the rows grouped by Group. A Developer change cascades to ToolBags only. Existing instances are not updated and go stale. A new instance copies the current bag at create time. The Developer grid Group cell is a dropdown of the known groups; free-text group names are not allowed.
+When the table has no rows, every row is replaced from artifacts/default-properties.csv. The same label may appear in more than one group. The system primitives !LinearTotal, !PointCount, and !SegmentCount are in group _Takeoff Item. Their ValueType is Number. Input is 0. Locked is 1. Formula and Units are empty. AdvancedGroup is Takeoff Data. The takeoff engine hardcodes those three labels and does not read them from DefaultProperty. A seeded primitive row is stored and is read-only in the Developer grid. Other seeded ValueTypes are Number for Qty, Cost, Markup, Price, Area, Length, and Count fields, and Text otherwise. Formula, Unit, Units, InputUnits, InputCondition, and FormPlacement are empty on a seeded row. Unit, InputCondition, and FormPlacement are intentionally unused. No screen reads or edits them. Copying a tool bag copies those empty values. GeometryBag does not store them. Formula text names labels. Type selects which groups a new instance or a new custom tool copies. Linear receives _Item, _Takeoff Item, _Line, and _Linear. Area receives _Item, _Takeoff Item, and _Area. Count receives _Item, _Takeoff Item, and _Count. Segment receives _Item, _Takeoff Item, _Line, and _Segment. Assembly receives _Item and _Assembly. Part receives _Item and _Part. Job receives _Job. Item receives _Item. A type outside that map receives no rows. A new instance of the default tool copies the rows in its Type's groups once into GeometryBag, including OrderIndex, and skips those three labels. The DefaultProperty read sorts _Item, _Takeoff Item, _Line, _Linear, _Area, _Count, _Assembly, _Part, and _Job, then every other group. That sort omits _Segment. The Developer tab is always available. It shows the rows grouped by Group. A Developer change cascades to ToolBags only. Existing instances are not updated and go stale. A new instance copies the current bag at create time. The Developer grid Group cell is a dropdown of the known groups; free-text group names are not allowed.
 
 - Group TEXT NOT NULL
 - Label TEXT NOT NULL
