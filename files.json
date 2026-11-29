@@ -1,13 +1,12 @@
 {
   "summary": {
-    "generated": "2026-11-29T19:30:19Z",
-    "totalFiles": 295,
-    "totalLines": 40357,
+    "generated": "2026-11-29T19:42:15Z",
+    "totalFiles": 296,
+    "totalLines": 40366,
     "concernsOver1": [
       "src/Workbench.Data/JobStore.Open.cs",
       "src/Workbench.Data/PageStore.Rename.cs",
-      "src/Workbench.Editor/MainWindow.PageTree.Select.cs",
-      "src/Workbench.Editor/MainWindow.Properties.cs"
+      "src/Workbench.Editor/MainWindow.PageTree.Select.cs"
     ],
     "largeFiles": [
       "src/Workbench.Editor/Properties/FormFields.Chrome.cs (977)",
@@ -22,7 +21,7 @@
       "GeometryStore": 12,
       "Ingest": 8,
       "JobStore": 7,
-      "MainWindow": 46,
+      "MainWindow": 47,
       "MainWindow;SheetView": 2,
       "PageStore": 5,
       "SheetView": 84,
@@ -1372,12 +1371,21 @@
       "partial": "MainWindow"
     },
     {
-      "path": "src/Workbench.Editor/MainWindow.Properties.cs",
-      "lines": 538,
-      "size": 15558,
-      "owns": "Properties",
-      "job": "Shows and hides Advanced and Form builder and restores the previous ribbon tab",
-      "concerns": 2,
+      "path": "src/Workbench.Editor/MainWindow.Properties.Layout.cs",
+      "lines": 344,
+      "size": 9538,
+      "owns": "Remembering the form layout",
+      "job": "",
+      "concerns": 1,
+      "partial": "MainWindow"
+    },
+    {
+      "path": "src/Workbench.Editor/MainWindow.Properties.Ribbon.cs",
+      "lines": 203,
+      "size": 6174,
+      "owns": "Ribbon show and hide",
+      "job": "",
+      "concerns": 1,
       "partial": "MainWindow"
     },
     {
