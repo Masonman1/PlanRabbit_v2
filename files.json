@@ -1,8 +1,8 @@
 {
   "summary": {
-    "generated": "2026-11-29T18:31:23Z",
-    "totalFiles": 287,
-    "totalLines": 40304,
+    "generated": "2026-11-29T18:46:33Z",
+    "totalFiles": 290,
+    "totalLines": 40332,
     "concernsOver1": [
       "src/Workbench.Data/JobStore.Open.cs",
       "src/Workbench.Data/PageStore.Rename.cs",
@@ -12,9 +12,9 @@
     "largeFiles": [
       "src/Workbench.Editor/Properties/FormFields.Chrome.cs (977)",
       "src/Workbench.Editor/Properties/FormulaMath.cs (969)",
-      "src/Workbench.Editor/MainWindow.Templates.cs (961)",
       "src/Workbench.Data/AppCatalog.Property.cs (765)",
-      "src/Workbench.Editor/Tree/SlotTreeView.Drag.cs (742)"
+      "src/Workbench.Editor/Tree/SlotTreeView.Drag.cs (742)",
+      "src/Workbench.Editor/Properties/PropertyGrid.cs (687)"
     ],
     "partialGroups": {
       "": 113,
@@ -22,7 +22,7 @@
       "GeometryStore": 10,
       "Ingest": 8,
       "JobStore": 7,
-      "MainWindow": 43,
+      "MainWindow": 46,
       "MainWindow;SheetView": 2,
       "PageStore": 5,
       "SheetView": 84,
@@ -1399,10 +1399,37 @@
       "partial": "MainWindow"
     },
     {
-      "path": "src/Workbench.Editor/MainWindow.Templates.cs",
-      "lines": 961,
-      "size": 26597,
-      "owns": "Templates workspace",
+      "path": "src/Workbench.Editor/MainWindow.Templates.Form.cs",
+      "lines": 220,
+      "size": 6087,
+      "owns": "Tool form edit",
+      "job": "",
+      "concerns": 1,
+      "partial": "MainWindow"
+    },
+    {
+      "path": "src/Workbench.Editor/MainWindow.Templates.Menu.cs",
+      "lines": 313,
+      "size": 8783,
+      "owns": "Context menu and slot delete",
+      "job": "",
+      "concerns": 1,
+      "partial": "MainWindow"
+    },
+    {
+      "path": "src/Workbench.Editor/MainWindow.Templates.Tabs.cs",
+      "lines": 361,
+      "size": 9503,
+      "owns": "Tab chrome and saving it",
+      "job": "",
+      "concerns": 1,
+      "partial": "MainWindow"
+    },
+    {
+      "path": "src/Workbench.Editor/MainWindow.Templates.Tree.cs",
+      "lines": 95,
+      "size": 2755,
+      "owns": "Tree fill",
       "job": "",
       "concerns": 1,
       "partial": "MainWindow"
