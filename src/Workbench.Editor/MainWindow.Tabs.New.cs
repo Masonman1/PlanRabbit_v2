@@ -18,7 +18,6 @@ public partial class MainWindow
         tab.Place = "";
         tab.Frame = null;
         LastPage.SetShown("");
-        _pageTreePlace = "";
         StampSheetPlaces();
         ReloadInstanceLists();
     }

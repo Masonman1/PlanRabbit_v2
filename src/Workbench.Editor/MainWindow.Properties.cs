@@ -222,43 +222,6 @@ public partial class MainWindow
         return _formShown.Contains(key);
     }
 
-    internal IReadOnlyList<PropertyKey> FormSurface(IReadOnlyList<PropertyKey> keys)
-    {
-        var shown = new List<PropertyKey>();
-        var seen = new HashSet<string>(StringComparer.Ordinal);
-        if (!_formLaidOut)
-        {
-            foreach (var key in keys)
-            {
-                if (key is null || string.IsNullOrEmpty(key.Key) || !IsScaffoldKey(key.Key) || !seen.Add(key.Key))
-                    continue;
-
-                shown.Add(key);
-            }
-
-            return shown;
-        }
-
-        var byKey = new Dictionary<string, PropertyKey>(StringComparer.Ordinal);
-        foreach (var key in keys)
-        {
-            if (key is null || string.IsNullOrEmpty(key.Key))
-                continue;
-
-            byKey[key.Key] = key;
-        }
-
-        foreach (var name in _formOrder)
-        {
-            if (!_formShown.Contains(name) || !byKey.TryGetValue(name, out var row) || !seen.Add(row.Key))
-                continue;
-
-            shown.Add(row);
-        }
-
-        return shown;
-    }
-
     internal static bool IsScaffoldKey(string key)
     {
         return string.Equals(key, AppCatalog.ScaffoldName, StringComparison.Ordinal)

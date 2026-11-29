@@ -30,43 +30,6 @@ public partial class JobStore
         InsertMissing(jobPath, template);
     }
 
-    internal void PushMissing()
-    {
-        var template = _catalog.LoadTemplate();
-        if (template.Values.Count == 0 && template.Prices.Count == 0)
-            return;
-
-        foreach (var store in new AppStore(_catalog).List())
-        {
-            if (string.IsNullOrWhiteSpace(store.Path) || !Directory.Exists(store.Path))
-                continue;
-
-            IEnumerable<string> children;
-            try
-            {
-                children = Directory.EnumerateDirectories(store.Path, "*", SearchOption.TopDirectoryOnly).ToList();
-            }
-            catch (Exception error) when (error is IOException or UnauthorizedAccessException)
-            {
-                continue;
-            }
-
-            foreach (var jobPath in children)
-            {
-                if (!CanOpen(jobPath))
-                    continue;
-
-                try
-                {
-                    InsertMissing(jobPath, template);
-                }
-                catch (Exception error) when (error is SqliteException or IOException or UnauthorizedAccessException)
-                {
-                }
-            }
-        }
-    }
-
     internal static bool CanOpen(string jobPath)
     {
         return File.Exists(Path.Combine(jobPath, "project.sqlite"))

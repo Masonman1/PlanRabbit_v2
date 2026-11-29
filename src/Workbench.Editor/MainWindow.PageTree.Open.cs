@@ -6,8 +6,6 @@ namespace Workbench.Editor;
 
 public partial class MainWindow
 {
-    private string _pageTreePlace = "";
-
     private void PageTreeSelected(object sender, RoutedPropertyChangedEventArgs<object> e)
     {
         if (_pageTreeFilling || _pageTreeHoldOpen)
@@ -68,7 +66,6 @@ public partial class MainWindow
         if (place is null)
             return;
 
-        _pageTreePlace = place;
         ShowPageOnActiveTab(page.Id, page.Name, fullPath, place);
     }
 }

@@ -195,7 +195,6 @@ public partial class MainWindow
 
     internal void ClearShownPage()
     {
-        _pageTreePlace = "";
         CloseAllSheetTabs(true);
         Sheet.DropPageFiles();
     }

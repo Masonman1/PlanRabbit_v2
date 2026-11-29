@@ -13,15 +13,6 @@ public partial class MainWindow
 
     public GeometryDraft Draft { get; private set; } = new();
 
-    public void ToolArm()
-    {
-        if (!PageHasScale())
-            return;
-
-        ArmedToolId = LinearToolId;
-        Draft = new GeometryDraft();
-    }
-
     private bool PageHasScale()
     {
         var pageId = Sheet.ScalePageId();

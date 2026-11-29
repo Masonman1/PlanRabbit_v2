@@ -35,8 +35,6 @@ internal static class FormOpener
 
     internal static bool IsOpen => _open;
 
-    internal static bool HasBag => _values is not null;
-
     internal static FormBagKind Kind => _kind;
 
     internal static string ToolId => _toolId;
@@ -128,14 +126,6 @@ internal static class FormOpener
 
         if (_values is not null && !_values.ContainsKey(key.Key))
             _values[key.Key] = "";
-    }
-
-    internal static void Put(string key, string value)
-    {
-        if (_values is null || string.IsNullOrEmpty(key))
-            return;
-
-        _values[key] = value ?? "";
     }
 
     internal static void Drop(string key)

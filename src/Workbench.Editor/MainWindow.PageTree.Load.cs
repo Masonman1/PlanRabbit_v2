@@ -64,7 +64,6 @@ public partial class MainWindow
         _pageVisible.Clear();
         PageTree.ItemsSource = null;
         _pageTreeFilling = false;
-        _pageTreePlace = "";
         ReloadInstanceLists();
     }
 

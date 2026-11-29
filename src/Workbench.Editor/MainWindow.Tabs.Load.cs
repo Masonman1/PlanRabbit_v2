@@ -57,7 +57,6 @@ public partial class MainWindow
         SheetHost?.UpdateLayout();
         tab.View.FitRaster();
         LastPage.SetShown(pageId);
-        _pageTreePlace = place;
         StampSheetPlaces();
         ReloadInstanceLists();
     }

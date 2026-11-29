@@ -9,11 +9,6 @@ public partial class SheetView
 {
     private Window? _finishKeyWindow;
 
-    public void GeometryFinishClick(GeometryInstance instance, string pageId, double? pageScale)
-    {
-        Stop();
-    }
-
     private void AttachFinishInput()
     {
         PreviewMouseLeftButtonDown += OnFinishMouse;

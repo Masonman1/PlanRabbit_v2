@@ -50,11 +50,6 @@ public partial class SheetView
             host.NextFinish = null;
     }
 
-    public void PlacePoint(double x, double y)
-    {
-        Draft.Points.Add(new GeometryPoint(x, y));
-    }
-
     public void Stop()
     {
         if (State() == RecordingState.Recording
@@ -123,7 +118,6 @@ public partial class SheetView
 
         Draft.Points.Clear();
         Draft.RubberBandEnd = null;
-        _openBox = null;
         _arcPhase = 0;
         _arcStartIndex = -1;
         _arcEnds.Clear();
@@ -144,7 +138,6 @@ public partial class SheetView
             host.ToolDisarm();
         }
 
-        _openBox = null;
         Draft = new GeometryDraft();
         BindRecordDraft();
         GeometrySelectClear(false, false);

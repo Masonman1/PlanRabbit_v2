@@ -22,11 +22,6 @@ public static class LastPage
         new JobStore().WriteState(key, value);
     }
 
-    public static string? Read(string key)
-    {
-        return new JobStore().ReadState(key);
-    }
-
     public static void Show(Window window, long number, string name)
     {
         window.Title = Title(number, name);

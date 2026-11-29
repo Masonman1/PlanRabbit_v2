@@ -347,31 +347,6 @@ public partial class GeometryStore
         return written;
     }
 
-    public IReadOnlyDictionary<string, string> ReadBagResults(string instanceId)
-    {
-        var map = new Dictionary<string, string>(StringComparer.Ordinal);
-        if (string.IsNullOrEmpty(instanceId))
-            return map;
-
-        using var connection = Open();
-        var rows = connection.Query<BagResult>(
-            """
-            SELECT Label, Result
-            FROM GeometryBag
-            WHERE InstanceId = @InstanceId
-            """,
-            new { InstanceId = instanceId });
-        foreach (var row in rows)
-        {
-            if (string.IsNullOrEmpty(row.Label))
-                continue;
-
-            map[row.Label] = row.Result ?? "";
-        }
-
-        return map;
-    }
-
     public void WriteInstanceBag(string instanceId, IReadOnlyDictionary<string, string> values)
     {
         if (string.IsNullOrEmpty(instanceId) || values is null)
@@ -456,13 +431,6 @@ public partial class GeometryStore
         public string? AdvancedGroup { get; set; }
 
         public long OrderIndex { get; set; }
-    }
-
-    private sealed class BagResult
-    {
-        public string? Label { get; set; }
-
-        public string? Result { get; set; }
     }
 
     private static readonly string[] SystemPrimitives =

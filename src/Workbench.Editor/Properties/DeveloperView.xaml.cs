@@ -359,18 +359,6 @@ public partial class DeveloperView : UserControl
             || string.Equals(name, "!SegmentCount", StringComparison.Ordinal);
     }
 
-    private void AddLayerPropertyClick(object sender, RoutedEventArgs e)
-    {
-    }
-
-    private void DeleteLayerPropertyClick(object sender, RoutedEventArgs e)
-    {
-    }
-
-    private void ImportLayerPropertiesClick(object sender, RoutedEventArgs e)
-    {
-    }
-
     private sealed class DeveloperRow : IComputedRow, INotifyPropertyChanged
     {
         private string _group = "";

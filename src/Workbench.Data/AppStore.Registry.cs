@@ -55,29 +55,6 @@ public partial class AppStore
             new { Path = canonical, SortOrder = sortOrder });
     }
 
-    public void Remove(string path)
-    {
-        if (string.IsNullOrWhiteSpace(path))
-            return;
-
-        using var connection = _catalog.Open();
-        if (SamePath(path, DefaultPath()))
-            throw new ArgumentException("Default store cannot be removed.");
-
-        var rows = connection.Query<Store>(
-            "SELECT Path, IsDefault, SortOrder FROM Store").ToList();
-        var match = rows.FirstOrDefault(row => SamePath(row.Path, path));
-        if (match is null)
-            return;
-
-        if (match.IsDefault != 0)
-            throw new ArgumentException("Default store cannot be removed.");
-
-        connection.Execute(
-            "DELETE FROM Store WHERE Path = @Path",
-            new { Path = match.Path });
-    }
-
     public string ReadLastStore()
     {
         var value = new AppPreference(_catalog).Read(AppPreference.LastStoreKey).Value;

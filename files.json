@@ -1,8 +1,8 @@
 {
   "summary": {
-    "generated": "2026-11-29T04:32:31Z",
-    "totalFiles": 292,
-    "totalLines": 41268,
+    "generated": "2026-11-29T05:35:27Z",
+    "totalFiles": 285,
+    "totalLines": 40318,
     "concernsOver1": [
       "src/Workbench.Data/JobStore.Open.cs",
       "src/Workbench.Data/PageStore.Rename.cs",
@@ -17,8 +17,8 @@
       "src/Workbench.Data/AppCatalog.Property.cs (731)"
     ],
     "partialGroups": {
-      "": 116,
-      "AppCatalog": 11,
+      "": 111,
+      "AppCatalog": 9,
       "GeometryStore": 10,
       "Ingest": 8,
       "JobStore": 7,
@@ -31,15 +31,6 @@
   },
   "files": [
     {
-      "path": "src/Workbench.Data/AppCatalog.Categories.cs",
-      "lines": 647,
-      "size": 20237,
-      "owns": "Property categories",
-      "job": "",
-      "concerns": 1,
-      "partial": "AppCatalog"
-    },
-    {
       "path": "src/Workbench.Data/AppCatalog.CopyLinear.cs",
       "lines": 38,
       "size": 1164,
@@ -49,18 +40,9 @@
       "partial": "AppCatalog"
     },
     {
-      "path": "src/Workbench.Data/AppCatalog.Items.cs",
-      "lines": 5,
-      "size": 63,
-      "owns": "",
-      "job": "ItemTemplate and ItemTemplateBag; a change pushes to every live Item with that TemplateId",
-      "concerns": 0,
-      "partial": "AppCatalog"
-    },
-    {
       "path": "src/Workbench.Data/AppCatalog.Keys.cs",
-      "lines": 57,
-      "size": 1644,
+      "lines": 15,
+      "size": 371,
       "owns": "PropertyKey",
       "job": "PropertyKey and Definition tables live in the app catalog; definitions are looked up not copied",
       "concerns": 1,
@@ -158,20 +140,11 @@
     },
     {
       "path": "src/Workbench.Data/AppStore.Registry.cs",
-      "lines": 123,
-      "size": 3909,
+      "lines": 100,
+      "size": 3157,
       "owns": "Store",
       "job": "Store list and last store live in the app catalog; Documents store is default and cannot be removed; cloud-sync paths are refused",
       "concerns": 1,
-      "partial": ""
-    },
-    {
-      "path": "src/Workbench.Data/Assembly.Write.cs",
-      "lines": 5,
-      "size": 61,
-      "owns": "",
-      "job": "Assembly is a child of GeometryInstance and owns AssemblyBag; bag is copied once",
-      "concerns": 0,
       "partial": ""
     },
     {
@@ -266,8 +239,8 @@
     },
     {
       "path": "src/Workbench.Data/GeometryStore.WriteInstance.cs",
-      "lines": 485,
-      "size": 14818,
+      "lines": 453,
+      "size": 13974,
       "owns": "",
       "job": "",
       "concerns": 1,
@@ -355,15 +328,6 @@
       "partial": "Ingest"
     },
     {
-      "path": "src/Workbench.Data/Item.Write.cs",
-      "lines": 5,
-      "size": 57,
-      "owns": "",
-      "job": "Item is a child of Assembly; TemplateId points at ItemTemplate; ItemBag holds live values",
-      "concerns": 0,
-      "partial": ""
-    },
-    {
       "path": "src/Workbench.Data/JobFolder.Ensure.cs",
       "lines": 100,
       "size": 3298,
@@ -446,8 +410,8 @@
     },
     {
       "path": "src/Workbench.Data/JobStore.WriteBag.cs",
-      "lines": 122,
-      "size": 3525,
+      "lines": 85,
+      "size": 2385,
       "owns": "JobBag",
       "job": "New Job copies the project template bag once",
       "concerns": 1,
@@ -670,36 +634,9 @@
       "partial": ""
     },
     {
-      "path": "src/Workbench.Editor/Catalog/AddProperty.cs",
-      "lines": 5,
-      "size": 65,
-      "owns": "",
-      "job": "Add property asks for key label type and unit; writes PropertyKey and that tool bag only",
-      "concerns": 0,
-      "partial": ""
-    },
-    {
-      "path": "src/Workbench.Editor/Catalog/CopyTool.cs",
-      "lines": 5,
-      "size": 62,
-      "owns": "",
-      "job": "Copy on a default tool asks for a name and copies kind and ToolBag; kind is fixed",
-      "concerns": 0,
-      "partial": ""
-    },
-    {
-      "path": "src/Workbench.Editor/Catalog/SaveDefaultTool.cs",
-      "lines": 16,
-      "size": 469,
-      "owns": "ToolTemplate",
-      "job": "Save on a default tool pushes only missing keys to custom tools of the same kind; formula save writes Definition and does not push to instances",
-      "concerns": 1,
-      "partial": ""
-    },
-    {
       "path": "src/Workbench.Editor/Guide/SheetView.GeometryGuide.cs",
-      "lines": 160,
-      "size": 4760,
+      "lines": 155,
+      "size": 4670,
       "owns": "GeometrySection",
       "job": "Guidelines arm after a 400 ms dwell on a vertex while recording and Snap is on",
       "concerns": 1,
@@ -1004,8 +941,8 @@
     },
     {
       "path": "src/Workbench.Editor/Job/LastPage.cs",
-      "lines": 80,
-      "size": 1829,
+      "lines": 75,
+      "size": 1727,
       "owns": "ShownPage",
       "job": "Owns ShownPage",
       "concerns": 1,
@@ -1148,8 +1085,8 @@
     },
     {
       "path": "src/Workbench.Editor/List/ListArmInstance.cs",
-      "lines": 38,
-      "size": 962,
+      "lines": 17,
+      "size": 410,
       "owns": "GeometryDraft",
       "job": "While Linear is armed a list-row click sets the next finish to that instance",
       "concerns": 1,
@@ -1292,8 +1229,8 @@
     },
     {
       "path": "src/Workbench.Editor/MainWindow.PageTree.Load.cs",
-      "lines": 187,
-      "size": 5284,
+      "lines": 186,
+      "size": 5255,
       "owns": "Page tree load",
       "job": "",
       "concerns": 1,
@@ -1319,8 +1256,8 @@
     },
     {
       "path": "src/Workbench.Editor/MainWindow.PageTree.Open.cs",
-      "lines": 74,
-      "size": 1858,
+      "lines": 71,
+      "size": 1785,
       "owns": "Page open",
       "job": "",
       "concerns": 1,
@@ -1364,8 +1301,8 @@
     },
     {
       "path": "src/Workbench.Editor/MainWindow.PageTree.Select.cs",
-      "lines": 301,
-      "size": 7891,
+      "lines": 300,
+      "size": 7862,
       "owns": "",
       "job": "",
       "concerns": 2,
@@ -1373,8 +1310,8 @@
     },
     {
       "path": "src/Workbench.Editor/MainWindow.PageTree.TabView.cs",
-      "lines": 326,
-      "size": 9242,
+      "lines": 324,
+      "size": 9157,
       "owns": "",
       "job": "",
       "concerns": 1,
@@ -1391,8 +1328,8 @@
     },
     {
       "path": "src/Workbench.Editor/MainWindow.Properties.cs",
-      "lines": 575,
-      "size": 16589,
+      "lines": 538,
+      "size": 15558,
       "owns": "Properties",
       "job": "Shows and hides Advanced and Form builder and restores the previous ribbon tab",
       "concerns": 2,
@@ -1427,8 +1364,8 @@
     },
     {
       "path": "src/Workbench.Editor/MainWindow.Tabs.Load.cs",
-      "lines": 183,
-      "size": 5285,
+      "lines": 182,
+      "size": 5253,
       "owns": "",
       "job": "Page show loads the raw 8-bit palette sidecar beside the TIFF.",
       "concerns": 1,
@@ -1436,8 +1373,8 @@
     },
     {
       "path": "src/Workbench.Editor/MainWindow.Tabs.New.cs",
-      "lines": 39,
-      "size": 969,
+      "lines": 38,
+      "size": 940,
       "owns": "",
       "job": "",
       "concerns": 1,
@@ -1454,8 +1391,8 @@
     },
     {
       "path": "src/Workbench.Editor/MainWindow.Tabs.cs",
-      "lines": 447,
-      "size": 11917,
+      "lines": 442,
+      "size": 11727,
       "owns": "",
       "job": "",
       "concerns": 1,
@@ -1949,8 +1886,8 @@
     },
     {
       "path": "src/Workbench.Editor/Properties/DeveloperView.xaml",
-      "lines": 66,
-      "size": 3555,
+      "lines": 63,
+      "size": 3397,
       "owns": "Developer",
       "job": "",
       "concerns": 1,
@@ -1958,8 +1895,8 @@
     },
     {
       "path": "src/Workbench.Editor/Properties/DeveloperView.xaml.cs",
-      "lines": 459,
-      "size": 13279,
+      "lines": 447,
+      "size": 13013,
       "owns": "Developer",
       "job": "Lists the eight property layers",
       "concerns": 1,
@@ -2057,8 +1994,8 @@
     },
     {
       "path": "src/Workbench.Editor/Properties/FormOpener.cs",
-      "lines": 194,
-      "size": 5039,
+      "lines": 184,
+      "size": 4799,
       "owns": "Form open",
       "job": "",
       "concerns": 1,
@@ -2093,8 +2030,8 @@
     },
     {
       "path": "src/Workbench.Editor/Record/SheetView.GeometryFinishClick.cs",
-      "lines": 133,
-      "size": 3654,
+      "lines": 128,
+      "size": 3528,
       "owns": "GeometryStore.WriteSection",
       "job": "Double-click or Enter finishes the draft and writes one section",
       "concerns": 1,
@@ -2174,8 +2111,8 @@
     },
     {
       "path": "src/Workbench.Editor/Record/SheetView.RecordingState.cs",
-      "lines": 153,
-      "size": 3784,
+      "lines": 146,
+      "size": 3623,
       "owns": "RecordingState",
       "job": "",
       "concerns": 1,
@@ -2525,8 +2462,8 @@
     },
     {
       "path": "src/Workbench.Editor/Tool/MainWindow.ToolArm.cs",
-      "lines": 43,
-      "size": 943,
+      "lines": 34,
+      "size": 781,
       "owns": "GeometryDraft",
       "job": "Linear tool arm sets the armed tool and starts a new draft",
       "concerns": 1,

@@ -13,14 +13,11 @@
         </Grid.RowDefinitions>
         <StackPanel Orientation="Horizontal">
             <Button Margin="8,8,0,8"
-                    Content="Add"
-                    Click="AddLayerPropertyClick" />
+                    Content="Add" />
             <Button Margin="8"
-                    Content="Delete"
-                    Click="DeleteLayerPropertyClick" />
+                    Content="Delete" />
             <Button Margin="8"
-                    Content="Import"
-                    Click="ImportLayerPropertiesClick" />
+                    Content="Import" />
         </StackPanel>
         <local:PropertyGrid x:Name="DeveloperGrid"
                             Grid.Row="1"

@@ -110,12 +110,10 @@ public partial class MainWindow
             if (shown is null)
             {
                 LastPage.SetShown("");
-                _pageTreePlace = "";
                 return;
             }
 
             LastPage.SetShown(shown.PageId ?? "");
-            _pageTreePlace = shown.Place ?? "";
             var folders = shown.ExpandedFolders;
             Dispatcher.BeginInvoke(
                 new Action(() => ApplyActiveFolders(folders)),

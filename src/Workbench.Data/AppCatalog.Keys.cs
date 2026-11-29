@@ -12,46 +12,4 @@ public partial class AppCatalog
             "SELECT Key, Label, ValueType, Unit FROM PropertyKey ORDER BY Key");
         return rows.ToList();
     }
-
-    public IReadOnlyList<Definition> LoadDefinitions()
-    {
-        using var connection = Open();
-        var rows = connection.Query<Definition>(
-            "SELECT Key, Kind, Expression FROM Definition ORDER BY Key, Kind");
-        return rows.ToList();
-    }
-
-    public void SaveDefinition(Definition definition)
-    {
-        if (!IsDefinitionKind(definition.Kind))
-            throw new ArgumentException("Kind is linear, area, count, or all.");
-
-        using var connection = Open();
-        var count = connection.ExecuteScalar<long>(
-            "SELECT COUNT(*) FROM Definition WHERE Key = @Key AND Kind = @Kind",
-            definition);
-        if (count == 0)
-        {
-            connection.Execute(
-                """
-                INSERT INTO Definition (Key, Kind, Expression)
-                VALUES (@Key, @Kind, @Expression)
-                """,
-                definition);
-            return;
-        }
-
-        connection.Execute(
-            """
-            UPDATE Definition
-            SET Expression = @Expression
-            WHERE Key = @Key AND Kind = @Kind
-            """,
-            definition);
-    }
-
-    private static bool IsDefinitionKind(string kind)
-    {
-        return kind is "linear" or "area" or "count" or "all";
-    }
 }

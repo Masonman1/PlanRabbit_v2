@@ -16,8 +16,6 @@ public partial class SheetView
     private Window? _guideEscapeWindow;
     private KeyEventHandler? _guideEscapeHandler;
 
-    private GeometrySection? _openBox;
-
     public List<GeometryPoint> Guidelines { get; } = new();
 
     public void GeometryGuide(double x, double y, long timeMs)
@@ -133,7 +131,6 @@ public partial class SheetView
 
     private void ExpandOpenBox(double x, double y)
     {
-        _openBox = null;
         if (DraftKind != BoxKind || Draft.Points.Count < 1)
             return;
 
@@ -142,8 +139,6 @@ public partial class SheetView
         var box = new GeometrySection();
         if (!WriteBox(box, first, opposite))
             return;
-
-        _openBox = box;
     }
 
     private bool DraftGuideThrough(int index)
