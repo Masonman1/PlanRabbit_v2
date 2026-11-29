@@ -1,4 +1,4 @@
-Last completed: Split AppCatalog.Property.cs so each new file holds one concern. No behavior change.
+Last completed: Split GeometryStore.WriteInstance.cs so each new file holds one concern. No behavior change.
 Next allowed: wait for Jim
-Files: src/Workbench.Data/AppCatalog.Property.cs, src/Workbench.Data/AppCatalog.Property.Crud.cs, src/Workbench.Data/AppCatalog.Property.Seed.cs, src/Workbench.Data/AppCatalog.Property.Groups.cs, src/Workbench.Data/AppCatalog.Property.ToolName.cs, files.json, .ai/HANDOFF.md, .ai/STATUS.md
+Files: src/Workbench.Data/GeometryStore.WriteInstance.cs, src/Workbench.Data/GeometryStore.WriteInstance.Create.cs, src/Workbench.Data/GeometryStore.WriteInstance.Bag.cs, src/Workbench.Data/GeometryStore.WriteInstance.Results.cs, files.json, .ai/HANDOFF.md, .ai/STATUS.md
 Deviation: none

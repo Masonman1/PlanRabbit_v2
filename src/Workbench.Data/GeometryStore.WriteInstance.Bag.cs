@@ -1,84 +1,10 @@
 using Dapper;
 using Microsoft.Data.Sqlite;
-using Workbench.Domain;
 
 namespace Workbench.Data;
 
 public partial class GeometryStore
 {
-    public void WriteInstance(GeometryInstance instance, string name, string color)
-    {
-        if (instance is null || string.IsNullOrEmpty(instance.Id))
-            return;
-
-        using var connection = Open();
-        using var transaction = connection.BeginTransaction();
-        EnsureInstancePage(connection, transaction);
-
-        var instanceCount = connection.ExecuteScalar<long>(
-            "SELECT COUNT(*) FROM GeometryInstance WHERE Id = @Id",
-            new { instance.Id },
-            transaction);
-        if (instanceCount != 0)
-        {
-            transaction.Commit();
-            return;
-        }
-
-        connection.Execute(
-            """
-            INSERT INTO GeometryInstance (Id, ToolId, Type)
-            VALUES (@Id, @ToolId, @Type)
-            """,
-            new
-            {
-                instance.Id,
-                instance.ToolId,
-                instance.Type
-            },
-            transaction);
-        var catalog = new AppCatalog();
-        var custom = catalog.CustomToolBag(instance.ToolId);
-        var rows = custom
-            ? catalog.ReadToolProperties(instance.ToolId)
-            : catalog.ReadTypeProperties(instance.Type);
-
-        foreach (var row in rows)
-        {
-            if (row is null)
-                continue;
-
-            var label = row.Label ?? "";
-            if (label.Length == 0 || SystemPrimitive(label))
-                continue;
-
-            connection.Execute(
-                """
-                INSERT INTO GeometryBag (
-                    InstanceId, Label, Formula, InputUnits, Units, Locked, Input, AdvancedGroup, Result, OrderIndex)
-                VALUES (
-                    @InstanceId, @Label, @Formula, @InputUnits, @Units, @Locked, @Input, @AdvancedGroup, '', @OrderIndex)
-                """,
-                new
-                {
-                    InstanceId = instance.Id,
-                    Label = label,
-                    Formula = row.Formula ?? "",
-                    InputUnits = row.InputUnits ?? "",
-                    Units = row.Units ?? "",
-                    Locked = row.Locked ? 1 : 0,
-                    Input = row.Input,
-                    AdvancedGroup = row.AdvancedGroup ?? "",
-                    OrderIndex = row.OrderIndex
-                },
-                transaction);
-        }
-
-        UpsertBagRow(connection, transaction, instance.Id, AppCatalog.ScaffoldName, name ?? "");
-        UpsertBagRow(connection, transaction, instance.Id, AppCatalog.ScaffoldColor, color ?? "");
-        transaction.Commit();
-    }
-
     public IReadOnlyList<PropertyRecord> ReadInstanceProperties(string instanceId)
     {
         var records = new List<PropertyRecord>();
@@ -290,63 +216,6 @@ public partial class GeometryStore
         }
     }
 
-    public int WriteFormulaResults(
-        string instanceId,
-        string label,
-        string formula,
-        IReadOnlyDictionary<string, string> results)
-    {
-        if (string.IsNullOrEmpty(instanceId) || string.IsNullOrEmpty(label))
-            return 0;
-
-        using var connection = Open();
-        using var transaction = connection.BeginTransaction();
-        var written = connection.Execute(
-            """
-            UPDATE GeometryBag
-            SET Formula = @Formula
-            WHERE InstanceId = @InstanceId AND Label = @Label
-            """,
-            new
-            {
-                Formula = formula ?? "",
-                InstanceId = instanceId,
-                Label = label
-            },
-            transaction);
-        if (written == 0)
-        {
-            transaction.Rollback();
-            return 0;
-        }
-
-        if (results is not null)
-        {
-            foreach (var entry in results)
-            {
-                if (string.IsNullOrEmpty(entry.Key) || SystemPrimitive(entry.Key))
-                    continue;
-
-                connection.Execute(
-                    """
-                    UPDATE GeometryBag
-                    SET Result = @Result
-                    WHERE InstanceId = @InstanceId AND Label = @Label
-                    """,
-                    new
-                    {
-                        Result = entry.Value ?? "",
-                        InstanceId = instanceId,
-                        Label = entry.Key
-                    },
-                    transaction);
-            }
-        }
-
-        transaction.Commit();
-        return written;
-    }
-
     public void WriteInstanceBag(string instanceId, IReadOnlyDictionary<string, string> values)
     {
         if (string.IsNullOrEmpty(instanceId) || values is null)
@@ -431,23 +300,5 @@ public partial class GeometryStore
         public string? AdvancedGroup { get; set; }
 
         public long OrderIndex { get; set; }
-    }
-
-    private static readonly string[] SystemPrimitives =
-    {
-        "!LinearTotal",
-        "!PointCount",
-        "!SegmentCount"
-    };
-
-    private static bool SystemPrimitive(string label)
-    {
-        foreach (var name in SystemPrimitives)
-        {
-            if (string.Equals(name, label, StringComparison.Ordinal))
-                return true;
-        }
-
-        return false;
     }
 }

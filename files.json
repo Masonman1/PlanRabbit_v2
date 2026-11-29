@@ -1,8 +1,8 @@
 {
   "summary": {
-    "generated": "2026-11-29T19:20:34Z",
-    "totalFiles": 293,
-    "totalLines": 40345,
+    "generated": "2026-11-29T19:30:19Z",
+    "totalFiles": 295,
+    "totalLines": 40357,
     "concernsOver1": [
       "src/Workbench.Data/JobStore.Open.cs",
       "src/Workbench.Data/PageStore.Rename.cs",
@@ -19,7 +19,7 @@
     "partialGroups": {
       "": 113,
       "AppCatalog": 12,
-      "GeometryStore": 10,
+      "GeometryStore": 12,
       "Ingest": 8,
       "JobStore": 7,
       "MainWindow": 46,
@@ -265,10 +265,28 @@
       "partial": "GeometryStore"
     },
     {
-      "path": "src/Workbench.Data/GeometryStore.WriteInstance.cs",
-      "lines": 453,
-      "size": 13974,
-      "owns": "Write instance",
+      "path": "src/Workbench.Data/GeometryStore.WriteInstance.Bag.cs",
+      "lines": 304,
+      "size": 9349,
+      "owns": "Bag read, write, and order",
+      "job": "",
+      "concerns": 1,
+      "partial": "GeometryStore"
+    },
+    {
+      "path": "src/Workbench.Data/GeometryStore.WriteInstance.Create.cs",
+      "lines": 80,
+      "size": 2666,
+      "owns": "Instance create",
+      "job": "",
+      "concerns": 1,
+      "partial": "GeometryStore"
+    },
+    {
+      "path": "src/Workbench.Data/GeometryStore.WriteInstance.Results.cs",
+      "lines": 81,
+      "size": 2119,
+      "owns": "Formula results",
       "job": "",
       "concerns": 1,
       "partial": "GeometryStore"
