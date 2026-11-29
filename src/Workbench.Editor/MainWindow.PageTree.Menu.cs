@@ -7,6 +7,8 @@ namespace Workbench.Editor;
 
 public partial class MainWindow
 {
+    private PageWindow? _pageWindow;
+
     private void PageTreeRightClick(object sender, MouseButtonEventArgs e)
     {
         var item = PageTree.HitItem(e.OriginalSource as DependencyObject);
@@ -64,7 +66,18 @@ public partial class MainWindow
         if (frame is null)
             return;
 
-        PageWindow.Open(node.Id, node.Name, frame);
+        PageWindow.Open(this, _pageWindow, node.Id, node.Name, frame);
+    }
+
+    internal void AttachPageWindow(PageWindow window)
+    {
+        _pageWindow = window;
+    }
+
+    internal void DetachPageWindow(PageWindow window)
+    {
+        if (ReferenceEquals(_pageWindow, window))
+            _pageWindow = null;
     }
 
     private void DeleteFolder(PageTreeNode node)

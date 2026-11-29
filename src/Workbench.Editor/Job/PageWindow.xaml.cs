@@ -7,7 +7,7 @@ namespace Workbench.Editor;
 
 public partial class PageWindow : Window
 {
-    private static PageWindow? _open;
+    private MainWindow? _host;
 
     private string _pageId = "";
 
@@ -25,19 +25,19 @@ public partial class PageWindow : Window
         };
     }
 
-    public static void Open(string pageId, string? name, BitmapSource frame)
+    public static void Open(MainWindow host, PageWindow? window, string pageId, string? name, BitmapSource frame)
     {
-        if (string.IsNullOrEmpty(pageId) || frame is null)
+        if (host is null || string.IsNullOrEmpty(pageId) || frame is null)
             return;
 
-        var window = _open;
         if (window is null)
         {
             window = new PageWindow();
             window.Closed += OnClosed;
-            _open = window;
+            host.AttachPageWindow(window);
         }
 
+        window._host = host;
         window.ShowPage(pageId, name, frame);
         if (!window.IsVisible)
         {
@@ -53,11 +53,12 @@ public partial class PageWindow : Window
 
     private static void OnClosed(object? sender, EventArgs e)
     {
-        if (sender is PageWindow window)
-            MainWindow.PageBannerClosed(window);
+        if (sender is not PageWindow window)
+            return;
 
-        if (ReferenceEquals(_open, sender))
-            _open = null;
+        MainWindow.PageBannerClosed(window);
+        window._host?.DetachPageWindow(window);
+        window._host = null;
     }
 
     private void ClaimClick(object sender, RoutedEventArgs e)

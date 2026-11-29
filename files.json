@@ -1,8 +1,8 @@
 {
   "summary": {
-    "generated": "2026-11-29T16:40:22Z",
+    "generated": "2026-11-29T17:12:48Z",
     "totalFiles": 285,
-    "totalLines": 40285,
+    "totalLines": 40299,
     "concernsOver1": [
       "src/Workbench.Data/JobStore.Open.cs",
       "src/Workbench.Data/PageStore.Rename.cs",
@@ -1076,8 +1076,8 @@
     },
     {
       "path": "src/Workbench.Editor/Job/PageWindow.xaml.cs",
-      "lines": 155,
-      "size": 3738,
+      "lines": 156,
+      "size": 3827,
       "owns": "Open page in window",
       "job": "",
       "concerns": 1,
@@ -1238,8 +1238,8 @@
     },
     {
       "path": "src/Workbench.Editor/MainWindow.PageTree.Menu.cs",
-      "lines": 138,
-      "size": 3992,
+      "lines": 151,
+      "size": 4295,
       "owns": "Page tree menu",
       "job": "",
       "concerns": 1,
