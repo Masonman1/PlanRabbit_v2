@@ -151,7 +151,7 @@
       "path": "src/Workbench.Data/Class1.cs",
       "lines": 6,
       "size": 61,
-      "owns": "",
+      "owns": "Class1",
       "job": "",
       "concerns": 1,
       "partial": ""
@@ -187,7 +187,7 @@
       "path": "src/Workbench.Data/GeometryStore.EnsureSchema.cs",
       "lines": 223,
       "size": 7987,
-      "owns": "",
+      "owns": "Geometry schema",
       "job": "",
       "concerns": 1,
       "partial": "GeometryStore"
@@ -214,7 +214,7 @@
       "path": "src/Workbench.Data/GeometryStore.Open.cs",
       "lines": 20,
       "size": 505,
-      "owns": "",
+      "owns": "Geometry store open",
       "job": "",
       "concerns": 1,
       "partial": "GeometryStore"
@@ -223,7 +223,7 @@
       "path": "src/Workbench.Data/GeometryStore.ReadSection.cs",
       "lines": 51,
       "size": 1396,
-      "owns": "",
+      "owns": "Read section",
       "job": "",
       "concerns": 1,
       "partial": "GeometryStore"
@@ -241,7 +241,7 @@
       "path": "src/Workbench.Data/GeometryStore.WriteInstance.cs",
       "lines": 453,
       "size": 13974,
-      "owns": "",
+      "owns": "Write instance",
       "job": "",
       "concerns": 1,
       "partial": "GeometryStore"
@@ -259,7 +259,7 @@
       "path": "src/Workbench.Data/Ingest.BlankPage.cs",
       "lines": 130,
       "size": 4542,
-      "owns": "",
+      "owns": "Blank page",
       "job": "",
       "concerns": 1,
       "partial": "Ingest"
@@ -268,7 +268,7 @@
       "path": "src/Workbench.Data/Ingest.CopyPdf.cs",
       "lines": 160,
       "size": 5272,
-      "owns": "Page",
+      "owns": "Copy source PDFs",
       "job": "Source PDFs are copied into plans; content duplicates skipped; name collisions get _2 _3",
       "concerns": 1,
       "partial": "Ingest"
@@ -295,7 +295,7 @@
       "path": "src/Workbench.Data/Ingest.SplitBookmarks.cs",
       "lines": 340,
       "size": 11428,
-      "owns": "Page",
+      "owns": "Split bookmark PDFs",
       "job": "Exactly one multi-page PDF with usable bookmarks is split into sheet-range PDFs under plans/sheets; otherwise file-name paging",
       "concerns": 1,
       "partial": "Ingest"
@@ -367,7 +367,7 @@
       "path": "src/Workbench.Data/JobStore.Move.cs",
       "lines": 370,
       "size": 10993,
-      "owns": "",
+      "owns": "Move job",
       "job": "",
       "concerns": 1,
       "partial": "JobStore"
@@ -376,7 +376,7 @@
       "path": "src/Workbench.Data/JobStore.Open.cs",
       "lines": 407,
       "size": 11662,
-      "owns": "",
+      "owns": "Open job",
       "job": "",
       "concerns": 3,
       "partial": "JobStore"
@@ -448,7 +448,7 @@
       "path": "src/Workbench.Data/PageStore.Delete.cs",
       "lines": 248,
       "size": 8449,
-      "owns": "",
+      "owns": "Delete page",
       "job": "",
       "concerns": 1,
       "partial": "PageStore"
@@ -466,7 +466,7 @@
       "path": "src/Workbench.Data/PageStore.Rename.cs",
       "lines": 380,
       "size": 11624,
-      "owns": "",
+      "owns": "Rename page",
       "job": "",
       "concerns": 2,
       "partial": "PageStore"
@@ -475,7 +475,7 @@
       "path": "src/Workbench.Data/PageStore.Rotate.cs",
       "lines": 91,
       "size": 2786,
-      "owns": "",
+      "owns": "Page rotation",
       "job": "",
       "concerns": 1,
       "partial": "PageStore"
@@ -493,7 +493,7 @@
       "path": "src/Workbench.Data/Workbench.Data.csproj",
       "lines": 21,
       "size": 696,
-      "owns": "",
+      "owns": "Data library",
       "job": "",
       "concerns": 1,
       "partial": ""
@@ -502,7 +502,7 @@
       "path": "src/Workbench.Domain/Class1.cs",
       "lines": 6,
       "size": 63,
-      "owns": "",
+      "owns": "Class1",
       "job": "",
       "concerns": 1,
       "partial": ""
@@ -511,7 +511,7 @@
       "path": "src/Workbench.Domain/Definition.cs",
       "lines": 10,
       "size": 193,
-      "owns": "",
+      "owns": "Definition",
       "job": "",
       "concerns": 1,
       "partial": ""
@@ -520,7 +520,7 @@
       "path": "src/Workbench.Domain/GeometryDraft.cs",
       "lines": 8,
       "size": 171,
-      "owns": "",
+      "owns": "GeometryDraft",
       "job": "",
       "concerns": 1,
       "partial": ""
@@ -529,7 +529,7 @@
       "path": "src/Workbench.Domain/GeometryInstance.cs",
       "lines": 12,
       "size": 255,
-      "owns": "",
+      "owns": "GeometryInstance",
       "job": "",
       "concerns": 1,
       "partial": ""
@@ -538,7 +538,7 @@
       "path": "src/Workbench.Domain/GeometryLength.cs",
       "lines": 361,
       "size": 10858,
-      "owns": "",
+      "owns": "GeometryLength",
       "job": "",
       "concerns": 1,
       "partial": ""
@@ -547,7 +547,7 @@
       "path": "src/Workbench.Domain/GeometrySection.cs",
       "lines": 16,
       "size": 359,
-      "owns": "",
+      "owns": "GeometrySection",
       "job": "",
       "concerns": 1,
       "partial": ""
@@ -565,7 +565,7 @@
       "path": "src/Workbench.Domain/Preference.cs",
       "lines": 8,
       "size": 144,
-      "owns": "",
+      "owns": "Preference",
       "job": "",
       "concerns": 1,
       "partial": ""
@@ -574,7 +574,7 @@
       "path": "src/Workbench.Domain/PropertyKey.cs",
       "lines": 12,
       "size": 238,
-      "owns": "",
+      "owns": "PropertyKey",
       "job": "",
       "concerns": 1,
       "partial": ""
@@ -583,7 +583,7 @@
       "path": "src/Workbench.Domain/Store.cs",
       "lines": 10,
       "size": 177,
-      "owns": "",
+      "owns": "Store",
       "job": "",
       "concerns": 1,
       "partial": ""
@@ -592,7 +592,7 @@
       "path": "src/Workbench.Domain/ToolTemplate.cs",
       "lines": 20,
       "size": 426,
-      "owns": "",
+      "owns": "ToolTemplate",
       "job": "",
       "concerns": 1,
       "partial": ""
@@ -601,7 +601,7 @@
       "path": "src/Workbench.Domain/Workbench.Domain.csproj",
       "lines": 13,
       "size": 325,
-      "owns": "",
+      "owns": "Domain library",
       "job": "",
       "concerns": 1,
       "partial": ""
@@ -610,7 +610,7 @@
       "path": "src/Workbench.Editor/App.xaml",
       "lines": 8,
       "size": 343,
-      "owns": "",
+      "owns": "Application",
       "job": "",
       "concerns": 1,
       "partial": ""
@@ -619,7 +619,7 @@
       "path": "src/Workbench.Editor/App.xaml.cs",
       "lines": 27,
       "size": 674,
-      "owns": "",
+      "owns": "Application startup",
       "job": "",
       "concerns": 1,
       "partial": ""
@@ -628,7 +628,7 @@
       "path": "src/Workbench.Editor/AssemblyInfo.cs",
       "lines": 10,
       "size": 643,
-      "owns": "",
+      "owns": "ThemeInfo",
       "job": "",
       "concerns": 1,
       "partial": ""
@@ -637,7 +637,7 @@
       "path": "src/Workbench.Editor/Guide/SheetView.GeometryGuide.cs",
       "lines": 155,
       "size": 4670,
-      "owns": "GeometrySection",
+      "owns": "Guideline dwell",
       "job": "Guidelines arm after a 400 ms dwell on a vertex while recording and Snap is on",
       "concerns": 1,
       "partial": "SheetView"
@@ -646,7 +646,7 @@
       "path": "src/Workbench.Editor/Guide/SheetView.GeometryGuideLock.cs",
       "lines": 42,
       "size": 1095,
-      "owns": "GeometryDraft",
+      "owns": "Guide lock",
       "job": "A green line locks the pointer onto that line",
       "concerns": 1,
       "partial": "SheetView"
@@ -835,7 +835,7 @@
       "path": "src/Workbench.Editor/Icons/Scaled16.png",
       "lines": 6,
       "size": 135,
-      "owns": "Child and summary faces",
+      "owns": "Page-row scale badge",
       "job": "",
       "concerns": 1,
       "partial": ""
@@ -862,7 +862,7 @@
       "path": "src/Workbench.Editor/Job/AddPages.xaml",
       "lines": 64,
       "size": 2180,
-      "owns": "",
+      "owns": "Add pages",
       "job": "",
       "concerns": 1,
       "partial": ""
@@ -871,7 +871,7 @@
       "path": "src/Workbench.Editor/Job/AddPages.xaml.cs",
       "lines": 256,
       "size": 5771,
-      "owns": "",
+      "owns": "Add pages",
       "job": "",
       "concerns": 1,
       "partial": ""
@@ -880,7 +880,7 @@
       "path": "src/Workbench.Editor/Job/BlankPage.xaml",
       "lines": 85,
       "size": 2856,
-      "owns": "",
+      "owns": "Blank page",
       "job": "",
       "concerns": 1,
       "partial": ""
@@ -889,7 +889,7 @@
       "path": "src/Workbench.Editor/Job/BlankPage.xaml.cs",
       "lines": 70,
       "size": 2008,
-      "owns": "",
+      "owns": "Blank page",
       "job": "",
       "concerns": 1,
       "partial": ""
@@ -925,7 +925,7 @@
       "path": "src/Workbench.Editor/Job/JobProperties.xaml",
       "lines": 77,
       "size": 2630,
-      "owns": "",
+      "owns": "Job properties",
       "job": "",
       "concerns": 1,
       "partial": ""
@@ -934,7 +934,7 @@
       "path": "src/Workbench.Editor/Job/JobProperties.xaml.cs",
       "lines": 91,
       "size": 2346,
-      "owns": "",
+      "owns": "Job properties",
       "job": "",
       "concerns": 1,
       "partial": ""
@@ -952,7 +952,7 @@
       "path": "src/Workbench.Editor/Job/MoveJob.AddStore.cs",
       "lines": 44,
       "size": 1075,
-      "owns": "",
+      "owns": "Move job store",
       "job": "",
       "concerns": 1,
       "partial": ""
@@ -970,7 +970,7 @@
       "path": "src/Workbench.Editor/Job/MoveJob.xaml",
       "lines": 84,
       "size": 2943,
-      "owns": "",
+      "owns": "Move job",
       "job": "",
       "concerns": 1,
       "partial": ""
@@ -979,7 +979,7 @@
       "path": "src/Workbench.Editor/Job/MoveJob.xaml.cs",
       "lines": 335,
       "size": 9158,
-      "owns": "",
+      "owns": "Move job",
       "job": "",
       "concerns": 1,
       "partial": ""
@@ -988,7 +988,7 @@
       "path": "src/Workbench.Editor/Job/NewJob.AddStore.cs",
       "lines": 40,
       "size": 911,
-      "owns": "Job",
+      "owns": "New job store",
       "job": "New Job Add Store button registers a non-cloud folder and refreshes the list",
       "concerns": 1,
       "partial": ""
@@ -997,7 +997,7 @@
       "path": "src/Workbench.Editor/Job/NewJob.xaml",
       "lines": 110,
       "size": 3717,
-      "owns": "",
+      "owns": "New job",
       "job": "",
       "concerns": 1,
       "partial": ""
@@ -1006,7 +1006,7 @@
       "path": "src/Workbench.Editor/Job/NewJob.xaml.cs",
       "lines": 178,
       "size": 4787,
-      "owns": "",
+      "owns": "New job",
       "job": "",
       "concerns": 1,
       "partial": ""
@@ -1015,7 +1015,7 @@
       "path": "src/Workbench.Editor/Job/OpenJob.xaml",
       "lines": 142,
       "size": 5294,
-      "owns": "",
+      "owns": "Open job",
       "job": "",
       "concerns": 1,
       "partial": ""
@@ -1024,7 +1024,7 @@
       "path": "src/Workbench.Editor/Job/OpenJob.xaml.cs",
       "lines": 379,
       "size": 9853,
-      "owns": "",
+      "owns": "Open job",
       "job": "",
       "concerns": 1,
       "partial": ""
@@ -1087,7 +1087,7 @@
       "path": "src/Workbench.Editor/List/ListArmInstance.cs",
       "lines": 17,
       "size": 410,
-      "owns": "GeometryDraft",
+      "owns": "Next finish",
       "job": "While Linear is armed a list-row click sets the next finish to that instance",
       "concerns": 1,
       "partial": "MainWindow"
@@ -1096,7 +1096,7 @@
       "path": "src/Workbench.Editor/List/ListRowFormat.cs",
       "lines": 251,
       "size": 8735,
-      "owns": "Page",
+      "owns": "List row format",
       "job": "Remove the runtime left-docked host. The page list stays in the upper left panel. The on-page item list fills the lower left panel. The vertical splitter divides the left column from the sheet. The horizontal splitter divides the two left panels",
       "concerns": 1,
       "partial": ""
@@ -1105,7 +1105,7 @@
       "path": "src/Workbench.Editor/List/MainWindow.PageList.cs",
       "lines": 31,
       "size": 730,
-      "owns": "GeometrySection",
+      "owns": "Page list",
       "job": "Page list shows the instances that have a section on this page",
       "concerns": 1,
       "partial": "MainWindow"
@@ -1114,7 +1114,7 @@
       "path": "src/Workbench.Editor/List/MainWindow.PageListLength.cs",
       "lines": 28,
       "size": 701,
-      "owns": "GeometrySection",
+      "owns": "Page list length",
       "job": "Page-list length is the sum of that instance's sections on the open page",
       "concerns": 1,
       "partial": "MainWindow"
@@ -1150,7 +1150,7 @@
       "path": "src/Workbench.Editor/MainWindow.PageTree.Edit.cs",
       "lines": 49,
       "size": 1120,
-      "owns": "",
+      "owns": "Page folder edit",
       "job": "",
       "concerns": 1,
       "partial": "MainWindow"
@@ -1240,7 +1240,7 @@
       "path": "src/Workbench.Editor/MainWindow.PageTree.Menu.cs",
       "lines": 138,
       "size": 3968,
-      "owns": "",
+      "owns": "Page tree menu",
       "job": "",
       "concerns": 1,
       "partial": "MainWindow"
@@ -1303,7 +1303,7 @@
       "path": "src/Workbench.Editor/MainWindow.PageTree.Select.cs",
       "lines": 300,
       "size": 7862,
-      "owns": "",
+      "owns": "Page tree selection",
       "job": "",
       "concerns": 2,
       "partial": "MainWindow"
@@ -1312,7 +1312,7 @@
       "path": "src/Workbench.Editor/MainWindow.PageTree.TabView.cs",
       "lines": 324,
       "size": 9157,
-      "owns": "",
+      "owns": "Page tree tab view",
       "job": "",
       "concerns": 1,
       "partial": "MainWindow"
@@ -1339,7 +1339,7 @@
       "path": "src/Workbench.Editor/MainWindow.StatusBar.cs",
       "lines": 143,
       "size": 4529,
-      "owns": "Job",
+      "owns": "Status bar",
       "job": "OK closes New Job after the folder is created.",
       "concerns": 1,
       "partial": "MainWindow"
@@ -1366,7 +1366,7 @@
       "path": "src/Workbench.Editor/MainWindow.Tabs.Load.cs",
       "lines": 182,
       "size": 5253,
-      "owns": "",
+      "owns": "Sheet tab load",
       "job": "Page show loads the raw 8-bit palette sidecar beside the TIFF.",
       "concerns": 1,
       "partial": "MainWindow"
@@ -1375,7 +1375,7 @@
       "path": "src/Workbench.Editor/MainWindow.Tabs.New.cs",
       "lines": 38,
       "size": 940,
-      "owns": "",
+      "owns": "New sheet tab",
       "job": "",
       "concerns": 1,
       "partial": "MainWindow"
@@ -1393,7 +1393,7 @@
       "path": "src/Workbench.Editor/MainWindow.Tabs.cs",
       "lines": 442,
       "size": 11727,
-      "owns": "",
+      "owns": "Sheet tabs",
       "job": "",
       "concerns": 1,
       "partial": "MainWindow"
@@ -1420,7 +1420,7 @@
       "path": "src/Workbench.Editor/MainWindow.xaml.cs",
       "lines": 191,
       "size": 5027,
-      "owns": "",
+      "owns": "Editor window commands",
       "job": "",
       "concerns": 1,
       "partial": "MainWindow"
@@ -1474,7 +1474,7 @@
       "path": "src/Workbench.Editor/Page/LevelPage.cs",
       "lines": 249,
       "size": 6475,
-      "owns": "",
+      "owns": "Page level",
       "job": "",
       "concerns": 1,
       "partial": "MainWindow;SheetView"
@@ -1528,7 +1528,7 @@
       "path": "src/Workbench.Editor/Page/SheetView.LegendToggle.cs",
       "lines": 72,
       "size": 1825,
-      "owns": "Page",
+      "owns": "Legend toggle",
       "job": "The legend starts off",
       "concerns": 1,
       "partial": "SheetView"
@@ -1546,7 +1546,7 @@
       "path": "src/Workbench.Editor/Page/SheetView.PageOpen.cs",
       "lines": 67,
       "size": 1656,
-      "owns": "GeometryStore.LoadPage",
+      "owns": "Load stored sections",
       "job": "Selecting a page loads its sections and shows the 200 DPI TIFF",
       "concerns": 1,
       "partial": "SheetView"
@@ -1573,7 +1573,7 @@
       "path": "src/Workbench.Editor/Page/TitleBand.cs",
       "lines": 234,
       "size": 6450,
-      "owns": "Page",
+      "owns": "Title band",
       "job": "While Rename is open the view frames the lower-right quadrant of the page. The page is divided into four equal quadrants. The framed region is the lower right: half the page width and half the page height",
       "concerns": 1,
       "partial": "SheetView"
@@ -1600,7 +1600,7 @@
       "path": "src/Workbench.Editor/Paint/SheetView.Crosshair.cs",
       "lines": 132,
       "size": 3292,
-      "owns": "GeometryDraft",
+      "owns": "Crosshair",
       "job": "Crosshairs follow the pointer while it is over the sheet and stay in view pixels",
       "concerns": 1,
       "partial": "SheetView"
@@ -1609,7 +1609,7 @@
       "path": "src/Workbench.Editor/Paint/SheetView.MeasureCard.cs",
       "lines": 261,
       "size": 7287,
-      "owns": "GeometryDraft",
+      "owns": "Measure card",
       "job": "While the linear tool is armed a measure card follows the pointer and shows the draft kind point count and length",
       "concerns": 1,
       "partial": "SheetView"
@@ -1735,7 +1735,7 @@
       "path": "src/Workbench.Editor/Paste/CopyDialog.cs",
       "lines": 188,
       "size": 5043,
-      "owns": "GeometryInstance",
+      "owns": "Copy dialog",
       "job": "Copy or Ctrl+C with sections selected opens same-instance or new-instance; Cancel writes nothing",
       "concerns": 1,
       "partial": "SheetView"
@@ -1798,7 +1798,7 @@
       "path": "src/Workbench.Editor/Paste/SheetView.GeometryPasteNew.cs",
       "lines": 54,
       "size": 1523,
-      "owns": "GeometryStore.WriteInstance",
+      "owns": "New-instance paste",
       "job": "New-instance paste creates an instance copies the bag once and names it the source name plus \" copy\"",
       "concerns": 1,
       "partial": "SheetView"
@@ -1816,7 +1816,7 @@
       "path": "src/Workbench.Editor/Paste/SheetView.GeometryPasteSame.cs",
       "lines": 35,
       "size": 898,
-      "owns": "GeometryStore.WriteSection",
+      "owns": "Same-instance paste",
       "job": "Same-instance paste adds the copied sections under the source instance and does not copy the bag",
       "concerns": 1,
       "partial": "SheetView"
@@ -2032,7 +2032,7 @@
       "path": "src/Workbench.Editor/Record/SheetView.GeometryFinishClick.cs",
       "lines": 128,
       "size": 3528,
-      "owns": "GeometryStore.WriteSection",
+      "owns": "Finish gesture",
       "job": "Double-click or Enter finishes the draft and writes one section",
       "concerns": 1,
       "partial": "SheetView"
@@ -2158,7 +2158,7 @@
       "path": "src/Workbench.Editor/Scale/SheetView.ScaleStore.cs",
       "lines": 19,
       "size": 491,
-      "owns": "Page rate store",
+      "owns": "Apply scale preset",
       "job": "",
       "concerns": 1,
       "partial": "SheetView"
@@ -2212,7 +2212,7 @@
       "path": "src/Workbench.Editor/Select/SheetView.GeometryDeleteKey.cs",
       "lines": 158,
       "size": 4338,
-      "owns": "GeometryStore.DeleteSection",
+      "owns": "Delete key",
       "job": "Delete key removes all selected sections",
       "concerns": 1,
       "partial": "SheetView"
@@ -2392,7 +2392,7 @@
       "path": "src/Workbench.Editor/SheetView.TabMenu.cs",
       "lines": 87,
       "size": 2553,
-      "owns": "",
+      "owns": "Sheet tab menu",
       "job": "",
       "concerns": 1,
       "partial": "SheetView"
@@ -2401,7 +2401,7 @@
       "path": "src/Workbench.Editor/SheetView.xaml",
       "lines": 12,
       "size": 505,
-      "owns": "",
+      "owns": "Sheet view",
       "job": "",
       "concerns": 1,
       "partial": "SheetView"
@@ -2410,7 +2410,7 @@
       "path": "src/Workbench.Editor/SheetView.xaml.cs",
       "lines": 11,
       "size": 176,
-      "owns": "",
+      "owns": "Sheet view",
       "job": "",
       "concerns": 1,
       "partial": "SheetView"
@@ -2419,7 +2419,7 @@
       "path": "src/Workbench.Editor/Snap/SheetView.Snap.cs",
       "lines": 6,
       "size": 112,
-      "owns": "GeometrySection",
+      "owns": "Vertex snap",
       "job": "Vertex snap is on or off; when on a click near a vertex lands on that vertex",
       "concerns": 1,
       "partial": "SheetView"
@@ -2437,7 +2437,7 @@
       "path": "src/Workbench.Editor/Snap/SheetView.SnapCrossing.cs",
       "lines": 22,
       "size": 472,
-      "owns": "GeometrySection",
+      "owns": "Crossing snap",
       "job": "If no vertex is inside range two green guidelines that cross inside it store the crossing",
       "concerns": 1,
       "partial": "SheetView"
@@ -2446,7 +2446,7 @@
       "path": "src/Workbench.Editor/Snap/SheetView.SnapEdge.cs",
       "lines": 83,
       "size": 2110,
-      "owns": "GeometrySection",
+      "owns": "Edge snap",
       "job": "A rubber-band or green guideline that meets a stored edge inside the range stores that meeting",
       "concerns": 1,
       "partial": "SheetView"
@@ -2455,7 +2455,7 @@
       "path": "src/Workbench.Editor/Snap/SheetView.SnapWinner.cs",
       "lines": 408,
       "size": 12225,
-      "owns": "GeometryDraft",
+      "owns": "Snap winner",
       "job": "One method owns the snap. Click, move, box, and arc call it.",
       "concerns": 1,
       "partial": "SheetView"
@@ -2572,7 +2572,7 @@
       "path": "src/Workbench.Editor/Workbench.Editor.csproj",
       "lines": 53,
       "size": 1998,
-      "owns": "",
+      "owns": "Editor app",
       "job": "",
       "concerns": 1,
       "partial": ""
