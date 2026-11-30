@@ -2,11 +2,6 @@ namespace Workbench.Data;
 
 public partial class JobStore
 {
-    public static string JobFile(string? filePath, bool required = false)
-    {
-        return JobFileFor(_openFolder, filePath, required);
-    }
-
     public static string JobFileFor(string? folder, string? filePath, bool required = false)
     {
         if (string.IsNullOrWhiteSpace(filePath))

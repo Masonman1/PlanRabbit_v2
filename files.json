@@ -1,8 +1,8 @@
 {
   "summary": {
-    "generated": "2026-11-30T02:05:28Z",
+    "generated": "2026-11-30T02:36:21Z",
     "totalFiles": 310,
-    "totalLines": 40656,
+    "totalLines": 40571,
     "concernsOver1": [],
     "largeFiles": [
       "src/Workbench.Editor/Properties/FormFields.Chrome.cs (977)",
@@ -432,8 +432,8 @@
     },
     {
       "path": "src/Workbench.Data/JobStore.Move.cs",
-      "lines": 311,
-      "size": 9117,
+      "lines": 306,
+      "size": 8938,
       "owns": "Move job",
       "job": "",
       "concerns": 1,
@@ -450,8 +450,8 @@
     },
     {
       "path": "src/Workbench.Data/JobStore.Open.JobFile.cs",
-      "lines": 43,
-      "size": 1142,
+      "lines": 38,
+      "size": 995,
       "owns": "JobFile",
       "job": "",
       "concerns": 1,
@@ -468,8 +468,8 @@
     },
     {
       "path": "src/Workbench.Data/JobStore.Restore.cs",
-      "lines": 259,
-      "size": 7531,
+      "lines": 254,
+      "size": 7386,
       "owns": "restore",
       "job": "",
       "concerns": 1,
@@ -486,8 +486,8 @@
     },
     {
       "path": "src/Workbench.Data/JobStore.SoftDelete.cs",
-      "lines": 82,
-      "size": 2396,
+      "lines": 77,
+      "size": 2252,
       "owns": "soft-delete",
       "job": "",
       "concerns": 1,
@@ -495,8 +495,8 @@
     },
     {
       "path": "src/Workbench.Data/JobStore.State.cs",
-      "lines": 46,
-      "size": 1299,
+      "lines": 36,
+      "size": 1102,
       "owns": "UiState",
       "job": "",
       "concerns": 1,
@@ -513,8 +513,8 @@
     },
     {
       "path": "src/Workbench.Data/OpenTab.cs",
-      "lines": 149,
-      "size": 4596,
+      "lines": 134,
+      "size": 4277,
       "owns": "OpenTab and OpenTabExpand",
       "job": "",
       "concerns": 1,
@@ -522,8 +522,8 @@
     },
     {
       "path": "src/Workbench.Data/PageGroup.Move.cs",
-      "lines": 378,
-      "size": 11943,
+      "lines": 338,
+      "size": 11037,
       "owns": "PageGroup",
       "job": "Page groups are a ParentId tree; moving a page or deleting a group does not move or delete the TIFF",
       "concerns": 1,

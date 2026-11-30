@@ -5,11 +5,6 @@ namespace Workbench.Data;
 
 public partial class JobStore
 {
-    public string SoftDelete(string jobFolder, Action releaseOpen)
-    {
-        return SoftDelete(_openFolder, jobFolder, releaseOpen);
-    }
-
     public string SoftDelete(string openFolder, string jobFolder, Action releaseOpen)
     {
         if (string.IsNullOrWhiteSpace(jobFolder))

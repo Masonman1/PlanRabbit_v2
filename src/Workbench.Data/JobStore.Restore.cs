@@ -15,11 +15,6 @@ public partial class JobStore
         return found;
     }
 
-    public string Restore(string jobFolder, Action releaseOpen)
-    {
-        return Restore(_openFolder, _held, jobFolder, releaseOpen);
-    }
-
     public string Restore(string openFolder, SqliteConnection? held, string jobFolder, Action releaseOpen)
     {
         if (string.IsNullOrWhiteSpace(jobFolder))

@@ -51,11 +51,6 @@ public partial class JobStore
         return listed;
     }
 
-    public string MoveTo(string jobFolder, string destinationStore, Action releaseOpen)
-    {
-        return MoveTo(_openFolder, jobFolder, destinationStore, releaseOpen);
-    }
-
     public string MoveTo(string openFolder, string jobFolder, string destinationStore, Action releaseOpen)
     {
         if (string.IsNullOrWhiteSpace(jobFolder))

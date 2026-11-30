@@ -1,7 +1,7 @@
-Success: Thread the job folder through the remaining Editor callers. Replace reads of the static-backed IsOpen / OpenFolder / JobFile and calls that can use the new folder-taking methods with those methods. No Data signature changes. No other surface state changes.
-Files: src/Workbench.Editor/Properties/FormDialog.xaml.cs, src/Workbench.Editor/Properties/AdvancedTree.xaml.cs, files.json, .ai/HANDOFF.md, .ai/STATUS.md
+Success: Remove the parameterless JobStore, OpenTab, and PageGroup methods that now have no callers. Keep every folder-taking method. No behavior change.
+Files: src/Workbench.Data/JobStore.Open.JobFile.cs, src/Workbench.Data/JobStore.State.cs, src/Workbench.Data/JobStore.Move.cs, src/Workbench.Data/JobStore.SoftDelete.cs, src/Workbench.Data/JobStore.Restore.cs, src/Workbench.Data/OpenTab.cs, src/Workbench.Data/PageGroup.Move.cs, files.json, .ai/HANDOFF.md, .ai/STATUS.md
 Deviation: none
 Notes for next session:
-- FormDialog and AdvancedTree OpenStore use FolderOf(OpenJob.HeldFolder()) with IsJobOpen.
-- PageStore.Scale and TryScale have no folder overload. Paste, select, recording, tool arm, and page list still call parameterless JobGeometryStore or do not read the job folder. Those calls stayed.
-- JobStore.IsOpen, OpenFolder, and JobFile stay.
+- Parameterless JobFile, ReadState, WriteState, 3-argument MoveTo, and 2-argument SoftDelete and Restore are gone. JobFileFor and the folder or connection forms remain.
+- OpenTab.Read, Replace, and private Open, and PageGroup.Add, Save, MovePage, ClearPage, Delete, List, Pages, and private Open are gone. The For methods remain.
+- IsOpen, OpenFolder, _held, _openFolder, and Release stay. Parameterless SaveProperties and PageIds still have callers. Private Headers(string) in Restore.cs and Restore(string) in Move.cs stay.

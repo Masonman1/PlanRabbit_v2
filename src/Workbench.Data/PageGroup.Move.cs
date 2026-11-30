@@ -25,11 +25,6 @@ public sealed class PageGroupPageRow
 
 public partial class PageGroup
 {
-    public string Add(string? name, string? parentId)
-    {
-        return AddFor(JobStore.OpenFolder, name, parentId);
-    }
-
     public string AddFor(string? folder, string? name, string? parentId)
     {
         var id = Guid.NewGuid().ToString("D");
@@ -39,11 +34,6 @@ public partial class PageGroup
         Insert(connection, transaction, id, name, parentId);
         transaction.Commit();
         return id;
-    }
-
-    public void Save(string? id, string? name, string? parentId)
-    {
-        SaveFor(JobStore.OpenFolder, id, name, parentId);
     }
 
     public void SaveFor(string? folder, string? id, string? name, string? parentId)
@@ -74,11 +64,6 @@ public partial class PageGroup
     }
 
     // Writes the membership row only. Page.FilePath and the TIFF under pages/ stay.
-    public void MovePage(string? pageId, string? groupId)
-    {
-        MovePageFor(JobStore.OpenFolder, pageId, groupId);
-    }
-
     public void MovePageFor(string? folder, string? pageId, string? groupId)
     {
         var page = RequiredId(pageId, "A page is required.");
@@ -105,11 +90,6 @@ public partial class PageGroup
     }
 
     // Removes the membership row only. Page.FilePath and the TIFF under pages/ stay.
-    public void ClearPage(string? pageId)
-    {
-        ClearPageFor(JobStore.OpenFolder, pageId);
-    }
-
     public void ClearPageFor(string? folder, string? pageId)
     {
         var page = RequiredId(pageId, "A page is required.");
@@ -129,11 +109,6 @@ public partial class PageGroup
     }
 
     // Removes the group row and its membership. Each child ParentId becomes this group's ParentId. The TIFF stays.
-    public void Delete(string? id)
-    {
-        DeleteFor(JobStore.OpenFolder, id);
-    }
-
     public void DeleteFor(string? folder, string? id)
     {
         var groupId = RequiredId(id, "A group is required.");
@@ -166,11 +141,6 @@ public partial class PageGroup
         transaction.Commit();
     }
 
-    public IReadOnlyList<PageGroupRow> List()
-    {
-        return ListFor(JobStore.OpenFolder);
-    }
-
     public IReadOnlyList<PageGroupRow> ListFor(string? folder)
     {
         using var connection = OpenFor(folder);
@@ -187,11 +157,6 @@ public partial class PageGroup
             transaction: transaction).AsList();
         transaction.Commit();
         return rows;
-    }
-
-    public IReadOnlyList<PageGroupPageRow> Pages()
-    {
-        return PagesFor(JobStore.OpenFolder);
     }
 
     public IReadOnlyList<PageGroupPageRow> PagesFor(string? folder)
@@ -357,11 +322,6 @@ public partial class PageGroup
     private static string? ParentValue(string parent)
     {
         return parent.Length == 0 ? null : parent;
-    }
-
-    private static SqliteConnection Open()
-    {
-        return OpenFor(JobStore.OpenFolder);
     }
 
     private static SqliteConnection OpenFor(string? folder)

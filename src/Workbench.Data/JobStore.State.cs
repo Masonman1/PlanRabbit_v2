@@ -5,11 +5,6 @@ namespace Workbench.Data;
 
 public partial class JobStore
 {
-    public void WriteState(string key, string value)
-    {
-        WriteState(_held, key, value);
-    }
-
     public void WriteState(SqliteConnection? held, string key, string value)
     {
         if (held is null)
@@ -26,11 +21,6 @@ public partial class JobStore
             ON CONFLICT(Key) DO UPDATE SET Value = excluded.Value
             """,
             new { Key = key, Value = value });
-    }
-
-    public string? ReadState(string key)
-    {
-        return ReadState(_held, key);
     }
 
     public string? ReadState(SqliteConnection? held, string key)

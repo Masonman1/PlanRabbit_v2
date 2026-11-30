@@ -14,11 +14,6 @@ public sealed class OpenTabRow
 
 public sealed class OpenTab
 {
-    public IReadOnlyList<OpenTabRow> Read()
-    {
-        return ReadFor(JobStore.OpenFolder);
-    }
-
     public IReadOnlyList<OpenTabRow> ReadFor(string? folder)
     {
         if (!JobStore.IsJobOpen(JobStore.FolderOf(folder)))
@@ -59,11 +54,6 @@ public sealed class OpenTab
         }
 
         return rows;
-    }
-
-    public void Replace(IReadOnlyList<OpenTabRow> tabs)
-    {
-        ReplaceFor(JobStore.OpenFolder, tabs);
     }
 
     public void ReplaceFor(string? folder, IReadOnlyList<OpenTabRow> tabs)
@@ -112,11 +102,6 @@ public sealed class OpenTab
     {
         JobSqlite.RequireColumns(connection, transaction, "OpenTab", "Ordinal", "PageId", "Active");
         JobSqlite.RequireColumns(connection, transaction, "OpenTabExpand", "Ordinal", "FolderId");
-    }
-
-    private static SqliteConnection Open()
-    {
-        return OpenFor(JobStore.OpenFolder);
     }
 
     private static SqliteConnection OpenFor(string? folder)
