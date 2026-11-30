@@ -65,7 +65,7 @@ public sealed class PageOverlay
 
     public IReadOnlyList<PageOverlayRow> Listed()
     {
-        return ListedFor(JobStore.OpenFolder);
+        return ListedFor(JobStore.CurrentFolder);
     }
 
     public IReadOnlyList<PageOverlayRow> ListedFor(string? folder)
@@ -114,7 +114,7 @@ public sealed class PageOverlay
 
     public void Place(string? hostPageId, string? sourcePageId, string? color)
     {
-        PlaceFor(JobStore.OpenFolder, hostPageId, sourcePageId, color);
+        PlaceFor(JobStore.CurrentFolder, hostPageId, sourcePageId, color);
     }
 
     public void PlaceFor(string? folder, string? hostPageId, string? sourcePageId, string? color)
@@ -172,7 +172,7 @@ public sealed class PageOverlay
         double angle)
     {
         LockFor(
-            JobStore.OpenFolder,
+            JobStore.CurrentFolder,
             id,
             overlayX1,
             overlayY1,
@@ -245,7 +245,7 @@ public sealed class PageOverlay
 
     public void SetColor(string? id, string? color)
     {
-        SetColorFor(JobStore.OpenFolder, id, color);
+        SetColorFor(JobStore.CurrentFolder, id, color);
     }
 
     public void SetColorFor(string? folder, string? id, string? color)
@@ -271,7 +271,7 @@ public sealed class PageOverlay
 
     public void SetVisible(string? id, bool visible)
     {
-        SetVisibleFor(JobStore.OpenFolder, id, visible);
+        SetVisibleFor(JobStore.CurrentFolder, id, visible);
     }
 
     public void SetVisibleFor(string? folder, string? id, bool visible)
@@ -296,7 +296,7 @@ public sealed class PageOverlay
 
     public void Delete(string id)
     {
-        DeleteFor(JobStore.OpenFolder, id);
+        DeleteFor(JobStore.CurrentFolder, id);
     }
 
     public void DeleteFor(string? folder, string id)

@@ -7,7 +7,7 @@ public partial class PageStore
 {
     public bool TryScale(string pageId, out double feetPerPaperInch, out string caption)
     {
-        return TryScaleFor(JobStore.OpenFolder, pageId, out feetPerPaperInch, out caption);
+        return TryScaleFor(JobStore.CurrentFolder, pageId, out feetPerPaperInch, out caption);
     }
 
     public bool TryScaleFor(string? folder, string pageId, out double feetPerPaperInch, out string caption)
@@ -46,7 +46,7 @@ public partial class PageStore
     // Writes PageScale only. Rotation, level, and the TIFF stay as stored.
     public void Scale(string pageId, double feetPerPaperInch, string caption)
     {
-        ScaleFor(JobStore.OpenFolder, pageId, feetPerPaperInch, caption);
+        ScaleFor(JobStore.CurrentFolder, pageId, feetPerPaperInch, caption);
     }
 
     public void ScaleFor(string? folder, string pageId, double feetPerPaperInch, string caption)

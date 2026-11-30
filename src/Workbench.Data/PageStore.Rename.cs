@@ -23,7 +23,7 @@ public partial class PageStore
 {
     public PageRenameRow Rename(string? pageId, string? title)
     {
-        return RenameFor(JobStore.OpenFolder, pageId, title);
+        return RenameFor(JobStore.CurrentFolder, pageId, title);
     }
 
     // The TIFF under pages/ and its .raw sidecar move only when the sanitized title stem changes.

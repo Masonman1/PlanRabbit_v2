@@ -1,6 +1,6 @@
 {
   "summary": {
-    "generated": "2026-11-30T15:46:11Z",
+    "generated": "2026-11-30T15:58:00Z",
     "totalFiles": 310,
     "totalLines": 40701,
     "concernsOver1": [],
@@ -532,7 +532,7 @@
     {
       "path": "src/Workbench.Data/PageOverlay.cs",
       "lines": 518,
-      "size": 15092,
+      "size": 15110,
       "owns": "PageOverlay",
       "job": "",
       "concerns": 1,
@@ -541,7 +541,7 @@
     {
       "path": "src/Workbench.Data/PageStore.Delete.cs",
       "lines": 239,
-      "size": 8118,
+      "size": 8121,
       "owns": "Delete page",
       "job": "",
       "concerns": 1,
@@ -550,7 +550,7 @@
     {
       "path": "src/Workbench.Data/PageStore.Level.cs",
       "lines": 107,
-      "size": 3207,
+      "size": 3213,
       "owns": "Page.LevelDegrees",
       "job": "",
       "concerns": 1,
@@ -559,7 +559,7 @@
     {
       "path": "src/Workbench.Data/PageStore.List.cs",
       "lines": 46,
-      "size": 1316,
+      "size": 1319,
       "owns": "List pages",
       "job": "",
       "concerns": 1,
@@ -568,7 +568,7 @@
     {
       "path": "src/Workbench.Data/PageStore.Rename.cs",
       "lines": 363,
-      "size": 11095,
+      "size": 11098,
       "owns": "Rename page",
       "job": "",
       "concerns": 1,
@@ -577,7 +577,7 @@
     {
       "path": "src/Workbench.Data/PageStore.Rotate.cs",
       "lines": 101,
-      "size": 3004,
+      "size": 3010,
       "owns": "Page rotation",
       "job": "",
       "concerns": 1,
@@ -586,7 +586,7 @@
     {
       "path": "src/Workbench.Data/PageStore.Scale.cs",
       "lines": 103,
-      "size": 3608,
+      "size": 3614,
       "owns": "PageScale",
       "job": "",
       "concerns": 1,

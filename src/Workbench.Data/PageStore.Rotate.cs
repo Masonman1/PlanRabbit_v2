@@ -7,7 +7,7 @@ public partial class PageStore
 {
     public int RotationOf(string pageId)
     {
-        return RotationOfFor(JobStore.OpenFolder, pageId);
+        return RotationOfFor(JobStore.CurrentFolder, pageId);
     }
 
     public int RotationOfFor(string? folder, string pageId)
@@ -31,7 +31,7 @@ public partial class PageStore
     // Writes Page.Rotation only. The TIFF file and geometry points stay as stored.
     public int Rotate(string pageId, int deltaDegrees)
     {
-        return RotateFor(JobStore.OpenFolder, pageId, deltaDegrees);
+        return RotateFor(JobStore.CurrentFolder, pageId, deltaDegrees);
     }
 
     public int RotateFor(string? folder, string pageId, int deltaDegrees)

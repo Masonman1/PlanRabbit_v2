@@ -7,7 +7,7 @@ public partial class PageStore
 {
     public double LevelOf(string pageId)
     {
-        return LevelOfFor(JobStore.OpenFolder, pageId);
+        return LevelOfFor(JobStore.CurrentFolder, pageId);
     }
 
     public double LevelOfFor(string? folder, string pageId)
@@ -30,7 +30,7 @@ public partial class PageStore
     // Writes Page.LevelDegrees only. Rotation, the TIFF file, and geometry points stay as stored.
     public double Level(string pageId, double degrees)
     {
-        return LevelFor(JobStore.OpenFolder, pageId, degrees);
+        return LevelFor(JobStore.CurrentFolder, pageId, degrees);
     }
 
     public double LevelFor(string? folder, string pageId, double degrees)

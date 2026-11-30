@@ -7,7 +7,7 @@ public partial class PageStore
 {
     public IReadOnlyList<PageRenameRow> List()
     {
-        return ListFor(JobStore.OpenFolder);
+        return ListFor(JobStore.CurrentFolder);
     }
 
     public IReadOnlyList<PageRenameRow> ListFor(string? folder)
