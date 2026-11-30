@@ -1,7 +1,7 @@
-Success: In the listed Page and Paint files, stop reading JobStore.OpenFolder. Use JobStore.CurrentFolder instead. Do not remove the statics.
-Files: src/Workbench.Editor/Page/DeletePage.cs, src/Workbench.Editor/Page/RenamePages.cs, src/Workbench.Editor/Page/RotatePage.cs, src/Workbench.Editor/Page/PageFitPan.cs, src/Workbench.Editor/Page/SheetView.PageOpen.cs, src/Workbench.Editor/Page/SheetView.LevelStore.cs, src/Workbench.Editor/Page/SheetView.PageTransform.cs, src/Workbench.Editor/Paint/SheetView.OverlayCache.cs, src/Workbench.Editor/Paint/SheetView.Overlay.Sync.cs, src/Workbench.Editor/Paint/SheetView.OverlayScale.cs, src/Workbench.Editor/Paint/SheetView.PaintSections.cs, files.json, .ai/HANDOFF.md, .ai/STATUS.md
+Success: In the listed files, stop reading JobStore.OpenFolder. Use JobStore.CurrentFolder instead. Do not remove the statics.
+Files: src/Workbench.Editor/Paste/CopyDialog.cs, src/Workbench.Editor/Paste/SheetView.GeometryPasteNew.cs, src/Workbench.Editor/Paste/SheetView.GeometryPasteSame.cs, src/Workbench.Editor/Properties/AdvancedTree.xaml.cs, src/Workbench.Editor/Properties/FormDialog.xaml.cs, src/Workbench.Editor/Record/SheetView.RecordingState.cs, src/Workbench.Editor/Scale/SheetView.Scale.cs, src/Workbench.Editor/Select/SheetView.GeometryContext.cs, src/Workbench.Editor/Select/SheetView.GeometryDeleteKey.cs, src/Workbench.Editor/Select/SheetView.GeometryEdgeContext.cs, src/Workbench.Editor/Select/SheetView.GeometryPointEdit.cs, src/Workbench.Editor/Select/SheetView.GeometryPointInsert.cs, src/Workbench.Editor/Select/SheetView.GeometryVertexDrag.cs, src/Workbench.Editor/Tool/MainWindow.ToolArm.cs, files.json, .ai/HANDOFF.md, .ai/STATUS.md
 Deviation: none
 Notes for next session:
 - JobStore.CurrentFolder returns _holder.Folder. OpenFolder, IsOpen, IsJobOpen, _held, and _openFolder remain.
-- Listed Page and Paint files read CurrentFolder and pass it into *For calls and JobGeometryStore.
-- Callers outside this list still read JobStore.OpenFolder. Page delete, rename, rotate, level, and overlay paint were not opened.
+- Listed Paste, Properties, Record, Scale, Select, and Tool files read CurrentFolder and pass it into *For calls and JobGeometryStore.
+- PageStore and PageOverlay still read JobStore.OpenFolder. Paste, form dialog, scale, select, and tool arm were not opened.

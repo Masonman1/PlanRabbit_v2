@@ -618,7 +618,7 @@ public partial class FormDialog : Window
 
     private static GeometryStore? OpenStore()
     {
-        var folder = JobStore.OpenFolder;
+        var folder = JobStore.CurrentFolder;
         if (folder.Length == 0)
             return null;
 

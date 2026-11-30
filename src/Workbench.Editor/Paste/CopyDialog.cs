@@ -84,7 +84,7 @@ public partial class SheetView
         if (CopyIsRecording() || Selection.Count == 0)
             return false;
 
-        var store = JobGeometryStore(JobStore.OpenFolder);
+        var store = JobGeometryStore(JobStore.CurrentFolder);
         if (store is null)
             return false;
 

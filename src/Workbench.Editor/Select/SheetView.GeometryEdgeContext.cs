@@ -100,7 +100,7 @@ public partial class SheetView
 
     private bool CommitEdgeSection(GeometrySection section, GeometrySection snapshot)
     {
-        var store = JobGeometryStore(JobStore.OpenFolder);
+        var store = JobGeometryStore(JobStore.CurrentFolder);
         if (store is null)
             return false;
 

@@ -53,7 +53,7 @@ public partial class SheetView
 
     private bool CommitBreak(GeometrySection piece1, GeometrySection piece2, GeometrySection snapshot)
     {
-        var store = JobGeometryStore(JobStore.OpenFolder);
+        var store = JobGeometryStore(JobStore.CurrentFolder);
         if (store is null)
             return false;
 

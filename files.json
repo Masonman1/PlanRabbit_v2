@@ -1,6 +1,6 @@
 {
   "summary": {
-    "generated": "2026-11-30T15:37:35Z",
+    "generated": "2026-11-30T15:46:11Z",
     "totalFiles": 310,
     "totalLines": 40701,
     "concernsOver1": [],
@@ -1909,7 +1909,7 @@
     {
       "path": "src/Workbench.Editor/Paste/CopyDialog.cs",
       "lines": 189,
-      "size": 5084,
+      "size": 5087,
       "owns": "Copy dialog",
       "job": "Copy or Ctrl+C with sections selected opens same-instance or new-instance; Cancel writes nothing",
       "concerns": 1,
@@ -1972,7 +1972,7 @@
     {
       "path": "src/Workbench.Editor/Paste/SheetView.GeometryPasteNew.cs",
       "lines": 54,
-      "size": 1542,
+      "size": 1545,
       "owns": "New-instance paste",
       "job": "New-instance paste creates an instance copies the bag once and names it the source name plus \" copy\"",
       "concerns": 1,
@@ -1990,7 +1990,7 @@
     {
       "path": "src/Workbench.Editor/Paste/SheetView.GeometryPasteSame.cs",
       "lines": 36,
-      "size": 939,
+      "size": 942,
       "owns": "Same-instance paste",
       "job": "Same-instance paste adds the copied sections under the source instance and does not copy the bag",
       "concerns": 1,
@@ -2035,7 +2035,7 @@
     {
       "path": "src/Workbench.Editor/Properties/AdvancedTree.xaml.cs",
       "lines": 656,
-      "size": 20481,
+      "size": 20484,
       "owns": "Advanced tree",
       "job": "",
       "concerns": 1,
@@ -2107,7 +2107,7 @@
     {
       "path": "src/Workbench.Editor/Properties/FormDialog.xaml.cs",
       "lines": 661,
-      "size": 17909,
+      "size": 17912,
       "owns": "Form",
       "job": "Edits the five scaffolding properties",
       "concerns": 1,
@@ -2314,7 +2314,7 @@
     {
       "path": "src/Workbench.Editor/Record/SheetView.RecordingState.cs",
       "lines": 147,
-      "size": 3664,
+      "size": 3667,
       "owns": "RecordingState",
       "job": "",
       "concerns": 1,
@@ -2359,7 +2359,7 @@
     {
       "path": "src/Workbench.Editor/Scale/SheetView.Scale.cs",
       "lines": 49,
-      "size": 1383,
+      "size": 1389,
       "owns": "PageScale",
       "job": "Page scale is set on the current page only",
       "concerns": 1,
@@ -2422,7 +2422,7 @@
     {
       "path": "src/Workbench.Editor/Select/SheetView.GeometryContext.cs",
       "lines": 181,
-      "size": 5375,
+      "size": 5378,
       "owns": "GeometrySection",
       "job": "Right-click a vertex and choose Delete point or Break; Break splits the section into two pieces that share that point",
       "concerns": 1,
@@ -2431,7 +2431,7 @@
     {
       "path": "src/Workbench.Editor/Select/SheetView.GeometryDeleteKey.cs",
       "lines": 159,
-      "size": 4379,
+      "size": 4382,
       "owns": "Delete key",
       "job": "Delete key removes all selected sections",
       "concerns": 1,
@@ -2440,7 +2440,7 @@
     {
       "path": "src/Workbench.Editor/Select/SheetView.GeometryEdgeContext.cs",
       "lines": 148,
-      "size": 4458,
+      "size": 4461,
       "owns": "GeometrySection",
       "job": "Right-click an edge and choose Add point or Add arc point",
       "concerns": 1,
@@ -2449,7 +2449,7 @@
     {
       "path": "src/Workbench.Editor/Select/SheetView.GeometryPointEdit.cs",
       "lines": 179,
-      "size": 4828,
+      "size": 4834,
       "owns": "GeometrySection",
       "job": "Double-click a vertex deletes that point; a section left with fewer than two points is removed",
       "concerns": 1,
@@ -2458,7 +2458,7 @@
     {
       "path": "src/Workbench.Editor/Select/SheetView.GeometryPointInsert.cs",
       "lines": 376,
-      "size": 11257,
+      "size": 11260,
       "owns": "GeometrySection",
       "job": "Double-click an edge inserts a point",
       "concerns": 1,
@@ -2521,7 +2521,7 @@
     {
       "path": "src/Workbench.Editor/Select/SheetView.GeometryVertexDrag.cs",
       "lines": 407,
-      "size": 11517,
+      "size": 11520,
       "owns": "GeometrySection",
       "job": "Drag a vertex past 5 view pixels and release to store the new point; release inside 5 view pixels writes nothing",
       "concerns": 1,
@@ -2683,7 +2683,7 @@
     {
       "path": "src/Workbench.Editor/Tool/MainWindow.ToolArm.cs",
       "lines": 34,
-      "size": 805,
+      "size": 808,
       "owns": "GeometryDraft",
       "job": "Linear tool arm sets the armed tool and starts a new draft",
       "concerns": 1,

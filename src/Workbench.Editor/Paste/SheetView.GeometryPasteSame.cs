@@ -21,7 +21,7 @@ public partial class SheetView
         if (!GeometryPasteScale(pageId))
             return false;
 
-        var store = JobGeometryStore(JobStore.OpenFolder);
+        var store = JobGeometryStore(JobStore.CurrentFolder);
         if (store is null)
             return false;
 
