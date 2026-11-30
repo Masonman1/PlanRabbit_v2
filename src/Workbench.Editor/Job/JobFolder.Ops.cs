@@ -8,14 +8,13 @@ public partial class MainWindow
 {
     private void OpenNewJob(string folder, string storePath)
     {
-        var openFolder = OpenJob.HeldFolder();
         new AppPreference().Write(new Preference
         {
             Key = AppPreference.LastJobKey,
             Value = folder
         });
         new AppStore().WriteLastStore(storePath);
-        OpenJob.OpenFolder(this, folder, openFolder);
+        OpenJob.OpenFolder(this, folder, JobStore.OpenFolder);
     }
 
     internal static void DeleteNewFolder(string folder)

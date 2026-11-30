@@ -52,7 +52,7 @@ public partial class OverlayPick : Window
 
         try
         {
-            var folder = OpenJob.HeldFolder();
+            var folder = JobStore.OpenFolder;
             foreach (var page in new PageStore().ListFor(folder))
             {
                 if (page.Id.Length == 0 || string.Equals(page.Id, _hostPageId, StringComparison.Ordinal))

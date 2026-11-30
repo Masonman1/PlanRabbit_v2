@@ -13,7 +13,7 @@ public partial class JobProperties : Window
         InitializeComponent();
         try
         {
-            var folder = OpenJob.HeldFolder();
+            var folder = JobStore.OpenFolder;
             if (folder.Length == 0)
                 throw new InvalidOperationException("A job is not open.");
 
@@ -57,7 +57,7 @@ public partial class JobProperties : Window
             return;
         }
 
-        var openFolder = OpenJob.HeldFolder();
+        var openFolder = JobStore.OpenFolder;
         string folder;
         try
         {
@@ -82,7 +82,7 @@ public partial class JobProperties : Window
         catch (Exception error)
         {
             Refusal.Text = error.Message;
-            if (!JobStore.IsJobOpen(JobStore.FolderOf(folder)))
+            if (JobStore.OpenFolder.Length == 0)
             {
                 try
                 {

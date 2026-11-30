@@ -14,7 +14,7 @@ public static class LastPage
         if (pageId is not null)
             return pageId;
 
-        var folder = OpenJob.HeldFolder();
+        var folder = JobStore.OpenFolder;
         if (folder.Length == 0)
             throw new InvalidOperationException("A job is not open.");
 
@@ -30,7 +30,7 @@ public static class LastPage
 
     public static void Write(string key, string value)
     {
-        var folder = OpenJob.HeldFolder();
+        var folder = JobStore.OpenFolder;
         if (folder.Length == 0)
             throw new InvalidOperationException("A job is not open.");
 
