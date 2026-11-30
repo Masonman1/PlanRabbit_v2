@@ -6,7 +6,7 @@ public partial class JobStore
 {
     public string SaveProperties(long number, string name, string description)
     {
-        return SaveProperties(_openFolder, _held, number, name, description);
+        return SaveProperties(_holder.Folder, _holder.Connection, number, name, description);
     }
 
     public string SaveProperties(string folder, SqliteConnection? held, long number, string name, string description)

@@ -1,8 +1,8 @@
 {
   "summary": {
-    "generated": "2026-11-30T03:44:16Z",
+    "generated": "2026-11-30T14:33:11Z",
     "totalFiles": 310,
-    "totalLines": 40686,
+    "totalLines": 40699,
     "concernsOver1": [],
     "largeFiles": [
       "src/Workbench.Editor/Properties/FormFields.Chrome.cs (977)",
@@ -441,8 +441,8 @@
     },
     {
       "path": "src/Workbench.Data/JobStore.Open.Core.cs",
-      "lines": 360,
-      "size": 10368,
+      "lines": 373,
+      "size": 10758,
       "owns": "Open and list",
       "job": "",
       "concerns": 1,
@@ -460,7 +460,7 @@
     {
       "path": "src/Workbench.Data/JobStore.Open.PageIds.cs",
       "lines": 39,
-      "size": 900,
+      "size": 913,
       "owns": "PageIds",
       "job": "",
       "concerns": 1,
@@ -469,7 +469,7 @@
     {
       "path": "src/Workbench.Data/JobStore.Restore.cs",
       "lines": 254,
-      "size": 7386,
+      "size": 7402,
       "owns": "restore",
       "job": "",
       "concerns": 1,
@@ -478,7 +478,7 @@
     {
       "path": "src/Workbench.Data/JobStore.SaveProperties.cs",
       "lines": 75,
-      "size": 2367,
+      "size": 2383,
       "owns": "Save job properties",
       "job": "",
       "concerns": 1,

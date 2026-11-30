@@ -24,6 +24,15 @@ public sealed class JobRecord
 
 public partial class JobStore
 {
+    private sealed class OpenJobHolder
+    {
+        public SqliteConnection? Connection { get; set; }
+
+        public string Folder { get; set; } = "";
+    }
+
+    private static readonly OpenJobHolder _holder = new();
+
     private static SqliteConnection? _held;
 
     private static string _openFolder = "";
@@ -69,13 +78,17 @@ public partial class JobStore
         }
 
         Release();
-        _held = connection;
-        _openFolder = full;
+        _holder.Connection = connection;
+        _holder.Folder = full;
+        _held = _holder.Connection;
+        _openFolder = _holder.Folder;
     }
 
     public void Release()
     {
         var held = _held;
+        _holder.Connection = null;
+        _holder.Folder = "";
         _held = null;
         _openFolder = "";
         held?.Dispose();
@@ -83,7 +96,7 @@ public partial class JobStore
 
     public JobRecord ReadHeader()
     {
-        return ReadHeader(_openFolder, _held);
+        return ReadHeader(_holder.Folder, _holder.Connection);
     }
 
     public JobRecord ReadHeader(string? folder, SqliteConnection? held)

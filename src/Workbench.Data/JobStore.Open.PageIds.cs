@@ -7,7 +7,7 @@ public partial class JobStore
 {
     public IReadOnlyList<string> PageIds()
     {
-        return PageIds(_held);
+        return PageIds(_holder.Connection);
     }
 
     public IReadOnlyList<string> PageIds(SqliteConnection? held)

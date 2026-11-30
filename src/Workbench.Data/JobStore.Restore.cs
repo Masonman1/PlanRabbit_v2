@@ -139,7 +139,7 @@ public partial class JobStore
 
     private static List<JobRecord> Headers(string folder)
     {
-        return Headers(_held, _openFolder, folder);
+        return Headers(_holder.Connection, _holder.Folder, folder);
     }
 
     private static List<JobRecord> Headers(SqliteConnection? held, string openFolder, string folder)
