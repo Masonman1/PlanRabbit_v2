@@ -21,12 +21,13 @@ public partial class SheetView
         if (_geometryStore is not null)
             return _geometryStore;
 
-        if (!JobStore.IsOpen || string.IsNullOrWhiteSpace(JobStore.OpenFolder))
+        var folder = JobStore.FolderOf(OpenJob.HeldFolder());
+        if (!JobStore.IsJobOpen(folder) || string.IsNullOrWhiteSpace(folder))
             return null;
 
         try
         {
-            return new GeometryStore(Path.Combine(JobStore.OpenFolder, "project.sqlite"));
+            return new GeometryStore(Path.Combine(folder, "project.sqlite"));
         }
         catch (Exception error) when (error is IOException or ArgumentException)
         {

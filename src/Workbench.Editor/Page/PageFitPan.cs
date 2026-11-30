@@ -212,14 +212,15 @@ public partial class SheetView
 
     private void OpenShownPage()
     {
+        var folder = JobStore.FolderOf(OpenJob.HeldFolder());
         var pageId = LastPage.ShownPage(MainShownTabPageId());
-        if (string.IsNullOrEmpty(pageId) || !JobStore.IsOpen)
+        if (string.IsNullOrEmpty(pageId) || !JobStore.IsJobOpen(folder))
             return;
 
         string? filePath = null;
         try
         {
-            foreach (var page in new PageStore().List())
+            foreach (var page in new PageStore().ListFor(folder))
             {
                 if (page.Id != pageId)
                     continue;
@@ -233,7 +234,7 @@ public partial class SheetView
             return;
         }
 
-        var fullPath = JobStore.JobFile(filePath, required: true);
+        var fullPath = JobStore.JobFileFor(folder, filePath, required: true);
         var place = MainWindow.SheetPlace(pageId, fullPath);
         if (place is null || place == _openPlace)
             return;

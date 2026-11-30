@@ -89,7 +89,8 @@ public partial class SheetView
 
     private static string OverlaySourceKey(PageOverlayRow row)
     {
-        return JobStore.OpenFolder + "\n" + row.SourcePageId + "\n" + row.SourcePath;
+        var folder = JobStore.FolderOf(OpenJob.HeldFolder());
+        return folder + "\n" + row.SourcePageId + "\n" + row.SourcePath;
     }
 
     private static string OverlayResidentKey(PageOverlayRow row)

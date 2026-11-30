@@ -101,7 +101,7 @@ public static class DeletePage
 
     private static string? DeleteEach(List<ChosenPage> pages, bool deleteTiff)
     {
-        var folder = JobStore.OpenFolder;
+        var folder = JobStore.FolderOf(OpenJob.HeldFolder());
         foreach (var page in pages)
         {
             try

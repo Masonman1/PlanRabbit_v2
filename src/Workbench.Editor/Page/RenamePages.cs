@@ -15,10 +15,11 @@ public static class RenamePages
         if (!OpenJob.IsOpen || owner is null || sheet is null || IsOpen)
             return;
 
+        var folder = JobStore.FolderOf(OpenJob.HeldFolder());
         IReadOnlyList<PageRenameRow> pages;
         try
         {
-            pages = new PageStore().List();
+            pages = new PageStore().ListFor(folder);
         }
         catch (Exception error)
         {
@@ -181,7 +182,8 @@ public static class RenamePages
             _refusal.Text = "";
             _title.SelectAll();
             _title.Focus();
-            var fullPath = JobStore.JobFile(page.FilePath);
+            var folder = JobStore.FolderOf(OpenJob.HeldFolder());
+            var fullPath = JobStore.JobFileFor(folder, page.FilePath);
             _sheet.FrameTitleBand(page.Id, fullPath, page.PixelWidth, page.PixelHeight);
             _sheet.Prefetch(Neighbors());
         }
@@ -200,7 +202,8 @@ public static class RenamePages
 
         private static TitleNeighbor Neighbor(PageRenameRow page)
         {
-            return new TitleNeighbor(page.Id, JobStore.JobFile(page.FilePath));
+            var folder = JobStore.FolderOf(OpenJob.HeldFolder());
+            return new TitleNeighbor(page.Id, JobStore.JobFileFor(folder, page.FilePath));
         }
     }
 }
