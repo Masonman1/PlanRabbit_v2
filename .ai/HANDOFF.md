@@ -1,7 +1,7 @@
-Success: In the listed MainWindow files, stop reading JobStore.OpenFolder. Use JobStore.CurrentFolder instead. Do not remove the statics.
-Files: src/Workbench.Editor/MainWindow.CustomTools.cs, src/Workbench.Editor/MainWindow.PageTree.Edit.cs, src/Workbench.Editor/MainWindow.PageTree.Face.cs, src/Workbench.Editor/MainWindow.PageTree.Instance.Face.cs, src/Workbench.Editor/MainWindow.PageTree.Instance.cs, src/Workbench.Editor/MainWindow.PageTree.Load.cs, src/Workbench.Editor/MainWindow.PageTree.Menu.cs, src/Workbench.Editor/MainWindow.PageTree.Move.cs, src/Workbench.Editor/MainWindow.PageTree.Open.cs, src/Workbench.Editor/MainWindow.PageTree.Overlay.cs, src/Workbench.Editor/MainWindow.PageTree.TabView.cs, src/Workbench.Editor/MainWindow.Summary.cs, src/Workbench.Editor/MainWindow.Tabs.cs, src/Workbench.Editor/MainWindow.Tabs.Load.cs, src/Workbench.Editor/MainWindow.Tabs.New.cs, src/Workbench.Editor/MainWindow.Overlay.cs, files.json, .ai/HANDOFF.md, .ai/STATUS.md
+Success: In the listed Page and Paint files, stop reading JobStore.OpenFolder. Use JobStore.CurrentFolder instead. Do not remove the statics.
+Files: src/Workbench.Editor/Page/DeletePage.cs, src/Workbench.Editor/Page/RenamePages.cs, src/Workbench.Editor/Page/RotatePage.cs, src/Workbench.Editor/Page/PageFitPan.cs, src/Workbench.Editor/Page/SheetView.PageOpen.cs, src/Workbench.Editor/Page/SheetView.LevelStore.cs, src/Workbench.Editor/Page/SheetView.PageTransform.cs, src/Workbench.Editor/Paint/SheetView.OverlayCache.cs, src/Workbench.Editor/Paint/SheetView.Overlay.Sync.cs, src/Workbench.Editor/Paint/SheetView.OverlayScale.cs, src/Workbench.Editor/Paint/SheetView.PaintSections.cs, files.json, .ai/HANDOFF.md, .ai/STATUS.md
 Deviation: none
 Notes for next session:
 - JobStore.CurrentFolder returns _holder.Folder. OpenFolder, IsOpen, IsJobOpen, _held, and _openFolder remain.
-- Listed MainWindow files that need the open folder read CurrentFolder and pass it into *For calls. MainWindow.PageTree.Expand.cs and MainWindow.xaml.cs had no OpenFolder read.
-- Callers outside this list still read JobStore.OpenFolder.
+- Listed Page and Paint files read CurrentFolder and pass it into *For calls and JobGeometryStore.
+- Callers outside this list still read JobStore.OpenFolder. Page delete, rename, rotate, level, and overlay paint were not opened.

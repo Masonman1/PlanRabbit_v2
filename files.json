@@ -1,6 +1,6 @@
 {
   "summary": {
-    "generated": "2026-11-30T15:27:16Z",
+    "generated": "2026-11-30T15:37:35Z",
     "totalFiles": 310,
     "totalLines": 40701,
     "concernsOver1": [],
@@ -1585,7 +1585,7 @@
     {
       "path": "src/Workbench.Editor/Page/DeletePage.cs",
       "lines": 258,
-      "size": 7249,
+      "size": 7258,
       "owns": "Page",
       "job": "Delete Page removes the page row its sections and a last-section instance bag; TIFF deleted only on confirm and only under pages",
       "concerns": 1,
@@ -1630,7 +1630,7 @@
     {
       "path": "src/Workbench.Editor/Page/PageFitPan.cs",
       "lines": 244,
-      "size": 6042,
+      "size": 6045,
       "owns": "Fit and pan of the page raster",
       "job": "Opening a page fits the raster; middle mouse pans; double-click fits only for pan or no session; left button does not scroll",
       "concerns": 1,
@@ -1648,7 +1648,7 @@
     {
       "path": "src/Workbench.Editor/Page/RenamePages.cs",
       "lines": 210,
-      "size": 5958,
+      "size": 5970,
       "owns": "Page",
       "job": "After a rename the page list shows the new title. The bottom-right frame is zoomed out by half. The dialog opens at the top left of the sheet, not the main window.",
       "concerns": 1,
@@ -1657,7 +1657,7 @@
     {
       "path": "src/Workbench.Editor/Page/RotatePage.cs",
       "lines": 180,
-      "size": 4809,
+      "size": 4815,
       "owns": "Rotate and Batch Rotate",
       "job": "",
       "concerns": 1,
@@ -1684,7 +1684,7 @@
     {
       "path": "src/Workbench.Editor/Page/SheetView.LevelStore.cs",
       "lines": 35,
-      "size": 790,
+      "size": 793,
       "owns": "Level angle store",
       "job": "",
       "concerns": 1,
@@ -1693,7 +1693,7 @@
     {
       "path": "src/Workbench.Editor/Page/SheetView.PageOpen.cs",
       "lines": 67,
-      "size": 1642,
+      "size": 1645,
       "owns": "Load stored sections",
       "job": "Selecting a page loads its sections and shows the 200 DPI TIFF",
       "concerns": 1,
@@ -1711,7 +1711,7 @@
     {
       "path": "src/Workbench.Editor/Page/SheetView.PageTransform.cs",
       "lines": 340,
-      "size": 9861,
+      "size": 9864,
       "owns": "PageViewTransform",
       "job": "Zoom and pan are a transform of the pixels already in memory",
       "concerns": 1,
@@ -1783,7 +1783,7 @@
     {
       "path": "src/Workbench.Editor/Paint/SheetView.Overlay.Sync.cs",
       "lines": 381,
-      "size": 12198,
+      "size": 12201,
       "owns": "Overlay sync and register",
       "job": "",
       "concerns": 1,
@@ -1801,7 +1801,7 @@
     {
       "path": "src/Workbench.Editor/Paint/SheetView.OverlayCache.cs",
       "lines": 100,
-      "size": 2589,
+      "size": 2595,
       "owns": "Overlay resident cache",
       "job": "",
       "concerns": 1,
@@ -1819,7 +1819,7 @@
     {
       "path": "src/Workbench.Editor/Paint/SheetView.OverlayScale.cs",
       "lines": 515,
-      "size": 14529,
+      "size": 14532,
       "owns": "Overlay scale",
       "job": "",
       "concerns": 1,
@@ -1873,7 +1873,7 @@
     {
       "path": "src/Workbench.Editor/Paint/SheetView.PaintSections.cs",
       "lines": 390,
-      "size": 11200,
+      "size": 11203,
       "owns": "GeometrySection",
       "job": "Stored sections are painted from the loaded Geometry rows",
       "concerns": 1,

@@ -102,7 +102,7 @@ public static class DeletePage
 
     private static string? DeleteEach(List<ChosenPage> pages, bool deleteTiff)
     {
-        var folder = JobStore.OpenFolder;
+        var folder = JobStore.CurrentFolder;
         foreach (var page in pages)
         {
             try
@@ -156,7 +156,7 @@ public static class DeletePage
 
         try
         {
-            var folder = JobStore.OpenFolder;
+            var folder = JobStore.CurrentFolder;
             if (folder.Length == 0)
                 throw new InvalidOperationException("A job is not open.");
 
@@ -197,7 +197,7 @@ public static class DeletePage
         if (string.IsNullOrEmpty(pageId))
             return false;
 
-        var folder = JobStore.OpenFolder;
+        var folder = JobStore.CurrentFolder;
         if (folder.Length == 0)
             throw new InvalidOperationException("A job is not open.");
 
