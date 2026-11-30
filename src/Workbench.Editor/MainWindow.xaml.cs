@@ -17,6 +17,8 @@ namespace Workbench.Editor;
 /// </summary>
 public partial class MainWindow : Window
 {
+    internal static string _openFolder = "";
+
     public MainWindow()
     {
         InitializeComponent();
@@ -44,17 +46,18 @@ public partial class MainWindow : Window
 
     protected override void OnClosed(EventArgs e)
     {
+        _openFolder = "";
         OpenJob.Release();
         base.OnClosed(e);
     }
 
     private void RefreshCommands()
     {
-        var folder = JobStore.CurrentFolder;
+        var folder = _openFolder;
         AddPagesItem.IsEnabled = AddPages.JobReady();
         JobPropertiesItem.IsEnabled = OpenJob.IsOpen(folder);
         MoveJobItem.IsEnabled = OpenJob.CanMove(folder);
-        DeletePageItem.IsEnabled = DeletePage.CanDelete() || OverlayChildSelected();
+        DeletePageItem.IsEnabled = DeletePage.CanDelete(_openFolder) || OverlayChildSelected();
         RenamePagesItem.IsEnabled = OpenJob.IsOpen(folder);
     }
 
@@ -84,7 +87,7 @@ public partial class MainWindow : Window
 
     private void OpenJobClick(object sender, RoutedEventArgs e)
     {
-        var dialog = new OpenJob(JobStore.CurrentFolder)
+        var dialog = new OpenJob(_openFolder)
         {
             Owner = this
         };
@@ -94,7 +97,7 @@ public partial class MainWindow : Window
 
     private void MoveJobClick(object sender, RoutedEventArgs e)
     {
-        var folder = JobStore.CurrentFolder;
+        var folder = _openFolder;
         if (!OpenJob.CanMove(folder))
             return;
 
@@ -108,7 +111,7 @@ public partial class MainWindow : Window
 
     private void JobPropertiesClick(object sender, RoutedEventArgs e)
     {
-        var folder = JobStore.CurrentFolder;
+        var folder = _openFolder;
         if (!OpenJob.IsOpen(folder))
             return;
 
@@ -164,10 +167,10 @@ public partial class MainWindow : Window
         var pages = MarkedPages();
         if (overlayIds.Count == 0 && pages.Count == 0)
         {
-            if (!DeletePage.CanDelete())
+            if (!DeletePage.CanDelete(_openFolder))
                 return;
 
-            DeletePage.Run(this);
+            DeletePage.Run(this, _openFolder);
             RefreshCommands();
             return;
         }
@@ -179,17 +182,17 @@ public partial class MainWindow : Window
         }
 
         if (pages.Count > 0)
-            DeletePage.Run(this);
+            DeletePage.Run(this, _openFolder);
 
         RefreshCommands();
     }
 
     private void RenamePagesClick(object sender, RoutedEventArgs e)
     {
-        if (!OpenJob.IsOpen(JobStore.CurrentFolder))
+        if (!OpenJob.IsOpen(_openFolder))
             return;
 
-        RenamePages.Run(this, Sheet);
+        RenamePages.Run(this, Sheet, _openFolder);
         RefreshCommands();
     }
 }

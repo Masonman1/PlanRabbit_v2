@@ -44,7 +44,7 @@ public partial class MainWindow
             return;
 
         var host = sheet.OverlayHostPageId();
-        var folder = JobStore.CurrentFolder;
+        var folder = _openFolder;
         if (!OverlayPick.TryShow(this, folder, host, out var sourcePageId, out var color))
             return;
 
@@ -93,7 +93,7 @@ public partial class MainWindow
 
     private SheetView? LiveOverlaySheet()
     {
-        if (!OpenJob.IsOpen(JobStore.CurrentFolder))
+        if (!OpenJob.IsOpen(_openFolder))
             return null;
 
         var sheet = Sheet;

@@ -44,7 +44,7 @@ public partial class MainWindow
 
     private void SaveOpenTabs()
     {
-        var folder = JobStore.CurrentFolder;
+        var folder = _openFolder;
         if (_openTabsRestoring || _sheetJobChanging || folder.Length == 0)
             return;
 
@@ -200,7 +200,7 @@ public partial class MainWindow
     private void MarkShownPage()
     {
         var tab = SelectedSheetTab();
-        var pageId = LastPage.ShownPage(JobStore.CurrentFolder, tab?.PageId ?? "");
+        var pageId = LastPage.ShownPage(_openFolder, tab?.PageId ?? "");
         if (PageTree.ItemsSource is not IEnumerable<PageTreeNode> roots)
             return;
 

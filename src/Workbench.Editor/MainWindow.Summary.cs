@@ -100,7 +100,7 @@ public partial class MainWindow
         if (instance.Id.Length == 0)
             return;
 
-        var folder = JobStore.CurrentFolder;
+        var folder = _openFolder;
         if (folder.Length == 0)
             return;
 
@@ -196,7 +196,7 @@ public partial class MainWindow
 
     private IReadOnlyList<GeometryInstance> LoadListedInstances()
     {
-        var folder = JobStore.CurrentFolder;
+        var folder = _openFolder;
         if (folder.Length == 0)
             return Array.Empty<GeometryInstance>();
 

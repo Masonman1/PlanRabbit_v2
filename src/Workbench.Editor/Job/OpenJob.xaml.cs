@@ -81,7 +81,12 @@ public partial class OpenJob : Window
         var same = open.Length > 0 && JobStore.PathsEqual(full, open);
         var store = new JobStore();
         store.Open(full);
-        opened?.Invoke();
+        Action applied = () =>
+        {
+            MainWindow._openFolder = full;
+            opened?.Invoke();
+        };
+        applied();
         if (!same)
             SheetView.ClearOverlayCaches();
 
@@ -104,6 +109,7 @@ public partial class OpenJob : Window
     public static void Release()
     {
         new JobStore().Release();
+        MainWindow._openFolder = "";
         LastPage.ClearShown(Application.Current?.MainWindow, "");
         SheetView.ClearOverlayCaches();
     }
@@ -250,6 +256,7 @@ public partial class OpenJob : Window
         if (wasOpen)
         {
             _openFolder = "";
+            MainWindow._openFolder = "";
             SheetView.ClearOverlayCaches();
             try
             {
@@ -339,6 +346,7 @@ public partial class OpenJob : Window
         if (wasOpen)
         {
             _openFolder = "";
+            MainWindow._openFolder = "";
             SheetView.ClearOverlayCaches();
             try
             {

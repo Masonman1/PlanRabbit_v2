@@ -7,9 +7,9 @@ namespace Workbench.Editor;
 
 public static class DeletePage
 {
-    public static bool CanDelete()
+    public static bool CanDelete(string? folder)
     {
-        if (!OpenJob.IsOpen(JobStore.CurrentFolder))
+        if (!OpenJob.IsOpen(folder))
             return false;
 
         var window = Host();
@@ -19,15 +19,16 @@ public static class DeletePage
         if (window is MainWindow main && main.MarkedPages().Count > 0)
             return true;
 
-        return !string.IsNullOrEmpty(CurrentPage(window));
+        return !string.IsNullOrEmpty(CurrentPage(window, folder ?? ""));
     }
 
-    public static void Run(Window window)
+    public static void Run(Window window, string? folder)
     {
-        if (window is null || !OpenJob.IsOpen(JobStore.CurrentFolder) || !RenameIsClosed(window))
+        if (window is null || !OpenJob.IsOpen(folder) || !RenameIsClosed(window))
             return;
 
-        var pages = Targets(window);
+        var open = folder ?? "";
+        var pages = Targets(window, open);
         if (pages.Count == 0)
             return;
 
@@ -35,8 +36,8 @@ public static class DeletePage
         if (deleteTiff is null)
             return;
 
-        var kept = CurrentPage(window);
-        var failed = DeleteEach(pages, deleteTiff.Value);
+        var kept = CurrentPage(window, open);
+        var failed = DeleteEach(pages, deleteTiff.Value, open);
         if (failed is not null)
         {
             MessageBox.Show(
@@ -47,7 +48,7 @@ public static class DeletePage
                 MessageBoxImage.Warning);
         }
 
-        ShowCurrent(window, kept);
+        ShowCurrent(window, kept, open);
     }
 
     private static MainWindow? Host()
@@ -79,7 +80,7 @@ public static class DeletePage
         return true;
     }
 
-    private static List<ChosenPage> Targets(Window window)
+    private static List<ChosenPage> Targets(Window window, string folder)
     {
         var pages = new List<ChosenPage>();
         if (window is MainWindow main)
@@ -91,7 +92,7 @@ public static class DeletePage
         if (pages.Count > 0)
             return pages;
 
-        var shown = CurrentPage(window);
+        var shown = CurrentPage(window, folder);
         if (string.IsNullOrEmpty(shown))
             return pages;
 
@@ -100,9 +101,8 @@ public static class DeletePage
         return pages;
     }
 
-    private static string? DeleteEach(List<ChosenPage> pages, bool deleteTiff)
+    private static string? DeleteEach(List<ChosenPage> pages, bool deleteTiff, string folder)
     {
-        var folder = JobStore.CurrentFolder;
         foreach (var page in pages)
         {
             try
@@ -146,9 +146,8 @@ public static class DeletePage
         return null;
     }
 
-    private static void ShowCurrent(Window window, string keptPageId)
+    private static void ShowCurrent(Window window, string keptPageId, string folder)
     {
-        var folder = JobStore.CurrentFolder;
         if (!OpenJob.IsOpen(folder))
         {
             LastPage.ClearShown(window, "");
@@ -159,7 +158,7 @@ public static class DeletePage
         {
             using var held = JobSqlite.Open(folder, SqliteOpenMode.ReadOnly);
             var header = new JobStore().ReadHeader(folder, held);
-            if (PageRemains(keptPageId) && window is MainWindow main)
+            if (PageRemains(keptPageId, folder) && window is MainWindow main)
             {
                 window.Title = LastPage.Title(header.Number, header.Name);
                 LastPage.SetShown(window, keptPageId);
@@ -183,18 +182,17 @@ public static class DeletePage
         }
     }
 
-    private static string CurrentPage(Window? window)
+    private static string CurrentPage(Window? window, string folder)
     {
         var pageId = window is MainWindow main ? main.ShownTabPageId() : "";
-        return LastPage.ShownPage(JobStore.CurrentFolder, pageId);
+        return LastPage.ShownPage(folder, pageId);
     }
 
-    private static bool PageRemains(string pageId)
+    private static bool PageRemains(string pageId, string folder)
     {
         if (string.IsNullOrEmpty(pageId))
             return false;
 
-        var folder = JobStore.CurrentFolder;
         if (folder.Length == 0)
             throw new InvalidOperationException("A job is not open.");
 

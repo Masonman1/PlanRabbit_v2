@@ -1,8 +1,8 @@
 {
   "summary": {
-    "generated": "2026-11-30T18:15:23Z",
+    "generated": "2026-11-30T19:22:09Z",
     "totalFiles": 309,
-    "totalLines": 40561,
+    "totalLines": 40569,
     "concernsOver1": [],
     "largeFiles": [
       "src/Workbench.Editor/Properties/FormFields.Chrome.cs (977)",
@@ -1116,8 +1116,8 @@
     },
     {
       "path": "src/Workbench.Editor/Job/OpenJob.xaml.cs",
-      "lines": 404,
-      "size": 10792,
+      "lines": 412,
+      "size": 11029,
       "owns": "Open job",
       "job": "",
       "concerns": 1,
@@ -1216,7 +1216,7 @@
     {
       "path": "src/Workbench.Editor/MainWindow.CustomTools.cs",
       "lines": 276,
-      "size": 7418,
+      "size": 7407,
       "owns": "Custom tools",
       "job": "",
       "concerns": 1,
@@ -1225,7 +1225,7 @@
     {
       "path": "src/Workbench.Editor/MainWindow.Overlay.cs",
       "lines": 105,
-      "size": 2830,
+      "size": 2808,
       "owns": "Overlay",
       "job": "",
       "concerns": 1,
@@ -1252,7 +1252,7 @@
     {
       "path": "src/Workbench.Editor/MainWindow.PageTree.Edit.cs",
       "lines": 50,
-      "size": 1209,
+      "size": 1187,
       "owns": "Page folder edit",
       "job": "",
       "concerns": 1,
@@ -1270,7 +1270,7 @@
     {
       "path": "src/Workbench.Editor/MainWindow.PageTree.Face.cs",
       "lines": 346,
-      "size": 10306,
+      "size": 10295,
       "owns": "Page faces and scale badges",
       "job": "",
       "concerns": 1,
@@ -1279,7 +1279,7 @@
     {
       "path": "src/Workbench.Editor/MainWindow.PageTree.Instance.Face.cs",
       "lines": 371,
-      "size": 11781,
+      "size": 11715,
       "owns": "Instance face",
       "job": "",
       "concerns": 1,
@@ -1324,7 +1324,7 @@
     {
       "path": "src/Workbench.Editor/MainWindow.PageTree.Instance.cs",
       "lines": 130,
-      "size": 3706,
+      "size": 3695,
       "owns": "Page instance child",
       "job": "",
       "concerns": 1,
@@ -1333,7 +1333,7 @@
     {
       "path": "src/Workbench.Editor/MainWindow.PageTree.Load.cs",
       "lines": 189,
-      "size": 5457,
+      "size": 5435,
       "owns": "Page tree load",
       "job": "",
       "concerns": 1,
@@ -1342,7 +1342,7 @@
     {
       "path": "src/Workbench.Editor/MainWindow.PageTree.Menu.cs",
       "lines": 152,
-      "size": 4386,
+      "size": 4364,
       "owns": "Page tree menu",
       "job": "",
       "concerns": 1,
@@ -1351,7 +1351,7 @@
     {
       "path": "src/Workbench.Editor/MainWindow.PageTree.Move.cs",
       "lines": 50,
-      "size": 1245,
+      "size": 1234,
       "owns": "Page tree move",
       "job": "",
       "concerns": 1,
@@ -1360,7 +1360,7 @@
     {
       "path": "src/Workbench.Editor/MainWindow.PageTree.Open.cs",
       "lines": 72,
-      "size": 1867,
+      "size": 1856,
       "owns": "Page open",
       "job": "",
       "concerns": 1,
@@ -1369,7 +1369,7 @@
     {
       "path": "src/Workbench.Editor/MainWindow.PageTree.Overlay.cs",
       "lines": 466,
-      "size": 13983,
+      "size": 13906,
       "owns": "Page overlay child",
       "job": "",
       "concerns": 1,
@@ -1414,7 +1414,7 @@
     {
       "path": "src/Workbench.Editor/MainWindow.PageTree.TabView.cs",
       "lines": 325,
-      "size": 9229,
+      "size": 9207,
       "owns": "Page tree tab view",
       "job": "",
       "concerns": 1,
@@ -1459,7 +1459,7 @@
     {
       "path": "src/Workbench.Editor/MainWindow.Summary.cs",
       "lines": 216,
-      "size": 6360,
+      "size": 6338,
       "owns": "Summary list",
       "job": "",
       "concerns": 1,
@@ -1477,7 +1477,7 @@
     {
       "path": "src/Workbench.Editor/MainWindow.Tabs.Load.cs",
       "lines": 181,
-      "size": 5291,
+      "size": 5280,
       "owns": "Sheet tab load",
       "job": "Page show loads the raw 8-bit palette sidecar beside the TIFF.",
       "concerns": 1,
@@ -1486,7 +1486,7 @@
     {
       "path": "src/Workbench.Editor/MainWindow.Tabs.New.cs",
       "lines": 39,
-      "size": 1002,
+      "size": 991,
       "owns": "New sheet tab",
       "job": "",
       "concerns": 1,
@@ -1504,7 +1504,7 @@
     {
       "path": "src/Workbench.Editor/MainWindow.Tabs.cs",
       "lines": 449,
-      "size": 11985,
+      "size": 11952,
       "owns": "Sheet tabs",
       "job": "",
       "concerns": 1,
@@ -1557,8 +1557,8 @@
     },
     {
       "path": "src/Workbench.Editor/MainWindow.xaml.cs",
-      "lines": 195,
-      "size": 5288,
+      "lines": 198,
+      "size": 5369,
       "owns": "Editor window commands",
       "job": "",
       "concerns": 1,
@@ -1575,8 +1575,8 @@
     },
     {
       "path": "src/Workbench.Editor/Page/DeletePage.cs",
-      "lines": 255,
-      "size": 7230,
+      "lines": 253,
+      "size": 7239,
       "owns": "Page",
       "job": "Delete Page removes the page row its sections and a last-section instance bag; TIFF deleted only on confirm and only under pages",
       "concerns": 1,
@@ -1638,8 +1638,8 @@
     },
     {
       "path": "src/Workbench.Editor/Page/RenamePages.cs",
-      "lines": 209,
-      "size": 5977,
+      "lines": 208,
+      "size": 5895,
       "owns": "Page",
       "job": "After a rename the page list shows the new title. The bottom-right frame is zoomed out by half. The dialog opens at the top left of the sheet, not the main window.",
       "concerns": 1,
@@ -1648,7 +1648,7 @@
     {
       "path": "src/Workbench.Editor/Page/RotatePage.cs",
       "lines": 180,
-      "size": 4863,
+      "size": 4819,
       "owns": "Rotate and Batch Rotate",
       "job": "",
       "concerns": 1,
@@ -2674,7 +2674,7 @@
     {
       "path": "src/Workbench.Editor/Tool/MainWindow.ToolArm.cs",
       "lines": 34,
-      "size": 808,
+      "size": 797,
       "owns": "GeometryDraft",
       "job": "Linear tool arm sets the armed tool and starts a new draft",
       "concerns": 1,

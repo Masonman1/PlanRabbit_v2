@@ -61,7 +61,7 @@ public partial class MainWindow
 
     private void OpenListed(PageTreeNode page)
     {
-        var folder = JobStore.CurrentFolder;
+        var folder = _openFolder;
         var fullPath = JobStore.JobFileFor(folder, page.FilePath);
         var place = SheetPlace(page.Id, fullPath);
         if (place is null)
