@@ -98,20 +98,6 @@ public partial class GeometryStore
         return row is null ? null : MapBag(row);
     }
 
-    public IReadOnlyDictionary<string, string> ReadInstanceBag(string instanceId)
-    {
-        var pairs = new Dictionary<string, string>(StringComparer.Ordinal);
-        foreach (var row in ReadInstanceProperties(instanceId))
-        {
-            if (string.IsNullOrEmpty(row.Label))
-                continue;
-
-            pairs[row.Label] = row.Formula ?? "";
-        }
-
-        return pairs;
-    }
-
     public string ReadBagValue(string instanceId, string key)
     {
         return ReadInstanceProperty(instanceId, key)?.Formula ?? "";

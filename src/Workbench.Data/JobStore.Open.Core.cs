@@ -79,11 +79,6 @@ public partial class JobStore
         held?.Dispose();
     }
 
-    public JobRecord ReadHeader()
-    {
-        return ReadHeader(_holder.Folder, _holder.Connection);
-    }
-
     public JobRecord ReadHeader(string? folder, SqliteConnection? held)
     {
         if (held is null || string.IsNullOrEmpty(folder))

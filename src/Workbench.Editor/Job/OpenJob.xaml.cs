@@ -384,23 +384,4 @@ public partial class OpenJob : Window
 
         return number + " " + name;
     }
-
-    internal static string HeldFolder()
-    {
-        string? stored;
-        try
-        {
-            stored = new AppPreference().Read(AppPreference.LastJobKey).Value;
-        }
-        catch (InvalidOperationException error) when (error.Message == "Preference is missing.")
-        {
-            stored = null;
-        }
-
-        var folder = JobStore.FolderOf(stored);
-        if (folder.Length == 0 || JobStore.CurrentFolder.Length == 0)
-            return "";
-
-        return folder;
-    }
 }
