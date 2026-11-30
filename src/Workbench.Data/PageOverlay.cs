@@ -63,11 +63,6 @@ public sealed class PageOverlay
 
     private static readonly Regex ColorText = new("^#[0-9A-Fa-f]{6}$", RegexOptions.CultureInvariant);
 
-    public IReadOnlyList<PageOverlayRow> Listed()
-    {
-        return ListedFor(JobStore.CurrentFolder);
-    }
-
     public IReadOnlyList<PageOverlayRow> ListedFor(string? folder)
     {
         var path = JobStore.FolderOf(folder);
@@ -112,11 +107,6 @@ public sealed class PageOverlay
         return rows;
     }
 
-    public void Place(string? hostPageId, string? sourcePageId, string? color)
-    {
-        PlaceFor(JobStore.CurrentFolder, hostPageId, sourcePageId, color);
-    }
-
     public void PlaceFor(string? folder, string? hostPageId, string? sourcePageId, string? color)
     {
         var host = RequiredPage(hostPageId);
@@ -156,34 +146,6 @@ public sealed class PageOverlay
             },
             transaction);
         transaction.Commit();
-    }
-
-    public void Lock(
-        string? id,
-        double overlayX1,
-        double overlayY1,
-        double sheetX1,
-        double sheetY1,
-        double overlayX2,
-        double overlayY2,
-        double sheetX2,
-        double sheetY2,
-        string? mode,
-        double angle)
-    {
-        LockFor(
-            JobStore.CurrentFolder,
-            id,
-            overlayX1,
-            overlayY1,
-            sheetX1,
-            sheetY1,
-            overlayX2,
-            overlayY2,
-            sheetX2,
-            sheetY2,
-            mode,
-            angle);
     }
 
     public void LockFor(
@@ -243,11 +205,6 @@ public sealed class PageOverlay
         transaction.Commit();
     }
 
-    public void SetColor(string? id, string? color)
-    {
-        SetColorFor(JobStore.CurrentFolder, id, color);
-    }
-
     public void SetColorFor(string? folder, string? id, string? color)
     {
         var overlayId = RequiredPage(id);
@@ -269,11 +226,6 @@ public sealed class PageOverlay
         transaction.Commit();
     }
 
-    public void SetVisible(string? id, bool visible)
-    {
-        SetVisibleFor(JobStore.CurrentFolder, id, visible);
-    }
-
     public void SetVisibleFor(string? folder, string? id, bool visible)
     {
         var overlayId = RequiredPage(id);
@@ -292,11 +244,6 @@ public sealed class PageOverlay
             throw new InvalidOperationException("Overlay is not stored.");
 
         transaction.Commit();
-    }
-
-    public void Delete(string id)
-    {
-        DeleteFor(JobStore.CurrentFolder, id);
     }
 
     public void DeleteFor(string? folder, string id)

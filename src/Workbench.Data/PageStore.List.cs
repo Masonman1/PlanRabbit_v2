@@ -5,11 +5,6 @@ namespace Workbench.Data;
 
 public partial class PageStore
 {
-    public IReadOnlyList<PageRenameRow> List()
-    {
-        return ListFor(JobStore.CurrentFolder);
-    }
-
     public IReadOnlyList<PageRenameRow> ListFor(string? folder)
     {
         using var connection = OpenList(folder);

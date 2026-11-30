@@ -1,8 +1,8 @@
 {
   "summary": {
-    "generated": "2026-11-30T15:58:00Z",
+    "generated": "2026-11-30T16:14:13Z",
     "totalFiles": 310,
-    "totalLines": 40701,
+    "totalLines": 40586,
     "concernsOver1": [],
     "largeFiles": [
       "src/Workbench.Editor/Properties/FormFields.Chrome.cs (977)",
@@ -441,8 +441,8 @@
     },
     {
       "path": "src/Workbench.Data/JobStore.Open.Core.cs",
-      "lines": 375,
-      "size": 10817,
+      "lines": 358,
+      "size": 10384,
       "owns": "Open and list",
       "job": "",
       "concerns": 1,
@@ -531,8 +531,8 @@
     },
     {
       "path": "src/Workbench.Data/PageOverlay.cs",
-      "lines": 518,
-      "size": 15110,
+      "lines": 465,
+      "size": 13907,
       "owns": "PageOverlay",
       "job": "",
       "concerns": 1,
@@ -540,8 +540,8 @@
     },
     {
       "path": "src/Workbench.Data/PageStore.Delete.cs",
-      "lines": 239,
-      "size": 8121,
+      "lines": 234,
+      "size": 8010,
       "owns": "Delete page",
       "job": "",
       "concerns": 1,
@@ -549,8 +549,8 @@
     },
     {
       "path": "src/Workbench.Data/PageStore.Level.cs",
-      "lines": 107,
-      "size": 3213,
+      "lines": 97,
+      "size": 2966,
       "owns": "Page.LevelDegrees",
       "job": "",
       "concerns": 1,
@@ -558,8 +558,8 @@
     },
     {
       "path": "src/Workbench.Data/PageStore.List.cs",
-      "lines": 46,
-      "size": 1319,
+      "lines": 41,
+      "size": 1211,
       "owns": "List pages",
       "job": "",
       "concerns": 1,
@@ -567,8 +567,8 @@
     },
     {
       "path": "src/Workbench.Data/PageStore.Rename.cs",
-      "lines": 363,
-      "size": 11098,
+      "lines": 358,
+      "size": 10957,
       "owns": "Rename page",
       "job": "",
       "concerns": 1,
@@ -576,8 +576,8 @@
     },
     {
       "path": "src/Workbench.Data/PageStore.Rotate.cs",
-      "lines": 101,
-      "size": 3010,
+      "lines": 91,
+      "size": 2754,
       "owns": "Page rotation",
       "job": "",
       "concerns": 1,
@@ -585,8 +585,8 @@
     },
     {
       "path": "src/Workbench.Data/PageStore.Scale.cs",
-      "lines": 103,
-      "size": 3614,
+      "lines": 93,
+      "size": 3249,
       "owns": "PageScale",
       "job": "",
       "concerns": 1,

@@ -21,11 +21,6 @@ public sealed class PageRenameRow
 
 public partial class PageStore
 {
-    public PageRenameRow Rename(string? pageId, string? title)
-    {
-        return RenameFor(JobStore.CurrentFolder, pageId, title);
-    }
-
     // The TIFF under pages/ and its .raw sidecar move only when the sanitized title stem changes.
     public PageRenameRow RenameFor(string? folder, string? pageId, string? title)
     {

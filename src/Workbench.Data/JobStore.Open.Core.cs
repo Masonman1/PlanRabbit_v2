@@ -33,20 +33,7 @@ public partial class JobStore
 
     private static readonly OpenJobHolder _holder = new();
 
-    private static SqliteConnection? _held;
-
-    private static string _openFolder = "";
-
-    public static bool IsOpen => _held is not null;
-
-    public static string OpenFolder => FolderOf(_openFolder);
-
     public static string CurrentFolder => _holder.Folder;
-
-    public static bool IsJobOpen(string? folder)
-    {
-        return IsOpen && !string.IsNullOrEmpty(folder);
-    }
 
     public static string FolderOf(string? folder)
     {
@@ -82,17 +69,13 @@ public partial class JobStore
         Release();
         _holder.Connection = connection;
         _holder.Folder = full;
-        _held = _holder.Connection;
-        _openFolder = _holder.Folder;
     }
 
     public void Release()
     {
-        var held = _held;
+        var held = _holder.Connection;
         _holder.Connection = null;
         _holder.Folder = "";
-        _held = null;
-        _openFolder = "";
         held?.Dispose();
     }
 

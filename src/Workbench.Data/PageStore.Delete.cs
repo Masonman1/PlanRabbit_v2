@@ -5,11 +5,6 @@ namespace Workbench.Data;
 
 public partial class PageStore
 {
-    public string Delete(string pageId)
-    {
-        return DeleteFor(JobStore.CurrentFolder, pageId);
-    }
-
     public string DeleteFor(string? folder, string pageId)
     {
         var path = JobStore.FolderOf(folder);
