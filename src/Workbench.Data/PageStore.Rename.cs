@@ -345,7 +345,7 @@ public partial class PageStore
     private static SqliteConnection OpenRename(string? folder)
     {
         var path = JobStore.FolderOf(folder);
-        if (!JobStore.IsJobOpen(path))
+        if (string.IsNullOrEmpty(path))
             throw new InvalidOperationException("A job is not open.");
 
         if (!JobStore.IsComplete(path))

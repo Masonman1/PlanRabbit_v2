@@ -327,7 +327,7 @@ public partial class PageGroup
     private static SqliteConnection OpenFor(string? folder)
     {
         var path = JobStore.FolderOf(folder);
-        if (!JobStore.IsJobOpen(path))
+        if (string.IsNullOrEmpty(path))
             throw new InvalidOperationException("A job is not open.");
 
         if (!JobStore.IsComplete(path))

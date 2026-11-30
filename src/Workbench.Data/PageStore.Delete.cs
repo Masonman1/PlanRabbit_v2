@@ -13,7 +13,7 @@ public partial class PageStore
     public string DeleteFor(string? folder, string pageId)
     {
         var path = JobStore.FolderOf(folder);
-        if (!JobStore.IsJobOpen(path))
+        if (string.IsNullOrEmpty(path))
             throw new InvalidOperationException("A job is not open.");
 
         if (string.IsNullOrEmpty(pageId))

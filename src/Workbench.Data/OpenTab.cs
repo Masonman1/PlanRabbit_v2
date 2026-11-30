@@ -16,7 +16,7 @@ public sealed class OpenTab
 {
     public IReadOnlyList<OpenTabRow> ReadFor(string? folder)
     {
-        if (!JobStore.IsJobOpen(JobStore.FolderOf(folder)))
+        if (string.IsNullOrEmpty(JobStore.FolderOf(folder)))
             return Array.Empty<OpenTabRow>();
 
         using var connection = OpenFor(folder);
@@ -107,7 +107,7 @@ public sealed class OpenTab
     private static SqliteConnection OpenFor(string? folder)
     {
         var path = JobStore.FolderOf(folder);
-        if (!JobStore.IsJobOpen(path))
+        if (string.IsNullOrEmpty(path))
             throw new InvalidOperationException("A job is not open.");
 
         if (!JobStore.IsComplete(path))

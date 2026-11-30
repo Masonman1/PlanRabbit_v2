@@ -1,6 +1,6 @@
 {
   "summary": {
-    "generated": "2026-11-30T14:33:11Z",
+    "generated": "2026-11-30T14:48:35Z",
     "totalFiles": 310,
     "totalLines": 40699,
     "concernsOver1": [],
@@ -514,7 +514,7 @@
     {
       "path": "src/Workbench.Data/OpenTab.cs",
       "lines": 134,
-      "size": 4277,
+      "size": 4279,
       "owns": "OpenTab and OpenTabExpand",
       "job": "",
       "concerns": 1,
@@ -523,7 +523,7 @@
     {
       "path": "src/Workbench.Data/PageGroup.Move.cs",
       "lines": 338,
-      "size": 11037,
+      "size": 11038,
       "owns": "PageGroup",
       "job": "Page groups are a ParentId tree; moving a page or deleting a group does not move or delete the TIFF",
       "concerns": 1,
@@ -532,7 +532,7 @@
     {
       "path": "src/Workbench.Data/PageOverlay.cs",
       "lines": 518,
-      "size": 15090,
+      "size": 15092,
       "owns": "PageOverlay",
       "job": "",
       "concerns": 1,
@@ -541,7 +541,7 @@
     {
       "path": "src/Workbench.Data/PageStore.Delete.cs",
       "lines": 239,
-      "size": 8117,
+      "size": 8118,
       "owns": "Delete page",
       "job": "",
       "concerns": 1,
@@ -550,7 +550,7 @@
     {
       "path": "src/Workbench.Data/PageStore.Level.cs",
       "lines": 107,
-      "size": 3205,
+      "size": 3207,
       "owns": "Page.LevelDegrees",
       "job": "",
       "concerns": 1,
@@ -559,7 +559,7 @@
     {
       "path": "src/Workbench.Data/PageStore.List.cs",
       "lines": 46,
-      "size": 1315,
+      "size": 1316,
       "owns": "List pages",
       "job": "",
       "concerns": 1,
@@ -568,7 +568,7 @@
     {
       "path": "src/Workbench.Data/PageStore.Rename.cs",
       "lines": 363,
-      "size": 11094,
+      "size": 11095,
       "owns": "Rename page",
       "job": "",
       "concerns": 1,
@@ -577,7 +577,7 @@
     {
       "path": "src/Workbench.Data/PageStore.Rotate.cs",
       "lines": 101,
-      "size": 3002,
+      "size": 3004,
       "owns": "Page rotation",
       "job": "",
       "concerns": 1,
@@ -586,7 +586,7 @@
     {
       "path": "src/Workbench.Data/PageStore.Scale.cs",
       "lines": 103,
-      "size": 3606,
+      "size": 3608,
       "owns": "PageScale",
       "job": "",
       "concerns": 1,

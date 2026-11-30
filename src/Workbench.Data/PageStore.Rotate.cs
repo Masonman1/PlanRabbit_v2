@@ -13,7 +13,7 @@ public partial class PageStore
     public int RotationOfFor(string? folder, string pageId)
     {
         var path = JobStore.FolderOf(folder);
-        if (string.IsNullOrEmpty(pageId) || !JobStore.IsJobOpen(path))
+        if (string.IsNullOrEmpty(pageId) || string.IsNullOrEmpty(path))
             return 0;
 
         if (!JobStore.IsComplete(path))
@@ -37,7 +37,7 @@ public partial class PageStore
     public int RotateFor(string? folder, string pageId, int deltaDegrees)
     {
         var path = JobStore.FolderOf(folder);
-        if (!JobStore.IsJobOpen(path))
+        if (string.IsNullOrEmpty(path))
             throw new InvalidOperationException("A job is not open.");
 
         if (string.IsNullOrEmpty(pageId))

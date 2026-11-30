@@ -13,7 +13,7 @@ public partial class PageStore
     public double LevelOfFor(string? folder, string pageId)
     {
         var path = JobStore.FolderOf(folder);
-        if (string.IsNullOrEmpty(pageId) || !JobStore.IsJobOpen(path))
+        if (string.IsNullOrEmpty(pageId) || string.IsNullOrEmpty(path))
             return 0;
 
         if (!JobStore.IsComplete(path))
@@ -36,7 +36,7 @@ public partial class PageStore
     public double LevelFor(string? folder, string pageId, double degrees)
     {
         var path = JobStore.FolderOf(folder);
-        if (!JobStore.IsJobOpen(path))
+        if (string.IsNullOrEmpty(path))
             throw new InvalidOperationException("A job is not open.");
 
         if (string.IsNullOrEmpty(pageId))

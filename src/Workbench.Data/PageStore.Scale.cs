@@ -15,7 +15,7 @@ public partial class PageStore
         feetPerPaperInch = 0;
         caption = "";
         var path = JobStore.FolderOf(folder);
-        if (string.IsNullOrEmpty(pageId) || !JobStore.IsJobOpen(path))
+        if (string.IsNullOrEmpty(pageId) || string.IsNullOrEmpty(path))
             return false;
 
         if (!JobStore.IsComplete(path))
@@ -52,7 +52,7 @@ public partial class PageStore
     public void ScaleFor(string? folder, string pageId, double feetPerPaperInch, string caption)
     {
         var path = JobStore.FolderOf(folder);
-        if (!JobStore.IsJobOpen(path))
+        if (string.IsNullOrEmpty(path))
             throw new InvalidOperationException("A job is not open.");
 
         if (string.IsNullOrEmpty(pageId))

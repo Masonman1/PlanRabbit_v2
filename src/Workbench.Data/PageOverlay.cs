@@ -71,7 +71,7 @@ public sealed class PageOverlay
     public IReadOnlyList<PageOverlayRow> ListedFor(string? folder)
     {
         var path = JobStore.FolderOf(folder);
-        if (!JobStore.IsJobOpen(path))
+        if (string.IsNullOrEmpty(path))
             return Array.Empty<PageOverlayRow>();
 
         if (!JobStore.IsComplete(path))
@@ -470,7 +470,7 @@ public sealed class PageOverlay
     private static SqliteConnection OpenJob(string? folder)
     {
         var path = JobStore.FolderOf(folder);
-        if (!JobStore.IsJobOpen(path))
+        if (string.IsNullOrEmpty(path))
             throw new InvalidOperationException("A job is not open.");
 
         if (!JobStore.IsComplete(path))
