@@ -1,8 +1,8 @@
 {
   "summary": {
-    "generated": "2026-11-30T16:42:51Z",
-    "totalFiles": 310,
-    "totalLines": 40538,
+    "generated": "2026-11-30T16:58:26Z",
+    "totalFiles": 309,
+    "totalLines": 40528,
     "concernsOver1": [],
     "largeFiles": [
       "src/Workbench.Editor/Properties/FormFields.Chrome.cs (977)",
@@ -12,7 +12,7 @@
       "src/Workbench.Editor/Properties/FormDialog.xaml.cs (661)"
     ],
     "partialGroups": {
-      "": 113,
+      "": 112,
       "AppCatalog": 12,
       "GeometryStore": 12,
       "Ingest": 11,
@@ -606,15 +606,6 @@
       "lines": 6,
       "size": 63,
       "owns": "Class1",
-      "job": "",
-      "concerns": 1,
-      "partial": ""
-    },
-    {
-      "path": "src/Workbench.Domain/Definition.cs",
-      "lines": 10,
-      "size": 193,
-      "owns": "Definition",
       "job": "",
       "concerns": 1,
       "partial": ""

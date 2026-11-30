@@ -1,7 +1,7 @@
-Success: Delete the five dead methods that have no callers. Keep every method that still has a caller.
-Files: src/Workbench.Editor/Job/OpenJob.xaml.cs, src/Workbench.Data/JobStore.Open.Core.cs, src/Workbench.Data/JobStore.Open.PageIds.cs, src/Workbench.Data/JobStore.Restore.cs, src/Workbench.Data/GeometryStore.WriteInstance.Bag.cs, files.json, .ai/HANDOFF.md, .ai/STATUS.md
+Success: Delete the unused Definition class. Keep the Definition table requirement and the SCHEMA.md section.
+Files: src/Workbench.Domain/Definition.cs, files.json, .ai/HANDOFF.md, .ai/STATUS.md
 Deviation: none
 Notes for next session:
-- OpenJob.HeldFolder is gone.
-- Parameterless ReadHeader and PageIds are gone. ReadHeader(folder, held) and PageIds(held) stay.
-- Headers(string) and ReadInstanceBag(string) are gone. Headers(held, openFolder, folder) stays. ReadInstanceProperties still has callers.
+- Definition.cs is gone. No caller used the class.
+- AppCatalog.Open.cs still requires the Definition table columns Key, Kind, and Expression.
+- SCHEMA.md ## Definition is unchanged. Kind is linear, area, count, or all.

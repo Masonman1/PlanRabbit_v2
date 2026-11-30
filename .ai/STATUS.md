@@ -1,4 +1,4 @@
-Last completed: Delete the five dead methods that have no callers. Keep every method that still has a caller.
+Last completed: Delete the unused Definition class. Keep the Definition table requirement and the SCHEMA.md section.
 Next allowed: wait for Jim
-Files: src/Workbench.Editor/Job/OpenJob.xaml.cs, src/Workbench.Data/JobStore.Open.Core.cs, src/Workbench.Data/JobStore.Open.PageIds.cs, src/Workbench.Data/JobStore.Restore.cs, src/Workbench.Data/GeometryStore.WriteInstance.Bag.cs, files.json, .ai/HANDOFF.md, .ai/STATUS.md
+Files: src/Workbench.Domain/Definition.cs, files.json, .ai/HANDOFF.md, .ai/STATUS.md
 Deviation: none
