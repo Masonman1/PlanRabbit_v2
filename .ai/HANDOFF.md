@@ -1,7 +1,7 @@
-Success: Thread the job folder through the Job-folder callers and LastPage. Replace reads of the static-backed IsOpen / OpenFolder / JobFile / ReadHeader / PageIds / ReadState / WriteState with calls to the new distinctly-named methods that take a folder. No other surface state changes.
-Files: src/Workbench.Editor/Job/LastPage.cs, src/Workbench.Editor/Job/OpenJob.xaml.cs, src/Workbench.Editor/Job/MoveJob.xaml.cs, src/Workbench.Editor/Job/MoveJob.Checks.cs, src/Workbench.Editor/Job/JobProperties.xaml.cs, src/Workbench.Editor/Job/PageWindow.xaml.cs, src/Workbench.Editor/Job/JobFolder.Ops.cs, files.json, .ai/HANDOFF.md, .ai/STATUS.md
+Success: Thread the job folder through the tab and page-tree entry points. Add folder overloads (distinct names or optional where legal) to the intermediate Data methods these files call. Keep the existing parameterless versions so other callers still compile. Update only the listed Editor files to pass the folder. No other surface state changes.
+Files: src/Workbench.Data/PageStore.List.cs, src/Workbench.Data/OpenTab.cs, src/Workbench.Data/PageGroup.Move.cs, src/Workbench.Editor/MainWindow.Tabs.cs, src/Workbench.Editor/MainWindow.Tabs.Load.cs, src/Workbench.Editor/MainWindow.Tabs.New.cs, src/Workbench.Editor/MainWindow.PageTree.TabView.cs, src/Workbench.Editor/MainWindow.PageTree.Open.cs, src/Workbench.Editor/MainWindow.PageTree.Menu.cs, src/Workbench.Editor/MainWindow.PageTree.Move.cs, src/Workbench.Editor/MainWindow.PageTree.Load.cs, src/Workbench.Editor/MainWindow.PageTree.Edit.cs, files.json, .ai/HANDOFF.md, .ai/STATUS.md
 Deviation: none
 Notes for next session:
-- OpenJob.HeldFolder is Preference last-job when IsJobOpen is true. Callers pass that folder. JobStore.IsOpen and OpenFolder stay for later packets.
-- PageIds, ReadState, and WriteState use a connection opened from the folder. SaveProperties stays parameterless so rename can Release the held connection before the folder moves.
-- OverlayPick.xaml.cs had no parameterless JobStore read and was not changed.
+- Tab and page-tree callers pass OpenJob.HeldFolder through FolderOf into ListFor, ReadFor, ReplaceFor, JobFileFor, and the PageGroup For methods.
+- Parameterless PageStore.List, OpenTab.Read, OpenTab.Replace, and PageGroup Add, Save, Delete, MovePage, ClearPage, List, and Pages still pass JobStore.OpenFolder. JobStore.IsOpen, OpenFolder, and JobFile stay.
+- Page-tree instance and overlay files still read the parameterless JobStore members.

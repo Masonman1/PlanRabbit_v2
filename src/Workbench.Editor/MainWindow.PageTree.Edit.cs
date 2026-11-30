@@ -20,7 +20,7 @@ public partial class MainWindow
 
     private void BeginNewFolder(PageTreeNode? parent)
     {
-        if (!JobStore.IsOpen)
+        if (!JobStore.IsJobOpen(JobStore.FolderOf(OpenJob.HeldFolder())))
             return;
 
         PageTree.BeginFolder(parent);
@@ -36,10 +36,11 @@ public partial class MainWindow
 
         try
         {
+            var folder = JobStore.FolderOf(OpenJob.HeldFolder());
             if (node.IsPending)
-                e.Id = new PageGroup().Add(e.Name, node.ParentId);
+                e.Id = new PageGroup().AddFor(folder, e.Name, node.ParentId);
             else
-                new PageGroup().Save(node.Id, e.Name, node.ParentId);
+                new PageGroup().SaveFor(folder, node.Id, e.Name, node.ParentId);
         }
         catch (Exception)
         {

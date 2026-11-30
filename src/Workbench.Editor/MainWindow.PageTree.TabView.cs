@@ -44,7 +44,8 @@ public partial class MainWindow
 
     private void SaveOpenTabs()
     {
-        if (_openTabsRestoring || _sheetJobChanging || !JobStore.IsOpen)
+        var folder = JobStore.FolderOf(OpenJob.HeldFolder());
+        if (_openTabsRestoring || _sheetJobChanging || !JobStore.IsJobOpen(folder))
             return;
 
         var selected = SelectedSheetTab();
@@ -64,7 +65,7 @@ public partial class MainWindow
             });
         }
 
-        new OpenTab().Replace(tabs);
+        new OpenTab().ReplaceFor(folder, tabs);
         LastPage.Write(LastPage.Key, selected?.PageId ?? "");
     }
 

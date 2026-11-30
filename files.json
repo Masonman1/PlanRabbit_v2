@@ -1,8 +1,8 @@
 {
   "summary": {
-    "generated": "2026-11-30T00:24:46Z",
+    "generated": "2026-11-30T00:46:00Z",
     "totalFiles": 310,
-    "totalLines": 40553,
+    "totalLines": 40637,
     "concernsOver1": [],
     "largeFiles": [
       "src/Workbench.Editor/Properties/FormFields.Chrome.cs (977)",
@@ -513,8 +513,8 @@
     },
     {
       "path": "src/Workbench.Data/OpenTab.cs",
-      "lines": 134,
-      "size": 4232,
+      "lines": 149,
+      "size": 4596,
       "owns": "OpenTab and OpenTabExpand",
       "job": "",
       "concerns": 1,
@@ -522,8 +522,8 @@
     },
     {
       "path": "src/Workbench.Data/PageGroup.Move.cs",
-      "lines": 338,
-      "size": 10849,
+      "lines": 378,
+      "size": 11943,
       "owns": "PageGroup",
       "job": "Page groups are a ParentId tree; moving a page or deleting a group does not move or delete the TIFF",
       "concerns": 1,
@@ -558,8 +558,8 @@
     },
     {
       "path": "src/Workbench.Data/PageStore.List.cs",
-      "lines": 28,
-      "size": 747,
+      "lines": 46,
+      "size": 1315,
       "owns": "List pages",
       "job": "",
       "concerns": 1,
@@ -1260,8 +1260,8 @@
     },
     {
       "path": "src/Workbench.Editor/MainWindow.PageTree.Edit.cs",
-      "lines": 49,
-      "size": 1120,
+      "lines": 50,
+      "size": 1252,
       "owns": "Page folder edit",
       "job": "",
       "concerns": 1,
@@ -1341,8 +1341,8 @@
     },
     {
       "path": "src/Workbench.Editor/MainWindow.PageTree.Load.cs",
-      "lines": 187,
-      "size": 5327,
+      "lines": 189,
+      "size": 5509,
       "owns": "Page tree load",
       "job": "",
       "concerns": 1,
@@ -1350,8 +1350,8 @@
     },
     {
       "path": "src/Workbench.Editor/MainWindow.PageTree.Menu.cs",
-      "lines": 151,
-      "size": 4295,
+      "lines": 152,
+      "size": 4412,
       "owns": "Page tree menu",
       "job": "",
       "concerns": 1,
@@ -1359,8 +1359,8 @@
     },
     {
       "path": "src/Workbench.Editor/MainWindow.PageTree.Move.cs",
-      "lines": 49,
-      "size": 1163,
+      "lines": 50,
+      "size": 1262,
       "owns": "Page tree move",
       "job": "",
       "concerns": 1,
@@ -1368,8 +1368,8 @@
     },
     {
       "path": "src/Workbench.Editor/MainWindow.PageTree.Open.cs",
-      "lines": 71,
-      "size": 1811,
+      "lines": 72,
+      "size": 1884,
       "owns": "Page open",
       "job": "",
       "concerns": 1,
@@ -1422,8 +1422,8 @@
     },
     {
       "path": "src/Workbench.Editor/MainWindow.PageTree.TabView.cs",
-      "lines": 324,
-      "size": 9139,
+      "lines": 325,
+      "size": 9223,
       "owns": "Page tree tab view",
       "job": "",
       "concerns": 1,
@@ -1485,8 +1485,8 @@
     },
     {
       "path": "src/Workbench.Editor/MainWindow.Tabs.Load.cs",
-      "lines": 180,
-      "size": 5224,
+      "lines": 181,
+      "size": 5317,
       "owns": "Sheet tab load",
       "job": "Page show loads the raw 8-bit palette sidecar beside the TIFF.",
       "concerns": 1,
@@ -1494,8 +1494,8 @@
     },
     {
       "path": "src/Workbench.Editor/MainWindow.Tabs.New.cs",
-      "lines": 38,
-      "size": 946,
+      "lines": 39,
+      "size": 1019,
       "owns": "New sheet tab",
       "job": "",
       "concerns": 1,
@@ -1512,8 +1512,8 @@
     },
     {
       "path": "src/Workbench.Editor/MainWindow.Tabs.cs",
-      "lines": 447,
-      "size": 11888,
+      "lines": 449,
+      "size": 12045,
       "owns": "Sheet tabs",
       "job": "",
       "concerns": 1,

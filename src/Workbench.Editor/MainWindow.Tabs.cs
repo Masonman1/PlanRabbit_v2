@@ -39,7 +39,7 @@ public partial class MainWindow
 
     private void SyncSheetJob()
     {
-        var folder = JobStore.IsOpen ? JobStore.OpenFolder ?? "" : "";
+        var folder = JobStore.FolderOf(OpenJob.HeldFolder());
         if (string.Equals(folder, _sheetJobFolder, StringComparison.OrdinalIgnoreCase))
             return;
 
@@ -325,7 +325,8 @@ public partial class MainWindow
             return;
 
         var text = SheetTabTitle(title);
-        var place = SheetPlace(pageId, JobStore.JobFile(filePath)) ?? "";
+        var folder = JobStore.FolderOf(OpenJob.HeldFolder());
+        var place = SheetPlace(pageId, JobStore.JobFileFor(folder, filePath)) ?? "";
         foreach (var tab in _sheetTabsOpen)
         {
             if (tab.PageId != pageId)
@@ -399,14 +400,15 @@ public partial class MainWindow
 
     private string? ShownPlace()
     {
+        var folder = JobStore.FolderOf(OpenJob.HeldFolder());
         var pageId = LastPage.ShownPage(ShownTabPageId());
-        if (string.IsNullOrEmpty(pageId) || !JobStore.IsOpen)
+        if (string.IsNullOrEmpty(pageId) || !JobStore.IsJobOpen(folder))
             return null;
 
         string? filePath = null;
         try
         {
-            foreach (var page in new PageStore().List())
+            foreach (var page in new PageStore().ListFor(folder))
             {
                 if (page.Id != pageId)
                     continue;
@@ -420,7 +422,7 @@ public partial class MainWindow
             return null;
         }
 
-        return SheetPlace(pageId, JobStore.JobFile(filePath));
+        return SheetPlace(pageId, JobStore.JobFileFor(folder, filePath));
     }
 
     private sealed partial class SheetTab

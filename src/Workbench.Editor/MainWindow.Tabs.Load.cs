@@ -108,13 +108,14 @@ public partial class MainWindow
     {
         width = 0;
         height = 0;
-        if (!JobStore.IsOpen)
+        var folder = JobStore.FolderOf(OpenJob.HeldFolder());
+        if (!JobStore.IsJobOpen(folder))
             return false;
 
         var full = Path.GetFullPath(tiffPath);
-        foreach (var page in new PageStore().List())
+        foreach (var page in new PageStore().ListFor(folder))
         {
-            var stored = JobStore.JobFile(page.FilePath);
+            var stored = JobStore.JobFileFor(folder, page.FilePath);
             if (stored.Length == 0)
                 continue;
 

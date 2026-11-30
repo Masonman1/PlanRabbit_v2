@@ -16,25 +16,30 @@ public sealed class OpenTab
 {
     public IReadOnlyList<OpenTabRow> Read()
     {
-        if (!JobStore.IsJobOpen(JobStore.FolderOf(JobStore.OpenFolder)))
+        return ReadFor(JobStore.OpenFolder);
+    }
+
+    public IReadOnlyList<OpenTabRow> ReadFor(string? folder)
+    {
+        if (!JobStore.IsJobOpen(JobStore.FolderOf(folder)))
             return Array.Empty<OpenTabRow>();
 
-        using var connection = Open();
+        using var connection = OpenFor(folder);
         RequireTabs(connection, null);
         var tabs = connection.Query<TabRecord>(
             "SELECT Ordinal, PageId, Active FROM OpenTab ORDER BY Ordinal").ToList();
         var folders = connection.Query<ExpandRecord>("SELECT Ordinal, FolderId FROM OpenTabExpand").ToList();
         var byOrdinal = new Dictionary<long, List<string>>();
-        foreach (var folder in folders)
+        foreach (var expand in folders)
         {
-            var id = folder.FolderId ?? "";
+            var id = expand.FolderId ?? "";
             if (id.Length == 0)
                 continue;
 
-            if (!byOrdinal.TryGetValue(folder.Ordinal, out var list))
+            if (!byOrdinal.TryGetValue(expand.Ordinal, out var list))
             {
                 list = new List<string>();
-                byOrdinal[folder.Ordinal] = list;
+                byOrdinal[expand.Ordinal] = list;
             }
 
             list.Add(id);
@@ -58,7 +63,12 @@ public sealed class OpenTab
 
     public void Replace(IReadOnlyList<OpenTabRow> tabs)
     {
-        using var connection = Open();
+        ReplaceFor(JobStore.OpenFolder, tabs);
+    }
+
+    public void ReplaceFor(string? folder, IReadOnlyList<OpenTabRow> tabs)
+    {
+        using var connection = OpenFor(folder);
         using var transaction = connection.BeginTransaction();
         RequireTabs(connection, transaction);
         connection.Execute("DELETE FROM OpenTabExpand", transaction: transaction);
@@ -80,9 +90,9 @@ public sealed class OpenTab
                 transaction);
 
             var seen = new HashSet<string>(StringComparer.Ordinal);
-            foreach (var folder in tab.Folders ?? Array.Empty<string>())
+            foreach (var expanded in tab.Folders ?? Array.Empty<string>())
             {
-                if (string.IsNullOrEmpty(folder) || !seen.Add(folder))
+                if (string.IsNullOrEmpty(expanded) || !seen.Add(expanded))
                     continue;
 
                 connection.Execute(
@@ -90,7 +100,7 @@ public sealed class OpenTab
                     INSERT INTO OpenTabExpand (Ordinal, FolderId)
                     VALUES (@Ordinal, @FolderId)
                     """,
-                    new { Ordinal = ordinal, FolderId = folder },
+                    new { Ordinal = ordinal, FolderId = expanded },
                     transaction);
             }
         }
@@ -106,14 +116,19 @@ public sealed class OpenTab
 
     private static SqliteConnection Open()
     {
-        var folder = JobStore.FolderOf(JobStore.OpenFolder);
-        if (!JobStore.IsJobOpen(folder))
+        return OpenFor(JobStore.OpenFolder);
+    }
+
+    private static SqliteConnection OpenFor(string? folder)
+    {
+        var path = JobStore.FolderOf(folder);
+        if (!JobStore.IsJobOpen(path))
             throw new InvalidOperationException("A job is not open.");
 
-        if (!JobStore.IsComplete(folder))
+        if (!JobStore.IsComplete(path))
             throw new ArgumentException("Incomplete job folder is refused.");
 
-        return JobSqlite.Open(folder, SqliteOpenMode.ReadWrite);
+        return JobSqlite.Open(path, SqliteOpenMode.ReadWrite);
     }
 
     private sealed class TabRecord

@@ -12,6 +12,7 @@ public partial class MainWindow
 
         try
         {
+            var folder = JobStore.FolderOf(OpenJob.HeldFolder());
             if (node.IsFolder)
             {
                 if (node.Name.Trim().Length == 0)
@@ -21,15 +22,15 @@ public partial class MainWindow
                 }
 
                 var parentId = e.Parent is PageTreeNode parent ? parent.Id : "";
-                new PageGroup().Save(node.Id, node.Name, parentId);
+                new PageGroup().SaveFor(folder, node.Id, node.Name, parentId);
             }
             else if (e.Parent is null)
             {
-                new PageGroup().ClearPage(node.Id);
+                new PageGroup().ClearPageFor(folder, node.Id);
             }
             else if (e.Parent is PageTreeNode parent)
             {
-                new PageGroup().MovePage(node.Id, parent.Id);
+                new PageGroup().MovePageFor(folder, node.Id, parent.Id);
             }
             else
             {
