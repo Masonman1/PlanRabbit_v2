@@ -1,8 +1,8 @@
 {
   "summary": {
-    "generated": "2026-11-30T03:35:03Z",
+    "generated": "2026-11-30T03:44:16Z",
     "totalFiles": 310,
-    "totalLines": 40683,
+    "totalLines": 40686,
     "concernsOver1": [],
     "largeFiles": [
       "src/Workbench.Editor/Properties/FormFields.Chrome.cs (977)",
@@ -1585,7 +1585,7 @@
     {
       "path": "src/Workbench.Editor/Page/DeletePage.cs",
       "lines": 258,
-      "size": 7271,
+      "size": 7249,
       "owns": "Page",
       "job": "Delete Page removes the page row its sections and a last-section instance bag; TIFF deleted only on confirm and only under pages",
       "concerns": 1,
@@ -1630,7 +1630,7 @@
     {
       "path": "src/Workbench.Editor/Page/PageFitPan.cs",
       "lines": 244,
-      "size": 6071,
+      "size": 6042,
       "owns": "Fit and pan of the page raster",
       "job": "Opening a page fits the raster; middle mouse pans; double-click fits only for pan or no session; left button does not scroll",
       "concerns": 1,
@@ -1648,7 +1648,7 @@
     {
       "path": "src/Workbench.Editor/Page/RenamePages.cs",
       "lines": 210,
-      "size": 6038,
+      "size": 5958,
       "owns": "Page",
       "job": "After a rename the page list shows the new title. The bottom-right frame is zoomed out by half. The dialog opens at the top left of the sheet, not the main window.",
       "concerns": 1,
@@ -1657,7 +1657,7 @@
     {
       "path": "src/Workbench.Editor/Page/RotatePage.cs",
       "lines": 180,
-      "size": 4849,
+      "size": 4809,
       "owns": "Rotate and Batch Rotate",
       "job": "",
       "concerns": 1,
@@ -1684,7 +1684,7 @@
     {
       "path": "src/Workbench.Editor/Page/SheetView.LevelStore.cs",
       "lines": 35,
-      "size": 810,
+      "size": 790,
       "owns": "Level angle store",
       "job": "",
       "concerns": 1,
@@ -1692,8 +1692,8 @@
     },
     {
       "path": "src/Workbench.Editor/Page/SheetView.PageOpen.cs",
-      "lines": 68,
-      "size": 1703,
+      "lines": 67,
+      "size": 1642,
       "owns": "Load stored sections",
       "job": "Selecting a page loads its sections and shows the 200 DPI TIFF",
       "concerns": 1,
@@ -1711,7 +1711,7 @@
     {
       "path": "src/Workbench.Editor/Page/SheetView.PageTransform.cs",
       "lines": 340,
-      "size": 9881,
+      "size": 9861,
       "owns": "PageViewTransform",
       "job": "Zoom and pan are a transform of the pixels already in memory",
       "concerns": 1,
@@ -1783,7 +1783,7 @@
     {
       "path": "src/Workbench.Editor/Paint/SheetView.Overlay.Sync.cs",
       "lines": 381,
-      "size": 12218,
+      "size": 12198,
       "owns": "Overlay sync and register",
       "job": "",
       "concerns": 1,
@@ -1801,7 +1801,7 @@
     {
       "path": "src/Workbench.Editor/Paint/SheetView.OverlayCache.cs",
       "lines": 100,
-      "size": 2629,
+      "size": 2589,
       "owns": "Overlay resident cache",
       "job": "",
       "concerns": 1,
@@ -1819,7 +1819,7 @@
     {
       "path": "src/Workbench.Editor/Paint/SheetView.OverlayScale.cs",
       "lines": 515,
-      "size": 14549,
+      "size": 14529,
       "owns": "Overlay scale",
       "job": "",
       "concerns": 1,
@@ -1873,7 +1873,7 @@
     {
       "path": "src/Workbench.Editor/Paint/SheetView.PaintSections.cs",
       "lines": 390,
-      "size": 11181,
+      "size": 11200,
       "owns": "GeometrySection",
       "job": "Stored sections are painted from the loaded Geometry rows",
       "concerns": 1,
@@ -1908,8 +1908,8 @@
     },
     {
       "path": "src/Workbench.Editor/Paste/CopyDialog.cs",
-      "lines": 188,
-      "size": 5043,
+      "lines": 189,
+      "size": 5084,
       "owns": "Copy dialog",
       "job": "Copy or Ctrl+C with sections selected opens same-instance or new-instance; Cancel writes nothing",
       "concerns": 1,
@@ -1972,7 +1972,7 @@
     {
       "path": "src/Workbench.Editor/Paste/SheetView.GeometryPasteNew.cs",
       "lines": 54,
-      "size": 1523,
+      "size": 1542,
       "owns": "New-instance paste",
       "job": "New-instance paste creates an instance copies the bag once and names it the source name plus \" copy\"",
       "concerns": 1,
@@ -1989,8 +1989,8 @@
     },
     {
       "path": "src/Workbench.Editor/Paste/SheetView.GeometryPasteSame.cs",
-      "lines": 35,
-      "size": 898,
+      "lines": 36,
+      "size": 939,
       "owns": "Same-instance paste",
       "job": "Same-instance paste adds the copied sections under the source instance and does not copy the bag",
       "concerns": 1,
@@ -2035,7 +2035,7 @@
     {
       "path": "src/Workbench.Editor/Properties/AdvancedTree.xaml.cs",
       "lines": 656,
-      "size": 20547,
+      "size": 20481,
       "owns": "Advanced tree",
       "job": "",
       "concerns": 1,
@@ -2107,7 +2107,7 @@
     {
       "path": "src/Workbench.Editor/Properties/FormDialog.xaml.cs",
       "lines": 661,
-      "size": 17975,
+      "size": 17909,
       "owns": "Form",
       "job": "Edits the five scaffolding properties",
       "concerns": 1,
@@ -2313,8 +2313,8 @@
     },
     {
       "path": "src/Workbench.Editor/Record/SheetView.RecordingState.cs",
-      "lines": 146,
-      "size": 3623,
+      "lines": 147,
+      "size": 3664,
       "owns": "RecordingState",
       "job": "",
       "concerns": 1,
@@ -2359,7 +2359,7 @@
     {
       "path": "src/Workbench.Editor/Scale/SheetView.Scale.cs",
       "lines": 49,
-      "size": 1423,
+      "size": 1383,
       "owns": "PageScale",
       "job": "Page scale is set on the current page only",
       "concerns": 1,
@@ -2422,7 +2422,7 @@
     {
       "path": "src/Workbench.Editor/Select/SheetView.GeometryContext.cs",
       "lines": 181,
-      "size": 5356,
+      "size": 5375,
       "owns": "GeometrySection",
       "job": "Right-click a vertex and choose Delete point or Break; Break splits the section into two pieces that share that point",
       "concerns": 1,
@@ -2430,8 +2430,8 @@
     },
     {
       "path": "src/Workbench.Editor/Select/SheetView.GeometryDeleteKey.cs",
-      "lines": 158,
-      "size": 4338,
+      "lines": 159,
+      "size": 4379,
       "owns": "Delete key",
       "job": "Delete key removes all selected sections",
       "concerns": 1,
@@ -2440,7 +2440,7 @@
     {
       "path": "src/Workbench.Editor/Select/SheetView.GeometryEdgeContext.cs",
       "lines": 148,
-      "size": 4439,
+      "size": 4458,
       "owns": "GeometrySection",
       "job": "Right-click an edge and choose Add point or Add arc point",
       "concerns": 1,
@@ -2449,7 +2449,7 @@
     {
       "path": "src/Workbench.Editor/Select/SheetView.GeometryPointEdit.cs",
       "lines": 179,
-      "size": 4790,
+      "size": 4828,
       "owns": "GeometrySection",
       "job": "Double-click a vertex deletes that point; a section left with fewer than two points is removed",
       "concerns": 1,
@@ -2458,7 +2458,7 @@
     {
       "path": "src/Workbench.Editor/Select/SheetView.GeometryPointInsert.cs",
       "lines": 376,
-      "size": 11238,
+      "size": 11257,
       "owns": "GeometrySection",
       "job": "Double-click an edge inserts a point",
       "concerns": 1,
@@ -2521,7 +2521,7 @@
     {
       "path": "src/Workbench.Editor/Select/SheetView.GeometryVertexDrag.cs",
       "lines": 407,
-      "size": 11498,
+      "size": 11517,
       "owns": "GeometrySection",
       "job": "Drag a vertex past 5 view pixels and release to store the new point; release inside 5 view pixels writes nothing",
       "concerns": 1,
@@ -2683,7 +2683,7 @@
     {
       "path": "src/Workbench.Editor/Tool/MainWindow.ToolArm.cs",
       "lines": 34,
-      "size": 825,
+      "size": 805,
       "owns": "GeometryDraft",
       "job": "Linear tool arm sets the armed tool and starts a new draft",
       "concerns": 1,

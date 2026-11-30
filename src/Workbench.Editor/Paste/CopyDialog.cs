@@ -4,6 +4,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
+using Workbench.Data;
 using Workbench.Domain;
 
 namespace Workbench.Editor;
@@ -83,7 +84,7 @@ public partial class SheetView
         if (CopyIsRecording() || Selection.Count == 0)
             return false;
 
-        var store = JobGeometryStore();
+        var store = JobGeometryStore(JobStore.OpenFolder);
         if (store is null)
             return false;
 

@@ -212,9 +212,9 @@ public partial class SheetView
 
     private void OpenShownPage()
     {
-        var folder = JobStore.FolderOf(OpenJob.HeldFolder());
+        var folder = JobStore.OpenFolder;
         var pageId = LastPage.ShownPage(MainShownTabPageId());
-        if (string.IsNullOrEmpty(pageId) || !JobStore.IsJobOpen(folder))
+        if (string.IsNullOrEmpty(pageId) || folder.Length == 0)
             return;
 
         string? filePath = null;

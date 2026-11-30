@@ -561,8 +561,8 @@ public partial class AdvancedTree : UserControl
 
     private static GeometryStore? OpenStore()
     {
-        var folder = JobStore.FolderOf(OpenJob.HeldFolder());
-        if (!JobStore.IsJobOpen(folder) || string.IsNullOrWhiteSpace(folder))
+        var folder = JobStore.OpenFolder;
+        if (folder.Length == 0)
             return null;
 
         return new GeometryStore(Path.Combine(folder, "project.sqlite"));

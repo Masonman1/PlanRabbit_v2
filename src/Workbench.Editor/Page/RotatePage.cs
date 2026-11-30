@@ -98,7 +98,7 @@ public partial class MainWindow
         if (tab is null || string.IsNullOrEmpty(tab.PageId))
             return;
 
-        var folder = JobStore.FolderOf(OpenJob.HeldFolder());
+        var folder = JobStore.OpenFolder;
         int rotation;
         try
         {
@@ -123,7 +123,7 @@ public partial class MainWindow
             return;
 
         var pages = MarkedPages();
-        var folder = JobStore.FolderOf(OpenJob.HeldFolder());
+        var folder = JobStore.OpenFolder;
         try
         {
             foreach (var page in pages)

@@ -76,7 +76,7 @@ public partial class SheetView
 
     internal static void PopulateOverlayCaches()
     {
-        var rows = new PageOverlay().ListedFor(JobStore.FolderOf(OpenJob.HeldFolder()));
+        var rows = new PageOverlay().ListedFor(JobStore.OpenFolder);
 
         foreach (var row in rows)
         {
@@ -89,7 +89,7 @@ public partial class SheetView
 
     private static string OverlaySourceKey(PageOverlayRow row)
     {
-        var folder = JobStore.FolderOf(OpenJob.HeldFolder());
+        var folder = JobStore.OpenFolder;
         return folder + "\n" + row.SourcePageId + "\n" + row.SourcePath;
     }
 

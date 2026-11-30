@@ -145,7 +145,7 @@ public partial class SheetView
         if (SheetCanvas is null)
             throw new InvalidOperationException("Sheet is not loaded.");
 
-        var rows = new PageOverlay().ListedFor(JobStore.FolderOf(OpenJob.HeldFolder()));
+        var rows = new PageOverlay().ListedFor(JobStore.OpenFolder);
 
         var seen = new HashSet<string>(StringComparer.Ordinal);
         foreach (var row in rows)

@@ -16,13 +16,12 @@ public partial class SheetView
 
     public IReadOnlyList<GeometrySection> Sections { get; private set; } = new List<GeometrySection>();
 
-    private GeometryStore? JobGeometryStore()
+    private GeometryStore? JobGeometryStore(string folder)
     {
         if (_geometryStore is not null)
             return _geometryStore;
 
-        var folder = JobStore.FolderOf(OpenJob.HeldFolder());
-        if (!JobStore.IsJobOpen(folder) || string.IsNullOrWhiteSpace(folder))
+        if (string.IsNullOrWhiteSpace(folder))
             return null;
 
         try
@@ -40,7 +39,7 @@ public partial class SheetView
         if (string.IsNullOrEmpty(pageId))
             return false;
 
-        var store = JobGeometryStore();
+        var store = JobGeometryStore(JobStore.OpenFolder);
         if (store is null)
             return false;
 

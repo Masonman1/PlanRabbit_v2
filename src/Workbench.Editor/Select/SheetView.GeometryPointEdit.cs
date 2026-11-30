@@ -97,7 +97,7 @@ public partial class SheetView
 
     private bool DeleteEditedSection(GeometrySection section)
     {
-        var store = JobGeometryStore();
+        var store = JobGeometryStore(JobStore.OpenFolder);
         if (store is null)
             return false;
 
@@ -131,7 +131,7 @@ public partial class SheetView
 
     private bool CommitEditSection(GeometrySection section, GeometrySection snapshot)
     {
-        var store = JobGeometryStore();
+        var store = JobGeometryStore(JobStore.OpenFolder);
         if (store is null)
             return false;
 

@@ -1,6 +1,7 @@
 using System.Data.Common;
 using System.IO;
 using System.Windows;
+using Workbench.Data;
 using Workbench.Domain;
 
 namespace Workbench.Editor;
@@ -90,7 +91,7 @@ public partial class SheetView
             AddArcEdgeFlags(section);
         }
 
-        var store = JobGeometryStore();
+        var store = JobGeometryStore(JobStore.OpenFolder);
         if (store is null)
             return false;
 

@@ -1,3 +1,4 @@
+using Workbench.Data;
 using Workbench.Domain;
 
 namespace Workbench.Editor;
@@ -20,7 +21,7 @@ public partial class SheetView
         if (!GeometryPasteScale(pageId))
             return false;
 
-        var store = JobGeometryStore();
+        var store = JobGeometryStore(JobStore.OpenFolder);
         if (store is null)
             return false;
 
