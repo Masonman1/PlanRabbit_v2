@@ -33,7 +33,7 @@ public partial class MainWindow
 
     private void LoadSheetFrame(SheetTab tab, string pageId, string? name, string fullPath, string place)
     {
-        var frame = DecodeSheetFrame(fullPath);
+        var frame = DecodeSheetFrame(_openFolder, fullPath);
         if (frame is null)
             return;
 
@@ -73,7 +73,7 @@ public partial class MainWindow
         StampSheet(tab.View);
     }
 
-    internal static BitmapSource? DecodeSheetFrame(string path)
+    internal static BitmapSource? DecodeSheetFrame(string folder, string path)
     {
         if (string.IsNullOrWhiteSpace(path))
             return null;
@@ -84,7 +84,7 @@ public partial class MainWindow
             if (!File.Exists(sidecar))
                 return null;
 
-            if (!TryPagePixels(path, out var width, out var height))
+            if (!TryPagePixels(folder, path, out var width, out var height))
                 return null;
 
             return ReadRawPalette(sidecar, width, height);
@@ -104,12 +104,11 @@ public partial class MainWindow
         }
     }
 
-    private static bool TryPagePixels(string tiffPath, out int width, out int height)
+    private static bool TryPagePixels(string folder, string tiffPath, out int width, out int height)
     {
         width = 0;
         height = 0;
-        var folder = _openFolder;
-        if (folder.Length == 0)
+        if (string.IsNullOrEmpty(folder))
             return false;
 
         var full = Path.GetFullPath(tiffPath);

@@ -101,7 +101,7 @@ public partial class MainWindow
             _pageTreeFilling = false;
     }
 
-    private static ObservableCollection<PageTreeNode> BuildPageTree()
+    private ObservableCollection<PageTreeNode> BuildPageTree()
     {
         var roots = new ObservableCollection<PageTreeNode>();
         var folder = _openFolder;

@@ -67,26 +67,25 @@ public partial class OpenJob : Window
             if (string.IsNullOrWhiteSpace(path) || !JobStore.IsComplete(path))
                 return;
 
-            OpenFolder(window, path, null);
+            OpenFolder(window, path, null, full =>
+            {
+                if (window is MainWindow main)
+                    main._openFolder = full;
+            });
         }
         catch (Exception)
         {
         }
     }
 
-    public static void OpenFolder(Window window, string path, string? openFolder, Action? opened = null)
+    public static void OpenFolder(Window window, string path, string? openFolder, Action<string>? opened = null)
     {
         var full = Path.GetFullPath(path);
         var open = JobStore.FolderOf(openFolder);
         var same = open.Length > 0 && JobStore.PathsEqual(full, open);
         var store = new JobStore();
         store.Open(full);
-        Action applied = () =>
-        {
-            MainWindow._openFolder = full;
-            opened?.Invoke();
-        };
-        applied();
+        opened?.Invoke(full);
         if (!same)
             SheetView.ClearOverlayCaches();
 
@@ -109,7 +108,8 @@ public partial class OpenJob : Window
     public static void Release()
     {
         new JobStore().Release();
-        MainWindow._openFolder = "";
+        if (Application.Current?.MainWindow is MainWindow main)
+            main._openFolder = "";
         LastPage.ClearShown(Application.Current?.MainWindow, "");
         SheetView.ClearOverlayCaches();
     }
@@ -186,7 +186,11 @@ public partial class OpenJob : Window
                 Value = folder
             });
             new AppStore().WriteLastStore(row.StorePath);
-            OpenFolder(window, folder, openFolder);
+            OpenFolder(window, folder, openFolder, full =>
+            {
+                if (window is MainWindow main)
+                    main._openFolder = full;
+            });
             DialogResult = true;
         }
         catch (Exception error)
@@ -230,7 +234,10 @@ public partial class OpenJob : Window
             {
                 dropped = true;
                 if (window is MainWindow main)
+                {
                     main.Sheet.DropPageFiles();
+                    main._openFolder = "";
+                }
             });
         }
         catch (Exception error)
@@ -239,7 +246,11 @@ public partial class OpenJob : Window
             {
                 try
                 {
-                    OpenFolder(window, folder, openFolder);
+                    OpenFolder(window, folder, openFolder, full =>
+                    {
+                        if (window is MainWindow main)
+                            main._openFolder = full;
+                    });
                 }
                 catch (Exception openError)
                 {
@@ -256,7 +267,6 @@ public partial class OpenJob : Window
         if (wasOpen)
         {
             _openFolder = "";
-            MainWindow._openFolder = "";
             SheetView.ClearOverlayCaches();
             try
             {
@@ -320,7 +330,10 @@ public partial class OpenJob : Window
             {
                 dropped = true;
                 if (window is MainWindow main)
+                {
                     main.Sheet.DropPageFiles();
+                    main._openFolder = "";
+                }
             });
         }
         catch (Exception error)
@@ -329,7 +342,11 @@ public partial class OpenJob : Window
             {
                 try
                 {
-                    OpenFolder(window, folder, openFolder);
+                    OpenFolder(window, folder, openFolder, full =>
+                    {
+                        if (window is MainWindow main)
+                            main._openFolder = full;
+                    });
                 }
                 catch (Exception openError)
                 {
@@ -346,7 +363,6 @@ public partial class OpenJob : Window
         if (wasOpen)
         {
             _openFolder = "";
-            MainWindow._openFolder = "";
             SheetView.ClearOverlayCaches();
             try
             {

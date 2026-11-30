@@ -63,7 +63,7 @@ public partial class SheetView
         if (place is null)
             return;
 
-        var source = MainWindow.DecodeSheetFrame(tiffPath);
+        var source = MainWindow.DecodeSheetFrame(JobStore.CurrentFolder, tiffPath);
         if (source is null)
             return;
 

@@ -62,19 +62,27 @@ public partial class JobProperties : Window
         var openFolder = _openFolder;
         var holder = openFolder;
         string folder;
+        var released = false;
         try
         {
             if (openFolder.Length == 0)
                 throw new InvalidOperationException("A job is not open.");
 
             using var held = JobSqlite.Open(openFolder, SqliteOpenMode.ReadWrite);
-            folder = new JobStore().SaveProperties(openFolder, held, number, name, DescriptionBox.Text ?? "");
+            folder = new JobStore().SaveProperties(openFolder, held, number, name, DescriptionBox.Text ?? "", () =>
+            {
+                released = true;
+                if (window is MainWindow main)
+                    main._openFolder = "";
+            });
             if (!JobStore.PathsEqual(folder, openFolder))
                 holder = "";
         }
         catch (Exception error)
         {
             Refusal.Text = error.Message;
+            if (released && window is MainWindow main)
+                main._openFolder = openFolder;
             return;
         }
 
@@ -86,7 +94,12 @@ public partial class JobProperties : Window
                 Key = AppPreference.LastJobKey,
                 Value = folder
             });
-            OpenJob.OpenFolder(window, folder, openFolder, () => opened = true);
+            OpenJob.OpenFolder(window, folder, openFolder, full =>
+            {
+                if (window is MainWindow main)
+                    main._openFolder = full;
+                opened = true;
+            });
             DialogResult = true;
         }
         catch (Exception error)
@@ -96,7 +109,11 @@ public partial class JobProperties : Window
             {
                 try
                 {
-                    OpenJob.OpenFolder(window, folder, openFolder);
+                    OpenJob.OpenFolder(window, folder, openFolder, full =>
+                    {
+                        if (window is MainWindow main)
+                            main._openFolder = full;
+                    });
                 }
                 catch (Exception openError)
                 {

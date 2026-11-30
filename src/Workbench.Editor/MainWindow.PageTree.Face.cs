@@ -262,14 +262,14 @@ public partial class MainWindow
         }
     }
 
-    private static void ShowPageScale(PageTreeNode page, Image scale)
+    private void ShowPageScale(PageTreeNode page, Image scale)
     {
         var visibility = PageRowScaled(page.Id) ? Visibility.Visible : Visibility.Collapsed;
         if (scale.Visibility != visibility)
             scale.Visibility = visibility;
     }
 
-    private static bool PageRowScaled(string pageId)
+    private bool PageRowScaled(string pageId)
     {
         try
         {

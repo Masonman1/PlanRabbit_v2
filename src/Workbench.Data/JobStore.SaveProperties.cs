@@ -4,7 +4,7 @@ namespace Workbench.Data;
 
 public partial class JobStore
 {
-    public string SaveProperties(string folder, SqliteConnection? held, long number, string name, string description)
+    public string SaveProperties(string folder, SqliteConnection? held, long number, string name, string description, Action releaseOpen)
     {
         if (held is null || string.IsNullOrEmpty(folder))
             throw new InvalidOperationException("A job is not open.");
@@ -44,6 +44,7 @@ public partial class JobStore
             throw new ArgumentException("Destination already has that folder.");
 
         held.Dispose();
+        releaseOpen();
         Release();
         try
         {

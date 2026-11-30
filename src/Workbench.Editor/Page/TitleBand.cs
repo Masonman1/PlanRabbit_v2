@@ -2,6 +2,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
+using Workbench.Data;
 
 namespace Workbench.Editor;
 
@@ -186,7 +187,7 @@ public partial class SheetView
         if (_prefetched.TryGetValue(pageId, out var cached))
             return cached;
 
-        var image = MainWindow.DecodeSheetFrame(fullPath);
+        var image = MainWindow.DecodeSheetFrame(JobStore.CurrentFolder, fullPath);
         if (image is null)
             return null;
 

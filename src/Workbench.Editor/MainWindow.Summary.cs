@@ -146,7 +146,8 @@ public partial class MainWindow
             rows,
             JobLength,
             instance => InstanceShown(instance, shown),
-            InstanceToolName);
+            InstanceToolName,
+            _openFolder);
     }
 
     internal static double JobLength(GeometryInstance instance)

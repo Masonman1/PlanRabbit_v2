@@ -1,8 +1,8 @@
 {
   "summary": {
-    "generated": "2026-11-30T19:22:09Z",
+    "generated": "2026-11-30T20:39:49Z",
     "totalFiles": 309,
-    "totalLines": 40569,
+    "totalLines": 40612,
     "concernsOver1": [],
     "largeFiles": [
       "src/Workbench.Editor/Properties/FormFields.Chrome.cs (977)",
@@ -477,8 +477,8 @@
     },
     {
       "path": "src/Workbench.Data/JobStore.SaveProperties.cs",
-      "lines": 71,
-      "size": 2221,
+      "lines": 72,
+      "size": 2264,
       "owns": "Save job properties",
       "job": "",
       "concerns": 1,
@@ -1009,7 +1009,7 @@
     {
       "path": "src/Workbench.Editor/Job/JobFolder.Ops.cs",
       "lines": 41,
-      "size": 1030,
+      "size": 1058,
       "owns": "Job",
       "job": "A failed new folder is deleted.",
       "concerns": 1,
@@ -1026,8 +1026,8 @@
     },
     {
       "path": "src/Workbench.Editor/Job/JobProperties.xaml.cs",
-      "lines": 108,
-      "size": 3152,
+      "lines": 125,
+      "size": 3742,
       "owns": "Job properties",
       "job": "",
       "concerns": 1,
@@ -1071,8 +1071,8 @@
     },
     {
       "path": "src/Workbench.Editor/Job/MoveJob.xaml.cs",
-      "lines": 338,
-      "size": 9403,
+      "lines": 349,
+      "size": 9801,
       "owns": "Move job",
       "job": "",
       "concerns": 1,
@@ -1116,8 +1116,8 @@
     },
     {
       "path": "src/Workbench.Editor/Job/OpenJob.xaml.cs",
-      "lines": 412,
-      "size": 11029,
+      "lines": 428,
+      "size": 11641,
       "owns": "Open job",
       "job": "",
       "concerns": 1,
@@ -1188,8 +1188,8 @@
     },
     {
       "path": "src/Workbench.Editor/List/ListRowFormat.cs",
-      "lines": 251,
-      "size": 8735,
+      "lines": 252,
+      "size": 8797,
       "owns": "List row format",
       "job": "Remove the runtime left-docked host. The page list stays in the upper left panel. The on-page item list fills the lower left panel. The vertical splitter divides the left column from the sheet. The horizontal splitter divides the two left panels",
       "concerns": 1,
@@ -1270,7 +1270,7 @@
     {
       "path": "src/Workbench.Editor/MainWindow.PageTree.Face.cs",
       "lines": 346,
-      "size": 10295,
+      "size": 10281,
       "owns": "Page faces and scale badges",
       "job": "",
       "concerns": 1,
@@ -1278,8 +1278,8 @@
     },
     {
       "path": "src/Workbench.Editor/MainWindow.PageTree.Instance.Face.cs",
-      "lines": 371,
-      "size": 11715,
+      "lines": 367,
+      "size": 11699,
       "owns": "Instance face",
       "job": "",
       "concerns": 1,
@@ -1333,7 +1333,7 @@
     {
       "path": "src/Workbench.Editor/MainWindow.PageTree.Load.cs",
       "lines": 189,
-      "size": 5435,
+      "size": 5428,
       "owns": "Page tree load",
       "job": "",
       "concerns": 1,
@@ -1342,7 +1342,7 @@
     {
       "path": "src/Workbench.Editor/MainWindow.PageTree.Menu.cs",
       "lines": 152,
-      "size": 4364,
+      "size": 4372,
       "owns": "Page tree menu",
       "job": "",
       "concerns": 1,
@@ -1369,7 +1369,7 @@
     {
       "path": "src/Workbench.Editor/MainWindow.PageTree.Overlay.cs",
       "lines": 466,
-      "size": 13906,
+      "size": 13899,
       "owns": "Page overlay child",
       "job": "",
       "concerns": 1,
@@ -1378,7 +1378,7 @@
     {
       "path": "src/Workbench.Editor/MainWindow.PageTree.OverlaySlot.cs",
       "lines": 263,
-      "size": 9265,
+      "size": 9278,
       "owns": "Overlay indent slot",
       "job": "",
       "concerns": 1,
@@ -1458,8 +1458,8 @@
     },
     {
       "path": "src/Workbench.Editor/MainWindow.Summary.cs",
-      "lines": 216,
-      "size": 6338,
+      "lines": 217,
+      "size": 6363,
       "owns": "Summary list",
       "job": "",
       "concerns": 1,
@@ -1476,8 +1476,8 @@
     },
     {
       "path": "src/Workbench.Editor/MainWindow.Tabs.Load.cs",
-      "lines": 181,
-      "size": 5280,
+      "lines": 180,
+      "size": 5307,
       "owns": "Sheet tab load",
       "job": "Page show loads the raw 8-bit palette sidecar beside the TIFF.",
       "concerns": 1,
@@ -1558,7 +1558,7 @@
     {
       "path": "src/Workbench.Editor/MainWindow.xaml.cs",
       "lines": 198,
-      "size": 5369,
+      "size": 5362,
       "owns": "Editor window commands",
       "job": "",
       "concerns": 1,
@@ -1621,7 +1621,7 @@
     {
       "path": "src/Workbench.Editor/Page/PageFitPan.cs",
       "lines": 244,
-      "size": 6045,
+      "size": 6069,
       "owns": "Fit and pan of the page raster",
       "job": "Opening a page fits the raster; middle mouse pans; double-click fits only for pan or no session; left button does not scroll",
       "concerns": 1,
@@ -1719,8 +1719,8 @@
     },
     {
       "path": "src/Workbench.Editor/Page/TitleBand.cs",
-      "lines": 216,
-      "size": 6039,
+      "lines": 217,
+      "size": 6085,
       "owns": "Title band",
       "job": "While Rename is open the view frames the lower-right quadrant of the page. The page is divided into four equal quadrants. The framed region is the lower right: half the page width and half the page height",
       "concerns": 1,
@@ -1792,7 +1792,7 @@
     {
       "path": "src/Workbench.Editor/Paint/SheetView.OverlayCache.cs",
       "lines": 100,
-      "size": 2595,
+      "size": 2619,
       "owns": "Overlay resident cache",
       "job": "",
       "concerns": 1,

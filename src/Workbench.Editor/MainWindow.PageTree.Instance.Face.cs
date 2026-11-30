@@ -26,7 +26,7 @@ public partial class MainWindow
         if (info.Instance is not GeometryInstance instance)
             return;
 
-        var name = InstanceFaceName(instance, InstanceToolName(instance));
+        var name = InstanceFaceName(_openFolder, instance, InstanceToolName(instance));
         if (!string.Equals(node.Name, name, StringComparison.Ordinal))
             node.Name = name;
 
@@ -45,22 +45,18 @@ public partial class MainWindow
         ApplyInstanceMark(info);
     }
 
-    internal static string InstanceFaceName(GeometryInstance instance, string toolName)
+    internal static string InstanceFaceName(string folder, GeometryInstance instance, string toolName)
     {
-        var name = InstanceBagValue(instance.Id, AppCatalog.ScaffoldName);
+        var name = InstanceBagValue(folder, instance.Id, AppCatalog.ScaffoldName);
         if (name.Length > 0)
             return name;
 
         return toolName;
     }
 
-    internal static string InstanceBagValue(string instanceId, string key)
+    internal static string InstanceBagValue(string folder, string instanceId, string key)
     {
-        if (string.IsNullOrEmpty(instanceId) || string.IsNullOrEmpty(key))
-            return "";
-
-        var folder = _openFolder;
-        if (folder.Length == 0)
+        if (string.IsNullOrEmpty(instanceId) || string.IsNullOrEmpty(key) || string.IsNullOrEmpty(folder))
             return "";
 
         try
@@ -77,9 +73,9 @@ public partial class MainWindow
         }
     }
 
-    private static void PaintInstanceCluster(InstanceNodeInfo info, GeometryInstance instance)
+    private void PaintInstanceCluster(InstanceNodeInfo info, GeometryInstance instance)
     {
-        var color = InstanceBagValue(instance.Id, AppCatalog.ScaffoldColor);
+        var color = InstanceBagValue(_openFolder, instance.Id, AppCatalog.ScaffoldColor);
         if (info.Swatch is not null && !string.Equals(info.ShownColor, color, StringComparison.Ordinal))
         {
             info.Swatch.Background = ListRowFormat.Swatch(color);
@@ -108,7 +104,7 @@ public partial class MainWindow
             return;
 
         var owner = Window.GetWindow(target) ?? this;
-        if (!ColorDialog.TryPick(owner, InstanceBagValue(instance.Id, AppCatalog.ScaffoldColor), out var hex))
+        if (!ColorDialog.TryPick(owner, InstanceBagValue(_openFolder, instance.Id, AppCatalog.ScaffoldColor), out var hex))
             return;
 
         ApplyInstanceColor(instance, hex);
@@ -202,7 +198,7 @@ public partial class MainWindow
         return true;
     }
 
-    private static void SaveInstanceColor(string instanceId, string color)
+    private void SaveInstanceColor(string instanceId, string color)
     {
         var folder = _openFolder;
         if (folder.Length == 0)
@@ -214,7 +210,7 @@ public partial class MainWindow
             new Dictionary<string, string> { [AppCatalog.ScaffoldColor] = color ?? "" });
     }
 
-    private static void SaveInstancePage(string instanceId, string pageId, bool visible)
+    private void SaveInstancePage(string instanceId, string pageId, bool visible)
     {
         var folder = _openFolder;
         if (folder.Length == 0)
@@ -224,7 +220,7 @@ public partial class MainWindow
         new GeometryStore(path).WritePageVisible(instanceId, pageId, visible);
     }
 
-    private static void SaveInstanceVisible(string instanceId, bool visible)
+    private void SaveInstanceVisible(string instanceId, bool visible)
     {
         var folder = _openFolder;
         if (folder.Length == 0)
@@ -258,7 +254,7 @@ public partial class MainWindow
         ShowPageVisibleButtons();
     }
 
-    private static void SavePageInstances(string pageId, bool visible)
+    private void SavePageInstances(string pageId, bool visible)
     {
         var folder = _openFolder;
         if (folder.Length == 0)

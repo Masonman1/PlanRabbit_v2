@@ -63,7 +63,7 @@ public partial class MainWindow
             return;
 
         var folder = _openFolder;
-        var frame = DecodeSheetFrame(JobStore.JobFileFor(folder, node.FilePath));
+        var frame = DecodeSheetFrame(folder, JobStore.JobFileFor(folder, node.FilePath));
         if (frame is null)
             return;
 

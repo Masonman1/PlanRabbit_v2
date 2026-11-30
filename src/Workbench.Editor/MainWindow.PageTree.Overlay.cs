@@ -352,7 +352,7 @@ public partial class MainWindow
         ShowPageVisibleButtons();
     }
 
-    private static void SavePageOverlays(string pageId, bool visible)
+    private void SavePageOverlays(string pageId, bool visible)
     {
         if (pageId.Length == 0)
             return;

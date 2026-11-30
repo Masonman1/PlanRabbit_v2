@@ -190,6 +190,8 @@ public partial class MoveJob : Window
                 {
                     dropped = true;
                     DropPageFiles(window);
+                    if (window is MainWindow main)
+                        main._openFolder = "";
                 });
             }
             catch (Exception error)
@@ -237,7 +239,12 @@ public partial class MoveJob : Window
                 Key = AppPreference.LastJobKey,
                 Value = folder
             });
-            OpenJob.OpenFolder(window, folder, holder, () => opened = true);
+            OpenJob.OpenFolder(window, folder, holder, full =>
+            {
+                if (window is MainWindow main)
+                    main._openFolder = full;
+                opened = true;
+            });
             return prefix;
         }
         catch (Exception error)
@@ -247,7 +254,11 @@ public partial class MoveJob : Window
             {
                 try
                 {
-                    OpenJob.OpenFolder(window, folder, "");
+                    OpenJob.OpenFolder(window, folder, "", full =>
+                    {
+                        if (window is MainWindow main)
+                            main._openFolder = full;
+                    });
                     return prefix;
                 }
                 catch (Exception openError)

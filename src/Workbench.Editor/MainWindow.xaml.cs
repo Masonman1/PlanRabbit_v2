@@ -17,7 +17,7 @@ namespace Workbench.Editor;
 /// </summary>
 public partial class MainWindow : Window
 {
-    internal static string _openFolder = "";
+    internal string _openFolder = "";
 
     public MainWindow()
     {

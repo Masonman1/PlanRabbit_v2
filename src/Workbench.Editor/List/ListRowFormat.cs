@@ -140,14 +140,15 @@ public static class ListRowFormat
         IReadOnlyList<GeometryInstance> instances,
         Func<GeometryInstance, double> length,
         Func<GeometryInstance, bool> visible,
-        Func<GeometryInstance, string> toolName)
+        Func<GeometryInstance, string> toolName,
+        string folder)
     {
         list.Items.Clear();
         foreach (var instance in instances)
         {
             list.Items.Add(new ListBoxItem
             {
-                Content = Row(instance, length(instance), visible(instance), toolName(instance)),
+                Content = Row(folder, instance, length(instance), visible(instance), toolName(instance)),
                 Tag = instance,
                 HorizontalContentAlignment = HorizontalAlignment.Stretch
             });
@@ -176,7 +177,7 @@ public static class ListRowFormat
         return item?.Tag as GeometryInstance;
     }
 
-    private static UIElement Row(GeometryInstance instance, double feet, bool visible, string toolName)
+    private static UIElement Row(string folder, GeometryInstance instance, double feet, bool visible, string toolName)
     {
         var face = new GridLength(MainWindow.PageFaceGap + MainWindow.PageFaceButton);
         var grid = new Grid();
@@ -190,7 +191,7 @@ public static class ListRowFormat
         badge.Margin = new Thickness(0, 0, 4, 0);
         var title = new TextBlock
         {
-            Text = MainWindow.InstanceFaceName(instance, toolName),
+            Text = MainWindow.InstanceFaceName(folder, instance, toolName),
             VerticalAlignment = VerticalAlignment.Center,
             TextTrimming = TextTrimming.CharacterEllipsis
         };
@@ -212,7 +213,7 @@ public static class ListRowFormat
             BorderThickness = new Thickness(1),
             HorizontalAlignment = HorizontalAlignment.Center,
             VerticalAlignment = VerticalAlignment.Center,
-            Background = Swatch(MainWindow.InstanceBagValue(instance.Id, AppCatalog.ScaffoldColor)),
+            Background = Swatch(MainWindow.InstanceBagValue(folder, instance.Id, AppCatalog.ScaffoldColor)),
             Style = PlainButton,
             Focusable = false,
             IsTabStop = false,

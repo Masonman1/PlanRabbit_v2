@@ -54,7 +54,7 @@ public partial class SheetView
             if (row.SourcePageId.Length == 0)
                 return false;
 
-            source = MainWindow.DecodeSheetFrame(row.SourcePath);
+            source = MainWindow.DecodeSheetFrame(JobStore.CurrentFolder, row.SourcePath);
         }
         catch (Exception)
         {

@@ -99,7 +99,7 @@ public partial class MainWindow
         instance.Total = AddChildTotal(shared, "");
         var color = instance.Instance is null
             ? ""
-            : InstanceBagValue(instance.Instance.Id, AppCatalog.ScaffoldColor);
+            : InstanceBagValue(_openFolder, instance.Instance.Id, AppCatalog.ScaffoldColor);
         instance.Swatch = AddChildSwatch(shared, node, color, InstanceColorClick);
         instance.ShownColor = color;
         instance.VisibleToggle = AddChildVisible(shared, node, instance.Visible, InstanceVisibleClick);
