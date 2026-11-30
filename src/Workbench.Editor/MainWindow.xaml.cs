@@ -17,6 +17,8 @@ namespace Workbench.Editor;
 /// </summary>
 public partial class MainWindow : Window
 {
+    internal readonly JobStore.OpenJobHolder _jobHandle = new();
+
     internal string _openFolder = "";
 
     public MainWindow()
@@ -47,7 +49,7 @@ public partial class MainWindow : Window
     protected override void OnClosed(EventArgs e)
     {
         _openFolder = "";
-        OpenJob.Release();
+        OpenJob.Release(this);
         base.OnClosed(e);
     }
 

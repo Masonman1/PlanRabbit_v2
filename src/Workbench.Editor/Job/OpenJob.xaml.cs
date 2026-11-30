@@ -80,11 +80,14 @@ public partial class OpenJob : Window
 
     public static void OpenFolder(Window window, string path, string? openFolder, Action<string>? opened = null)
     {
+        if (window is not MainWindow main)
+            throw new InvalidOperationException("Open Job needs its owner window.");
+
         var full = Path.GetFullPath(path);
         var open = JobStore.FolderOf(openFolder);
         var same = open.Length > 0 && JobStore.PathsEqual(full, open);
         var store = new JobStore();
-        store.Open(full);
+        store.Open(main._jobHandle, full);
         opened?.Invoke(full);
         if (!same)
             SheetView.ClearOverlayCaches();
@@ -105,12 +108,11 @@ public partial class OpenJob : Window
         LastPage.Show(window, header.Number, header.Name, shown);
     }
 
-    public static void Release()
+    public static void Release(MainWindow main)
     {
-        new JobStore().Release();
-        if (Application.Current?.MainWindow is MainWindow main)
-            main._openFolder = "";
-        LastPage.ClearShown(Application.Current?.MainWindow, "");
+        new JobStore().Release(main._jobHandle);
+        main._openFolder = "";
+        LastPage.ClearShown(main, "");
         SheetView.ClearOverlayCaches();
     }
 
@@ -220,8 +222,7 @@ public partial class OpenJob : Window
         var folder = Path.GetFullPath(row.FolderPath);
         var openFolder = _openFolder;
         var wasOpen = openFolder.Length > 0 && JobStore.PathsEqual(folder, openFolder);
-        var window = Owner as Window;
-        if (wasOpen && window is null)
+        if (Owner is not MainWindow main)
         {
             Refusal.Text = "Open Job needs its owner window.";
             return;
@@ -230,27 +231,21 @@ public partial class OpenJob : Window
         var dropped = false;
         try
         {
-            new JobStore().SoftDelete(openFolder, folder, () =>
+            new JobStore().SoftDelete(openFolder, folder, main._jobHandle, () =>
             {
                 dropped = true;
-                if (window is MainWindow main)
-                {
-                    main.Sheet.DropPageFiles();
-                    main._openFolder = "";
-                }
+                main.Sheet.DropPageFiles();
+                main._openFolder = "";
+                main.ClearPagePane();
             });
         }
         catch (Exception error)
         {
-            if (dropped && window is not null)
+            if (dropped)
             {
                 try
                 {
-                    OpenFolder(window, folder, openFolder, full =>
-                    {
-                        if (window is MainWindow main)
-                            main._openFolder = full;
-                    });
+                    OpenFolder(main, folder, openFolder, full => main._openFolder = full);
                 }
                 catch (Exception openError)
                 {
@@ -270,7 +265,7 @@ public partial class OpenJob : Window
             SheetView.ClearOverlayCaches();
             try
             {
-                LastPage.ClearShown(window, "");
+                LastPage.ClearShown(main, "");
                 ClearLastJob(folder);
             }
             catch (Exception error)
@@ -316,8 +311,7 @@ public partial class OpenJob : Window
         var folder = Path.GetFullPath(row.FolderPath);
         var openFolder = _openFolder;
         var wasOpen = openFolder.Length > 0 && JobStore.PathsEqual(folder, openFolder);
-        var window = Owner as Window;
-        if (wasOpen && window is null)
+        if (Owner is not MainWindow main)
         {
             Refusal.Text = "Open Job needs its owner window.";
             return;
@@ -326,27 +320,21 @@ public partial class OpenJob : Window
         var dropped = false;
         try
         {
-            new JobStore().Restore(openFolder, null, folder, () =>
+            new JobStore().Restore(openFolder, null, folder, main._jobHandle, () =>
             {
                 dropped = true;
-                if (window is MainWindow main)
-                {
-                    main.Sheet.DropPageFiles();
-                    main._openFolder = "";
-                }
+                main.Sheet.DropPageFiles();
+                main._openFolder = "";
+                main.ClearPagePane();
             });
         }
         catch (Exception error)
         {
-            if (dropped && window is not null)
+            if (dropped)
             {
                 try
                 {
-                    OpenFolder(window, folder, openFolder, full =>
-                    {
-                        if (window is MainWindow main)
-                            main._openFolder = full;
-                    });
+                    OpenFolder(main, folder, openFolder, full => main._openFolder = full);
                 }
                 catch (Exception openError)
                 {
@@ -366,7 +354,7 @@ public partial class OpenJob : Window
             SheetView.ClearOverlayCaches();
             try
             {
-                LastPage.ClearShown(window, "");
+                LastPage.ClearShown(main, "");
                 ClearLastJob(folder);
             }
             catch (Exception error)

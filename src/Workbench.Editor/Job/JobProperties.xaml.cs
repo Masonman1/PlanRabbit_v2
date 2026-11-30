@@ -34,7 +34,7 @@ public partial class JobProperties : Window
 
     private void AcceptClick(object sender, RoutedEventArgs e)
     {
-        if (Owner is not Window window)
+        if (Owner is not MainWindow main)
         {
             Refusal.Text = "Job Properties needs its owner window.";
             return;
@@ -69,11 +69,11 @@ public partial class JobProperties : Window
                 throw new InvalidOperationException("A job is not open.");
 
             using var held = JobSqlite.Open(openFolder, SqliteOpenMode.ReadWrite);
-            folder = new JobStore().SaveProperties(openFolder, held, number, name, DescriptionBox.Text ?? "", () =>
+            folder = new JobStore().SaveProperties(openFolder, held, number, name, DescriptionBox.Text ?? "", main._jobHandle, () =>
             {
                 released = true;
-                if (window is MainWindow main)
-                    main._openFolder = "";
+                main._openFolder = "";
+                main.ClearPagePane();
             });
             if (!JobStore.PathsEqual(folder, openFolder))
                 holder = "";
@@ -81,8 +81,19 @@ public partial class JobProperties : Window
         catch (Exception error)
         {
             Refusal.Text = error.Message;
-            if (released && window is MainWindow main)
+            if (released)
+            {
                 main._openFolder = openFolder;
+                try
+                {
+                    main.LoadPagePane();
+                }
+                catch (Exception openError)
+                {
+                    Refusal.Text = error.Message + " " + openError.Message;
+                }
+            }
+
             return;
         }
 
@@ -94,10 +105,9 @@ public partial class JobProperties : Window
                 Key = AppPreference.LastJobKey,
                 Value = folder
             });
-            OpenJob.OpenFolder(window, folder, openFolder, full =>
+            OpenJob.OpenFolder(main, folder, openFolder, full =>
             {
-                if (window is MainWindow main)
-                    main._openFolder = full;
+                main._openFolder = full;
                 opened = true;
             });
             DialogResult = true;
@@ -109,11 +119,7 @@ public partial class JobProperties : Window
             {
                 try
                 {
-                    OpenJob.OpenFolder(window, folder, openFolder, full =>
-                    {
-                        if (window is MainWindow main)
-                            main._openFolder = full;
-                    });
+                    OpenJob.OpenFolder(main, folder, openFolder, full => main._openFolder = full);
                 }
                 catch (Exception openError)
                 {

@@ -5,7 +5,7 @@ namespace Workbench.Data;
 
 public partial class JobStore
 {
-    public string SoftDelete(string openFolder, string jobFolder, Action releaseOpen)
+    public string SoftDelete(string openFolder, string jobFolder, OpenJobHolder handle, Action releaseOpen)
     {
         if (string.IsNullOrWhiteSpace(jobFolder))
             throw new ArgumentException("Job folder leaf is missing.");
@@ -29,7 +29,7 @@ public partial class JobStore
         if (deletingOpen)
         {
             releaseOpen();
-            Release();
+            Release(handle);
         }
 
         try
@@ -42,7 +42,7 @@ public partial class JobStore
         catch
         {
             if (deletingOpen)
-                Restore(source);
+                Restore(handle, source);
 
             throw;
         }

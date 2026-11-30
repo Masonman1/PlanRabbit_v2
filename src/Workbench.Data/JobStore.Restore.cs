@@ -15,7 +15,7 @@ public partial class JobStore
         return found;
     }
 
-    public string Restore(string openFolder, SqliteConnection? held, string jobFolder, Action releaseOpen)
+    public string Restore(string openFolder, SqliteConnection? held, string jobFolder, OpenJobHolder handle, Action releaseOpen)
     {
         if (string.IsNullOrWhiteSpace(jobFolder))
             throw new ArgumentException("Job folder leaf is missing.");
@@ -57,7 +57,7 @@ public partial class JobStore
         if (restoringOpen)
         {
             releaseOpen();
-            Release();
+            Release(handle);
         }
 
         try
@@ -70,7 +70,7 @@ public partial class JobStore
         catch
         {
             if (restoringOpen)
-                Restore(source);
+                Restore(handle, source);
 
             throw;
         }
@@ -83,7 +83,7 @@ public partial class JobStore
         {
             TryMoveBack(target, source);
             if (restoringOpen)
-                Restore(source);
+                Restore(handle, source);
 
             throw;
         }

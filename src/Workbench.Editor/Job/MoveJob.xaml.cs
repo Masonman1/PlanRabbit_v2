@@ -170,7 +170,7 @@ public partial class MoveJob : Window
         if (chosen.Count == 0)
             return;
 
-        if (Owner is not Window window)
+        if (Owner is not MainWindow main)
         {
             Refusal.Text = "Move Job needs its owner window.";
             return;
@@ -186,21 +186,21 @@ public partial class MoveJob : Window
             string folder;
             try
             {
-                folder = new JobStore().MoveTo(openFolder, job.FolderPath, destination.Path, () =>
+                folder = new JobStore().MoveTo(openFolder, job.FolderPath, destination.Path, main._jobHandle, () =>
                 {
                     dropped = true;
-                    DropPageFiles(window);
-                    if (window is MainWindow main)
-                        main._openFolder = "";
+                    DropPageFiles(main);
+                    main._openFolder = "";
+                    main.ClearPagePane();
                 });
             }
             catch (Exception error)
             {
                 var text = JobRefusal(job, error.Message, moved);
                 if (opened is not null)
-                    text = Reopen(window, opened, text, "");
+                    text = Reopen(main, opened, text, "");
                 else if (dropped)
-                    text = Reopen(window, job.FolderPath, text, JobStore.IsComplete(job.FolderPath) ? job.FolderPath : "");
+                    text = Reopen(main, job.FolderPath, text, JobStore.IsComplete(job.FolderPath) ? job.FolderPath : "");
 
                 LoadJobs();
                 Refusal.Text = text;
@@ -218,7 +218,7 @@ public partial class MoveJob : Window
             return;
         }
 
-        var problem = Reopen(window, opened, "", "");
+        var problem = Reopen(main, opened, "", "");
         if (problem.Length == 0)
         {
             DialogResult = true;
@@ -341,9 +341,8 @@ public partial class MoveJob : Window
         return left + " " + right;
     }
 
-    private static void DropPageFiles(Window window)
+    private static void DropPageFiles(MainWindow main)
     {
-        if (window is MainWindow main)
-            main.Sheet.DropPageFiles();
+        main.Sheet.DropPageFiles();
     }
 }

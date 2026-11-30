@@ -51,7 +51,7 @@ public partial class JobStore
         return listed;
     }
 
-    public string MoveTo(string openFolder, string jobFolder, string destinationStore, Action releaseOpen)
+    public string MoveTo(string openFolder, string jobFolder, string destinationStore, OpenJobHolder handle, Action releaseOpen)
     {
         if (string.IsNullOrWhiteSpace(jobFolder))
             throw new ArgumentException("Job folder leaf is missing.");
@@ -80,7 +80,7 @@ public partial class JobStore
         if (movingOpen)
         {
             releaseOpen();
-            Release();
+            Release(handle);
         }
 
         try
@@ -93,7 +93,7 @@ public partial class JobStore
         catch
         {
             if (movingOpen)
-                Restore(source);
+                Restore(handle, source);
 
             throw;
         }
@@ -106,7 +106,7 @@ public partial class JobStore
         {
             TryMoveBack(target, source);
             if (movingOpen)
-                Restore(source);
+                Restore(handle, source);
 
             throw;
         }
@@ -152,12 +152,12 @@ public partial class JobStore
         return false;
     }
 
-    private void Restore(string folder)
+    private void Restore(OpenJobHolder handle, string folder)
     {
         try
         {
             if (CanOpen(folder))
-                Open(folder);
+                Open(handle, folder);
         }
         catch (Exception)
         {

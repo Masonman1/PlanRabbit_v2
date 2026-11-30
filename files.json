@@ -1,8 +1,8 @@
 {
   "summary": {
-    "generated": "2026-11-30T21:29:48Z",
+    "generated": "2026-11-30T21:57:07Z",
     "totalFiles": 309,
-    "totalLines": 40627,
+    "totalLines": 40620,
     "concernsOver1": [],
     "largeFiles": [
       "src/Workbench.Editor/Properties/FormFields.Chrome.cs (977)",
@@ -433,7 +433,7 @@
     {
       "path": "src/Workbench.Data/JobStore.Move.cs",
       "lines": 306,
-      "size": 8938,
+      "size": 9012,
       "owns": "Move job",
       "job": "",
       "concerns": 1,
@@ -441,8 +441,8 @@
     },
     {
       "path": "src/Workbench.Data/JobStore.Open.Core.cs",
-      "lines": 353,
-      "size": 10274,
+      "lines": 351,
+      "size": 10271,
       "owns": "Open and list",
       "job": "",
       "concerns": 1,
@@ -469,7 +469,7 @@
     {
       "path": "src/Workbench.Data/JobStore.Restore.cs",
       "lines": 249,
-      "size": 7263,
+      "size": 7307,
       "owns": "restore",
       "job": "",
       "concerns": 1,
@@ -478,7 +478,7 @@
     {
       "path": "src/Workbench.Data/JobStore.SaveProperties.cs",
       "lines": 72,
-      "size": 2264,
+      "size": 2308,
       "owns": "Save job properties",
       "job": "",
       "concerns": 1,
@@ -487,7 +487,7 @@
     {
       "path": "src/Workbench.Data/JobStore.SoftDelete.cs",
       "lines": 77,
-      "size": 2252,
+      "size": 2288,
       "owns": "soft-delete",
       "job": "",
       "concerns": 1,
@@ -1026,8 +1026,8 @@
     },
     {
       "path": "src/Workbench.Editor/Job/JobProperties.xaml.cs",
-      "lines": 125,
-      "size": 3742,
+      "lines": 131,
+      "size": 3818,
       "owns": "Job properties",
       "job": "",
       "concerns": 1,
@@ -1071,8 +1071,8 @@
     },
     {
       "path": "src/Workbench.Editor/Job/MoveJob.xaml.cs",
-      "lines": 349,
-      "size": 9801,
+      "lines": 348,
+      "size": 9758,
       "owns": "Move job",
       "job": "",
       "concerns": 1,
@@ -1116,8 +1116,8 @@
     },
     {
       "path": "src/Workbench.Editor/Job/OpenJob.xaml.cs",
-      "lines": 428,
-      "size": 11645,
+      "lines": 416,
+      "size": 11276,
       "owns": "Open job",
       "job": "",
       "concerns": 1,
@@ -1557,8 +1557,8 @@
     },
     {
       "path": "src/Workbench.Editor/MainWindow.xaml.cs",
-      "lines": 198,
-      "size": 5362,
+      "lines": 200,
+      "size": 5434,
       "owns": "Editor window commands",
       "job": "",
       "concerns": 1,

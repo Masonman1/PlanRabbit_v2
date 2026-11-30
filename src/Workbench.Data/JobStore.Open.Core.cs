@@ -24,16 +24,10 @@ public sealed class JobRecord
 
 public partial class JobStore
 {
-    private sealed class OpenJobHolder
+    public sealed class OpenJobHolder
     {
-        public SqliteConnection? Connection { get; set; }
-
-        public string Folder { get; set; } = "";
+        internal SqliteConnection? Connection { get; set; }
     }
-
-    private static readonly OpenJobHolder _holder = new();
-
-    public static string CurrentFolder => _holder.Folder;
 
     public static string FolderOf(string? folder)
     {
@@ -45,8 +39,11 @@ public partial class JobStore
         return !string.IsNullOrWhiteSpace(jobPath) && CanOpen(jobPath);
     }
 
-    public void Open(string jobPath)
+    public void Open(OpenJobHolder handle, string jobPath)
     {
+        if (handle is null)
+            throw new ArgumentNullException(nameof(handle));
+
         if (!IsComplete(jobPath))
             throw new ArgumentException("Incomplete job folder is refused.");
 
@@ -66,16 +63,17 @@ public partial class JobStore
             throw;
         }
 
-        Release();
-        _holder.Connection = connection;
-        _holder.Folder = full;
+        Release(handle);
+        handle.Connection = connection;
     }
 
-    public void Release()
+    public void Release(OpenJobHolder handle)
     {
-        var held = _holder.Connection;
-        _holder.Connection = null;
-        _holder.Folder = "";
+        if (handle is null)
+            throw new ArgumentNullException(nameof(handle));
+
+        var held = handle.Connection;
+        handle.Connection = null;
         held?.Dispose();
     }
 

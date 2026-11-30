@@ -4,7 +4,7 @@ namespace Workbench.Data;
 
 public partial class JobStore
 {
-    public string SaveProperties(string folder, SqliteConnection? held, long number, string name, string description, Action releaseOpen)
+    public string SaveProperties(string folder, SqliteConnection? held, long number, string name, string description, OpenJobHolder handle, Action releaseOpen)
     {
         if (held is null || string.IsNullOrEmpty(folder))
             throw new InvalidOperationException("A job is not open.");
@@ -45,14 +45,14 @@ public partial class JobStore
 
         held.Dispose();
         releaseOpen();
-        Release();
+        Release(handle);
         try
         {
             Relocate(source, target);
         }
         catch
         {
-            Restore(source);
+            Restore(handle, source);
             throw;
         }
 
@@ -63,7 +63,7 @@ public partial class JobStore
         catch
         {
             TryRelocateBack(target, source);
-            Restore(source);
+            Restore(handle, source);
             throw;
         }
 
