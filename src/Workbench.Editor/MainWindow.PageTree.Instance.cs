@@ -82,12 +82,13 @@ public partial class MainWindow
         if (info.InstanceId.Length == 0 || info.PageId.Length == 0)
             return;
 
-        if (!JobStore.IsOpen || string.IsNullOrWhiteSpace(JobStore.OpenFolder))
+        var folder = JobStore.FolderOf(OpenJob.HeldFolder());
+        if (!JobStore.IsJobOpen(folder))
             return;
 
         try
         {
-            var path = Path.Combine(JobStore.OpenFolder, "project.sqlite");
+            var path = Path.Combine(folder, "project.sqlite");
             new GeometryStore(path).DeletePageSections(info.InstanceId, info.PageId);
         }
         catch (Exception error) when (error is InvalidOperationException

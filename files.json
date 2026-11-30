@@ -1,8 +1,8 @@
 {
   "summary": {
-    "generated": "2026-11-30T00:46:00Z",
+    "generated": "2026-11-30T01:35:17Z",
     "totalFiles": 310,
-    "totalLines": 40637,
+    "totalLines": 40648,
     "concernsOver1": [],
     "largeFiles": [
       "src/Workbench.Editor/Properties/FormFields.Chrome.cs (977)",
@@ -1224,8 +1224,8 @@
     },
     {
       "path": "src/Workbench.Editor/MainWindow.CustomTools.cs",
-      "lines": 275,
-      "size": 7434,
+      "lines": 276,
+      "size": 7444,
       "owns": "Custom tools",
       "job": "",
       "concerns": 1,
@@ -1287,8 +1287,8 @@
     },
     {
       "path": "src/Workbench.Editor/MainWindow.PageTree.Instance.Face.cs",
-      "lines": 365,
-      "size": 11877,
+      "lines": 371,
+      "size": 11937,
       "owns": "Instance face",
       "job": "",
       "concerns": 1,
@@ -1332,8 +1332,8 @@
     },
     {
       "path": "src/Workbench.Editor/MainWindow.PageTree.Instance.cs",
-      "lines": 129,
-      "size": 3722,
+      "lines": 130,
+      "size": 3732,
       "owns": "Page instance child",
       "job": "",
       "concerns": 1,
@@ -1377,8 +1377,8 @@
     },
     {
       "path": "src/Workbench.Editor/MainWindow.PageTree.Overlay.cs",
-      "lines": 463,
-      "size": 13702,
+      "lines": 464,
+      "size": 13775,
       "owns": "Page overlay child",
       "job": "",
       "concerns": 1,
@@ -1467,8 +1467,8 @@
     },
     {
       "path": "src/Workbench.Editor/MainWindow.Summary.cs",
-      "lines": 214,
-      "size": 6392,
+      "lines": 216,
+      "size": 6412,
       "owns": "Summary list",
       "job": "",
       "concerns": 1,

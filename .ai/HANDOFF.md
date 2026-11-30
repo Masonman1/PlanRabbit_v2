@@ -1,7 +1,7 @@
-Success: Thread the job folder through the tab and page-tree entry points. Add folder overloads (distinct names or optional where legal) to the intermediate Data methods these files call. Keep the existing parameterless versions so other callers still compile. Update only the listed Editor files to pass the folder. No other surface state changes.
-Files: src/Workbench.Data/PageStore.List.cs, src/Workbench.Data/OpenTab.cs, src/Workbench.Data/PageGroup.Move.cs, src/Workbench.Editor/MainWindow.Tabs.cs, src/Workbench.Editor/MainWindow.Tabs.Load.cs, src/Workbench.Editor/MainWindow.Tabs.New.cs, src/Workbench.Editor/MainWindow.PageTree.TabView.cs, src/Workbench.Editor/MainWindow.PageTree.Open.cs, src/Workbench.Editor/MainWindow.PageTree.Menu.cs, src/Workbench.Editor/MainWindow.PageTree.Move.cs, src/Workbench.Editor/MainWindow.PageTree.Load.cs, src/Workbench.Editor/MainWindow.PageTree.Edit.cs, files.json, .ai/HANDOFF.md, .ai/STATUS.md
+Success: Thread the job folder through the remaining page-tree partials, Summary, and the listed MainWindow files. Replace reads of the static-backed IsOpen / OpenFolder / JobFile and calls that can use the new folder-taking methods with those methods. No Data signature changes. No other surface state changes.
+Files: src/Workbench.Editor/MainWindow.PageTree.Instance.cs, src/Workbench.Editor/MainWindow.PageTree.Instance.Face.cs, src/Workbench.Editor/MainWindow.PageTree.Overlay.cs, src/Workbench.Editor/MainWindow.Summary.cs, src/Workbench.Editor/MainWindow.CustomTools.cs, files.json, .ai/HANDOFF.md, .ai/STATUS.md
 Deviation: none
 Notes for next session:
-- Tab and page-tree callers pass OpenJob.HeldFolder through FolderOf into ListFor, ReadFor, ReplaceFor, JobFileFor, and the PageGroup For methods.
-- Parameterless PageStore.List, OpenTab.Read, OpenTab.Replace, and PageGroup Add, Save, Delete, MovePage, ClearPage, List, and Pages still pass JobStore.OpenFolder. JobStore.IsOpen, OpenFolder, and JobFile stay.
-- Page-tree instance and overlay files still read the parameterless JobStore members.
+- Instance, instance face, summary, and custom tools pass OpenJob.HeldFolder through FolderOf into IsJobOpen, then open project.sqlite from that folder. Overlay ShowParentPage calls JobFileFor.
+- PageStore.TryScale, PageOverlay methods, OpenJob.IsOpen, and SaveOpenTabs have no folder overload. Those calls in the listed files stayed.
+- JobStore.IsOpen, OpenFolder, and JobFile stay.

@@ -100,12 +100,13 @@ public partial class MainWindow
         if (instance.Id.Length == 0)
             return;
 
-        if (!JobStore.IsOpen || string.IsNullOrWhiteSpace(JobStore.OpenFolder))
+        var folder = JobStore.FolderOf(OpenJob.HeldFolder());
+        if (!JobStore.IsJobOpen(folder))
             return;
 
         try
         {
-            var path = Path.Combine(JobStore.OpenFolder, "project.sqlite");
+            var path = Path.Combine(folder, "project.sqlite");
             new GeometryStore(path).DeleteInstance(instance.Id);
         }
         catch (Exception error) when (error is InvalidOperationException
@@ -195,12 +196,13 @@ public partial class MainWindow
 
     private IReadOnlyList<GeometryInstance> LoadListedInstances()
     {
-        if (!JobStore.IsOpen || string.IsNullOrWhiteSpace(JobStore.OpenFolder))
+        var folder = JobStore.FolderOf(OpenJob.HeldFolder());
+        if (!JobStore.IsJobOpen(folder))
             return Array.Empty<GeometryInstance>();
 
         try
         {
-            var path = Path.Combine(JobStore.OpenFolder, "project.sqlite");
+            var path = Path.Combine(folder, "project.sqlite");
             return new GeometryStore(path).LoadJob();
         }
         catch (Exception error) when (error is IOException

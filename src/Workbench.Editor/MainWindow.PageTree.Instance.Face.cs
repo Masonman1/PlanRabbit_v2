@@ -59,12 +59,13 @@ public partial class MainWindow
         if (string.IsNullOrEmpty(instanceId) || string.IsNullOrEmpty(key))
             return "";
 
-        if (!JobStore.IsOpen || string.IsNullOrWhiteSpace(JobStore.OpenFolder))
+        var folder = JobStore.FolderOf(OpenJob.HeldFolder());
+        if (!JobStore.IsJobOpen(folder))
             return "";
 
         try
         {
-            var path = System.IO.Path.Combine(JobStore.OpenFolder, "project.sqlite");
+            var path = System.IO.Path.Combine(folder, "project.sqlite");
             return new GeometryStore(path).ReadBagValue(instanceId, key);
         }
         catch (Exception error) when (error is IOException
@@ -166,12 +167,13 @@ public partial class MainWindow
 
     private Dictionary<string, bool>? ReadInstancePages()
     {
-        if (!JobStore.IsOpen || string.IsNullOrWhiteSpace(JobStore.OpenFolder))
+        var folder = JobStore.FolderOf(OpenJob.HeldFolder());
+        if (!JobStore.IsJobOpen(folder))
             return null;
 
         try
         {
-            var path = System.IO.Path.Combine(JobStore.OpenFolder, "project.sqlite");
+            var path = System.IO.Path.Combine(folder, "project.sqlite");
             var shown = new Dictionary<string, bool>(StringComparer.Ordinal);
             foreach (var row in new GeometryStore(path).ReadPageVisible())
             {
@@ -202,10 +204,11 @@ public partial class MainWindow
 
     private static void SaveInstanceColor(string instanceId, string color)
     {
-        if (!JobStore.IsOpen || string.IsNullOrWhiteSpace(JobStore.OpenFolder))
+        var folder = JobStore.FolderOf(OpenJob.HeldFolder());
+        if (!JobStore.IsJobOpen(folder))
             throw new InvalidOperationException("Job is not open.");
 
-        var path = System.IO.Path.Combine(JobStore.OpenFolder, "project.sqlite");
+        var path = System.IO.Path.Combine(folder, "project.sqlite");
         new GeometryStore(path).WriteInstanceBag(
             instanceId,
             new Dictionary<string, string> { [AppCatalog.ScaffoldColor] = color ?? "" });
@@ -213,19 +216,21 @@ public partial class MainWindow
 
     private static void SaveInstancePage(string instanceId, string pageId, bool visible)
     {
-        if (!JobStore.IsOpen || string.IsNullOrWhiteSpace(JobStore.OpenFolder))
+        var folder = JobStore.FolderOf(OpenJob.HeldFolder());
+        if (!JobStore.IsJobOpen(folder))
             throw new InvalidOperationException("Job is not open.");
 
-        var path = System.IO.Path.Combine(JobStore.OpenFolder, "project.sqlite");
+        var path = System.IO.Path.Combine(folder, "project.sqlite");
         new GeometryStore(path).WritePageVisible(instanceId, pageId, visible);
     }
 
     private static void SaveInstanceVisible(string instanceId, bool visible)
     {
-        if (!JobStore.IsOpen || string.IsNullOrWhiteSpace(JobStore.OpenFolder))
+        var folder = JobStore.FolderOf(OpenJob.HeldFolder());
+        if (!JobStore.IsJobOpen(folder))
             throw new InvalidOperationException("Job is not open.");
 
-        var path = System.IO.Path.Combine(JobStore.OpenFolder, "project.sqlite");
+        var path = System.IO.Path.Combine(folder, "project.sqlite");
         new GeometryStore(path).WriteInstanceVisible(instanceId, visible);
     }
 
@@ -255,10 +260,11 @@ public partial class MainWindow
 
     private static void SavePageInstances(string pageId, bool visible)
     {
-        if (!JobStore.IsOpen || string.IsNullOrWhiteSpace(JobStore.OpenFolder))
+        var folder = JobStore.FolderOf(OpenJob.HeldFolder());
+        if (!JobStore.IsJobOpen(folder))
             throw new InvalidOperationException("Job is not open.");
 
-        var path = System.IO.Path.Combine(JobStore.OpenFolder, "project.sqlite");
+        var path = System.IO.Path.Combine(folder, "project.sqlite");
         new GeometryStore(path).WritePageSectionsVisible(pageId, visible);
     }
 

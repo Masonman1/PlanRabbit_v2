@@ -195,7 +195,8 @@ public partial class MainWindow
 
     private GeometryInstance? CreateToolInstance(ToolTemplate tool, FormBagKind kind)
     {
-        if (!JobStore.IsOpen || string.IsNullOrWhiteSpace(JobStore.OpenFolder))
+        var folder = JobStore.FolderOf(OpenJob.HeldFolder());
+        if (!JobStore.IsJobOpen(folder))
             return null;
 
         IReadOnlyList<PropertyKey> keys;
@@ -226,7 +227,7 @@ public partial class MainWindow
             Type = AppCatalog.CanonicalType(tool.Kind)
         };
 
-        var path = Path.Combine(JobStore.OpenFolder, "project.sqlite");
+        var path = Path.Combine(folder, "project.sqlite");
         GeometryStore store;
         try
         {

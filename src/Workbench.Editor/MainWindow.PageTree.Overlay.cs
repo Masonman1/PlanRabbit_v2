@@ -218,7 +218,8 @@ public partial class MainWindow
         if (child.Parent is not PageTreeNode parent || parent.Kind == PageTreeKind.Folder || parent.Id.Length == 0)
             return;
 
-        var fullPath = JobStore.JobFile(parent.FilePath);
+        var folder = JobStore.FolderOf(OpenJob.HeldFolder());
+        var fullPath = JobStore.JobFileFor(folder, parent.FilePath);
         var place = SheetPlace(parent.Id, fullPath);
         if (place is null)
             return;
