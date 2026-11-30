@@ -51,7 +51,7 @@ public partial class MoveJob
         if (JobStore.TryCanonical(folder, out var key) && _checked.TryGetValue(key, out var stored))
             return stored;
 
-        var open = JobStore.OpenFolder;
+        var open = JobStore.CurrentFolder;
         return open.Length > 0 && JobStore.PathsEqual(folder, open);
     }
 

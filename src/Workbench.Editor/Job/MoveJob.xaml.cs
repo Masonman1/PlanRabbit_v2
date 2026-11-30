@@ -173,7 +173,7 @@ public partial class MoveJob : Window
             return;
         }
 
-        var openFolder = JobStore.OpenFolder;
+        var openFolder = JobStore.CurrentFolder;
         var moved = 0;
         string? opened = null;
         foreach (var job in chosen)
@@ -228,7 +228,7 @@ public partial class MoveJob : Window
     {
         try
         {
-            var openFolder = JobStore.OpenFolder;
+            var openFolder = JobStore.CurrentFolder;
             new AppPreference().Write(new Preference
             {
                 Key = AppPreference.LastJobKey,
@@ -240,7 +240,7 @@ public partial class MoveJob : Window
         catch (Exception error)
         {
             var text = Join(prefix, error.Message);
-            if (JobStore.OpenFolder.Length == 0)
+            if (JobStore.CurrentFolder.Length == 0)
             {
                 try
                 {
@@ -269,7 +269,7 @@ public partial class MoveJob : Window
 
     private static string OpenJobStore(IReadOnlyList<Store> stores)
     {
-        var open = JobStore.OpenFolder;
+        var open = JobStore.CurrentFolder;
         if (open.Length == 0)
             return "";
 

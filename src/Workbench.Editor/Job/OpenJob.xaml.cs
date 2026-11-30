@@ -36,7 +36,7 @@ public partial class OpenJob : Window
         ApplyFilter();
     }
 
-    public static bool IsOpen => JobStore.OpenFolder.Length > 0;
+    public static bool IsOpen => JobStore.CurrentFolder.Length > 0;
 
     public static bool CanMove()
     {
@@ -61,7 +61,7 @@ public partial class OpenJob : Window
             if (string.IsNullOrWhiteSpace(path) || !JobStore.IsComplete(path))
                 return;
 
-            OpenFolder(window, path, JobStore.OpenFolder);
+            OpenFolder(window, path, JobStore.CurrentFolder);
         }
         catch (Exception)
         {
@@ -72,7 +72,7 @@ public partial class OpenJob : Window
     {
         var full = Path.GetFullPath(path);
         var open = JobStore.FolderOf(openFolder);
-        var same = open.Length > 0 && JobStore.PathsEqual(open, JobStore.OpenFolder) && JobStore.PathsEqual(full, open);
+        var same = open.Length > 0 && JobStore.PathsEqual(open, JobStore.CurrentFolder) && JobStore.PathsEqual(full, open);
         var store = new JobStore();
         store.Open(full);
         if (!same)
@@ -158,7 +158,7 @@ public partial class OpenJob : Window
         try
         {
             var folder = Path.GetFullPath(row.FolderPath);
-            var openFolder = JobStore.OpenFolder;
+            var openFolder = JobStore.CurrentFolder;
             new AppPreference().Write(new Preference
             {
                 Key = AppPreference.LastJobKey,
@@ -193,7 +193,7 @@ public partial class OpenJob : Window
             return;
 
         var folder = Path.GetFullPath(row.FolderPath);
-        var openFolder = JobStore.OpenFolder;
+        var openFolder = JobStore.CurrentFolder;
         var wasOpen = openFolder.Length > 0 && JobStore.PathsEqual(folder, openFolder);
         var window = Owner as Window;
         if (wasOpen && window is null)
@@ -281,7 +281,7 @@ public partial class OpenJob : Window
             return;
 
         var folder = Path.GetFullPath(row.FolderPath);
-        var openFolder = JobStore.OpenFolder;
+        var openFolder = JobStore.CurrentFolder;
         var wasOpen = openFolder.Length > 0 && JobStore.PathsEqual(folder, openFolder);
         var window = Owner as Window;
         if (wasOpen && window is null)
@@ -398,7 +398,7 @@ public partial class OpenJob : Window
         }
 
         var folder = JobStore.FolderOf(stored);
-        if (folder.Length == 0 || JobStore.OpenFolder.Length == 0)
+        if (folder.Length == 0 || JobStore.CurrentFolder.Length == 0)
             return "";
 
         return folder;

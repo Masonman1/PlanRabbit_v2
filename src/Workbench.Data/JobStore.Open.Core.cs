@@ -41,6 +41,8 @@ public partial class JobStore
 
     public static string OpenFolder => FolderOf(_openFolder);
 
+    public static string CurrentFolder => _holder.Folder;
+
     public static bool IsJobOpen(string? folder)
     {
         return IsOpen && !string.IsNullOrEmpty(folder);

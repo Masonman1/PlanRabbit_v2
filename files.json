@@ -1,8 +1,8 @@
 {
   "summary": {
-    "generated": "2026-11-30T14:48:35Z",
+    "generated": "2026-11-30T15:04:23Z",
     "totalFiles": 310,
-    "totalLines": 40699,
+    "totalLines": 40701,
     "concernsOver1": [],
     "largeFiles": [
       "src/Workbench.Editor/Properties/FormFields.Chrome.cs (977)",
@@ -441,8 +441,8 @@
     },
     {
       "path": "src/Workbench.Data/JobStore.Open.Core.cs",
-      "lines": 373,
-      "size": 10758,
+      "lines": 375,
+      "size": 10817,
       "owns": "Open and list",
       "job": "",
       "concerns": 1,
@@ -1018,7 +1018,7 @@
     {
       "path": "src/Workbench.Editor/Job/JobFolder.Ops.cs",
       "lines": 41,
-      "size": 1045,
+      "size": 1048,
       "owns": "Job",
       "job": "A failed new folder is deleted.",
       "concerns": 1,
@@ -1036,7 +1036,7 @@
     {
       "path": "src/Workbench.Editor/Job/JobProperties.xaml.cs",
       "lines": 98,
-      "size": 2708,
+      "size": 2717,
       "owns": "Job properties",
       "job": "",
       "concerns": 1,
@@ -1045,7 +1045,7 @@
     {
       "path": "src/Workbench.Editor/Job/LastPage.cs",
       "lines": 85,
-      "size": 2239,
+      "size": 2245,
       "owns": "ShownPage",
       "job": "Owns ShownPage",
       "concerns": 1,
@@ -1063,7 +1063,7 @@
     {
       "path": "src/Workbench.Editor/Job/MoveJob.Checks.cs",
       "lines": 76,
-      "size": 1839,
+      "size": 1842,
       "owns": "checked jobs",
       "job": "",
       "concerns": 1,
@@ -1081,7 +1081,7 @@
     {
       "path": "src/Workbench.Editor/Job/MoveJob.xaml.cs",
       "lines": 336,
-      "size": 9251,
+      "size": 9263,
       "owns": "Move job",
       "job": "",
       "concerns": 1,
@@ -1126,7 +1126,7 @@
     {
       "path": "src/Workbench.Editor/Job/OpenJob.xaml.cs",
       "lines": 406,
-      "size": 10866,
+      "size": 10887,
       "owns": "Open job",
       "job": "",
       "concerns": 1,
@@ -1144,7 +1144,7 @@
     {
       "path": "src/Workbench.Editor/Job/OverlayPick.xaml.cs",
       "lines": 102,
-      "size": 2986,
+      "size": 2989,
       "owns": "Overlay pick",
       "job": "",
       "concerns": 1,
@@ -1180,7 +1180,7 @@
     {
       "path": "src/Workbench.Editor/Job/PageWindow.xaml.cs",
       "lines": 158,
-      "size": 4056,
+      "size": 4062,
       "owns": "Open page in window",
       "job": "",
       "concerns": 1,

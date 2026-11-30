@@ -101,7 +101,7 @@ public partial class PageWindow : Window
         if (_pageId.Length == 0)
             return;
 
-        var folder = JobStore.OpenFolder;
+        var folder = JobStore.CurrentFolder;
         try
         {
             View.ShowPageRotation(new PageStore().RotationOfFor(folder, _pageId));
@@ -131,7 +131,7 @@ public partial class PageWindow : Window
 
     private string? ShownPlace()
     {
-        var folder = JobStore.OpenFolder;
+        var folder = JobStore.CurrentFolder;
         var pageId = _host is null ? "" : LastPage.ShownPage(_host.ShownTabPageId());
         if (string.IsNullOrEmpty(pageId) || folder.Length == 0)
             return null;
