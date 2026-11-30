@@ -195,7 +195,7 @@ public partial class MainWindow
 
     private GeometryInstance? CreateToolInstance(ToolTemplate tool, FormBagKind kind)
     {
-        var folder = JobStore.OpenFolder;
+        var folder = JobStore.CurrentFolder;
         if (folder.Length == 0)
             return null;
 

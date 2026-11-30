@@ -39,7 +39,7 @@ public partial class MainWindow
 
     private void SyncSheetJob()
     {
-        var folder = JobStore.OpenFolder;
+        var folder = JobStore.CurrentFolder;
         if (string.Equals(folder, _sheetJobFolder, StringComparison.OrdinalIgnoreCase))
             return;
 
@@ -325,7 +325,7 @@ public partial class MainWindow
             return;
 
         var text = SheetTabTitle(title);
-        var folder = JobStore.OpenFolder;
+        var folder = JobStore.CurrentFolder;
         var place = SheetPlace(pageId, JobStore.JobFileFor(folder, filePath)) ?? "";
         foreach (var tab in _sheetTabsOpen)
         {
@@ -400,7 +400,7 @@ public partial class MainWindow
 
     private string? ShownPlace()
     {
-        var folder = JobStore.OpenFolder;
+        var folder = JobStore.CurrentFolder;
         var pageId = LastPage.ShownPage(ShownTabPageId());
         if (string.IsNullOrEmpty(pageId) || folder.Length == 0)
             return null;

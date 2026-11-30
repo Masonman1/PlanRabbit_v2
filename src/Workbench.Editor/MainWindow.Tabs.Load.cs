@@ -108,7 +108,7 @@ public partial class MainWindow
     {
         width = 0;
         height = 0;
-        var folder = JobStore.OpenFolder;
+        var folder = JobStore.CurrentFolder;
         if (folder.Length == 0)
             return false;
 

@@ -59,7 +59,7 @@ public partial class MainWindow
         if (string.IsNullOrEmpty(instanceId) || string.IsNullOrEmpty(key))
             return "";
 
-        var folder = JobStore.OpenFolder;
+        var folder = JobStore.CurrentFolder;
         if (folder.Length == 0)
             return "";
 
@@ -167,7 +167,7 @@ public partial class MainWindow
 
     private Dictionary<string, bool>? ReadInstancePages()
     {
-        var folder = JobStore.OpenFolder;
+        var folder = JobStore.CurrentFolder;
         if (folder.Length == 0)
             return null;
 
@@ -204,7 +204,7 @@ public partial class MainWindow
 
     private static void SaveInstanceColor(string instanceId, string color)
     {
-        var folder = JobStore.OpenFolder;
+        var folder = JobStore.CurrentFolder;
         if (folder.Length == 0)
             throw new InvalidOperationException("Job is not open.");
 
@@ -216,7 +216,7 @@ public partial class MainWindow
 
     private static void SaveInstancePage(string instanceId, string pageId, bool visible)
     {
-        var folder = JobStore.OpenFolder;
+        var folder = JobStore.CurrentFolder;
         if (folder.Length == 0)
             throw new InvalidOperationException("Job is not open.");
 
@@ -226,7 +226,7 @@ public partial class MainWindow
 
     private static void SaveInstanceVisible(string instanceId, bool visible)
     {
-        var folder = JobStore.OpenFolder;
+        var folder = JobStore.CurrentFolder;
         if (folder.Length == 0)
             throw new InvalidOperationException("Job is not open.");
 
@@ -260,7 +260,7 @@ public partial class MainWindow
 
     private static void SavePageInstances(string pageId, bool visible)
     {
-        var folder = JobStore.OpenFolder;
+        var folder = JobStore.CurrentFolder;
         if (folder.Length == 0)
             throw new InvalidOperationException("Job is not open.");
 

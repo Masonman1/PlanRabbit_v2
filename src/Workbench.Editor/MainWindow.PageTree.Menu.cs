@@ -62,7 +62,7 @@ public partial class MainWindow
         if (node.Kind == PageTreeKind.Folder || node.IsPending || string.IsNullOrEmpty(node.Id))
             return;
 
-        var folder = JobStore.OpenFolder;
+        var folder = JobStore.CurrentFolder;
         var frame = DecodeSheetFrame(JobStore.JobFileFor(folder, node.FilePath));
         if (frame is null)
             return;
@@ -90,7 +90,7 @@ public partial class MainWindow
         {
             try
             {
-                new PageGroup().DeleteFor(JobStore.OpenFolder, node.Id);
+                new PageGroup().DeleteFor(JobStore.CurrentFolder, node.Id);
             }
             catch (Exception)
             {

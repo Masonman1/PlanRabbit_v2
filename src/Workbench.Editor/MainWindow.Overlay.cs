@@ -49,7 +49,7 @@ public partial class MainWindow
 
         try
         {
-            new PageOverlay().PlaceFor(JobStore.OpenFolder, host, sourcePageId, color);
+            new PageOverlay().PlaceFor(JobStore.CurrentFolder, host, sourcePageId, color);
         }
         catch (Exception error)
         {

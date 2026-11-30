@@ -62,7 +62,7 @@ public partial class MainWindow
         IReadOnlyList<PageOverlayRow> rows;
         try
         {
-            rows = new PageOverlay().ListedFor(JobStore.OpenFolder);
+            rows = new PageOverlay().ListedFor(JobStore.CurrentFolder);
         }
         catch (Exception)
         {
@@ -218,7 +218,7 @@ public partial class MainWindow
         if (child.Parent is not PageTreeNode parent || parent.Kind == PageTreeKind.Folder || parent.Id.Length == 0)
             return;
 
-        var folder = JobStore.OpenFolder;
+        var folder = JobStore.CurrentFolder;
         var fullPath = JobStore.JobFileFor(folder, parent.FilePath);
         var place = SheetPlace(parent.Id, fullPath);
         if (place is null)
@@ -311,7 +311,7 @@ public partial class MainWindow
 
         try
         {
-            new PageOverlay().SetColorFor(JobStore.OpenFolder, info.Id, color);
+            new PageOverlay().SetColorFor(JobStore.CurrentFolder, info.Id, color);
         }
         catch (Exception error)
         {
@@ -338,7 +338,7 @@ public partial class MainWindow
         var visible = toggle.IsChecked == true;
         try
         {
-            new PageOverlay().SetVisibleFor(JobStore.OpenFolder, info.Id, visible);
+            new PageOverlay().SetVisibleFor(JobStore.CurrentFolder, info.Id, visible);
         }
         catch (Exception error)
         {
@@ -357,7 +357,7 @@ public partial class MainWindow
         if (pageId.Length == 0)
             return;
 
-        var folder = JobStore.OpenFolder;
+        var folder = JobStore.CurrentFolder;
         foreach (var row in new PageOverlay().ListedFor(folder))
         {
             if (!string.Equals(row.HostPageId, pageId, StringComparison.Ordinal) || row.Id.Length == 0)
@@ -373,7 +373,7 @@ public partial class MainWindow
         try
         {
             visible = new Dictionary<string, bool>(StringComparer.Ordinal);
-            foreach (var row in new PageOverlay().ListedFor(JobStore.OpenFolder))
+            foreach (var row in new PageOverlay().ListedFor(JobStore.CurrentFolder))
             {
                 if (row.Id.Length == 0)
                     continue;
@@ -424,7 +424,7 @@ public partial class MainWindow
     private bool DeleteOverlayRows(List<string> ids, List<string> hosts)
     {
         string? failed = null;
-        var folder = JobStore.OpenFolder;
+        var folder = JobStore.CurrentFolder;
         foreach (var id in ids)
         {
             try

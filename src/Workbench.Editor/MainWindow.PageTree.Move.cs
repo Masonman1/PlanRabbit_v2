@@ -12,7 +12,7 @@ public partial class MainWindow
 
         try
         {
-            var folder = JobStore.OpenFolder;
+            var folder = JobStore.CurrentFolder;
             if (node.IsFolder)
             {
                 if (node.Name.Trim().Length == 0)

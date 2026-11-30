@@ -20,7 +20,7 @@ public partial class MainWindow
 
     private void BeginNewFolder(PageTreeNode? parent)
     {
-        if (JobStore.OpenFolder.Length == 0)
+        if (JobStore.CurrentFolder.Length == 0)
             return;
 
         PageTree.BeginFolder(parent);
@@ -36,7 +36,7 @@ public partial class MainWindow
 
         try
         {
-            var folder = JobStore.OpenFolder;
+            var folder = JobStore.CurrentFolder;
             if (node.IsPending)
                 e.Id = new PageGroup().AddFor(folder, e.Name, node.ParentId);
             else
