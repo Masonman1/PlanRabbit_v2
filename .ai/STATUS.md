@@ -1,4 +1,4 @@
-Last completed: Delete the 3-argument SaveProperties. Switch JobProperties.AcceptClick to the 5-argument form. Remove the listed CurrentFolder reads that do not change any external signature. Do not delete _holder or CurrentFolder.
+Last completed: Remove the remaining CurrentFolder reads from the Job folder. Constructors and methods receive the open folder from their callers. Do not delete _holder or CurrentFolder.
 Next allowed: wait for Jim
-Files: src/Workbench.Data/JobStore.SaveProperties.cs, src/Workbench.Editor/Job/JobProperties.xaml.cs, src/Workbench.Editor/Job/OpenJob.xaml.cs, src/Workbench.Editor/Job/JobFolder.Ops.cs, files.json, .ai/HANDOFF.md, .ai/STATUS.md
-Deviation: none
+Files: src/Workbench.Editor/Job/JobProperties.xaml.cs, src/Workbench.Editor/Job/LastPage.cs, src/Workbench.Editor/Job/MoveJob.Checks.cs, src/Workbench.Editor/Job/MoveJob.xaml.cs, src/Workbench.Editor/Job/OpenJob.xaml.cs, src/Workbench.Editor/Job/OverlayPick.xaml.cs, src/Workbench.Editor/Job/PageWindow.xaml.cs, src/Workbench.Editor/MainWindow.xaml.cs, src/Workbench.Editor/MainWindow.Overlay.cs, src/Workbench.Editor/MainWindow.PageTree.Menu.cs, src/Workbench.Editor/MainWindow.PageTree.TabView.cs, src/Workbench.Editor/Page/DeletePage.cs, src/Workbench.Editor/Page/RenamePages.cs, src/Workbench.Editor/Page/RotatePage.cs, files.json, .ai/HANDOFF.md, .ai/STATUS.md
+Deviation: A failed move of the open job whose folder is still complete does not retry the open when the holder was not restored.

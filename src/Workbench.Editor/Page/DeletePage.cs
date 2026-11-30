@@ -9,7 +9,7 @@ public static class DeletePage
 {
     public static bool CanDelete()
     {
-        if (!OpenJob.IsOpen)
+        if (!OpenJob.IsOpen(JobStore.CurrentFolder))
             return false;
 
         var window = Host();
@@ -24,7 +24,7 @@ public static class DeletePage
 
     public static void Run(Window window)
     {
-        if (window is null || !OpenJob.IsOpen || !RenameIsClosed(window))
+        if (window is null || !OpenJob.IsOpen(JobStore.CurrentFolder) || !RenameIsClosed(window))
             return;
 
         var pages = Targets(window);
@@ -148,7 +148,8 @@ public static class DeletePage
 
     private static void ShowCurrent(Window window, string keptPageId)
     {
-        if (!OpenJob.IsOpen)
+        var folder = JobStore.CurrentFolder;
+        if (!OpenJob.IsOpen(folder))
         {
             LastPage.ClearShown(window, "");
             return;
@@ -156,10 +157,6 @@ public static class DeletePage
 
         try
         {
-            var folder = JobStore.CurrentFolder;
-            if (folder.Length == 0)
-                throw new InvalidOperationException("A job is not open.");
-
             using var held = JobSqlite.Open(folder, SqliteOpenMode.ReadOnly);
             var header = new JobStore().ReadHeader(folder, held);
             if (PageRemains(keptPageId) && window is MainWindow main)
@@ -170,7 +167,7 @@ public static class DeletePage
                 return;
             }
 
-            var pageId = LastPage.ShownPage(null);
+            var pageId = LastPage.ShownPage(folder, null);
             LastPage.Show(window, header.Number, header.Name, pageId);
             if (string.IsNullOrEmpty(pageId) && window is MainWindow host)
                 host.ClearShownPage();
@@ -189,7 +186,7 @@ public static class DeletePage
     private static string CurrentPage(Window? window)
     {
         var pageId = window is MainWindow main ? main.ShownTabPageId() : "";
-        return LastPage.ShownPage(pageId);
+        return LastPage.ShownPage(JobStore.CurrentFolder, pageId);
     }
 
     private static bool PageRemains(string pageId)

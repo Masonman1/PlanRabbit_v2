@@ -44,12 +44,13 @@ public partial class MainWindow
             return;
 
         var host = sheet.OverlayHostPageId();
-        if (!OverlayPick.TryShow(this, host, out var sourcePageId, out var color))
+        var folder = JobStore.CurrentFolder;
+        if (!OverlayPick.TryShow(this, folder, host, out var sourcePageId, out var color))
             return;
 
         try
         {
-            new PageOverlay().PlaceFor(JobStore.CurrentFolder, host, sourcePageId, color);
+            new PageOverlay().PlaceFor(folder, host, sourcePageId, color);
         }
         catch (Exception error)
         {
@@ -92,7 +93,7 @@ public partial class MainWindow
 
     private SheetView? LiveOverlaySheet()
     {
-        if (!OpenJob.IsOpen)
+        if (!OpenJob.IsOpen(JobStore.CurrentFolder))
             return null;
 
         var sheet = Sheet;

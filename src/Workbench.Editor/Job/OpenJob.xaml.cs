@@ -16,8 +16,11 @@ public partial class OpenJob : Window
 
     private bool _ready;
 
-    public OpenJob()
+    private string _openFolder;
+
+    public OpenJob(string openFolder)
     {
+        _openFolder = openFolder ?? "";
         InitializeComponent();
         try
         {
@@ -36,11 +39,14 @@ public partial class OpenJob : Window
         ApplyFilter();
     }
 
-    public static bool IsOpen => JobStore.CurrentFolder.Length > 0;
-
-    public static bool CanMove()
+    public static bool IsOpen(string? folder)
     {
-        if (!IsOpen)
+        return !string.IsNullOrEmpty(folder);
+    }
+
+    public static bool CanMove(string? folder)
+    {
+        if (!IsOpen(folder))
             return false;
 
         try
@@ -68,13 +74,14 @@ public partial class OpenJob : Window
         }
     }
 
-    public static void OpenFolder(Window window, string path, string? openFolder)
+    public static void OpenFolder(Window window, string path, string? openFolder, Action? opened = null)
     {
         var full = Path.GetFullPath(path);
         var open = JobStore.FolderOf(openFolder);
         var same = open.Length > 0 && JobStore.PathsEqual(full, open);
         var store = new JobStore();
         store.Open(full);
+        opened?.Invoke();
         if (!same)
             SheetView.ClearOverlayCaches();
 
@@ -166,7 +173,7 @@ public partial class OpenJob : Window
         try
         {
             var folder = Path.GetFullPath(row.FolderPath);
-            var openFolder = JobStore.CurrentFolder;
+            var openFolder = _openFolder;
             new AppPreference().Write(new Preference
             {
                 Key = AppPreference.LastJobKey,
@@ -201,7 +208,7 @@ public partial class OpenJob : Window
             return;
 
         var folder = Path.GetFullPath(row.FolderPath);
-        var openFolder = JobStore.CurrentFolder;
+        var openFolder = _openFolder;
         var wasOpen = openFolder.Length > 0 && JobStore.PathsEqual(folder, openFolder);
         var window = Owner as Window;
         if (wasOpen && window is null)
@@ -242,6 +249,7 @@ public partial class OpenJob : Window
         var note = "";
         if (wasOpen)
         {
+            _openFolder = "";
             SheetView.ClearOverlayCaches();
             try
             {
@@ -289,7 +297,7 @@ public partial class OpenJob : Window
             return;
 
         var folder = Path.GetFullPath(row.FolderPath);
-        var openFolder = JobStore.CurrentFolder;
+        var openFolder = _openFolder;
         var wasOpen = openFolder.Length > 0 && JobStore.PathsEqual(folder, openFolder);
         var window = Owner as Window;
         if (wasOpen && window is null)
@@ -330,6 +338,7 @@ public partial class OpenJob : Window
         var note = "";
         if (wasOpen)
         {
+            _openFolder = "";
             SheetView.ClearOverlayCaches();
             try
             {

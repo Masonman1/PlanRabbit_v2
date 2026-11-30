@@ -13,6 +13,8 @@ public partial class PageWindow : Window
 
     private string _pageName = "";
 
+    private string _folder = "";
+
     internal string PageName => _pageName;
 
     public PageWindow()
@@ -25,7 +27,7 @@ public partial class PageWindow : Window
         };
     }
 
-    public static void Open(MainWindow host, PageWindow? window, string pageId, string? name, BitmapSource frame)
+    public static void Open(MainWindow host, PageWindow? window, string folder, string pageId, string? name, BitmapSource frame)
     {
         if (host is null || string.IsNullOrEmpty(pageId) || frame is null)
             return;
@@ -38,6 +40,7 @@ public partial class PageWindow : Window
         }
 
         window._host = host;
+        window._folder = folder ?? "";
         window.ShowPage(pageId, name, frame);
         if (!window.IsVisible)
         {
@@ -101,7 +104,7 @@ public partial class PageWindow : Window
         if (_pageId.Length == 0)
             return;
 
-        var folder = JobStore.CurrentFolder;
+        var folder = _folder;
         try
         {
             View.ShowPageRotation(new PageStore().RotationOfFor(folder, _pageId));
@@ -131,8 +134,8 @@ public partial class PageWindow : Window
 
     private string? ShownPlace()
     {
-        var folder = JobStore.CurrentFolder;
-        var pageId = _host is null ? "" : LastPage.ShownPage(_host.ShownTabPageId());
+        var folder = _folder;
+        var pageId = _host is null ? "" : LastPage.ShownPage(folder, _host.ShownTabPageId());
         if (string.IsNullOrEmpty(pageId) || folder.Length == 0)
             return null;
 

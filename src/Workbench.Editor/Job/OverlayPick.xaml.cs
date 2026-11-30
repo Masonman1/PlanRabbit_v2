@@ -12,25 +12,25 @@ public partial class OverlayPick : Window
 
     private string _color = "";
 
-    public OverlayPick(string hostPageId)
+    public OverlayPick(string folder, string hostPageId)
     {
         _hostPageId = hostPageId ?? "";
         InitializeComponent();
-        LoadChoices();
+        LoadChoices(folder ?? "");
     }
 
     public string SourcePageId => _sourcePageId;
 
     public string ColorHex => _color;
 
-    public static bool TryShow(Window owner, string hostPageId, out string sourcePageId, out string color)
+    public static bool TryShow(Window owner, string folder, string hostPageId, out string sourcePageId, out string color)
     {
         sourcePageId = "";
         color = "";
         if (string.IsNullOrEmpty(hostPageId))
             return false;
 
-        var dialog = new OverlayPick(hostPageId);
+        var dialog = new OverlayPick(folder, hostPageId);
         dialog.Owner = owner;
         if (dialog.ShowDialog() != true)
             return false;
@@ -40,7 +40,7 @@ public partial class OverlayPick : Window
         return sourcePageId.Length > 0 && color.Length > 0;
     }
 
-    private void LoadChoices()
+    private void LoadChoices(string folder)
     {
         ColorList.Items.Add(new ColorChoice("Red", "#C00000"));
         ColorList.Items.Add(new ColorChoice("Green", "#0A7A0A"));
@@ -52,7 +52,6 @@ public partial class OverlayPick : Window
 
         try
         {
-            var folder = JobStore.CurrentFolder;
             foreach (var page in new PageStore().ListFor(folder))
             {
                 if (page.Id.Length == 0 || string.Equals(page.Id, _hostPageId, StringComparison.Ordinal))

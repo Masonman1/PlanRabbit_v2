@@ -66,7 +66,7 @@ public partial class MainWindow
         }
 
         new OpenTab().ReplaceFor(folder, tabs);
-        LastPage.Write(LastPage.Key, selected?.PageId ?? "");
+        LastPage.Write(folder, LastPage.Key, selected?.PageId ?? "");
     }
 
     private void ReopenStoredTabs(IReadOnlyList<OpenTabRow> rows)
@@ -200,7 +200,7 @@ public partial class MainWindow
     private void MarkShownPage()
     {
         var tab = SelectedSheetTab();
-        var pageId = LastPage.ShownPage(tab?.PageId ?? "");
+        var pageId = LastPage.ShownPage(JobStore.CurrentFolder, tab?.PageId ?? "");
         if (PageTree.ItemsSource is not IEnumerable<PageTreeNode> roots)
             return;
 

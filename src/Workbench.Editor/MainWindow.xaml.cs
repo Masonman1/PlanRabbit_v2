@@ -8,6 +8,7 @@ using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Navigation;
 using System.Windows.Shapes;
+using Workbench.Data;
 
 namespace Workbench.Editor;
 
@@ -49,11 +50,12 @@ public partial class MainWindow : Window
 
     private void RefreshCommands()
     {
+        var folder = JobStore.CurrentFolder;
         AddPagesItem.IsEnabled = AddPages.JobReady();
-        JobPropertiesItem.IsEnabled = OpenJob.IsOpen;
-        MoveJobItem.IsEnabled = OpenJob.CanMove();
+        JobPropertiesItem.IsEnabled = OpenJob.IsOpen(folder);
+        MoveJobItem.IsEnabled = OpenJob.CanMove(folder);
         DeletePageItem.IsEnabled = DeletePage.CanDelete() || OverlayChildSelected();
-        RenamePagesItem.IsEnabled = OpenJob.IsOpen;
+        RenamePagesItem.IsEnabled = OpenJob.IsOpen(folder);
     }
 
     private void NewJobClick(object sender, RoutedEventArgs e)
@@ -82,7 +84,7 @@ public partial class MainWindow : Window
 
     private void OpenJobClick(object sender, RoutedEventArgs e)
     {
-        var dialog = new OpenJob
+        var dialog = new OpenJob(JobStore.CurrentFolder)
         {
             Owner = this
         };
@@ -92,10 +94,11 @@ public partial class MainWindow : Window
 
     private void MoveJobClick(object sender, RoutedEventArgs e)
     {
-        if (!OpenJob.CanMove())
+        var folder = JobStore.CurrentFolder;
+        if (!OpenJob.CanMove(folder))
             return;
 
-        var dialog = new MoveJob
+        var dialog = new MoveJob(folder)
         {
             Owner = this
         };
@@ -105,10 +108,11 @@ public partial class MainWindow : Window
 
     private void JobPropertiesClick(object sender, RoutedEventArgs e)
     {
-        if (!OpenJob.IsOpen)
+        var folder = JobStore.CurrentFolder;
+        if (!OpenJob.IsOpen(folder))
             return;
 
-        var dialog = new JobProperties
+        var dialog = new JobProperties(folder)
         {
             Owner = this
         };
@@ -182,7 +186,7 @@ public partial class MainWindow : Window
 
     private void RenamePagesClick(object sender, RoutedEventArgs e)
     {
-        if (!OpenJob.IsOpen)
+        if (!OpenJob.IsOpen(JobStore.CurrentFolder))
             return;
 
         RenamePages.Run(this, Sheet);

@@ -15,8 +15,11 @@ public partial class MoveJob : Window
 
     private bool _loading;
 
-    public MoveJob()
+    private readonly string _openFolder;
+
+    public MoveJob(string openFolder)
     {
+        _openFolder = openFolder ?? "";
         InitializeComponent();
         try
         {
@@ -33,7 +36,7 @@ public partial class MoveJob : Window
         var stores = new JobStore().MoveStores();
         var sourcePath = (SourceBox.SelectedItem as Store)?.Path;
         if (string.IsNullOrWhiteSpace(sourcePath))
-            sourcePath = OpenJobStore(stores);
+            sourcePath = OpenJobStore(stores, _openFolder);
 
         var destinationPath = (DestinationBox.SelectedItem as Store)?.Path;
         _ready = false;
@@ -173,7 +176,7 @@ public partial class MoveJob : Window
             return;
         }
 
-        var openFolder = JobStore.CurrentFolder;
+        var openFolder = _openFolder;
         var moved = 0;
         string? opened = null;
         foreach (var job in chosen)
@@ -193,9 +196,9 @@ public partial class MoveJob : Window
             {
                 var text = JobRefusal(job, error.Message, moved);
                 if (opened is not null)
-                    text = Reopen(window, opened, text);
+                    text = Reopen(window, opened, text, "");
                 else if (dropped)
-                    text = Reopen(window, job.FolderPath, text);
+                    text = Reopen(window, job.FolderPath, text, JobStore.IsComplete(job.FolderPath) ? job.FolderPath : "");
 
                 LoadJobs();
                 Refusal.Text = text;
@@ -213,7 +216,7 @@ public partial class MoveJob : Window
             return;
         }
 
-        var problem = Reopen(window, opened, "");
+        var problem = Reopen(window, opened, "", "");
         if (problem.Length == 0)
         {
             DialogResult = true;
@@ -224,23 +227,23 @@ public partial class MoveJob : Window
         Refusal.Text = problem;
     }
 
-    private string Reopen(Window window, string folder, string prefix)
+    private string Reopen(Window window, string folder, string prefix, string holder)
     {
+        var opened = false;
         try
         {
-            var openFolder = JobStore.CurrentFolder;
             new AppPreference().Write(new Preference
             {
                 Key = AppPreference.LastJobKey,
                 Value = folder
             });
-            OpenJob.OpenFolder(window, folder, openFolder);
+            OpenJob.OpenFolder(window, folder, holder, () => opened = true);
             return prefix;
         }
         catch (Exception error)
         {
             var text = Join(prefix, error.Message);
-            if (JobStore.CurrentFolder.Length == 0)
+            if (!opened && holder.Length == 0)
             {
                 try
                 {
@@ -267,9 +270,8 @@ public partial class MoveJob : Window
             && CheckedJobs().Count > 0;
     }
 
-    private static string OpenJobStore(IReadOnlyList<Store> stores)
+    private static string OpenJobStore(IReadOnlyList<Store> stores, string open)
     {
-        var open = JobStore.CurrentFolder;
         if (open.Length == 0)
             return "";
 

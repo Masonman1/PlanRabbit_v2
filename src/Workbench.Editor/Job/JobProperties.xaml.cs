@@ -8,17 +8,19 @@ namespace Workbench.Editor;
 
 public partial class JobProperties : Window
 {
-    public JobProperties()
+    private readonly string _openFolder;
+
+    public JobProperties(string openFolder)
     {
+        _openFolder = openFolder ?? "";
         InitializeComponent();
         try
         {
-            var folder = JobStore.CurrentFolder;
-            if (folder.Length == 0)
+            if (_openFolder.Length == 0)
                 throw new InvalidOperationException("A job is not open.");
 
-            using var held = JobSqlite.Open(folder, SqliteOpenMode.ReadOnly);
-            var header = new JobStore().ReadHeader(folder, held);
+            using var held = JobSqlite.Open(_openFolder, SqliteOpenMode.ReadOnly);
+            var header = new JobStore().ReadHeader(_openFolder, held);
             NumberBox.Text = header.Number.ToString(CultureInfo.InvariantCulture);
             NameBox.Text = header.Name;
             DescriptionBox.Text = header.Description;
@@ -57,7 +59,8 @@ public partial class JobProperties : Window
             return;
         }
 
-        var openFolder = JobStore.CurrentFolder;
+        var openFolder = _openFolder;
+        var holder = openFolder;
         string folder;
         try
         {
@@ -66,6 +69,8 @@ public partial class JobProperties : Window
 
             using var held = JobSqlite.Open(openFolder, SqliteOpenMode.ReadWrite);
             folder = new JobStore().SaveProperties(openFolder, held, number, name, DescriptionBox.Text ?? "");
+            if (!JobStore.PathsEqual(folder, openFolder))
+                holder = "";
         }
         catch (Exception error)
         {
@@ -73,6 +78,7 @@ public partial class JobProperties : Window
             return;
         }
 
+        var opened = false;
         try
         {
             new AppPreference().Write(new Preference
@@ -80,13 +86,13 @@ public partial class JobProperties : Window
                 Key = AppPreference.LastJobKey,
                 Value = folder
             });
-            OpenJob.OpenFolder(window, folder, openFolder);
+            OpenJob.OpenFolder(window, folder, openFolder, () => opened = true);
             DialogResult = true;
         }
         catch (Exception error)
         {
             Refusal.Text = error.Message;
-            if (JobStore.CurrentFolder.Length == 0)
+            if (!opened && holder.Length == 0)
             {
                 try
                 {

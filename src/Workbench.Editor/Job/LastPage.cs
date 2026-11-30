@@ -14,8 +14,15 @@ public static class LastPage
         if (pageId is not null)
             return pageId;
 
-        var folder = JobStore.CurrentFolder;
-        if (folder.Length == 0)
+        throw new InvalidOperationException("A job is not open.");
+    }
+
+    public static string ShownPage(string? folder, string? pageId)
+    {
+        if (pageId is not null)
+            return pageId;
+
+        if (string.IsNullOrEmpty(folder))
             throw new InvalidOperationException("A job is not open.");
 
         using var held = JobSqlite.Open(folder, SqliteOpenMode.ReadOnly);
@@ -28,10 +35,9 @@ public static class LastPage
         return Choose(pages, stored);
     }
 
-    public static void Write(string key, string value)
+    public static void Write(string? folder, string key, string value)
     {
-        var folder = JobStore.CurrentFolder;
-        if (folder.Length == 0)
+        if (string.IsNullOrEmpty(folder))
             throw new InvalidOperationException("A job is not open.");
 
         using var held = JobSqlite.Open(folder, SqliteOpenMode.ReadWrite);

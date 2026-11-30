@@ -67,7 +67,7 @@ public partial class MainWindow
         if (frame is null)
             return;
 
-        PageWindow.Open(this, _pageWindow, node.Id, node.Name, frame);
+        PageWindow.Open(this, _pageWindow, folder, node.Id, node.Name, frame);
     }
 
     internal void AttachPageWindow(PageWindow window)

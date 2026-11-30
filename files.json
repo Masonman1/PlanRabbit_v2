@@ -1,8 +1,8 @@
 {
   "summary": {
-    "generated": "2026-11-30T17:41:12Z",
+    "generated": "2026-11-30T18:15:23Z",
     "totalFiles": 309,
-    "totalLines": 40536,
+    "totalLines": 40561,
     "concernsOver1": [],
     "largeFiles": [
       "src/Workbench.Editor/Properties/FormFields.Chrome.cs (977)",
@@ -1026,8 +1026,8 @@
     },
     {
       "path": "src/Workbench.Editor/Job/JobProperties.xaml.cs",
-      "lines": 102,
-      "size": 2934,
+      "lines": 108,
+      "size": 3152,
       "owns": "Job properties",
       "job": "",
       "concerns": 1,
@@ -1035,8 +1035,8 @@
     },
     {
       "path": "src/Workbench.Editor/Job/LastPage.cs",
-      "lines": 85,
-      "size": 2245,
+      "lines": 91,
+      "size": 2398,
       "owns": "ShownPage",
       "job": "Owns ShownPage",
       "concerns": 1,
@@ -1053,8 +1053,8 @@
     },
     {
       "path": "src/Workbench.Editor/Job/MoveJob.Checks.cs",
-      "lines": 76,
-      "size": 1842,
+      "lines": 75,
+      "size": 1813,
       "owns": "checked jobs",
       "job": "",
       "concerns": 1,
@@ -1071,8 +1071,8 @@
     },
     {
       "path": "src/Workbench.Editor/Job/MoveJob.xaml.cs",
-      "lines": 336,
-      "size": 9263,
+      "lines": 338,
+      "size": 9403,
       "owns": "Move job",
       "job": "",
       "concerns": 1,
@@ -1116,8 +1116,8 @@
     },
     {
       "path": "src/Workbench.Editor/Job/OpenJob.xaml.cs",
-      "lines": 395,
-      "size": 10568,
+      "lines": 404,
+      "size": 10792,
       "owns": "Open job",
       "job": "",
       "concerns": 1,
@@ -1134,8 +1134,8 @@
     },
     {
       "path": "src/Workbench.Editor/Job/OverlayPick.xaml.cs",
-      "lines": 102,
-      "size": 2989,
+      "lines": 101,
+      "size": 3003,
       "owns": "Overlay pick",
       "job": "",
       "concerns": 1,
@@ -1170,8 +1170,8 @@
     },
     {
       "path": "src/Workbench.Editor/Job/PageWindow.xaml.cs",
-      "lines": 158,
-      "size": 4062,
+      "lines": 161,
+      "size": 4128,
       "owns": "Open page in window",
       "job": "",
       "concerns": 1,
@@ -1224,8 +1224,8 @@
     },
     {
       "path": "src/Workbench.Editor/MainWindow.Overlay.cs",
-      "lines": 104,
-      "size": 2769,
+      "lines": 105,
+      "size": 2830,
       "owns": "Overlay",
       "job": "",
       "concerns": 1,
@@ -1342,7 +1342,7 @@
     {
       "path": "src/Workbench.Editor/MainWindow.PageTree.Menu.cs",
       "lines": 152,
-      "size": 4378,
+      "size": 4386,
       "owns": "Page tree menu",
       "job": "",
       "concerns": 1,
@@ -1414,7 +1414,7 @@
     {
       "path": "src/Workbench.Editor/MainWindow.PageTree.TabView.cs",
       "lines": 325,
-      "size": 9197,
+      "size": 9229,
       "owns": "Page tree tab view",
       "job": "",
       "concerns": 1,
@@ -1557,8 +1557,8 @@
     },
     {
       "path": "src/Workbench.Editor/MainWindow.xaml.cs",
-      "lines": 191,
-      "size": 5027,
+      "lines": 195,
+      "size": 5288,
       "owns": "Editor window commands",
       "job": "",
       "concerns": 1,
@@ -1575,8 +1575,8 @@
     },
     {
       "path": "src/Workbench.Editor/Page/DeletePage.cs",
-      "lines": 258,
-      "size": 7258,
+      "lines": 255,
+      "size": 7230,
       "owns": "Page",
       "job": "Delete Page removes the page row its sections and a last-section instance bag; TIFF deleted only on confirm and only under pages",
       "concerns": 1,
@@ -1638,8 +1638,8 @@
     },
     {
       "path": "src/Workbench.Editor/Page/RenamePages.cs",
-      "lines": 210,
-      "size": 5970,
+      "lines": 209,
+      "size": 5977,
       "owns": "Page",
       "job": "After a rename the page list shows the new title. The bottom-right frame is zoomed out by half. The dialog opens at the top left of the sheet, not the main window.",
       "concerns": 1,
@@ -1648,7 +1648,7 @@
     {
       "path": "src/Workbench.Editor/Page/RotatePage.cs",
       "lines": 180,
-      "size": 4815,
+      "size": 4863,
       "owns": "Rotate and Batch Rotate",
       "job": "",
       "concerns": 1,

@@ -12,10 +12,9 @@ public static class RenamePages
 
     public static void Run(Window owner, SheetView sheet)
     {
-        if (!OpenJob.IsOpen || owner is null || sheet is null || IsOpen)
-            return;
-
         var folder = JobStore.CurrentFolder;
+        if (!OpenJob.IsOpen(folder) || owner is null || sheet is null || IsOpen)
+            return;
         IReadOnlyList<PageRenameRow> pages;
         try
         {

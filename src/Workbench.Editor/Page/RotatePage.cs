@@ -47,7 +47,7 @@ public partial class MainWindow
 
     private bool RotateReady()
     {
-        if (!OpenJob.IsOpen)
+        if (!OpenJob.IsOpen(JobStore.CurrentFolder))
             return false;
 
         var tab = SelectedSheetTab();
@@ -56,7 +56,7 @@ public partial class MainWindow
 
     private bool BatchRotateReady()
     {
-        return OpenJob.IsOpen && MarkedPages().Count > 0;
+        return OpenJob.IsOpen(JobStore.CurrentFolder) && MarkedPages().Count > 0;
     }
 
     private void RotateLeftClick(object sender, RoutedEventArgs e)
