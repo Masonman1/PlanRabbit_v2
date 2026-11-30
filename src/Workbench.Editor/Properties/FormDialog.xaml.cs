@@ -618,10 +618,11 @@ public partial class FormDialog : Window
 
     private static GeometryStore? OpenStore()
     {
-        if (!JobStore.IsOpen || string.IsNullOrWhiteSpace(JobStore.OpenFolder))
+        var folder = JobStore.FolderOf(OpenJob.HeldFolder());
+        if (!JobStore.IsJobOpen(folder) || string.IsNullOrWhiteSpace(folder))
             return null;
 
-        return new GeometryStore(Path.Combine(JobStore.OpenFolder, "project.sqlite"));
+        return new GeometryStore(Path.Combine(folder, "project.sqlite"));
     }
 
     private static bool Fault(Exception error)
