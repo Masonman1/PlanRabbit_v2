@@ -1,8 +1,8 @@
 {
   "summary": {
-    "generated": "2026-11-30T21:09:36Z",
+    "generated": "2026-11-30T21:29:48Z",
     "totalFiles": 309,
-    "totalLines": 40624,
+    "totalLines": 40627,
     "concernsOver1": [],
     "largeFiles": [
       "src/Workbench.Editor/Properties/FormFields.Chrome.cs (977)",
@@ -1503,8 +1503,8 @@
     },
     {
       "path": "src/Workbench.Editor/MainWindow.Tabs.cs",
-      "lines": 450,
-      "size": 11988,
+      "lines": 453,
+      "size": 12077,
       "owns": "Sheet tabs",
       "job": "",
       "concerns": 1,

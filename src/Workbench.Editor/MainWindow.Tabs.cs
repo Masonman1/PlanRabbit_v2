@@ -39,6 +39,9 @@ public partial class MainWindow
 
     private void SyncSheetJob()
     {
+        if (_sheetStandby is not null)
+            _sheetStandby._folder = _openFolder;
+
         var folder = _openFolder;
         if (string.Equals(folder, _sheetJobFolder, StringComparison.OrdinalIgnoreCase))
             return;
