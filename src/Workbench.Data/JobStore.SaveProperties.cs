@@ -4,11 +4,6 @@ namespace Workbench.Data;
 
 public partial class JobStore
 {
-    public string SaveProperties(long number, string name, string description)
-    {
-        return SaveProperties(_holder.Folder, _holder.Connection, number, name, description);
-    }
-
     public string SaveProperties(string folder, SqliteConnection? held, long number, string name, string description)
     {
         if (held is null || string.IsNullOrEmpty(folder))
@@ -48,6 +43,7 @@ public partial class JobStore
         if (!PathsEqual(target, source) && (Directory.Exists(target) || File.Exists(target)))
             throw new ArgumentException("Destination already has that folder.");
 
+        held.Dispose();
         Release();
         try
         {

@@ -61,7 +61,7 @@ public partial class OpenJob : Window
             if (string.IsNullOrWhiteSpace(path) || !JobStore.IsComplete(path))
                 return;
 
-            OpenFolder(window, path, JobStore.CurrentFolder);
+            OpenFolder(window, path, null);
         }
         catch (Exception)
         {
@@ -72,7 +72,7 @@ public partial class OpenJob : Window
     {
         var full = Path.GetFullPath(path);
         var open = JobStore.FolderOf(openFolder);
-        var same = open.Length > 0 && JobStore.PathsEqual(open, JobStore.CurrentFolder) && JobStore.PathsEqual(full, open);
+        var same = open.Length > 0 && JobStore.PathsEqual(full, open);
         var store = new JobStore();
         store.Open(full);
         if (!same)
@@ -80,10 +80,18 @@ public partial class OpenJob : Window
 
         SheetView.PopulateOverlayCaches();
         JobRecord header;
+        string shown;
         using (var held = JobSqlite.Open(full, SqliteOpenMode.ReadOnly))
+        {
             header = store.ReadHeader(full, held);
+            var pages = store.PageIds(held);
+            string? stored = null;
+            if (pages.Count > 0)
+                stored = store.ReadState(held, LastPage.Key);
+            shown = LastPage.Choose(pages, stored);
+        }
 
-        LastPage.Show(window, header.Number, header.Name, LastPage.ShownPage(null));
+        LastPage.Show(window, header.Number, header.Name, shown);
     }
 
     public static void Release()

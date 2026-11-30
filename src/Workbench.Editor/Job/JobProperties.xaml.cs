@@ -61,7 +61,11 @@ public partial class JobProperties : Window
         string folder;
         try
         {
-            folder = new JobStore().SaveProperties(number, name, DescriptionBox.Text ?? "");
+            if (openFolder.Length == 0)
+                throw new InvalidOperationException("A job is not open.");
+
+            using var held = JobSqlite.Open(openFolder, SqliteOpenMode.ReadWrite);
+            folder = new JobStore().SaveProperties(openFolder, held, number, name, DescriptionBox.Text ?? "");
         }
         catch (Exception error)
         {

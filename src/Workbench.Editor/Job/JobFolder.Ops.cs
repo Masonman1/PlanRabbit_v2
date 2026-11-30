@@ -14,7 +14,7 @@ public partial class MainWindow
             Value = folder
         });
         new AppStore().WriteLastStore(storePath);
-        OpenJob.OpenFolder(this, folder, JobStore.CurrentFolder);
+        OpenJob.OpenFolder(this, folder, null);
     }
 
     internal static void DeleteNewFolder(string folder)
