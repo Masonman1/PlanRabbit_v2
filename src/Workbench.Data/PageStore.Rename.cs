@@ -21,13 +21,18 @@ public sealed class PageRenameRow
 
 public partial class PageStore
 {
-    // The TIFF under pages/ and its .raw sidecar move only when the sanitized title stem changes.
     public PageRenameRow Rename(string? pageId, string? title)
+    {
+        return RenameFor(JobStore.OpenFolder, pageId, title);
+    }
+
+    // The TIFF under pages/ and its .raw sidecar move only when the sanitized title stem changes.
+    public PageRenameRow RenameFor(string? folder, string? pageId, string? title)
     {
         var id = RequiredPage(pageId);
         var storedTitle = RequiredTitle(title);
-        var folder = JobStore.FolderOf(JobStore.OpenFolder);
-        using var connection = OpenRename();
+        var path = JobStore.FolderOf(folder);
+        using var connection = OpenRename(folder);
         using var transaction = connection.BeginTransaction();
         RequirePage(connection, transaction);
 
@@ -51,9 +56,9 @@ public partial class PageStore
         string? moveFrom = null;
         string? moveTo = null;
         if (StemChanged(row.Title, storedTitle)
-            && TryTiffUnderPages(folder, filePath, out var currentFull)
+            && TryTiffUnderPages(path, filePath, out var currentFull)
             && File.Exists(currentFull)
-            && TryRenameTarget(connection, transaction, folder, id, currentFull, storedTitle, out var target, out var relative)
+            && TryRenameTarget(connection, transaction, path, id, currentFull, storedTitle, out var target, out var relative)
             && !SameText(currentFull, target))
         {
             moveFrom = currentFull;
@@ -337,16 +342,16 @@ public partial class PageStore
         return string.Equals(left, right, StringComparison.Ordinal);
     }
 
-    private static SqliteConnection OpenRename()
+    private static SqliteConnection OpenRename(string? folder)
     {
-        var folder = JobStore.FolderOf(JobStore.OpenFolder);
-        if (!JobStore.IsJobOpen(folder))
+        var path = JobStore.FolderOf(folder);
+        if (!JobStore.IsJobOpen(path))
             throw new InvalidOperationException("A job is not open.");
 
-        if (!JobStore.IsComplete(folder))
+        if (!JobStore.IsComplete(path))
             throw new ArgumentException("Incomplete job folder is refused.");
 
-        return JobSqlite.Open(folder, SqliteOpenMode.ReadWrite);
+        return JobSqlite.Open(path, SqliteOpenMode.ReadWrite);
     }
 
     private sealed class PathRow

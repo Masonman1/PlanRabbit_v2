@@ -65,19 +65,19 @@ public sealed class PageOverlay
 
     public IReadOnlyList<PageOverlayRow> Listed()
     {
-        return Read();
+        return ListedFor(JobStore.OpenFolder);
     }
 
-    private IReadOnlyList<PageOverlayRow> Read()
+    public IReadOnlyList<PageOverlayRow> ListedFor(string? folder)
     {
-        var folder = JobStore.FolderOf(JobStore.OpenFolder);
-        if (!JobStore.IsJobOpen(folder))
+        var path = JobStore.FolderOf(folder);
+        if (!JobStore.IsJobOpen(path))
             return Array.Empty<PageOverlayRow>();
 
-        if (!JobStore.IsComplete(folder))
+        if (!JobStore.IsComplete(path))
             return Array.Empty<PageOverlayRow>();
 
-        using var connection = JobSqlite.Open(folder, SqliteOpenMode.ReadWrite);
+        using var connection = JobSqlite.Open(path, SqliteOpenMode.ReadWrite);
         using var transaction = connection.BeginTransaction();
         RequireOverlay(connection, transaction);
         var records = connection.Query<OverlayRecord>(
@@ -107,12 +107,17 @@ public sealed class PageOverlay
         transaction.Commit();
         var rows = new List<PageOverlayRow>(records.Count);
         foreach (var record in records)
-            rows.Add(ToRow(folder, record));
+            rows.Add(ToRow(path, record));
 
         return rows;
     }
 
     public void Place(string? hostPageId, string? sourcePageId, string? color)
+    {
+        PlaceFor(JobStore.OpenFolder, hostPageId, sourcePageId, color);
+    }
+
+    public void PlaceFor(string? folder, string? hostPageId, string? sourcePageId, string? color)
     {
         var host = RequiredPage(hostPageId);
         var source = RequiredPage(sourcePageId);
@@ -120,7 +125,7 @@ public sealed class PageOverlay
             throw new ArgumentException("The overlay page is the sheet being overlaid.");
 
         var storedColor = RequiredColor(color);
-        using var connection = OpenJob();
+        using var connection = OpenJob(folder);
         using var transaction = connection.BeginTransaction();
         RequireOverlay(connection, transaction);
         if (!PagesStored(connection, transaction, host, source))
@@ -166,11 +171,40 @@ public sealed class PageOverlay
         string? mode,
         double angle)
     {
+        LockFor(
+            JobStore.OpenFolder,
+            id,
+            overlayX1,
+            overlayY1,
+            sheetX1,
+            sheetY1,
+            overlayX2,
+            overlayY2,
+            sheetX2,
+            sheetY2,
+            mode,
+            angle);
+    }
+
+    public void LockFor(
+        string? folder,
+        string? id,
+        double overlayX1,
+        double overlayY1,
+        double sheetX1,
+        double sheetY1,
+        double overlayX2,
+        double overlayY2,
+        double sheetX2,
+        double sheetY2,
+        string? mode,
+        double angle)
+    {
         var overlayId = RequiredPage(id);
         var storedMode = RequiredMode(mode);
         var storedAngle = RequiredAngle(angle);
         RequireFinite(overlayX1, overlayY1, sheetX1, sheetY1, overlayX2, overlayY2, sheetX2, sheetY2);
-        using var connection = OpenJob();
+        using var connection = OpenJob(folder);
         using var transaction = connection.BeginTransaction();
         RequireOverlay(connection, transaction);
         var updated = connection.Execute(
@@ -211,9 +245,14 @@ public sealed class PageOverlay
 
     public void SetColor(string? id, string? color)
     {
+        SetColorFor(JobStore.OpenFolder, id, color);
+    }
+
+    public void SetColorFor(string? folder, string? id, string? color)
+    {
         var overlayId = RequiredPage(id);
         var storedColor = RequiredColor(color);
-        using var connection = OpenJob();
+        using var connection = OpenJob(folder);
         using var transaction = connection.BeginTransaction();
         RequireOverlay(connection, transaction);
         var updated = connection.Execute(
@@ -232,8 +271,13 @@ public sealed class PageOverlay
 
     public void SetVisible(string? id, bool visible)
     {
+        SetVisibleFor(JobStore.OpenFolder, id, visible);
+    }
+
+    public void SetVisibleFor(string? folder, string? id, bool visible)
+    {
         var overlayId = RequiredPage(id);
-        using var connection = OpenJob();
+        using var connection = OpenJob(folder);
         using var transaction = connection.BeginTransaction();
         RequireOverlay(connection, transaction);
         var updated = connection.Execute(
@@ -252,8 +296,13 @@ public sealed class PageOverlay
 
     public void Delete(string id)
     {
+        DeleteFor(JobStore.OpenFolder, id);
+    }
+
+    public void DeleteFor(string? folder, string id)
+    {
         var overlayId = RequiredPage(id);
-        using var connection = OpenJob();
+        using var connection = OpenJob(folder);
         using var transaction = connection.BeginTransaction();
         RequireOverlay(connection, transaction);
         var deleted = connection.Execute(
@@ -418,16 +467,16 @@ public sealed class PageOverlay
         }
     }
 
-    private static SqliteConnection OpenJob()
+    private static SqliteConnection OpenJob(string? folder)
     {
-        var folder = JobStore.FolderOf(JobStore.OpenFolder);
-        if (!JobStore.IsJobOpen(folder))
+        var path = JobStore.FolderOf(folder);
+        if (!JobStore.IsJobOpen(path))
             throw new InvalidOperationException("A job is not open.");
 
-        if (!JobStore.IsComplete(folder))
+        if (!JobStore.IsComplete(path))
             throw new ArgumentException("Incomplete job folder is refused.");
 
-        return JobSqlite.Open(folder, SqliteOpenMode.ReadWrite);
+        return JobSqlite.Open(path, SqliteOpenMode.ReadWrite);
     }
 
     private sealed class OverlayRecord

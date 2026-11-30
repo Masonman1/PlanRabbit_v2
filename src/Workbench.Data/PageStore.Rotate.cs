@@ -7,14 +7,19 @@ public partial class PageStore
 {
     public int RotationOf(string pageId)
     {
-        var folder = JobStore.FolderOf(JobStore.OpenFolder);
-        if (string.IsNullOrEmpty(pageId) || !JobStore.IsJobOpen(folder))
+        return RotationOfFor(JobStore.OpenFolder, pageId);
+    }
+
+    public int RotationOfFor(string? folder, string pageId)
+    {
+        var path = JobStore.FolderOf(folder);
+        if (string.IsNullOrEmpty(pageId) || !JobStore.IsJobOpen(path))
             return 0;
 
-        if (!JobStore.IsComplete(folder))
+        if (!JobStore.IsComplete(path))
             return 0;
 
-        using var connection = Connect(folder);
+        using var connection = Connect(path);
         using var transaction = connection.BeginTransaction();
         RequirePage(connection, transaction);
 
@@ -26,17 +31,22 @@ public partial class PageStore
     // Writes Page.Rotation only. The TIFF file and geometry points stay as stored.
     public int Rotate(string pageId, int deltaDegrees)
     {
-        var folder = JobStore.FolderOf(JobStore.OpenFolder);
-        if (!JobStore.IsJobOpen(folder))
+        return RotateFor(JobStore.OpenFolder, pageId, deltaDegrees);
+    }
+
+    public int RotateFor(string? folder, string pageId, int deltaDegrees)
+    {
+        var path = JobStore.FolderOf(folder);
+        if (!JobStore.IsJobOpen(path))
             throw new InvalidOperationException("A job is not open.");
 
         if (string.IsNullOrEmpty(pageId))
             throw new ArgumentException("A page is required.");
 
-        if (!JobStore.IsComplete(folder))
+        if (!JobStore.IsComplete(path))
             throw new ArgumentException("Incomplete job folder is refused.");
 
-        using var connection = Connect(folder);
+        using var connection = Connect(path);
         using var transaction = connection.BeginTransaction();
         RequirePage(connection, transaction);
 

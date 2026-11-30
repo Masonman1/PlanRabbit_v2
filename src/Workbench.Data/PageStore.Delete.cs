@@ -7,17 +7,22 @@ public partial class PageStore
 {
     public string Delete(string pageId)
     {
-        var folder = JobStore.FolderOf(JobStore.OpenFolder);
-        if (!JobStore.IsJobOpen(folder))
+        return DeleteFor(JobStore.OpenFolder, pageId);
+    }
+
+    public string DeleteFor(string? folder, string pageId)
+    {
+        var path = JobStore.FolderOf(folder);
+        if (!JobStore.IsJobOpen(path))
             throw new InvalidOperationException("A job is not open.");
 
         if (string.IsNullOrEmpty(pageId))
             throw new ArgumentException("A page is required.");
 
-        if (!JobStore.IsComplete(folder))
+        if (!JobStore.IsComplete(path))
             throw new ArgumentException("Incomplete job folder is refused.");
 
-        using var connection = Connect(folder);
+        using var connection = Connect(path);
         GeometryStore.RequireSchema(connection);
         using var transaction = connection.BeginTransaction();
         RequirePage(connection, transaction);

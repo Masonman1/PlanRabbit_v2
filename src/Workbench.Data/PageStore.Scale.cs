@@ -7,16 +7,21 @@ public partial class PageStore
 {
     public bool TryScale(string pageId, out double feetPerPaperInch, out string caption)
     {
+        return TryScaleFor(JobStore.OpenFolder, pageId, out feetPerPaperInch, out caption);
+    }
+
+    public bool TryScaleFor(string? folder, string pageId, out double feetPerPaperInch, out string caption)
+    {
         feetPerPaperInch = 0;
         caption = "";
-        var folder = JobStore.FolderOf(JobStore.OpenFolder);
-        if (string.IsNullOrEmpty(pageId) || !JobStore.IsJobOpen(folder))
+        var path = JobStore.FolderOf(folder);
+        if (string.IsNullOrEmpty(pageId) || !JobStore.IsJobOpen(path))
             return false;
 
-        if (!JobStore.IsComplete(folder))
+        if (!JobStore.IsComplete(path))
             return false;
 
-        using var connection = Connect(folder);
+        using var connection = Connect(path);
         using var transaction = connection.BeginTransaction();
         RequirePageScale(connection, transaction);
 
@@ -41,8 +46,13 @@ public partial class PageStore
     // Writes PageScale only. Rotation, level, and the TIFF stay as stored.
     public void Scale(string pageId, double feetPerPaperInch, string caption)
     {
-        var folder = JobStore.FolderOf(JobStore.OpenFolder);
-        if (!JobStore.IsJobOpen(folder))
+        ScaleFor(JobStore.OpenFolder, pageId, feetPerPaperInch, caption);
+    }
+
+    public void ScaleFor(string? folder, string pageId, double feetPerPaperInch, string caption)
+    {
+        var path = JobStore.FolderOf(folder);
+        if (!JobStore.IsJobOpen(path))
             throw new InvalidOperationException("A job is not open.");
 
         if (string.IsNullOrEmpty(pageId))
@@ -51,10 +61,10 @@ public partial class PageStore
         if (!double.IsFinite(feetPerPaperInch))
             throw new ArgumentException("Scale rate is not finite.");
 
-        if (!JobStore.IsComplete(folder))
+        if (!JobStore.IsComplete(path))
             throw new ArgumentException("Incomplete job folder is refused.");
 
-        using var connection = Connect(folder);
+        using var connection = Connect(path);
         using var transaction = connection.BeginTransaction();
         RequirePage(connection, transaction);
 

@@ -7,14 +7,19 @@ public partial class PageStore
 {
     public double LevelOf(string pageId)
     {
-        var folder = JobStore.FolderOf(JobStore.OpenFolder);
-        if (string.IsNullOrEmpty(pageId) || !JobStore.IsJobOpen(folder))
+        return LevelOfFor(JobStore.OpenFolder, pageId);
+    }
+
+    public double LevelOfFor(string? folder, string pageId)
+    {
+        var path = JobStore.FolderOf(folder);
+        if (string.IsNullOrEmpty(pageId) || !JobStore.IsJobOpen(path))
             return 0;
 
-        if (!JobStore.IsComplete(folder))
+        if (!JobStore.IsComplete(path))
             return 0;
 
-        using var connection = Connect(folder);
+        using var connection = Connect(path);
         using var transaction = connection.BeginTransaction();
         RequirePage(connection, transaction);
         var level = FindLevel(connection, transaction, pageId);
@@ -25,8 +30,13 @@ public partial class PageStore
     // Writes Page.LevelDegrees only. Rotation, the TIFF file, and geometry points stay as stored.
     public double Level(string pageId, double degrees)
     {
-        var folder = JobStore.FolderOf(JobStore.OpenFolder);
-        if (!JobStore.IsJobOpen(folder))
+        return LevelFor(JobStore.OpenFolder, pageId, degrees);
+    }
+
+    public double LevelFor(string? folder, string pageId, double degrees)
+    {
+        var path = JobStore.FolderOf(folder);
+        if (!JobStore.IsJobOpen(path))
             throw new InvalidOperationException("A job is not open.");
 
         if (string.IsNullOrEmpty(pageId))
@@ -35,10 +45,10 @@ public partial class PageStore
         if (!double.IsFinite(degrees))
             throw new ArgumentException("Level angle is not finite.");
 
-        if (!JobStore.IsComplete(folder))
+        if (!JobStore.IsComplete(path))
             throw new ArgumentException("Incomplete job folder is refused.");
 
-        using var connection = Connect(folder);
+        using var connection = Connect(path);
         using var transaction = connection.BeginTransaction();
         RequirePage(connection, transaction);
         var updated = connection.Execute(
