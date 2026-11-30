@@ -195,8 +195,8 @@ public partial class MainWindow
 
     private GeometryInstance? CreateToolInstance(ToolTemplate tool, FormBagKind kind)
     {
-        var folder = JobStore.FolderOf(OpenJob.HeldFolder());
-        if (!JobStore.IsJobOpen(folder))
+        var folder = JobStore.OpenFolder;
+        if (folder.Length == 0)
             return null;
 
         IReadOnlyList<PropertyKey> keys;

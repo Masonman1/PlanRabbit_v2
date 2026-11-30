@@ -21,8 +21,8 @@ public partial class MainWindow
         var roots = BuildPageTree();
         EnsurePageTreeToggleHook();
         IReadOnlyList<OpenTabRow>? stored = null;
-        var folder = JobStore.FolderOf(OpenJob.HeldFolder());
-        if (_sheetTabsOpen.Count == 0 && JobStore.IsJobOpen(folder))
+        var folder = JobStore.OpenFolder;
+        if (_sheetTabsOpen.Count == 0 && folder.Length > 0)
             stored = new OpenTab().ReadFor(folder);
 
         var pageId = LastPage.ShownPage(shownPageId ?? ShownTabPageId());
@@ -104,8 +104,8 @@ public partial class MainWindow
     private static ObservableCollection<PageTreeNode> BuildPageTree()
     {
         var roots = new ObservableCollection<PageTreeNode>();
-        var folder = JobStore.FolderOf(OpenJob.HeldFolder());
-        if (!JobStore.IsJobOpen(folder))
+        var folder = JobStore.OpenFolder;
+        if (folder.Length == 0)
             return roots;
 
         List<PageRenameRow> pages;

@@ -82,8 +82,8 @@ public partial class MainWindow
         if (info.InstanceId.Length == 0 || info.PageId.Length == 0)
             return;
 
-        var folder = JobStore.FolderOf(OpenJob.HeldFolder());
-        if (!JobStore.IsJobOpen(folder))
+        var folder = JobStore.OpenFolder;
+        if (folder.Length == 0)
             return;
 
         try

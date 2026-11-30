@@ -44,8 +44,8 @@ public partial class MainWindow
 
     private void SaveOpenTabs()
     {
-        var folder = JobStore.FolderOf(OpenJob.HeldFolder());
-        if (_openTabsRestoring || _sheetJobChanging || !JobStore.IsJobOpen(folder))
+        var folder = JobStore.OpenFolder;
+        if (_openTabsRestoring || _sheetJobChanging || folder.Length == 0)
             return;
 
         var selected = SelectedSheetTab();

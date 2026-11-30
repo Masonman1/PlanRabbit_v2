@@ -59,8 +59,8 @@ public partial class MainWindow
         if (string.IsNullOrEmpty(instanceId) || string.IsNullOrEmpty(key))
             return "";
 
-        var folder = JobStore.FolderOf(OpenJob.HeldFolder());
-        if (!JobStore.IsJobOpen(folder))
+        var folder = JobStore.OpenFolder;
+        if (folder.Length == 0)
             return "";
 
         try
@@ -167,8 +167,8 @@ public partial class MainWindow
 
     private Dictionary<string, bool>? ReadInstancePages()
     {
-        var folder = JobStore.FolderOf(OpenJob.HeldFolder());
-        if (!JobStore.IsJobOpen(folder))
+        var folder = JobStore.OpenFolder;
+        if (folder.Length == 0)
             return null;
 
         try
@@ -204,8 +204,8 @@ public partial class MainWindow
 
     private static void SaveInstanceColor(string instanceId, string color)
     {
-        var folder = JobStore.FolderOf(OpenJob.HeldFolder());
-        if (!JobStore.IsJobOpen(folder))
+        var folder = JobStore.OpenFolder;
+        if (folder.Length == 0)
             throw new InvalidOperationException("Job is not open.");
 
         var path = System.IO.Path.Combine(folder, "project.sqlite");
@@ -216,8 +216,8 @@ public partial class MainWindow
 
     private static void SaveInstancePage(string instanceId, string pageId, bool visible)
     {
-        var folder = JobStore.FolderOf(OpenJob.HeldFolder());
-        if (!JobStore.IsJobOpen(folder))
+        var folder = JobStore.OpenFolder;
+        if (folder.Length == 0)
             throw new InvalidOperationException("Job is not open.");
 
         var path = System.IO.Path.Combine(folder, "project.sqlite");
@@ -226,8 +226,8 @@ public partial class MainWindow
 
     private static void SaveInstanceVisible(string instanceId, bool visible)
     {
-        var folder = JobStore.FolderOf(OpenJob.HeldFolder());
-        if (!JobStore.IsJobOpen(folder))
+        var folder = JobStore.OpenFolder;
+        if (folder.Length == 0)
             throw new InvalidOperationException("Job is not open.");
 
         var path = System.IO.Path.Combine(folder, "project.sqlite");
@@ -260,8 +260,8 @@ public partial class MainWindow
 
     private static void SavePageInstances(string pageId, bool visible)
     {
-        var folder = JobStore.FolderOf(OpenJob.HeldFolder());
-        if (!JobStore.IsJobOpen(folder))
+        var folder = JobStore.OpenFolder;
+        if (folder.Length == 0)
             throw new InvalidOperationException("Job is not open.");
 
         var path = System.IO.Path.Combine(folder, "project.sqlite");

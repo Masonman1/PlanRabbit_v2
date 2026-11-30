@@ -108,8 +108,8 @@ public partial class MainWindow
     {
         width = 0;
         height = 0;
-        var folder = JobStore.FolderOf(OpenJob.HeldFolder());
-        if (!JobStore.IsJobOpen(folder))
+        var folder = JobStore.OpenFolder;
+        if (folder.Length == 0)
             return false;
 
         var full = Path.GetFullPath(tiffPath);

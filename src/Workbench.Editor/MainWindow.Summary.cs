@@ -100,8 +100,8 @@ public partial class MainWindow
         if (instance.Id.Length == 0)
             return;
 
-        var folder = JobStore.FolderOf(OpenJob.HeldFolder());
-        if (!JobStore.IsJobOpen(folder))
+        var folder = JobStore.OpenFolder;
+        if (folder.Length == 0)
             return;
 
         try
@@ -196,8 +196,8 @@ public partial class MainWindow
 
     private IReadOnlyList<GeometryInstance> LoadListedInstances()
     {
-        var folder = JobStore.FolderOf(OpenJob.HeldFolder());
-        if (!JobStore.IsJobOpen(folder))
+        var folder = JobStore.OpenFolder;
+        if (folder.Length == 0)
             return Array.Empty<GeometryInstance>();
 
         try

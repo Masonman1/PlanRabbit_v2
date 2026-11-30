@@ -1,7 +1,7 @@
-Success: Replace OpenJob.HeldFolder() and JobStore.IsJobOpen(folder) in the Job-folder files with an explicit folder that the caller already has or receives. Do not remove the statics. Do not change SaveProperties.
-Files: src/Workbench.Editor/Job/LastPage.cs, src/Workbench.Editor/Job/OpenJob.xaml.cs, src/Workbench.Editor/Job/MoveJob.xaml.cs, src/Workbench.Editor/Job/MoveJob.Checks.cs, src/Workbench.Editor/Job/JobProperties.xaml.cs, src/Workbench.Editor/Job/PageWindow.xaml.cs, src/Workbench.Editor/Job/OverlayPick.xaml.cs, src/Workbench.Editor/Job/JobFolder.Ops.cs, files.json, .ai/HANDOFF.md, .ai/STATUS.md
+Success: Replace OpenJob.HeldFolder() and JobStore.IsJobOpen(folder) in the listed MainWindow files with an explicit folder that the caller already has or receives. Do not remove the statics. Do not change SaveProperties.
+Files: src/Workbench.Editor/MainWindow.CustomTools.cs, src/Workbench.Editor/MainWindow.PageTree.Edit.cs, src/Workbench.Editor/MainWindow.PageTree.Instance.Face.cs, src/Workbench.Editor/MainWindow.PageTree.Instance.cs, src/Workbench.Editor/MainWindow.PageTree.Load.cs, src/Workbench.Editor/MainWindow.PageTree.Menu.cs, src/Workbench.Editor/MainWindow.PageTree.Move.cs, src/Workbench.Editor/MainWindow.PageTree.Open.cs, src/Workbench.Editor/MainWindow.Summary.cs, src/Workbench.Editor/MainWindow.Tabs.Load.cs, src/Workbench.Editor/MainWindow.Tabs.New.cs, src/Workbench.Editor/MainWindow.PageTree.Overlay.cs, src/Workbench.Editor/MainWindow.PageTree.TabView.cs, src/Workbench.Editor/MainWindow.Tabs.cs, src/Workbench.Editor/MainWindow.PageTree.Face.cs, src/Workbench.Editor/MainWindow.Overlay.cs, files.json, .ai/HANDOFF.md, .ai/STATUS.md
 Deviation: none
 Notes for next session:
-- Listed Job-folder files pass JobStore.OpenFolder. HeldFolder, IsJobOpen, _held, and _openFolder stay for other callers.
-- SaveProperties stays parameterless. JobProperties still calls it.
-- OpenJob.IsOpen is JobStore.OpenFolder.Length > 0. Other Editor files still call OpenJob.HeldFolder. The open, move, and properties dialogs were not opened in the running app.
+- Listed MainWindow files pass JobStore.OpenFolder. An empty OpenFolder replaces IsJobOpen. HeldFolder, IsJobOpen, _held, and _openFolder stay for other callers.
+- MainWindow.xaml.cs and MainWindow.PageTree.Expand.cs had no HeldFolder or IsJobOpen calls and were not edited.
+- SaveProperties stays parameterless. Other Editor files still call OpenJob.HeldFolder. Tabs, the page tree, and custom tools were not opened in the running app.

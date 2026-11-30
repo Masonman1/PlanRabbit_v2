@@ -273,7 +273,7 @@ public partial class MainWindow
     {
         try
         {
-            return new PageStore().TryScaleFor(JobStore.FolderOf(OpenJob.HeldFolder()), pageId, out _, out _);
+            return new PageStore().TryScaleFor(JobStore.OpenFolder, pageId, out _, out _);
         }
         catch (Exception error) when (error is InvalidOperationException
             or IOException

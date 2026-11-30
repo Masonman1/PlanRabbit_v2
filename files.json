@@ -1,6 +1,6 @@
 {
   "summary": {
-    "generated": "2026-11-30T03:24:15Z",
+    "generated": "2026-11-30T03:35:03Z",
     "totalFiles": 310,
     "totalLines": 40683,
     "concernsOver1": [],
@@ -1225,7 +1225,7 @@
     {
       "path": "src/Workbench.Editor/MainWindow.CustomTools.cs",
       "lines": 276,
-      "size": 7444,
+      "size": 7415,
       "owns": "Custom tools",
       "job": "",
       "concerns": 1,
@@ -1234,7 +1234,7 @@
     {
       "path": "src/Workbench.Editor/MainWindow.Overlay.cs",
       "lines": 104,
-      "size": 2786,
+      "size": 2766,
       "owns": "Overlay",
       "job": "",
       "concerns": 1,
@@ -1261,7 +1261,7 @@
     {
       "path": "src/Workbench.Editor/MainWindow.PageTree.Edit.cs",
       "lines": 50,
-      "size": 1252,
+      "size": 1203,
       "owns": "Page folder edit",
       "job": "",
       "concerns": 1,
@@ -1279,7 +1279,7 @@
     {
       "path": "src/Workbench.Editor/MainWindow.PageTree.Face.cs",
       "lines": 346,
-      "size": 10323,
+      "size": 10303,
       "owns": "Page faces and scale badges",
       "job": "",
       "concerns": 1,
@@ -1288,7 +1288,7 @@
     {
       "path": "src/Workbench.Editor/MainWindow.PageTree.Instance.Face.cs",
       "lines": 371,
-      "size": 11937,
+      "size": 11763,
       "owns": "Instance face",
       "job": "",
       "concerns": 1,
@@ -1333,7 +1333,7 @@
     {
       "path": "src/Workbench.Editor/MainWindow.PageTree.Instance.cs",
       "lines": 130,
-      "size": 3732,
+      "size": 3703,
       "owns": "Page instance child",
       "job": "",
       "concerns": 1,
@@ -1342,7 +1342,7 @@
     {
       "path": "src/Workbench.Editor/MainWindow.PageTree.Load.cs",
       "lines": 189,
-      "size": 5509,
+      "size": 5451,
       "owns": "Page tree load",
       "job": "",
       "concerns": 1,
@@ -1351,7 +1351,7 @@
     {
       "path": "src/Workbench.Editor/MainWindow.PageTree.Menu.cs",
       "lines": 152,
-      "size": 4412,
+      "size": 4372,
       "owns": "Page tree menu",
       "job": "",
       "concerns": 1,
@@ -1360,7 +1360,7 @@
     {
       "path": "src/Workbench.Editor/MainWindow.PageTree.Move.cs",
       "lines": 50,
-      "size": 1262,
+      "size": 1242,
       "owns": "Page tree move",
       "job": "",
       "concerns": 1,
@@ -1369,7 +1369,7 @@
     {
       "path": "src/Workbench.Editor/MainWindow.PageTree.Open.cs",
       "lines": 72,
-      "size": 1884,
+      "size": 1864,
       "owns": "Page open",
       "job": "",
       "concerns": 1,
@@ -1378,7 +1378,7 @@
     {
       "path": "src/Workbench.Editor/MainWindow.PageTree.Overlay.cs",
       "lines": 466,
-      "size": 14102,
+      "size": 13962,
       "owns": "Page overlay child",
       "job": "",
       "concerns": 1,
@@ -1423,7 +1423,7 @@
     {
       "path": "src/Workbench.Editor/MainWindow.PageTree.TabView.cs",
       "lines": 325,
-      "size": 9223,
+      "size": 9194,
       "owns": "Page tree tab view",
       "job": "",
       "concerns": 1,
@@ -1468,7 +1468,7 @@
     {
       "path": "src/Workbench.Editor/MainWindow.Summary.cs",
       "lines": 216,
-      "size": 6412,
+      "size": 6354,
       "owns": "Summary list",
       "job": "",
       "concerns": 1,
@@ -1486,7 +1486,7 @@
     {
       "path": "src/Workbench.Editor/MainWindow.Tabs.Load.cs",
       "lines": 181,
-      "size": 5317,
+      "size": 5288,
       "owns": "Sheet tab load",
       "job": "Page show loads the raw 8-bit palette sidecar beside the TIFF.",
       "concerns": 1,
@@ -1495,7 +1495,7 @@
     {
       "path": "src/Workbench.Editor/MainWindow.Tabs.New.cs",
       "lines": 39,
-      "size": 1019,
+      "size": 999,
       "owns": "New sheet tab",
       "job": "",
       "concerns": 1,
@@ -1513,7 +1513,7 @@
     {
       "path": "src/Workbench.Editor/MainWindow.Tabs.cs",
       "lines": 449,
-      "size": 12045,
+      "size": 11976,
       "owns": "Sheet tabs",
       "job": "",
       "concerns": 1,
