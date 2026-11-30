@@ -101,9 +101,10 @@ public partial class PageWindow : Window
         if (_pageId.Length == 0)
             return;
 
+        var folder = OpenJob.HeldFolder();
         try
         {
-            View.ShowPageRotation(new PageStore().RotationOf(_pageId));
+            View.ShowPageRotation(new PageStore().RotationOfFor(folder, _pageId));
         }
         catch (Exception)
         {
@@ -112,7 +113,7 @@ public partial class PageWindow : Window
 
         try
         {
-            View.ShowPageLevel(new PageStore().LevelOf(_pageId));
+            View.ShowPageLevel(new PageStore().LevelOfFor(folder, _pageId));
         }
         catch (Exception)
         {
@@ -138,7 +139,7 @@ public partial class PageWindow : Window
         string? filePath = null;
         try
         {
-            foreach (var page in new PageStore().List())
+            foreach (var page in new PageStore().ListFor(folder))
             {
                 if (page.Id != pageId)
                     continue;

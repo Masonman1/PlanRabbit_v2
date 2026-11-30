@@ -62,7 +62,7 @@ public partial class MainWindow
         IReadOnlyList<PageOverlayRow> rows;
         try
         {
-            rows = new PageOverlay().Listed();
+            rows = new PageOverlay().ListedFor(JobStore.FolderOf(OpenJob.HeldFolder()));
         }
         catch (Exception)
         {
@@ -311,7 +311,7 @@ public partial class MainWindow
 
         try
         {
-            new PageOverlay().SetColor(info.Id, color);
+            new PageOverlay().SetColorFor(JobStore.FolderOf(OpenJob.HeldFolder()), info.Id, color);
         }
         catch (Exception error)
         {
@@ -338,7 +338,7 @@ public partial class MainWindow
         var visible = toggle.IsChecked == true;
         try
         {
-            new PageOverlay().SetVisible(info.Id, visible);
+            new PageOverlay().SetVisibleFor(JobStore.FolderOf(OpenJob.HeldFolder()), info.Id, visible);
         }
         catch (Exception error)
         {
@@ -357,12 +357,13 @@ public partial class MainWindow
         if (pageId.Length == 0)
             return;
 
-        foreach (var row in new PageOverlay().Listed())
+        var folder = JobStore.FolderOf(OpenJob.HeldFolder());
+        foreach (var row in new PageOverlay().ListedFor(folder))
         {
             if (!string.Equals(row.HostPageId, pageId, StringComparison.Ordinal) || row.Id.Length == 0)
                 continue;
 
-            new PageOverlay().SetVisible(row.Id, visible);
+            new PageOverlay().SetVisibleFor(folder, row.Id, visible);
         }
     }
 
@@ -372,7 +373,7 @@ public partial class MainWindow
         try
         {
             visible = new Dictionary<string, bool>(StringComparer.Ordinal);
-            foreach (var row in new PageOverlay().Listed())
+            foreach (var row in new PageOverlay().ListedFor(JobStore.FolderOf(OpenJob.HeldFolder())))
             {
                 if (row.Id.Length == 0)
                     continue;
@@ -423,11 +424,12 @@ public partial class MainWindow
     private bool DeleteOverlayRows(List<string> ids, List<string> hosts)
     {
         string? failed = null;
+        var folder = JobStore.FolderOf(OpenJob.HeldFolder());
         foreach (var id in ids)
         {
             try
             {
-                new PageOverlay().Delete(id);
+                new PageOverlay().DeleteFor(folder, id);
             }
             catch (Exception error)
             {

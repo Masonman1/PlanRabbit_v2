@@ -1,5 +1,6 @@
 using System.IO;
 using System.Windows;
+using Microsoft.Data.Sqlite;
 using Workbench.Data;
 
 namespace Workbench.Editor;
@@ -106,7 +107,7 @@ public static class DeletePage
         {
             try
             {
-                var filePath = new PageStore().Delete(page.Id);
+                var filePath = new PageStore().DeleteFor(folder, page.Id);
                 if (deleteTiff)
                     RemoveTiffUnderPages(folder, filePath);
             }
@@ -155,7 +156,12 @@ public static class DeletePage
 
         try
         {
-            var header = new JobStore().ReadHeader();
+            var folder = OpenJob.HeldFolder();
+            if (folder.Length == 0)
+                throw new InvalidOperationException("A job is not open.");
+
+            using var held = JobSqlite.Open(folder, SqliteOpenMode.ReadOnly);
+            var header = new JobStore().ReadHeader(folder, held);
             if (PageRemains(keptPageId) && window is MainWindow main)
             {
                 window.Title = LastPage.Title(header.Number, header.Name);
@@ -191,7 +197,12 @@ public static class DeletePage
         if (string.IsNullOrEmpty(pageId))
             return false;
 
-        foreach (var id in new JobStore().PageIds())
+        var folder = OpenJob.HeldFolder();
+        if (folder.Length == 0)
+            throw new InvalidOperationException("A job is not open.");
+
+        using var held = JobSqlite.Open(folder, SqliteOpenMode.ReadOnly);
+        foreach (var id in new JobStore().PageIds(held))
         {
             if (id == pageId)
                 return true;

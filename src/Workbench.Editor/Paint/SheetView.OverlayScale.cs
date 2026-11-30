@@ -433,7 +433,8 @@ public partial class SheetView
 
         try
         {
-            new PageOverlay().Lock(
+            new PageOverlay().LockFor(
+                JobStore.FolderOf(OpenJob.HeldFolder()),
                 _overlayTarget.Row.Id,
                 overlayX1,
                 overlayY1,

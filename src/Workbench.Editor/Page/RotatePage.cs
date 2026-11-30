@@ -98,10 +98,11 @@ public partial class MainWindow
         if (tab is null || string.IsNullOrEmpty(tab.PageId))
             return;
 
+        var folder = JobStore.FolderOf(OpenJob.HeldFolder());
         int rotation;
         try
         {
-            rotation = new PageStore().Rotate(tab.PageId, deltaDegrees);
+            rotation = new PageStore().RotateFor(folder, tab.PageId, deltaDegrees);
         }
         catch (Exception error)
         {
@@ -122,6 +123,7 @@ public partial class MainWindow
             return;
 
         var pages = MarkedPages();
+        var folder = JobStore.FolderOf(OpenJob.HeldFolder());
         try
         {
             foreach (var page in pages)
@@ -132,7 +134,7 @@ public partial class MainWindow
                 int rotation;
                 try
                 {
-                    rotation = new PageStore().Rotate(page.Id, deltaDegrees);
+                    rotation = new PageStore().RotateFor(folder, page.Id, deltaDegrees);
                 }
                 catch (Exception error)
                 {

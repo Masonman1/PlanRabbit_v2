@@ -286,9 +286,10 @@ public partial class SheetView
         if (_leveling && _levelPageId.Length > 0 && _levelPageId != pageId)
             CancelLevel();
 
+        var folder = JobStore.FolderOf(OpenJob.HeldFolder());
         var store = new PageStore();
-        var rotation = store.RotationOf(pageId);
-        var levelDegrees = store.LevelOf(pageId);
+        var rotation = store.RotationOfFor(folder, pageId);
+        var levelDegrees = store.LevelOfFor(folder, pageId);
         _rotationPageId = pageId;
         _rotation = rotation;
         _levelDegrees = levelDegrees;

@@ -76,7 +76,7 @@ public partial class SheetView
 
     internal static void PopulateOverlayCaches()
     {
-        var rows = new PageOverlay().Listed();
+        var rows = new PageOverlay().ListedFor(JobStore.FolderOf(OpenJob.HeldFolder()));
 
         foreach (var row in rows)
         {

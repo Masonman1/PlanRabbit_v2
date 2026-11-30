@@ -9,7 +9,11 @@ public partial class SheetView
 
     public void Scale(string currentPageId, double feetPerPaperInch)
     {
-        new PageStore().Scale(currentPageId, feetPerPaperInch, ScaleCaption(currentPageId));
+        new PageStore().ScaleFor(
+            JobStore.FolderOf(OpenJob.HeldFolder()),
+            currentPageId,
+            feetPerPaperInch,
+            ScaleCaption(currentPageId));
         _feetPerPaperInchByPage[currentPageId] = feetPerPaperInch;
         if (Application.Current?.MainWindow is MainWindow host)
             host.ShowPageVisible(currentPageId);
@@ -29,7 +33,7 @@ public partial class SheetView
         if (string.IsNullOrEmpty(pageId))
             return;
 
-        if (!new PageStore().TryScale(pageId, out var rate, out var caption))
+        if (!new PageStore().TryScaleFor(JobStore.FolderOf(OpenJob.HeldFolder()), pageId, out var rate, out var caption))
         {
             _feetPerPaperInchByPage.Remove(pageId);
             _scaleCaption.Remove(pageId);

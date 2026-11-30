@@ -1,7 +1,7 @@
-Success: Add folder-taking versions of the PageStore and PageOverlay methods that still read OpenFolder internally. Keep the existing parameterless versions as thin wrappers that still read the static. No Editor callers change. Solution still builds.
-Files: src/Workbench.Data/PageStore.Delete.cs, src/Workbench.Data/PageStore.Level.cs, src/Workbench.Data/PageStore.Rename.cs, src/Workbench.Data/PageStore.Rotate.cs, src/Workbench.Data/PageStore.Scale.cs, src/Workbench.Data/PageOverlay.cs, files.json, .ai/HANDOFF.md, .ai/STATUS.md
+Success: Move the remaining callers that already have the job folder onto the folder-taking methods added in Packet 2 (and the earlier *For methods). Do not change Data signatures. Do not remove the statics or the parameterless wrappers. Do not change SaveProperties in this packet.
+Files: src/Workbench.Editor/Job/PageWindow.xaml.cs, src/Workbench.Editor/Job/OverlayPick.xaml.cs, src/Workbench.Editor/Page/DeletePage.cs, src/Workbench.Editor/Page/RenamePages.cs, src/Workbench.Editor/Page/SheetView.PageTransform.cs, src/Workbench.Editor/Page/SheetView.LevelStore.cs, src/Workbench.Editor/Page/RotatePage.cs, src/Workbench.Editor/Scale/SheetView.Scale.cs, src/Workbench.Editor/MainWindow.PageTree.Face.cs, src/Workbench.Editor/Tool/MainWindow.ToolArm.cs, src/Workbench.Editor/MainWindow.Overlay.cs, src/Workbench.Editor/MainWindow.PageTree.Overlay.cs, src/Workbench.Editor/Paint/SheetView.OverlayScale.cs, src/Workbench.Editor/Paint/SheetView.OverlayCache.cs, src/Workbench.Editor/Paint/SheetView.Overlay.Sync.cs, files.json, .ai/HANDOFF.md, .ai/STATUS.md
 Deviation: none
 Notes for next session:
-- Parameterless PageStore Delete, Level, LevelOf, Rename, Rotate, RotationOf, Scale, and TryScale call the For methods with JobStore.OpenFolder.
-- Parameterless PageOverlay Listed, Place, Lock, SetColor, SetVisible, and Delete do the same. OpenFolder stays.
-- OpenRename and OpenJob take the folder. ListedFor holds the old Read body. Editor callers are unchanged.
+- SaveProperties remains the parameterless wrapper. This packet left JobProperties.xaml.cs unchanged.
+- Callers pass the folder from OpenJob.HeldFolder. DeletePage opens a read-only connection for ReadHeader and PageIds.
+- Parameterless PageStore and PageOverlay wrappers remain.

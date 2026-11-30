@@ -52,7 +52,8 @@ public partial class OverlayPick : Window
 
         try
         {
-            foreach (var page in new PageStore().List())
+            var folder = OpenJob.HeldFolder();
+            foreach (var page in new PageStore().ListFor(folder))
             {
                 if (page.Id.Length == 0 || string.Equals(page.Id, _hostPageId, StringComparison.Ordinal))
                     continue;

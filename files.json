@@ -1,8 +1,8 @@
 {
   "summary": {
-    "generated": "2026-11-30T02:49:19Z",
+    "generated": "2026-11-30T03:07:29Z",
     "totalFiles": 310,
-    "totalLines": 40660,
+    "totalLines": 40684,
     "concernsOver1": [],
     "largeFiles": [
       "src/Workbench.Editor/Properties/FormFields.Chrome.cs (977)",
@@ -1143,8 +1143,8 @@
     },
     {
       "path": "src/Workbench.Editor/Job/OverlayPick.xaml.cs",
-      "lines": 101,
-      "size": 2931,
+      "lines": 102,
+      "size": 2987,
       "owns": "Overlay pick",
       "job": "",
       "concerns": 1,
@@ -1179,8 +1179,8 @@
     },
     {
       "path": "src/Workbench.Editor/Job/PageWindow.xaml.cs",
-      "lines": 157,
-      "size": 3984,
+      "lines": 158,
+      "size": 4058,
       "owns": "Open page in window",
       "job": "",
       "concerns": 1,
@@ -1234,7 +1234,7 @@
     {
       "path": "src/Workbench.Editor/MainWindow.Overlay.cs",
       "lines": 104,
-      "size": 2742,
+      "size": 2786,
       "owns": "Overlay",
       "job": "",
       "concerns": 1,
@@ -1279,7 +1279,7 @@
     {
       "path": "src/Workbench.Editor/MainWindow.PageTree.Face.cs",
       "lines": 346,
-      "size": 10279,
+      "size": 10323,
       "owns": "Page faces and scale badges",
       "job": "",
       "concerns": 1,
@@ -1377,8 +1377,8 @@
     },
     {
       "path": "src/Workbench.Editor/MainWindow.PageTree.Overlay.cs",
-      "lines": 464,
-      "size": 13775,
+      "lines": 466,
+      "size": 14102,
       "owns": "Page overlay child",
       "job": "",
       "concerns": 1,
@@ -1584,8 +1584,8 @@
     },
     {
       "path": "src/Workbench.Editor/Page/DeletePage.cs",
-      "lines": 247,
-      "size": 6757,
+      "lines": 258,
+      "size": 7271,
       "owns": "Page",
       "job": "Delete Page removes the page row its sections and a last-section instance bag; TIFF deleted only on confirm and only under pages",
       "concerns": 1,
@@ -1647,8 +1647,8 @@
     },
     {
       "path": "src/Workbench.Editor/Page/RenamePages.cs",
-      "lines": 209,
-      "size": 5957,
+      "lines": 210,
+      "size": 6038,
       "owns": "Page",
       "job": "After a rename the page list shows the new title. The bottom-right frame is zoomed out by half. The dialog opens at the top left of the sheet, not the main window.",
       "concerns": 1,
@@ -1656,8 +1656,8 @@
     },
     {
       "path": "src/Workbench.Editor/Page/RotatePage.cs",
-      "lines": 178,
-      "size": 4703,
+      "lines": 180,
+      "size": 4849,
       "owns": "Rotate and Batch Rotate",
       "job": "",
       "concerns": 1,
@@ -1684,7 +1684,7 @@
     {
       "path": "src/Workbench.Editor/Page/SheetView.LevelStore.cs",
       "lines": 35,
-      "size": 766,
+      "size": 810,
       "owns": "Level angle store",
       "job": "",
       "concerns": 1,
@@ -1710,8 +1710,8 @@
     },
     {
       "path": "src/Workbench.Editor/Page/SheetView.PageTransform.cs",
-      "lines": 339,
-      "size": 9797,
+      "lines": 340,
+      "size": 9881,
       "owns": "PageViewTransform",
       "job": "Zoom and pan are a transform of the pixels already in memory",
       "concerns": 1,
@@ -1783,7 +1783,7 @@
     {
       "path": "src/Workbench.Editor/Paint/SheetView.Overlay.Sync.cs",
       "lines": 381,
-      "size": 12176,
+      "size": 12218,
       "owns": "Overlay sync and register",
       "job": "",
       "concerns": 1,
@@ -1801,7 +1801,7 @@
     {
       "path": "src/Workbench.Editor/Paint/SheetView.OverlayCache.cs",
       "lines": 100,
-      "size": 2587,
+      "size": 2629,
       "owns": "Overlay resident cache",
       "job": "",
       "concerns": 1,
@@ -1818,8 +1818,8 @@
     },
     {
       "path": "src/Workbench.Editor/Paint/SheetView.OverlayScale.cs",
-      "lines": 514,
-      "size": 14489,
+      "lines": 515,
+      "size": 14549,
       "owns": "Overlay scale",
       "job": "",
       "concerns": 1,
@@ -2358,8 +2358,8 @@
     },
     {
       "path": "src/Workbench.Editor/Scale/SheetView.Scale.cs",
-      "lines": 45,
-      "size": 1286,
+      "lines": 49,
+      "size": 1423,
       "owns": "PageScale",
       "job": "Page scale is set on the current page only",
       "concerns": 1,
@@ -2683,7 +2683,7 @@
     {
       "path": "src/Workbench.Editor/Tool/MainWindow.ToolArm.cs",
       "lines": 34,
-      "size": 781,
+      "size": 825,
       "owns": "GeometryDraft",
       "job": "Linear tool arm sets the armed tool and starts a new draft",
       "concerns": 1,

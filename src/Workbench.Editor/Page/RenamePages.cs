@@ -161,7 +161,8 @@ public static class RenamePages
 
             try
             {
-                _pages[_index] = new PageStore().Rename(_pages[_index].Id, text);
+                var folder = JobStore.FolderOf(OpenJob.HeldFolder());
+                _pages[_index] = new PageStore().RenameFor(folder, _pages[_index].Id, text);
             }
             catch (Exception error)
             {
