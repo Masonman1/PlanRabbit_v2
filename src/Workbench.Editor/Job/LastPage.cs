@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Windows;
+using Microsoft.Data.Sqlite;
 using Workbench.Data;
 
 namespace Workbench.Editor;
@@ -13,18 +14,28 @@ public static class LastPage
         if (pageId is not null)
             return pageId;
 
+        var folder = OpenJob.HeldFolder();
+        if (folder.Length == 0)
+            throw new InvalidOperationException("A job is not open.");
+
+        using var held = JobSqlite.Open(folder, SqliteOpenMode.ReadOnly);
         var store = new JobStore();
-        var pages = store.PageIds();
+        var pages = store.PageIds(held);
         string? stored = null;
         if (pages.Count > 0)
-            stored = store.ReadState(Key);
+            stored = store.ReadState(held, Key);
 
         return Choose(pages, stored);
     }
 
     public static void Write(string key, string value)
     {
-        new JobStore().WriteState(key, value);
+        var folder = OpenJob.HeldFolder();
+        if (folder.Length == 0)
+            throw new InvalidOperationException("A job is not open.");
+
+        using var held = JobSqlite.Open(folder, SqliteOpenMode.ReadWrite);
+        new JobStore().WriteState(held, key, value);
     }
 
     public static void Show(Window window, long number, string name, string? pageId)

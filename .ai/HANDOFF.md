@@ -1,7 +1,7 @@
-Success: Add folder/connection methods for the JobStore members that currently read _held and _openFolder. Keep the existing properties and parameterless methods as thin wrappers that still read the statics. Update only Data callers to the new methods. No Editor files change. Solution still builds.
-Files: src/Workbench.Data/JobStore.Open.Core.cs, src/Workbench.Data/JobStore.Open.PageIds.cs, src/Workbench.Data/JobStore.Open.JobFile.cs, src/Workbench.Data/JobStore.Move.cs, src/Workbench.Data/JobStore.Restore.cs, src/Workbench.Data/JobStore.SoftDelete.cs, src/Workbench.Data/JobStore.State.cs, src/Workbench.Data/JobStore.SaveProperties.cs, src/Workbench.Data/OpenTab.cs, src/Workbench.Data/PageGroup.Move.cs, src/Workbench.Data/PageOverlay.cs, src/Workbench.Data/PageStore.Delete.cs, src/Workbench.Data/PageStore.Level.cs, src/Workbench.Data/PageStore.Rename.cs, src/Workbench.Data/PageStore.Rotate.cs, src/Workbench.Data/PageStore.Scale.cs, files.json, .ai/HANDOFF.md, .ai/STATUS.md
+Success: Thread the job folder through the Job-folder callers and LastPage. Replace reads of the static-backed IsOpen / OpenFolder / JobFile / ReadHeader / PageIds / ReadState / WriteState with calls to the new distinctly-named methods that take a folder. No other surface state changes.
+Files: src/Workbench.Editor/Job/LastPage.cs, src/Workbench.Editor/Job/OpenJob.xaml.cs, src/Workbench.Editor/Job/MoveJob.xaml.cs, src/Workbench.Editor/Job/MoveJob.Checks.cs, src/Workbench.Editor/Job/JobProperties.xaml.cs, src/Workbench.Editor/Job/PageWindow.xaml.cs, src/Workbench.Editor/Job/JobFolder.Ops.cs, files.json, .ai/HANDOFF.md, .ai/STATUS.md
 Deviation: none
 Notes for next session:
-- IsOpen still reads _held. OpenFolder calls FolderOf. IsJobOpen(folder) is IsOpen plus a non-empty folder.
-- PageIds, ReadState, and WriteState take the held connection. ReadHeader and SaveProperties take the folder and the connection. JobFileFor, MoveTo, SoftDelete, and Restore take the open folder.
-- Data callers pass FolderOf(OpenFolder). Editor still calls the parameterless members. PageStore.List.cs had no JobStore call and was not edited.
+- OpenJob.HeldFolder is Preference last-job when IsJobOpen is true. Callers pass that folder. JobStore.IsOpen and OpenFolder stay for later packets.
+- PageIds, ReadState, and WriteState use a connection opened from the folder. SaveProperties stays parameterless so rename can Release the held connection before the folder moves.
+- OverlayPick.xaml.cs had no parameterless JobStore read and was not changed.

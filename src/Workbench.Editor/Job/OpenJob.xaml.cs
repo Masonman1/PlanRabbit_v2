@@ -2,6 +2,7 @@ using System.Globalization;
 using System.IO;
 using System.Windows;
 using System.Windows.Controls;
+using Microsoft.Data.Sqlite;
 using Workbench.Data;
 using Workbench.Domain;
 
@@ -35,7 +36,7 @@ public partial class OpenJob : Window
         ApplyFilter();
     }
 
-    public static bool IsOpen => JobStore.IsOpen;
+    public static bool IsOpen => HeldFolder().Length > 0;
 
     public static bool CanMove()
     {
@@ -60,24 +61,28 @@ public partial class OpenJob : Window
             if (string.IsNullOrWhiteSpace(path) || !JobStore.IsComplete(path))
                 return;
 
-            OpenFolder(window, path);
+            OpenFolder(window, path, HeldFolder());
         }
         catch (Exception)
         {
         }
     }
 
-    public static void OpenFolder(Window window, string path)
+    public static void OpenFolder(Window window, string path, string? openFolder)
     {
         var full = Path.GetFullPath(path);
-        var same = JobStore.OpenFolder.Length > 0 && JobStore.PathsEqual(full, JobStore.OpenFolder);
+        var open = JobStore.FolderOf(openFolder);
+        var same = open.Length > 0 && JobStore.IsJobOpen(open) && JobStore.PathsEqual(full, open);
         var store = new JobStore();
         store.Open(full);
         if (!same)
             SheetView.ClearOverlayCaches();
 
         SheetView.PopulateOverlayCaches();
-        var header = store.ReadHeader();
+        JobRecord header;
+        using (var held = JobSqlite.Open(full, SqliteOpenMode.ReadOnly))
+            header = store.ReadHeader(full, held);
+
         LastPage.Show(window, header.Number, header.Name, LastPage.ShownPage(null));
     }
 
@@ -153,13 +158,14 @@ public partial class OpenJob : Window
         try
         {
             var folder = Path.GetFullPath(row.FolderPath);
+            var openFolder = HeldFolder();
             new AppPreference().Write(new Preference
             {
                 Key = AppPreference.LastJobKey,
                 Value = folder
             });
             new AppStore().WriteLastStore(row.StorePath);
-            OpenFolder(window, folder);
+            OpenFolder(window, folder, openFolder);
             DialogResult = true;
         }
         catch (Exception error)
@@ -187,7 +193,8 @@ public partial class OpenJob : Window
             return;
 
         var folder = Path.GetFullPath(row.FolderPath);
-        var wasOpen = JobStore.OpenFolder.Length > 0 && JobStore.PathsEqual(folder, JobStore.OpenFolder);
+        var openFolder = HeldFolder();
+        var wasOpen = openFolder.Length > 0 && JobStore.PathsEqual(folder, openFolder);
         var window = Owner as Window;
         if (wasOpen && window is null)
         {
@@ -198,7 +205,7 @@ public partial class OpenJob : Window
         var dropped = false;
         try
         {
-            new JobStore().SoftDelete(folder, () =>
+            new JobStore().SoftDelete(openFolder, folder, () =>
             {
                 dropped = true;
                 if (window is MainWindow main)
@@ -211,7 +218,7 @@ public partial class OpenJob : Window
             {
                 try
                 {
-                    OpenFolder(window, folder);
+                    OpenFolder(window, folder, openFolder);
                 }
                 catch (Exception openError)
                 {
@@ -274,7 +281,8 @@ public partial class OpenJob : Window
             return;
 
         var folder = Path.GetFullPath(row.FolderPath);
-        var wasOpen = JobStore.OpenFolder.Length > 0 && JobStore.PathsEqual(folder, JobStore.OpenFolder);
+        var openFolder = HeldFolder();
+        var wasOpen = openFolder.Length > 0 && JobStore.PathsEqual(folder, openFolder);
         var window = Owner as Window;
         if (wasOpen && window is null)
         {
@@ -285,7 +293,7 @@ public partial class OpenJob : Window
         var dropped = false;
         try
         {
-            new JobStore().Restore(folder, () =>
+            new JobStore().Restore(openFolder, null, folder, () =>
             {
                 dropped = true;
                 if (window is MainWindow main)
@@ -298,7 +306,7 @@ public partial class OpenJob : Window
             {
                 try
                 {
-                    OpenFolder(window, folder);
+                    OpenFolder(window, folder, openFolder);
                 }
                 catch (Exception openError)
                 {
@@ -375,5 +383,24 @@ public partial class OpenJob : Window
             return number;
 
         return number + " " + name;
+    }
+
+    internal static string HeldFolder()
+    {
+        string? stored;
+        try
+        {
+            stored = new AppPreference().Read(AppPreference.LastJobKey).Value;
+        }
+        catch (InvalidOperationException error) when (error.Message == "Preference is missing.")
+        {
+            stored = null;
+        }
+
+        var folder = JobStore.FolderOf(stored);
+        if (!JobStore.IsJobOpen(folder))
+            return "";
+
+        return folder;
     }
 }

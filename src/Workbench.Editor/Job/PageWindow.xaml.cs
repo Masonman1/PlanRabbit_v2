@@ -130,8 +130,9 @@ public partial class PageWindow : Window
 
     private string? ShownPlace()
     {
+        var folder = OpenJob.HeldFolder();
         var pageId = _host is null ? "" : LastPage.ShownPage(_host.ShownTabPageId());
-        if (string.IsNullOrEmpty(pageId) || !JobStore.IsOpen)
+        if (string.IsNullOrEmpty(pageId) || folder.Length == 0)
             return null;
 
         string? filePath = null;
@@ -151,6 +152,6 @@ public partial class PageWindow : Window
             return null;
         }
 
-        return MainWindow.SheetPlace(pageId, JobStore.JobFile(filePath));
+        return MainWindow.SheetPlace(pageId, JobStore.JobFileFor(folder, filePath));
     }
 }

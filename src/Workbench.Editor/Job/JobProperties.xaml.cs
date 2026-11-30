@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Windows;
+using Microsoft.Data.Sqlite;
 using Workbench.Data;
 using Workbench.Domain;
 
@@ -12,7 +13,12 @@ public partial class JobProperties : Window
         InitializeComponent();
         try
         {
-            var header = new JobStore().ReadHeader();
+            var folder = OpenJob.HeldFolder();
+            if (folder.Length == 0)
+                throw new InvalidOperationException("A job is not open.");
+
+            using var held = JobSqlite.Open(folder, SqliteOpenMode.ReadOnly);
+            var header = new JobStore().ReadHeader(folder, held);
             NumberBox.Text = header.Number.ToString(CultureInfo.InvariantCulture);
             NameBox.Text = header.Name;
             DescriptionBox.Text = header.Description;
@@ -51,6 +57,7 @@ public partial class JobProperties : Window
             return;
         }
 
+        var openFolder = OpenJob.HeldFolder();
         string folder;
         try
         {
@@ -69,17 +76,17 @@ public partial class JobProperties : Window
                 Key = AppPreference.LastJobKey,
                 Value = folder
             });
-            OpenJob.OpenFolder(window, folder);
+            OpenJob.OpenFolder(window, folder, openFolder);
             DialogResult = true;
         }
         catch (Exception error)
         {
             Refusal.Text = error.Message;
-            if (!JobStore.IsOpen)
+            if (!JobStore.IsJobOpen(JobStore.FolderOf(folder)))
             {
                 try
                 {
-                    OpenJob.OpenFolder(window, folder);
+                    OpenJob.OpenFolder(window, folder, openFolder);
                 }
                 catch (Exception openError)
                 {

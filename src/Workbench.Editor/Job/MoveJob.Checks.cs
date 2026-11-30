@@ -51,7 +51,8 @@ public partial class MoveJob
         if (JobStore.TryCanonical(folder, out var key) && _checked.TryGetValue(key, out var stored))
             return stored;
 
-        return JobStore.PathsEqual(folder, JobStore.OpenFolder);
+        var open = JobStore.FolderOf(OpenJob.HeldFolder());
+        return JobStore.IsJobOpen(open) && JobStore.PathsEqual(folder, open);
     }
 
     private void Remember(Choice choice)

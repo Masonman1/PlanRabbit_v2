@@ -1,8 +1,8 @@
 {
   "summary": {
-    "generated": "2026-11-29T23:54:07Z",
+    "generated": "2026-11-30T00:24:46Z",
     "totalFiles": 310,
-    "totalLines": 40504,
+    "totalLines": 40553,
     "concernsOver1": [],
     "largeFiles": [
       "src/Workbench.Editor/Properties/FormFields.Chrome.cs (977)",
@@ -1017,8 +1017,8 @@
     },
     {
       "path": "src/Workbench.Editor/Job/JobFolder.Ops.cs",
-      "lines": 41,
-      "size": 1024,
+      "lines": 42,
+      "size": 1083,
       "owns": "Job",
       "job": "A failed new folder is deleted.",
       "concerns": 1,
@@ -1035,8 +1035,8 @@
     },
     {
       "path": "src/Workbench.Editor/Job/JobProperties.xaml.cs",
-      "lines": 91,
-      "size": 2346,
+      "lines": 98,
+      "size": 2725,
       "owns": "Job properties",
       "job": "",
       "concerns": 1,
@@ -1044,8 +1044,8 @@
     },
     {
       "path": "src/Workbench.Editor/Job/LastPage.cs",
-      "lines": 74,
-      "size": 1753,
+      "lines": 85,
+      "size": 2241,
       "owns": "ShownPage",
       "job": "Owns ShownPage",
       "concerns": 1,
@@ -1062,8 +1062,8 @@
     },
     {
       "path": "src/Workbench.Editor/Job/MoveJob.Checks.cs",
-      "lines": 75,
-      "size": 1795,
+      "lines": 76,
+      "size": 1868,
       "owns": "checked jobs",
       "job": "",
       "concerns": 1,
@@ -1080,8 +1080,8 @@
     },
     {
       "path": "src/Workbench.Editor/Job/MoveJob.xaml.cs",
-      "lines": 335,
-      "size": 9158,
+      "lines": 336,
+      "size": 9269,
       "owns": "Move job",
       "job": "",
       "concerns": 1,
@@ -1125,8 +1125,8 @@
     },
     {
       "path": "src/Workbench.Editor/Job/OpenJob.xaml.cs",
-      "lines": 379,
-      "size": 9934,
+      "lines": 406,
+      "size": 10783,
       "owns": "Open job",
       "job": "",
       "concerns": 1,
@@ -1179,8 +1179,8 @@
     },
     {
       "path": "src/Workbench.Editor/Job/PageWindow.xaml.cs",
-      "lines": 156,
-      "size": 3928,
+      "lines": 157,
+      "size": 3984,
       "owns": "Open page in window",
       "job": "",
       "concerns": 1,

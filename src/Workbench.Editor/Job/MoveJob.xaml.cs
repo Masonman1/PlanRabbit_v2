@@ -173,7 +173,7 @@ public partial class MoveJob : Window
             return;
         }
 
-        var openFolder = JobStore.OpenFolder;
+        var openFolder = OpenJob.HeldFolder();
         var moved = 0;
         string? opened = null;
         foreach (var job in chosen)
@@ -183,7 +183,7 @@ public partial class MoveJob : Window
             string folder;
             try
             {
-                folder = new JobStore().MoveTo(job.FolderPath, destination.Path, () =>
+                folder = new JobStore().MoveTo(openFolder, job.FolderPath, destination.Path, () =>
                 {
                     dropped = true;
                     DropPageFiles(window);
@@ -228,22 +228,23 @@ public partial class MoveJob : Window
     {
         try
         {
+            var openFolder = OpenJob.HeldFolder();
             new AppPreference().Write(new Preference
             {
                 Key = AppPreference.LastJobKey,
                 Value = folder
             });
-            OpenJob.OpenFolder(window, folder);
+            OpenJob.OpenFolder(window, folder, openFolder);
             return prefix;
         }
         catch (Exception error)
         {
             var text = Join(prefix, error.Message);
-            if (!JobStore.IsOpen)
+            if (!JobStore.IsJobOpen(JobStore.FolderOf(folder)))
             {
                 try
                 {
-                    OpenJob.OpenFolder(window, folder);
+                    OpenJob.OpenFolder(window, folder, "");
                     return prefix;
                 }
                 catch (Exception openError)
@@ -268,7 +269,7 @@ public partial class MoveJob : Window
 
     private static string OpenJobStore(IReadOnlyList<Store> stores)
     {
-        var open = JobStore.OpenFolder;
+        var open = OpenJob.HeldFolder();
         if (open.Length == 0)
             return "";
 
