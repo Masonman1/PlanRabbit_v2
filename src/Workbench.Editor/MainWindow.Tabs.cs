@@ -118,6 +118,7 @@ public partial class MainWindow
             HorizontalAlignment = HorizontalAlignment.Stretch,
             VerticalAlignment = VerticalAlignment.Stretch
         };
+        view._folder = _openFolder;
         view.ApplyTemplate();
         StampSheet(view);
         return view;

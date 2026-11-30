@@ -89,7 +89,7 @@ public partial class OpenJob : Window
         if (!same)
             SheetView.ClearOverlayCaches();
 
-        SheetView.PopulateOverlayCaches();
+        SheetView.PopulateOverlayCaches(full);
         JobRecord header;
         string shown;
         using (var held = JobSqlite.Open(full, SqliteOpenMode.ReadOnly))

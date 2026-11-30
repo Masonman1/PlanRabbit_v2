@@ -145,7 +145,7 @@ public partial class SheetView
         if (SheetCanvas is null)
             throw new InvalidOperationException("Sheet is not loaded.");
 
-        var rows = new PageOverlay().ListedFor(JobStore.CurrentFolder);
+        var rows = new PageOverlay().ListedFor(_folder);
 
         var seen = new HashSet<string>(StringComparer.Ordinal);
         foreach (var row in rows)
@@ -169,7 +169,7 @@ public partial class SheetView
                 continue;
             }
 
-            if (!TryResidentOverlay(row, color, out var bitmap) || bitmap is null)
+            if (!TryResidentOverlay(_folder, row, color, out var bitmap) || bitmap is null)
                 continue;
 
             seen.Add(row.Id);

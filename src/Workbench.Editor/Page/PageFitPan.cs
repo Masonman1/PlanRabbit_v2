@@ -63,7 +63,7 @@ public partial class SheetView
         if (place is null)
             return;
 
-        var source = MainWindow.DecodeSheetFrame(JobStore.CurrentFolder, tiffPath);
+        var source = MainWindow.DecodeSheetFrame(_folder, tiffPath);
         if (source is null)
             return;
 
@@ -212,7 +212,7 @@ public partial class SheetView
 
     private void OpenShownPage()
     {
-        var folder = JobStore.CurrentFolder;
+        var folder = _folder;
         var pageId = LastPage.ShownPage(MainShownTabPageId());
         if (string.IsNullOrEmpty(pageId) || folder.Length == 0)
             return;

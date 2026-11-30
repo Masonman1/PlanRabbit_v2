@@ -1,15 +1,15 @@
 {
   "summary": {
-    "generated": "2026-11-30T20:39:49Z",
+    "generated": "2026-11-30T21:09:36Z",
     "totalFiles": 309,
-    "totalLines": 40612,
+    "totalLines": 40624,
     "concernsOver1": [],
     "largeFiles": [
       "src/Workbench.Editor/Properties/FormFields.Chrome.cs (977)",
       "src/Workbench.Editor/Properties/FormulaMath.cs (969)",
       "src/Workbench.Editor/Tree/SlotTreeView.Drag.cs (742)",
       "src/Workbench.Editor/Properties/PropertyGrid.cs (687)",
-      "src/Workbench.Editor/Properties/FormDialog.xaml.cs (661)"
+      "src/Workbench.Editor/Properties/FormDialog.xaml.cs (666)"
     ],
     "partialGroups": {
       "": 112,
@@ -1117,7 +1117,7 @@
     {
       "path": "src/Workbench.Editor/Job/OpenJob.xaml.cs",
       "lines": 428,
-      "size": 11641,
+      "size": 11645,
       "owns": "Open job",
       "job": "",
       "concerns": 1,
@@ -1170,8 +1170,8 @@
     },
     {
       "path": "src/Workbench.Editor/Job/PageWindow.xaml.cs",
-      "lines": 161,
-      "size": 4128,
+      "lines": 162,
+      "size": 4174,
       "owns": "Open page in window",
       "job": "",
       "concerns": 1,
@@ -1503,8 +1503,8 @@
     },
     {
       "path": "src/Workbench.Editor/MainWindow.Tabs.cs",
-      "lines": 449,
-      "size": 11952,
+      "lines": 450,
+      "size": 11988,
       "owns": "Sheet tabs",
       "job": "",
       "concerns": 1,
@@ -1621,7 +1621,7 @@
     {
       "path": "src/Workbench.Editor/Page/PageFitPan.cs",
       "lines": 244,
-      "size": 6069,
+      "size": 6039,
       "owns": "Fit and pan of the page raster",
       "job": "Opening a page fits the raster; middle mouse pans; double-click fits only for pan or no session; left button does not scroll",
       "concerns": 1,
@@ -1675,7 +1675,7 @@
     {
       "path": "src/Workbench.Editor/Page/SheetView.LevelStore.cs",
       "lines": 35,
-      "size": 793,
+      "size": 778,
       "owns": "Level angle store",
       "job": "",
       "concerns": 1,
@@ -1684,7 +1684,7 @@
     {
       "path": "src/Workbench.Editor/Page/SheetView.PageOpen.cs",
       "lines": 67,
-      "size": 1645,
+      "size": 1630,
       "owns": "Load stored sections",
       "job": "Selecting a page loads its sections and shows the 200 DPI TIFF",
       "concerns": 1,
@@ -1702,7 +1702,7 @@
     {
       "path": "src/Workbench.Editor/Page/SheetView.PageTransform.cs",
       "lines": 340,
-      "size": 9864,
+      "size": 9849,
       "owns": "PageViewTransform",
       "job": "Zoom and pan are a transform of the pixels already in memory",
       "concerns": 1,
@@ -1720,7 +1720,7 @@
     {
       "path": "src/Workbench.Editor/Page/TitleBand.cs",
       "lines": 217,
-      "size": 6085,
+      "size": 6070,
       "owns": "Title band",
       "job": "While Rename is open the view frames the lower-right quadrant of the page. The page is divided into four equal quadrants. The framed region is the lower right: half the page width and half the page height",
       "concerns": 1,
@@ -1774,7 +1774,7 @@
     {
       "path": "src/Workbench.Editor/Paint/SheetView.Overlay.Sync.cs",
       "lines": 381,
-      "size": 12201,
+      "size": 12195,
       "owns": "Overlay sync and register",
       "job": "",
       "concerns": 1,
@@ -1791,8 +1791,8 @@
     },
     {
       "path": "src/Workbench.Editor/Paint/SheetView.OverlayCache.cs",
-      "lines": 100,
-      "size": 2619,
+      "lines": 99,
+      "size": 2655,
       "owns": "Overlay resident cache",
       "job": "",
       "concerns": 1,
@@ -1810,7 +1810,7 @@
     {
       "path": "src/Workbench.Editor/Paint/SheetView.OverlayScale.cs",
       "lines": 515,
-      "size": 14532,
+      "size": 14517,
       "owns": "Overlay scale",
       "job": "",
       "concerns": 1,
@@ -1864,7 +1864,7 @@
     {
       "path": "src/Workbench.Editor/Paint/SheetView.PaintSections.cs",
       "lines": 390,
-      "size": 11203,
+      "size": 11188,
       "owns": "GeometrySection",
       "job": "Stored sections are painted from the loaded Geometry rows",
       "concerns": 1,
@@ -1900,7 +1900,7 @@
     {
       "path": "src/Workbench.Editor/Paste/CopyDialog.cs",
       "lines": 189,
-      "size": 5087,
+      "size": 5072,
       "owns": "Copy dialog",
       "job": "Copy or Ctrl+C with sections selected opens same-instance or new-instance; Cancel writes nothing",
       "concerns": 1,
@@ -1963,7 +1963,7 @@
     {
       "path": "src/Workbench.Editor/Paste/SheetView.GeometryPasteNew.cs",
       "lines": 54,
-      "size": 1545,
+      "size": 1530,
       "owns": "New-instance paste",
       "job": "New-instance paste creates an instance copies the bag once and names it the source name plus \" copy\"",
       "concerns": 1,
@@ -1981,7 +1981,7 @@
     {
       "path": "src/Workbench.Editor/Paste/SheetView.GeometryPasteSame.cs",
       "lines": 36,
-      "size": 942,
+      "size": 927,
       "owns": "Same-instance paste",
       "job": "Same-instance paste adds the copied sections under the source instance and does not copy the bag",
       "concerns": 1,
@@ -2025,8 +2025,8 @@
     },
     {
       "path": "src/Workbench.Editor/Properties/AdvancedTree.xaml.cs",
-      "lines": 656,
-      "size": 20484,
+      "lines": 659,
+      "size": 20560,
       "owns": "Advanced tree",
       "job": "",
       "concerns": 1,
@@ -2097,8 +2097,8 @@
     },
     {
       "path": "src/Workbench.Editor/Properties/FormDialog.xaml.cs",
-      "lines": 661,
-      "size": 17912,
+      "lines": 666,
+      "size": 17998,
       "owns": "Form",
       "job": "Edits the five scaffolding properties",
       "concerns": 1,
@@ -2178,8 +2178,8 @@
     },
     {
       "path": "src/Workbench.Editor/Properties/FormOpener.cs",
-      "lines": 94,
-      "size": 2553,
+      "lines": 95,
+      "size": 2589,
       "owns": "Form open",
       "job": "",
       "concerns": 1,
@@ -2305,7 +2305,7 @@
     {
       "path": "src/Workbench.Editor/Record/SheetView.RecordingState.cs",
       "lines": 147,
-      "size": 3667,
+      "size": 3652,
       "owns": "RecordingState",
       "job": "",
       "concerns": 1,
@@ -2350,7 +2350,7 @@
     {
       "path": "src/Workbench.Editor/Scale/SheetView.Scale.cs",
       "lines": 49,
-      "size": 1389,
+      "size": 1359,
       "owns": "PageScale",
       "job": "Page scale is set on the current page only",
       "concerns": 1,
@@ -2413,7 +2413,7 @@
     {
       "path": "src/Workbench.Editor/Select/SheetView.GeometryContext.cs",
       "lines": 181,
-      "size": 5378,
+      "size": 5363,
       "owns": "GeometrySection",
       "job": "Right-click a vertex and choose Delete point or Break; Break splits the section into two pieces that share that point",
       "concerns": 1,
@@ -2422,7 +2422,7 @@
     {
       "path": "src/Workbench.Editor/Select/SheetView.GeometryDeleteKey.cs",
       "lines": 159,
-      "size": 4382,
+      "size": 4367,
       "owns": "Delete key",
       "job": "Delete key removes all selected sections",
       "concerns": 1,
@@ -2431,7 +2431,7 @@
     {
       "path": "src/Workbench.Editor/Select/SheetView.GeometryEdgeContext.cs",
       "lines": 148,
-      "size": 4461,
+      "size": 4446,
       "owns": "GeometrySection",
       "job": "Right-click an edge and choose Add point or Add arc point",
       "concerns": 1,
@@ -2440,7 +2440,7 @@
     {
       "path": "src/Workbench.Editor/Select/SheetView.GeometryPointEdit.cs",
       "lines": 179,
-      "size": 4834,
+      "size": 4804,
       "owns": "GeometrySection",
       "job": "Double-click a vertex deletes that point; a section left with fewer than two points is removed",
       "concerns": 1,
@@ -2449,7 +2449,7 @@
     {
       "path": "src/Workbench.Editor/Select/SheetView.GeometryPointInsert.cs",
       "lines": 376,
-      "size": 11260,
+      "size": 11245,
       "owns": "GeometrySection",
       "job": "Double-click an edge inserts a point",
       "concerns": 1,
@@ -2512,7 +2512,7 @@
     {
       "path": "src/Workbench.Editor/Select/SheetView.GeometryVertexDrag.cs",
       "lines": 407,
-      "size": 11520,
+      "size": 11505,
       "owns": "GeometrySection",
       "job": "Drag a vertex past 5 view pixels and release to store the new point; release inside 5 view pixels writes nothing",
       "concerns": 1,
@@ -2619,8 +2619,8 @@
     },
     {
       "path": "src/Workbench.Editor/SheetView.xaml.cs",
-      "lines": 11,
-      "size": 176,
+      "lines": 13,
+      "size": 211,
       "owns": "Sheet view",
       "job": "",
       "concerns": 1,

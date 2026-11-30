@@ -40,6 +40,8 @@ public partial class FormDialog : Window
 
     private readonly GeometryInstance? _instance;
 
+    private readonly string _folder;
+
     private readonly Dictionary<string, TextBlock> _captions = new(StringComparer.Ordinal);
 
     private readonly Dictionary<string, Control> _editors = new(StringComparer.Ordinal);
@@ -56,7 +58,8 @@ public partial class FormDialog : Window
         FormBagKind kind,
         string toolId,
         GeometryInstance? instance,
-        Window owner)
+        Window owner,
+        string folder)
     {
         InitializeComponent();
         FormFields.ApplyPadding(Fields);
@@ -66,6 +69,7 @@ public partial class FormDialog : Window
         _kind = kind;
         _toolId = toolId ?? "";
         _instance = instance;
+        _folder = folder ?? "";
         _shown = ReadShown();
         if (owner.IsVisible)
         {
@@ -128,7 +132,8 @@ public partial class FormDialog : Window
         FormBagKind kind,
         string toolId,
         GeometryInstance? instance,
-        IDictionary<string, string>? caller)
+        IDictionary<string, string>? caller,
+        string folder)
     {
         var dialog = new FormDialog(
             keys,
@@ -138,7 +143,8 @@ public partial class FormDialog : Window
             kind,
             toolId,
             instance,
-            owner);
+            owner,
+            folder);
         return dialog.ShowDialog() == true;
     }
 
@@ -616,13 +622,12 @@ public partial class FormDialog : Window
             && string.Equals(label, AppCatalog.ScaffoldName, StringComparison.Ordinal);
     }
 
-    private static GeometryStore? OpenStore()
+    private GeometryStore? OpenStore()
     {
-        var folder = JobStore.CurrentFolder;
-        if (folder.Length == 0)
+        if (_folder.Length == 0)
             return null;
 
-        return new GeometryStore(Path.Combine(folder, "project.sqlite"));
+        return new GeometryStore(Path.Combine(_folder, "project.sqlite"));
     }
 
     private static bool Fault(Exception error)

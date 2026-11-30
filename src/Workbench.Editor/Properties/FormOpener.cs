@@ -38,7 +38,8 @@ internal static class FormOpener
                 KindOf(open, instance),
                 id,
                 instance,
-                values);
+                values,
+                window._openFolder);
         }
         finally
         {

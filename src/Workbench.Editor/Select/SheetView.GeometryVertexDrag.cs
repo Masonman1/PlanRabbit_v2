@@ -355,7 +355,7 @@ public partial class SheetView
 
     private bool CommitDragSection(GeometrySection section, GeometrySection snapshot)
     {
-        var store = JobGeometryStore(JobStore.CurrentFolder);
+        var store = JobGeometryStore(_folder);
         if (store is null)
             return false;
 

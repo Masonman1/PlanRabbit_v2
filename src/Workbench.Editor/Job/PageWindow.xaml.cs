@@ -41,6 +41,7 @@ public partial class PageWindow : Window
 
         window._host = host;
         window._folder = folder ?? "";
+        window.View._folder = window._folder;
         window.ShowPage(pageId, name, frame);
         if (!window.IsVisible)
         {

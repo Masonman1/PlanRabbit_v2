@@ -187,7 +187,7 @@ public partial class SheetView
         if (_prefetched.TryGetValue(pageId, out var cached))
             return cached;
 
-        var image = MainWindow.DecodeSheetFrame(JobStore.CurrentFolder, fullPath);
+        var image = MainWindow.DecodeSheetFrame(_folder, fullPath);
         if (image is null)
             return null;
 

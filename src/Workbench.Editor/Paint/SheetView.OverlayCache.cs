@@ -10,9 +10,9 @@ public partial class SheetView
 
     private static readonly Dictionary<string, BitmapSource> _overlayResident = new(StringComparer.Ordinal);
 
-    private static bool TryResidentOverlay(PageOverlayRow row, Color color, out BitmapSource? bitmap)
+    private static bool TryResidentOverlay(string folder, PageOverlayRow row, Color color, out BitmapSource? bitmap)
     {
-        var residentKey = OverlayResidentKey(row);
+        var residentKey = OverlayResidentKey(folder, row);
         if (_overlayResident.TryGetValue(residentKey, out var stored))
         {
             bitmap = stored;
@@ -20,7 +20,7 @@ public partial class SheetView
         }
 
         bitmap = null;
-        if (!TrySourceOverlay(row, out var source) || source is null)
+        if (!TrySourceOverlay(folder, row, out var source) || source is null)
             return false;
 
         try
@@ -39,9 +39,9 @@ public partial class SheetView
         return true;
     }
 
-    private static bool TrySourceOverlay(PageOverlayRow row, out BitmapSource? source)
+    private static bool TrySourceOverlay(string folder, PageOverlayRow row, out BitmapSource? source)
     {
-        var sourceKey = OverlaySourceKey(row);
+        var sourceKey = OverlaySourceKey(folder, row);
         if (_overlayDecoded.TryGetValue(sourceKey, out var stored))
         {
             source = stored;
@@ -54,7 +54,7 @@ public partial class SheetView
             if (row.SourcePageId.Length == 0)
                 return false;
 
-            source = MainWindow.DecodeSheetFrame(JobStore.CurrentFolder, row.SourcePath);
+            source = MainWindow.DecodeSheetFrame(folder, row.SourcePath);
         }
         catch (Exception)
         {
@@ -74,27 +74,26 @@ public partial class SheetView
         _overlayResident.Clear();
     }
 
-    internal static void PopulateOverlayCaches()
+    internal static void PopulateOverlayCaches(string folder)
     {
-        var rows = new PageOverlay().ListedFor(JobStore.CurrentFolder);
+        var rows = new PageOverlay().ListedFor(folder);
 
         foreach (var row in rows)
         {
             if (row.Id.Length == 0 || row.SourcePath.Length == 0 || !TryOverlayColor(row.Color, out var color))
                 continue;
 
-            TryResidentOverlay(row, color, out _);
+            TryResidentOverlay(folder, row, color, out _);
         }
     }
 
-    private static string OverlaySourceKey(PageOverlayRow row)
+    private static string OverlaySourceKey(string folder, PageOverlayRow row)
     {
-        var folder = JobStore.CurrentFolder;
         return folder + "\n" + row.SourcePageId + "\n" + row.SourcePath;
     }
 
-    private static string OverlayResidentKey(PageOverlayRow row)
+    private static string OverlayResidentKey(string folder, PageOverlayRow row)
     {
-        return OverlaySourceKey(row) + "\n" + row.Color;
+        return OverlaySourceKey(folder, row) + "\n" + row.Color;
     }
 }

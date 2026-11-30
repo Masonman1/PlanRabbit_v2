@@ -559,9 +559,12 @@ public partial class AdvancedTree : UserControl
         return dialog.InstanceId ?? "";
     }
 
-    private static GeometryStore? OpenStore()
+    private GeometryStore? OpenStore()
     {
-        var folder = JobStore.CurrentFolder;
+        if (Window.GetWindow(this) is not MainWindow window)
+            return null;
+
+        var folder = window._openFolder;
         if (folder.Length == 0)
             return null;
 

@@ -151,7 +151,7 @@ public partial class SheetView
 
     private void LoadRowBrushes()
     {
-        var store = JobGeometryStore(JobStore.CurrentFolder);
+        var store = JobGeometryStore(_folder);
         if (store is null)
         {
             ClearRowInk();

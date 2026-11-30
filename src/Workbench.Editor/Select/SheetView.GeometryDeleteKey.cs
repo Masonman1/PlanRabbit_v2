@@ -19,7 +19,7 @@ public partial class SheetView
         if (ArmedToolId.Length > 0 || Selection.Count == 0)
             return false;
 
-        var store = JobGeometryStore(JobStore.CurrentFolder);
+        var store = JobGeometryStore(_folder);
         if (store is null)
             return false;
 

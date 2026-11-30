@@ -15,7 +15,7 @@ public partial class SheetView
         double stored;
         try
         {
-            stored = new PageStore().LevelFor(JobStore.CurrentFolder, pageId, degrees);
+            stored = new PageStore().LevelFor(_folder, pageId, degrees);
         }
         catch (Exception error)
         {
