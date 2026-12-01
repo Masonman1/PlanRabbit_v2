@@ -1,8 +1,8 @@
 {
   "summary": {
-    "generated": "2026-12-01T16:57:42Z",
+    "generated": "2026-12-01T17:27:51Z",
     "totalFiles": 309,
-    "totalLines": 41053,
+    "totalLines": 41042,
     "concernsOver1": [],
     "largeFiles": [
       "src/Workbench.Editor/Properties/FormFields.Chrome.cs (977)",
@@ -387,8 +387,8 @@
     },
     {
       "path": "src/Workbench.Data/Ingest.WriteTiff.Walk.cs",
-      "lines": 115,
-      "size": 3415,
+      "lines": 104,
+      "size": 3105,
       "owns": "PDF page walk",
       "job": "",
       "concerns": 1,
