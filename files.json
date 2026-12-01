@@ -1,8 +1,8 @@
 {
   "summary": {
-    "generated": "2026-12-01T15:12:58Z",
+    "generated": "2026-12-01T15:36:41Z",
     "totalFiles": 309,
-    "totalLines": 40849,
+    "totalLines": 40877,
     "concernsOver1": [],
     "largeFiles": [
       "src/Workbench.Editor/Properties/FormFields.Chrome.cs (977)",
@@ -351,8 +351,8 @@
     },
     {
       "path": "src/Workbench.Data/Ingest.WriteParallel.cs",
-      "lines": 362,
-      "size": 10980,
+      "lines": 390,
+      "size": 11958,
       "owns": "Parallel page raster",
       "job": "",
       "concerns": 1,

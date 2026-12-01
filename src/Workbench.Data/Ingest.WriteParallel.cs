@@ -1,12 +1,13 @@
 using System.Diagnostics;
 using System.Globalization;
+using System.Runtime.InteropServices;
 
 namespace Workbench.Data;
 
 public static partial class Ingest
 {
-    private const long ParallelByteBudget = (long)(1.5 * 1024 * 1024 * 1024);
-    private const int ParallelWorkerLimit = 4;
+    private const long MemoryReserveBytes = 3L * 1024 * 1024 * 1024;
+    private const int RasterMemoryMultiplier = 2;
     private const int RasterBytesPerPixel = 4;
 
     public readonly record struct RasterPage(string Title, bool Ended, int? ExitCode);
@@ -185,6 +186,7 @@ public static partial class Ingest
         live.Clear();
     }
 
+    // AvailablePhys is the Memory "Available Bytes" counter. Reserve 3 GiB. The multiplier is 2 on the largest page RGBA size.
     private static int ParallelCap(IReadOnlyList<ParallelPage> pages)
     {
         long largest = 0;
@@ -197,18 +199,44 @@ public static partial class Ingest
                 largest = bytes;
         }
 
-        var byMemory = largest > 0 ? ParallelByteBudget / largest : 1L;
+        var byMemory = largest > 0
+            ? (AvailablePhysicalBytes() - MemoryReserveBytes) / (largest * RasterMemoryMultiplier)
+            : 1L;
         var byProcessor = (long)Environment.ProcessorCount - 1;
         var cap = byProcessor;
         if (byMemory < cap)
             cap = byMemory;
-        if (ParallelWorkerLimit < cap)
-            cap = ParallelWorkerLimit;
         if (cap < 1)
             cap = 1;
 
         return (int)cap;
     }
+
+    private static long AvailablePhysicalBytes()
+    {
+        var status = new MemoryStatusEx { Length = (uint)Marshal.SizeOf<MemoryStatusEx>() };
+        if (!GlobalMemoryStatusEx(ref status))
+            return 0;
+
+        return (long)status.AvailablePhys;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct MemoryStatusEx
+    {
+        public uint Length;
+        public uint MemoryLoad;
+        public ulong TotalPhys;
+        public ulong AvailablePhys;
+        public ulong TotalPageFile;
+        public ulong AvailablePageFile;
+        public ulong TotalVirtual;
+        public ulong AvailableVirtual;
+        public ulong AvailableExtendedVirtual;
+    }
+
+    [DllImport("kernel32.dll", SetLastError = true)]
+    private static extern bool GlobalMemoryStatusEx(ref MemoryStatusEx buffer);
 
     private sealed class RunningRaster
     {
