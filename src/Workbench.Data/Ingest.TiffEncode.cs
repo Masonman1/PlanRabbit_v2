@@ -1,4 +1,5 @@
 using System.Buffers.Binary;
+using System.Diagnostics;
 using SixLabors.ImageSharp;
 using SixLabors.ImageSharp.PixelFormats;
 using SixLabors.ImageSharp.Processing.Processors.Quantization;
@@ -9,12 +10,14 @@ public static partial class Ingest
 {
     private const byte NearWhite = 250;
 
-    private static void SaveTiff(Image<Rgba32> image, string path, string photometric, IQuantizer? quantizer)
+    private readonly record struct PaletteTiffTiming(long QuantizeMs, long TiffMs);
+
+    private static PaletteTiffTiming SaveTiff(Image<Rgba32> image, string path, string photometric, IQuantizer? quantizer)
     {
-        SavePaletteTiff(image, path, quantizer);
+        return SavePaletteTiff(image, path, quantizer);
     }
 
-    private static void SavePaletteTiff(Image<Rgba32> image, string path, IQuantizer? quantizer)
+    private static PaletteTiffTiming SavePaletteTiff(Image<Rgba32> image, string path, IQuantizer? quantizer)
     {
         if (quantizer is null)
             throw new InvalidOperationException("Raster process returned no photometric.");
@@ -26,8 +29,11 @@ public static partial class Ingest
             {
                 MaxColors = PaletteColors
             });
+        var quantize = Stopwatch.StartNew();
         frameQuantizer.BuildPalette(new ExtensivePixelSamplingStrategy(), frame);
         using var quantized = frameQuantizer.QuantizeFrame(frame, frame.Bounds());
+        quantize.Stop();
+        var tiff = Stopwatch.StartNew();
         var colors = quantized.Palette.Span;
         var background = frameQuantizer.GetQuantizedColor(new Rgba32(255, 255, 255, 255), out _);
         var palette = WhiteBackground(colors, background);
@@ -55,6 +61,8 @@ public static partial class Ingest
         }
 
         FinishPageTiff(stream, stripBytes, width, frame.Height, PaletteColorMap(palette));
+        tiff.Stop();
+        return new PaletteTiffTiming(quantize.ElapsedMilliseconds, tiff.ElapsedMilliseconds);
     }
 
     private static Rgba32[] WhiteBackground(ReadOnlySpan<Rgba32> colors, byte background)

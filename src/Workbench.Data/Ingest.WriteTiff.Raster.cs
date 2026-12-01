@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Globalization;
 using PDFtoImage;
 using SkiaSharp;
@@ -11,7 +12,14 @@ public static partial class Ingest
     private const double PointsPerInch = 72;
     private static readonly object TiffNames = new();
 
-    private static string WritePage(
+    private readonly record struct TimedPage(
+        string Photometric,
+        long RenderMs,
+        long FlattenMs,
+        long QuantizeMs,
+        long TiffMs);
+
+    private static TimedPage WritePage(
         Stream pdf,
         SourcePage sourcePage,
         string tiffPath)
@@ -27,16 +35,25 @@ public static partial class Ingest
             BackgroundColor: SKColors.White,
             UseTiling: pixelWidth > TileEdge || pixelHeight > TileEdge);
 
+        var render = Stopwatch.StartNew();
 #pragma warning disable CA1416
         using var bitmap = Conversion.ToImage(pdf, sourcePage.Number - 1, leaveOpen: true, password: null, options: options);
 #pragma warning restore CA1416
+        render.Stop();
         if (bitmap.Width != pixelWidth || bitmap.Height != pixelHeight)
             throw new InvalidOperationException("Raster size does not match the page size at 200 DPI.");
 
+        var flatten = Stopwatch.StartNew();
         using var image = FlattenOnWhite(bitmap);
+        flatten.Stop();
         var photometric = ChoosePhotometric(image, out var quantizer);
-        SaveTiff(image, tiffPath, photometric, quantizer);
-        return photometric;
+        var timing = SaveTiff(image, tiffPath, photometric, quantizer);
+        return new TimedPage(
+            photometric,
+            render.ElapsedMilliseconds,
+            flatten.ElapsedMilliseconds,
+            timing.QuantizeMs,
+            timing.TiffMs);
     }
 
     private static PageRow PageRowFor(

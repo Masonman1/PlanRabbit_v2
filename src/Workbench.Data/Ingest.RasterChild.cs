@@ -46,8 +46,9 @@ public static partial class Ingest
                         openPath = path;
                     }
 
-                    var photometric = WritePage(pdf, request.Page, request.TiffPath);
-                    File.WriteAllText(resultPath, photometric);
+                    var timed = WritePage(pdf, request.Page, request.TiffPath);
+                    File.WriteAllText(resultPath, timed.Photometric);
+                    AppendPageTiming(request.JobPath, request.TiffPath, timed);
                 }
                 catch (Exception error)
                 {
@@ -69,6 +70,48 @@ public static partial class Ingest
         finally
         {
             pdf?.Dispose();
+        }
+    }
+
+    private static void AppendPageTiming(string jobPath, string tiffPath, TimedPage page)
+    {
+        try
+        {
+            var path = Path.Combine(jobPath, "pages", "timings.txt");
+            var line = string.Join(
+                "\t",
+                Path.GetFileName(tiffPath),
+                page.RenderMs.ToString(CultureInfo.InvariantCulture),
+                page.FlattenMs.ToString(CultureInfo.InvariantCulture),
+                page.QuantizeMs.ToString(CultureInfo.InvariantCulture),
+                page.TiffMs.ToString(CultureInfo.InvariantCulture));
+            using var mutex = new Mutex(false, @"Local\PlanRabbit.PageTimings");
+            var held = false;
+            try
+            {
+                try
+                {
+                    mutex.WaitOne();
+                    held = true;
+                }
+                catch (AbandonedMutexException)
+                {
+                    held = true;
+                }
+
+                File.AppendAllText(
+                    path,
+                    line + "\n",
+                    new UTF8Encoding(encoderShouldEmitUTF8Identifier: false));
+            }
+            finally
+            {
+                if (held)
+                    mutex.ReleaseMutex();
+            }
+        }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException or AbandonedMutexException)
+        {
         }
     }
 
