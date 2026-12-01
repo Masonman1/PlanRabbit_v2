@@ -75,9 +75,9 @@ public static partial class Ingest
     private static string ChoosePhotometric(Image<Rgba32> image, out IQuantizer? quantizer)
     {
         _ = image;
-        quantizer = new OctreeQuantizer(new QuantizerOptions
+        quantizer = new WuQuantizer(new QuantizerOptions
         {
-            MaxColors = 64,
+            MaxColors = PaletteColors,
             Dither = null
         });
         return "Palette";

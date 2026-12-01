@@ -27,7 +27,7 @@ public static partial class Ingest
             image.Configuration,
             new QuantizerOptions
             {
-                MaxColors = 64
+                MaxColors = PaletteColors
             });
         var quantize = Stopwatch.StartNew();
         frameQuantizer.BuildPalette(new DefaultPixelSamplingStrategy(), frame);
