@@ -1,4 +1,4 @@
-Last completed: Record per-page timings for PDFium render, FlattenOnWhite, quantize, and TIFF write so a run shows where the child time goes.
+Last completed: Switch palette sampling from ExtensivePixelSamplingStrategy to DefaultPixelSamplingStrategy so quantize no longer walks every pixel.
 Next allowed: wait for Jim
-Files: src/Workbench.Data/Ingest.WriteTiff.Raster.cs, src/Workbench.Data/Ingest.RasterChild.cs, src/Workbench.Data/Ingest.TiffEncode.cs, files.json, .ai/HANDOFF.md, .ai/STATUS.md
+Files: src/Workbench.Data/Ingest.TiffEncode.cs, files.json, .ai/HANDOFF.md, .ai/STATUS.md
 Deviation: none

@@ -1,7 +1,7 @@
-Success: Record per-page timings for PDFium render, FlattenOnWhite, quantize, and TIFF write so a run shows where the child time goes.
-Files: src/Workbench.Data/Ingest.WriteTiff.Raster.cs, src/Workbench.Data/Ingest.RasterChild.cs, src/Workbench.Data/Ingest.TiffEncode.cs, files.json, .ai/HANDOFF.md, .ai/STATUS.md
+Success: Switch palette sampling from ExtensivePixelSamplingStrategy to DefaultPixelSamplingStrategy so quantize no longer walks every pixel.
+Files: src/Workbench.Data/Ingest.TiffEncode.cs, files.json, .ai/HANDOFF.md, .ai/STATUS.md
 Deviation: none
 Notes for next session:
-- WritePage times Conversion.ToImage and FlattenOnWhite. SavePaletteTiff times BuildPalette plus QuantizeFrame, then the TIFF write through FinishPageTiff.
-- The child appends one tab-separated line to pages/timings.txt after the result file is written. A named mutex serializes pool processes. A timings write failure is ignored.
-- The request line, the done line, and the result file still carry only the photometric.
+- SavePaletteTiff calls BuildPalette with the parameterless DefaultPixelSamplingStrategy. MaxColors stays PaletteColors (256). OctreeQuantizer, the near-white force, the TIFF write, and the quantize and TIFF stopwatches are unchanged.
+- The child still appends one tab-separated line to pages/timings.txt after the result file. The complete line is still "job complete - no errors" or "job complete - with errors" plus invariant one-decimal seconds.
+- The call does not pass a custom maximum or scan ratio.

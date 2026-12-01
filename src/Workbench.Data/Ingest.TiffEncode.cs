@@ -30,7 +30,7 @@ public static partial class Ingest
                 MaxColors = PaletteColors
             });
         var quantize = Stopwatch.StartNew();
-        frameQuantizer.BuildPalette(new ExtensivePixelSamplingStrategy(), frame);
+        frameQuantizer.BuildPalette(new DefaultPixelSamplingStrategy(), frame);
         using var quantized = frameQuantizer.QuantizeFrame(frame, frame.Bounds());
         quantize.Stop();
         var tiff = Stopwatch.StartNew();

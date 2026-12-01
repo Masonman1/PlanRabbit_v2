@@ -1,6 +1,6 @@
 {
   "summary": {
-    "generated": "2026-12-01T20:40:25Z",
+    "generated": "2026-12-01T21:17:14Z",
     "totalFiles": 309,
     "totalLines": 41263,
     "concernsOver1": [],
@@ -343,7 +343,7 @@
     {
       "path": "src/Workbench.Data/Ingest.TiffEncode.cs",
       "lines": 552,
-      "size": 18172,
+      "size": 18170,
       "owns": "PackBits TIFF encode",
       "job": "",
       "concerns": 1,
