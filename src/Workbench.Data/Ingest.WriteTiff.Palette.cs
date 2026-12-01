@@ -55,49 +55,12 @@ public static partial class Ingest
 
     private static string ChoosePhotometric(Image<Rgba32> image, out IQuantizer? quantizer)
     {
-        var buckets = new HashSet<int>();
-        var exact = new List<int>();
-        image.ProcessPixelRows(accessor =>
-        {
-            for (var y = 0; y < accessor.Height; y++)
-            {
-                var row = accessor.GetRowSpan(y);
-                for (var x = 0; x < row.Length; x++)
-                {
-                    var pixel = row[x];
-                    var packed = (pixel.R << 16) | (pixel.G << 8) | pixel.B;
-                    if (!buckets.Add(packed))
-                        continue;
-
-                    exact.Add(packed);
-                }
-            }
-        });
-
-        var options = new QuantizerOptions
+        _ = image;
+        quantizer = new OctreeQuantizer(new QuantizerOptions
         {
             MaxColors = PaletteColors,
             Dither = null
-        };
-        if (exact.Count <= PaletteColors)
-        {
-            var colors = new Color[exact.Count];
-            for (var index = 0; index < exact.Count; index++)
-            {
-                var packed = exact[index];
-                colors[index] = Color.FromRgb(
-                    (byte)((packed >> 16) & 255),
-                    (byte)((packed >> 8) & 255),
-                    (byte)(packed & 255));
-            }
-
-            quantizer = new PaletteQuantizer(colors, options);
-        }
-        else
-        {
-            quantizer = new OctreeQuantizer(options);
-        }
-
+        });
         return "Palette";
     }
 }
