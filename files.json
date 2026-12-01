@@ -1,6 +1,6 @@
 {
   "summary": {
-    "generated": "2026-12-01T21:17:14Z",
+    "generated": "2026-12-01T21:36:55Z",
     "totalFiles": 309,
     "totalLines": 41263,
     "concernsOver1": [],
@@ -343,7 +343,7 @@
     {
       "path": "src/Workbench.Data/Ingest.TiffEncode.cs",
       "lines": 552,
-      "size": 18170,
+      "size": 18159,
       "owns": "PackBits TIFF encode",
       "job": "",
       "concerns": 1,
@@ -370,7 +370,7 @@
     {
       "path": "src/Workbench.Data/Ingest.WriteTiff.Palette.cs",
       "lines": 85,
-      "size": 2774,
+      "size": 2763,
       "owns": "Flatten and palette",
       "job": "",
       "concerns": 1,

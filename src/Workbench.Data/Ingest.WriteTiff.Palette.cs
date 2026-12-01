@@ -77,7 +77,7 @@ public static partial class Ingest
         _ = image;
         quantizer = new OctreeQuantizer(new QuantizerOptions
         {
-            MaxColors = PaletteColors,
+            MaxColors = 64,
             Dither = null
         });
         return "Palette";
