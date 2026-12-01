@@ -1,5 +1,4 @@
 using System.Buffers.Binary;
-using System.Diagnostics;
 using SixLabors.ImageSharp;
 using SixLabors.ImageSharp.PixelFormats;
 using SixLabors.ImageSharp.Processing.Processors.Quantization;
@@ -10,14 +9,12 @@ public static partial class Ingest
 {
     private const byte NearWhite = 250;
 
-    private readonly record struct PaletteTiffTiming(long QuantizeMs, long TiffMs);
-
-    private static PaletteTiffTiming SaveTiff(Image<Rgba32> image, string path, string photometric, IQuantizer? quantizer)
+    private static void SaveTiff(Image<Rgba32> image, string path, IQuantizer? quantizer)
     {
-        return SavePaletteTiff(image, path, quantizer);
+        SavePaletteTiff(image, path, quantizer);
     }
 
-    private static PaletteTiffTiming SavePaletteTiff(Image<Rgba32> image, string path, IQuantizer? quantizer)
+    private static void SavePaletteTiff(Image<Rgba32> image, string path, IQuantizer? quantizer)
     {
         if (quantizer is null)
             throw new InvalidOperationException("Raster process returned no photometric.");
@@ -29,11 +26,8 @@ public static partial class Ingest
             {
                 MaxColors = PaletteColors
             });
-        var quantize = Stopwatch.StartNew();
         frameQuantizer.BuildPalette(new DefaultPixelSamplingStrategy(), frame);
         using var quantized = frameQuantizer.QuantizeFrame(frame, frame.Bounds());
-        quantize.Stop();
-        var tiff = Stopwatch.StartNew();
         var colors = quantized.Palette.Span;
         var background = frameQuantizer.GetQuantizedColor(new Rgba32(255, 255, 255, 255), out _);
         var palette = WhiteBackground(colors, background);
@@ -67,8 +61,6 @@ public static partial class Ingest
         }
 
         FinishPageTiff(stream, stripBytes, width, height, PaletteColorMap(palette));
-        tiff.Stop();
-        return new PaletteTiffTiming(quantize.ElapsedMilliseconds, tiff.ElapsedMilliseconds);
     }
 
     private readonly record struct PackedRow(byte[] Bytes, int Count);

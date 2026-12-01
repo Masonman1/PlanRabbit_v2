@@ -72,9 +72,8 @@ public static partial class Ingest
         return (byte)((channel * alpha + 255 * (255 - alpha) + 127) / 255);
     }
 
-    private static string ChoosePhotometric(Image<Rgba32> image, out IQuantizer? quantizer)
+    private static string ChoosePhotometric(out IQuantizer? quantizer)
     {
-        _ = image;
         quantizer = new WuQuantizer(new QuantizerOptions
         {
             MaxColors = PaletteColors,

@@ -6,6 +6,6 @@ public static class Program
 {
     public static int Main(string[] args)
     {
-        return Ingest.ExecuteRaster(args);
+        return Ingest.ExecuteRaster();
     }
 }

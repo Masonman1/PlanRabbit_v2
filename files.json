@@ -1,8 +1,8 @@
 {
   "summary": {
-    "generated": "2026-12-01T22:35:49Z",
+    "generated": "2026-12-01T23:14:11Z",
     "totalFiles": 309,
-    "totalLines": 41289,
+    "totalLines": 41219,
     "concernsOver1": [],
     "largeFiles": [
       "src/Workbench.Editor/Properties/FormFields.Chrome.cs (977)",
@@ -298,7 +298,7 @@
     {
       "path": "src/Workbench.Data/Ingest.BlankPage.cs",
       "lines": 131,
-      "size": 4581,
+      "size": 4561,
       "owns": "Blank page",
       "job": "",
       "concerns": 1,
@@ -324,8 +324,8 @@
     },
     {
       "path": "src/Workbench.Data/Ingest.RasterChild.cs",
-      "lines": 168,
-      "size": 5730,
+      "lines": 124,
+      "size": 4203,
       "owns": "Raster child",
       "job": "",
       "concerns": 1,
@@ -342,8 +342,8 @@
     },
     {
       "path": "src/Workbench.Data/Ingest.TiffEncode.cs",
-      "lines": 578,
-      "size": 18912,
+      "lines": 570,
+      "size": 18522,
       "owns": "PackBits TIFF encode",
       "job": "",
       "concerns": 1,
@@ -369,8 +369,8 @@
     },
     {
       "path": "src/Workbench.Data/Ingest.WriteTiff.Palette.cs",
-      "lines": 85,
-      "size": 2770,
+      "lines": 84,
+      "size": 2730,
       "owns": "Flatten and palette",
       "job": "",
       "concerns": 1,
@@ -378,8 +378,8 @@
     },
     {
       "path": "src/Workbench.Data/Ingest.WriteTiff.Raster.cs",
-      "lines": 110,
-      "size": 3623,
+      "lines": 93,
+      "size": 3091,
       "owns": "Page raster",
       "job": "",
       "concerns": 1,
@@ -2791,7 +2791,7 @@
     {
       "path": "src/Workbench.Raster/Program.cs",
       "lines": 11,
-      "size": 181,
+      "size": 177,
       "owns": "Raster process",
       "job": "",
       "concerns": 1,

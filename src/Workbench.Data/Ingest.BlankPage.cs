@@ -58,8 +58,8 @@ public static partial class Ingest
         string photometric;
         using (var image = new Image<Rgba32>(pixelWidth, pixelHeight, new Rgba32(255, 255, 255, 255)))
         {
-            photometric = ChoosePhotometric(image, out var quantizer);
-            SaveTiff(image, tiffPath, photometric, quantizer);
+            photometric = ChoosePhotometric(out var quantizer);
+            SaveTiff(image, tiffPath, quantizer);
             WriteRawPalette(tiffPath);
         }
 
