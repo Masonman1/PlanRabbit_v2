@@ -8,19 +8,22 @@ namespace Workbench.Data;
 
 public static partial class Ingest
 {
-    internal static List<CopiedPlan>? SplitBookmarks(string jobPath, CopiedPlan plan, List<string> createdPlans)
+    internal static bool SplitBookmarks(
+        string jobPath,
+        CopiedPlan plan,
+        List<string> createdPlans,
+        Action<CopiedPlan> feed)
     {
         using var document = PdfDocument.Open(plan.FullPath);
         if (document.NumberOfPages <= 1)
-            return null;
+            return false;
 
         var kept = ReadKeptBookmarks(document);
         if (kept.Count == 0)
-            return null;
+            return false;
 
         var sheetsDirectory = Path.Combine(jobPath, "plans", "sheets");
         Directory.CreateDirectory(sheetsDirectory);
-        var sheets = new List<CopiedPlan>(kept.Count);
         for (var index = 0; index < kept.Count; index++)
         {
             var start = kept[index].Page;
@@ -31,10 +34,10 @@ public static partial class Ingest
             var path = NextSheetPath(sheetsDirectory, title);
             createdPlans.Add(path);
             WriteSheetRange(document, start, end, path);
-            sheets.Add(new CopiedPlan(RelativeToJob(jobPath, path), Path.GetFullPath(path), true, title));
+            feed(new CopiedPlan(RelativeToJob(jobPath, path), Path.GetFullPath(path), true, title));
         }
 
-        return sheets;
+        return true;
     }
 
     private static List<SheetBookmark> ReadKeptBookmarks(PdfDocument document)

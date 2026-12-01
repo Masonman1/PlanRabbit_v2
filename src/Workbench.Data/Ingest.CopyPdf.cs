@@ -22,16 +22,11 @@ public static partial class Ingest
         var createdTiffs = new List<string>();
         try
         {
-            var copied = CopyPdf(jobPath, sources, createdPlans);
-            var plans = copied;
-            if (sources.Count == 1)
-            {
-                var sheets = SplitBookmarks(jobPath, copied[0], createdPlans);
-                if (sheets is not null)
-                    plans = sheets;
-            }
-
-            WriteTiff(jobPath, plans, createdTiffs, onPage);
+            WriteTiff(
+                jobPath,
+                createdTiffs,
+                onPage,
+                feed => CopyPdf(jobPath, sources, createdPlans, feed));
         }
         catch
         {
@@ -41,46 +36,59 @@ public static partial class Ingest
         }
     }
 
-    internal static List<CopiedPlan> CopyPdf(string jobPath, IReadOnlyList<string> sources, List<string> createdPlans)
+    internal static void CopyPdf(
+        string jobPath,
+        IReadOnlyList<string> sources,
+        List<string> createdPlans,
+        Action<CopiedPlan> feed)
     {
-        var plansDirectory = Path.Combine(jobPath, "plans");
-        var copied = new List<CopiedPlan>(sources.Count);
-        foreach (var source in sources)
+        if (sources.Count == 1)
         {
-            if (string.IsNullOrWhiteSpace(source))
-                throw new ArgumentException("Source path is blank.");
+            var plan = CopySource(jobPath, sources[0], createdPlans);
+            if (!SplitBookmarks(jobPath, plan, createdPlans, feed))
+                feed(plan);
 
-            var sourceFull = Path.GetFullPath(source);
-            if (!File.Exists(sourceFull))
-                throw new FileNotFoundException("Source PDF was not found.", sourceFull);
-
-            var fileName = Path.GetFileName(sourceFull);
-            var chosen = Path.Combine(plansDirectory, fileName);
-            var created = false;
-            if (!SamePath(sourceFull, chosen))
-            {
-                var suffix = 1;
-                while (File.Exists(chosen))
-                {
-                    if (SameLengthAndBytes(sourceFull, chosen))
-                        break;
-
-                    suffix++;
-                    chosen = Path.Combine(plansDirectory, CollidingName(fileName, suffix));
-                }
-
-                if (!File.Exists(chosen))
-                {
-                    createdPlans.Add(chosen);
-                    File.Copy(sourceFull, chosen, overwrite: false);
-                    created = true;
-                }
-            }
-
-            copied.Add(new CopiedPlan(RelativeToJob(jobPath, chosen), Path.GetFullPath(chosen), created));
+            return;
         }
 
-        return copied;
+        for (var index = 0; index < sources.Count; index++)
+            feed(CopySource(jobPath, sources[index], createdPlans));
+    }
+
+    private static CopiedPlan CopySource(string jobPath, string source, List<string> createdPlans)
+    {
+        var plansDirectory = Path.Combine(jobPath, "plans");
+        if (string.IsNullOrWhiteSpace(source))
+            throw new ArgumentException("Source path is blank.");
+
+        var sourceFull = Path.GetFullPath(source);
+        if (!File.Exists(sourceFull))
+            throw new FileNotFoundException("Source PDF was not found.", sourceFull);
+
+        var fileName = Path.GetFileName(sourceFull);
+        var chosen = Path.Combine(plansDirectory, fileName);
+        var created = false;
+        if (!SamePath(sourceFull, chosen))
+        {
+            var suffix = 1;
+            while (File.Exists(chosen))
+            {
+                if (SameLengthAndBytes(sourceFull, chosen))
+                    break;
+
+                suffix++;
+                chosen = Path.Combine(plansDirectory, CollidingName(fileName, suffix));
+            }
+
+            if (!File.Exists(chosen))
+            {
+                createdPlans.Add(chosen);
+                File.Copy(sourceFull, chosen, overwrite: false);
+                created = true;
+            }
+        }
+
+        return new CopiedPlan(RelativeToJob(jobPath, chosen), Path.GetFullPath(chosen), created);
     }
 
     private static string CollidingName(string fileName, int suffix)

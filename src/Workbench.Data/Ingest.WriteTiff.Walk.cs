@@ -6,29 +6,28 @@ public static partial class Ingest
 {
     internal static void WriteTiff(
         string jobPath,
-        IReadOnlyList<CopiedPlan> plans,
         List<string> createdTiffs,
-        Action<string>? onPage)
+        Action<string>? onPage,
+        Action<Action<CopiedPlan>> feedPlans)
     {
         var pagesDirectory = Path.Combine(jobPath, "pages");
-        var pages = new List<ParallelPage>();
-        foreach (var plan in plans)
-        {
-            var sourcePages = ReadPages(plan.FullPath);
-            var stem = FileNameSanitizer.Sanitize(Path.GetFileNameWithoutExtension(plan.FullPath));
-            foreach (var sourcePage in sourcePages)
+        using var inbox = new RasterInbox();
+        var producer = Task.Factory.StartNew(
+            () =>
             {
-                pages.Add(new ParallelPage(
-                    plan.RelativePath,
-                    plan.Title,
-                    stem,
-                    sourcePages.Count,
-                    sourcePage));
-            }
-        }
-
-        if (pages.Count == 0)
-            return;
+                try
+                {
+                    feedPlans(plan => FeedPlan(plan, inbox));
+                    inbox.Complete();
+                }
+                catch (Exception error)
+                {
+                    inbox.Fail(error);
+                }
+            },
+            CancellationToken.None,
+            TaskCreationOptions.LongRunning,
+            TaskScheduler.Default);
 
         List<PageRow>? stored = null;
         try
@@ -36,7 +35,7 @@ public static partial class Ingest
             var rows = WriteParallel(
                 jobPath,
                 pagesDirectory,
-                pages,
+                inbox,
                 createdTiffs,
                 RasterProgress);
             if (rows.Count == 0)
@@ -57,6 +56,25 @@ public static partial class Ingest
             }
 
             throw;
+        }
+        finally
+        {
+            producer.GetAwaiter().GetResult();
+        }
+    }
+
+    private static void FeedPlan(CopiedPlan plan, RasterInbox inbox)
+    {
+        var sourcePages = ReadPages(plan.FullPath);
+        var stem = FileNameSanitizer.Sanitize(Path.GetFileNameWithoutExtension(plan.FullPath));
+        for (var index = 0; index < sourcePages.Count; index++)
+        {
+            inbox.Add(new ParallelPage(
+                plan.RelativePath,
+                plan.Title,
+                stem,
+                sourcePages.Count,
+                sourcePages[index]));
         }
     }
 

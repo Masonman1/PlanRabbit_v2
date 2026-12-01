@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using System.Diagnostics;
 using System.Globalization;
 using System.Runtime.InteropServices;
@@ -21,64 +22,104 @@ public static partial class Ingest
         int PlanPageCount,
         SourcePage Page);
 
+    private readonly record struct PendingPage(int Index, ParallelPage Page);
+
     private static List<PageRow> WriteParallel(
         string jobPath,
         string pagesDirectory,
-        IReadOnlyList<ParallelPage> pages,
+        RasterInbox inbox,
         List<string> createdTiffs,
         Action<RasterPage>? progress)
     {
-        var rows = new PageRow[pages.Count];
-        var cap = ParallelCap(pages);
-        var executable = pages.Count == 0 ? "" : RasterExecutable();
+        var rows = new List<PageRow>();
+        var waiting = new Queue<PendingPage>();
         var live = new List<RunningRaster>();
-        var next = 0;
+        long largest = 0;
+        var cap = 1;
+        var sized = false;
+        var executable = "";
         Exception? failure = null;
         try
         {
-            while ((failure is null && next < pages.Count) || live.Count > 0)
+            while (true)
             {
-                var slot = FinishedSlot(live);
-                if (slot < 0
-                    && live.Count > 0
-                    && (failure is not null || live.Count >= cap || next >= pages.Count))
-                    slot = WaitForAnyExit(live);
+                while (inbox.TryTake(out var arrived))
+                    AcceptPage(arrived, rows, waiting, live, ref largest, ref cap, ref sized);
 
+                if (inbox.Failure is not null)
+                    failure ??= inbox.Failure;
+
+                var slot = FinishedSlot(live);
                 if (slot >= 0)
                 {
-                    var finished = live[slot];
-                    live.RemoveAt(slot);
+                    Reap(slot);
+                    continue;
+                }
+
+                if (failure is null && waiting.Count > 0 && live.Count < cap)
+                {
+                    var next = waiting.Dequeue();
+                    if (executable.Length == 0)
+                        executable = RasterExecutable();
+
                     try
                     {
-                        rows[finished.Index] = FinishRaster(finished, jobPath, progress);
+                        live.Add(StartRaster(
+                            executable,
+                            jobPath,
+                            pagesDirectory,
+                            next.Page,
+                            next.Index,
+                            createdTiffs,
+                            progress));
                     }
                     catch (Exception error)
                     {
-                        failure ??= error;
+                        failure = error;
                     }
 
                     continue;
                 }
 
-                if (failure is not null || next >= pages.Count)
+                if (failure is not null && live.Count == 0)
                     break;
 
-                try
+                if (live.Count > 0
+                    && (failure is not null || live.Count >= cap || (inbox.IsAddingCompleted && waiting.Count == 0)))
                 {
-                    live.Add(StartRaster(
-                        executable,
-                        jobPath,
-                        pagesDirectory,
-                        pages[next],
-                        next,
-                        createdTiffs,
-                        progress));
-                    next++;
+                    while (inbox.TryTake(out var late))
+                        AcceptPage(late, rows, waiting, live, ref largest, ref cap, ref sized);
+
+                    if (inbox.Failure is not null)
+                        failure ??= inbox.Failure;
+
+                    if (failure is null && waiting.Count > 0 && live.Count < cap)
+                        continue;
+
+                    var producerSettled = failure is not null || inbox.IsAddingCompleted;
+                    slot = WaitForAnyExit(live, producerSettled ? Timeout.Infinite : 200);
+                    if (slot >= 0)
+                        Reap(slot);
+
+                    continue;
                 }
-                catch (Exception error)
+
+                if (inbox.IsAddingCompleted)
                 {
-                    failure = error;
+                    while (inbox.TryTake(out var late))
+                        AcceptPage(late, rows, waiting, live, ref largest, ref cap, ref sized);
+
+                    if (inbox.Failure is not null)
+                        failure ??= inbox.Failure;
+
+                    if (live.Count == 0 && waiting.Count == 0)
+                        break;
+
+                    continue;
                 }
+
+                if (inbox.TryTake(out var pending, 200))
+                    AcceptPage(pending, rows, waiting, live, ref largest, ref cap, ref sized);
             }
         }
         finally
@@ -86,10 +127,54 @@ public static partial class Ingest
             StopRemaining(live, progress);
         }
 
+        if (inbox.Failure is not null)
+            failure ??= inbox.Failure;
+
         if (failure is not null)
             throw failure;
 
-        return new List<PageRow>(rows);
+        return rows;
+
+        void Reap(int finishedSlot)
+        {
+            var finished = live[finishedSlot];
+            live.RemoveAt(finishedSlot);
+            ApplyCap(ref cap, ref sized, largest, false, live.Count);
+            try
+            {
+                rows[finished.Index] = FinishRaster(finished, jobPath, progress);
+            }
+            catch (Exception error)
+            {
+                failure ??= error;
+            }
+        }
+    }
+
+    private static void AcceptPage(
+        ParallelPage arrived,
+        List<PageRow> rows,
+        Queue<PendingPage> waiting,
+        List<RunningRaster> live,
+        ref long largest,
+        ref int cap,
+        ref bool sized)
+    {
+        var bytes = RgbaBytes(arrived);
+        var larger = sized && bytes > largest;
+        if (bytes > largest)
+            largest = bytes;
+
+        ApplyCap(ref cap, ref sized, largest, larger, live.Count);
+        waiting.Enqueue(new PendingPage(rows.Count, arrived));
+        rows.Add(default);
+    }
+
+    private static long RgbaBytes(ParallelPage page)
+    {
+        var width = (long)DevicePixels(page.Page.WidthPoints);
+        var height = (long)DevicePixels(page.Page.HeightPoints);
+        return width * height * RasterBytesPerPixel;
     }
 
     private static void ReportRasterPage(Action<RasterPage>? progress, string title, bool ended, Process? process)
@@ -130,15 +215,22 @@ public static partial class Ingest
         return -1;
     }
 
-    private static int WaitForAnyExit(List<RunningRaster> live)
+    private static int WaitForAnyExit(List<RunningRaster> live, int timeoutMilliseconds)
     {
         var handles = new WaitHandle[live.Count];
         for (var index = 0; index < live.Count; index++)
             handles[index] = live[index].Done.WaitHandle;
 
+        var waited = 0;
         while (true)
         {
-            var slot = WaitHandle.WaitAny(handles, 200);
+            var slice = 200;
+            if (timeoutMilliseconds >= 0 && waited + slice > timeoutMilliseconds)
+                slice = timeoutMilliseconds - waited;
+
+            var slot = slice == 0
+                ? WaitHandle.WaitTimeout
+                : WaitHandle.WaitAny(handles, slice);
             if (slot != WaitHandle.WaitTimeout)
                 return slot;
 
@@ -150,6 +242,13 @@ public static partial class Ingest
                 live[index].Done.Set();
                 return index;
             }
+
+            if (timeoutMilliseconds < 0)
+                continue;
+
+            waited += slice;
+            if (waited >= timeoutMilliseconds)
+                return -1;
         }
     }
 
@@ -187,18 +286,10 @@ public static partial class Ingest
     }
 
     // AvailablePhys is the Memory "Available Bytes" counter. Reserve 3 GiB. The multiplier is 2 on the largest page RGBA size.
-    private static int ParallelCap(IReadOnlyList<ParallelPage> pages)
+    // The cap is that figure for the largest page seen. It is not raised while a child is running, and a larger page does not raise it.
+    // A drop stops at the live count so a running child is never above the cap.
+    private static int ParallelCap(long largest)
     {
-        long largest = 0;
-        foreach (var page in pages)
-        {
-            var width = (long)DevicePixels(page.Page.WidthPoints);
-            var height = (long)DevicePixels(page.Page.HeightPoints);
-            var bytes = width * height * RasterBytesPerPixel;
-            if (bytes > largest)
-                largest = bytes;
-        }
-
         var byMemory = largest > 0
             ? (AvailablePhysicalBytes() - MemoryReserveBytes) / (largest * RasterMemoryMultiplier)
             : 1L;
@@ -210,6 +301,28 @@ public static partial class Ingest
             cap = 1;
 
         return (int)cap;
+    }
+
+    private static void ApplyCap(ref int cap, ref bool sized, long largest, bool largerPage, int liveCount)
+    {
+        var formula = ParallelCap(largest);
+        if (!sized)
+        {
+            cap = formula;
+            sized = true;
+            return;
+        }
+
+        if (formula > cap)
+        {
+            if (liveCount == 0 && !largerPage)
+                cap = formula;
+
+            return;
+        }
+
+        if (formula < cap)
+            cap = formula < liveCount ? liveCount : formula;
     }
 
     private static long AvailablePhysicalBytes()
@@ -237,6 +350,39 @@ public static partial class Ingest
 
     [DllImport("kernel32.dll", SetLastError = true)]
     private static extern bool GlobalMemoryStatusEx(ref MemoryStatusEx buffer);
+
+    private sealed class RasterInbox : IDisposable
+    {
+        private readonly BlockingCollection<ParallelPage> _pages = new();
+
+        private Exception? _failure;
+
+        public Exception? Failure => Volatile.Read(ref _failure);
+
+        public bool IsAddingCompleted => _pages.IsAddingCompleted;
+
+        public void Add(ParallelPage page) => _pages.Add(page);
+
+        public void Complete() => _pages.CompleteAdding();
+
+        public void Fail(Exception error)
+        {
+            Interlocked.CompareExchange(ref _failure, error, null);
+            try
+            {
+                _pages.CompleteAdding();
+            }
+            catch (InvalidOperationException)
+            {
+            }
+        }
+
+        public bool TryTake(out ParallelPage page) => _pages.TryTake(out page);
+
+        public bool TryTake(out ParallelPage page, int milliseconds) => _pages.TryTake(out page, milliseconds);
+
+        public void Dispose() => _pages.Dispose();
+    }
 
     private sealed class RunningRaster
     {

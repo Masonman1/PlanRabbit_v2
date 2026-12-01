@@ -1,7 +1,7 @@
-Success: Make raster progress updates non-blocking so the scheduler thread does not wait on the UI for every start or end event.
-Files: src/Workbench.Editor/Job/IngestProgress.xaml.cs, files.json, .ai/HANDOFF.md, .ai/STATUS.md
+Success: Overlap the sequential prefix with raster so the first Workbench.Raster.exe can start as soon as its source PDF (or split sheet) is ready, instead of waiting for the full page list. No dual path.
+Files: src/Workbench.Data/Ingest.CopyPdf.cs, src/Workbench.Data/Ingest.SplitBookmarks.cs, src/Workbench.Data/Ingest.WriteTiff.Walk.cs, src/Workbench.Data/Ingest.WriteParallel.cs, files.json, .ai/HANDOFF.md, .ai/STATUS.md
 Deviation: none
 Notes for next session:
-- ReceiveRaster posts ApplyRaster with Dispatcher.BeginInvoke at DispatcherPriority.Send. The time string is still taken on the scheduler thread before the post.
-- Send keeps each posted start or end ahead of the later Dispatcher.Invoke calls for phase text and Finish. ShowPhase and Finish are unchanged.
-- A shut-down dispatcher aborts the post, and InvalidOperationException from the post is still ignored. ApplyRaster still matches the first open row with that title.
+- RasterInbox is the only page intake. Rows grow as each page is accepted. The loop returns after the producer completes and every live child has exited.
+- Cap follows the largest RGBA size seen. It is not raised while a child is live, and a larger page does not raise it. A drop stops at the live count.
+- One source is split before it is fed. Each sheet is fed as its file is written, and that original plan is not rastered. InsertPages and sidecars still run only after WriteParallel returns.

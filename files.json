@@ -1,8 +1,8 @@
 {
   "summary": {
-    "generated": "2026-12-01T16:06:47Z",
+    "generated": "2026-12-01T16:57:42Z",
     "totalFiles": 309,
-    "totalLines": 40878,
+    "totalLines": 41053,
     "concernsOver1": [],
     "largeFiles": [
       "src/Workbench.Editor/Properties/FormFields.Chrome.cs (977)",
@@ -306,8 +306,8 @@
     },
     {
       "path": "src/Workbench.Data/Ingest.CopyPdf.cs",
-      "lines": 160,
-      "size": 5272,
+      "lines": 168,
+      "size": 5343,
       "owns": "Copy source PDFs",
       "job": "Source PDFs are copied into plans; content duplicates skipped; name collisions get _2 _3",
       "concerns": 1,
@@ -333,8 +333,8 @@
     },
     {
       "path": "src/Workbench.Data/Ingest.SplitBookmarks.cs",
-      "lines": 340,
-      "size": 11428,
+      "lines": 343,
+      "size": 11412,
       "owns": "Split bookmark PDFs",
       "job": "Exactly one multi-page PDF with usable bookmarks is split into sheet-range PDFs under plans/sheets; otherwise file-name paging",
       "concerns": 1,
@@ -351,8 +351,8 @@
     },
     {
       "path": "src/Workbench.Data/Ingest.WriteParallel.cs",
-      "lines": 390,
-      "size": 11958,
+      "lines": 536,
+      "size": 16603,
       "owns": "Parallel page raster",
       "job": "",
       "concerns": 1,
@@ -387,8 +387,8 @@
     },
     {
       "path": "src/Workbench.Data/Ingest.WriteTiff.Walk.cs",
-      "lines": 97,
-      "size": 2892,
+      "lines": 115,
+      "size": 3415,
       "owns": "PDF page walk",
       "job": "",
       "concerns": 1,
