@@ -1,4 +1,4 @@
-Last completed: Let Delete and Restore run on a job that is not open, without requiring a MainWindow. When the target is the open job, still require the MainWindow handle and refresh the UI. Do not change the open-job fields.
+Last completed: Move sidecar (.raw) generation to a multi-threaded final phase after all TIFFs are written and Page rows are inserted. The progress dialog shows the phase and enables OK only when every .raw is on disk. No dual path.
 Next allowed: wait for Jim
-Files: src/Workbench.Data/JobStore.SoftDelete.cs, src/Workbench.Data/JobStore.Restore.cs, src/Workbench.Editor/Job/OpenJob.xaml.cs, files.json, .ai/HANDOFF.md, .ai/STATUS.md
+Files: src/Workbench.Data/Ingest.TiffEncode.cs, src/Workbench.Data/Ingest.WriteTiff.Walk.cs, src/Workbench.Data/Ingest.BlankPage.cs, src/Workbench.Editor/Job/IngestProgress.xaml.cs, files.json, .ai/HANDOFF.md, .ai/STATUS.md
 Deviation: none

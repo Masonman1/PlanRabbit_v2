@@ -60,6 +60,7 @@ public static partial class Ingest
         {
             photometric = ChoosePhotometric(image, out var quantizer);
             SaveTiff(image, tiffPath, photometric, quantizer);
+            WriteRawPalette(tiffPath);
         }
 
         return new PageRow(

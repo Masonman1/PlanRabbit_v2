@@ -1,8 +1,8 @@
 {
   "summary": {
-    "generated": "2026-12-01T03:24:13Z",
+    "generated": "2026-12-01T15:12:58Z",
     "totalFiles": 309,
-    "totalLines": 40642,
+    "totalLines": 40849,
     "concernsOver1": [],
     "largeFiles": [
       "src/Workbench.Editor/Properties/FormFields.Chrome.cs (977)",
@@ -297,8 +297,8 @@
     },
     {
       "path": "src/Workbench.Data/Ingest.BlankPage.cs",
-      "lines": 130,
-      "size": 4542,
+      "lines": 131,
+      "size": 4581,
       "owns": "Blank page",
       "job": "",
       "concerns": 1,
@@ -342,8 +342,8 @@
     },
     {
       "path": "src/Workbench.Data/Ingest.TiffEncode.cs",
-      "lines": 382,
-      "size": 12047,
+      "lines": 544,
+      "size": 17802,
       "owns": "PackBits TIFF encode",
       "job": "",
       "concerns": 1,
@@ -387,8 +387,8 @@
     },
     {
       "path": "src/Workbench.Data/Ingest.WriteTiff.Walk.cs",
-      "lines": 70,
-      "size": 1985,
+      "lines": 97,
+      "size": 2892,
       "owns": "PDF page walk",
       "job": "",
       "concerns": 1,
@@ -999,8 +999,8 @@
     },
     {
       "path": "src/Workbench.Editor/Job/IngestProgress.xaml.cs",
-      "lines": 263,
-      "size": 6281,
+      "lines": 280,
+      "size": 6607,
       "owns": "Ingest progress",
       "job": "",
       "concerns": 1,

@@ -30,6 +30,7 @@ public static partial class Ingest
         if (pages.Count == 0)
             return;
 
+        List<PageRow>? stored = null;
         try
         {
             var rows = WriteParallel(
@@ -42,11 +43,37 @@ public static partial class Ingest
                 return;
 
             InsertPages(jobPath, rows);
+            stored = rows;
+            onPage?.Invoke("writing palette sidecars");
+            WriteRawPalettes(createdTiffs);
         }
         catch
         {
             RemoveRawPalettes(createdTiffs);
+            if (stored is not null)
+            {
+                for (var index = 0; index < stored.Count; index++)
+                    RemoveBlankPage(jobPath, stored[index].Id);
+            }
+
             throw;
+        }
+    }
+
+    private static void WriteRawPalettes(IReadOnlyList<string> tiffPaths)
+    {
+        var cap = Environment.ProcessorCount - 1;
+        if (cap < 1)
+            cap = 1;
+
+        Parallel.ForEach(
+            tiffPaths,
+            new ParallelOptions { MaxDegreeOfParallelism = cap },
+            WriteRawPalette);
+        for (var index = 0; index < tiffPaths.Count; index++)
+        {
+            if (!File.Exists(RawPalettePath(tiffPaths[index])))
+                throw new IOException("Palette sidecar was not written.");
         }
     }
 

@@ -65,7 +65,7 @@ public partial class IngestProgress : Window
         {
             try
             {
-                Ingest.Import(_folder, _pdfs);
+                Ingest.Import(_folder, _pdfs, ShowPhase);
             }
             catch (Exception)
             {
@@ -85,6 +85,23 @@ public partial class IngestProgress : Window
         finally
         {
             Ingest.RasterProgress = null;
+        }
+    }
+
+    private void ShowPhase(string text)
+    {
+        try
+        {
+            Dispatcher.Invoke(() =>
+            {
+                if (_finished)
+                    return;
+
+                CompleteLine.Text = text;
+            });
+        }
+        catch (InvalidOperationException)
+        {
         }
     }
 

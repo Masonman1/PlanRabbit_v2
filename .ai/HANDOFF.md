@@ -1,7 +1,7 @@
-Success: Let Delete and Restore run on a job that is not open, without requiring a MainWindow. When the target is the open job, still require the MainWindow handle and refresh the UI. Do not change the open-job fields.
-Files: src/Workbench.Data/JobStore.SoftDelete.cs, src/Workbench.Data/JobStore.Restore.cs, src/Workbench.Editor/Job/OpenJob.xaml.cs, files.json, .ai/HANDOFF.md, .ai/STATUS.md
+Success: Move sidecar (.raw) generation to a multi-threaded final phase after all TIFFs are written and Page rows are inserted. The progress dialog shows the phase and enables OK only when every .raw is on disk. No dual path.
+Files: src/Workbench.Data/Ingest.TiffEncode.cs, src/Workbench.Data/Ingest.WriteTiff.Walk.cs, src/Workbench.Data/Ingest.BlankPage.cs, src/Workbench.Editor/Job/IngestProgress.xaml.cs, files.json, .ai/HANDOFF.md, .ai/STATUS.md
 Deviation: none
 Notes for next session:
-- SoftDelete and Restore take OpenJobHolder?. They throw ArgumentNullException only when the target folder is the open job and the handle is null.
-- DeleteClick and RestoreClick require MainWindow only when wasOpen. They pass _jobHandle and the ClearPagePane lambda then, and null otherwise.
-- The open-job release lambda still clears _openFolder and calls ClearPagePane. _jobHandle and _openFolder stay.
+- SavePaletteTiff writes only the TIFF. WriteRawPalette reads that TIFF and writes the .raw: 768 RGB bytes, then one unpacked PackBits index per pixel.
+- After InsertPages, WriteTiff runs Parallel.ForEach with cap ProcessorCount - 1, and 1 when that is below 1. BlankPage calls the same WriteRawPalette after SaveTiff.
+- Sidecar failure still calls RemoveRawPalettes, then removes the Page rows inserted for that attempt. The dialog line is "writing palette sidecars" until Finish, and OK stays disabled until then.
