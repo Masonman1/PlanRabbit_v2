@@ -12,8 +12,7 @@ public static partial class Ingest
     private static readonly object TiffNames = new();
 
     private static string WritePage(
-        string jobPath,
-        string sourcePath,
+        Stream pdf,
         SourcePage sourcePage,
         string tiffPath)
     {
@@ -28,19 +27,16 @@ public static partial class Ingest
             BackgroundColor: SKColors.White,
             UseTiling: pixelWidth > TileEdge || pixelHeight > TileEdge);
 
-        using (var stream = new FileStream(Path.Combine(jobPath, sourcePath), FileMode.Open, FileAccess.Read, FileShare.Read))
 #pragma warning disable CA1416
-        using (var bitmap = Conversion.ToImage(stream, sourcePage.Number - 1, leaveOpen: true, password: null, options: options))
+        using var bitmap = Conversion.ToImage(pdf, sourcePage.Number - 1, leaveOpen: true, password: null, options: options);
 #pragma warning restore CA1416
-        {
-            if (bitmap.Width != pixelWidth || bitmap.Height != pixelHeight)
-                throw new InvalidOperationException("Raster size does not match the page size at 200 DPI.");
+        if (bitmap.Width != pixelWidth || bitmap.Height != pixelHeight)
+            throw new InvalidOperationException("Raster size does not match the page size at 200 DPI.");
 
-            using var image = FlattenOnWhite(bitmap);
-            var photometric = ChoosePhotometric(image, out var quantizer);
-            SaveTiff(image, tiffPath, photometric, quantizer);
-            return photometric;
-        }
+        using var image = FlattenOnWhite(bitmap);
+        var photometric = ChoosePhotometric(image, out var quantizer);
+        SaveTiff(image, tiffPath, photometric, quantizer);
+        return photometric;
     }
 
     private static PageRow PageRowFor(

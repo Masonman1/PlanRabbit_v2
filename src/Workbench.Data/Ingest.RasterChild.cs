@@ -20,35 +20,55 @@ public static partial class Ingest
             AutoFlush = true
         };
 
-        while (true)
+        FileStream? pdf = null;
+        var openPath = "";
+        try
         {
-            var line = input.ReadLine();
-            if (string.IsNullOrEmpty(line))
-                return 0;
+            while (true)
+            {
+                var line = input.ReadLine();
+                if (string.IsNullOrEmpty(line))
+                    return 0;
 
-            string? resultPath = null;
-            try
-            {
-                var request = RequestFromLine(line);
-                resultPath = request.ResultPath;
-                var photometric = WritePage(request.JobPath, request.SourcePath, request.Page, request.TiffPath);
-                File.WriteAllText(resultPath, photometric);
-            }
-            catch (Exception error)
-            {
-                if (!string.IsNullOrEmpty(resultPath))
+                string? resultPath = null;
+                try
                 {
-                    try
+                    var request = RequestFromLine(line);
+                    resultPath = request.ResultPath;
+                    var path = Path.Combine(request.JobPath, request.SourcePath);
+                    if (pdf == null || !string.Equals(openPath, path, StringComparison.Ordinal))
                     {
-                        File.WriteAllText(resultPath, error.Message);
+                        var previous = pdf;
+                        pdf = null;
+                        openPath = "";
+                        previous?.Dispose();
+                        pdf = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read);
+                        openPath = path;
                     }
-                    catch (Exception writeError) when (writeError is IOException or UnauthorizedAccessException)
+
+                    var photometric = WritePage(pdf, request.Page, request.TiffPath);
+                    File.WriteAllText(resultPath, photometric);
+                }
+                catch (Exception error)
+                {
+                    if (!string.IsNullOrEmpty(resultPath))
                     {
+                        try
+                        {
+                            File.WriteAllText(resultPath, error.Message);
+                        }
+                        catch (Exception writeError) when (writeError is IOException or UnauthorizedAccessException)
+                        {
+                        }
                     }
                 }
-            }
 
-            output.WriteLine("done");
+                output.WriteLine("done");
+            }
+        }
+        finally
+        {
+            pdf?.Dispose();
         }
     }
 
