@@ -1,7 +1,7 @@
-Success: Lighten FlattenOnWhite so it does not do unnecessary per-pixel work or a second full-image walk when the source is already opaque.
-Files: src/Workbench.Data/Ingest.WriteTiff.Palette.cs, files.json, .ai/HANDOFF.md, .ai/STATUS.md
+Success: Record whole-process elapsed time from Import start to Finish so the dialog shows total seconds alongside the existing page log.
+Files: src/Workbench.Editor/Job/IngestProgress.xaml.cs, files.json, .ai/HANDOFF.md, .ai/STATUS.md
 Deviation: none
 Notes for next session:
-- AlphaType Opaque copies B, G, and R straight into the one Image<Rgba32> and writes alpha 255. It does not read source alpha and does not call FlattenChannel.
-- Any other alpha type is one pass into that same image. Alpha 255 is a straight copy. A lower alpha still uses FlattenChannel. There is no second image and no full-size byte buffer.
-- ChoosePhotometric, SavePaletteTiff, and the raster pool are unchanged. PDFtoImage still returns Premul Bgra8888, so real pages take the per-pixel alpha check.
+- The stopwatch starts on the first line of Import, before Ingest.Import, and Finish stops it before the complete line is written.
+- CompleteText appends invariant one-decimal seconds, for example "job complete - no errors (43.2 s)". The view log uses that same line.
+- Page start and end times, exit codes, ShowPhase text, and OK enabling are unchanged.

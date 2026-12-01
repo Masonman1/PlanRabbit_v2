@@ -21,6 +21,8 @@ public partial class IngestProgress : Window
 
     private readonly ObservableCollection<PageLine> _rows = new();
 
+    private readonly Stopwatch _elapsed = new();
+
     private bool _started;
 
     private bool _finished;
@@ -60,6 +62,7 @@ public partial class IngestProgress : Window
 
     private void Import()
     {
+        _elapsed.Start();
         var failed = false;
         Ingest.RasterProgress = ReceiveRaster;
         try
@@ -148,6 +151,7 @@ public partial class IngestProgress : Window
 
     private void Finish(bool importFailed)
     {
+        _elapsed.Stop();
         _failed = importFailed || PageFailed();
         _finished = true;
         CompleteLine.Text = CompleteText();
@@ -173,7 +177,9 @@ public partial class IngestProgress : Window
 
     private string CompleteText()
     {
-        return _failed ? "job complete - with errors" : "job complete - no errors";
+        var line = _failed ? "job complete - with errors" : "job complete - no errors";
+        var seconds = _elapsed.Elapsed.TotalSeconds.ToString("0.0", CultureInfo.InvariantCulture);
+        return line + " (" + seconds + " s)";
     }
 
     private void AcceptClick(object sender, RoutedEventArgs e)
