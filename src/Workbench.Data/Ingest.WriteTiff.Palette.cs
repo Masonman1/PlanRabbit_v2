@@ -15,22 +15,43 @@ public static partial class Ingest
         if (pixmap.ColorType != SKColorType.Bgra8888)
             throw new InvalidOperationException("Renderer bitmap is not Bgra8888.");
 
-        var premul = pixmap.AlphaType != SKAlphaType.Unpremul;
-        var rowBytes = pixmap.RowBytes;
         var width = bitmap.Width;
-        var source = new byte[pixmap.GetPixelSpan().Length];
-        pixmap.GetPixelSpan().CopyTo(source);
-        var image = new Image<Rgba32>(bitmap.Width, bitmap.Height);
-        image.ProcessPixelRows(accessor =>
+        var height = bitmap.Height;
+        var rowBytes = pixmap.RowBytes;
+        var source = pixmap.GetPixelSpan();
+        var image = new Image<Rgba32>(width, height);
+        var frame = image.Frames.RootFrame;
+        if (pixmap.AlphaType == SKAlphaType.Opaque)
         {
-            for (var y = 0; y < accessor.Height; y++)
+            for (var y = 0; y < height; y++)
             {
-                var row = accessor.GetRowSpan(y);
+                var row = frame.PixelBuffer.DangerousGetRowSpan(y);
                 var offset = y * rowBytes;
                 for (var x = 0; x < width; x++)
                 {
                     var pixel = offset + (x * 4);
-                    var alpha = source[pixel + 3];
+                    row[x] = new Rgba32(source[pixel + 2], source[pixel + 1], source[pixel], 255);
+                }
+            }
+
+            return image;
+        }
+
+        var premul = pixmap.AlphaType != SKAlphaType.Unpremul;
+        for (var y = 0; y < height; y++)
+        {
+            var row = frame.PixelBuffer.DangerousGetRowSpan(y);
+            var offset = y * rowBytes;
+            for (var x = 0; x < width; x++)
+            {
+                var pixel = offset + (x * 4);
+                var alpha = source[pixel + 3];
+                if (alpha == 255)
+                {
+                    row[x] = new Rgba32(source[pixel + 2], source[pixel + 1], source[pixel], 255);
+                }
+                else
+                {
                     row[x] = new Rgba32(
                         FlattenChannel(source[pixel + 2], alpha, premul),
                         FlattenChannel(source[pixel + 1], alpha, premul),
@@ -38,15 +59,13 @@ public static partial class Ingest
                         255);
                 }
             }
-        });
+        }
+
         return image;
     }
 
     private static byte FlattenChannel(byte channel, byte alpha, bool premul)
     {
-        if (alpha == 255)
-            return channel;
-
         if (premul)
             return (byte)Math.Min(255, channel + (255 - alpha));
 
