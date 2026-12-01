@@ -1,8 +1,8 @@
 {
   "summary": {
-    "generated": "2026-11-30T21:57:07Z",
+    "generated": "2026-12-01T03:24:13Z",
     "totalFiles": 309,
-    "totalLines": 40620,
+    "totalLines": 40642,
     "concernsOver1": [],
     "largeFiles": [
       "src/Workbench.Editor/Properties/FormFields.Chrome.cs (977)",
@@ -468,8 +468,8 @@
     },
     {
       "path": "src/Workbench.Data/JobStore.Restore.cs",
-      "lines": 249,
-      "size": 7307,
+      "lines": 252,
+      "size": 7459,
       "owns": "restore",
       "job": "",
       "concerns": 1,
@@ -486,8 +486,8 @@
     },
     {
       "path": "src/Workbench.Data/JobStore.SoftDelete.cs",
-      "lines": 77,
-      "size": 2288,
+      "lines": 80,
+      "size": 2418,
       "owns": "soft-delete",
       "job": "",
       "concerns": 1,
@@ -1116,8 +1116,8 @@
     },
     {
       "path": "src/Workbench.Editor/Job/OpenJob.xaml.cs",
-      "lines": 416,
-      "size": 11276,
+      "lines": 432,
+      "size": 11752,
       "owns": "Open job",
       "job": "",
       "concerns": 1,

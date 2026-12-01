@@ -222,26 +222,34 @@ public partial class OpenJob : Window
         var folder = Path.GetFullPath(row.FolderPath);
         var openFolder = _openFolder;
         var wasOpen = openFolder.Length > 0 && JobStore.PathsEqual(folder, openFolder);
-        if (Owner is not MainWindow main)
-        {
-            Refusal.Text = "Open Job needs its owner window.";
-            return;
-        }
-
+        MainWindow? main = null;
+        Action? releaseOpen = null;
         var dropped = false;
-        try
+        if (wasOpen)
         {
-            new JobStore().SoftDelete(openFolder, folder, main._jobHandle, () =>
+            if (Owner is not MainWindow owner)
+            {
+                Refusal.Text = "Open Job needs its owner window.";
+                return;
+            }
+
+            main = owner;
+            releaseOpen = () =>
             {
                 dropped = true;
-                main.Sheet.DropPageFiles();
-                main._openFolder = "";
-                main.ClearPagePane();
-            });
+                owner.Sheet.DropPageFiles();
+                owner._openFolder = "";
+                owner.ClearPagePane();
+            };
+        }
+
+        try
+        {
+            new JobStore().SoftDelete(openFolder, folder, wasOpen ? main?._jobHandle : null, releaseOpen);
         }
         catch (Exception error)
         {
-            if (dropped)
+            if (dropped && main is not null)
             {
                 try
                 {
@@ -311,26 +319,34 @@ public partial class OpenJob : Window
         var folder = Path.GetFullPath(row.FolderPath);
         var openFolder = _openFolder;
         var wasOpen = openFolder.Length > 0 && JobStore.PathsEqual(folder, openFolder);
-        if (Owner is not MainWindow main)
-        {
-            Refusal.Text = "Open Job needs its owner window.";
-            return;
-        }
-
+        MainWindow? main = null;
+        Action? releaseOpen = null;
         var dropped = false;
-        try
+        if (wasOpen)
         {
-            new JobStore().Restore(openFolder, null, folder, main._jobHandle, () =>
+            if (Owner is not MainWindow owner)
+            {
+                Refusal.Text = "Open Job needs its owner window.";
+                return;
+            }
+
+            main = owner;
+            releaseOpen = () =>
             {
                 dropped = true;
-                main.Sheet.DropPageFiles();
-                main._openFolder = "";
-                main.ClearPagePane();
-            });
+                owner.Sheet.DropPageFiles();
+                owner._openFolder = "";
+                owner.ClearPagePane();
+            };
+        }
+
+        try
+        {
+            new JobStore().Restore(openFolder, null, folder, wasOpen ? main?._jobHandle : null, releaseOpen);
         }
         catch (Exception error)
         {
-            if (dropped)
+            if (dropped && main is not null)
             {
                 try
                 {
