@@ -1,38 +1,54 @@
 using System.Globalization;
+using System.Text;
 
 namespace Workbench.Data;
 
 public static partial class Ingest
 {
-    private const string RasterArgument = "raster";
-
-    private const int RasterArgCount = 8;
+    private const int RasterFieldCount = 7;
 
     public static int ExecuteRaster(string[] args)
     {
-        string? resultPath = null;
-        try
+        _ = args;
+        using var input = new StreamReader(
+            Console.OpenStandardInput(),
+            new UTF8Encoding(encoderShouldEmitUTF8Identifier: false));
+        using var output = new StreamWriter(
+            Console.OpenStandardOutput(),
+            new UTF8Encoding(encoderShouldEmitUTF8Identifier: false))
         {
-            var request = ParseRaster(args);
-            resultPath = request.ResultPath;
-            var photometric = WritePage(request.JobPath, request.SourcePath, request.Page, request.TiffPath);
-            File.WriteAllText(resultPath, photometric);
-            return 0;
-        }
-        catch (Exception error)
+            AutoFlush = true
+        };
+
+        while (true)
         {
-            if (!string.IsNullOrEmpty(resultPath))
+            var line = input.ReadLine();
+            if (string.IsNullOrEmpty(line))
+                return 0;
+
+            string? resultPath = null;
+            try
             {
-                try
+                var request = RequestFromLine(line);
+                resultPath = request.ResultPath;
+                var photometric = WritePage(request.JobPath, request.SourcePath, request.Page, request.TiffPath);
+                File.WriteAllText(resultPath, photometric);
+            }
+            catch (Exception error)
+            {
+                if (!string.IsNullOrEmpty(resultPath))
                 {
-                    File.WriteAllText(resultPath, error.Message);
-                }
-                catch (Exception writeError) when (writeError is IOException or UnauthorizedAccessException)
-                {
+                    try
+                    {
+                        File.WriteAllText(resultPath, error.Message);
+                    }
+                    catch (Exception writeError) when (writeError is IOException or UnauthorizedAccessException)
+                    {
+                    }
                 }
             }
 
-            return 1;
+            output.WriteLine("done");
         }
     }
 
@@ -57,34 +73,33 @@ public static partial class Ingest
         string TiffPath,
         string ResultPath);
 
-    private static string[] ArgumentsFor(RasterRequest request)
+    private static string RequestLine(RasterRequest request)
     {
-        return new[]
-        {
-            RasterArgument,
+        return string.Join(
+            "\t",
             request.JobPath,
             request.SourcePath,
             request.Page.Number.ToString(CultureInfo.InvariantCulture),
             request.Page.WidthPoints.ToString("R", CultureInfo.InvariantCulture),
             request.Page.HeightPoints.ToString("R", CultureInfo.InvariantCulture),
             request.TiffPath,
-            request.ResultPath
-        };
+            request.ResultPath);
     }
 
-    private static RasterRequest ParseRaster(string[] args)
+    private static RasterRequest RequestFromLine(string line)
     {
-        if (args.Length != RasterArgCount || !string.Equals(args[0], RasterArgument, StringComparison.Ordinal))
-            throw new InvalidOperationException("Raster arguments are incomplete.");
+        var fields = line.Split('\t');
+        if (fields.Length != RasterFieldCount)
+            throw new InvalidOperationException("Raster request is incomplete.");
 
         return new RasterRequest(
-            args[1],
-            args[2],
+            fields[0],
+            fields[1],
             new SourcePage(
-                int.Parse(args[3], NumberStyles.Integer, CultureInfo.InvariantCulture),
-                double.Parse(args[4], NumberStyles.Float, CultureInfo.InvariantCulture),
-                double.Parse(args[5], NumberStyles.Float, CultureInfo.InvariantCulture)),
-            args[6],
-            args[7]);
+                int.Parse(fields[2], NumberStyles.Integer, CultureInfo.InvariantCulture),
+                double.Parse(fields[3], NumberStyles.Float, CultureInfo.InvariantCulture),
+                double.Parse(fields[4], NumberStyles.Float, CultureInfo.InvariantCulture)),
+            fields[5],
+            fields[6]);
     }
 }

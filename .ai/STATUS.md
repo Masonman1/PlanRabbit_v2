@@ -1,4 +1,4 @@
-Last completed: Feed each page to the raster inbox as soon as that page’s size is known, instead of waiting for ReadPages to finish the whole plan.
+Last completed: Replace per-page Process.Start of Workbench.Raster.exe with a small pool of long-lived raster processes that accept multiple page requests. No dual path.
 Next allowed: wait for Jim
-Files: src/Workbench.Data/Ingest.WriteTiff.Walk.cs, files.json, .ai/HANDOFF.md, .ai/STATUS.md
+Files: src/Workbench.Data/Ingest.WriteParallel.cs, src/Workbench.Data/Ingest.RasterChild.cs, files.json, .ai/HANDOFF.md, .ai/STATUS.md
 Deviation: none
