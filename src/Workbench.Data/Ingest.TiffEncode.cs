@@ -39,30 +39,63 @@ public static partial class Ingest
         var palette = WhiteBackground(colors, background);
         var nearWhite = NearWhiteIndices(colors, background);
         var width = frame.Width;
-        var row = new byte[width];
-        var packed = PackBuffer(width);
+        var height = frame.Height;
+        var packedRows = new byte[height][];
+        var packedCounts = new int[height];
+        var cap = Environment.ProcessorCount - 1;
+        if (cap < 1)
+            cap = 1;
+
+        Parallel.For(
+            0,
+            height,
+            new ParallelOptions { MaxDegreeOfParallelism = cap },
+            y =>
+            {
+                var packed = RemapAndPackRow(frame, quantized, nearWhite, background, y);
+                packedRows[y] = packed.Bytes;
+                packedCounts[y] = packed.Count;
+            });
+
         using var stream = OpenTiff(path);
         long stripBytes = 0;
-        for (var y = 0; y < frame.Height; y++)
+        for (var y = 0; y < height; y++)
         {
-            var pixels = frame.PixelBuffer.DangerousGetRowSpan(y);
-            var indices = quantized.DangerousGetRowSpan(y);
-            for (var x = 0; x < width; x++)
-            {
-                var pixel = pixels[x];
-                var slot = indices[x];
-                if (IsNearWhite(pixel) || nearWhite[slot])
-                    slot = background;
-
-                row[x] = slot;
-            }
-
-            stripBytes += WritePackedRow(stream, row, packed);
+            var count = packedCounts[y];
+            stream.Write(packedRows[y], 0, count);
+            stripBytes += count;
         }
 
-        FinishPageTiff(stream, stripBytes, width, frame.Height, PaletteColorMap(palette));
+        FinishPageTiff(stream, stripBytes, width, height, PaletteColorMap(palette));
         tiff.Stop();
         return new PaletteTiffTiming(quantize.ElapsedMilliseconds, tiff.ElapsedMilliseconds);
+    }
+
+    private readonly record struct PackedRow(byte[] Bytes, int Count);
+
+    private static PackedRow RemapAndPackRow(
+        ImageFrame<Rgba32> frame,
+        IndexedImageFrame<Rgba32> quantized,
+        bool[] nearWhite,
+        byte background,
+        int y)
+    {
+        var width = frame.Width;
+        var row = new byte[width];
+        var packed = PackBuffer(width);
+        var pixels = frame.PixelBuffer.DangerousGetRowSpan(y);
+        var indices = quantized.DangerousGetRowSpan(y);
+        for (var x = 0; x < width; x++)
+        {
+            var pixel = pixels[x];
+            var slot = indices[x];
+            if (IsNearWhite(pixel) || nearWhite[slot])
+                slot = background;
+
+            row[x] = slot;
+        }
+
+        return new PackedRow(packed, PackBitsRow(row, packed));
     }
 
     private static Rgba32[] WhiteBackground(ReadOnlySpan<Rgba32> colors, byte background)
@@ -350,13 +383,6 @@ public static partial class Ingest
     private static byte[] PackBuffer(int bytesPerRow)
     {
         return new byte[bytesPerRow + ((bytesPerRow + 126) / 127) + 1];
-    }
-
-    private static int WritePackedRow(Stream stream, ReadOnlySpan<byte> row, byte[] packed)
-    {
-        var count = PackBitsRow(row, packed);
-        stream.Write(packed, 0, count);
-        return count;
     }
 
     private static int PackBitsRow(ReadOnlySpan<byte> row, Span<byte> packed)

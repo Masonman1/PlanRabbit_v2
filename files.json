@@ -1,8 +1,8 @@
 {
   "summary": {
-    "generated": "2026-12-01T21:58:20Z",
+    "generated": "2026-12-01T22:35:49Z",
     "totalFiles": 309,
-    "totalLines": 41263,
+    "totalLines": 41289,
     "concernsOver1": [],
     "largeFiles": [
       "src/Workbench.Editor/Properties/FormFields.Chrome.cs (977)",
@@ -342,8 +342,8 @@
     },
     {
       "path": "src/Workbench.Data/Ingest.TiffEncode.cs",
-      "lines": 552,
-      "size": 18170,
+      "lines": 578,
+      "size": 18912,
       "owns": "PackBits TIFF encode",
       "job": "",
       "concerns": 1,
