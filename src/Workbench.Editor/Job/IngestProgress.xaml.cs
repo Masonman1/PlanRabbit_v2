@@ -6,6 +6,7 @@ using System.IO;
 using System.Text;
 using System.Windows;
 using System.Windows.Media;
+using System.Windows.Threading;
 using Workbench.Data;
 
 namespace Workbench.Editor;
@@ -110,7 +111,7 @@ public partial class IngestProgress : Window
         var time = DateTime.Now.ToString("HH:mm:ss.fff", CultureInfo.InvariantCulture);
         try
         {
-            Dispatcher.Invoke(() => ApplyRaster(page, time));
+            Dispatcher.BeginInvoke(DispatcherPriority.Send, new Action(() => ApplyRaster(page, time)));
         }
         catch (InvalidOperationException)
         {

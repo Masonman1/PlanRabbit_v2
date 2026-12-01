@@ -1,4 +1,4 @@
-Last completed: Replace the hard ParallelWorkerLimit of 4 and the fixed 1.5 GiB budget with a runtime memory-aware worker cap for the raster phase.
+Last completed: Make raster progress updates non-blocking so the scheduler thread does not wait on the UI for every start or end event.
 Next allowed: wait for Jim
-Files: src/Workbench.Data/Ingest.WriteParallel.cs, files.json, .ai/HANDOFF.md, .ai/STATUS.md
+Files: src/Workbench.Editor/Job/IngestProgress.xaml.cs, files.json, .ai/HANDOFF.md, .ai/STATUS.md
 Deviation: none
