@@ -1,4 +1,4 @@
-Last completed: Single PageScale writer
+Last completed: AddPages reads the open job from JobSession.Folder, not LastJobKey
 Next allowed: wait for Jim
-Files: src/Workbench.Data/Ingest.BlankPage.cs, files.json, .ai/HANDOFF.md, .ai/STATUS.md
+Files: src/Workbench.Editor/Job/AddPages.xaml.cs, src/Workbench.Editor/MainWindow.xaml.cs, files.json, .ai/HANDOFF.md, .ai/STATUS.md
 Deviation: none

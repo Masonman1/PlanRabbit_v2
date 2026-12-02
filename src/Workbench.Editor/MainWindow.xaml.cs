@@ -67,7 +67,7 @@ public partial class MainWindow : Window
     private void RefreshCommands()
     {
         var folder = _openFolder;
-        AddPagesItem.IsEnabled = AddPages.JobReady();
+        AddPagesItem.IsEnabled = AddPages.JobReady(Session);
         JobPropertiesItem.IsEnabled = OpenJob.IsOpen(folder);
         MoveJobItem.IsEnabled = OpenJob.CanMove(folder);
         DeletePageItem.IsEnabled = DeletePage.CanDelete(_openFolder) || OverlayChildSelected();
@@ -147,10 +147,10 @@ public partial class MainWindow : Window
 
     private void AddPagesClick(object sender, RoutedEventArgs e)
     {
-        if (!AddPages.JobReady())
+        if (!AddPages.JobReady(Session))
             return;
 
-        var dialog = new AddPages
+        var dialog = new AddPages(Session)
         {
             Owner = this
         };

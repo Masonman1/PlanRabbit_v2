@@ -25,30 +25,29 @@ public partial class AddPages : Window
 
     private Ingest.BlankScale? _blankScale;
 
-    public AddPages()
+    public AddPages(JobSession session)
     {
         InitializeComponent();
         PdfList.ItemsSource = _pdfs;
         _jobPath = "";
-        try
-        {
-            _jobPath = new AppPreference().Read(AppPreference.LastJobKey).Value ?? "";
-        }
-        catch (Exception error)
-        {
-            Refusal.Text = error.Message;
-        }
+        if (session is null || session.Phase != JobSession.State.Open)
+            return;
+
+        _jobPath = session.Folder;
     }
 
     public string Folder { get; private set; } = "";
 
     public IReadOnlyList<string> Pdfs { get; private set; } = Array.Empty<string>();
 
-    public static bool JobReady()
+    public static bool JobReady(JobSession session)
     {
+        if (session is null || session.Phase != JobSession.State.Open)
+            return false;
+
         try
         {
-            var path = new AppPreference().Read(AppPreference.LastJobKey).Value;
+            var path = session.Folder;
             if (string.IsNullOrWhiteSpace(path))
                 return false;
 
