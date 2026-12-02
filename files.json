@@ -1,8 +1,8 @@
 {
   "summary": {
-    "generated": "2026-12-02T15:38:47Z",
+    "generated": "2026-12-02T15:57:18Z",
     "totalFiles": 310,
-    "totalLines": 41515,
+    "totalLines": 41520,
     "concernsOver1": [],
     "largeFiles": [
       "src/Workbench.Editor/Properties/FormFields.Chrome.cs (977)",
@@ -207,8 +207,8 @@
     },
     {
       "path": "src/Workbench.Data/GeometryStore.EnsureSchema.cs",
-      "lines": 223,
-      "size": 7987,
+      "lines": 87,
+      "size": 3180,
       "owns": "Geometry schema",
       "job": "",
       "concerns": 1,
@@ -360,8 +360,8 @@
     },
     {
       "path": "src/Workbench.Data/Ingest.WriteTiff.Insert.cs",
-      "lines": 78,
-      "size": 2605,
+      "lines": 76,
+      "size": 2551,
       "owns": "InsertPages",
       "job": "",
       "concerns": 1,
@@ -396,8 +396,8 @@
     },
     {
       "path": "src/Workbench.Data/JobFolder.Ensure.cs",
-      "lines": 100,
-      "size": 3298,
+      "lines": 243,
+      "size": 8230,
       "owns": "Job",
       "job": "A job is one folder with project.sqlite plus plans and pages; stamps and exports are created but not required to open",
       "concerns": 1,

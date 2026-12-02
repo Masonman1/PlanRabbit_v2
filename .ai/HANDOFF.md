@@ -1,7 +1,7 @@
-Success: Explicit IngestProgress outcome (replace the five flags with one result)
-Files: src/Workbench.Editor/Job/IngestProgress.xaml.cs, src/Workbench.Editor/MainWindow.xaml.cs, files.json, .ai/HANDOFF.md, .ai/STATUS.md
+Success: Single owner for pre-geometry schema creation
+Files: src/Workbench.Data/JobFolder.Ensure.cs, src/Workbench.Data/GeometryStore.EnsureSchema.cs, src/Workbench.Data/Ingest.WriteTiff.Insert.cs, files.json, .ai/HANDOFF.md, .ai/STATUS.md
 Deviation: none
 Notes for next session:
-- IngestOutcome is Success, Failure with Message, or Cancelled. MainWindow reads it after ShowDialog.
-- New Job failure calls FailNewJob and shows the message. Add Pages failure shows the message and does not delete the job.
-- Close stays blocked until OK. The constructor no longer takes a delete flag.
+- CreatePreGeometry in JobFolder.Ensure.cs owns Page, PageScale, PageOverlay, PageGroup, PageGroupPage, UiState, OpenTab, and OpenTabExpand. JobFolder.Create calls it.
+- RequireSchema creates only GeometryInstance, GeometryBag, GeometrySection, GeometryPoint, and GeometryEdgeFlag.
+- InsertPages does not call RequireSchema. A new job has those page tables before the first page insert.

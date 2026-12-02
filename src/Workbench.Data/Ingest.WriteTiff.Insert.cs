@@ -10,8 +10,6 @@ public static partial class Ingest
         try
         {
             using var connection = JobSqlite.Open(jobPath, SqliteOpenMode.ReadWriteCreate);
-            GeometryStore.RequireSchema(connection);
-
             using var transaction = connection.BeginTransaction();
             var sort = connection.ExecuteScalar<long>(
                 "SELECT COALESCE(MAX(SortOrder), 0) FROM Page",
