@@ -178,97 +178,39 @@ public partial class MoveJob : Window
 
         var openFolder = _openFolder;
         var moved = 0;
-        string? opened = null;
         foreach (var job in chosen)
         {
             var wasOpen = openFolder.Length > 0 && JobStore.PathsEqual(job.FolderPath, openFolder);
-            var dropped = false;
-            string folder;
-            try
+            var message = main.Session.Move(main, job.FolderPath, destination.Path);
+            openFolder = main.Session.Folder;
+            if (message is not null)
             {
-                folder = new JobStore().MoveTo(openFolder, job.FolderPath, destination.Path, main._jobHandle, () =>
-                {
-                    dropped = true;
-                    DropPageFiles(main);
-                    main._openFolder = "";
-                    main.ClearPagePane();
-                });
-            }
-            catch (Exception error)
-            {
-                var text = JobRefusal(job, error.Message, moved);
-                if (opened is not null)
-                    text = Reopen(main, opened, text, "");
-                else if (dropped)
-                    text = Reopen(main, job.FolderPath, text, JobStore.IsComplete(job.FolderPath) ? job.FolderPath : "");
-
                 LoadJobs();
-                Refusal.Text = text;
+                Refusal.Text = JobRefusal(job, message, moved);
                 return;
             }
 
             moved++;
-            if (wasOpen)
-                opened = folder;
-        }
+            if (!wasOpen)
+                continue;
 
-        if (opened is null)
-        {
-            DialogResult = true;
-            return;
-        }
-
-        var problem = Reopen(main, opened, "", "");
-        if (problem.Length == 0)
-        {
-            DialogResult = true;
-            return;
-        }
-
-        LoadJobs();
-        Refusal.Text = problem;
-    }
-
-    private string Reopen(Window window, string folder, string prefix, string holder)
-    {
-        var opened = false;
-        try
-        {
-            new AppPreference().Write(new Preference
+            try
             {
-                Key = AppPreference.LastJobKey,
-                Value = folder
-            });
-            OpenJob.OpenFolder(window, folder, holder, full =>
-            {
-                if (window is MainWindow main)
-                    main._openFolder = full;
-                opened = true;
-            });
-            return prefix;
-        }
-        catch (Exception error)
-        {
-            var text = Join(prefix, error.Message);
-            if (!opened && holder.Length == 0)
-            {
-                try
+                new AppPreference().Write(new Preference
                 {
-                    OpenJob.OpenFolder(window, folder, "", full =>
-                    {
-                        if (window is MainWindow main)
-                            main._openFolder = full;
-                    });
-                    return prefix;
-                }
-                catch (Exception openError)
-                {
-                    text = Join(text, openError.Message);
-                }
+                    Key = AppPreference.LastJobKey,
+                    Value = main.Session.Folder
+                });
             }
-
-            return text;
+            catch (Exception error)
+            {
+                LoadJobs();
+                Refusal.Text = error.Message;
+                return;
+            }
         }
+
+        DialogResult = true;
     }
 
     private void UpdateMove()
@@ -328,21 +270,5 @@ public partial class MoveJob : Window
         var who = job.Name.Length == 0 ? number : number + " " + job.Name;
         var count = moved.ToString(CultureInfo.InvariantCulture);
         return who + " was not moved. " + reason + " " + count + " moved.";
-    }
-
-    private static string Join(string left, string right)
-    {
-        if (left.Length == 0)
-            return right;
-
-        if (right.Length == 0)
-            return left;
-
-        return left + " " + right;
-    }
-
-    private static void DropPageFiles(MainWindow main)
-    {
-        main.Sheet.DropPageFiles();
     }
 }

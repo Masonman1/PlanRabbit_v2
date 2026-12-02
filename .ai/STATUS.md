@@ -1,4 +1,4 @@
-Last completed: Introduce an explicit JobSession state machine that owns the open-job lifetime. States are Closed, Opening, Open, Closing. Transitions are Open, Close, and CreateAndOpen. The session is the only code that opens or releases the job connection, sets the open folder, clears or fills overlay caches, or loads the page pane. New Job, Open Job, and startup reopen call the session. No dual path.
+Last completed: Make JobSession the only owner of SoftDelete, Restore, Move, and SaveProperties transitions. The four handlers become thin callers. No dual path: the old direct writes to _openFolder and the direct JobStore calls on the holder leave in this packet.
 Next allowed: wait for Jim
-Files: src/Workbench.Editor/Job/JobSession.cs, src/Workbench.Editor/MainWindow.xaml.cs, src/Workbench.Editor/Job/OpenJob.xaml.cs, src/Workbench.Editor/Job/JobFolder.Ops.cs, files.json, .ai/HANDOFF.md, .ai/STATUS.md
+Files: src/Workbench.Editor/Job/JobSession.cs, src/Workbench.Editor/Job/OpenJob.xaml.cs, src/Workbench.Editor/Job/MoveJob.xaml.cs, src/Workbench.Editor/Job/JobProperties.xaml.cs, files.json, .ai/HANDOFF.md, .ai/STATUS.md
 Deviation: none

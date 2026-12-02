@@ -58,17 +58,6 @@ public partial class OpenJob : Window
         }
     }
 
-    public static void OpenFolder(Window window, string path, string? openFolder, Action<string>? opened = null)
-    {
-        _ = openFolder;
-        if (window is not MainWindow main)
-            throw new InvalidOperationException("Open Job needs its owner window.");
-
-        var message = main.Session.Open(main, path, opened);
-        if (message is not null)
-            throw new InvalidOperationException(message);
-    }
-
     private void FilterChanged(object sender, SelectionChangedEventArgs e)
     {
         if (!_ready)
@@ -185,61 +174,27 @@ public partial class OpenJob : Window
         if (answer != MessageBoxResult.OK)
             return;
 
-        var folder = Path.GetFullPath(row.FolderPath);
-        var openFolder = _openFolder;
-        var wasOpen = openFolder.Length > 0 && JobStore.PathsEqual(folder, openFolder);
-        MainWindow? main = null;
-        Action? releaseOpen = null;
-        var dropped = false;
-        if (wasOpen)
+        if (Owner is not MainWindow main)
         {
-            if (Owner is not MainWindow owner)
-            {
-                Refusal.Text = "Open Job needs its owner window.";
-                return;
-            }
-
-            main = owner;
-            releaseOpen = () =>
-            {
-                dropped = true;
-                owner.Sheet.DropPageFiles();
-                owner._openFolder = "";
-                owner.ClearPagePane();
-            };
+            Refusal.Text = "Open Job needs its owner window.";
+            return;
         }
 
-        try
+        var folder = row.FolderPath;
+        var wasOpen = _openFolder.Length > 0 && JobStore.PathsEqual(folder, _openFolder);
+        var message = main.Session.SoftDelete(main, folder);
+        _openFolder = main.Session.Folder;
+        if (message is not null)
         {
-            new JobStore().SoftDelete(openFolder, folder, wasOpen ? main?._jobHandle : null, releaseOpen);
-        }
-        catch (Exception error)
-        {
-            if (dropped && main is not null)
-            {
-                try
-                {
-                    OpenFolder(main, folder, openFolder, full => main._openFolder = full);
-                }
-                catch (Exception openError)
-                {
-                    Refusal.Text = error.Message + " " + openError.Message;
-                    return;
-                }
-            }
-
-            Refusal.Text = error.Message;
+            Refusal.Text = message;
             return;
         }
 
         var note = "";
         if (wasOpen)
         {
-            _openFolder = "";
-            SheetView.ClearOverlayCaches();
             try
             {
-                LastPage.ClearShown(main, "");
                 ClearLastJob(folder);
             }
             catch (Exception error)
@@ -282,61 +237,27 @@ public partial class OpenJob : Window
         if (answer != MessageBoxResult.OK)
             return;
 
-        var folder = Path.GetFullPath(row.FolderPath);
-        var openFolder = _openFolder;
-        var wasOpen = openFolder.Length > 0 && JobStore.PathsEqual(folder, openFolder);
-        MainWindow? main = null;
-        Action? releaseOpen = null;
-        var dropped = false;
-        if (wasOpen)
+        if (Owner is not MainWindow main)
         {
-            if (Owner is not MainWindow owner)
-            {
-                Refusal.Text = "Open Job needs its owner window.";
-                return;
-            }
-
-            main = owner;
-            releaseOpen = () =>
-            {
-                dropped = true;
-                owner.Sheet.DropPageFiles();
-                owner._openFolder = "";
-                owner.ClearPagePane();
-            };
+            Refusal.Text = "Open Job needs its owner window.";
+            return;
         }
 
-        try
+        var folder = row.FolderPath;
+        var wasOpen = _openFolder.Length > 0 && JobStore.PathsEqual(folder, _openFolder);
+        var message = main.Session.Restore(main, folder);
+        _openFolder = main.Session.Folder;
+        if (message is not null)
         {
-            new JobStore().Restore(openFolder, null, folder, wasOpen ? main?._jobHandle : null, releaseOpen);
-        }
-        catch (Exception error)
-        {
-            if (dropped && main is not null)
-            {
-                try
-                {
-                    OpenFolder(main, folder, openFolder, full => main._openFolder = full);
-                }
-                catch (Exception openError)
-                {
-                    Refusal.Text = error.Message + " " + openError.Message;
-                    return;
-                }
-            }
-
-            Refusal.Text = error.Message;
+            Refusal.Text = message;
             return;
         }
 
         var note = "";
         if (wasOpen)
         {
-            _openFolder = "";
-            SheetView.ClearOverlayCaches();
             try
             {
-                LastPage.ClearShown(main, "");
                 ClearLastJob(folder);
             }
             catch (Exception error)

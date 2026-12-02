@@ -163,6 +163,206 @@ public sealed class JobSession
         }
     }
 
+    public string? SoftDelete(MainWindow window, string jobFolder)
+    {
+        if (window is null)
+            return "Open Job needs its owner window.";
+
+        if (_phase is State.Opening or State.Closing)
+            return "A job is already changing.";
+
+        string source;
+        try
+        {
+            source = Path.GetFullPath(jobFolder);
+        }
+        catch (Exception error)
+        {
+            return error.Message;
+        }
+
+        var priorPhase = _phase;
+        var priorFolder = _folder;
+        var deletingOpen = priorFolder.Length > 0 && JobStore.PathsEqual(source, priorFolder);
+        if (deletingOpen)
+            _phase = State.Closing;
+
+        try
+        {
+            new JobStore().SoftDelete(
+                priorFolder,
+                source,
+                deletingOpen ? _handle : null,
+                deletingOpen ? () => ReleaseShown(window) : null);
+        }
+        catch (Exception error)
+        {
+            if (!deletingOpen)
+                return error.Message;
+
+            return Restore(window, new JobStore(), priorPhase, priorFolder, error.Message);
+        }
+
+        if (!deletingOpen)
+            return null;
+
+        LeaveClosed(window);
+        return null;
+    }
+
+    public string? Restore(MainWindow window, string jobFolder)
+    {
+        if (window is null)
+            return "Open Job needs its owner window.";
+
+        if (_phase is State.Opening or State.Closing)
+            return "A job is already changing.";
+
+        string source;
+        try
+        {
+            source = Path.GetFullPath(jobFolder);
+        }
+        catch (Exception error)
+        {
+            return error.Message;
+        }
+
+        var priorPhase = _phase;
+        var priorFolder = _folder;
+        var restoringOpen = priorFolder.Length > 0 && JobStore.PathsEqual(source, priorFolder);
+        if (restoringOpen)
+            _phase = State.Closing;
+
+        try
+        {
+            new JobStore().Restore(
+                priorFolder,
+                null,
+                source,
+                restoringOpen ? _handle : null,
+                restoringOpen ? () => ReleaseShown(window) : null);
+        }
+        catch (Exception error)
+        {
+            if (!restoringOpen)
+                return error.Message;
+
+            return Restore(window, new JobStore(), priorPhase, priorFolder, error.Message);
+        }
+
+        if (!restoringOpen)
+            return null;
+
+        LeaveClosed(window);
+        return null;
+    }
+
+    public string? Move(MainWindow window, string jobFolder, string destinationStore)
+    {
+        if (window is null)
+            return "Move Job needs its owner window.";
+
+        if (_phase is State.Opening or State.Closing)
+            return "A job is already changing.";
+
+        string source;
+        try
+        {
+            source = Path.GetFullPath(jobFolder);
+        }
+        catch (Exception error)
+        {
+            return error.Message;
+        }
+
+        var priorPhase = _phase;
+        var priorFolder = _folder;
+        var movingOpen = priorFolder.Length > 0 && JobStore.PathsEqual(source, priorFolder);
+        if (movingOpen)
+            _phase = State.Closing;
+
+        string target;
+        try
+        {
+            target = new JobStore().MoveTo(
+                priorFolder,
+                source,
+                destinationStore,
+                _handle,
+                () => ReleaseShown(window));
+        }
+        catch (Exception error)
+        {
+            if (!movingOpen)
+                return error.Message;
+
+            return Restore(window, new JobStore(), priorPhase, priorFolder, error.Message);
+        }
+
+        if (!movingOpen)
+            return null;
+
+        _phase = State.Closed;
+        _folder = "";
+        return Open(window, target, null);
+    }
+
+    public string? SaveProperties(MainWindow window, long number, string name, string description)
+    {
+        if (window is null)
+            return "Job Properties needs its owner window.";
+
+        if (_phase is State.Opening or State.Closing)
+            return "A job is already changing.";
+
+        if (_phase != State.Open || _folder.Length == 0)
+            return "A job is not open.";
+
+        var priorPhase = _phase;
+        var priorFolder = _folder;
+        _phase = State.Closing;
+        var released = false;
+        string folder;
+        try
+        {
+            using var held = JobSqlite.Open(priorFolder, SqliteOpenMode.ReadWrite);
+            folder = new JobStore().SaveProperties(
+                priorFolder,
+                held,
+                number,
+                name,
+                description,
+                _handle,
+                () =>
+                {
+                    released = true;
+                    _folder = "";
+                    window.ClearPagePane();
+                });
+        }
+        catch (Exception error)
+        {
+            if (!released)
+            {
+                _phase = priorPhase;
+                return error.Message;
+            }
+
+            return Restore(window, new JobStore(), priorPhase, priorFolder, error.Message);
+        }
+
+        if (!JobStore.PathsEqual(folder, priorFolder))
+        {
+            _phase = State.Closed;
+            _folder = "";
+        }
+        else
+            _phase = priorPhase;
+
+        return Open(window, folder, null);
+    }
+
     private string? Restore(
         MainWindow window,
         JobStore store,
@@ -232,6 +432,29 @@ public sealed class JobSession
         }
 
         LastPage.Show(window, header.Number, header.Name, shown);
+    }
+
+    private void ReleaseShown(MainWindow window)
+    {
+        window.Sheet.DropPageFiles();
+        _folder = "";
+        window.ClearPagePane();
+    }
+
+    private void LeaveClosed(MainWindow window)
+    {
+        try
+        {
+            _folder = "";
+            LastPage.ClearShown(window, "");
+            SheetView.ClearOverlayCaches();
+        }
+        catch (Exception)
+        {
+        }
+
+        _folder = "";
+        _phase = State.Closed;
     }
 
     private static void ClearUi(MainWindow window)

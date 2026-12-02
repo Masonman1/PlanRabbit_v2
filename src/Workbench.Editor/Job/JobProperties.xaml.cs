@@ -59,73 +59,27 @@ public partial class JobProperties : Window
             return;
         }
 
-        var openFolder = _openFolder;
-        var holder = openFolder;
-        string folder;
-        var released = false;
-        try
+        var message = main.Session.SaveProperties(main, number, name, DescriptionBox.Text ?? "");
+        if (message is not null)
         {
-            if (openFolder.Length == 0)
-                throw new InvalidOperationException("A job is not open.");
-
-            using var held = JobSqlite.Open(openFolder, SqliteOpenMode.ReadWrite);
-            folder = new JobStore().SaveProperties(openFolder, held, number, name, DescriptionBox.Text ?? "", main._jobHandle, () =>
-            {
-                released = true;
-                main._openFolder = "";
-                main.ClearPagePane();
-            });
-            if (!JobStore.PathsEqual(folder, openFolder))
-                holder = "";
-        }
-        catch (Exception error)
-        {
-            Refusal.Text = error.Message;
-            if (released)
-            {
-                main._openFolder = openFolder;
-                try
-                {
-                    main.LoadPagePane();
-                }
-                catch (Exception openError)
-                {
-                    Refusal.Text = error.Message + " " + openError.Message;
-                }
-            }
-
+            Refusal.Text = message;
             return;
         }
 
-        var opened = false;
         try
         {
             new AppPreference().Write(new Preference
             {
                 Key = AppPreference.LastJobKey,
-                Value = folder
+                Value = main.Session.Folder
             });
-            OpenJob.OpenFolder(main, folder, openFolder, full =>
-            {
-                main._openFolder = full;
-                opened = true;
-            });
-            DialogResult = true;
         }
         catch (Exception error)
         {
             Refusal.Text = error.Message;
-            if (!opened && holder.Length == 0)
-            {
-                try
-                {
-                    OpenJob.OpenFolder(main, folder, openFolder, full => main._openFolder = full);
-                }
-                catch (Exception openError)
-                {
-                    Refusal.Text = error.Message + " " + openError.Message;
-                }
-            }
+            return;
         }
+
+        DialogResult = true;
     }
 }
