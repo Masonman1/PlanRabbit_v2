@@ -54,7 +54,7 @@ public partial class IngestProgress : Window
         catch (Exception)
         {
             if (_deleteNewFolder)
-                MainWindow.DeleteNewFolder(_folder);
+                MainWindow.FailNewJob(_folder);
 
             Finish(true);
         }
@@ -75,7 +75,7 @@ public partial class IngestProgress : Window
             {
                 failed = true;
                 if (_deleteNewFolder)
-                    MainWindow.DeleteNewFolder(_folder);
+                    MainWindow.FailNewJob(_folder);
             }
 
             try

@@ -31,7 +31,15 @@ public partial class MainWindow
         }
     }
 
-    internal static void DeleteNewFolder(string folder)
+    internal static void FailNewJob(string folder)
+    {
+        if (string.IsNullOrWhiteSpace(folder))
+            return;
+
+        DeleteNewFolder(folder);
+    }
+
+    private static void DeleteNewFolder(string folder)
     {
         for (var attempt = 0; attempt < 5; attempt++)
         {

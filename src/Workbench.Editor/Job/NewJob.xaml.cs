@@ -131,7 +131,7 @@ public partial class NewJob : Window
         catch (Exception)
         {
             if (blank && created is not null)
-                MainWindow.DeleteNewFolder(created);
+                MainWindow.FailNewJob(created);
 
             throw;
         }

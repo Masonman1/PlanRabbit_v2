@@ -1,8 +1,8 @@
 {
   "summary": {
-    "generated": "2026-12-02T05:51:06Z",
+    "generated": "2026-12-02T07:16:15Z",
     "totalFiles": 310,
-    "totalLines": 41493,
+    "totalLines": 41501,
     "concernsOver1": [],
     "largeFiles": [
       "src/Workbench.Editor/Properties/FormFields.Chrome.cs (977)",
@@ -1000,7 +1000,7 @@
     {
       "path": "src/Workbench.Editor/Job/IngestProgress.xaml.cs",
       "lines": 287,
-      "size": 6931,
+      "size": 6921,
       "owns": "Ingest progress",
       "job": "",
       "concerns": 1,
@@ -1008,8 +1008,8 @@
     },
     {
       "path": "src/Workbench.Editor/Job/JobFolder.Ops.cs",
-      "lines": 55,
-      "size": 1464,
+      "lines": 63,
+      "size": 1628,
       "owns": "Job",
       "job": "A failed new folder is deleted.",
       "concerns": 1,
@@ -1036,7 +1036,7 @@
     {
       "path": "src/Workbench.Editor/Job/JobSession.cs",
       "lines": 471,
-      "size": 11983,
+      "size": 11978,
       "owns": "Job session",
       "job": "",
       "concerns": 1,
@@ -1108,7 +1108,7 @@
     {
       "path": "src/Workbench.Editor/Job/NewJob.xaml.cs",
       "lines": 178,
-      "size": 4787,
+      "size": 4782,
       "owns": "New job",
       "job": "",
       "concerns": 1,

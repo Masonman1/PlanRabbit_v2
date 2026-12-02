@@ -1,4 +1,4 @@
-Last completed: A new job opens without throwing when GeometryInstancePage does not exist and when a page file is missing. Missing table is treated as empty (per SCHEMA.md). Missing page file is skipped, not thrown from an event handler.
+Last completed: Single owner for failed-new-job folder cleanup
 Next allowed: wait for Jim
-Files: src/Workbench.Data/PageStore.Delete.cs, src/Workbench.Data/GeometryStore.Visibility.cs, src/Workbench.Editor/Page/PageFitPan.cs, files.json, .ai/HANDOFF.md, .ai/STATUS.md
+Files: src/Workbench.Editor/Job/JobFolder.Ops.cs, src/Workbench.Editor/Job/NewJob.xaml.cs, src/Workbench.Editor/Job/IngestProgress.xaml.cs, src/Workbench.Editor/Job/JobSession.cs, files.json, .ai/HANDOFF.md, .ai/STATUS.md
 Deviation: none

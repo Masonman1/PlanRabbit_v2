@@ -1,7 +1,7 @@
-Success: A new job opens without throwing when GeometryInstancePage does not exist and when a page file is missing. Missing table is treated as empty (per SCHEMA.md). Missing page file is skipped, not thrown from an event handler.
-Files: src/Workbench.Data/PageStore.Delete.cs, src/Workbench.Data/GeometryStore.Visibility.cs, src/Workbench.Editor/Page/PageFitPan.cs, files.json, .ai/HANDOFF.md, .ai/STATUS.md
+Success: Single owner for failed-new-job folder cleanup
+Files: src/Workbench.Editor/Job/JobFolder.Ops.cs, src/Workbench.Editor/Job/NewJob.xaml.cs, src/Workbench.Editor/Job/IngestProgress.xaml.cs, src/Workbench.Editor/Job/JobSession.cs, files.json, .ai/HANDOFF.md, .ai/STATUS.md
 Deviation: none
 Notes for next session:
-- ReadPageVisible returns an empty list when GeometryInstancePage is absent. Writes still create that table through EnsureInstancePage.
-- DeleteFor skips GeometryInstancePage when the table is absent and still removes the page. A present table is still deleted.
-- OpenShownPage, called from Loaded and Activated, returns when the page path is empty or the file is not on disk.
+- FailNewJob in JobFolder.Ops.cs is the only caller of the private 5-try DeleteNewFolder loop.
+- AcceptClick still deletes only a blank-page partial folder, then rethrows so New Job shows the error.
+- IngestProgress calls FailNewJob only when deleteNewFolder is true. CreateAndOpen still skips delete while Opening or Closing, and when the folder is the session folder.

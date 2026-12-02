@@ -69,7 +69,7 @@ public sealed class JobSession
             return message;
 
         if (!string.IsNullOrWhiteSpace(folder) && !JobStore.PathsEqual(folder, _folder))
-            MainWindow.DeleteNewFolder(folder);
+            MainWindow.FailNewJob(folder);
 
         return message;
     }
