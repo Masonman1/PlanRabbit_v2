@@ -1,4 +1,4 @@
-Last completed: Remove the ingest timings instrumentation and the discarded parameters left by the optimization packets. File boundaries stay as they are.
+Last completed: Early-exit detection of mismatched bookmark destinations. On a constant non-zero offset or clear mismatch, switch the whole document to page-identity naming from /PageLabels. Always emit every page. Common safe-bookmark path stays unchanged (zero extra cost). Sequential sheet writes stay.
 Next allowed: wait for Jim
-Files: src/Workbench.Data/Ingest.WriteTiff.Raster.cs, src/Workbench.Data/Ingest.TiffEncode.cs, src/Workbench.Data/Ingest.RasterChild.cs, src/Workbench.Data/Ingest.WriteTiff.Palette.cs, src/Workbench.Data/Ingest.BlankPage.cs, src/Workbench.Raster/Program.cs, files.json, .ai/HANDOFF.md, .ai/STATUS.md
+Files: src/Workbench.Data/Ingest.SplitBookmarks.cs, files.json, .ai/HANDOFF.md, .ai/STATUS.md
 Deviation: none

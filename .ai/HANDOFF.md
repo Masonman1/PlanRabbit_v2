@@ -1,7 +1,7 @@
-Success: Remove the ingest timings instrumentation and the discarded parameters left by the optimization packets. File boundaries stay as they are.
-Files: src/Workbench.Data/Ingest.WriteTiff.Raster.cs, src/Workbench.Data/Ingest.TiffEncode.cs, src/Workbench.Data/Ingest.RasterChild.cs, src/Workbench.Data/Ingest.WriteTiff.Palette.cs, src/Workbench.Data/Ingest.BlankPage.cs, src/Workbench.Raster/Program.cs, files.json, .ai/HANDOFF.md, .ai/STATUS.md
+Success: Early-exit detection of mismatched bookmark destinations. On a constant non-zero offset or clear mismatch, switch the whole document to page-identity naming from /PageLabels. Always emit every page. Common safe-bookmark path stays unchanged (zero extra cost). Sequential sheet writes stay.
+Files: src/Workbench.Data/Ingest.SplitBookmarks.cs, files.json, .ai/HANDOFF.md, .ai/STATUS.md
 Deviation: none
 Notes for next session:
-- WritePage returns the photometric string. SaveTiff and SavePaletteTiff return void. ChoosePhotometric takes only the quantizer out parameter. ExecuteRaster takes no arguments, and Program.Main calls that signature.
-- The request line stays seven fields. The result file is the photometric string, then done. pages/timings.txt is not written.
-- The parallel row pack, WuQuantizer, DefaultPixelSamplingStrategy, the sidecar phase, and the dialog elapsed seconds are unchanged. A two-page ingest finished as "job complete - no errors (1.7 s)". Each sidecar was 768 palette bytes plus 600 by 600 indices.
+- The check samples the first three kept bookmarks in outline order. No /PageLabels, or destination labels that match those bookmarks, keeps bookmark ranges and does not build a label for every page. Two agreeing non-zero offsets, conflicting offsets, or one kept bookmark at a non-zero offset names every page from /PageLabels and stops the outline walk.
+- A page with no label is named from the source stem plus _p and a 1-based index padded to three digits. NextSheetPath still suffixes a duplicate sheet PDF. The fed title stays unsuffixed.
+- Sheet writes stay one sequential loop. Page label reading stays in Ingest.SplitBookmarks.cs.
