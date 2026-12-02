@@ -158,7 +158,7 @@ public partial class MainWindow : Window
             return;
 
         if (dialog.Pdfs.Count == 0)
-            LoadPagePane();
+            Session.ShowPage(this);
         else
         {
             var progress = new IngestProgress(dialog.Folder, dialog.Pdfs)
@@ -167,7 +167,7 @@ public partial class MainWindow : Window
             };
             progress.ShowDialog();
             if (progress.Outcome.Value == IngestOutcome.Kind.Success)
-                LoadPagePane();
+                Session.ShowPage(this);
             else if (progress.Outcome.Value == IngestOutcome.Kind.Failure)
                 MessageBox.Show(this, progress.Outcome.Message, "Add Pages", MessageBoxButton.OK, MessageBoxImage.Warning);
         }

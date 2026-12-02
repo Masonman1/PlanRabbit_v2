@@ -329,6 +329,55 @@ public sealed class JobSession
         return Open(window, folder, null);
     }
 
+    public void ShowPage(MainWindow window)
+    {
+        if (window is null)
+            return;
+
+        window.LoadPagePane();
+    }
+
+    public string? ShowPage(MainWindow window, string keptPageId)
+    {
+        if (window is null)
+            return null;
+
+        if (_folder.Length == 0)
+        {
+            LastPage.ClearShown(window, "");
+            return null;
+        }
+
+        try
+        {
+            JobRecord header;
+            var remains = false;
+            using (var held = JobSqlite.Open(_folder, SqliteOpenMode.ReadOnly))
+            {
+                header = new JobStore().ReadHeader(_folder, held);
+                remains = PageRemains(keptPageId, held);
+            }
+
+            if (remains)
+            {
+                window.Title = LastPage.Title(header.Number, header.Name);
+                LastPage.SetShown(window, keptPageId);
+                window.LoadPagePane(keptPageId);
+                return null;
+            }
+
+            var pageId = Show(window, new JobStore(), _folder);
+            if (string.IsNullOrEmpty(pageId))
+                window.ClearShownPage();
+
+            return null;
+        }
+        catch (Exception error)
+        {
+            return error.Message;
+        }
+    }
+
     private string? Restore(
         MainWindow window,
         JobStore store,
@@ -382,7 +431,7 @@ public sealed class JobSession
         }
     }
 
-    private static void Show(MainWindow window, JobStore store, string full)
+    private static string Show(MainWindow window, JobStore store, string full)
     {
         JobRecord header;
         string shown;
@@ -398,6 +447,21 @@ public sealed class JobSession
         }
 
         LastPage.Show(window, header.Number, header.Name, shown);
+        return shown;
+    }
+
+    private static bool PageRemains(string pageId, SqliteConnection held)
+    {
+        if (string.IsNullOrEmpty(pageId))
+            return false;
+
+        foreach (var id in new JobStore().PageIds(held))
+        {
+            if (id == pageId)
+                return true;
+        }
+
+        return false;
     }
 
     private void CloseConnection(MainWindow window)

@@ -1,6 +1,5 @@
 using System.IO;
 using System.Windows;
-using Microsoft.Data.Sqlite;
 using Workbench.Data;
 
 namespace Workbench.Editor;
@@ -48,7 +47,7 @@ public static class DeletePage
                 MessageBoxImage.Warning);
         }
 
-        ShowCurrent(window, kept, open);
+        ShowCurrent(window, kept);
     }
 
     private static MainWindow? Host()
@@ -146,64 +145,27 @@ public static class DeletePage
         return null;
     }
 
-    private static void ShowCurrent(Window window, string keptPageId, string folder)
+    private static void ShowCurrent(Window window, string keptPageId)
     {
-        if (!OpenJob.IsOpen(folder))
-        {
-            LastPage.ClearShown(window, "");
+        if (window is not MainWindow main)
             return;
-        }
 
-        try
-        {
-            using var held = JobSqlite.Open(folder, SqliteOpenMode.ReadOnly);
-            var header = new JobStore().ReadHeader(folder, held);
-            if (PageRemains(keptPageId, folder) && window is MainWindow main)
-            {
-                window.Title = LastPage.Title(header.Number, header.Name);
-                LastPage.SetShown(window, keptPageId);
-                main.LoadPagePane(keptPageId);
-                return;
-            }
+        var message = main.Session.ShowPage(main, keptPageId);
+        if (message is null)
+            return;
 
-            var pageId = LastPage.ShownPage(folder, null);
-            LastPage.Show(window, header.Number, header.Name, pageId);
-            if (string.IsNullOrEmpty(pageId) && window is MainWindow host)
-                host.ClearShownPage();
-        }
-        catch (Exception error)
-        {
-            MessageBox.Show(
-                window,
-                error.Message,
-                "Delete Page",
-                MessageBoxButton.OK,
-                MessageBoxImage.Warning);
-        }
+        MessageBox.Show(
+            window,
+            message,
+            "Delete Page",
+            MessageBoxButton.OK,
+            MessageBoxImage.Warning);
     }
 
     private static string CurrentPage(Window? window, string folder)
     {
         var pageId = window is MainWindow main ? main.ShownTabPageId() : "";
         return LastPage.ShownPage(folder, pageId);
-    }
-
-    private static bool PageRemains(string pageId, string folder)
-    {
-        if (string.IsNullOrEmpty(pageId))
-            return false;
-
-        if (folder.Length == 0)
-            throw new InvalidOperationException("A job is not open.");
-
-        using var held = JobSqlite.Open(folder, SqliteOpenMode.ReadOnly);
-        foreach (var id in new JobStore().PageIds(held))
-        {
-            if (id == pageId)
-                return true;
-        }
-
-        return false;
     }
 
     private static void RemoveTiffUnderPages(string jobFolder, string filePath)

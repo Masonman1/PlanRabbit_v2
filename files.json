@@ -1,8 +1,8 @@
 {
   "summary": {
-    "generated": "2026-12-02T17:06:13Z",
+    "generated": "2026-12-02T17:42:37Z",
     "totalFiles": 310,
-    "totalLines": 41408,
+    "totalLines": 41434,
     "concernsOver1": [],
     "largeFiles": [
       "src/Workbench.Editor/Properties/FormFields.Chrome.cs (977)",
@@ -1035,8 +1035,8 @@
     },
     {
       "path": "src/Workbench.Editor/Job/JobSession.cs",
-      "lines": 438,
-      "size": 11188,
+      "lines": 502,
+      "size": 12774,
       "owns": "Job session",
       "job": "",
       "concerns": 1,
@@ -1567,7 +1567,7 @@
     {
       "path": "src/Workbench.Editor/MainWindow.xaml.cs",
       "lines": 223,
-      "size": 6590,
+      "size": 6606,
       "owns": "Editor window commands",
       "job": "",
       "concerns": 1,
@@ -1584,8 +1584,8 @@
     },
     {
       "path": "src/Workbench.Editor/Page/DeletePage.cs",
-      "lines": 253,
-      "size": 7239,
+      "lines": 215,
+      "size": 5948,
       "owns": "Page",
       "job": "Delete Page removes the page row its sections and a last-section instance bag; TIFF deleted only on confirm and only under pages",
       "concerns": 1,
