@@ -1,4 +1,4 @@
-Last completed: Make JobSession the only owner of SoftDelete, Restore, Move, and SaveProperties transitions. The four handlers become thin callers. No dual path: the old direct writes to _openFolder and the direct JobStore calls on the holder leave in this packet.
+Last completed: Catch exceptions from New Job dialog construction and ShowDialog so a second New shows a message instead of terminating the process.
 Next allowed: wait for Jim
-Files: src/Workbench.Editor/Job/JobSession.cs, src/Workbench.Editor/Job/OpenJob.xaml.cs, src/Workbench.Editor/Job/MoveJob.xaml.cs, src/Workbench.Editor/Job/JobProperties.xaml.cs, files.json, .ai/HANDOFF.md, .ai/STATUS.md
+Files: src/Workbench.Editor/MainWindow.xaml.cs, files.json, .ai/HANDOFF.md, .ai/STATUS.md
 Deviation: none

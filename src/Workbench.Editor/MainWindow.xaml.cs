@@ -76,12 +76,21 @@ public partial class MainWindow : Window
 
     private void NewJobClick(object sender, RoutedEventArgs e)
     {
-        var dialog = new NewJob
+        NewJob dialog;
+        try
         {
-            Owner = this
-        };
-        if (dialog.ShowDialog() != true)
+            dialog = new NewJob
+            {
+                Owner = this
+            };
+            if (dialog.ShowDialog() != true)
+                return;
+        }
+        catch (Exception error)
+        {
+            MessageBox.Show(this, error.Message, "New Job", MessageBoxButton.OK, MessageBoxImage.Warning);
             return;
+        }
 
         if (dialog.Pdfs.Count == 0)
             OpenNewJob(dialog.Folder, dialog.StorePath);
