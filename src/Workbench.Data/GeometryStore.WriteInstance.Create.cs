@@ -11,6 +11,7 @@ public partial class GeometryStore
             return;
 
         using var connection = Open();
+        RequireSchema(connection);
         using var transaction = connection.BeginTransaction();
         EnsureInstancePage(connection, transaction);
 

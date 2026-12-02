@@ -1,4 +1,4 @@
-Last completed: Page show and clear go through JobSession; no direct LastPage.Show / ClearShown / LoadPagePane outside the session
+Last completed: Geometry schema is created only on the first geometry write
 Next allowed: wait for Jim
-Files: src/Workbench.Editor/Job/JobSession.cs, src/Workbench.Editor/Page/DeletePage.cs, src/Workbench.Editor/MainWindow.xaml.cs, files.json, .ai/HANDOFF.md, .ai/STATUS.md
+Files: src/Workbench.Data/GeometryStore.Open.cs, src/Workbench.Data/GeometryStore.WriteInstance.Create.cs, src/Workbench.Data/GeometryStore.WriteSection.cs, src/Workbench.Data/GeometryStore.WriteInstance.Bag.cs, src/Workbench.Data/GeometryStore.LoadJob.cs, src/Workbench.Data/GeometryStore.LoadPage.cs, src/Workbench.Data/GeometryStore.ReadSection.cs, src/Workbench.Data/GeometryStore.DeleteSection.cs, src/Workbench.Data/GeometryStore.Visibility.cs, src/Workbench.Data/PageStore.Delete.cs, files.json, .ai/HANDOFF.md, .ai/STATUS.md
 Deviation: none

@@ -1,8 +1,8 @@
 {
   "summary": {
-    "generated": "2026-12-02T17:42:37Z",
+    "generated": "2026-12-02T18:51:22Z",
     "totalFiles": 310,
-    "totalLines": 41434,
+    "totalLines": 41509,
     "concernsOver1": [],
     "largeFiles": [
       "src/Workbench.Editor/Properties/FormFields.Chrome.cs (977)",
@@ -189,8 +189,8 @@
     },
     {
       "path": "src/Workbench.Data/GeometryStore.DeleteSection.cs",
-      "lines": 191,
-      "size": 6227,
+      "lines": 226,
+      "size": 7461,
       "owns": "GeometrySection",
       "job": "Delete one section; delete the instance and bag if it was the last section",
       "concerns": 1,
@@ -216,8 +216,8 @@
     },
     {
       "path": "src/Workbench.Data/GeometryStore.LoadJob.cs",
-      "lines": 44,
-      "size": 1172,
+      "lines": 51,
+      "size": 1441,
       "owns": "GeometryInstance",
       "job": "Load every instance and its sections for the job",
       "concerns": 1,
@@ -225,8 +225,8 @@
     },
     {
       "path": "src/Workbench.Data/GeometryStore.LoadPage.cs",
-      "lines": 28,
-      "size": 681,
+      "lines": 31,
+      "size": 797,
       "owns": "GeometrySection",
       "job": "Load all sections for one page id",
       "concerns": 1,
@@ -234,8 +234,8 @@
     },
     {
       "path": "src/Workbench.Data/GeometryStore.Open.cs",
-      "lines": 18,
-      "size": 448,
+      "lines": 16,
+      "size": 376,
       "owns": "Geometry store open",
       "job": "",
       "concerns": 1,
@@ -243,8 +243,8 @@
     },
     {
       "path": "src/Workbench.Data/GeometryStore.ReadSection.cs",
-      "lines": 51,
-      "size": 1396,
+      "lines": 57,
+      "size": 1607,
       "owns": "Read section",
       "job": "",
       "concerns": 1,
@@ -252,8 +252,8 @@
     },
     {
       "path": "src/Workbench.Data/GeometryStore.Visibility.cs",
-      "lines": 138,
-      "size": 4655,
+      "lines": 149,
+      "size": 5060,
       "owns": "GeometryInstancePage visibility",
       "job": "",
       "concerns": 1,
@@ -261,8 +261,8 @@
     },
     {
       "path": "src/Workbench.Data/GeometryStore.WriteInstance.Bag.cs",
-      "lines": 290,
-      "size": 8945,
+      "lines": 297,
+      "size": 9161,
       "owns": "Bag read, write, and order",
       "job": "",
       "concerns": 1,
@@ -270,8 +270,8 @@
     },
     {
       "path": "src/Workbench.Data/GeometryStore.WriteInstance.Create.cs",
-      "lines": 80,
-      "size": 2666,
+      "lines": 81,
+      "size": 2701,
       "owns": "Instance create",
       "job": "",
       "concerns": 1,
@@ -288,8 +288,8 @@
     },
     {
       "path": "src/Workbench.Data/GeometryStore.WriteSection.cs",
-      "lines": 71,
-      "size": 2113,
+      "lines": 72,
+      "size": 2148,
       "owns": "GeometrySection",
       "job": "Write one finished section and create the instance plus bag if this is the first section",
       "concerns": 1,
@@ -540,8 +540,8 @@
     },
     {
       "path": "src/Workbench.Data/PageStore.Delete.cs",
-      "lines": 227,
-      "size": 7822,
+      "lines": 233,
+      "size": 8198,
       "owns": "Delete page",
       "job": "",
       "concerns": 1,

@@ -8,6 +8,7 @@ public partial class GeometryStore
     public void WriteSection(GeometryInstance instance, GeometrySection section, double? pageScale)
     {
         using var connection = Open();
+        RequireSchema(connection);
         using var transaction = connection.BeginTransaction();
 
         var length = pageScale is double feetPerPaperInch

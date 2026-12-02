@@ -8,9 +8,13 @@ public partial class GeometryStore
     public IReadOnlyList<GeometryInstance> LoadJob()
     {
         using var connection = Open();
+        if (!JobSqlite.TableExists(connection, "GeometryInstance"))
+            return new List<GeometryInstance>();
+
         var rows = connection.Query<InstanceRow>(
             "SELECT Id, ToolId, Type FROM GeometryInstance ORDER BY Id");
 
+        var sections = JobSqlite.TableExists(connection, "GeometrySection");
         var instances = new List<GeometryInstance>();
         foreach (var row in rows)
         {
@@ -21,11 +25,14 @@ public partial class GeometryStore
                 Type = row.Type
             };
 
-            var sectionIds = connection.Query<long>(
-                "SELECT Id FROM GeometrySection WHERE InstanceId = @Id ORDER BY Id",
-                new { row.Id });
-            foreach (var sectionId in sectionIds)
-                instance.Sections.Add(ReadSection(connection, sectionId));
+            if (sections)
+            {
+                var sectionIds = connection.Query<long>(
+                    "SELECT Id FROM GeometrySection WHERE InstanceId = @Id ORDER BY Id",
+                    new { row.Id });
+                foreach (var sectionId in sectionIds)
+                    instance.Sections.Add(ReadSection(connection, sectionId));
+            }
 
             instances.Add(instance);
         }

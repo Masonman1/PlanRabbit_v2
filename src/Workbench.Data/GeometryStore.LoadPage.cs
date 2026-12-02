@@ -15,6 +15,9 @@ public partial class GeometryStore
     public IReadOnlyList<GeometrySection> LoadPage(string pageId)
     {
         using var connection = Open();
+        if (!JobSqlite.TableExists(connection, "GeometrySection"))
+            return new List<GeometrySection>();
+
         var ids = connection.Query<long>(
             "SELECT Id FROM GeometrySection WHERE PageId = @pageId ORDER BY Id",
             new { pageId });

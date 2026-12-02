@@ -12,6 +12,9 @@ public partial class GeometryStore
             return records;
 
         using var connection = Open();
+        if (!JobSqlite.TableExists(connection, "GeometryBag"))
+            return records;
+
         var rows = connection.Query<BagStored>(
             """
             SELECT Label,
@@ -81,6 +84,9 @@ public partial class GeometryStore
             return null;
 
         using var connection = Open();
+        if (!JobSqlite.TableExists(connection, "GeometryBag"))
+            return null;
+
         var row = connection.QuerySingleOrDefault<BagStored>(
             """
             SELECT Label,
@@ -208,6 +214,7 @@ public partial class GeometryStore
             return;
 
         using var connection = Open();
+        RequireSchema(connection);
         using var transaction = connection.BeginTransaction();
         foreach (var entry in values)
         {

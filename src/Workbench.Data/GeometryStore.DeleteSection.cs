@@ -9,6 +9,11 @@ public partial class GeometryStore
     public void DeleteSection(string instanceId, GeometrySection section)
     {
         using var connection = Open();
+        if (!JobSqlite.TableExists(connection, "GeometrySection")
+            || !JobSqlite.TableExists(connection, "GeometryPoint")
+            || !JobSqlite.TableExists(connection, "GeometryEdgeFlag"))
+            return;
+
         using var transaction = connection.BeginTransaction();
 
         var rows = connection.Query<StoredSectionRow>(
@@ -41,14 +46,21 @@ public partial class GeometryStore
             transaction);
         if (remaining == 0)
         {
-            connection.Execute(
-                "DELETE FROM GeometryBag WHERE InstanceId = @instanceId",
-                new { instanceId },
-                transaction);
-            connection.Execute(
-                "DELETE FROM GeometryInstance WHERE Id = @instanceId",
-                new { instanceId },
-                transaction);
+            if (JobSqlite.TableExists(connection, transaction, "GeometryBag"))
+            {
+                connection.Execute(
+                    "DELETE FROM GeometryBag WHERE InstanceId = @instanceId",
+                    new { instanceId },
+                    transaction);
+            }
+
+            if (JobSqlite.TableExists(connection, transaction, "GeometryInstance"))
+            {
+                connection.Execute(
+                    "DELETE FROM GeometryInstance WHERE Id = @instanceId",
+                    new { instanceId },
+                    transaction);
+            }
         }
 
         transaction.Commit();
@@ -60,6 +72,9 @@ public partial class GeometryStore
             throw new ArgumentException("A section page is required.");
 
         using var connection = Open();
+        if (!JobSqlite.TableExists(connection, "GeometrySection"))
+            return;
+
         using var transaction = connection.BeginTransaction();
         var ids = connection.Query<long>(
             "SELECT Id FROM GeometrySection WHERE InstanceId = @instanceId AND PageId = @pageId",
@@ -77,6 +92,9 @@ public partial class GeometryStore
             throw new ArgumentException("An instance is required.");
 
         using var connection = Open();
+        if (!JobSqlite.TableExists(connection, "GeometryInstance"))
+            return;
+
         using var transaction = connection.BeginTransaction();
         var stored = connection.ExecuteScalar<long>(
             "SELECT COUNT(*) FROM GeometryInstance WHERE Id = @instanceId",
@@ -86,17 +104,23 @@ public partial class GeometryStore
             throw new InvalidOperationException("Instance is not stored.");
 
         EnsureInstancePage(connection, transaction);
-        var ids = connection.Query<long>(
-            "SELECT Id FROM GeometrySection WHERE InstanceId = @instanceId",
-            new { instanceId },
-            transaction).AsList();
-        foreach (var sectionId in ids)
-            DeleteSectionRows(connection, transaction, sectionId);
+        if (JobSqlite.TableExists(connection, transaction, "GeometrySection"))
+        {
+            var ids = connection.Query<long>(
+                "SELECT Id FROM GeometrySection WHERE InstanceId = @instanceId",
+                new { instanceId },
+                transaction).AsList();
+            foreach (var sectionId in ids)
+                DeleteSectionRows(connection, transaction, sectionId);
+        }
 
-        connection.Execute(
-            "DELETE FROM GeometryBag WHERE InstanceId = @instanceId",
-            new { instanceId },
-            transaction);
+        if (JobSqlite.TableExists(connection, transaction, "GeometryBag"))
+        {
+            connection.Execute(
+                "DELETE FROM GeometryBag WHERE InstanceId = @instanceId",
+                new { instanceId },
+                transaction);
+        }
         connection.Execute(
             "DELETE FROM GeometryInstancePage WHERE InstanceId = @instanceId",
             new { instanceId },
@@ -113,18 +137,29 @@ public partial class GeometryStore
         SqliteTransaction transaction,
         long sectionId)
     {
-        connection.Execute(
-            "DELETE FROM GeometryPoint WHERE SectionId = @sectionId",
-            new { sectionId },
-            transaction);
-        connection.Execute(
-            "DELETE FROM GeometryEdgeFlag WHERE SectionId = @sectionId",
-            new { sectionId },
-            transaction);
-        connection.Execute(
-            "DELETE FROM GeometrySection WHERE Id = @sectionId",
-            new { sectionId },
-            transaction);
+        if (JobSqlite.TableExists(connection, transaction, "GeometryPoint"))
+        {
+            connection.Execute(
+                "DELETE FROM GeometryPoint WHERE SectionId = @sectionId",
+                new { sectionId },
+                transaction);
+        }
+
+        if (JobSqlite.TableExists(connection, transaction, "GeometryEdgeFlag"))
+        {
+            connection.Execute(
+                "DELETE FROM GeometryEdgeFlag WHERE SectionId = @sectionId",
+                new { sectionId },
+                transaction);
+        }
+
+        if (JobSqlite.TableExists(connection, transaction, "GeometrySection"))
+        {
+            connection.Execute(
+                "DELETE FROM GeometrySection WHERE Id = @sectionId",
+                new { sectionId },
+                transaction);
+        }
     }
 
     private static bool SamePoints(

@@ -11,6 +11,9 @@ public partial class GeometryStore
             throw new InvalidOperationException("Instance is not stored.");
 
         using var connection = Open();
+        if (!JobSqlite.TableExists(connection, "GeometryInstance"))
+            return;
+
         using var transaction = connection.BeginTransaction();
         EnsureInstancePage(connection, transaction);
         RequireInstance(connection, transaction, instanceId);
@@ -24,6 +27,10 @@ public partial class GeometryStore
             throw new InvalidOperationException("Instance is not stored.");
 
         using var connection = Open();
+        if (!JobSqlite.TableExists(connection, "GeometryInstance")
+            || !JobSqlite.TableExists(connection, "GeometrySection"))
+            return;
+
         using var transaction = connection.BeginTransaction();
         EnsureInstancePage(connection, transaction);
         RequireInstance(connection, transaction, instanceId);
@@ -52,6 +59,10 @@ public partial class GeometryStore
             throw new InvalidOperationException("Instance is not stored.");
 
         using var connection = Open();
+        if (!JobSqlite.TableExists(connection, "GeometrySection")
+            || !JobSqlite.TableExists(connection, "GeometryInstance"))
+            return;
+
         using var transaction = connection.BeginTransaction();
         EnsureInstancePage(connection, transaction);
         var instanceIds = connection.Query<string>(

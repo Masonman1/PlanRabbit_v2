@@ -18,17 +18,23 @@ public partial class GeometryStore
             Closed = row.Closed != 0
         };
 
-        var points = connection.Query<PointRow>(
-            "SELECT X, Y FROM GeometryPoint WHERE SectionId = @id ORDER BY Ordinal",
-            new { id });
-        foreach (var point in points)
-            section.Points.Add(new GeometryPoint(point.X, point.Y));
+        if (JobSqlite.TableExists(connection, "GeometryPoint"))
+        {
+            var points = connection.Query<PointRow>(
+                "SELECT X, Y FROM GeometryPoint WHERE SectionId = @id ORDER BY Ordinal",
+                new { id });
+            foreach (var point in points)
+                section.Points.Add(new GeometryPoint(point.X, point.Y));
+        }
 
-        var flags = connection.Query<int>(
-            "SELECT Flag FROM GeometryEdgeFlag WHERE SectionId = @id ORDER BY Ordinal",
-            new { id });
-        foreach (var flag in flags)
-            section.EdgeFlags.Add(flag != 0);
+        if (JobSqlite.TableExists(connection, "GeometryEdgeFlag"))
+        {
+            var flags = connection.Query<int>(
+                "SELECT Flag FROM GeometryEdgeFlag WHERE SectionId = @id ORDER BY Ordinal",
+                new { id });
+            foreach (var flag in flags)
+                section.EdgeFlags.Add(flag != 0);
+        }
 
         return section;
     }
