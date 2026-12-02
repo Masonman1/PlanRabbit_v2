@@ -10,13 +10,13 @@ public partial class JobProperties : Window
 {
     private readonly string _openFolder;
 
-    public JobProperties(string openFolder)
+    public JobProperties(JobSession session, string openFolder)
     {
         _openFolder = openFolder ?? "";
         InitializeComponent();
         try
         {
-            if (_openFolder.Length == 0)
+            if (session is null || session.Phase != JobSession.State.Open)
                 throw new InvalidOperationException("A job is not open.");
 
             using var held = JobSqlite.Open(_openFolder, SqliteOpenMode.ReadOnly);

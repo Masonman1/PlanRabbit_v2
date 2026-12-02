@@ -12,7 +12,7 @@ public static class RenamePages
 
     public static void Run(Window owner, SheetView sheet, string? folder)
     {
-        if (!OpenJob.IsOpen(folder) || owner is null || sheet is null || IsOpen)
+        if (owner is not MainWindow main || main.Session.Phase != JobSession.State.Open || sheet is null || IsOpen)
             return;
         IReadOnlyList<PageRenameRow> pages;
         try

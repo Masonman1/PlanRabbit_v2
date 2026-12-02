@@ -15,11 +15,8 @@ public partial class OpenJob : Window
 
     private bool _ready;
 
-    private string _openFolder;
-
-    public OpenJob(string openFolder)
+    public OpenJob()
     {
-        _openFolder = openFolder ?? "";
         InitializeComponent();
         try
         {
@@ -38,16 +35,8 @@ public partial class OpenJob : Window
         ApplyFilter();
     }
 
-    public static bool IsOpen(string? folder)
+    public static bool CanMove()
     {
-        return !string.IsNullOrEmpty(folder);
-    }
-
-    public static bool CanMove(string? folder)
-    {
-        if (!IsOpen(folder))
-            return false;
-
         try
         {
             return new AppStore().List().Count >= 2;
@@ -181,9 +170,9 @@ public partial class OpenJob : Window
         }
 
         var folder = row.FolderPath;
-        var wasOpen = _openFolder.Length > 0 && JobStore.PathsEqual(folder, _openFolder);
+        var wasOpen = main.Session.Phase == JobSession.State.Open
+            && JobStore.PathsEqual(folder, main.Session.Folder);
         var message = main.Session.SoftDelete(main, folder);
-        _openFolder = main.Session.Folder;
         if (message is not null)
         {
             Refusal.Text = message;
@@ -244,9 +233,9 @@ public partial class OpenJob : Window
         }
 
         var folder = row.FolderPath;
-        var wasOpen = _openFolder.Length > 0 && JobStore.PathsEqual(folder, _openFolder);
+        var wasOpen = main.Session.Phase == JobSession.State.Open
+            && JobStore.PathsEqual(folder, main.Session.Folder);
         var message = main.Session.Restore(main, folder);
-        _openFolder = main.Session.Folder;
         if (message is not null)
         {
             Refusal.Text = message;

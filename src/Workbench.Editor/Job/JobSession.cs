@@ -98,7 +98,7 @@ public sealed class JobSession
         {
             store.Open(_handle, full);
             switched = true;
-            var same = priorFolder.Length > 0 && JobStore.PathsEqual(full, priorFolder);
+            var same = priorPhase == State.Open && JobStore.PathsEqual(full, priorFolder);
             _folder = full;
             if (!same)
                 SheetView.ClearOverlayCaches();
@@ -178,7 +178,7 @@ public sealed class JobSession
 
         var priorPhase = _phase;
         var priorFolder = _folder;
-        var deletingOpen = priorFolder.Length > 0 && JobStore.PathsEqual(source, priorFolder);
+        var deletingOpen = priorPhase == State.Open && JobStore.PathsEqual(source, priorFolder);
         if (deletingOpen)
             _phase = State.Closing;
 
@@ -224,7 +224,7 @@ public sealed class JobSession
 
         var priorPhase = _phase;
         var priorFolder = _folder;
-        var restoringOpen = priorFolder.Length > 0 && JobStore.PathsEqual(source, priorFolder);
+        var restoringOpen = priorPhase == State.Open && JobStore.PathsEqual(source, priorFolder);
         if (restoringOpen)
             _phase = State.Closing;
 
@@ -270,7 +270,7 @@ public sealed class JobSession
 
         var priorPhase = _phase;
         var priorFolder = _folder;
-        var movingOpen = priorFolder.Length > 0 && JobStore.PathsEqual(source, priorFolder);
+        var movingOpen = priorPhase == State.Open && JobStore.PathsEqual(source, priorFolder);
         if (movingOpen)
             _phase = State.Closing;
 
@@ -306,7 +306,7 @@ public sealed class JobSession
         if (_phase is State.Opening or State.Closing)
             return "A job is already changing.";
 
-        if (_phase != State.Open || _folder.Length == 0)
+        if (_phase != State.Open)
             return "A job is not open.";
 
         var priorPhase = _phase;
@@ -342,7 +342,7 @@ public sealed class JobSession
         if (window is null)
             return null;
 
-        if (_folder.Length == 0)
+        if (_phase != State.Open)
         {
             LastPage.ClearShown(window, "");
             return null;

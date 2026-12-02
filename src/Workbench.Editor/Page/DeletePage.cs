@@ -8,10 +8,10 @@ public static class DeletePage
 {
     public static bool CanDelete(string? folder)
     {
-        if (!OpenJob.IsOpen(folder))
+        var window = Host();
+        if (window is null || window.Session.Phase != JobSession.State.Open)
             return false;
 
-        var window = Host();
         if (!RenameIsClosed(window))
             return false;
 
@@ -23,7 +23,7 @@ public static class DeletePage
 
     public static void Run(Window window, string? folder)
     {
-        if (window is null || !OpenJob.IsOpen(folder) || !RenameIsClosed(window))
+        if (window is not MainWindow main || main.Session.Phase != JobSession.State.Open || !RenameIsClosed(window))
             return;
 
         var open = folder ?? "";

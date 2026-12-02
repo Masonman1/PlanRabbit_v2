@@ -60,12 +60,12 @@ public partial class MainWindow : Window
 
     private void RefreshCommands()
     {
-        var folder = _openFolder;
+        var open = Session.Phase == JobSession.State.Open;
         AddPagesItem.IsEnabled = AddPages.JobReady(Session);
-        JobPropertiesItem.IsEnabled = OpenJob.IsOpen(folder);
-        MoveJobItem.IsEnabled = OpenJob.CanMove(folder);
+        JobPropertiesItem.IsEnabled = open;
+        MoveJobItem.IsEnabled = open && OpenJob.CanMove();
         DeletePageItem.IsEnabled = DeletePage.CanDelete(_openFolder) || OverlayChildSelected();
-        RenamePagesItem.IsEnabled = OpenJob.IsOpen(folder);
+        RenamePagesItem.IsEnabled = open;
     }
 
     private void NewJobClick(object sender, RoutedEventArgs e)
@@ -120,7 +120,7 @@ public partial class MainWindow : Window
 
     private void OpenJobClick(object sender, RoutedEventArgs e)
     {
-        var dialog = new OpenJob(_openFolder)
+        var dialog = new OpenJob
         {
             Owner = this
         };
@@ -131,7 +131,7 @@ public partial class MainWindow : Window
     private void MoveJobClick(object sender, RoutedEventArgs e)
     {
         var folder = _openFolder;
-        if (!OpenJob.CanMove(folder))
+        if (Session.Phase != JobSession.State.Open || !OpenJob.CanMove())
             return;
 
         var dialog = new MoveJob(folder)
@@ -145,10 +145,10 @@ public partial class MainWindow : Window
     private void JobPropertiesClick(object sender, RoutedEventArgs e)
     {
         var folder = _openFolder;
-        if (!OpenJob.IsOpen(folder))
+        if (Session.Phase != JobSession.State.Open)
             return;
 
-        var dialog = new JobProperties(folder)
+        var dialog = new JobProperties(Session, folder)
         {
             Owner = this
         };
@@ -225,7 +225,7 @@ public partial class MainWindow : Window
 
     private void RenamePagesClick(object sender, RoutedEventArgs e)
     {
-        if (!OpenJob.IsOpen(_openFolder))
+        if (Session.Phase != JobSession.State.Open)
             return;
 
         RenamePages.Run(this, Sheet, _openFolder);

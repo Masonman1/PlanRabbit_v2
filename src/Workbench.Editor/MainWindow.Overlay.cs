@@ -93,7 +93,7 @@ public partial class MainWindow
 
     private SheetView? LiveOverlaySheet()
     {
-        if (!OpenJob.IsOpen(_openFolder))
+        if (Session.Phase != JobSession.State.Open)
             return null;
 
         var sheet = Sheet;
