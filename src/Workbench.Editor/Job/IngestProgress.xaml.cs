@@ -11,59 +11,72 @@ using Workbench.Data;
 
 namespace Workbench.Editor;
 
+public readonly struct IngestOutcome
+{
+    private IngestOutcome(Kind kind, string message)
+    {
+        Value = kind;
+        Message = message;
+    }
+
+    public enum Kind
+    {
+        Success,
+        Failure,
+        Cancelled
+    }
+
+    public Kind Value { get; }
+
+    public string Message { get; }
+
+    public static IngestOutcome Success => new(Kind.Success, "");
+
+    public static IngestOutcome Cancelled => new(Kind.Cancelled, "");
+
+    public static IngestOutcome Failure(string message) => new(Kind.Failure, message ?? "");
+}
+
 public partial class IngestProgress : Window
 {
     private readonly string _folder;
 
     private readonly List<string> _pdfs;
 
-    private readonly bool _deleteNewFolder;
-
     private readonly ObservableCollection<PageLine> _rows = new();
 
     private readonly Stopwatch _elapsed = new();
 
-    private bool _started;
+    private IngestOutcome? _outcome;
 
-    private bool _finished;
-
-    private bool _failed;
-
-    private bool _accepted;
-
-    public IngestProgress(string folder, IReadOnlyList<string> pdfs, bool deleteNewFolder)
+    public IngestProgress(string folder, IReadOnlyList<string> pdfs)
     {
         InitializeComponent();
         _folder = folder;
         _pdfs = pdfs.ToList();
-        _deleteNewFolder = deleteNewFolder;
         PageGrid.ItemsSource = _rows;
-        Loaded += (_, _) => BeginImport();
+        Loaded += BeginImport;
     }
 
-    private void BeginImport()
-    {
-        if (_started)
-            return;
+    public IngestOutcome Outcome => _outcome ?? IngestOutcome.Cancelled;
 
-        _started = true;
+    private void BeginImport(object sender, RoutedEventArgs e)
+    {
+        Loaded -= BeginImport;
         try
         {
             Task.Run(Import);
         }
-        catch (Exception)
+        catch (Exception error)
         {
-            if (_deleteNewFolder)
-                MainWindow.FailNewJob(_folder);
-
-            Finish(true);
+            Finish(error.Message);
         }
     }
 
     private void Import()
     {
         _elapsed.Start();
-        var failed = false;
+        string? error = null;
         Ingest.RasterProgress = ReceiveRaster;
         try
         {
@@ -71,16 +84,15 @@ public partial class IngestProgress : Window
             {
                 Ingest.Import(_folder, _pdfs, ShowPhase);
             }
-            catch (Exception)
+            catch (Exception ex)
             {
-                failed = true;
-                if (_deleteNewFolder)
-                    MainWindow.FailNewJob(_folder);
+                error = ex.Message;
             }
 
             try
             {
-                Dispatcher.Invoke(() => Finish(failed));
+                var message = error;
+                Dispatcher.Invoke(() => Finish(message));
             }
             catch (InvalidOperationException)
             {
@@ -98,7 +110,7 @@ public partial class IngestProgress : Window
         {
             Dispatcher.Invoke(() =>
             {
-                if (_finished)
+                if (_outcome is not null)
                     return;
 
                 CompleteLine.Text = text;
@@ -149,13 +161,23 @@ public partial class IngestProgress : Window
         row.Status = page.ExitCode?.ToString(CultureInfo.InvariantCulture) ?? "none";
     }
 
-    private void Finish(bool importFailed)
+    private void Finish(string? error)
     {
         _elapsed.Stop();
-        _failed = importFailed || PageFailed();
-        _finished = true;
+        IngestOutcome outcome;
+        if (error is not null || PageFailed())
+        {
+            var message = string.IsNullOrWhiteSpace(error) ? "job complete - with errors" : error;
+            outcome = IngestOutcome.Failure(message);
+        }
+        else
+        {
+            outcome = IngestOutcome.Success;
+        }
+
+        _outcome = outcome;
         CompleteLine.Text = CompleteText();
-        if (_failed)
+        if (outcome.Value == IngestOutcome.Kind.Failure)
         {
             CompleteLine.Foreground = Brushes.Red;
             CompleteLine.FontWeight = FontWeights.Bold;
@@ -177,23 +199,24 @@ public partial class IngestProgress : Window
 
     private string CompleteText()
     {
-        var line = _failed ? "job complete - with errors" : "job complete - no errors";
+        var line = _outcome is { Value: IngestOutcome.Kind.Failure }
+            ? "job complete - with errors"
+            : "job complete - no errors";
         var seconds = _elapsed.Elapsed.TotalSeconds.ToString("0.0", CultureInfo.InvariantCulture);
         return line + " (" + seconds + " s)";
     }
 
     private void AcceptClick(object sender, RoutedEventArgs e)
     {
-        if (!_finished)
+        if (_outcome is null)
             return;
 
-        _accepted = true;
-        DialogResult = !_failed;
+        DialogResult = true;
     }
 
     private void WindowClosing(object sender, CancelEventArgs e)
     {
-        if (!_accepted)
+        if (DialogResult != true)
             e.Cancel = true;
     }
 
@@ -229,7 +252,7 @@ public partial class IngestProgress : Window
             text.Append('\n');
         }
 
-        if (_finished)
+        if (_outcome is not null)
         {
             text.Append(CompleteText());
             text.Append('\n');

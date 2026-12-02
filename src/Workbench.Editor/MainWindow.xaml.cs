@@ -96,12 +96,18 @@ public partial class MainWindow : Window
             OpenNewJob(dialog.Folder, dialog.StorePath);
         else
         {
-            var progress = new IngestProgress(dialog.Folder, dialog.Pdfs, true)
+            var progress = new IngestProgress(dialog.Folder, dialog.Pdfs)
             {
                 Owner = this
             };
-            if (progress.ShowDialog() == true)
+            progress.ShowDialog();
+            if (progress.Outcome.Value == IngestOutcome.Kind.Success)
                 OpenNewJob(dialog.Folder, dialog.StorePath);
+            else if (progress.Outcome.Value == IngestOutcome.Kind.Failure)
+            {
+                FailNewJob(dialog.Folder);
+                MessageBox.Show(this, progress.Outcome.Message, "New Job", MessageBoxButton.OK, MessageBoxImage.Warning);
+            }
         }
 
         RefreshCommands();
@@ -161,12 +167,15 @@ public partial class MainWindow : Window
             LoadPagePane();
         else
         {
-            var progress = new IngestProgress(dialog.Folder, dialog.Pdfs, false)
+            var progress = new IngestProgress(dialog.Folder, dialog.Pdfs)
             {
                 Owner = this
             };
-            if (progress.ShowDialog() == true)
+            progress.ShowDialog();
+            if (progress.Outcome.Value == IngestOutcome.Kind.Success)
                 LoadPagePane();
+            else if (progress.Outcome.Value == IngestOutcome.Kind.Failure)
+                MessageBox.Show(this, progress.Outcome.Message, "Add Pages", MessageBoxButton.OK, MessageBoxImage.Warning);
         }
 
         RefreshCommands();

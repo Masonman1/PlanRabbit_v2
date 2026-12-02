@@ -1,8 +1,8 @@
 {
   "summary": {
-    "generated": "2026-12-02T15:08:10Z",
+    "generated": "2026-12-02T15:38:47Z",
     "totalFiles": 310,
-    "totalLines": 41483,
+    "totalLines": 41515,
     "concernsOver1": [],
     "largeFiles": [
       "src/Workbench.Editor/Properties/FormFields.Chrome.cs (977)",
@@ -999,8 +999,8 @@
     },
     {
       "path": "src/Workbench.Editor/Job/IngestProgress.xaml.cs",
-      "lines": 287,
-      "size": 6921,
+      "lines": 310,
+      "size": 7614,
       "owns": "Ingest progress",
       "job": "",
       "concerns": 1,
@@ -1566,8 +1566,8 @@
     },
     {
       "path": "src/Workbench.Editor/MainWindow.xaml.cs",
-      "lines": 220,
-      "size": 6149,
+      "lines": 229,
+      "size": 6728,
       "owns": "Editor window commands",
       "job": "",
       "concerns": 1,
