@@ -29,7 +29,7 @@ Unit-price rows. JobFolder.Create creates this table on a new project.sqlite bef
 
 ## UiState
 
-One key and one value in the job sqlite. Writing a key replaces its value. Key last-page-id is the page to reopen. It is written when open tabs are saved: a tab is added outside restore, the selected tab changes, a tab closes, the shown page is cleared, the window closes, or a page-tree folder expands or collapses. Showing a page on a tab that already exists does not write it. LastPage.Show reads it when the job has pages. That id is the page opened only when no OpenTab rows exist.
+One key and one value in the job sqlite. Writing a key replaces its value. Key last-page-id is the page to reopen. It is written when open tabs are saved: a tab is added outside restore, the selected tab changes, a tab closes, the shown page is cleared, the window closes, or a page-tree folder expands or collapses. Showing a page on a tab that already exists does not write it. JobSession.Show reads it when the job has pages. LastPage.ShownPage reads it when no page id is passed. That id is the page opened only when no OpenTab rows exist.
 
 - Key TEXT NOT NULL PRIMARY KEY
 - Value TEXT NOT NULL
@@ -124,7 +124,7 @@ One row is one page drawn on a host sheet. The TIFF files are not rewritten. Col
 
 ## GeometryInstance
 
-Type selects the locked DefaultProperty groups copied onto a new instance of a default tool. Those groups are listed under DefaultProperty. A custom tool's new instance copies that tool's ToolBag. That bag was filled from the groups for the tool's Kind. Name and Color are not columns. They are GeometryBag rows.
+GeometryInstance, GeometryBag, GeometrySection, GeometryPoint, and GeometryEdgeFlag are created only on the first geometry write. Type selects the locked DefaultProperty groups copied onto a new instance of a default tool. Those groups are listed under DefaultProperty. A custom tool's new instance copies that tool's ToolBag. That bag was filled from the groups for the tool's Kind. Name and Color are not columns. They are GeometryBag rows.
 
 - Id TEXT NOT NULL PRIMARY KEY
 - ToolId TEXT NOT NULL
@@ -177,7 +177,7 @@ The instance owns the bag. There is no in-memory bag. Name and Color are rows on
 
 ## GeometryInstancePage
 
-The properties stretch creates, reads, and writes this table. Visible is 1 or 0. Deleting a page deletes rows for that page. Deleting an instance that has no sections left deletes its rows. A job with no GeometryInstancePage table has no rows to delete.
+A visibility write or a new instance creates this table when it is missing. ReadPageVisible reads it. Visible is 1 or 0. Deleting a page deletes rows for that page. Deleting an instance that has no sections left deletes its rows. A job with no GeometryInstancePage table has no rows to delete.
 
 - InstanceId TEXT NOT NULL
 - PageId TEXT NOT NULL

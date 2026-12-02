@@ -1,8 +1,8 @@
 {
   "summary": {
-    "generated": "2026-12-02T21:46:30Z",
-    "totalFiles": 310,
-    "totalLines": 41491,
+    "generated": "2026-12-02T22:17:37Z",
+    "totalFiles": 307,
+    "totalLines": 41469,
     "concernsOver1": [],
     "largeFiles": [
       "src/Workbench.Editor/Properties/FormFields.Chrome.cs (977)",
@@ -12,7 +12,7 @@
       "src/Workbench.Data/Ingest.WriteParallel.cs (670)"
     ],
     "partialGroups": {
-      "": 113,
+      "": 110,
       "AppCatalog": 12,
       "GeometryStore": 12,
       "Ingest": 11,
@@ -156,7 +156,7 @@
       "lines": 124,
       "size": 2926,
       "owns": "Preference",
-      "job": "Preference holds snap slop dwell last store and last job; missing key uses the hard-coded default",
+      "job": "Last store, last job, show-defaults tab, and line width. A missing show-defaults or line-width key returns the hard-coded default",
       "concerns": 1,
       "partial": ""
     },
@@ -166,15 +166,6 @@
       "size": 3157,
       "owns": "Store",
       "job": "Store list and last store live in the app catalog; Documents store is default and cannot be removed; cloud-sync paths are refused",
-      "concerns": 1,
-      "partial": ""
-    },
-    {
-      "path": "src/Workbench.Data/Class1.cs",
-      "lines": 6,
-      "size": 61,
-      "owns": "Class1",
-      "job": "",
       "concerns": 1,
       "partial": ""
     },
@@ -227,7 +218,7 @@
       "path": "src/Workbench.Data/GeometryStore.LoadPage.cs",
       "lines": 31,
       "size": 797,
-      "owns": "GeometrySection",
+      "owns": "Load page and constructor",
       "job": "Load all sections for one page id",
       "concerns": 1,
       "partial": "GeometryStore"
@@ -389,7 +380,7 @@
       "path": "src/Workbench.Data/Ingest.WriteTiff.Walk.cs",
       "lines": 121,
       "size": 3635,
-      "owns": "PDF page walk",
+      "owns": "Write TIFF pages",
       "job": "",
       "concerns": 1,
       "partial": "Ingest"
@@ -398,7 +389,7 @@
       "path": "src/Workbench.Data/JobFolder.Ensure.cs",
       "lines": 243,
       "size": 8230,
-      "owns": "Job",
+      "owns": "Pre-geometry schema",
       "job": "A job is one folder with project.sqlite plus plans and pages; stamps and exports are created but not required to open",
       "concerns": 1,
       "partial": ""
@@ -416,7 +407,7 @@
       "path": "src/Workbench.Data/JobSqlite.cs",
       "lines": 73,
       "size": 2182,
-      "owns": "TableExists",
+      "owns": "Job sqlite connection",
       "job": "",
       "concerns": 1,
       "partial": ""
@@ -506,7 +497,7 @@
       "path": "src/Workbench.Data/JobStore.WriteBag.cs",
       "lines": 85,
       "size": 2385,
-      "owns": "JobBag",
+      "owns": "JobBag and CanOpen",
       "job": "New Job copies the project template bag once",
       "concerns": 1,
       "partial": "JobStore"
@@ -542,7 +533,7 @@
       "path": "src/Workbench.Data/PageStore.Delete.cs",
       "lines": 233,
       "size": 8198,
-      "owns": "Delete page",
+      "owns": "Delete page and Connect",
       "job": "",
       "concerns": 1,
       "partial": "PageStore"
@@ -551,7 +542,7 @@
       "path": "src/Workbench.Data/PageStore.Level.cs",
       "lines": 97,
       "size": 2966,
-      "owns": "Page.LevelDegrees",
+      "owns": "Page level and RequirePage",
       "job": "",
       "concerns": 1,
       "partial": "PageStore"
@@ -597,15 +588,6 @@
       "lines": 21,
       "size": 696,
       "owns": "Data library",
-      "job": "",
-      "concerns": 1,
-      "partial": ""
-    },
-    {
-      "path": "src/Workbench.Domain/Class1.cs",
-      "lines": 6,
-      "size": 63,
-      "owns": "Class1",
       "job": "",
       "concerns": 1,
       "partial": ""
@@ -714,15 +696,6 @@
       "lines": 27,
       "size": 674,
       "owns": "Application startup",
-      "job": "",
-      "concerns": 1,
-      "partial": ""
-    },
-    {
-      "path": "src/Workbench.Editor/AssemblyInfo.cs",
-      "lines": 10,
-      "size": 643,
-      "owns": "ThemeInfo",
       "job": "",
       "concerns": 1,
       "partial": ""
@@ -1010,7 +983,7 @@
       "path": "src/Workbench.Editor/Job/JobFolder.Ops.cs",
       "lines": 63,
       "size": 1628,
-      "owns": "Job",
+      "owns": "Failed new folder",
       "job": "A failed new folder is deleted.",
       "concerns": 1,
       "partial": "MainWindow"
@@ -1046,8 +1019,8 @@
       "path": "src/Workbench.Editor/Job/LastPage.cs",
       "lines": 90,
       "size": 2412,
-      "owns": "ShownPage",
-      "job": "Owns ShownPage",
+      "owns": "Last page",
+      "job": "last-page-id and the page pane",
       "concerns": 1,
       "partial": ""
     },
@@ -1695,7 +1668,7 @@
       "lines": 67,
       "size": 1630,
       "owns": "Load stored sections",
-      "job": "Selecting a page loads its sections and shows the 200 DPI TIFF",
+      "job": "ShowStoredSections loads the stored sections and the stored scale",
       "concerns": 1,
       "partial": "SheetView"
     },
