@@ -90,17 +90,28 @@ public partial class MainWindow : Window
             OpenNewJob(dialog.Folder, dialog.StorePath);
         else
         {
-            var progress = new IngestProgress(dialog.Folder, dialog.Pdfs)
+            IngestProgress progress;
+            try
             {
-                Owner = this
-            };
-            progress.ShowDialog();
-            if (progress.Outcome.Value == IngestOutcome.Kind.Success)
-                OpenNewJob(dialog.Folder, dialog.StorePath);
-            else if (progress.Outcome.Value == IngestOutcome.Kind.Failure)
+                progress = new IngestProgress(dialog.Folder, dialog.Pdfs)
+                {
+                    Owner = this
+                };
+                progress.ShowDialog();
+            }
+            catch (Exception)
             {
                 FailNewJob(dialog.Folder);
-                MessageBox.Show(this, progress.Outcome.Message, "New Job", MessageBoxButton.OK, MessageBoxImage.Warning);
+                throw;
+            }
+
+            if (progress.Outcome.Value == IngestOutcome.Kind.Success)
+                OpenNewJob(dialog.Folder, dialog.StorePath);
+            else
+            {
+                FailNewJob(dialog.Folder);
+                if (progress.Outcome.Value == IngestOutcome.Kind.Failure)
+                    MessageBox.Show(this, progress.Outcome.Message, "New Job", MessageBoxButton.OK, MessageBoxImage.Warning);
             }
         }
 

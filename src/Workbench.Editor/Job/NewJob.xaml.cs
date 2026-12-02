@@ -130,7 +130,7 @@ public partial class NewJob : Window
         }
         catch (Exception)
         {
-            if (blank && created is not null)
+            if (created is not null)
                 MainWindow.FailNewJob(created);
 
             throw;
