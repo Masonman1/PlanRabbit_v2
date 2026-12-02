@@ -1,8 +1,8 @@
 {
   "summary": {
-    "generated": "2026-12-02T23:09:34Z",
+    "generated": "2026-12-02T23:21:55Z",
     "totalFiles": 307,
-    "totalLines": 41420,
+    "totalLines": 41398,
     "concernsOver1": [],
     "largeFiles": [
       "src/Workbench.Editor/Properties/FormFields.Chrome.cs (977)",
@@ -513,8 +513,8 @@
     },
     {
       "path": "src/Workbench.Data/PageGroup.Move.cs",
-      "lines": 326,
-      "size": 10695,
+      "lines": 304,
+      "size": 10161,
       "owns": "PageGroup",
       "job": "Page groups are a ParentId tree; moving a page or deleting a group does not move or delete the TIFF",
       "concerns": 1,
@@ -541,7 +541,7 @@
     {
       "path": "src/Workbench.Data/PageStore.Level.cs",
       "lines": 97,
-      "size": 2966,
+      "size": 2967,
       "owns": "Page level and RequirePage",
       "job": "",
       "concerns": 1,

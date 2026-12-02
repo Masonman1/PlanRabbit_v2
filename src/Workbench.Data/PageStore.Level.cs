@@ -56,7 +56,7 @@ public partial class PageStore
         return degrees;
     }
 
-    private static void RequirePage(SqliteConnection connection, SqliteTransaction transaction)
+    internal static void RequirePage(SqliteConnection connection, SqliteTransaction transaction)
     {
         JobSqlite.RequireColumns(
             connection,

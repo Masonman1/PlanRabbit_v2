@@ -71,7 +71,7 @@ public partial class PageGroup
         using var connection = JobSqlite.OpenJob(folder);
         using var transaction = connection.BeginTransaction();
         RequireGroups(connection, transaction);
-        RequirePage(connection, transaction);
+        PageStore.RequirePage(connection, transaction);
         if (!PageExists(connection, transaction, page))
             throw new InvalidOperationException("Page is not stored.");
 
@@ -96,7 +96,7 @@ public partial class PageGroup
         using var connection = JobSqlite.OpenJob(folder);
         using var transaction = connection.BeginTransaction();
         RequireGroups(connection, transaction);
-        RequirePage(connection, transaction);
+        PageStore.RequirePage(connection, transaction);
         if (!PageExists(connection, transaction, page))
             throw new InvalidOperationException("Page is not stored.");
 
@@ -164,7 +164,7 @@ public partial class PageGroup
         using var connection = JobSqlite.OpenJob(folder);
         using var transaction = connection.BeginTransaction();
         RequireGroups(connection, transaction);
-        RequirePage(connection, transaction);
+        PageStore.RequirePage(connection, transaction);
 
         var rows = connection.Query<PageGroupPageRow>(
             """
@@ -272,28 +272,6 @@ public partial class PageGroup
     {
         JobSqlite.RequireColumns(connection, transaction, "PageGroup", "Id", "Name", "ParentId");
         JobSqlite.RequireColumns(connection, transaction, "PageGroupPage", "PageId", "GroupId");
-    }
-
-    private static void RequirePage(SqliteConnection connection, SqliteTransaction transaction)
-    {
-        JobSqlite.RequireColumns(
-            connection,
-            transaction,
-            "Page",
-            "Id",
-            "SortOrder",
-            "Title",
-            "FilePath",
-            "Dpi",
-            "SourcePath",
-            "SourcePageIndex",
-            "PixelWidth",
-            "PixelHeight",
-            "Photometric",
-            "Rotation",
-            "WidthInches",
-            "HeightInches",
-            "LevelDegrees");
     }
 
     private static string RequiredName(string? name)
