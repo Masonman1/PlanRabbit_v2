@@ -26,11 +26,6 @@ public sealed class JobSession
 
     public string Folder => _folder;
 
-    public void SetFolder(string? folder)
-    {
-        _folder = folder ?? "";
-    }
-
     public string? ReopenLast(MainWindow window)
     {
         if (window is null)

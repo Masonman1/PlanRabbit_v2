@@ -19,13 +19,7 @@ public partial class MainWindow : Window
 {
     internal readonly JobSession Session = new();
 
-    internal JobStore.OpenJobHolder _jobHandle => Session.Handle;
-
-    internal string _openFolder
-    {
-        get => Session.Folder;
-        set => Session.SetFolder(value);
-    }
+    internal string _openFolder => Session.Folder;
 
     public MainWindow()
     {

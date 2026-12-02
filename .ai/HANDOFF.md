@@ -1,7 +1,7 @@
-Success: WriteTiff rollback removes only blank-page rows
-Files: src/Workbench.Data/Ingest.WriteTiff.Walk.cs, files.json, .ai/HANDOFF.md, .ai/STATUS.md
+Success: Remove unused MainWindow _openFolder setter and _jobHandle property
+Files: src/Workbench.Editor/MainWindow.xaml.cs, src/Workbench.Editor/Job/JobSession.cs, files.json, .ai/HANDOFF.md, .ai/STATUS.md
 Deviation: none
 Notes for next session:
-- WriteTiff catch deletes Page for the rows inserted by that PDF attempt. It does not call RemoveBlankPage and does not delete PageScale.
-- RemoveBlankPage runs only after a blank-page insert succeeds and a later step throws. It deletes that page's PageScale row, then its Page row.
-- Import still deletes the TIFF and plan files created by the failed attempt.
+- _openFolder is get-only and returns Session.Folder. OpenJob, MoveJob, and JobProperties keep their own _openFolder fields.
+- JobSession.SetFolder is gone. Folder changes stay inside JobSession open and close.
+- _jobHandle is gone. The open holder remains JobSession.Handle.

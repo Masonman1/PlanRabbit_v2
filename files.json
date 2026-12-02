@@ -1,8 +1,8 @@
 {
   "summary": {
-    "generated": "2026-12-02T16:18:17Z",
+    "generated": "2026-12-02T16:38:01Z",
     "totalFiles": 310,
-    "totalLines": 41537,
+    "totalLines": 41526,
     "concernsOver1": [],
     "largeFiles": [
       "src/Workbench.Editor/Properties/FormFields.Chrome.cs (977)",
@@ -1035,8 +1035,8 @@
     },
     {
       "path": "src/Workbench.Editor/Job/JobSession.cs",
-      "lines": 471,
-      "size": 11978,
+      "lines": 466,
+      "size": 11891,
       "owns": "Job session",
       "job": "",
       "concerns": 1,
@@ -1566,8 +1566,8 @@
     },
     {
       "path": "src/Workbench.Editor/MainWindow.xaml.cs",
-      "lines": 229,
-      "size": 6728,
+      "lines": 223,
+      "size": 6590,
       "owns": "Editor window commands",
       "job": "",
       "concerns": 1,
