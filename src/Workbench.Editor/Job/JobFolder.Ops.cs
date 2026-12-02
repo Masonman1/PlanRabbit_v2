@@ -1,4 +1,5 @@
 using System.IO;
+using System.Windows;
 using Workbench.Data;
 using Workbench.Domain;
 
@@ -8,13 +9,26 @@ public partial class MainWindow
 {
     private void OpenNewJob(string folder, string storePath)
     {
-        new AppPreference().Write(new Preference
+        var message = Session.CreateAndOpen(this, folder);
+        if (!string.IsNullOrEmpty(message))
         {
-            Key = AppPreference.LastJobKey,
-            Value = folder
-        });
-        new AppStore().WriteLastStore(storePath);
-        OpenJob.OpenFolder(this, folder, null, full => _openFolder = full);
+            MessageBox.Show(this, message, "New Job", MessageBoxButton.OK, MessageBoxImage.Warning);
+            return;
+        }
+
+        try
+        {
+            new AppPreference().Write(new Preference
+            {
+                Key = AppPreference.LastJobKey,
+                Value = folder
+            });
+            new AppStore().WriteLastStore(storePath);
+        }
+        catch (Exception error)
+        {
+            MessageBox.Show(this, error.Message, "New Job", MessageBoxButton.OK, MessageBoxImage.Warning);
+        }
     }
 
     internal static void DeleteNewFolder(string folder)

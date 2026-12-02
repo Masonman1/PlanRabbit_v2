@@ -2,7 +2,6 @@ using System.Globalization;
 using System.IO;
 using System.Windows;
 using System.Windows.Controls;
-using Microsoft.Data.Sqlite;
 using Workbench.Data;
 using Workbench.Domain;
 
@@ -59,61 +58,15 @@ public partial class OpenJob : Window
         }
     }
 
-    public static void ReopenLast(Window window)
-    {
-        try
-        {
-            var path = new AppPreference().Read(AppPreference.LastJobKey).Value;
-            if (string.IsNullOrWhiteSpace(path) || !JobStore.IsComplete(path))
-                return;
-
-            OpenFolder(window, path, null, full =>
-            {
-                if (window is MainWindow main)
-                    main._openFolder = full;
-            });
-        }
-        catch (Exception)
-        {
-        }
-    }
-
     public static void OpenFolder(Window window, string path, string? openFolder, Action<string>? opened = null)
     {
+        _ = openFolder;
         if (window is not MainWindow main)
             throw new InvalidOperationException("Open Job needs its owner window.");
 
-        var full = Path.GetFullPath(path);
-        var open = JobStore.FolderOf(openFolder);
-        var same = open.Length > 0 && JobStore.PathsEqual(full, open);
-        var store = new JobStore();
-        store.Open(main._jobHandle, full);
-        opened?.Invoke(full);
-        if (!same)
-            SheetView.ClearOverlayCaches();
-
-        SheetView.PopulateOverlayCaches(full);
-        JobRecord header;
-        string shown;
-        using (var held = JobSqlite.Open(full, SqliteOpenMode.ReadOnly))
-        {
-            header = store.ReadHeader(full, held);
-            var pages = store.PageIds(held);
-            string? stored = null;
-            if (pages.Count > 0)
-                stored = store.ReadState(held, LastPage.Key);
-            shown = LastPage.Choose(pages, stored);
-        }
-
-        LastPage.Show(window, header.Number, header.Name, shown);
-    }
-
-    public static void Release(MainWindow main)
-    {
-        new JobStore().Release(main._jobHandle);
-        main._openFolder = "";
-        LastPage.ClearShown(main, "");
-        SheetView.ClearOverlayCaches();
+        var message = main.Session.Open(main, path, opened);
+        if (message is not null)
+            throw new InvalidOperationException(message);
     }
 
     private void FilterChanged(object sender, SelectionChangedEventArgs e)
@@ -172,33 +125,46 @@ public partial class OpenJob : Window
         if (JobGrid.SelectedItem is not JobRecord row || string.IsNullOrWhiteSpace(row.FolderPath))
             return;
 
-        if (Owner is not Window window)
+        if (Owner is not MainWindow main)
         {
             Refusal.Text = "Open Job needs its owner window.";
             return;
         }
 
+        string folder;
         try
         {
-            var folder = Path.GetFullPath(row.FolderPath);
-            var openFolder = _openFolder;
+            folder = Path.GetFullPath(row.FolderPath);
+        }
+        catch (Exception error)
+        {
+            Refusal.Text = error.Message;
+            return;
+        }
+
+        var message = main.Session.Open(main, folder, null);
+        if (message is not null)
+        {
+            Refusal.Text = message;
+            return;
+        }
+
+        try
+        {
             new AppPreference().Write(new Preference
             {
                 Key = AppPreference.LastJobKey,
                 Value = folder
             });
             new AppStore().WriteLastStore(row.StorePath);
-            OpenFolder(window, folder, openFolder, full =>
-            {
-                if (window is MainWindow main)
-                    main._openFolder = full;
-            });
-            DialogResult = true;
         }
         catch (Exception error)
         {
             Refusal.Text = error.Message;
+            return;
         }
+
+        DialogResult = true;
     }
 
     private void DeleteClick(object sender, RoutedEventArgs e)

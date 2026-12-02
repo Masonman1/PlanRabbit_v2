@@ -17,15 +17,24 @@ namespace Workbench.Editor;
 /// </summary>
 public partial class MainWindow : Window
 {
-    internal readonly JobStore.OpenJobHolder _jobHandle = new();
+    internal readonly JobSession Session = new();
 
-    internal string _openFolder = "";
+    internal JobStore.OpenJobHolder _jobHandle => Session.Handle;
+
+    internal string _openFolder
+    {
+        get => Session.Folder;
+        set => Session.SetFolder(value);
+    }
 
     public MainWindow()
     {
         InitializeComponent();
         EditorRibbon.SelectionChanged += PlaygroundRibbonChanged;
-        OpenJob.ReopenLast(this);
+        var message = Session.ReopenLast(this);
+        if (!string.IsNullOrEmpty(message))
+            MessageBox.Show(this, message, "Open Job", MessageBoxButton.OK, MessageBoxImage.Warning);
+
         RefreshCommands();
     }
 
@@ -48,8 +57,10 @@ public partial class MainWindow : Window
 
     protected override void OnClosed(EventArgs e)
     {
-        _openFolder = "";
-        OpenJob.Release(this);
+        var message = Session.Close(this);
+        if (!string.IsNullOrEmpty(message))
+            MessageBox.Show(message, "Open Job", MessageBoxButton.OK, MessageBoxImage.Warning);
+
         base.OnClosed(e);
     }
 

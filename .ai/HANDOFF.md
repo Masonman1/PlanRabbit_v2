@@ -1,7 +1,7 @@
-Success: Update the Bot use rule in CHAT.md so that after Chat sends a scan request to the packet-scan bot, Chat immediately goes idle. Jim alerts Chat when the bot is finished. Chat does not wait, poll, or hold the turn while the bot runs.
-Files: CHAT.md, files.json, .ai/HANDOFF.md, .ai/STATUS.md
+Success: Introduce an explicit JobSession state machine that owns the open-job lifetime. States are Closed, Opening, Open, Closing. Transitions are Open, Close, and CreateAndOpen. The session is the only code that opens or releases the job connection, sets the open folder, clears or fills overlay caches, or loads the page pane. New Job, Open Job, and startup reopen call the session. No dual path.
+Files: src/Workbench.Editor/Job/JobSession.cs, src/Workbench.Editor/MainWindow.xaml.cs, src/Workbench.Editor/Job/OpenJob.xaml.cs, src/Workbench.Editor/Job/JobFolder.Ops.cs, files.json, .ai/HANDOFF.md, .ai/STATUS.md
 Deviation: none
 Notes for next session:
-- After Chat sends a scan request, Chat goes idle until Jim says the bot is finished. Chat does not wait, poll, or hold the turn.
-- After Jim says finished, Chat reads the bot report and continues.
-- The bot report is packet input. It is not a reason to stop or to blame a rule.
+- JobSession owns the holder and folder. MainWindow.Session is the one instance. _jobHandle and _openFolder are properties over that session so Delete, Move, Restore, and Job Properties still compile.
+- Expected open failures return before JobStore.Open releases the held connection. A failure after the connection switches releases the new connection and reopens the previous folder.
+- New Job creates the folder before CreateAndOpen. CreateAndOpen does not call JobFolder.Create. If the open fails, it deletes that new folder.
