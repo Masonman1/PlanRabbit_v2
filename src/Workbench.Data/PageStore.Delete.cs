@@ -107,7 +107,11 @@ public partial class PageStore
                 "DELETE FROM GeometryBag WHERE InstanceId = @instanceId",
                 new { instanceId },
                 transaction);
-            DeleteInstancePages(connection, transaction, instanceId);
+            DeleteInstancePageRows(
+                connection,
+                transaction,
+                "DELETE FROM GeometryInstancePage WHERE InstanceId = @instanceId",
+                new { instanceId });
             connection.Execute(
                 "DELETE FROM GeometryInstance WHERE Id = @instanceId",
                 new { instanceId },
@@ -156,7 +160,11 @@ public partial class PageStore
             "DELETE FROM PageGroupPage WHERE PageId = @pageId",
             new { pageId },
             transaction);
-        DeletePageInstancePages(connection, transaction, pageId);
+        DeleteInstancePageRows(
+            connection,
+            transaction,
+            "DELETE FROM GeometryInstancePage WHERE PageId = @pageId",
+            new { pageId });
         DeleteOpenTabs(connection, transaction, pageId);
     }
 
@@ -180,32 +188,16 @@ public partial class PageStore
             transaction);
     }
 
-    private static void DeleteInstancePages(
+    // A job with no GeometryInstancePage table has no rows to delete.
+    private static void DeleteInstancePageRows(
         SqliteConnection connection,
         SqliteTransaction transaction,
-        string instanceId)
+        string sql,
+        object parameters)
     {
-        RequireInstancePage(connection, transaction);
-        connection.Execute(
-            "DELETE FROM GeometryInstancePage WHERE InstanceId = @instanceId",
-            new { instanceId },
-            transaction);
-    }
+        if (!JobSqlite.TableExists(connection, transaction, "GeometryInstancePage"))
+            return;
 
-    private static void DeletePageInstancePages(
-        SqliteConnection connection,
-        SqliteTransaction transaction,
-        string pageId)
-    {
-        RequireInstancePage(connection, transaction);
-        connection.Execute(
-            "DELETE FROM GeometryInstancePage WHERE PageId = @pageId",
-            new { pageId },
-            transaction);
-    }
-
-    private static void RequireInstancePage(SqliteConnection connection, SqliteTransaction transaction)
-    {
         JobSqlite.RequireColumns(
             connection,
             transaction,
@@ -213,6 +205,7 @@ public partial class PageStore
             "InstanceId",
             "PageId",
             "Visible");
+        connection.Execute(sql, parameters, transaction);
     }
 
     private static SqliteConnection Connect(string jobFolder)

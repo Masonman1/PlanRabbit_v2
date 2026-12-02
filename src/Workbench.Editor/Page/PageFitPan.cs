@@ -1,3 +1,4 @@
+using System.IO;
 using System.Windows;
 using System.Windows.Input;
 using Workbench.Data;
@@ -234,7 +235,11 @@ public partial class SheetView
             return;
         }
 
-        var fullPath = JobStore.JobFileFor(folder, filePath, required: true);
+        // Loaded and Activated call this. A missing page file is skipped.
+        var fullPath = JobStore.JobFileFor(folder, filePath);
+        if (fullPath.Length == 0 || !File.Exists(fullPath))
+            return;
+
         var place = MainWindow.SheetPlace(pageId, fullPath);
         if (place is null || place == _openPlace)
             return;

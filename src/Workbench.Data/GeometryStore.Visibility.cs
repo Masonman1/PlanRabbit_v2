@@ -77,6 +77,10 @@ public partial class GeometryStore
     public IReadOnlyList<(string InstanceId, string PageId, bool Visible)> ReadPageVisible()
     {
         using var connection = Open();
+        // A job with no GeometryInstancePage table has no rows.
+        if (!JobSqlite.TableExists(connection, "GeometryInstancePage"))
+            return new List<(string InstanceId, string PageId, bool Visible)>();
+
         var rows = connection.Query<PageVisibleRow>(
             "SELECT InstanceId, PageId, Visible FROM GeometryInstancePage");
         var list = new List<(string InstanceId, string PageId, bool Visible)>();

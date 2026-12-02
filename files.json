@@ -1,8 +1,8 @@
 {
   "summary": {
-    "generated": "2026-12-02T05:05:05Z",
+    "generated": "2026-12-02T05:51:06Z",
     "totalFiles": 310,
-    "totalLines": 41491,
+    "totalLines": 41493,
     "concernsOver1": [],
     "largeFiles": [
       "src/Workbench.Editor/Properties/FormFields.Chrome.cs (977)",
@@ -252,8 +252,8 @@
     },
     {
       "path": "src/Workbench.Data/GeometryStore.Visibility.cs",
-      "lines": 134,
-      "size": 4436,
+      "lines": 138,
+      "size": 4655,
       "owns": "GeometryInstancePage visibility",
       "job": "",
       "concerns": 1,
@@ -540,8 +540,8 @@
     },
     {
       "path": "src/Workbench.Data/PageStore.Delete.cs",
-      "lines": 234,
-      "size": 8010,
+      "lines": 227,
+      "size": 7822,
       "owns": "Delete page",
       "job": "",
       "concerns": 1,
@@ -1629,8 +1629,8 @@
     },
     {
       "path": "src/Workbench.Editor/Page/PageFitPan.cs",
-      "lines": 244,
-      "size": 6039,
+      "lines": 249,
+      "size": 6196,
       "owns": "Fit and pan of the page raster",
       "job": "Opening a page fits the raster; middle mouse pans; double-click fits only for pan or no session; left button does not scroll",
       "concerns": 1,
