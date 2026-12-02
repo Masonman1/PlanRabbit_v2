@@ -1,8 +1,8 @@
 {
   "summary": {
-    "generated": "2026-12-02T16:38:01Z",
+    "generated": "2026-12-02T17:06:13Z",
     "totalFiles": 310,
-    "totalLines": 41526,
+    "totalLines": 41408,
     "concernsOver1": [],
     "largeFiles": [
       "src/Workbench.Editor/Properties/FormFields.Chrome.cs (977)",
@@ -432,8 +432,8 @@
     },
     {
       "path": "src/Workbench.Data/JobStore.Move.cs",
-      "lines": 306,
-      "size": 9012,
+      "lines": 273,
+      "size": 8370,
       "owns": "Move job",
       "job": "",
       "concerns": 1,
@@ -468,8 +468,8 @@
     },
     {
       "path": "src/Workbench.Data/JobStore.Restore.cs",
-      "lines": 252,
-      "size": 7459,
+      "lines": 228,
+      "size": 6874,
       "owns": "restore",
       "job": "",
       "concerns": 1,
@@ -477,8 +477,8 @@
     },
     {
       "path": "src/Workbench.Data/JobStore.SaveProperties.cs",
-      "lines": 72,
-      "size": 2308,
+      "lines": 60,
+      "size": 2054,
       "owns": "Save job properties",
       "job": "",
       "concerns": 1,
@@ -486,8 +486,8 @@
     },
     {
       "path": "src/Workbench.Data/JobStore.SoftDelete.cs",
-      "lines": 80,
-      "size": 2418,
+      "lines": 59,
+      "size": 1932,
       "owns": "soft-delete",
       "job": "",
       "concerns": 1,
@@ -1035,8 +1035,8 @@
     },
     {
       "path": "src/Workbench.Editor/Job/JobSession.cs",
-      "lines": 466,
-      "size": 11891,
+      "lines": 438,
+      "size": 11188,
       "owns": "Job session",
       "job": "",
       "concerns": 1,

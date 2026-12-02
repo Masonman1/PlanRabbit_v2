@@ -15,7 +15,7 @@ public partial class JobStore
         return found;
     }
 
-    public string Restore(string openFolder, SqliteConnection? held, string jobFolder, OpenJobHolder? handle, Action? releaseOpen)
+    public string Restore(string openFolder, SqliteConnection? held, string jobFolder)
     {
         if (string.IsNullOrWhiteSpace(jobFolder))
             throw new ArgumentException("Job folder leaf is missing.");
@@ -53,31 +53,10 @@ public partial class JobStore
                 throw new ArgumentException("Number is already used.");
         }
 
-        var restoringOpen = openFolder.Length > 0 && PathsEqual(source, openFolder);
-        if (restoringOpen)
-        {
-            if (handle is null)
-                throw new ArgumentNullException(nameof(handle));
+        if (openFolder.Length > 0 && PathsEqual(source, openFolder))
+            SqliteConnection.ClearAllPools();
 
-            releaseOpen?.Invoke();
-            Release(handle);
-        }
-
-        try
-        {
-            if (restoringOpen)
-                SqliteConnection.ClearAllPools();
-
-            MoveFolder(source, target);
-        }
-        catch
-        {
-            if (restoringOpen && handle is not null)
-                Restore(handle, source);
-
-            throw;
-        }
-
+        MoveFolder(source, target);
         try
         {
             WriteFolderPath(target);
@@ -85,9 +64,6 @@ public partial class JobStore
         catch
         {
             TryMoveBack(target, source);
-            if (restoringOpen && handle is not null)
-                Restore(handle, source);
-
             throw;
         }
 

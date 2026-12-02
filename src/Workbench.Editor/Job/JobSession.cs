@@ -184,11 +184,10 @@ public sealed class JobSession
 
         try
         {
-            new JobStore().SoftDelete(
-                priorFolder,
-                source,
-                deletingOpen ? _handle : null,
-                deletingOpen ? () => ReleaseShown(window) : null);
+            if (deletingOpen)
+                CloseConnection(window);
+
+            new JobStore().SoftDelete(priorFolder, source);
         }
         catch (Exception error)
         {
@@ -231,12 +230,10 @@ public sealed class JobSession
 
         try
         {
-            new JobStore().Restore(
-                priorFolder,
-                null,
-                source,
-                restoringOpen ? _handle : null,
-                restoringOpen ? () => ReleaseShown(window) : null);
+            if (restoringOpen)
+                CloseConnection(window);
+
+            new JobStore().Restore(priorFolder, null, source);
         }
         catch (Exception error)
         {
@@ -280,12 +277,10 @@ public sealed class JobSession
         string target;
         try
         {
-            target = new JobStore().MoveTo(
-                priorFolder,
-                source,
-                destinationStore,
-                _handle,
-                () => ReleaseShown(window));
+            if (movingOpen)
+                CloseConnection(window);
+
+            target = new JobStore().MoveTo(priorFolder, source, destinationStore);
         }
         catch (Exception error)
         {
@@ -317,44 +312,20 @@ public sealed class JobSession
         var priorPhase = _phase;
         var priorFolder = _folder;
         _phase = State.Closing;
-        var released = false;
         string folder;
         try
         {
+            CloseConnection(window);
             using var held = JobSqlite.Open(priorFolder, SqliteOpenMode.ReadWrite);
-            folder = new JobStore().SaveProperties(
-                priorFolder,
-                held,
-                number,
-                name,
-                description,
-                _handle,
-                () =>
-                {
-                    released = true;
-                    _folder = "";
-                    window.ClearPagePane();
-                });
+            folder = new JobStore().SaveProperties(priorFolder, held, number, name, description);
         }
         catch (Exception error)
         {
-            if (!released)
-            {
-                _phase = priorPhase;
-                return error.Message;
-            }
-
             return Restore(window, new JobStore(), priorPhase, priorFolder, error.Message);
         }
 
-        if (!JobStore.PathsEqual(folder, priorFolder))
-        {
-            _phase = State.Closed;
-            _folder = "";
-        }
-        else
-            _phase = priorPhase;
-
+        _phase = State.Closed;
+        _folder = "";
         return Open(window, folder, null);
     }
 
@@ -429,11 +400,12 @@ public sealed class JobSession
         LastPage.Show(window, header.Number, header.Name, shown);
     }
 
-    private void ReleaseShown(MainWindow window)
+    private void CloseConnection(MainWindow window)
     {
         window.Sheet.DropPageFiles();
         _folder = "";
         window.ClearPagePane();
+        new JobStore().Release(_handle);
     }
 
     private void LeaveClosed(MainWindow window)

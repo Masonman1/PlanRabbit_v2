@@ -51,7 +51,7 @@ public partial class JobStore
         return listed;
     }
 
-    public string MoveTo(string openFolder, string jobFolder, string destinationStore, OpenJobHolder handle, Action releaseOpen)
+    public string MoveTo(string openFolder, string jobFolder, string destinationStore)
     {
         if (string.IsNullOrWhiteSpace(jobFolder))
             throw new ArgumentException("Job folder leaf is missing.");
@@ -76,28 +76,10 @@ public partial class JobStore
         if (Directory.Exists(target) || File.Exists(target))
             throw new ArgumentException("Destination already has that folder.");
 
-        var movingOpen = openFolder.Length > 0 && PathsEqual(source, openFolder);
-        if (movingOpen)
-        {
-            releaseOpen();
-            Release(handle);
-        }
+        if (openFolder.Length > 0 && PathsEqual(source, openFolder))
+            SqliteConnection.ClearAllPools();
 
-        try
-        {
-            if (movingOpen)
-                SqliteConnection.ClearAllPools();
-
-            MoveFolder(source, target);
-        }
-        catch
-        {
-            if (movingOpen)
-                Restore(handle, source);
-
-            throw;
-        }
-
+        MoveFolder(source, target);
         try
         {
             WriteFolderPath(target);
@@ -105,9 +87,6 @@ public partial class JobStore
         catch
         {
             TryMoveBack(target, source);
-            if (movingOpen)
-                Restore(handle, source);
-
             throw;
         }
 
@@ -150,18 +129,6 @@ public partial class JobStore
         }
 
         return false;
-    }
-
-    private void Restore(OpenJobHolder handle, string folder)
-    {
-        try
-        {
-            if (CanOpen(folder))
-                Open(handle, folder);
-        }
-        catch (Exception)
-        {
-        }
     }
 
     private static void WriteHeaderFile(string folder, long number, string name, string description, string folderPath)

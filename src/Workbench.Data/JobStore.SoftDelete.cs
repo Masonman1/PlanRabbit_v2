@@ -5,7 +5,7 @@ namespace Workbench.Data;
 
 public partial class JobStore
 {
-    public string SoftDelete(string openFolder, string jobFolder, OpenJobHolder? handle, Action? releaseOpen)
+    public string SoftDelete(string openFolder, string jobFolder)
     {
         if (string.IsNullOrWhiteSpace(jobFolder))
             throw new ArgumentException("Job folder leaf is missing.");
@@ -25,31 +25,10 @@ public partial class JobStore
         var bin = Path.Combine(store, "_deleted");
         Directory.CreateDirectory(bin);
         var target = DeletedTarget(bin, leaf);
-        var deletingOpen = openFolder.Length > 0 && PathsEqual(source, openFolder);
-        if (deletingOpen)
-        {
-            if (handle is null)
-                throw new ArgumentNullException(nameof(handle));
+        if (openFolder.Length > 0 && PathsEqual(source, openFolder))
+            SqliteConnection.ClearAllPools();
 
-            releaseOpen?.Invoke();
-            Release(handle);
-        }
-
-        try
-        {
-            if (deletingOpen)
-                SqliteConnection.ClearAllPools();
-
-            MoveFolder(source, target);
-        }
-        catch
-        {
-            if (deletingOpen && handle is not null)
-                Restore(handle, source);
-
-            throw;
-        }
-
+        MoveFolder(source, target);
         return target;
     }
 

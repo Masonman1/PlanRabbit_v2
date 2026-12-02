@@ -4,7 +4,7 @@ namespace Workbench.Data;
 
 public partial class JobStore
 {
-    public string SaveProperties(string folder, SqliteConnection? held, long number, string name, string description, OpenJobHolder handle, Action releaseOpen)
+    public string SaveProperties(string folder, SqliteConnection? held, long number, string name, string description)
     {
         if (held is null || string.IsNullOrEmpty(folder))
             throw new InvalidOperationException("A job is not open.");
@@ -44,18 +44,7 @@ public partial class JobStore
             throw new ArgumentException("Destination already has that folder.");
 
         held.Dispose();
-        releaseOpen();
-        Release(handle);
-        try
-        {
-            Relocate(source, target);
-        }
-        catch
-        {
-            Restore(handle, source);
-            throw;
-        }
-
+        Relocate(source, target);
         try
         {
             WriteHeaderFile(target, number, name, description, target);
@@ -63,7 +52,6 @@ public partial class JobStore
         catch
         {
             TryRelocateBack(target, source);
-            Restore(handle, source);
             throw;
         }
 
