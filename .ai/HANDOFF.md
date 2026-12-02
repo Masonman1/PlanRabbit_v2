@@ -1,7 +1,7 @@
-Success: Revert the early-exit / PageLabels naming packet. Restore the pure bookmark Title path for sheet names and ranges. No page-identity sampling, no early-exit, no PageLabels reads.
-Files: src/Workbench.Data/Ingest.SplitBookmarks.cs, files.json, .ai/HANDOFF.md, .ai/STATUS.md
+Success: Update the Bot use rule in CHAT.md so that after Chat sends a scan request to the packet-scan bot, Chat immediately goes idle. Jim alerts Chat when the bot is finished. Chat does not wait, poll, or hold the turn while the bot runs.
+Files: CHAT.md, files.json, .ai/HANDOFF.md, .ai/STATUS.md
 Deviation: none
 Notes for next session:
-- ReadKeptBookmarks returns kept bookmarks only. SplitBookmarks writes one sheet per kept bookmark, from that page through the page before the next, or the last page. Pages before the first kept bookmark are not copied.
-- Sheet names are the sanitized bookmark Title. Ingest.SplitBookmarks.cs matches parent 69596cf.
-- OffsetSample, IdentitySpans, PageLabels, and NameToken.PageLabels are absent from src.
+- After Chat sends a scan request, Chat goes idle until Jim says the bot is finished. Chat does not wait, poll, or hold the turn.
+- After Jim says finished, Chat reads the bot report and continues.
+- The bot report is packet input. It is not a reason to stop or to blame a rule.

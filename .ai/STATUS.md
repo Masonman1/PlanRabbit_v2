@@ -1,4 +1,4 @@
-Last completed: Revert the early-exit / PageLabels naming packet. Restore the pure bookmark Title path for sheet names and ranges. No page-identity sampling, no early-exit, no PageLabels reads.
+Last completed: Update the Bot use rule in CHAT.md so that after Chat sends a scan request to the packet-scan bot, Chat immediately goes idle. Jim alerts Chat when the bot is finished. Chat does not wait, poll, or hold the turn while the bot runs.
 Next allowed: wait for Jim
-Files: src/Workbench.Data/Ingest.SplitBookmarks.cs, files.json, .ai/HANDOFF.md, .ai/STATUS.md
+Files: CHAT.md, files.json, .ai/HANDOFF.md, .ai/STATUS.md
 Deviation: none

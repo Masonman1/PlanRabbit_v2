@@ -18,7 +18,7 @@ Any change to bag ownership, cascade rules, or which surface may write which tab
 
 ## Bot use
 Chat may call the PlanRabbit_v2 packet-scan bot whenever the change is large, the file list is uncertain, or Chat is about to write a second copy of behavior that may already have an owner.
-When Chat calls the bot, Chat waits for the report before writing the packet.
+When Chat sends a scan request to the bot, Chat immediately goes idle. Jim alerts Chat when the bot is finished. Chat does not wait, poll, or hold the turn while the bot runs. After Jim says finished, Chat reads the bot report and continues.
 The bot is especially useful before any properties packet and before any packet that creates or reuses a shared class.
 Chat does not call the bot for a small, already-known change.
 The bot’s report is input to the packet; it is not a reason to stop or to blame a rule.
