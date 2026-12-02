@@ -109,12 +109,8 @@ public partial class MainWindow
             _highlightOpenedTab = false;
             var shown = SelectedSheetTab();
             if (shown is null)
-            {
-                LastPage.SetShown(this, "");
                 return;
-            }
 
-            LastPage.SetShown(this, shown.PageId ?? "");
             var folders = shown.ExpandedFolders;
             Dispatcher.BeginInvoke(
                 new Action(() => ApplyActiveFolders(folders)),

@@ -22,8 +22,6 @@ public sealed class JobSession
 
     public State Phase => _phase;
 
-    public JobStore.OpenJobHolder Handle => _handle;
-
     public string Folder => _folder;
 
     public string? ReopenLast(MainWindow window)
@@ -48,7 +46,7 @@ public sealed class JobSession
         if (string.IsNullOrWhiteSpace(path) || !JobStore.IsComplete(path))
             return null;
 
-        return Open(window, path, null);
+        return Open(window, path);
     }
 
     public string? CreateAndOpen(MainWindow window, string folder)
@@ -56,7 +54,7 @@ public sealed class JobSession
         if (window is null)
             return "Open Job needs its owner window.";
 
-        var message = Open(window, folder, null);
+        var message = Open(window, folder);
         if (message is null)
             return null;
 
@@ -69,7 +67,7 @@ public sealed class JobSession
         return message;
     }
 
-    public string? Open(MainWindow window, string path, Action<string>? opened = null)
+    public string? Open(MainWindow window, string path)
     {
         if (window is null)
             return "Open Job needs its owner window.";
@@ -105,7 +103,6 @@ public sealed class JobSession
 
             SheetView.PopulateOverlayCaches(full);
             Show(window, store, full);
-            opened?.Invoke(full);
             _phase = State.Open;
             return null;
         }
@@ -137,7 +134,7 @@ public sealed class JobSession
         {
             new JobStore().Release(_handle);
             _folder = "";
-            LastPage.ClearShown(window, "");
+            LastPage.ClearShown(window);
             SheetView.ClearOverlayCaches();
             _phase = State.Closed;
             return null;
@@ -295,7 +292,7 @@ public sealed class JobSession
 
         _phase = State.Closed;
         _folder = "";
-        return Open(window, target, null);
+        return Open(window, target);
     }
 
     public string? SaveProperties(MainWindow window, long number, string name, string description)
@@ -326,7 +323,7 @@ public sealed class JobSession
 
         _phase = State.Closed;
         _folder = "";
-        return Open(window, folder, null);
+        return Open(window, folder);
     }
 
     public void ShowPage(MainWindow window)
@@ -344,7 +341,7 @@ public sealed class JobSession
 
         if (_phase != State.Open)
         {
-            LastPage.ClearShown(window, "");
+            LastPage.ClearShown(window);
             return null;
         }
 
@@ -361,7 +358,6 @@ public sealed class JobSession
             if (remains)
             {
                 window.Title = LastPage.Title(header.Number, header.Name);
-                LastPage.SetShown(window, keptPageId);
                 window.LoadPagePane(keptPageId);
                 return null;
             }
@@ -477,7 +473,7 @@ public sealed class JobSession
         try
         {
             _folder = "";
-            LastPage.ClearShown(window, "");
+            LastPage.ClearShown(window);
             SheetView.ClearOverlayCaches();
         }
         catch (Exception)
@@ -492,7 +488,7 @@ public sealed class JobSession
     {
         try
         {
-            LastPage.ClearShown(window, "");
+            LastPage.ClearShown(window);
             SheetView.ClearOverlayCaches();
         }
         catch (Exception)

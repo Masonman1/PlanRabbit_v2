@@ -120,7 +120,7 @@ public partial class OpenJob : Window
             return;
         }
 
-        var message = main.Session.Open(main, folder, null);
+        var message = main.Session.Open(main, folder);
         if (message is not null)
         {
             Refusal.Text = message;

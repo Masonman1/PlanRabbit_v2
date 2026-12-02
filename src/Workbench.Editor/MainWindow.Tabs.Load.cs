@@ -54,7 +54,6 @@ public partial class MainWindow
         tab.View.ShowStoredSections(pageId);
         SheetHost?.UpdateLayout();
         tab.View.FitRaster();
-        LastPage.SetShown(this, pageId);
         StampSheetPlaces();
         ReloadInstanceLists();
     }

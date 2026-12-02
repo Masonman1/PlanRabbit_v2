@@ -195,7 +195,6 @@ public partial class MainWindow
         var leaving = SheetFrom(e.RemovedItems);
         var arriving = SheetFrom(e.AddedItems) ?? SelectedSheetTab()?.View;
         var tab = SelectedSheetTab();
-        LastPage.SetShown(this, tab?.PageId ?? "");
         MovePaste(leaving, arriving ?? SheetStandby());
         ApplyArrivingPageTree(SheetTabFrom(e.AddedItems) ?? tab);
         StampSheetPlaces();
@@ -235,13 +234,11 @@ public partial class MainWindow
         if (_sheetTabsOpen.Count == 0)
         {
             LeaveSheetMode();
-            LastPage.SetShown(this, "");
             MovePaste(tab.View, SheetStandby());
         }
         else if (ReferenceEquals(active, tab))
         {
             var next = SelectedSheetTab();
-            LastPage.SetShown(this, next?.PageId ?? "");
             MovePaste(tab.View, next?.View ?? SheetStandby());
             // Remove suppresses SelectionChanged, so the tab that remains restores itself.
             ApplyArrivingPageTree(next);
@@ -263,7 +260,6 @@ public partial class MainWindow
             LeaveSheetMode();
             if (clearShown)
             {
-                LastPage.SetShown(this, "");
                 StampSheetPlaces();
                 SaveOpenTabs();
             }
@@ -294,7 +290,6 @@ public partial class MainWindow
             return;
         }
 
-        LastPage.SetShown(this, "");
         StampSheetPlaces();
         ReloadInstanceLists();
         SaveOpenTabs();

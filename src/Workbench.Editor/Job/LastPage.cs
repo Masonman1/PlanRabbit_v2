@@ -51,12 +51,6 @@ public static class LastPage
             host.LoadPagePane(pageId ?? "");
     }
 
-    public static void SetShown(Window? window, string? pageId)
-    {
-        _ = window;
-        _ = pageId;
-    }
-
     public static string Choose(IReadOnlyList<string> pageIds, string? stored)
     {
         if (pageIds is null || pageIds.Count == 0)
@@ -82,9 +76,8 @@ public static class LastPage
             + name;
     }
 
-    public static void ClearShown(Window? window, string? pageId)
+    public static void ClearShown(Window? window)
     {
-        _ = pageId;
         if (window is MainWindow host)
             host.ClearPagePane();
     }
