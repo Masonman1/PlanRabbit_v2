@@ -1,3 +1,5 @@
+using Dapper;
+using Microsoft.Data.Sqlite;
 using UglyToad.PdfPig;
 
 namespace Workbench.Data;
@@ -49,12 +51,7 @@ public static partial class Ingest
         catch
         {
             RemoveRawPalettes(createdTiffs);
-            if (stored is not null)
-            {
-                for (var index = 0; index < stored.Count; index++)
-                    RemoveBlankPage(jobPath, stored[index].Id);
-            }
-
+            RemoveIngestedPages(jobPath, stored);
             throw;
         }
         finally
@@ -80,6 +77,26 @@ public static partial class Ingest
                 stem,
                 pageCount,
                 new SourcePage(number, page.Width, page.Height)));
+        }
+    }
+
+    private static void RemoveIngestedPages(string jobPath, List<PageRow>? stored)
+    {
+        if (stored is null)
+            return;
+
+        try
+        {
+            using var connection = JobSqlite.Open(jobPath, SqliteOpenMode.ReadWriteCreate);
+            for (var index = 0; index < stored.Count; index++)
+            {
+                connection.Execute(
+                    "DELETE FROM Page WHERE Id = @Id",
+                    new { Id = stored[index].Id });
+            }
+        }
+        catch (Exception error) when (error is SqliteException or IOException or UnauthorizedAccessException)
+        {
         }
     }
 
