@@ -70,4 +70,16 @@ public static class JobSqlite
             throw;
         }
     }
+
+    public static SqliteConnection OpenJob(string? folder)
+    {
+        var path = JobStore.FolderOf(folder);
+        if (string.IsNullOrEmpty(path))
+            throw new InvalidOperationException("A job is not open.");
+
+        if (!JobStore.IsComplete(path))
+            throw new ArgumentException("Incomplete job folder is refused.");
+
+        return JobSqlite.Open(path, SqliteOpenMode.ReadWrite);
+    }
 }

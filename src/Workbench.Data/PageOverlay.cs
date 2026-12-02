@@ -115,7 +115,7 @@ public sealed class PageOverlay
             throw new ArgumentException("The overlay page is the sheet being overlaid.");
 
         var storedColor = RequiredColor(color);
-        using var connection = OpenJob(folder);
+        using var connection = JobSqlite.OpenJob(folder);
         using var transaction = connection.BeginTransaction();
         RequireOverlay(connection, transaction);
         if (!PagesStored(connection, transaction, host, source))
@@ -166,7 +166,7 @@ public sealed class PageOverlay
         var storedMode = RequiredMode(mode);
         var storedAngle = RequiredAngle(angle);
         RequireFinite(overlayX1, overlayY1, sheetX1, sheetY1, overlayX2, overlayY2, sheetX2, sheetY2);
-        using var connection = OpenJob(folder);
+        using var connection = JobSqlite.OpenJob(folder);
         using var transaction = connection.BeginTransaction();
         RequireOverlay(connection, transaction);
         var updated = connection.Execute(
@@ -209,7 +209,7 @@ public sealed class PageOverlay
     {
         var overlayId = RequiredPage(id);
         var storedColor = RequiredColor(color);
-        using var connection = OpenJob(folder);
+        using var connection = JobSqlite.OpenJob(folder);
         using var transaction = connection.BeginTransaction();
         RequireOverlay(connection, transaction);
         var updated = connection.Execute(
@@ -229,7 +229,7 @@ public sealed class PageOverlay
     public void SetVisibleFor(string? folder, string? id, bool visible)
     {
         var overlayId = RequiredPage(id);
-        using var connection = OpenJob(folder);
+        using var connection = JobSqlite.OpenJob(folder);
         using var transaction = connection.BeginTransaction();
         RequireOverlay(connection, transaction);
         var updated = connection.Execute(
@@ -249,7 +249,7 @@ public sealed class PageOverlay
     public void DeleteFor(string? folder, string id)
     {
         var overlayId = RequiredPage(id);
-        using var connection = OpenJob(folder);
+        using var connection = JobSqlite.OpenJob(folder);
         using var transaction = connection.BeginTransaction();
         RequireOverlay(connection, transaction);
         var deleted = connection.Execute(
@@ -412,18 +412,6 @@ public sealed class PageOverlay
             if (!double.IsFinite(value))
                 throw new ArgumentException("Overlay point is not finite.");
         }
-    }
-
-    private static SqliteConnection OpenJob(string? folder)
-    {
-        var path = JobStore.FolderOf(folder);
-        if (string.IsNullOrEmpty(path))
-            throw new InvalidOperationException("A job is not open.");
-
-        if (!JobStore.IsComplete(path))
-            throw new ArgumentException("Incomplete job folder is refused.");
-
-        return JobSqlite.Open(path, SqliteOpenMode.ReadWrite);
     }
 
     private sealed class OverlayRecord

@@ -27,7 +27,7 @@ public partial class PageStore
         var id = RequiredPage(pageId);
         var storedTitle = RequiredTitle(title);
         var path = JobStore.FolderOf(folder);
-        using var connection = OpenRename(folder);
+        using var connection = JobSqlite.OpenJob(folder);
         using var transaction = connection.BeginTransaction();
         RequirePage(connection, transaction);
 
@@ -335,18 +335,6 @@ public partial class PageStore
     private static bool SameText(string left, string right)
     {
         return string.Equals(left, right, StringComparison.Ordinal);
-    }
-
-    private static SqliteConnection OpenRename(string? folder)
-    {
-        var path = JobStore.FolderOf(folder);
-        if (string.IsNullOrEmpty(path))
-            throw new InvalidOperationException("A job is not open.");
-
-        if (!JobStore.IsComplete(path))
-            throw new ArgumentException("Incomplete job folder is refused.");
-
-        return JobSqlite.Open(path, SqliteOpenMode.ReadWrite);
     }
 
     private sealed class PathRow

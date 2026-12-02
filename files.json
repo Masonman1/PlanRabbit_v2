@@ -1,8 +1,8 @@
 {
   "summary": {
-    "generated": "2026-12-02T22:17:37Z",
+    "generated": "2026-12-02T23:09:34Z",
     "totalFiles": 307,
-    "totalLines": 41469,
+    "totalLines": 41420,
     "concernsOver1": [],
     "largeFiles": [
       "src/Workbench.Editor/Properties/FormFields.Chrome.cs (977)",
@@ -405,8 +405,8 @@
     },
     {
       "path": "src/Workbench.Data/JobSqlite.cs",
-      "lines": 73,
-      "size": 2182,
+      "lines": 85,
+      "size": 2594,
       "owns": "Job sqlite connection",
       "job": "",
       "concerns": 1,
@@ -504,8 +504,8 @@
     },
     {
       "path": "src/Workbench.Data/OpenTab.cs",
-      "lines": 134,
-      "size": 4279,
+      "lines": 122,
+      "size": 3886,
       "owns": "OpenTab and OpenTabExpand",
       "job": "",
       "concerns": 1,
@@ -513,8 +513,8 @@
     },
     {
       "path": "src/Workbench.Data/PageGroup.Move.cs",
-      "lines": 338,
-      "size": 11038,
+      "lines": 326,
+      "size": 10695,
       "owns": "PageGroup",
       "job": "Page groups are a ParentId tree; moving a page or deleting a group does not move or delete the TIFF",
       "concerns": 1,
@@ -522,8 +522,8 @@
     },
     {
       "path": "src/Workbench.Data/PageOverlay.cs",
-      "lines": 465,
-      "size": 13907,
+      "lines": 453,
+      "size": 13544,
       "owns": "PageOverlay",
       "job": "",
       "concerns": 1,
@@ -549,8 +549,8 @@
     },
     {
       "path": "src/Workbench.Data/PageStore.List.cs",
-      "lines": 41,
-      "size": 1211,
+      "lines": 28,
+      "size": 777,
       "owns": "List pages",
       "job": "",
       "concerns": 1,
@@ -558,8 +558,8 @@
     },
     {
       "path": "src/Workbench.Data/PageStore.Rename.cs",
-      "lines": 358,
-      "size": 10957,
+      "lines": 346,
+      "size": 10548,
       "owns": "Rename page",
       "job": "",
       "concerns": 1,

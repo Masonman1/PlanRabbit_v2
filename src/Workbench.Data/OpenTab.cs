@@ -19,7 +19,7 @@ public sealed class OpenTab
         if (string.IsNullOrEmpty(JobStore.FolderOf(folder)))
             return Array.Empty<OpenTabRow>();
 
-        using var connection = OpenFor(folder);
+        using var connection = JobSqlite.OpenJob(folder);
         RequireTabs(connection, null);
         var tabs = connection.Query<TabRecord>(
             "SELECT Ordinal, PageId, Active FROM OpenTab ORDER BY Ordinal").ToList();
@@ -58,7 +58,7 @@ public sealed class OpenTab
 
     public void ReplaceFor(string? folder, IReadOnlyList<OpenTabRow> tabs)
     {
-        using var connection = OpenFor(folder);
+        using var connection = JobSqlite.OpenJob(folder);
         using var transaction = connection.BeginTransaction();
         RequireTabs(connection, transaction);
         connection.Execute("DELETE FROM OpenTabExpand", transaction: transaction);
@@ -102,18 +102,6 @@ public sealed class OpenTab
     {
         JobSqlite.RequireColumns(connection, transaction, "OpenTab", "Ordinal", "PageId", "Active");
         JobSqlite.RequireColumns(connection, transaction, "OpenTabExpand", "Ordinal", "FolderId");
-    }
-
-    private static SqliteConnection OpenFor(string? folder)
-    {
-        var path = JobStore.FolderOf(folder);
-        if (string.IsNullOrEmpty(path))
-            throw new InvalidOperationException("A job is not open.");
-
-        if (!JobStore.IsComplete(path))
-            throw new ArgumentException("Incomplete job folder is refused.");
-
-        return JobSqlite.Open(path, SqliteOpenMode.ReadWrite);
     }
 
     private sealed class TabRecord

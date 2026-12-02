@@ -28,7 +28,7 @@ public partial class PageGroup
     public string AddFor(string? folder, string? name, string? parentId)
     {
         var id = Guid.NewGuid().ToString("D");
-        using var connection = OpenFor(folder);
+        using var connection = JobSqlite.OpenJob(folder);
         using var transaction = connection.BeginTransaction();
         RequireGroups(connection, transaction);
         Insert(connection, transaction, id, name, parentId);
@@ -39,7 +39,7 @@ public partial class PageGroup
     public void SaveFor(string? folder, string? id, string? name, string? parentId)
     {
         var groupId = RequiredId(id, "A group is required.");
-        using var connection = OpenFor(folder);
+        using var connection = JobSqlite.OpenJob(folder);
         using var transaction = connection.BeginTransaction();
         RequireGroups(connection, transaction);
         if (!GroupExists(connection, transaction, groupId))
@@ -68,7 +68,7 @@ public partial class PageGroup
     {
         var page = RequiredId(pageId, "A page is required.");
         var group = RequiredId(groupId, "A group is required.");
-        using var connection = OpenFor(folder);
+        using var connection = JobSqlite.OpenJob(folder);
         using var transaction = connection.BeginTransaction();
         RequireGroups(connection, transaction);
         RequirePage(connection, transaction);
@@ -93,7 +93,7 @@ public partial class PageGroup
     public void ClearPageFor(string? folder, string? pageId)
     {
         var page = RequiredId(pageId, "A page is required.");
-        using var connection = OpenFor(folder);
+        using var connection = JobSqlite.OpenJob(folder);
         using var transaction = connection.BeginTransaction();
         RequireGroups(connection, transaction);
         RequirePage(connection, transaction);
@@ -112,7 +112,7 @@ public partial class PageGroup
     public void DeleteFor(string? folder, string? id)
     {
         var groupId = RequiredId(id, "A group is required.");
-        using var connection = OpenFor(folder);
+        using var connection = JobSqlite.OpenJob(folder);
         using var transaction = connection.BeginTransaction();
         RequireGroups(connection, transaction);
         if (!GroupExists(connection, transaction, groupId))
@@ -143,7 +143,7 @@ public partial class PageGroup
 
     public IReadOnlyList<PageGroupRow> ListFor(string? folder)
     {
-        using var connection = OpenFor(folder);
+        using var connection = JobSqlite.OpenJob(folder);
         using var transaction = connection.BeginTransaction();
         RequireGroups(connection, transaction);
         var rows = connection.Query<PageGroupRow>(
@@ -161,7 +161,7 @@ public partial class PageGroup
 
     public IReadOnlyList<PageGroupPageRow> PagesFor(string? folder)
     {
-        using var connection = OpenFor(folder);
+        using var connection = JobSqlite.OpenJob(folder);
         using var transaction = connection.BeginTransaction();
         RequireGroups(connection, transaction);
         RequirePage(connection, transaction);
@@ -322,17 +322,5 @@ public partial class PageGroup
     private static string? ParentValue(string parent)
     {
         return parent.Length == 0 ? null : parent;
-    }
-
-    private static SqliteConnection OpenFor(string? folder)
-    {
-        var path = JobStore.FolderOf(folder);
-        if (string.IsNullOrEmpty(path))
-            throw new InvalidOperationException("A job is not open.");
-
-        if (!JobStore.IsComplete(path))
-            throw new ArgumentException("Incomplete job folder is refused.");
-
-        return JobSqlite.Open(path, SqliteOpenMode.ReadWrite);
     }
 }
