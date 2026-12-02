@@ -1,4 +1,4 @@
-Last completed: Single owner for failed-new-job folder cleanup
+Last completed: Single PageScale writer
 Next allowed: wait for Jim
-Files: src/Workbench.Editor/Job/JobFolder.Ops.cs, src/Workbench.Editor/Job/NewJob.xaml.cs, src/Workbench.Editor/Job/IngestProgress.xaml.cs, src/Workbench.Editor/Job/JobSession.cs, files.json, .ai/HANDOFF.md, .ai/STATUS.md
+Files: src/Workbench.Data/Ingest.BlankPage.cs, files.json, .ai/HANDOFF.md, .ai/STATUS.md
 Deviation: none

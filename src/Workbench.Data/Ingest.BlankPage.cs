@@ -33,7 +33,7 @@ public static partial class Ingest
             InsertPages(jobPath, new List<PageRow> { row.Value });
             pageStored = true;
             if (scale is BlankScale preset)
-                InsertBlankScale(jobPath, row.Value.Id, preset);
+                new PageStore().ScaleFor(jobPath, row.Value.Id, preset.FeetPerPaperInch, preset.Caption);
         }
         catch
         {
@@ -90,23 +90,6 @@ public static partial class Ingest
             return 1;
 
         return (int)rounded;
-    }
-
-    private static void InsertBlankScale(string jobPath, string pageId, BlankScale scale)
-    {
-        using var connection = JobSqlite.Open(jobPath, SqliteOpenMode.ReadWriteCreate);
-        JobSqlite.RequireColumns(connection, null, "PageScale", "PageId", "FeetPerPaperInch", "Caption");
-        connection.Execute(
-            """
-            INSERT INTO PageScale (PageId, FeetPerPaperInch, Caption)
-            VALUES (@PageId, @FeetPerPaperInch, @Caption)
-            """,
-            new
-            {
-                PageId = pageId,
-                scale.FeetPerPaperInch,
-                Caption = scale.Caption
-            });
     }
 
     private static void RemoveBlankPage(string jobPath, string pageId)

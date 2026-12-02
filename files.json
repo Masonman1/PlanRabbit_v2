@@ -1,8 +1,8 @@
 {
   "summary": {
-    "generated": "2026-12-02T07:16:15Z",
+    "generated": "2026-12-02T14:57:32Z",
     "totalFiles": 310,
-    "totalLines": 41501,
+    "totalLines": 41484,
     "concernsOver1": [],
     "largeFiles": [
       "src/Workbench.Editor/Properties/FormFields.Chrome.cs (977)",
@@ -297,8 +297,8 @@
     },
     {
       "path": "src/Workbench.Data/Ingest.BlankPage.cs",
-      "lines": 131,
-      "size": 4561,
+      "lines": 114,
+      "size": 3957,
       "owns": "Blank page",
       "job": "",
       "concerns": 1,
