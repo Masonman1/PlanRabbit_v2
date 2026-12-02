@@ -1,15 +1,15 @@
 {
   "summary": {
-    "generated": "2026-12-02T00:16:16Z",
+    "generated": "2026-12-02T00:46:19Z",
     "totalFiles": 309,
-    "totalLines": 41635,
+    "totalLines": 41219,
     "concernsOver1": [],
     "largeFiles": [
       "src/Workbench.Editor/Properties/FormFields.Chrome.cs (977)",
       "src/Workbench.Editor/Properties/FormulaMath.cs (969)",
-      "src/Workbench.Data/Ingest.SplitBookmarks.cs (759)",
       "src/Workbench.Editor/Tree/SlotTreeView.Drag.cs (742)",
-      "src/Workbench.Editor/Properties/PropertyGrid.cs (687)"
+      "src/Workbench.Editor/Properties/PropertyGrid.cs (687)",
+      "src/Workbench.Data/Ingest.WriteParallel.cs (670)"
     ],
     "partialGroups": {
       "": 112,
@@ -333,8 +333,8 @@
     },
     {
       "path": "src/Workbench.Data/Ingest.SplitBookmarks.cs",
-      "lines": 759,
-      "size": 24138,
+      "lines": 343,
+      "size": 11755,
       "owns": "Split bookmark PDFs",
       "job": "Exactly one multi-page PDF with usable bookmarks is split into sheet-range PDFs under plans/sheets; otherwise file-name paging",
       "concerns": 1,
