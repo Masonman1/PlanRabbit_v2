@@ -272,7 +272,7 @@ public partial class SheetView
 
     private GeometryPoint PasteGhostPoint(GeometryPoint point, double dx, double dy)
     {
-        var view = PastePageToView(point.X + dx, point.Y + dy);
+        var view = ToView(point.X + dx, point.Y + dy);
         return new GeometryPoint(view.X, view.Y);
     }
 
@@ -298,7 +298,7 @@ public partial class SheetView
 
     private void OnPasteGhostMove(object sender, MouseEventArgs e)
     {
-        GeometryPasteGhost(ViewToPage(e.GetPosition(this)));
+        GeometryPasteGhost(ToPage(e.GetPosition(this)));
         var pageId = PasteTargetPage();
         if (!string.Equals(pageId, _pasteOpenPage, StringComparison.Ordinal))
             GeometryPastePage(pageId);
@@ -307,10 +307,5 @@ public partial class SheetView
     private void OnPasteGhostWheel(object sender, MouseWheelEventArgs e)
     {
         ShowPasteGhost();
-    }
-
-    private Point PastePageToView(double x, double y)
-    {
-        return default;
     }
 }

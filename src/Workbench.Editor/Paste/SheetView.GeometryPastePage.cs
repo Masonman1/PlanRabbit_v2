@@ -23,7 +23,7 @@ public partial class SheetView
 
         if (changed && IsMouseOver)
         {
-            var page = ViewToPage(Mouse.GetPosition(this));
+            var page = ToPage(Mouse.GetPosition(this));
             if (double.IsFinite(page.X) && double.IsFinite(page.Y))
                 _pastePointer = page;
         }

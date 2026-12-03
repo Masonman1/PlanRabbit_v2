@@ -37,7 +37,7 @@ public partial class SheetView
         if (OnLegendOverlay(view))
             return;
 
-        var page = ViewToPage(view);
+        var page = ToPage(view);
         if (!double.IsFinite(page.X) || !double.IsFinite(page.Y))
             return;
 

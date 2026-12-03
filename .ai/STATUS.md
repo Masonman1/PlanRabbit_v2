@@ -1,4 +1,4 @@
-Last completed: Migrate all Paint/ call sites from the ViewToPage stub to SheetView.Coordinate.ToPage (and ToView where needed).
+Last completed: Migrate all Paste/ call sites from the ViewToPage and PastePageToView stubs to SheetView.Coordinate.ToPage and ToView.
 Next allowed: wait for Jim
-Files: src/Workbench.Editor/Paint/SheetView.MeasureCard.cs, src/Workbench.Editor/Paint/SheetView.PaintHover.cs, src/Workbench.Editor/Paint/SheetView.PaintDraft.cs, src/Workbench.Editor/Paint/SheetView.PaintHoverNotes.cs, src/Workbench.Editor/Paint/SheetView.OverlayScale.cs, src/Workbench.Editor/Paint/SheetView.PaintSelectWindow.cs, .ai/HANDOFF.md, .ai/STATUS.md
+Files: src/Workbench.Editor/Paste/SheetView.GeometryPasteClick.cs, src/Workbench.Editor/Paste/SheetView.GeometryPasteGhost.cs, src/Workbench.Editor/Paste/SheetView.GeometryPastePage.cs, src/Workbench.Editor/Paste/CopyDialog.cs, .ai/HANDOFF.md, .ai/STATUS.md
 Deviation: none

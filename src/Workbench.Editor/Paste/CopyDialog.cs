@@ -113,7 +113,7 @@ public partial class SheetView
             return false;
 
         _paste = paste;
-        GeometryPasteGhost(_pastePointer ?? ViewToPage(Mouse.GetPosition(this)));
+        GeometryPasteGhost(_pastePointer ?? ToPage(Mouse.GetPosition(this)));
         return true;
     }
 
