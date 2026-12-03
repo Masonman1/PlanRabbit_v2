@@ -21,9 +21,25 @@ public partial class SheetView
 
     private bool _storedCatchQueued;
 
+    private bool _liveMove;
+
     private void InvalidateOverlay()
     {
         _pageStroke?.InvalidateVisual();
+    }
+
+    private void BeginLiveOverlay()
+    {
+        if (_pageStroke is null || _pageStroke.Visibility != Visibility.Visible)
+            return;
+
+        _liveMove = true;
+    }
+
+    private void InvalidateLiveOverlay()
+    {
+        BeginLiveOverlay();
+        InvalidateOverlay();
     }
 
     private void PaintOverlay(DrawingContext drawingContext)
@@ -35,11 +51,19 @@ public partial class SheetView
         PaintSelectWindow(drawingContext);
         PaintVertices(drawingContext);
         PaintDraft(drawingContext);
+        PaintCrosshair(drawingContext);
         DriveMarch(Selection.Count > 0);
     }
 
     private void QueueStoredPicture()
     {
+        if (_liveMove)
+        {
+            _liveMove = false;
+            RefreshDraggedSection();
+            return;
+        }
+
         if (_storedCatchQueued)
             return;
 
@@ -149,6 +173,9 @@ public partial class SheetView
     {
         if (_storedGeometry is null || _pageStroke is null)
             return;
+
+        if (_pageStroke.Visibility != Visibility.Visible)
+            _liveMove = false;
 
         _storedGeometry.Width = _pageStroke.Width;
         _storedGeometry.Height = _pageStroke.Height;

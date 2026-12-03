@@ -50,24 +50,27 @@ public partial class SheetView
 
     private void OnModeMouseMove(object sender, MouseEventArgs e)
     {
+        var view = e.GetPosition(this);
+        TrackCrosshair(view);
+        BeginLiveOverlay();
         switch (_mode)
         {
             case SheetMode.Recording:
-                ApplyRecordPointer(e.GetPosition(this));
+                ApplyRecordPointer(view);
                 break;
             case SheetMode.Armed:
-                ApplyRecordPointer(e.GetPosition(this));
+                ApplyRecordPointer(view);
                 break;
             case SheetMode.VertexDrag:
-                ApplyRecordPointer(e.GetPosition(this));
+                ApplyRecordPointer(view);
                 if (!e.Handled)
                     OnVertexDragMove(sender, e);
                 break;
             case SheetMode.SelectWindow:
-                ApplyRecordPointer(e.GetPosition(this));
+                ApplyRecordPointer(view);
                 break;
             default:
-                ApplyRecordPointer(e.GetPosition(this));
+                ApplyRecordPointer(view);
                 break;
         }
     }

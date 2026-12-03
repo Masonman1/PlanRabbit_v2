@@ -1,7 +1,7 @@
-Success: Introduce an explicit mode owner. Modes are Idle, Armed, Recording, VertexDrag, SelectWindow. A single PreviewMouseMove entry point dispatches to the current mode. Transitions only on real events. No behavior change.
-Files: src/Workbench.Editor/Page/SheetView.Overlay.cs, src/Workbench.Editor/Page/SheetView.PageStroke.cs, src/Workbench.Editor/Record/SheetView.GeometryRecordMove.cs, src/Workbench.Editor/Select/SheetView.GeometryVertexDrag.cs, src/Workbench.Editor/Select/SheetView.GeometrySelectWindow.cs, src/Workbench.Editor/Record/SheetView.RecordingState.cs, src/Workbench.Editor/Page/SheetView.Mode.cs, .ai/HANDOFF.md, .ai/STATUS.md
+Success: Crosshair and rubber-band track the mouse on the overlay with no lag and no stored-layer invalidate. Mouse move updates only the overlay visual. No behavior change.
+Files: src/Workbench.Editor/Paint/SheetView.Crosshair.cs, src/Workbench.Editor/Page/SheetView.Overlay.cs, src/Workbench.Editor/Page/SheetView.Mode.cs, .ai/HANDOFF.md, .ai/STATUS.md
 Deviation: none
 Notes for next session:
-- _mode is the gesture. _vertexDragActive and _selectWindowDown read it. Mouse move does not change it.
-- NoteDraftMode runs on left click and Stop. Arm sets Armed. EnterIdle sets Idle unless a vertex drag or select window is active.
-- The guide dwell timer, the deferred click, and Escape still call ApplyRecordPointer. That path is not a second mouse-move handler.
+- Crosshair paints in PaintOverlay. The page transform is inverted so the lines stay one view pixel.
+- Mouse move sets _liveMove. QueueStoredPicture then skips the stored catch and only calls RefreshDraggedSection.
+- ApplyRecordPointer still invalidates _pageStroke. That is the overlay visual.

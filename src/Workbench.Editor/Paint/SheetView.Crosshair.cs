@@ -1,5 +1,4 @@
 using System.Windows;
-using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
 
@@ -7,59 +6,53 @@ namespace Workbench.Editor;
 
 public partial class SheetView
 {
-    private bool _crosshairHooked;
+    private static readonly Pen CrosshairPen = CreateCrosshairPen();
 
     private bool _crosshairOver;
 
-    private CrosshairMarks? _crosshair;
+    private bool _crosshairSized;
+
+    private double _crosshairX;
+
+    private double _crosshairY;
 
     protected override void OnMouseEnter(MouseEventArgs e)
     {
         base.OnMouseEnter(e);
-        _crosshairOver = true;
-        FollowCrosshair(e.GetPosition(this));
+        TrackCrosshair(e.GetPosition(this));
+        InvalidateLiveOverlay();
     }
 
     protected override void OnMouseLeave(MouseEventArgs e)
     {
         _crosshairOver = false;
-        _crosshair?.Hide();
+        InvalidateLiveOverlay();
         base.OnMouseLeave(e);
     }
 
-    private void FollowCrosshair(Point view)
+    private void TrackCrosshair(Point view)
     {
-        EnsureCrosshair();
-        if (_crosshair is null)
-            return;
-
-        if (!_crosshairOver || !CrosshairInside(view))
-        {
-            _crosshair.Hide();
-            return;
-        }
-
-        _crosshair.Follow(view.X, view.Y);
-    }
-
-    private void EnsureCrosshair()
-    {
-        if (_crosshairHooked || Content is not Grid grid)
-            return;
-
-        _crosshairHooked = true;
-        var marks = new CrosshairMarks();
-        _crosshair = marks;
-        Panel.SetZIndex(marks, 1);
-        grid.Children.Add(marks);
-        AddHandler(PreviewMouseMoveEvent, new MouseEventHandler(OnCrosshairMove), true);
-    }
-
-    private void OnCrosshairMove(object sender, MouseEventArgs e)
-    {
-        var view = e.GetPosition(this);
+        EnsureCrosshairSize();
         _crosshairOver = CrosshairInside(view);
-        FollowCrosshair(view);
+        if (!_crosshairOver)
+            return;
+
+        _crosshairX = view.X;
+        _crosshairY = view.Y;
+    }
+
+    private void EnsureCrosshairSize()
+    {
+        if (_crosshairSized)
+            return;
+
+        _crosshairSized = true;
+        SizeChanged += (_, _) =>
+        {
+            _liveMove = false;
+            if (_crosshairOver)
+                InvalidateOverlay();
+        };
     }
 
     private bool CrosshairInside(Point view)
@@ -71,62 +64,29 @@ public partial class SheetView
     }
 
     // Lines stay in view pixels. The page zoom does not transform them.
-    private sealed class CrosshairMarks : FrameworkElement
+    private void PaintCrosshair(DrawingContext drawingContext)
     {
-        private static readonly Pen Pen = CreatePen();
+        if (!_crosshairOver || ActualWidth <= 0 || ActualHeight <= 0)
+            return;
 
-        private double _x;
+        if (_pageStroke?.RenderTransform is not Transform transform)
+            return;
 
-        private double _y;
+        var matrix = transform.Value;
+        if (!matrix.HasInverse)
+            return;
 
-        private bool _show;
+        matrix.Invert();
+        drawingContext.PushTransform(new MatrixTransform(matrix));
+        drawingContext.DrawLine(CrosshairPen, new Point(0, _crosshairY), new Point(ActualWidth, _crosshairY));
+        drawingContext.DrawLine(CrosshairPen, new Point(_crosshairX, 0), new Point(_crosshairX, ActualHeight));
+        drawingContext.Pop();
+    }
 
-        public CrosshairMarks()
-        {
-            IsHitTestVisible = false;
-            SnapsToDevicePixels = true;
-            HorizontalAlignment = HorizontalAlignment.Stretch;
-            VerticalAlignment = VerticalAlignment.Stretch;
-        }
-
-        public void Follow(double x, double y)
-        {
-            _x = x;
-            _y = y;
-            _show = true;
-            InvalidateVisual();
-        }
-
-        public void Hide()
-        {
-            if (!_show)
-                return;
-
-            _show = false;
-            InvalidateVisual();
-        }
-
-        protected override void OnRender(DrawingContext drawingContext)
-        {
-            if (!_show || ActualWidth <= 0 || ActualHeight <= 0)
-                return;
-
-            drawingContext.DrawLine(Pen, new Point(0, _y), new Point(ActualWidth, _y));
-            drawingContext.DrawLine(Pen, new Point(_x, 0), new Point(_x, ActualHeight));
-        }
-
-        protected override void OnRenderSizeChanged(SizeChangedInfo sizeInfo)
-        {
-            base.OnRenderSizeChanged(sizeInfo);
-            if (_show)
-                InvalidateVisual();
-        }
-
-        private static Pen CreatePen()
-        {
-            var pen = new Pen(Brushes.Black, 1);
-            pen.Freeze();
-            return pen;
-        }
+    private static Pen CreateCrosshairPen()
+    {
+        var pen = new Pen(Brushes.Black, 1);
+        pen.Freeze();
+        return pen;
     }
 }
