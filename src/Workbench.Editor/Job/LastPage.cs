@@ -17,12 +17,12 @@ public static class LastPage
         throw new InvalidOperationException("A job is not open.");
     }
 
-    public static string ShownPage(string? folder, string? pageId)
+    public static string ShownPage(JobSession? session, string? folder, string? pageId)
     {
         if (pageId is not null)
             return pageId;
 
-        if (!SessionIsOpen())
+        if (!SessionIsOpen(session))
             throw new InvalidOperationException("A job is not open.");
 
         using var held = JobSqlite.Open(folder ?? "", SqliteOpenMode.ReadOnly);
@@ -35,9 +35,9 @@ public static class LastPage
         return Choose(pages, stored);
     }
 
-    public static void Write(string? folder, string key, string value)
+    public static void Write(JobSession? session, string? folder, string key, string value)
     {
-        if (!SessionIsOpen())
+        if (!SessionIsOpen(session))
             throw new InvalidOperationException("A job is not open.");
 
         using var held = JobSqlite.Open(folder ?? "", SqliteOpenMode.ReadWrite);
@@ -82,9 +82,8 @@ public static class LastPage
             host.ClearPagePane();
     }
 
-    private static bool SessionIsOpen()
+    private static bool SessionIsOpen(JobSession? session)
     {
-        return Application.Current?.MainWindow is MainWindow main
-            && main.Session.Phase == JobSession.State.Open;
+        return session is not null && session.Phase == JobSession.State.Open;
     }
 }

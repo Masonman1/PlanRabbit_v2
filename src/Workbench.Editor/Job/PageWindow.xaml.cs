@@ -136,7 +136,7 @@ public partial class PageWindow : Window
     private string? ShownPlace()
     {
         var folder = _folder;
-        var pageId = _host is null ? "" : LastPage.ShownPage(folder, _host.ShownTabPageId());
+        var pageId = _host is null ? "" : LastPage.ShownPage(_host.Session, folder, _host.ShownTabPageId());
         if (string.IsNullOrEmpty(pageId) || folder.Length == 0)
             return null;
 

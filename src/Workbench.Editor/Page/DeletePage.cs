@@ -164,8 +164,9 @@ public static class DeletePage
 
     private static string CurrentPage(Window? window, string folder)
     {
-        var pageId = window is MainWindow main ? main.ShownTabPageId() : "";
-        return LastPage.ShownPage(folder, pageId);
+        var main = window as MainWindow;
+        var pageId = main is null ? "" : main.ShownTabPageId();
+        return LastPage.ShownPage(main?.Session, folder, pageId);
     }
 
     private static void RemoveTiffUnderPages(string jobFolder, string filePath)

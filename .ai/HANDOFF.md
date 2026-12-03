@@ -1,7 +1,7 @@
-Success: SCHEMA.md notes match the current code
-Files: SCHEMA.md, .ai/HANDOFF.md, .ai/STATUS.md
+Success: LastPage.SessionIsOpen takes the session instead of reading Application.Current
+Files: src/Workbench.Editor/Job/LastPage.cs, src/Workbench.Editor/MainWindow.PageTree.TabView.cs, src/Workbench.Editor/Job/PageWindow.xaml.cs, src/Workbench.Editor/Page/DeletePage.cs, files.json, .ai/HANDOFF.md, .ai/STATUS.md
 Deviation: none
 Notes for next session:
-- LastPage.ShownPage returns the given page id. The one-argument form throws when that id is null. The folder form reads last-page-id only when the page id argument is null and the job has pages.
-- JobSession.Show still reads last-page-id when the job has pages.
+- LastPage.SessionIsOpen takes the JobSession. It is open only when that session's phase is Open. ShownPage(session, folder, pageId) and Write pass that session.
+- The one-argument ShownPage still throws when the id is null. The folder form reads last-page-id only when the page id is null and the passed session is Open. JobSession.Show still reads last-page-id when the job has pages.
 - The Developer tab writes DefaultProperty only. Existing ToolBags are not updated.

@@ -1,6 +1,6 @@
 {
   "summary": {
-    "generated": "2026-12-03T00:30:20Z",
+    "generated": "2026-12-03T02:07:50Z",
     "totalFiles": 307,
     "totalLines": 41387,
     "concernsOver1": [],
@@ -1017,8 +1017,8 @@
     },
     {
       "path": "src/Workbench.Editor/Job/LastPage.cs",
-      "lines": 90,
-      "size": 2412,
+      "lines": 89,
+      "size": 2439,
       "owns": "Last page",
       "job": "last-page-id and the page pane",
       "concerns": 1,
@@ -1153,7 +1153,7 @@
     {
       "path": "src/Workbench.Editor/Job/PageWindow.xaml.cs",
       "lines": 162,
-      "size": 4174,
+      "size": 4189,
       "owns": "Open page in window",
       "job": "",
       "concerns": 1,
@@ -1396,7 +1396,7 @@
     {
       "path": "src/Workbench.Editor/MainWindow.PageTree.TabView.cs",
       "lines": 321,
-      "size": 9077,
+      "size": 9095,
       "owns": "Page tree tab view",
       "job": "",
       "concerns": 1,
@@ -1557,8 +1557,8 @@
     },
     {
       "path": "src/Workbench.Editor/Page/DeletePage.cs",
-      "lines": 215,
-      "size": 6023,
+      "lines": 216,
+      "size": 6066,
       "owns": "Page",
       "job": "Delete Page removes the page row its sections and a last-section instance bag; TIFF deleted only on confirm and only under pages",
       "concerns": 1,
