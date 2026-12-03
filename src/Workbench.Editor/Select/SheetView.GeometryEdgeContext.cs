@@ -29,7 +29,7 @@ public partial class SheetView
             return false;
         }
 
-        _pageStroke?.InvalidateVisual();
+        InvalidateOverlay();
         if (Window.GetWindow(this) is MainWindow host)
             host.RefreshInstanceLists();
         return true;

@@ -45,7 +45,7 @@ public partial class SheetView
         if (!Selection.Contains(section))
             Selection.Add(section);
 
-        _pageStroke?.InvalidateVisual();
+        InvalidateOverlay();
         if (Window.GetWindow(this) is MainWindow host)
             host.RefreshInstanceLists();
         return true;

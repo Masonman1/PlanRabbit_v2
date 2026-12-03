@@ -103,7 +103,7 @@ public partial class SheetView
         var page = ToPage(e.GetPosition(this));
         GeometryRecordArc(page.X, page.Y);
         e.Handled = true;
-        _pageStroke?.InvalidateVisual();
+        InvalidateOverlay();
     }
 
     private GeometryPoint ArcPoint(double x, double y)

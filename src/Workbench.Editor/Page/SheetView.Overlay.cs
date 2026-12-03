@@ -51,7 +51,6 @@ public partial class SheetView
         PaintSelectWindow(drawingContext);
         PaintVertices(drawingContext);
         PaintDraft(drawingContext);
-        PaintToolGhost(drawingContext);
         PaintCrosshair(drawingContext);
         DriveMarch(Selection.Count > 0);
     }

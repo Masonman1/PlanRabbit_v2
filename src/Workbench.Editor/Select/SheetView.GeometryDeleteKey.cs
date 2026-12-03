@@ -71,7 +71,7 @@ public partial class SheetView
 
         Sections = next;
         Selection.RemoveAll(section => selected.Contains(section));
-        _pageStroke?.InvalidateVisual();
+        InvalidateOverlay();
         if (Window.GetWindow(this) is MainWindow host)
             host.RefreshInstanceLists();
         return true;

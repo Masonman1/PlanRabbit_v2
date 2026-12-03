@@ -298,7 +298,6 @@ public partial class MainWindow
     private void DisarmSheets()
     {
         ArmedToolId = "";
-        Draft = new Workbench.Domain.GeometryDraft();
         ClearNextFinish();
         foreach (var tab in _sheetTabsOpen)
             DisarmSheet(tab.View);
@@ -314,8 +313,6 @@ public partial class MainWindow
         view.EndCalibrate();
         view.CancelLevel();
         view.CancelOverlayScale();
-        // The new draft clears arc phase on the next bind.
-        view.GeometryRecordArcKey();
     }
 
     internal void RenameSheetTab(string pageId, string? title, string? filePath)

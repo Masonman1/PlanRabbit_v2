@@ -29,7 +29,7 @@ public partial class SheetView
         _rowBrush = null;
         _rowColored = null;
         _rowHidden = null;
-        _pageStroke?.InvalidateVisual();
+        InvalidateOverlay();
     }
 
     public void PaintSections(DrawingContext drawingContext)
@@ -282,7 +282,7 @@ public partial class SheetView
                 if (Selection.Count == 0)
                 {
                     _march.Stop();
-                    _pageStroke?.InvalidateVisual();
+                    InvalidateOverlay();
                     return;
                 }
 
@@ -292,7 +292,7 @@ public partial class SheetView
                     return;
                 }
 
-                _pageStroke.InvalidateVisual();
+                InvalidateOverlay();
             };
         }
 

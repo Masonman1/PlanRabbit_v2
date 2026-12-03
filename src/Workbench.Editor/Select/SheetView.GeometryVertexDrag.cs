@@ -61,7 +61,7 @@ public partial class SheetView
         if (!Finite(startX, startY) || !Finite(endX, endY))
             return false;
 
-        if (DragViewPixels(startX, startY, endX, endY) <= VertexDragSlop)
+        if (ViewPixels(startX, startY, endX, endY) <= VertexDragSlop)
             return false;
 
         if (!HitSelectedVertex(startX, startY, out var section, out var index) || section is null)
@@ -86,7 +86,7 @@ public partial class SheetView
             return false;
         }
 
-        _pageStroke?.InvalidateVisual();
+        InvalidateOverlay();
         if (Window.GetWindow(this) is MainWindow host)
             host.RefreshInstanceLists();
         return true;
@@ -146,7 +146,7 @@ public partial class SheetView
         if (GeometryVertexDrag(start.X, start.Y, page.X, page.Y))
             e.Handled = true;
         else
-            _pageStroke?.InvalidateVisual();
+            InvalidateOverlay();
     }
 
     private void OnVertexDragLost(object sender, MouseEventArgs e)
@@ -155,7 +155,7 @@ public partial class SheetView
             return;
 
         EndVertexDrag();
-        _pageStroke?.InvalidateVisual();
+        InvalidateOverlay();
     }
 
     public void CancelVertexDrag()
@@ -167,7 +167,7 @@ public partial class SheetView
             ReleaseMouseCapture();
 
         if (active)
-            _pageStroke?.InvalidateVisual();
+            InvalidateOverlay();
     }
 
     private void EndVertexDrag()
@@ -223,7 +223,7 @@ public partial class SheetView
         if (!Finite(page.X, page.Y))
             return false;
 
-        return DragViewPixels(_vertexDragStart.X, _vertexDragStart.Y, page.X, page.Y) > VertexDragSlop;
+        return ViewPixels(_vertexDragStart.X, _vertexDragStart.Y, page.X, page.Y) > VertexDragSlop;
     }
 
     private GeometryPoint DragPoint(GeometrySection section, int index)
@@ -314,7 +314,7 @@ public partial class SheetView
         {
             for (var i = 0; i < candidate.Points.Count; i++)
             {
-                var distance = DragViewPixels(x, y, candidate.Points[i].X, candidate.Points[i].Y);
+                var distance = ViewPixels(x, y, candidate.Points[i].X, candidate.Points[i].Y);
                 if (distance >= best)
                     continue;
 
@@ -330,11 +330,6 @@ public partial class SheetView
         section = found;
         index = foundIndex;
         return true;
-    }
-
-    private double DragViewPixels(double x0, double y0, double x1, double y1)
-    {
-        return ViewPixels(x0, y0, x1, y1);
     }
 
     private bool CommitDragSection(GeometrySection section, GeometrySection snapshot)

@@ -35,7 +35,7 @@ public partial class SheetView
             }
         }
 
-        _pageStroke?.InvalidateVisual();
+        InvalidateOverlay();
         if (Window.GetWindow(this) is MainWindow host)
             host.RefreshInstanceLists();
         return true;

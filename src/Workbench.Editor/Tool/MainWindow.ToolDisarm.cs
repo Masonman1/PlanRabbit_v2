@@ -1,5 +1,4 @@
 using System.Windows.Input;
-using Workbench.Domain;
 
 namespace Workbench.Editor;
 
@@ -14,9 +13,7 @@ public partial class MainWindow
             return;
 
         ArmedToolId = "";
-        Draft = new GeometryDraft();
         Sheet.GeometryRecordCancel();
-        Sheet.GeometrySelectClear(false, false);
     }
 
     protected override void OnSourceInitialized(EventArgs e)

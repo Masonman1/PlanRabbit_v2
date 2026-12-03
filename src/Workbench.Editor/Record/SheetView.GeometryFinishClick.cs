@@ -5,11 +5,6 @@ namespace Workbench.Editor;
 
 public partial class SheetView
 {
-    private void AttachFinishInput()
-    {
-        EnsureModeMove();
-    }
-
     private bool FreehandFinishOpen()
     {
         BindRecordDraft();
@@ -47,11 +42,6 @@ public partial class SheetView
 
         for (var i = 0; i < edges; i++)
             section.EdgeFlags.Add(flags[i]);
-    }
-
-    public void FinishFreehandDraft()
-    {
-        Stop();
     }
 
     private GeometryInstance? FinishInstance()

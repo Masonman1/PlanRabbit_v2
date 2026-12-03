@@ -25,7 +25,7 @@ public partial class SheetView
 
             Draft.Points.Add(corner);
             Draft.RubberBandEnd = null;
-            FinishFreehandDraft();
+            Stop();
         }
 
         if (Guidelines.Count > 0)
@@ -51,6 +51,6 @@ public partial class SheetView
         if (count < 2)
             e.Handled = true;
 
-        _pageStroke?.InvalidateVisual();
+        InvalidateOverlay();
     }
 }

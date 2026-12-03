@@ -78,12 +78,6 @@ public partial class SheetView
         if (e.Key != Key.Enter || Keyboard.FocusedElement is TextBoxBase)
             return;
 
-        if (CommitToolExtension())
-        {
-            e.Handled = true;
-            return;
-        }
-
         if (!FreehandFinishOpen() || Draft.Points.Count < 2)
             return;
 
@@ -109,12 +103,6 @@ public partial class SheetView
         var view = e.GetPosition(this);
         if (_calibrating || OnLegendOverlay(view))
             return;
-
-        if (e.ClickCount >= 2 && CommitToolExtension())
-        {
-            e.Handled = true;
-            return;
-        }
 
         BindRecordDraft();
         if (_circleClosed || _arcPhase != 0 || ArmedToolId != LinearToolId || DraftKind == BoxKind)
@@ -175,35 +163,16 @@ public partial class SheetView
         if (!FreehandFinishOpen() || Draft.Points.Count < 2)
             return;
 
-        FinishFreehandDraft();
+        Stop();
     }
 
     private void OnModeMouseMove(object sender, MouseEventArgs e)
     {
         var view = e.GetPosition(this);
         TrackCrosshair(view);
-        switch (_mode)
-        {
-            case SheetMode.Recording:
-                ApplyRecordPointer(view);
-                break;
-            case SheetMode.Armed:
-                ApplyRecordPointer(view);
-                break;
-            case SheetMode.VertexDrag:
-                ApplyRecordPointer(view);
-                if (!e.Handled)
-                    OnVertexDragMove(sender, e);
-                break;
-            case SheetMode.SelectWindow:
-                ApplyRecordPointer(view);
-                break;
-            default:
-                ApplyRecordPointer(view);
-                break;
-        }
-
-        MoveToolGhost(view);
+        ApplyRecordPointer(view);
+        if (_mode == SheetMode.VertexDrag && !e.Handled)
+            OnVertexDragMove(sender, e);
     }
 
     private void NoteDraftMode()

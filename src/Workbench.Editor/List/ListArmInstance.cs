@@ -10,7 +10,7 @@ public partial class MainWindow
     {
         // Sheet teardown clears the window tool before this runs, and that drop writes nothing.
         if (ArmedToolId.Length > 0)
-            Sheet.CommitPlacedPoints();
+            Sheet.Stop();
 
         Sheet.ReleaseNextFinish();
     }

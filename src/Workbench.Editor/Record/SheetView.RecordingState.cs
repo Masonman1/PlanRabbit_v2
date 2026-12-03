@@ -51,11 +51,6 @@ public partial class SheetView
         EnterIdle();
     }
 
-    public void Esc()
-    {
-        Stop();
-    }
-
     private bool CommitRecording()
     {
         var instance = FinishInstance();

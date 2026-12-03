@@ -44,7 +44,7 @@ public partial class SheetView
         var page = ToPage(e.GetPosition(this));
         GeometrySelectWindowClear();
 
-        if (ArmedToolId.Length == 0 && DragViewPixels(x, y, page.X, page.Y) > VertexDragSlop)
+        if (ArmedToolId.Length == 0 && ViewPixels(x, y, page.X, page.Y) > VertexDragSlop)
             GeometrySelectWindow(x, y, page.X, page.Y);
     }
 
@@ -64,7 +64,7 @@ public partial class SheetView
         if (captured && IsMouseCaptured)
             ReleaseMouseCapture();
 
-        _pageStroke?.InvalidateVisual();
+        InvalidateOverlay();
     }
 
     public void GeometrySelectWindow(double x1, double y1, double x2, double y2)

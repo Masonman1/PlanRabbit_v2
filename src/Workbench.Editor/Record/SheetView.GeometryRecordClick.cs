@@ -27,11 +27,6 @@ public partial class SheetView
             PlugRecordingEdge(Draft.Points[Draft.Points.Count - 2], snapped);
     }
 
-    private void AttachFreehandInput()
-    {
-        EnsureModeMove();
-    }
-
     private void NoteSnapVertex(
         double x,
         double y,

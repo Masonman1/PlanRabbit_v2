@@ -18,7 +18,7 @@ public partial class SheetView
         if (!double.IsFinite(_selectWindowX) || !double.IsFinite(_selectWindowY))
             return;
 
-        if (DragViewPixels(_selectWindowX, _selectWindowY, page.X, page.Y) <= VertexDragSlop)
+        if (ViewPixels(_selectWindowX, _selectWindowY, page.X, page.Y) <= VertexDragSlop)
             return;
 
         var fill = new SolidColorBrush(SystemColors.HighlightColor) { Opacity = 0.35 };

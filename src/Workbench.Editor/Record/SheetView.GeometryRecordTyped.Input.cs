@@ -14,9 +14,6 @@ public partial class SheetView
         AttachArcInput();
         AttachBoxInput();
         AttachTypedInput();
-        AttachFinishInput();
-        AttachLastPointInput();
-        AttachFreehandInput();
         AttachRecordMove();
     }
 }

@@ -153,7 +153,7 @@ public partial class SheetView
         Draft.Points.Add(SnapWinner(
             last.X + (pixels * Math.Cos(radians)),
             last.Y + (pixels * Math.Sin(radians))));
-        _pageStroke?.InvalidateVisual();
+        InvalidateOverlay();
         return true;
     }
 

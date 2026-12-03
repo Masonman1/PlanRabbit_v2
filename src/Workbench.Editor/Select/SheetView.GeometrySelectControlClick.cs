@@ -18,7 +18,7 @@ public partial class SheetView
 
         var page = ToPage(view);
         GeometrySelectControlClick(page.X, page.Y);
-        _pageStroke?.InvalidateVisual();
+        InvalidateOverlay();
     }
 
     public void GeometrySelectControlClick(double x, double y)

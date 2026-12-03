@@ -49,8 +49,6 @@ public partial class SheetView
         if (ArmedToolId.Length > 0)
         {
             _selectClickOpen = false;
-            GeometrySelectClick(page.X, page.Y);
-            _pageStroke?.InvalidateVisual();
             return;
         }
 
@@ -58,7 +56,7 @@ public partial class SheetView
         {
             _selectClickOpen = false;
             GeometrySelectClick(page.X, page.Y);
-            _pageStroke?.InvalidateVisual();
+            InvalidateOverlay();
             return;
         }
 
@@ -77,11 +75,11 @@ public partial class SheetView
         var y = _selectClickY;
         _selectClickOpen = false;
         var page = ToPage(e.GetPosition(this));
-        if (DragViewPixels(x, y, page.X, page.Y) > VertexDragSlop)
+        if (ViewPixels(x, y, page.X, page.Y) > VertexDragSlop)
             return;
 
         GeometrySelectClick(x, y);
-        _pageStroke?.InvalidateVisual();
+        InvalidateOverlay();
     }
 
     private void OnSelectClickLost(object sender, MouseEventArgs e)
