@@ -12,6 +12,7 @@ public partial class SheetView
         if (SheetCanvas is null || _pageImage is null)
             return;
 
+        EnsureStoredGeometry();
         if (_pageStroke is null)
         {
             _pageStroke = new PageStroke(this);
@@ -24,16 +25,18 @@ public partial class SheetView
         if (!_pageStrokeHooked)
         {
             _pageStrokeHooked = true;
-            AddHandler(PreviewMouseMoveEvent, new MouseEventHandler((_, _) => _pageStroke?.InvalidateVisual()), true);
-            AddHandler(PreviewMouseDownEvent, new MouseButtonEventHandler((_, _) => _pageStroke?.InvalidateVisual()), true);
-            AddHandler(PreviewMouseUpEvent, new MouseButtonEventHandler((_, _) => _pageStroke?.InvalidateVisual()), true);
+            AddHandler(PreviewMouseMoveEvent, new MouseEventHandler((_, _) => InvalidateOverlay()), true);
+            AddHandler(PreviewMouseDownEvent, new MouseButtonEventHandler((_, _) => InvalidateOverlay()), true);
+            AddHandler(PreviewMouseUpEvent, new MouseButtonEventHandler((_, _) => InvalidateOverlay()), true);
+            _pageStroke.IsVisibleChanged += (_, _) => FollowStoredGeometry();
         }
 
         _pageStroke.Width = _frameWidth;
         _pageStroke.Height = _frameHeight;
         _pageStroke.RenderTransform = _pageImage.RenderTransform;
         _pageStroke.Visibility = Visibility.Visible;
-        _pageStroke.InvalidateVisual();
+        FollowStoredGeometry();
+        InvalidateOverlay();
     }
 
     private sealed class PageStroke : FrameworkElement
@@ -49,9 +52,8 @@ public partial class SheetView
 
         protected override void OnRender(DrawingContext drawingContext)
         {
-            _sheet.PaintSections(drawingContext);
-            _sheet.PaintVertices(drawingContext);
-            _sheet.PaintDraft(drawingContext);
+            _sheet.PaintOverlay(drawingContext);
+            _sheet.QueueStoredPicture();
         }
     }
 }

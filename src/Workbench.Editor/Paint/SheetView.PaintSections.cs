@@ -34,48 +34,71 @@ public partial class SheetView
 
     public void PaintSections(DrawingContext drawingContext)
     {
-        NotePaintedSections();
-        NotePaintedHover();
-        var scale = ViewScale();
-        var width = _lineWidth / scale;
-        var plain = new Pen(Brushes.Black, width);
-        plain.Freeze();
-        Pen? band = null;
-        Pen? ants = null;
-        if (Selection.Count > 0)
-        {
-            var red = new SolidColorBrush(Color.FromRgb(0xFF, 0x00, 0x00));
-            red.Freeze();
-            band = new Pen(red, 3 / scale);
-            band.Freeze();
-            var antWidth = 1 / scale;
-            ants = new Pen(Brushes.White, antWidth)
-            {
-                DashStyle = MarchingDash(scale, antWidth)
-            };
-            ants.Freeze();
-        }
-
+        SectionInk(out var plain, out var band);
         foreach (var section in Sections)
         {
-            if (section.Points.Count < 2)
+            if (LiveOwns(section))
                 continue;
 
-            if (InstanceHidden(section))
-                continue;
-
-            var ink = InstanceColor(section);
-            DrawSection(drawingContext, section, ink is null ? plain : InkPen(ink, width));
-            if (band is not null && ants is not null && Selection.Contains(section))
-            {
-                DrawSection(drawingContext, section, band);
-                DrawSection(drawingContext, section, ants);
-            }
+            PaintSectionBody(drawingContext, section, plain, band);
         }
+    }
 
-        PaintHover(drawingContext);
-        PaintSelectWindow(drawingContext);
-        DriveMarch(band is not null);
+    private void PaintLiveSection(DrawingContext drawingContext)
+    {
+        if (!_vertexDragActive || _vertexDragSection is not GeometrySection section)
+            return;
+
+        SectionInk(out var plain, out var band);
+        PaintSectionBody(drawingContext, section, plain, band);
+    }
+
+    private void PaintMarchingAnts(DrawingContext drawingContext)
+    {
+        if (Selection.Count == 0)
+            return;
+
+        var scale = ViewScale();
+        var antWidth = 1 / scale;
+        var ants = new Pen(Brushes.White, antWidth)
+        {
+            DashStyle = MarchingDash(scale, antWidth)
+        };
+        ants.Freeze();
+        foreach (var section in Sections)
+        {
+            if (section.Points.Count < 2 || !Selection.Contains(section) || InstanceHidden(section))
+                continue;
+
+            DrawSection(drawingContext, section, ants);
+        }
+    }
+
+    private void SectionInk(out Pen plain, out Pen? band)
+    {
+        var scale = ViewScale();
+        var width = _lineWidth / scale;
+        plain = new Pen(Brushes.Black, width);
+        plain.Freeze();
+        band = null;
+        if (Selection.Count == 0)
+            return;
+
+        var red = new SolidColorBrush(Color.FromRgb(0xFF, 0x00, 0x00));
+        red.Freeze();
+        band = new Pen(red, 3 / scale);
+        band.Freeze();
+    }
+
+    private void PaintSectionBody(DrawingContext drawingContext, GeometrySection section, Pen plain, Pen? band)
+    {
+        if (section.Points.Count < 2 || InstanceHidden(section))
+            return;
+
+        var ink = InstanceColor(section);
+        DrawSection(drawingContext, section, ink is null ? plain : InkPen(ink, plain.Thickness));
+        if (band is not null && Selection.Contains(section))
+            DrawSection(drawingContext, section, band);
     }
 
     private void DrawSection(DrawingContext drawingContext, GeometrySection section, Pen pen)

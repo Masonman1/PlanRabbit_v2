@@ -1,4 +1,4 @@
-Last completed: Cache line width and page scale so the mouse-move and paint path no longer open the catalog or job database for those values. Read once on sheet show and on preference or scale change. No behavior change.
+Last completed: Introduce layered visuals. A stored-geometry visual paints only when stored data changes. An overlay visual owns live non-stored items (crosshair, rubber-band, snap marker). Mouse move invalidates only the overlay, never the stored visual. No behavior change yet — prove the separation.
 Next allowed: wait for Jim
-Files: src/Workbench.Editor/Paint/SheetView.PaintSections.cs, src/Workbench.Editor/Paint/SheetView.PaintDraft.cs, src/Workbench.Editor/Paint/SheetView.MeasureCard.cs, src/Workbench.Editor/Page/SheetView.SessionCache.cs, src/Workbench.Editor/Page/SheetView.PageOpen.cs, .ai/HANDOFF.md, .ai/STATUS.md
-Deviation: none
+Files: src/Workbench.Editor/Page/SheetView.PageStroke.cs, src/Workbench.Editor/Page/SheetView.Overlay.cs, src/Workbench.Editor/Paint/SheetView.PaintSections.cs, .ai/HANDOFF.md, .ai/STATUS.md
+Deviation: Marching ants and a live-dragged section paint on the overlay, so they draw above other stored strokes.

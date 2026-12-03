@@ -1,7 +1,7 @@
-Success: Cache line width and page scale so the mouse-move and paint path no longer open the catalog or job database for those values. Read once on sheet show and on preference or scale change. No behavior change.
-Files: src/Workbench.Editor/Paint/SheetView.PaintSections.cs, src/Workbench.Editor/Paint/SheetView.PaintDraft.cs, src/Workbench.Editor/Paint/SheetView.MeasureCard.cs, src/Workbench.Editor/Page/SheetView.SessionCache.cs, src/Workbench.Editor/Page/SheetView.PageOpen.cs, .ai/HANDOFF.md, .ai/STATUS.md
-Deviation: none
+Success: Introduce layered visuals. A stored-geometry visual paints only when stored data changes. An overlay visual owns live non-stored items (crosshair, rubber-band, snap marker). Mouse move invalidates only the overlay, never the stored visual. No behavior change yet — prove the separation.
+Files: src/Workbench.Editor/Page/SheetView.PageStroke.cs, src/Workbench.Editor/Page/SheetView.Overlay.cs, src/Workbench.Editor/Paint/SheetView.PaintSections.cs, .ai/HANDOFF.md, .ai/STATUS.md
+Deviation: Marching ants and a live-dragged section paint on the overlay, so they draw above other stored strokes.
 Notes for next session:
-- _lineWidth starts at 1. ShowStoredSections and RepaintSections refresh it. PaintSections and PaintDraft read that field. The slider writes the preference, then calls RepaintSections.
-- MeasureRate and OpenDraftLength read SessionPageScale from _feetPerPaperInchByPage. ShowStoredSections calls ApplyStoredScale. Scale() assigns that dictionary. FeetPerPaperInch still opens PageStore for callers outside this packet.
-- files.json was not refreshed. A page-window sheet does not call ShowStoredSections, so its cache stays at the default until that sheet's RepaintSections or scale write.
+- _pageStroke is the overlay. InvalidateOverlay is what PreviewMouseMove calls, and it does not touch _storedGeometry. CatchStoredPicture is the only _storedGeometry.InvalidateVisual.
+- Stored repaints when points, flags, closed, selection, line width, ink, hidden, view scale, or vertex-drag ownership change. Pan copies the page transform onto the stored visual and does not invalidate it.
+- PaintDraft (rubber band, guidelines, snap marker), vertex squares, hover, the select window, and marching ants paint on the overlay. Crosshair still paints on CrosshairMarks and invalidates only that element.
