@@ -1,7 +1,6 @@
-Success: Migrate the remaining ViewToPage and LegendPageToView call sites to SheetView.Coordinate.ToPage and ToView. Delete the ViewToPage and LegendPageToView stubs. Phase 1 coordinate foundation is complete.
-Files: src/Workbench.Editor/Scale/SheetView.ScaleCalibrate.cs, src/Workbench.Editor/Page/SheetView.LegendToggle.cs, src/Workbench.Editor/Page/PageFitPan.cs, src/Workbench.Editor/Page/LevelPage.cs, src/Workbench.Editor/Page/Legend.cs, src/Workbench.Editor/Scale/ScalePresets.Convert.cs, .ai/HANDOFF.md, .ai/STATUS.md
+Success: Confirm the geometry-rewrite branch builds after phase 1. Record the result. No code changes.
+Files: .ai/HANDOFF.md, .ai/STATUS.md
 Deviation: none
 Notes for next session:
-- ScaleCalibrate, LegendToggle, PageFitPan, and LevelPage call ToPage.
-- PlaceLegend in Legend.cs calls ToView. ViewToPage and LegendPageToView are deleted.
-- SheetView.Coordinate.ToPage and ToView are the only view-page conversion. ScalePageId stays in ScalePresets.Convert.cs.
+- dotnet build PlanWorkbench.sln on geometry-rewrite at 332efa3 succeeded: 0 errors, 24 warnings, all SixLabors.ImageSharp 3.1.12 NU1902/NU1903.
+- No source files were changed. Main remains 3e9f0fb.
