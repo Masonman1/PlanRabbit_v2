@@ -19,15 +19,17 @@ public partial class SheetView
 
     private int LegendMark()
     {
-        ReadCalibrateView(out var scale, out var offsetX, out var offsetY);
+        var origin = ToView(0, 0);
+        var axis = ToView(1, 0);
         var pageId = ScalePageId();
         var hash = new HashCode();
         hash.Add(pageId);
         hash.Add(_frameWidth);
         hash.Add(_frameHeight);
-        hash.Add(scale);
-        hash.Add(offsetX);
-        hash.Add(offsetY);
+        hash.Add(origin.X);
+        hash.Add(origin.Y);
+        hash.Add(axis.X);
+        hash.Add(axis.Y);
         hash.Add(_legendFont);
         hash.Add(_legendRowToken);
         if (_legendBox.TryGetValue(pageId, out var box))

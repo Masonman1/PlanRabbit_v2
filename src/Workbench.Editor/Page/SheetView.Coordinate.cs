@@ -76,8 +76,10 @@ public partial class SheetView
                 return new GeometryPoint(page.X, page.Y);
         }
 
-        ReadCalibrateView(out var scale, out var offsetX, out var offsetY);
-        return new GeometryPoint((view.X - offsetX) / scale, (view.Y - offsetY) / scale);
+        if (_view.Scale > 0 && double.IsFinite(_view.Scale))
+            return new GeometryPoint((view.X - _view.OffsetX) / _view.Scale, (view.Y - _view.OffsetY) / _view.Scale);
+
+        return new GeometryPoint(view.X, view.Y);
     }
 
     public Point ToView(double x, double y)
@@ -89,33 +91,22 @@ public partial class SheetView
                 return view;
         }
 
-        ReadCalibrateView(out var scale, out var offsetX, out var offsetY);
-        return new Point((x * scale) + offsetX, (y * scale) + offsetY);
+        if (_view.Scale > 0 && double.IsFinite(_view.Scale))
+            return new Point((x * _view.Scale) + _view.OffsetX, (y * _view.Scale) + _view.OffsetY);
+
+        return new Point(x, y);
     }
 
-    private void ReadCalibrateView(out double scale, out double offsetX, out double offsetY)
+    private double ViewScale()
     {
-        scale = 1;
-        offsetX = 0;
-        offsetY = 0;
-        if (_pageImage?.RenderTransform is TransformGroup group
-            && group.Children.Count >= 2
-            && group.Children[0] is ScaleTransform item
-            && group.Children[1] is TranslateTransform move
-            && item.ScaleX > 0
-            && double.IsFinite(item.ScaleX))
-        {
-            scale = item.ScaleX;
-            offsetX = move.X;
-            offsetY = move.Y;
-            return;
-        }
+        var origin = ToView(0, 0);
+        var axis = ToView(1, 0);
+        var dx = axis.X - origin.X;
+        var dy = axis.Y - origin.Y;
+        var scale = Math.Sqrt((dx * dx) + (dy * dy));
+        if (scale <= 0 || !double.IsFinite(scale))
+            return 1;
 
-        if (_view.Scale > 0 && double.IsFinite(_view.Scale))
-        {
-            scale = _view.Scale;
-            offsetX = _view.OffsetX;
-            offsetY = _view.OffsetY;
-        }
+        return scale;
     }
 }

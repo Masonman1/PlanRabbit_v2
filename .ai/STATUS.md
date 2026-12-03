@@ -1,4 +1,4 @@
-Last completed: Confirm the geometry-rewrite branch builds after phase 1. Record the result. No code changes.
+Last completed: Eliminate the remaining dual path for view ↔ page conversion. ToPage and ToView become the only path. Remove the ReadCalibrateView fallback inside the owner and migrate external ReadCalibrateView callers to the owner (or delete the method if it is no longer needed).
 Next allowed: wait for Jim
-Files: .ai/HANDOFF.md, .ai/STATUS.md
+Files: src/Workbench.Editor/Page/SheetView.Coordinate.cs, src/Workbench.Editor/Page/Legend.cs, src/Workbench.Editor/Page/Legend.Drag.cs, src/Workbench.Editor/Page/Legend.Rows.cs, src/Workbench.Editor/Scale/ScalePresets.Calibrate.cs, src/Workbench.Editor/Select/SheetView.ViewScale.cs, .ai/HANDOFF.md, .ai/STATUS.md
 Deviation: none

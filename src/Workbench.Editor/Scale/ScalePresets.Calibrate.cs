@@ -40,8 +40,7 @@ public partial class SheetView
             SheetCanvas.Children.Add(_calibrateLine);
         }
 
-        ReadCalibrateView(out var scale, out _, out _);
-        _calibrateLine.StrokeThickness = 1 / scale;
+        _calibrateLine.StrokeThickness = 1 / ViewScale();
         _calibrateLine.X1 = start.X;
         _calibrateLine.Y1 = start.Y;
         _calibrateLine.X2 = end.X;

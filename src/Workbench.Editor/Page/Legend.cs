@@ -226,7 +226,7 @@ public partial class SheetView
             _legend.Width = double.NaN;
             _legend.Height = double.NaN;
             _legend.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
-            ReadCalibrateView(out var scale, out _, out _);
+            var scale = ViewScale();
             var viewWidth = _legend.DesiredSize.Width;
             var viewHeight = _legend.DesiredSize.Height;
             if (viewWidth < 32)

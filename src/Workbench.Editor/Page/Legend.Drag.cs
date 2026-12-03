@@ -23,10 +23,11 @@ public partial class SheetView
             return;
 
         var view = e.GetPosition(this);
-        ReadCalibrateView(out var scale, out _, out _);
+        var start = ToPage(_legendDragView);
+        var now = ToPage(view);
         var page = new Rect(
-            _legendDragPage.X + ((view.X - _legendDragView.X) / scale),
-            _legendDragPage.Y + ((view.Y - _legendDragView.Y) / scale),
+            _legendDragPage.X + (now.X - start.X),
+            _legendDragPage.Y + (now.Y - start.Y),
             _legendDragPage.Width,
             _legendDragPage.Height);
         PlaceLegend(page);
