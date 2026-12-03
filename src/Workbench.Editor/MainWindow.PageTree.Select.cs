@@ -24,7 +24,21 @@ public partial class MainWindow
         if (press.Dragged || press.Node is not PageTreeNode node || PageTree.Editing is not null)
             return;
 
-        if (node.Kind is PageTreeKind.Overlay or PageTreeKind.Instance)
+        if (node.Kind == PageTreeKind.Instance)
+        {
+            if (_instanceNodes.TryGetValue(node, out var info))
+            {
+                var page = node.Parent is PageTreeNode parent && parent.Kind == PageTreeKind.Page
+                    ? parent
+                    : null;
+                SelectInstance(info.InstanceId, page, node);
+            }
+
+            ChooseTreeItem(node);
+            return;
+        }
+
+        if (node.Kind == PageTreeKind.Overlay)
         {
             SelectOnly(node);
             ChooseTreeItem(node);
@@ -58,28 +72,6 @@ public partial class MainWindow
 
         node.IsSelected = true;
         _pageTreeAnchor = node;
-    }
-
-    private void SelectInstanceChildren(string instanceId)
-    {
-        if (PageTree.ItemsSource is not IEnumerable<PageTreeNode> roots)
-            return;
-
-        ClearMarked(roots, null);
-        PageTreeNode? anchor = null;
-        if (instanceId.Length > 0)
-        {
-            foreach (var pair in _instanceNodes)
-            {
-                if (!string.Equals(pair.Value.InstanceId, instanceId, StringComparison.Ordinal))
-                    continue;
-
-                pair.Key.IsSelected = true;
-                anchor ??= pair.Key;
-            }
-        }
-
-        _pageTreeAnchor = anchor;
     }
 
     private void ToggleMarked(PageTreeNode node)

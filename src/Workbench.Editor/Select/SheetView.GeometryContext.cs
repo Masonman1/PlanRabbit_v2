@@ -1,7 +1,6 @@
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
-using Workbench.Data;
 using Workbench.Domain;
 
 namespace Workbench.Editor;
@@ -110,20 +109,6 @@ public partial class SheetView
         for (var i = from; i < to; i++)
             piece.EdgeFlags.Add(i < source.EdgeFlags.Count && source.EdgeFlags[i]);
         return piece;
-    }
-
-    private static GeometryInstance? InstanceForSection(GeometryStore store, GeometrySection section)
-    {
-        foreach (var instance in store.LoadJob())
-        {
-            foreach (var stored in instance.Sections)
-            {
-                if (SameStoredSection(stored, section))
-                    return instance;
-            }
-        }
-
-        return null;
     }
 
     private static GeometrySection CopyContextSection(GeometrySection section)

@@ -155,33 +155,27 @@ public partial class SheetView
         selected = new List<GeometrySection>();
         foreach (var section in Selection)
         {
-            GeometryInstance? owner = null;
-            GeometrySection? stored = null;
-            foreach (var instance in instances)
-            {
-                foreach (var row in instance.Sections)
-                {
-                    if (!SameStoredSection(row, section))
-                        continue;
-
-                    owner = instance;
-                    stored = row;
-                    break;
-                }
-
-                if (stored is not null)
-                    break;
-            }
-
-            if (owner is null || stored is null)
+            if (section.InstanceId.Length == 0)
                 return false;
 
             if (source is null)
-                source = owner;
-            else if (!string.Equals(source.Id, owner.Id, StringComparison.Ordinal))
+            {
+                foreach (var instance in instances)
+                {
+                    if (!string.Equals(instance.Id, section.InstanceId, StringComparison.Ordinal))
+                        continue;
+
+                    source = instance;
+                    break;
+                }
+
+                if (source is null)
+                    return false;
+            }
+            else if (!string.Equals(source.Id, section.InstanceId, StringComparison.Ordinal))
                 return false;
 
-            selected.Add(stored);
+            selected.Add(section);
         }
 
         return source is not null && selected.Count > 0;

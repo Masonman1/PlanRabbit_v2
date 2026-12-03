@@ -1,4 +1,4 @@
-Last completed: Update CHAT.md so Chat discusses and writes short prompts, Bot scans only for feature discussion, and Build plans and executes.
+Last completed: Select an instance’s geometry on the active sheet from GeometrySection.InstanceId, and mark every page that stores a section of that instance.
 Next allowed: wait for Jim
-Files: CHAT.md, .ai/STATUS.md, .ai/HANDOFF.md, files.json
+Files: src/Workbench.Domain/GeometrySection.cs, src/Workbench.Data/GeometryStore.ReadSection.cs, src/Workbench.Data/GeometryStore.WriteSection.cs, src/Workbench.Data/GeometryStore.DeleteSection.cs, src/Workbench.Editor/Select/SheetView.SectionCopy.cs, src/Workbench.Editor/Select/SheetView.SectionDrop.cs, src/Workbench.Editor/Select/SheetView.GeometryDeleteKey.cs, src/Workbench.Editor/Select/SheetView.GeometryContext.cs, src/Workbench.Editor/Select/SheetView.GeometryPointEdit.cs, src/Workbench.Editor/Select/SheetView.SectionCommit.cs, src/Workbench.Editor/Select/SheetView.InstanceSelect.cs, src/Workbench.Editor/Paint/SheetView.SectionColor.cs, src/Workbench.Editor/Paste/CopyDialog.cs, src/Workbench.Editor/MainWindow.InstanceSelect.cs, src/Workbench.Editor/MainWindow.Summary.cs, src/Workbench.Editor/MainWindow.PageTree.Select.cs, src/Workbench.Editor/MainWindow.PageTree.Open.cs, files.json, .ai/STATUS.md, .ai/HANDOFF.md
 Deviation: none

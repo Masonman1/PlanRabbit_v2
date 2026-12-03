@@ -14,7 +14,10 @@ public partial class MainWindow
         if (e.NewValue is not PageTreeNode node)
             return;
 
-        if (node.Kind is PageTreeKind.Overlay or PageTreeKind.Instance)
+        if (node.Kind == PageTreeKind.Instance)
+            return;
+
+        if (node.Kind == PageTreeKind.Overlay)
         {
             SelectOnly(node);
             return;

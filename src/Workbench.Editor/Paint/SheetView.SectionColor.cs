@@ -38,11 +38,9 @@ public partial class SheetView
         if (store is null)
             return new SectionColorMap(brushes, hidden);
 
-        IReadOnlyList<GeometryInstance> instances;
         IReadOnlyList<(string InstanceId, string PageId, bool Visible)> pages;
         try
         {
-            instances = store.LoadJob();
             pages = store.ReadPageVisible();
         }
         catch (Exception error) when (error is InvalidOperationException
@@ -60,32 +58,16 @@ public partial class SheetView
         var colors = new Dictionary<string, string>(StringComparer.Ordinal);
         foreach (var section in Sections)
         {
-            GeometryInstance? owner = null;
-            foreach (var instance in instances)
-            {
-                foreach (var stored in instance.Sections)
-                {
-                    if (!SameStoredSection(stored, section))
-                        continue;
-
-                    owner = instance;
-                    break;
-                }
-
-                if (owner is not null)
-                    break;
-            }
-
-            if (owner is null)
+            if (section.InstanceId.Length == 0)
                 continue;
 
-            if (pageVisible.TryGetValue(owner.Id + "\n" + section.PageId, out var visible) && !visible)
+            if (pageVisible.TryGetValue(section.InstanceId + "\n" + section.PageId, out var visible) && !visible)
                 hidden.Add(section);
 
-            if (!colors.TryGetValue(owner.Id, out var color))
+            if (!colors.TryGetValue(section.InstanceId, out var color))
             {
-                color = store.ReadBagValue(owner.Id, AppCatalog.ScaffoldColor);
-                colors[owner.Id] = color;
+                color = store.ReadBagValue(section.InstanceId, AppCatalog.ScaffoldColor);
+                colors[section.InstanceId] = color;
             }
 
             if (string.IsNullOrWhiteSpace(color))

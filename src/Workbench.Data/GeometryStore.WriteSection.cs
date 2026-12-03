@@ -67,6 +67,8 @@ public partial class GeometryStore
         }
 
         transaction.Commit();
+        section.Id = sectionId;
+        section.InstanceId = instance.Id;
         section.Length = length;
     }
 }

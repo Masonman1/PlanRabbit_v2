@@ -9,10 +9,12 @@ public partial class GeometryStore
     private static GeometrySection ReadSection(SqliteConnection connection, long id)
     {
         var row = connection.QuerySingle<SectionRow>(
-            "SELECT PageId, Length, Closed FROM GeometrySection WHERE Id = @id",
+            "SELECT Id, InstanceId, PageId, Length, Closed FROM GeometrySection WHERE Id = @id",
             new { id });
         var section = new GeometrySection
         {
+            Id = row.Id,
+            InstanceId = row.InstanceId ?? "",
             PageId = row.PageId,
             Length = row.Length,
             Closed = row.Closed != 0
@@ -41,6 +43,10 @@ public partial class GeometryStore
 
     private sealed class SectionRow
     {
+        public long Id { get; set; }
+
+        public string InstanceId { get; set; } = "";
+
         public string PageId { get; set; } = "";
 
         public double Length { get; set; }

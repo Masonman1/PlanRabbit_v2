@@ -102,11 +102,10 @@ public partial class SheetView
 
         try
         {
-            var instance = InstanceForSection(store, section);
-            if (instance is null)
+            if (section.Id <= 0 || section.InstanceId.Length == 0)
                 return false;
 
-            store.DeleteSection(instance.Id, section);
+            store.DeleteSection(section);
         }
         catch (Exception error) when (error is InvalidOperationException
             or IOException

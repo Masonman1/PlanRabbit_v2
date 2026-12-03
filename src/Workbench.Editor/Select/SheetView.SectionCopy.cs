@@ -6,6 +6,8 @@ public partial class SheetView
 {
     private static void SectionCopy(GeometrySection target, GeometrySection source)
     {
+        target.Id = source.Id;
+        target.InstanceId = source.InstanceId;
         target.PageId = source.PageId;
         target.Length = source.Length;
         target.Closed = source.Closed;

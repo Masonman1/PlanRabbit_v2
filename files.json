@@ -1,8 +1,8 @@
 {
   "summary": {
-    "generated": "2026-12-03T21:54:27Z",
-    "totalFiles": 313,
-    "totalLines": 41493,
+    "generated": "2026-12-03T23:33:16Z",
+    "totalFiles": 314,
+    "totalLines": 41440,
     "concernsOver1": [],
     "largeFiles": [
       "src/Workbench.Editor/Properties/FormFields.Chrome.cs (977)",
@@ -17,7 +17,7 @@
       "GeometryStore": 12,
       "Ingest": 11,
       "JobStore": 10,
-      "MainWindow": 48,
+      "MainWindow": 49,
       "MainWindow;SheetView": 2,
       "PageStore": 6,
       "SheetView": 96,
@@ -180,8 +180,8 @@
     },
     {
       "path": "src/Workbench.Data/GeometryStore.DeleteSection.cs",
-      "lines": 226,
-      "size": 7461,
+      "lines": 151,
+      "size": 5553,
       "owns": "GeometrySection",
       "job": "Delete one section; delete the instance and bag if it was the last section",
       "concerns": 1,
@@ -234,8 +234,8 @@
     },
     {
       "path": "src/Workbench.Data/GeometryStore.ReadSection.cs",
-      "lines": 57,
-      "size": 1607,
+      "lines": 63,
+      "size": 1787,
       "owns": "Read section",
       "job": "",
       "concerns": 1,
@@ -279,8 +279,8 @@
     },
     {
       "path": "src/Workbench.Data/GeometryStore.WriteSection.cs",
-      "lines": 72,
-      "size": 2148,
+      "lines": 74,
+      "size": 2222,
       "owns": "GeometrySection",
       "job": "Write one finished section and create the instance plus bag if this is the first section",
       "concerns": 1,
@@ -621,8 +621,8 @@
     },
     {
       "path": "src/Workbench.Domain/GeometrySection.cs",
-      "lines": 16,
-      "size": 359,
+      "lines": 20,
+      "size": 443,
       "owns": "GeometrySection",
       "job": "",
       "concerns": 1,
@@ -1205,6 +1205,15 @@
       "partial": "MainWindow"
     },
     {
+      "path": "src/Workbench.Editor/MainWindow.InstanceSelect.cs",
+      "lines": 97,
+      "size": 2839,
+      "owns": "Instance select",
+      "job": "",
+      "concerns": 1,
+      "partial": "MainWindow"
+    },
+    {
       "path": "src/Workbench.Editor/MainWindow.Overlay.cs",
       "lines": 105,
       "size": 2818,
@@ -1341,8 +1350,8 @@
     },
     {
       "path": "src/Workbench.Editor/MainWindow.PageTree.Open.cs",
-      "lines": 70,
-      "size": 1768,
+      "lines": 73,
+      "size": 1812,
       "owns": "Page open",
       "job": "",
       "concerns": 1,
@@ -1386,8 +1395,8 @@
     },
     {
       "path": "src/Workbench.Editor/MainWindow.PageTree.Select.cs",
-      "lines": 293,
-      "size": 7730,
+      "lines": 285,
+      "size": 7524,
       "owns": "Page tree selection",
       "job": "",
       "concerns": 1,
@@ -1441,7 +1450,7 @@
     {
       "path": "src/Workbench.Editor/MainWindow.Summary.cs",
       "lines": 217,
-      "size": 6363,
+      "size": 6367,
       "owns": "Summary list",
       "job": "",
       "concerns": 1,
@@ -1926,8 +1935,8 @@
     },
     {
       "path": "src/Workbench.Editor/Paint/SheetView.SectionColor.cs",
-      "lines": 99,
-      "size": 2994,
+      "lines": 81,
+      "size": 2516,
       "owns": "Section color",
       "job": "",
       "concerns": 1,
@@ -1935,8 +1944,8 @@
     },
     {
       "path": "src/Workbench.Editor/Paste/CopyDialog.cs",
-      "lines": 189,
-      "size": 5257,
+      "lines": 183,
+      "size": 5100,
       "owns": "Copy dialog",
       "job": "Copy or Ctrl+C with sections selected opens same-instance or new-instance; Cancel writes nothing",
       "concerns": 1,
@@ -2448,8 +2457,8 @@
     },
     {
       "path": "src/Workbench.Editor/Select/SheetView.GeometryContext.cs",
-      "lines": 141,
-      "size": 4271,
+      "lines": 126,
+      "size": 3852,
       "owns": "GeometrySection",
       "job": "Right-click a vertex and choose Delete point or Break; Break splits the section into two pieces that share that point",
       "concerns": 1,
@@ -2457,8 +2466,8 @@
     },
     {
       "path": "src/Workbench.Editor/Select/SheetView.GeometryDeleteKey.cs",
-      "lines": 159,
-      "size": 4355,
+      "lines": 106,
+      "size": 2728,
       "owns": "Delete key",
       "job": "Delete key removes all selected sections",
       "concerns": 1,
@@ -2475,8 +2484,8 @@
     },
     {
       "path": "src/Workbench.Editor/Select/SheetView.GeometryPointEdit.cs",
-      "lines": 143,
-      "size": 3837,
+      "lines": 142,
+      "size": 3793,
       "owns": "GeometrySection",
       "job": "Double-click a vertex deletes that point; a section left with fewer than two points is removed",
       "concerns": 1,
@@ -2564,6 +2573,15 @@
       "partial": "SheetView"
     },
     {
+      "path": "src/Workbench.Editor/Select/SheetView.InstanceSelect.cs",
+      "lines": 19,
+      "size": 457,
+      "owns": "Instance sections",
+      "job": "",
+      "concerns": 1,
+      "partial": "SheetView"
+    },
+    {
       "path": "src/Workbench.Editor/Select/SheetView.RectFromCorners.cs",
       "lines": 13,
       "size": 327,
@@ -2574,8 +2592,8 @@
     },
     {
       "path": "src/Workbench.Editor/Select/SheetView.SectionCommit.cs",
-      "lines": 46,
-      "size": 1384,
+      "lines": 48,
+      "size": 1463,
       "owns": "SectionCommit",
       "job": "",
       "concerns": 1,
@@ -2583,18 +2601,9 @@
     },
     {
       "path": "src/Workbench.Editor/Select/SheetView.SectionCopy.cs",
-      "lines": 19,
-      "size": 537,
+      "lines": 21,
+      "size": 615,
       "owns": "SectionCopy",
-      "job": "",
-      "concerns": 1,
-      "partial": "SheetView"
-    },
-    {
-      "path": "src/Workbench.Editor/Select/SheetView.SectionDrop.cs",
-      "lines": 12,
-      "size": 274,
-      "owns": "SectionDrop",
       "job": "",
       "concerns": 1,
       "partial": "SheetView"

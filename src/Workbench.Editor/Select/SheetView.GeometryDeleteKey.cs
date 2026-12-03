@@ -23,35 +23,18 @@ public partial class SheetView
         if (store is null)
             return false;
 
-        IReadOnlyList<GeometryInstance> instances;
-        try
-        {
-            instances = store.LoadJob();
-        }
-        catch (Exception error) when (error is InvalidOperationException
-            or IOException
-            or ArgumentException
-            or DbException)
-        {
-            return false;
-        }
-
         var selected = Selection.ToList();
-        var instanceIds = new List<string>(selected.Count);
         foreach (var section in selected)
         {
-            var instanceId = InstanceIdFor(instances, section);
-            if (instanceId.Length == 0)
+            if (section.Id <= 0 || section.InstanceId.Length == 0)
                 return false;
-
-            instanceIds.Add(instanceId);
         }
 
-        for (var i = 0; i < selected.Count; i++)
+        foreach (var section in selected)
         {
             try
             {
-                store.DeleteSection(instanceIds[i], selected[i]);
+                store.DeleteSection(section);
             }
             catch (Exception error) when (error is InvalidOperationException
                 or IOException
@@ -119,41 +102,5 @@ public partial class SheetView
             return;
 
         e.Handled = true;
-    }
-
-    private static string InstanceIdFor(IReadOnlyList<GeometryInstance> instances, GeometrySection section)
-    {
-        foreach (var instance in instances)
-        {
-            foreach (var stored in instance.Sections)
-            {
-                if (SameStoredSection(stored, section))
-                    return instance.Id;
-            }
-        }
-
-        return "";
-    }
-
-    private static bool SameStoredSection(GeometrySection stored, GeometrySection section)
-    {
-        if (stored.PageId != section.PageId || stored.Length != section.Length)
-            return false;
-        if (stored.Points.Count != section.Points.Count || stored.EdgeFlags.Count != section.EdgeFlags.Count)
-            return false;
-
-        for (var i = 0; i < stored.Points.Count; i++)
-        {
-            if (stored.Points[i].X != section.Points[i].X || stored.Points[i].Y != section.Points[i].Y)
-                return false;
-        }
-
-        for (var i = 0; i < stored.EdgeFlags.Count; i++)
-        {
-            if (stored.EdgeFlags[i] != section.EdgeFlags[i])
-                return false;
-        }
-
-        return true;
     }
 }

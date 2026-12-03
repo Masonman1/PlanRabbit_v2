@@ -13,20 +13,19 @@ public partial class SheetView
         if (store is null)
             return false;
 
+        if (snapshot.Id <= 0 || snapshot.InstanceId.Length == 0)
+            return false;
+
         var rate = FeetPerPaperInch(snapshot.PageId);
         double? scale = rate == 0 ? null : rate;
-        GeometryInstance? instance = null;
+        var instance = new GeometryInstance { Id = snapshot.InstanceId };
         try
         {
-            instance = InstanceForSection(store, snapshot);
-            if (instance is null)
-                return false;
-
             // Write the replacement before deleting the old row so the last section keeps its instance.
             foreach (var replacement in replacements)
                 store.WriteSection(instance, replacement, scale);
 
-            store.DeleteSection(instance.Id, snapshot);
+            store.DeleteSection(snapshot);
             return true;
         }
         catch (Exception error) when (error is InvalidOperationException
@@ -34,10 +33,13 @@ public partial class SheetView
             or ArgumentException
             or DbException)
         {
-            if (instance is not null)
+            for (var i = replacements.Length - 1; i >= 0; i--)
             {
-                for (var i = replacements.Length - 1; i >= 0; i--)
-                    SectionDrop(store, instance.Id, replacements[i]);
+                var replacement = replacements[i];
+                if (replacement.Id <= 0 || replacement.Id == snapshot.Id)
+                    continue;
+
+                store.DeleteSection(replacement);
             }
 
             return false;
