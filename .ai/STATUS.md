@@ -1,4 +1,4 @@
-Last completed: Move Job is enabled when no job is open
+Last completed: Delete COMPATIBILITY.md
 Next allowed: wait for Jim
-Files: src/Workbench.Editor/MainWindow.xaml.cs, files.json, .ai/HANDOFF.md, .ai/STATUS.md
+Files: COMPATIBILITY.md, .ai/HANDOFF.md, .ai/STATUS.md
 Deviation: none
