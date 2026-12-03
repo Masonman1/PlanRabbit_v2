@@ -1,5 +1,4 @@
 using System.Windows;
-using System.Windows.Media;
 using Workbench.Domain;
 
 namespace Workbench.Editor;
@@ -8,15 +7,7 @@ public partial class SheetView
 {
     private GeometryPoint ViewToPage(Point view)
     {
-        if (_pageImage?.RenderTransform?.Inverse is GeneralTransform inverse)
-        {
-            var page = inverse.Transform(view);
-            if (double.IsFinite(page.X) && double.IsFinite(page.Y))
-                return new GeometryPoint(page.X, page.Y);
-        }
-
-        ReadCalibrateView(out var scale, out var offsetX, out var offsetY);
-        return new GeometryPoint((view.X - offsetX) / scale, (view.Y - offsetY) / scale);
+        return default;
     }
 
     public string ScalePageId()

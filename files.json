@@ -1,8 +1,8 @@
 {
   "summary": {
-    "generated": "2026-12-03T02:35:50Z",
-    "totalFiles": 307,
-    "totalLines": 41387,
+    "generated": "2026-12-03T04:04:54Z",
+    "totalFiles": 308,
+    "totalLines": 41370,
     "concernsOver1": [],
     "largeFiles": [
       "src/Workbench.Editor/Properties/FormFields.Chrome.cs (977)",
@@ -20,7 +20,7 @@
       "MainWindow": 48,
       "MainWindow;SheetView": 2,
       "PageStore": 6,
-      "SheetView": 90,
+      "SheetView": 91,
       "SlotTreeView": 6
     }
   },
@@ -1584,8 +1584,8 @@
     },
     {
       "path": "src/Workbench.Editor/Page/Legend.cs",
-      "lines": 332,
-      "size": 9045,
+      "lines": 298,
+      "size": 7901,
       "owns": "On-sheet legend",
       "job": "Legend lists linear rows on the page; drag saves box on the page; font clamped; not burned",
       "concerns": 1,
@@ -1637,6 +1637,15 @@
       "partial": "MainWindow"
     },
     {
+      "path": "src/Workbench.Editor/Page/SheetView.Coordinate.cs",
+      "lines": 121,
+      "size": 3872,
+      "owns": "View page coordinates",
+      "job": "",
+      "concerns": 1,
+      "partial": "SheetView"
+    },
+    {
       "path": "src/Workbench.Editor/Page/SheetView.Invert.cs",
       "lines": 62,
       "size": 1496,
@@ -1683,8 +1692,8 @@
     },
     {
       "path": "src/Workbench.Editor/Page/SheetView.PageTransform.cs",
-      "lines": 340,
-      "size": 9849,
+      "lines": 279,
+      "size": 7845,
       "owns": "PageViewTransform",
       "job": "Zoom and pan are a transform of the pixels already in memory",
       "concerns": 1,
@@ -1926,8 +1935,8 @@
     },
     {
       "path": "src/Workbench.Editor/Paste/SheetView.GeometryPasteGhost.cs",
-      "lines": 324,
-      "size": 9458,
+      "lines": 316,
+      "size": 9091,
       "owns": "GeometryPaste",
       "job": "The ghost follows the pointer and is not stored",
       "concerns": 1,
@@ -2304,8 +2313,8 @@
     },
     {
       "path": "src/Workbench.Editor/Scale/ScalePresets.Calibrate.cs",
-      "lines": 78,
-      "size": 2334,
+      "lines": 52,
+      "size": 1548,
       "owns": "Calibrate line",
       "job": "",
       "concerns": 1,
@@ -2313,8 +2322,8 @@
     },
     {
       "path": "src/Workbench.Editor/Scale/ScalePresets.Convert.cs",
-      "lines": 56,
-      "size": 1507,
+      "lines": 47,
+      "size": 1064,
       "owns": "View to page",
       "job": "",
       "concerns": 1,

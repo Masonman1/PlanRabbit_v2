@@ -311,14 +311,6 @@ public partial class SheetView
 
     private Point PastePageToView(double x, double y)
     {
-        if (_pageImage?.RenderTransform is Transform transform)
-        {
-            var view = transform.Transform(new Point(x, y));
-            if (double.IsFinite(view.X) && double.IsFinite(view.Y))
-                return view;
-        }
-
-        ReadCalibrateView(out var scale, out var offsetX, out var offsetY);
-        return new Point((x * scale) + offsetX, (y * scale) + offsetY);
+        return default;
     }
 }

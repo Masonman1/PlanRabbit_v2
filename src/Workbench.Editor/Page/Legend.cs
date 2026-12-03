@@ -226,7 +226,7 @@ public partial class SheetView
             _legend.Width = double.NaN;
             _legend.Height = double.NaN;
             _legend.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
-            ReadLegendView(out var scale, out _, out _);
+            ReadCalibrateView(out var scale, out _, out _);
             var viewWidth = _legend.DesiredSize.Width;
             var viewHeight = _legend.DesiredSize.Height;
             if (viewWidth < 32)
@@ -293,40 +293,6 @@ public partial class SheetView
 
     private Point LegendPageToView(double x, double y)
     {
-        if (_pageImage?.RenderTransform is Transform transform)
-        {
-            var view = transform.Transform(new Point(x, y));
-            if (double.IsFinite(view.X) && double.IsFinite(view.Y))
-                return view;
-        }
-
-        ReadLegendView(out var scale, out var offsetX, out var offsetY);
-        return new Point((x * scale) + offsetX, (y * scale) + offsetY);
-    }
-
-    private void ReadLegendView(out double scale, out double offsetX, out double offsetY)
-    {
-        scale = 1;
-        offsetX = 0;
-        offsetY = 0;
-        if (_pageImage?.RenderTransform is TransformGroup group
-            && group.Children.Count >= 2
-            && group.Children[0] is ScaleTransform item
-            && group.Children[1] is TranslateTransform move
-            && item.ScaleX > 0
-            && double.IsFinite(item.ScaleX))
-        {
-            scale = item.ScaleX;
-            offsetX = move.X;
-            offsetY = move.Y;
-            return;
-        }
-
-        if (_view.Scale > 0 && double.IsFinite(_view.Scale))
-        {
-            scale = _view.Scale;
-            offsetX = _view.OffsetX;
-            offsetY = _view.OffsetY;
-        }
+        return default;
     }
 }

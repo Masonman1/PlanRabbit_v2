@@ -49,30 +49,4 @@ public partial class SheetView
         if (_pageImage?.RenderTransform is Transform transform)
             _calibrateLine.RenderTransform = transform;
     }
-
-    private void ReadCalibrateView(out double scale, out double offsetX, out double offsetY)
-    {
-        scale = 1;
-        offsetX = 0;
-        offsetY = 0;
-        if (_pageImage?.RenderTransform is TransformGroup group
-            && group.Children.Count >= 2
-            && group.Children[0] is ScaleTransform item
-            && group.Children[1] is TranslateTransform move
-            && item.ScaleX > 0
-            && double.IsFinite(item.ScaleX))
-        {
-            scale = item.ScaleX;
-            offsetX = move.X;
-            offsetY = move.Y;
-            return;
-        }
-
-        if (_view.Scale > 0 && double.IsFinite(_view.Scale))
-        {
-            scale = _view.Scale;
-            offsetX = _view.OffsetX;
-            offsetY = _view.OffsetY;
-        }
-    }
 }
