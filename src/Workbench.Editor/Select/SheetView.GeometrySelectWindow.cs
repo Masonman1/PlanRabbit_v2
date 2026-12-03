@@ -9,8 +9,6 @@ public partial class SheetView
 
     private bool _selectWindowHooked;
 
-    private bool _selectWindowDown;
-
     private bool _selectWindowCaptured;
 
     private double _selectWindowX;

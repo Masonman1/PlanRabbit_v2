@@ -8,27 +8,12 @@ namespace Workbench.Editor;
 
 public partial class SheetView
 {
-    private enum RecordingState
-    {
-        Idle,
-        Armed,
-        Recording
-    }
-
-    private RecordingState State()
-    {
-        if (Draft.Points.Count >= 2)
-            return RecordingState.Recording;
-
-        if (ArmedToolId.Length > 0 && Draft.Points.Count < 2)
-            return RecordingState.Armed;
-
-        return RecordingState.Idle;
-    }
-
     public void Arm(GeometryInstance instance)
     {
         ArmLinearDraft();
+        if (_mode != SheetMode.VertexDrag && _mode != SheetMode.SelectWindow)
+            _mode = SheetMode.Armed;
+
         if (Window.GetWindow(this) is not MainWindow host)
             return;
 
@@ -38,7 +23,10 @@ public partial class SheetView
 
     public bool StopCircle(string instanceId)
     {
-        if (string.IsNullOrEmpty(instanceId) || State() == RecordingState.Idle)
+        if (string.IsNullOrEmpty(instanceId))
+            return false;
+
+        if (_mode != SheetMode.Armed && _mode != SheetMode.Recording)
             return false;
 
         var finish = FinishInstance();
@@ -53,7 +41,8 @@ public partial class SheetView
 
     public void Stop()
     {
-        if (State() == RecordingState.Recording
+        NoteDraftMode();
+        if (_mode == SheetMode.Recording
             && FinishInstance() is not null
             && !CommitRecording())
             return;
@@ -142,6 +131,9 @@ public partial class SheetView
         Draft = new GeometryDraft();
         BindRecordDraft();
         GeometrySelectClear(false, false);
+        if (_mode != SheetMode.VertexDrag && _mode != SheetMode.SelectWindow)
+            _mode = SheetMode.Idle;
+
         _pageStroke?.InvalidateVisual();
     }
 }

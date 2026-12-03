@@ -23,7 +23,7 @@ public partial class SheetView
 
     private void AttachRecordMove()
     {
-        AddHandler(PreviewMouseMoveEvent, new MouseEventHandler(OnRecordPointerMove), true);
+        EnsureModeMove();
         AddHandler(PreviewMouseLeftButtonDownEvent, new MouseButtonEventHandler(OnRecordPointerDown), true);
         Loaded += OnRecordMoveLoaded;
         if (IsLoaded)
@@ -43,16 +43,12 @@ public partial class SheetView
         _recordMoveWindow.PreviewKeyDown += OnRecordMoveKey;
     }
 
-    private void OnRecordPointerMove(object sender, MouseEventArgs e)
-    {
-        ApplyRecordPointer(e.GetPosition(this));
-    }
-
     private void OnRecordPointerDown(object sender, MouseButtonEventArgs e)
     {
         if (e.ChangedButton != MouseButton.Left)
             return;
 
+        NoteDraftMode();
         var view = e.GetPosition(this);
         Dispatcher.BeginInvoke(DispatcherPriority.Input, new Action(() => ApplyRecordPointer(view)));
     }

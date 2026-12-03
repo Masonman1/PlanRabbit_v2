@@ -25,7 +25,7 @@ public partial class SheetView
         if (!_pageStrokeHooked)
         {
             _pageStrokeHooked = true;
-            AddHandler(PreviewMouseMoveEvent, new MouseEventHandler((_, _) => InvalidateOverlay()), true);
+            EnsureModeMove();
             AddHandler(PreviewMouseDownEvent, new MouseButtonEventHandler((_, _) => InvalidateOverlay()), true);
             AddHandler(PreviewMouseUpEvent, new MouseButtonEventHandler((_, _) => InvalidateOverlay()), true);
             _pageStroke.IsVisibleChanged += (_, _) => FollowStoredGeometry();

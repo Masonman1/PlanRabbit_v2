@@ -84,7 +84,7 @@ public partial class SheetView
         var text = new StringBuilder();
         text.Append(_lineWidth.ToString("R", CultureInfo.InvariantCulture));
         text.Append('\n');
-        if (_vertexDragActive && _vertexDragSection is GeometrySection owned)
+        if (_mode == SheetMode.VertexDrag && _vertexDragSection is GeometrySection owned)
         {
             text.Append('d');
             text.Append(RuntimeHelpers.GetHashCode(owned));
@@ -119,7 +119,7 @@ public partial class SheetView
 
     private bool LiveOwns(GeometrySection section)
     {
-        return _vertexDragActive && ReferenceEquals(section, _vertexDragSection);
+        return _mode == SheetMode.VertexDrag && ReferenceEquals(section, _vertexDragSection);
     }
 
     private void EnsureStoredGeometry()

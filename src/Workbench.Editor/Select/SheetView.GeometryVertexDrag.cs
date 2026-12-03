@@ -36,8 +36,6 @@ public partial class SheetView
         view.ArmDeleteKey();
     }
 
-    private bool _vertexDragActive;
-
     private bool _vertexDragCaptured;
 
     private GeometryPoint _vertexDragStart;
@@ -104,7 +102,6 @@ public partial class SheetView
 
         _vertexDragHooked = true;
         PreviewMouseLeftButtonDown += OnVertexDragDown;
-        PreviewMouseMove += OnVertexDragMove;
         PreviewMouseLeftButtonUp += OnVertexDragUp;
         LostMouseCapture += OnVertexDragLost;
     }
@@ -131,7 +128,7 @@ public partial class SheetView
         if (!HitSelectedVertex(page.X, page.Y, out var section, out var index) || section is null)
             return;
 
-        _vertexDragActive = true;
+        _mode = SheetMode.VertexDrag;
         _vertexDragSection = section;
         _vertexDragIndex = index;
         _vertexDragStart = page;
@@ -188,13 +185,18 @@ public partial class SheetView
 
     private void EndVertexDrag()
     {
-        _vertexDragActive = false;
+        var ended = _mode == SheetMode.VertexDrag;
         _vertexDragCaptured = false;
         _vertexDragSection = null;
         _vertexDragIndex = -1;
         _vertexDragCorner = -1;
         _liveDragReleased = false;
         _liveDragCorners = null;
+        if (!ended)
+            return;
+
+        _mode = SheetMode.Idle;
+        NoteDraftMode();
     }
 
     private void OnVertexDragMove(object sender, MouseEventArgs e)
