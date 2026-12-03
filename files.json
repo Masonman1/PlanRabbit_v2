@@ -1,8 +1,8 @@
 {
   "summary": {
-    "generated": "2026-12-02T23:49:33Z",
+    "generated": "2026-12-03T00:30:20Z",
     "totalFiles": 307,
-    "totalLines": 41398,
+    "totalLines": 41387,
     "concernsOver1": [],
     "largeFiles": [
       "src/Workbench.Editor/Properties/FormFields.Chrome.cs (977)",
@@ -73,7 +73,7 @@
     {
       "path": "src/Workbench.Data/AppCatalog.Property.Crud.cs",
       "lines": 384,
-      "size": 11773,
+      "size": 11780,
       "owns": "DefaultProperty",
       "job": "",
       "concerns": 1,
@@ -252,8 +252,8 @@
     },
     {
       "path": "src/Workbench.Data/GeometryStore.WriteInstance.Bag.cs",
-      "lines": 297,
-      "size": 9161,
+      "lines": 286,
+      "size": 8965,
       "owns": "Bag read, write, and order",
       "job": "",
       "concerns": 1,

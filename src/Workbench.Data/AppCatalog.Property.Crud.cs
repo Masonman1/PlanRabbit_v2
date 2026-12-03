@@ -28,6 +28,17 @@ public sealed class PropertyRecord
     public string FormPlacement { get; set; } = "";
 
     public bool Locked { get; set; }
+
+    internal static int Clamp(long value)
+    {
+        if (value > int.MaxValue)
+            return int.MaxValue;
+
+        if (value < int.MinValue)
+            return int.MinValue;
+
+        return (int)value;
+    }
 }
 
 public partial class AppCatalog
@@ -335,24 +346,13 @@ public partial class AppCatalog
             Label = row.Label ?? "",
             ValueType = row.ValueType ?? "",
             Formula = row.Formula ?? "",
-            Input = ToPropertyInt(row.Input),
+            Input = PropertyRecord.Clamp(row.Input),
             InputCondition = row.InputCondition ?? "",
             Units = row.Units ?? "",
-            OrderIndex = ToPropertyInt(row.OrderIndex),
+            OrderIndex = PropertyRecord.Clamp(row.OrderIndex),
             FormPlacement = row.FormPlacement ?? "",
             Locked = row.Locked != 0
         };
-    }
-
-    private static int ToPropertyInt(long value)
-    {
-        if (value > int.MaxValue)
-            return int.MaxValue;
-
-        if (value < int.MinValue)
-            return int.MinValue;
-
-        return (int)value;
     }
 
     private sealed class PropertyStored

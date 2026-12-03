@@ -259,21 +259,10 @@ public partial class GeometryStore
             InputUnits = row.InputUnits ?? "",
             Units = row.Units ?? "",
             Locked = row.Locked != 0,
-            Input = ToBagInt(row.Input),
+            Input = PropertyRecord.Clamp(row.Input),
             AdvancedGroup = row.AdvancedGroup ?? "",
-            OrderIndex = ToBagInt(row.OrderIndex)
+            OrderIndex = PropertyRecord.Clamp(row.OrderIndex)
         };
-    }
-
-    private static int ToBagInt(long value)
-    {
-        if (value > int.MaxValue)
-            return int.MaxValue;
-
-        if (value < int.MinValue)
-            return int.MinValue;
-
-        return (int)value;
     }
 
     private sealed class BagStored
