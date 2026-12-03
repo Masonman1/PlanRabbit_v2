@@ -1,7 +1,7 @@
-Success: Fix the geometry-layer architecture findings from the latest scan except the Packet 17 tool-extension points. Linear click, Enter, and double-click finish stay on the same path.
-Files: src/Workbench.Editor/Page/SheetView.PageOpen.cs, src/Workbench.Editor/Page/Legend.cs, src/Workbench.Editor/Page/Legend.Rows.cs, src/Workbench.Editor/Page/SheetView.PageStroke.cs, src/Workbench.Editor/Page/SheetView.Mode.cs, src/Workbench.Editor/Page/SheetView.Overlay.cs, src/Workbench.Editor/Record/SheetView.GeometryRecordCancel.cs, src/Workbench.Editor/Record/SheetView.GeometryRecordArc.cs, src/Workbench.Editor/Record/SheetView.RecordingState.cs, src/Workbench.Editor/Select/SheetView.GeometrySectionMove.cs, src/Workbench.Editor/Select/SheetView.SectionCommit.cs, src/Workbench.Editor/Select/SheetView.GeometryVertexDrag.cs, src/Workbench.Editor/Select/SheetView.GeometryEdgeContext.cs, src/Workbench.Editor/Select/SheetView.GeometryPointEdit.cs, src/Workbench.Editor/Select/SheetView.GeometryPointInsert.cs, src/Workbench.Editor/Select/SheetView.GeometryContext.cs, src/Workbench.Editor/Select/SheetView.GeometrySelectClick.cs, src/Workbench.Editor/Select/SheetView.GeometrySelectWindow.cs, src/Workbench.Editor/Select/SheetView.EdgeHit.cs, src/Workbench.Editor/Select/SheetView.GeometrySelectArm.cs, src/Workbench.Editor/Paint/SheetView.PaintSections.cs, src/Workbench.Editor/Paint/SheetView.PaintVertices.cs, src/Workbench.Editor/Paint/SheetView.SectionColor.cs, src/Workbench.Editor/Paint/SheetView.MeasureCard.cs, files.json, .ai/STATUS.md, .ai/HANDOFF.md
+Success: Update CHAT.md so Chat discusses and writes short prompts, Bot scans only for feature discussion, and Build plans and executes.
+Files: CHAT.md, .ai/STATUS.md, .ai/HANDOFF.md, files.json
 Deviation: none
 Notes for next session:
-- RegisterToolExtension still has no caller, so Enter and double-click still finish linear through Stop().
-- Alt-drag section move and the legend now go through JobGeometryStore. The SheetView(GeometryStore) constructor is gone.
-- Owns labels on existing paths were left unchanged. Select arm and Section color are the new files.
+- Chat does not write complete plans or list files.
+- Bot runs only for a scan that shapes feature discussion, and Chat stays idle until Jim says finished.
+- After a push, Chat confirms via the GitHub connector (origin HEAD and the four STATUS lines).
