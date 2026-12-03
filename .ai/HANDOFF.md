@@ -1,7 +1,7 @@
-Success: Linear recording (click, move, finish) runs entirely through the explicit mode owner and the overlay. Snap and guidelines plug in. Finish saves one section then disarms. Double-click finish drops a duplicate point within click slop. Esc saves or drops per existing rules. No dual path.
-Files: src/Workbench.Editor/Page/SheetView.Mode.cs, src/Workbench.Editor/Record/SheetView.GeometryRecordClick.cs, src/Workbench.Editor/Record/SheetView.GeometryRecordMove.cs, src/Workbench.Editor/Record/SheetView.GeometryFinishLastPoint.cs, src/Workbench.Editor/Record/SheetView.GeometryFinishClick.cs, src/Workbench.Editor/Record/SheetView.RecordingState.cs, src/Workbench.Editor/Snap/SheetView.SnapCandidates.cs, src/Workbench.Editor/Guide/SheetView.GeometryGuide.cs, .ai/HANDOFF.md, .ai/STATUS.md
+Success: Hover, selection, and vertex drag run through the explicit mode owner. Vertex drag is a mode. Selection and hover are flags or short-lived modes. Mouse move dispatches only through the single entry point. No dual path.
+Files: src/Workbench.Editor/Page/SheetView.Mode.cs, src/Workbench.Editor/Select/SheetView.GeometrySelectClick.cs, src/Workbench.Editor/Select/SheetView.GeometrySelectControlClick.cs, src/Workbench.Editor/Select/SheetView.GeometrySelectShiftClick.cs, src/Workbench.Editor/Select/SheetView.GeometrySelectWindow.cs, src/Workbench.Editor/Select/SheetView.GeometryVertexDrag.cs, src/Workbench.Editor/Paint/SheetView.PaintHover.cs, .ai/HANDOFF.md, .ai/STATUS.md
 Deviation: none
 Notes for next session:
-- OnModeClick owns linear left click and double-click finish. OnModeMouseMove owns move. Enter calls FinishLinearDraft.
-- ApplyRecordPointer updates the overlay only. CommitRecording clears _liveMove so the new section paints on the stored layer.
-- DropDuplicateFinishPoint removes the first-half point inside VertexDragSlop. Fewer than two points stays Armed. Esc still calls Stop.
+- EnterVertexDrag is the only SheetMode.VertexDrag assignment. LeaveVertexDrag is the only leave. EndVertexDrag calls it.
+- OnModeClick dispatches select click, control-click, shift-click, and the select window after the linear click. OnModeUp and OnModeLost are the mouse-up and capture-lost paths.
+- Hover paints from PaintOverlay. Mouse move still goes through OnModeMouseMove to ApplyRecordPointer, which sets the live overlay flag. The hover MouseLeave invalidate is gone.

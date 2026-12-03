@@ -50,6 +50,8 @@ public partial class SheetView
         _modeMoveHooked = true;
         AddHandler(PreviewMouseMoveEvent, new MouseEventHandler(OnModeMouseMove), true);
         PreviewMouseLeftButtonDown += OnModeClick;
+        PreviewMouseLeftButtonUp += OnModeUp;
+        LostMouseCapture += OnModeLost;
         Loaded += OnModeLoaded;
         if (IsLoaded)
             OnModeLoaded(this, new RoutedEventArgs());
@@ -85,9 +87,19 @@ public partial class SheetView
 
     private void OnModeClick(object sender, MouseButtonEventArgs e)
     {
-        if (e.Handled || e.ChangedButton != MouseButton.Left)
-            return;
+        if (!e.Handled && e.ChangedButton == MouseButton.Left)
+            RecordLinearClick(e);
 
+        OnSelectClick(sender, e);
+        OnSelectControlClick(sender, e);
+        OnSelectShiftClick(sender, e);
+        OnSelectWindowDown(sender, e);
+        if (OnVertexDragDown(sender, e))
+            EnterVertexDrag();
+    }
+
+    private void RecordLinearClick(MouseButtonEventArgs e)
+    {
         var view = e.GetPosition(this);
         if (_calibrating || OnLegendOverlay(view))
             return;
@@ -116,6 +128,34 @@ public partial class SheetView
         e.Handled = true;
         NoteDraftMode();
         ApplyRecordPointer(view);
+    }
+
+    private void OnModeUp(object sender, MouseButtonEventArgs e)
+    {
+        OnSelectClickUp(sender, e);
+        OnSelectWindowUp(sender, e);
+        OnVertexDragUp(sender, e);
+    }
+
+    private void OnModeLost(object sender, MouseEventArgs e)
+    {
+        OnSelectClickLost(sender, e);
+        OnSelectWindowLost(sender, e);
+        OnVertexDragLost(sender, e);
+    }
+
+    private void EnterVertexDrag()
+    {
+        _mode = SheetMode.VertexDrag;
+    }
+
+    private void LeaveVertexDrag()
+    {
+        if (_mode != SheetMode.VertexDrag)
+            return;
+
+        _mode = SheetMode.Idle;
+        NoteDraftMode();
     }
 
     private void FinishLinearDraft()

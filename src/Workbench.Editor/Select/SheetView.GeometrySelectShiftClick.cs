@@ -1,33 +1,9 @@
-using System.Windows;
 using System.Windows.Input;
 
 namespace Workbench.Editor;
 
 public partial class SheetView
 {
-    private static readonly int SelectShiftHook = HookSelectShift();
-
-    private bool _selectShiftHooked;
-
-    private static int HookSelectShift()
-    {
-        EventManager.RegisterClassHandler(
-            typeof(SheetView),
-            FrameworkElement.LoadedEvent,
-            new RoutedEventHandler(OnSelectShiftLoaded));
-        return 0;
-    }
-
-    private static void OnSelectShiftLoaded(object sender, RoutedEventArgs e)
-    {
-        if (sender is not SheetView sheet || sheet._selectShiftHooked)
-            return;
-
-        _ = SelectShiftHook;
-        sheet._selectShiftHooked = true;
-        sheet.PreviewMouseLeftButtonDown += sheet.OnSelectShiftClick;
-    }
-
     private void OnSelectShiftClick(object sender, MouseButtonEventArgs e)
     {
         if (e.Handled || e.ChangedButton != MouseButton.Left || e.ClickCount != 1)

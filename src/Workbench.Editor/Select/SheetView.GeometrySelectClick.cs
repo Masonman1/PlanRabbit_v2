@@ -1,4 +1,3 @@
-using System.Windows;
 using System.Windows.Input;
 using Workbench.Domain;
 
@@ -6,8 +5,6 @@ namespace Workbench.Editor;
 
 public partial class SheetView
 {
-    private static readonly int SelectClickHook = HookSelectClick();
-
     private const double SelectReach = 8;
 
     private int _nearestEdge = -1;
@@ -22,8 +19,6 @@ public partial class SheetView
 
     private GeometryPoint _nearestEdgeEnd;
 
-    private bool _selectClickHooked;
-
     private bool _selectClickOpen;
 
     private double _selectClickX;
@@ -31,27 +26,6 @@ public partial class SheetView
     private double _selectClickY;
 
     public List<GeometrySection> Selection { get; } = new();
-
-    private static int HookSelectClick()
-    {
-        EventManager.RegisterClassHandler(
-            typeof(SheetView),
-            FrameworkElement.LoadedEvent,
-            new RoutedEventHandler(OnSelectClickLoaded));
-        return 0;
-    }
-
-    private static void OnSelectClickLoaded(object sender, RoutedEventArgs e)
-    {
-        if (sender is not SheetView sheet || sheet._selectClickHooked)
-            return;
-
-        _ = SelectClickHook;
-        sheet._selectClickHooked = true;
-        sheet.PreviewMouseLeftButtonDown += sheet.OnSelectClick;
-        sheet.PreviewMouseLeftButtonUp += sheet.OnSelectClickUp;
-        sheet.LostMouseCapture += sheet.OnSelectClickLost;
-    }
 
     private void OnSelectClick(object sender, MouseButtonEventArgs e)
     {

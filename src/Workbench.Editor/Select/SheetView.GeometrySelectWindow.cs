@@ -1,40 +1,14 @@
-using System.Windows;
 using System.Windows.Input;
 
 namespace Workbench.Editor;
 
 public partial class SheetView
 {
-    private static readonly int SelectWindowHook = HookSelectWindow();
-
-    private bool _selectWindowHooked;
-
     private bool _selectWindowCaptured;
 
     private double _selectWindowX;
 
     private double _selectWindowY;
-
-    private static int HookSelectWindow()
-    {
-        EventManager.RegisterClassHandler(
-            typeof(SheetView),
-            FrameworkElement.LoadedEvent,
-            new RoutedEventHandler(OnSelectWindowLoaded));
-        return 0;
-    }
-
-    private static void OnSelectWindowLoaded(object sender, RoutedEventArgs e)
-    {
-        if (sender is not SheetView sheet || sheet._selectWindowHooked)
-            return;
-
-        _ = SelectWindowHook;
-        sheet._selectWindowHooked = true;
-        sheet.PreviewMouseLeftButtonDown += sheet.OnSelectWindowDown;
-        sheet.PreviewMouseLeftButtonUp += sheet.OnSelectWindowUp;
-        sheet.LostMouseCapture += sheet.OnSelectWindowLost;
-    }
 
     private void OnSelectWindowDown(object sender, MouseButtonEventArgs e)
     {

@@ -13,8 +13,6 @@ public partial class SheetView
 
     private const double VertexDragHit = 10;
 
-    private bool _vertexDragHooked;
-
     static SheetView()
     {
         EventManager.RegisterClassHandler(
@@ -28,7 +26,6 @@ public partial class SheetView
         if (sender is not SheetView view)
             return;
 
-        view.ArmVertexDrag();
         view.ArmSectionMove();
         view.ArmPointEdit();
         view.ArmVertexContext();
@@ -95,40 +92,28 @@ public partial class SheetView
         return true;
     }
 
-    private void ArmVertexDrag()
-    {
-        if (_vertexDragHooked)
-            return;
-
-        _vertexDragHooked = true;
-        PreviewMouseLeftButtonDown += OnVertexDragDown;
-        PreviewMouseLeftButtonUp += OnVertexDragUp;
-        LostMouseCapture += OnVertexDragLost;
-    }
-
-    private void OnVertexDragDown(object sender, MouseButtonEventArgs e)
+    private bool OnVertexDragDown(object sender, MouseButtonEventArgs e)
     {
         if (e.Handled || e.ChangedButton != MouseButton.Left)
-            return;
+            return false;
 
         if (e.ClickCount > 1)
         {
             CancelVertexDrag();
-            return;
+            return false;
         }
 
         if (ArmedToolId.Length > 0 || (Keyboard.Modifiers & ModifierKeys.Alt) == ModifierKeys.Alt)
-            return;
+            return false;
 
         var view = e.GetPosition(this);
         if (_calibrating || OnLegendOverlay(view))
-            return;
+            return false;
 
         var page = ToPage(view);
         if (!HitSelectedVertex(page.X, page.Y, out var section, out var index) || section is null)
-            return;
+            return false;
 
-        _mode = SheetMode.VertexDrag;
         _vertexDragSection = section;
         _vertexDragIndex = index;
         _vertexDragStart = page;
@@ -142,6 +127,8 @@ public partial class SheetView
             _vertexDragFirst = section.Points[0];
             _vertexDragOpposite = section.Points[2];
         }
+
+        return true;
     }
 
     private void OnVertexDragUp(object sender, MouseButtonEventArgs e)
@@ -185,18 +172,13 @@ public partial class SheetView
 
     private void EndVertexDrag()
     {
-        var ended = _mode == SheetMode.VertexDrag;
         _vertexDragCaptured = false;
         _vertexDragSection = null;
         _vertexDragIndex = -1;
         _vertexDragCorner = -1;
         _liveDragReleased = false;
         _liveDragCorners = null;
-        if (!ended)
-            return;
-
-        _mode = SheetMode.Idle;
-        NoteDraftMode();
+        LeaveVertexDrag();
     }
 
     private void OnVertexDragMove(object sender, MouseEventArgs e)

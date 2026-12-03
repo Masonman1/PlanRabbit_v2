@@ -7,34 +7,6 @@ namespace Workbench.Editor;
 
 public partial class SheetView
 {
-    private static readonly int HoverHook = HookHover();
-
-    private bool _hoverHooked;
-
-    private static int HookHover()
-    {
-        EventManager.RegisterClassHandler(
-            typeof(SheetView),
-            FrameworkElement.LoadedEvent,
-            new RoutedEventHandler(OnHoverLoaded));
-        return 0;
-    }
-
-    private static void OnHoverLoaded(object sender, RoutedEventArgs e)
-    {
-        if (sender is not SheetView sheet || sheet._hoverHooked)
-            return;
-
-        _ = HoverHook;
-        sheet._hoverHooked = true;
-        sheet.MouseLeave += sheet.OnHoverLeave;
-    }
-
-    private void OnHoverLeave(object sender, MouseEventArgs e)
-    {
-        _pageStroke?.InvalidateVisual();
-    }
-
     private void PaintHover(DrawingContext drawingContext)
     {
         if (_paste is { Armed: true })
