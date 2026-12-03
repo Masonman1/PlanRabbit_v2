@@ -52,7 +52,7 @@ public partial class SheetView
         if (_calibrating || OnLegendOverlay(view))
             return;
 
-        var page = ViewToPage(view);
+        var page = ToPage(view);
         if (TryNearestSection(page.X, page.Y, out _) || HitDragVertex(page.X, page.Y, out _, out _))
             return;
 
@@ -69,7 +69,7 @@ public partial class SheetView
 
         var x = _selectWindowX;
         var y = _selectWindowY;
-        var page = ViewToPage(e.GetPosition(this));
+        var page = ToPage(e.GetPosition(this));
         GeometrySelectWindowClear();
 
         if (ArmedToolId.Length == 0 && DragViewPixels(x, y, page.X, page.Y) > VertexDragSlop)

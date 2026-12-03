@@ -71,7 +71,7 @@ public partial class SheetView
             return;
         }
 
-        var page = ViewToPage(view);
+        var page = ToPage(view);
         if (ArmedToolId.Length > 0)
         {
             _selectClickOpen = false;
@@ -102,7 +102,7 @@ public partial class SheetView
         var x = _selectClickX;
         var y = _selectClickY;
         _selectClickOpen = false;
-        var page = ViewToPage(e.GetPosition(this));
+        var page = ToPage(e.GetPosition(this));
         if (DragViewPixels(x, y, page.X, page.Y) > VertexDragSlop)
             return;
 

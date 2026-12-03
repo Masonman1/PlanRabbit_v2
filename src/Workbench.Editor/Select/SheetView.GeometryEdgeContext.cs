@@ -56,7 +56,7 @@ public partial class SheetView
         if (OnLegendOverlay(view))
             return;
 
-        var page = ViewToPage(view);
+        var page = ToPage(view);
         if (!HitContextEdge(page.X, page.Y, out _, out _, out _))
             return;
 

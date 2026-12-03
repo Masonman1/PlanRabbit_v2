@@ -106,7 +106,7 @@ public partial class SheetView
         if (ArmedToolId.Length > 0)
             return;
 
-        var page = ViewToPage(e.GetPosition(this));
+        var page = ToPage(e.GetPosition(this));
         if (!HitContextVertex(page.X, page.Y, out _, out _))
             return;
 

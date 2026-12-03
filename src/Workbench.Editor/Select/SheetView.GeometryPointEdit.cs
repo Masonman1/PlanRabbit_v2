@@ -63,7 +63,7 @@ public partial class SheetView
         if (_calibrating || OnLegendOverlay(view))
             return;
 
-        var page = ViewToPage(view);
+        var page = ToPage(view);
         if (!GeometryPointEdit(page.X, page.Y))
             return;
 

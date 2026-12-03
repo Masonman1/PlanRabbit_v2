@@ -71,7 +71,7 @@ public partial class SheetView
         if ((Keyboard.Modifiers & ModifierKeys.Alt) != ModifierKeys.Alt)
             return;
 
-        var page = ViewToPage(e.GetPosition(this));
+        var page = ToPage(e.GetPosition(this));
         if (!HitSelectedSection(page.X, page.Y))
             return;
 
@@ -89,7 +89,7 @@ public partial class SheetView
         var captured = _sectionMoveCaptured;
         _sectionMoveActive = false;
         _sectionMoveCaptured = false;
-        var page = ViewToPage(e.GetPosition(this));
+        var page = ToPage(e.GetPosition(this));
         if (captured && IsMouseCaptured)
             ReleaseMouseCapture();
 

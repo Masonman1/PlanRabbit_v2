@@ -40,7 +40,7 @@ public partial class SheetView
         if (_calibrating || OnLegendOverlay(view) || ArmedToolId.Length > 0)
             return;
 
-        var page = ViewToPage(view);
+        var page = ToPage(view);
         GeometrySelectControlClick(page.X, page.Y);
         _pageStroke?.InvalidateVisual();
     }

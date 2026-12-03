@@ -127,7 +127,7 @@ public partial class SheetView
         if (_calibrating || OnLegendOverlay(view))
             return;
 
-        var page = ViewToPage(view);
+        var page = ToPage(view);
         if (!HitSelectedVertex(page.X, page.Y, out var section, out var index) || section is null)
             return;
 
@@ -155,7 +155,7 @@ public partial class SheetView
         var start = _vertexDragStart;
         var captured = _vertexDragCaptured;
         EndVertexDrag();
-        var page = ViewToPage(e.GetPosition(this));
+        var page = ToPage(e.GetPosition(this));
         if (captured && IsMouseCaptured)
             ReleaseMouseCapture();
 
@@ -209,7 +209,7 @@ public partial class SheetView
             return;
         }
 
-        var page = ViewToPage(e.GetPosition(this));
+        var page = ToPage(e.GetPosition(this));
         if (!_liveDragReleased)
         {
             ReleaseDragVertex(section, _vertexDragIndex);
@@ -235,7 +235,7 @@ public partial class SheetView
         if (_vertexDragIndex < 0 || _vertexDragIndex >= section.Points.Count)
             return false;
 
-        var page = ViewToPage(Mouse.GetPosition(this));
+        var page = ToPage(Mouse.GetPosition(this));
         if (!Finite(page.X, page.Y))
             return false;
 
