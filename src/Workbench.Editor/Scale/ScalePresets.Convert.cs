@@ -1,15 +1,9 @@
 using System.Windows;
-using Workbench.Domain;
 
 namespace Workbench.Editor;
 
 public partial class SheetView
 {
-    private GeometryPoint ViewToPage(Point view)
-    {
-        return default;
-    }
-
     public string ScalePageId()
     {
         var pageId = LastPage.ShownPage(MainShownTabPageId());

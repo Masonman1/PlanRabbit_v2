@@ -30,7 +30,7 @@ public partial class SheetView
         if (OnLegendOverlay(view))
             return;
 
-        var page = ViewToPage(view);
+        var page = ToPage(view);
         if (HitContextVertex(page.X, page.Y, out _, out _))
             return;
 

@@ -40,7 +40,7 @@ public partial class SheetView
         if (!_calibrating || e.ChangedButton != MouseButton.Left)
             return;
 
-        var page = ViewToPage(e.GetPosition(this));
+        var page = ToPage(e.GetPosition(this));
         if (_calibrateStart is null)
         {
             _calibrateStart = page;
@@ -72,7 +72,7 @@ public partial class SheetView
         if (!_calibrating || _calibrateStart is null)
             return;
 
-        var page = ViewToPage(e.GetPosition(this));
+        var page = ToPage(e.GetPosition(this));
         var end = CalibrateLine(_calibrateStart.Value, page.X, page.Y);
         ShowCalibrateLine(_calibrateStart.Value, end);
     }

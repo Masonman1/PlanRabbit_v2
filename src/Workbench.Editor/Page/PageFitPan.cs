@@ -183,7 +183,7 @@ public partial class SheetView
         if (_calibrating || OnLegendOverlay(view))
             return false;
 
-        var page = ViewToPage(view);
+        var page = ToPage(view);
         if (HitEditVertex(page.X, page.Y, out _, out _))
             return true;
 

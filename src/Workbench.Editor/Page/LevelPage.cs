@@ -153,7 +153,7 @@ public partial class SheetView
         if (!_leveling)
             return;
 
-        var page = ViewToPage(viewPoint);
+        var page = ToPage(viewPoint);
         if (_levelStart is null)
         {
             _levelStart = page;
@@ -174,7 +174,7 @@ public partial class SheetView
         if (!_leveling || _levelStart is null)
             return;
 
-        var page = ViewToPage(e.GetPosition(this));
+        var page = ToPage(e.GetPosition(this));
         ShowLevelLine(_levelStart.Value, page);
     }
 

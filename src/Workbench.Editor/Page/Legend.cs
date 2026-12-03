@@ -280,8 +280,8 @@ public partial class SheetView
         if (_legend is null)
             return;
 
-        var origin = LegendPageToView(pageBox.X, pageBox.Y);
-        var far = LegendPageToView(pageBox.Right, pageBox.Bottom);
+        var origin = ToView(pageBox.X, pageBox.Y);
+        var far = ToView(pageBox.Right, pageBox.Bottom);
         _legend.Width = Math.Max(1, far.X - origin.X);
         _legend.Height = Math.Max(1, far.Y - origin.Y);
         var margin = new Thickness(origin.X, origin.Y, 0, 0);
@@ -289,10 +289,5 @@ public partial class SheetView
             _legend.Margin = margin;
 
         _legendPage = pageBox;
-    }
-
-    private Point LegendPageToView(double x, double y)
-    {
-        return default;
     }
 }
