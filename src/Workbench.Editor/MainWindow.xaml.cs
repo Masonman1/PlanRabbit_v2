@@ -63,7 +63,7 @@ public partial class MainWindow : Window
         var open = Session.Phase == JobSession.State.Open;
         AddPagesItem.IsEnabled = AddPages.JobReady(Session);
         JobPropertiesItem.IsEnabled = open;
-        MoveJobItem.IsEnabled = open && OpenJob.CanMove();
+        MoveJobItem.IsEnabled = OpenJob.CanMove();
         DeletePageItem.IsEnabled = DeletePage.CanDelete(_openFolder) || OverlayChildSelected();
         RenamePagesItem.IsEnabled = open;
     }
@@ -131,7 +131,7 @@ public partial class MainWindow : Window
     private void MoveJobClick(object sender, RoutedEventArgs e)
     {
         var folder = _openFolder;
-        if (Session.Phase != JobSession.State.Open || !OpenJob.CanMove())
+        if (!OpenJob.CanMove())
             return;
 
         var dialog = new MoveJob(folder)

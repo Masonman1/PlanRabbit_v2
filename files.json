@@ -1,6 +1,6 @@
 {
   "summary": {
-    "generated": "2026-12-03T02:07:50Z",
+    "generated": "2026-12-03T02:35:50Z",
     "totalFiles": 307,
     "totalLines": 41387,
     "concernsOver1": [],
@@ -1540,7 +1540,7 @@
     {
       "path": "src/Workbench.Editor/MainWindow.xaml.cs",
       "lines": 234,
-      "size": 6907,
+      "size": 6857,
       "owns": "Editor window commands",
       "job": "",
       "concerns": 1,
