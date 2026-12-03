@@ -1,8 +1,8 @@
 {
   "summary": {
-    "generated": "2026-12-03T04:04:54Z",
-    "totalFiles": 308,
-    "totalLines": 41370,
+    "generated": "2026-12-03T05:26:46Z",
+    "totalFiles": 307,
+    "totalLines": 41334,
     "concernsOver1": [],
     "largeFiles": [
       "src/Workbench.Editor/Properties/FormFields.Chrome.cs (977)",
@@ -20,7 +20,7 @@
       "MainWindow": 48,
       "MainWindow;SheetView": 2,
       "PageStore": 6,
-      "SheetView": 91,
+      "SheetView": 90,
       "SlotTreeView": 6
     }
   },
@@ -1566,8 +1566,8 @@
     },
     {
       "path": "src/Workbench.Editor/Page/Legend.Drag.cs",
-      "lines": 66,
-      "size": 1775,
+      "lines": 67,
+      "size": 1757,
       "owns": "legend-box drag",
       "job": "",
       "concerns": 1,
@@ -1575,8 +1575,8 @@
     },
     {
       "path": "src/Workbench.Editor/Page/Legend.Rows.cs",
-      "lines": 104,
-      "size": 2834,
+      "lines": 106,
+      "size": 2858,
       "owns": "legend rows",
       "job": "",
       "concerns": 1,
@@ -1584,8 +1584,8 @@
     },
     {
       "path": "src/Workbench.Editor/Page/Legend.cs",
-      "lines": 298,
-      "size": 7901,
+      "lines": 293,
+      "size": 7766,
       "owns": "On-sheet legend",
       "job": "Legend lists linear rows on the page; drag saves box on the page; font clamped; not burned",
       "concerns": 1,
@@ -1594,7 +1594,7 @@
     {
       "path": "src/Workbench.Editor/Page/LevelPage.cs",
       "lines": 249,
-      "size": 6475,
+      "size": 6467,
       "owns": "Page level",
       "job": "",
       "concerns": 1,
@@ -1603,7 +1603,7 @@
     {
       "path": "src/Workbench.Editor/Page/PageFitPan.cs",
       "lines": 249,
-      "size": 6196,
+      "size": 6192,
       "owns": "Fit and pan of the page raster",
       "job": "Opening a page fits the raster; middle mouse pans; double-click fits only for pan or no session; left button does not scroll",
       "concerns": 1,
@@ -1638,8 +1638,8 @@
     },
     {
       "path": "src/Workbench.Editor/Page/SheetView.Coordinate.cs",
-      "lines": 121,
-      "size": 3872,
+      "lines": 112,
+      "size": 3530,
       "owns": "View page coordinates",
       "job": "",
       "concerns": 1,
@@ -1657,7 +1657,7 @@
     {
       "path": "src/Workbench.Editor/Page/SheetView.LegendToggle.cs",
       "lines": 72,
-      "size": 1825,
+      "size": 1821,
       "owns": "Legend toggle",
       "job": "The legend starts off",
       "concerns": 1,
@@ -1747,7 +1747,7 @@
     {
       "path": "src/Workbench.Editor/Paint/SheetView.MeasureCard.cs",
       "lines": 261,
-      "size": 7287,
+      "size": 7283,
       "owns": "Measure card",
       "job": "While the linear tool is armed a measure card follows the pointer and shows the draft kind point count and length",
       "concerns": 1,
@@ -1801,7 +1801,7 @@
     {
       "path": "src/Workbench.Editor/Paint/SheetView.OverlayScale.cs",
       "lines": 515,
-      "size": 14517,
+      "size": 14513,
       "owns": "Overlay scale",
       "job": "",
       "concerns": 1,
@@ -1828,7 +1828,7 @@
     {
       "path": "src/Workbench.Editor/Paint/SheetView.PaintDraft.cs",
       "lines": 195,
-      "size": 6015,
+      "size": 6007,
       "owns": "GeometryDraft",
       "job": "The open draft and rubber-band are painted while recording",
       "concerns": 1,
@@ -1837,7 +1837,7 @@
     {
       "path": "src/Workbench.Editor/Paint/SheetView.PaintHover.cs",
       "lines": 118,
-      "size": 3170,
+      "size": 3166,
       "owns": "Edge hover",
       "job": "While recording is off a pointer within 8 view pixels of one stored edge paints a static orange dash on that segment",
       "concerns": 1,
@@ -1846,7 +1846,7 @@
     {
       "path": "src/Workbench.Editor/Paint/SheetView.PaintHoverNotes.cs",
       "lines": 167,
-      "size": 4968,
+      "size": 4960,
       "owns": "Hover notes",
       "job": "",
       "concerns": 1,
@@ -1864,7 +1864,7 @@
     {
       "path": "src/Workbench.Editor/Paint/SheetView.PaintSelectWindow.cs",
       "lines": 33,
-      "size": 990,
+      "size": 986,
       "owns": "Selection window paint",
       "job": "",
       "concerns": 1,
@@ -1891,7 +1891,7 @@
     {
       "path": "src/Workbench.Editor/Paste/CopyDialog.cs",
       "lines": 189,
-      "size": 5072,
+      "size": 5068,
       "owns": "Copy dialog",
       "job": "Copy or Ctrl+C with sections selected opens same-instance or new-instance; Cancel writes nothing",
       "concerns": 1,
@@ -1918,7 +1918,7 @@
     {
       "path": "src/Workbench.Editor/Paste/SheetView.GeometryPasteClick.cs",
       "lines": 92,
-      "size": 2466,
+      "size": 2462,
       "owns": "GeometryPaste",
       "job": "A left click pastes and drops the ghost. Ctrl+click pastes and keeps the ghost armed.",
       "concerns": 1,
@@ -1935,8 +1935,8 @@
     },
     {
       "path": "src/Workbench.Editor/Paste/SheetView.GeometryPasteGhost.cs",
-      "lines": 316,
-      "size": 9091,
+      "lines": 311,
+      "size": 8987,
       "owns": "GeometryPaste",
       "job": "The ghost follows the pointer and is not stored",
       "concerns": 1,
@@ -1963,7 +1963,7 @@
     {
       "path": "src/Workbench.Editor/Paste/SheetView.GeometryPastePage.cs",
       "lines": 83,
-      "size": 2037,
+      "size": 2033,
       "owns": "GeometryPaste",
       "job": "Changing pages leaves the paste armed and the placed copy uses the open page",
       "concerns": 1,
@@ -2215,7 +2215,7 @@
     {
       "path": "src/Workbench.Editor/Record/SheetView.GeometryFinishLastPoint.cs",
       "lines": 53,
-      "size": 1650,
+      "size": 1646,
       "owns": "GeometryDraft",
       "job": "Double-click drops one last point that sits within 5 view pixels of the point before it unless that point ends an arc",
       "concerns": 1,
@@ -2224,7 +2224,7 @@
     {
       "path": "src/Workbench.Editor/Record/SheetView.GeometryRecordArc.cs",
       "lines": 135,
-      "size": 3276,
+      "size": 3272,
       "owns": "GeometryDraft",
       "job": "Press A while freehand and at least one vertex is stored; the next click is an arc through-point and the click after that is the end",
       "concerns": 1,
@@ -2233,7 +2233,7 @@
     {
       "path": "src/Workbench.Editor/Record/SheetView.GeometryRecordBox.cs",
       "lines": 56,
-      "size": 1432,
+      "size": 1428,
       "owns": "GeometryDraft",
       "job": "A box stores the first click as one corner; the next click stores the opposite corner and finishes; a flat box is refused",
       "concerns": 1,
@@ -2260,7 +2260,7 @@
     {
       "path": "src/Workbench.Editor/Record/SheetView.GeometryRecordClick.cs",
       "lines": 63,
-      "size": 1663,
+      "size": 1659,
       "owns": "GeometryDraft",
       "job": "Left-click on the sheet adds one point to the open draft",
       "concerns": 1,
@@ -2269,7 +2269,7 @@
     {
       "path": "src/Workbench.Editor/Record/SheetView.GeometryRecordMove.cs",
       "lines": 75,
-      "size": 2266,
+      "size": 2262,
       "owns": "GeometryDraft",
       "job": "Pointer move while recording draws the rubber-band from the last point",
       "concerns": 1,
@@ -2313,8 +2313,8 @@
     },
     {
       "path": "src/Workbench.Editor/Scale/ScalePresets.Calibrate.cs",
-      "lines": 52,
-      "size": 1548,
+      "lines": 51,
+      "size": 1498,
       "owns": "Calibrate line",
       "job": "",
       "concerns": 1,
@@ -2322,8 +2322,8 @@
     },
     {
       "path": "src/Workbench.Editor/Scale/ScalePresets.Convert.cs",
-      "lines": 47,
-      "size": 1064,
+      "lines": 41,
+      "size": 954,
       "owns": "View to page",
       "job": "",
       "concerns": 1,
@@ -2350,7 +2350,7 @@
     {
       "path": "src/Workbench.Editor/Scale/SheetView.ScaleCalibrate.cs",
       "lines": 112,
-      "size": 3067,
+      "size": 3059,
       "owns": "PageScale",
       "job": "Calibrate is two clicks then an entered length; stored rate is entered feet divided by paper inches",
       "concerns": 1,
@@ -2404,7 +2404,7 @@
     {
       "path": "src/Workbench.Editor/Select/SheetView.GeometryContext.cs",
       "lines": 181,
-      "size": 5363,
+      "size": 5359,
       "owns": "GeometrySection",
       "job": "Right-click a vertex and choose Delete point or Break; Break splits the section into two pieces that share that point",
       "concerns": 1,
@@ -2422,7 +2422,7 @@
     {
       "path": "src/Workbench.Editor/Select/SheetView.GeometryEdgeContext.cs",
       "lines": 148,
-      "size": 4446,
+      "size": 4442,
       "owns": "GeometrySection",
       "job": "Right-click an edge and choose Add point or Add arc point",
       "concerns": 1,
@@ -2431,7 +2431,7 @@
     {
       "path": "src/Workbench.Editor/Select/SheetView.GeometryPointEdit.cs",
       "lines": 179,
-      "size": 4804,
+      "size": 4800,
       "owns": "GeometrySection",
       "job": "Double-click a vertex deletes that point; a section left with fewer than two points is removed",
       "concerns": 1,
@@ -2440,7 +2440,7 @@
     {
       "path": "src/Workbench.Editor/Select/SheetView.GeometryPointInsert.cs",
       "lines": 376,
-      "size": 11245,
+      "size": 11241,
       "owns": "GeometrySection",
       "job": "Double-click an edge inserts a point",
       "concerns": 1,
@@ -2449,7 +2449,7 @@
     {
       "path": "src/Workbench.Editor/Select/SheetView.GeometrySectionMove.cs",
       "lines": 138,
-      "size": 3898,
+      "size": 3890,
       "owns": "GeometrySection",
       "job": "Alt and a left drag on a selected section move every selected section by the same page-pixel amount",
       "concerns": 1,
@@ -2467,7 +2467,7 @@
     {
       "path": "src/Workbench.Editor/Select/SheetView.GeometrySelectClick.cs",
       "lines": 234,
-      "size": 6927,
+      "size": 6919,
       "owns": "GeometrySection",
       "job": "Left-click on a section selects only that section",
       "concerns": 1,
@@ -2476,7 +2476,7 @@
     {
       "path": "src/Workbench.Editor/Select/SheetView.GeometrySelectControlClick.cs",
       "lines": 58,
-      "size": 1641,
+      "size": 1637,
       "owns": "GeometrySection",
       "job": "Control-click on a section adds it to the selection",
       "concerns": 1,
@@ -2485,7 +2485,7 @@
     {
       "path": "src/Workbench.Editor/Select/SheetView.GeometrySelectShiftClick.cs",
       "lines": 58,
-      "size": 1585,
+      "size": 1581,
       "owns": "GeometrySection",
       "job": "Shift-click on a section removes it from the selection",
       "concerns": 1,
@@ -2494,7 +2494,7 @@
     {
       "path": "src/Workbench.Editor/Select/SheetView.GeometrySelectWindow.cs",
       "lines": 120,
-      "size": 3464,
+      "size": 3456,
       "owns": "GeometrySection",
       "job": "Left-drag on empty glass adds the sections the window crosses; already-selected stay",
       "concerns": 1,
@@ -2503,7 +2503,7 @@
     {
       "path": "src/Workbench.Editor/Select/SheetView.GeometryVertexDrag.cs",
       "lines": 407,
-      "size": 11505,
+      "size": 11489,
       "owns": "GeometrySection",
       "job": "Drag a vertex past 5 view pixels and release to store the new point; release inside 5 view pixels writes nothing",
       "concerns": 1,
@@ -2550,15 +2550,6 @@
       "lines": 15,
       "size": 383,
       "owns": "ViewPixels",
-      "job": "",
-      "concerns": 1,
-      "partial": "SheetView"
-    },
-    {
-      "path": "src/Workbench.Editor/Select/SheetView.ViewScale.cs",
-      "lines": 13,
-      "size": 259,
-      "owns": "ViewScale",
       "job": "",
       "concerns": 1,
       "partial": "SheetView"

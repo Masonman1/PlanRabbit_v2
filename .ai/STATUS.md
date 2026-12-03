@@ -1,4 +1,4 @@
-Last completed: Eliminate the remaining dual path for view ↔ page conversion. ToPage and ToView become the only path. Remove the ReadCalibrateView fallback inside the owner and migrate external ReadCalibrateView callers to the owner (or delete the method if it is no longer needed).
+Last completed: Confirm the current geometry-rewrite HEAD builds. Remove the stale files.json entry for the deleted SheetView.ViewScale.cs. No other code changes.
 Next allowed: wait for Jim
-Files: src/Workbench.Editor/Page/SheetView.Coordinate.cs, src/Workbench.Editor/Page/Legend.cs, src/Workbench.Editor/Page/Legend.Drag.cs, src/Workbench.Editor/Page/Legend.Rows.cs, src/Workbench.Editor/Scale/ScalePresets.Calibrate.cs, src/Workbench.Editor/Select/SheetView.ViewScale.cs, .ai/HANDOFF.md, .ai/STATUS.md
+Files: files.json, .ai/HANDOFF.md, .ai/STATUS.md
 Deviation: none
