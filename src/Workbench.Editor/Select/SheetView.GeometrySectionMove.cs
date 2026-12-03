@@ -40,7 +40,7 @@ public partial class SheetView
                 section.Points[i] = new GeometryPoint(point.X + dx, point.Y + dy);
             }
 
-            if (!CommitMoveSection(section, snapshot))
+            if (!SectionCommit(snapshot, section))
             {
                 CopyMoveOnto(section, snapshot);
                 continue;
@@ -94,7 +94,10 @@ public partial class SheetView
             ReleaseMouseCapture();
 
         if (GeometrySectionMove(start.X, start.Y, page.X, page.Y, true))
+        {
             e.Handled = true;
+            InvalidateOverlay();
+        }
     }
 
     private void OnSectionMoveLost(object sender, MouseEventArgs e)
@@ -108,20 +111,6 @@ public partial class SheetView
         return TryNearestSection(x, y, out var nearest)
             && nearest is not null
             && Selection.Contains(nearest);
-    }
-
-    private bool CommitMoveSection(GeometrySection section, GeometrySection snapshot)
-    {
-        if (_geometryStore is null)
-            return false;
-
-        var instance = InstanceForSection(_geometryStore, snapshot);
-        if (instance is null)
-            return false;
-
-        var rate = FeetPerPaperInch(section.PageId);
-        SectionCommit(_geometryStore, instance, snapshot, rate == 0 ? null : rate, section);
-        return true;
     }
 
     private static GeometrySection CopyMoveSection(GeometrySection section)

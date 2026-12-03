@@ -102,6 +102,7 @@ public partial class SheetView
         if (instances is null)
             return rows;
 
+        var store = JobGeometryStore(_folder);
         foreach (var instance in instances)
         {
             if (!IsLinear(instance))
@@ -121,9 +122,9 @@ public partial class SheetView
             if (!onPage)
                 continue;
 
-            var name = _geometryStore is null
+            var name = store is null
                 ? ""
-                : _geometryStore.ReadBagValue(instance.Id, AppCatalog.ScaffoldName);
+                : store.ReadBagValue(instance.Id, AppCatalog.ScaffoldName);
             rows.Add(new LegendRow(RowName(name), length));
         }
 

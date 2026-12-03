@@ -1,8 +1,5 @@
-using System.Data.Common;
-using System.IO;
 using System.Windows;
 using System.Windows.Input;
-using Workbench.Data;
 using Workbench.Domain;
 
 namespace Workbench.Editor;
@@ -12,26 +9,6 @@ public partial class SheetView
     private const double VertexDragSlop = 5;
 
     private const double VertexDragHit = 10;
-
-    static SheetView()
-    {
-        EventManager.RegisterClassHandler(
-            typeof(SheetView),
-            FrameworkElement.LoadedEvent,
-            new RoutedEventHandler(OnSelectLoaded));
-    }
-
-    private static void OnSelectLoaded(object sender, RoutedEventArgs e)
-    {
-        if (sender is not SheetView view)
-            return;
-
-        view.ArmSectionMove();
-        view.ArmPointEdit();
-        view.ArmVertexContext();
-        view.ArmEdgeContext();
-        view.ArmDeleteKey();
-    }
 
     private bool _vertexDragCaptured;
 
@@ -80,7 +57,7 @@ public partial class SheetView
             section.Points[index] = end;
         }
 
-        if (!CommitDragSection(section, snapshot))
+        if (!SectionCommit(snapshot, section))
         {
             CopyDragOnto(section, snapshot);
             return false;
@@ -330,41 +307,6 @@ public partial class SheetView
         section = found;
         index = foundIndex;
         return true;
-    }
-
-    private bool CommitDragSection(GeometrySection section, GeometrySection snapshot)
-    {
-        var store = JobGeometryStore(_folder);
-        if (store is null)
-            return false;
-
-        var rate = FeetPerPaperInch(section.PageId);
-        double? scale = rate == 0 ? null : rate;
-        GeometryInstance? instance = null;
-        try
-        {
-            instance = InstanceForSection(store, snapshot);
-            if (instance is null)
-                return false;
-
-            SectionCommit(store, instance, snapshot, scale, section);
-            return true;
-        }
-        catch (Exception error) when (error is InvalidOperationException
-            or IOException
-            or ArgumentException
-            or DbException)
-        {
-            if (instance is not null)
-                DropDragRow(store, instance.Id, section);
-
-            return false;
-        }
-    }
-
-    private static void DropDragRow(GeometryStore store, string instanceId, GeometrySection section)
-    {
-        SectionDrop(store, instanceId, section);
     }
 
     private static GeometrySection CopyDragSection(GeometrySection section)

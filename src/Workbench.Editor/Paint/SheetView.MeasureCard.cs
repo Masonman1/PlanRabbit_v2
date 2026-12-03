@@ -253,9 +253,6 @@ public partial class SheetView
 
     private bool MeasureInside(Point view)
     {
-        return view.X >= 0
-            && view.Y >= 0
-            && view.X <= ActualWidth
-            && view.Y <= ActualHeight;
+        return CrosshairInside(view);
     }
 }

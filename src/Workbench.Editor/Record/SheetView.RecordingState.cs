@@ -91,15 +91,7 @@ public partial class SheetView
             return false;
         }
 
-        if (!LoadStoredPage(pageId))
-        {
-            var listed = new List<GeometrySection>(Sections.Count + 1);
-            foreach (var item in Sections)
-                listed.Add(item);
-
-            listed.Add(section);
-            Sections = listed;
-        }
+        LoadStoredPage(pageId);
 
         Draft.Points.Clear();
         Draft.RubberBandEnd = null;

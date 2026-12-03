@@ -1,9 +1,6 @@
-using System.Data.Common;
-using System.IO;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
-using Workbench.Data;
 using Workbench.Domain;
 
 namespace Workbench.Editor;
@@ -23,7 +20,7 @@ public partial class SheetView
         var through = ArcThrough(section.Points[edge], section.Points[edge + 1], point);
         var snapshot = CopyEdgeSection(section);
         InsertArcPoint(section, edge, through);
-        if (!CommitEdgeSection(section, snapshot))
+        if (!SectionCommit(snapshot, section))
         {
             CopyEdgeOnto(section, snapshot);
             return false;
@@ -96,41 +93,6 @@ public partial class SheetView
         return new GeometryPoint(
             onChord.X + ((-dy / length) * quarter),
             onChord.Y + ((dx / length) * quarter));
-    }
-
-    private bool CommitEdgeSection(GeometrySection section, GeometrySection snapshot)
-    {
-        var store = JobGeometryStore(_folder);
-        if (store is null)
-            return false;
-
-        var rate = FeetPerPaperInch(section.PageId);
-        double? scale = rate == 0 ? null : rate;
-        GeometryInstance? instance = null;
-        try
-        {
-            instance = InstanceForSection(store, snapshot);
-            if (instance is null)
-                return false;
-
-            SectionCommit(store, instance, snapshot, scale, section);
-            return true;
-        }
-        catch (Exception error) when (error is InvalidOperationException
-            or IOException
-            or ArgumentException
-            or DbException)
-        {
-            if (instance is not null)
-                DropEdgeRow(store, instance.Id, section);
-
-            return false;
-        }
-    }
-
-    private static void DropEdgeRow(GeometryStore store, string instanceId, GeometrySection section)
-    {
-        SectionDrop(store, instanceId, section);
     }
 
     private static GeometrySection CopyEdgeSection(GeometrySection section)

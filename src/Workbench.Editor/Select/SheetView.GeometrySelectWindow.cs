@@ -32,6 +32,7 @@ public partial class SheetView
         _selectWindowX = page.X;
         _selectWindowY = page.Y;
         _selectWindowCaptured = CaptureMouse();
+        InvalidateOverlay();
     }
 
     private void OnSelectWindowUp(object sender, MouseButtonEventArgs e)

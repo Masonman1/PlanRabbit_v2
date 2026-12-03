@@ -7,6 +7,7 @@ public partial class SheetView
 {
     public void PaintVertices(DrawingContext drawingContext)
     {
+        var color = ReadSectionColor();
         var scale = ViewScale();
 
         var pen = new Pen(Brushes.Black, 1 / scale);
@@ -21,7 +22,7 @@ public partial class SheetView
             if (section.Points.Count < 2)
                 continue;
 
-            if (InstanceHidden(section))
+            if (color.Hidden(section))
                 continue;
 
             var selected = Selection.Contains(section);

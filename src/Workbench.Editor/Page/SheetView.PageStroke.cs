@@ -1,6 +1,5 @@
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Input;
 using System.Windows.Media;
 
 namespace Workbench.Editor;
@@ -26,8 +25,6 @@ public partial class SheetView
         {
             _pageStrokeHooked = true;
             EnsureModeMove();
-            AddHandler(PreviewMouseDownEvent, new MouseButtonEventHandler((_, _) => InvalidateOverlay()), true);
-            AddHandler(PreviewMouseUpEvent, new MouseButtonEventHandler((_, _) => InvalidateOverlay()), true);
             _pageStroke.IsVisibleChanged += (_, _) => FollowStoredGeometry();
         }
 

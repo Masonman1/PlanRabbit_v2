@@ -1,5 +1,3 @@
-using System.Data.Common;
-using System.IO;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
@@ -29,7 +27,7 @@ public partial class SheetView
         if (piece1.Points.Count < 2 || piece2.Points.Count < 2)
             return false;
 
-        if (!CommitBreak(piece1, piece2, snapshot))
+        if (!SectionCommit(snapshot, piece1, piece2))
             return false;
 
         CopyContextOnto(section, piece1);
@@ -49,44 +47,6 @@ public partial class SheetView
         if (Window.GetWindow(this) is MainWindow host)
             host.RefreshInstanceLists();
         return true;
-    }
-
-    private bool CommitBreak(GeometrySection piece1, GeometrySection piece2, GeometrySection snapshot)
-    {
-        var store = JobGeometryStore(_folder);
-        if (store is null)
-            return false;
-
-        var rate = FeetPerPaperInch(snapshot.PageId);
-        double? scale = rate == 0 ? null : rate;
-        GeometryInstance? instance = null;
-        try
-        {
-            instance = InstanceForSection(store, snapshot);
-            if (instance is null)
-                return false;
-
-            SectionCommit(store, instance, snapshot, scale, piece1, piece2);
-            return true;
-        }
-        catch (Exception error) when (error is InvalidOperationException
-            or IOException
-            or ArgumentException
-            or DbException)
-        {
-            if (instance is not null)
-            {
-                DropBreakRow(store, instance.Id, piece2);
-                DropBreakRow(store, instance.Id, piece1);
-            }
-
-            return false;
-        }
-    }
-
-    private static void DropBreakRow(GeometryStore store, string instanceId, GeometrySection section)
-    {
-        SectionDrop(store, instanceId, section);
     }
 
     private void ArmVertexContext()

@@ -116,14 +116,15 @@ public partial class SheetView
         }
 
         text.Append('\n');
+        var color = ReadSectionColor();
         foreach (var section in Sections)
         {
             text.Append(RuntimeHelpers.GetHashCode(section));
             text.Append(section.Closed ? '1' : '0');
             text.Append(Selection.Contains(section) ? 's' : 'u');
-            text.Append(InstanceHidden(section) ? 'h' : 'v');
-            var color = InstanceColor(section);
-            text.Append(color is null ? 0 : RuntimeHelpers.GetHashCode(color));
+            text.Append(color.Hidden(section) ? 'h' : 'v');
+            var ink = color.Color(section);
+            text.Append(ink is null ? 0 : RuntimeHelpers.GetHashCode(ink));
             text.Append(':');
             foreach (var point in section.Points)
             {

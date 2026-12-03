@@ -45,12 +45,13 @@ public partial class SheetView
 
     private IReadOnlyList<GeometryInstance>? LoadLegendInstances()
     {
-        if (_geometryStore is null)
+        var store = JobGeometryStore(_folder);
+        if (store is null)
             return null;
 
         try
         {
-            return _geometryStore.LoadJob();
+            return store.LoadJob();
         }
         catch (Exception error) when (error is InvalidOperationException
             or IOException

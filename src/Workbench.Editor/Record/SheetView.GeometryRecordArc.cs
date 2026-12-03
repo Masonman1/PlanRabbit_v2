@@ -51,7 +51,15 @@ public partial class SheetView
             return;
         }
 
-        if (GeometryRecordCircle(x, y) || GeometryRecordCircle(point.X, point.Y))
+        var closeX = x;
+        var closeY = y;
+        if (!ArcEndHitsStart(x, y))
+        {
+            closeX = point.X;
+            closeY = point.Y;
+        }
+
+        if (GeometryRecordCircle(closeX, closeY))
             return;
 
         Draft.Points.Add(point);

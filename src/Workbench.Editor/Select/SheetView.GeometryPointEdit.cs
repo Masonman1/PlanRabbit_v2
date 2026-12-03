@@ -28,7 +28,7 @@ public partial class SheetView
         {
             var snapshot = CopyEditSection(section);
             RemoveEditedPoint(section, index);
-            if (!CommitEditSection(section, snapshot))
+            if (!SectionCommit(snapshot, section))
             {
                 CopyEditOnto(section, snapshot);
                 return false;
@@ -48,7 +48,6 @@ public partial class SheetView
 
         _pointEditHooked = true;
         PreviewMouseLeftButtonDown += OnPointEditMouse;
-        ArmPointInsert();
     }
 
     private void OnPointEditMouse(object sender, MouseButtonEventArgs e)
@@ -127,41 +126,6 @@ public partial class SheetView
         Sections = next;
         Selection.Remove(section);
         return true;
-    }
-
-    private bool CommitEditSection(GeometrySection section, GeometrySection snapshot)
-    {
-        var store = JobGeometryStore(_folder);
-        if (store is null)
-            return false;
-
-        var rate = FeetPerPaperInch(section.PageId);
-        double? scale = rate == 0 ? null : rate;
-        GeometryInstance? instance = null;
-        try
-        {
-            instance = InstanceForSection(store, snapshot);
-            if (instance is null)
-                return false;
-
-            SectionCommit(store, instance, snapshot, scale, section);
-            return true;
-        }
-        catch (Exception error) when (error is InvalidOperationException
-            or IOException
-            or ArgumentException
-            or DbException)
-        {
-            if (instance is not null)
-                DropEditRow(store, instance.Id, section);
-
-            return false;
-        }
-    }
-
-    private static void DropEditRow(GeometryStore store, string instanceId, GeometrySection section)
-    {
-        SectionDrop(store, instanceId, section);
     }
 
     private static GeometrySection CopyEditSection(GeometrySection section)

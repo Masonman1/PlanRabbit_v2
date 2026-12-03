@@ -7,20 +7,10 @@ namespace Workbench.Editor;
 
 public partial class SheetView
 {
-    private readonly GeometryStore _geometryStore;
-
-    public SheetView(GeometryStore geometryStore)
-    {
-        _geometryStore = geometryStore;
-    }
-
     public IReadOnlyList<GeometrySection> Sections { get; private set; } = new List<GeometrySection>();
 
     private GeometryStore? JobGeometryStore(string folder)
     {
-        if (_geometryStore is not null)
-            return _geometryStore;
-
         if (string.IsNullOrWhiteSpace(folder))
             return null;
 

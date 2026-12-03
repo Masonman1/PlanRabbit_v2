@@ -1,8 +1,5 @@
-using System.Data.Common;
-using System.IO;
 using System.Windows;
 using System.Windows.Input;
-using Workbench.Data;
 using Workbench.Domain;
 
 namespace Workbench.Editor;
@@ -22,7 +19,7 @@ public partial class SheetView
         var snapshot = CopyInsertSection(section);
         if (!InsertEditedPoint(section, edge, point))
             return false;
-        if (!CommitInsertSection(section, snapshot))
+        if (!SectionCommit(snapshot, section))
         {
             CopyInsertOnto(section, snapshot);
             return false;
@@ -324,41 +321,6 @@ public partial class SheetView
     private static bool SameInsertPoint(GeometryPoint left, GeometryPoint right)
     {
         return left.X == right.X && left.Y == right.Y;
-    }
-
-    private bool CommitInsertSection(GeometrySection section, GeometrySection snapshot)
-    {
-        var store = JobGeometryStore(_folder);
-        if (store is null)
-            return false;
-
-        var rate = FeetPerPaperInch(section.PageId);
-        double? scale = rate == 0 ? null : rate;
-        GeometryInstance? instance = null;
-        try
-        {
-            instance = InstanceForSection(store, snapshot);
-            if (instance is null)
-                return false;
-
-            SectionCommit(store, instance, snapshot, scale, section);
-            return true;
-        }
-        catch (Exception error) when (error is InvalidOperationException
-            or IOException
-            or ArgumentException
-            or DbException)
-        {
-            if (instance is not null)
-                DropInsertRow(store, instance.Id, section);
-
-            return false;
-        }
-    }
-
-    private static void DropInsertRow(GeometryStore store, string instanceId, GeometrySection section)
-    {
-        SectionDrop(store, instanceId, section);
     }
 
     private static GeometrySection CopyInsertSection(GeometrySection section)

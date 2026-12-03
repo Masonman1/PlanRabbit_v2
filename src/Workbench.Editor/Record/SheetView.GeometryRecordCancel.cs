@@ -5,6 +5,7 @@ public partial class SheetView
     public void GeometryRecordCancel()
     {
         Stop();
-        GeometrySelectClear(false, false);
+        if (_mode == SheetMode.Recording)
+            GeometrySelectClear(false, false);
     }
 }

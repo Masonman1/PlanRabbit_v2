@@ -159,6 +159,7 @@ public partial class SheetView
     private void EnterVertexDrag()
     {
         _mode = SheetMode.VertexDrag;
+        InvalidateOverlay();
     }
 
     private void LeaveVertexDrag()
