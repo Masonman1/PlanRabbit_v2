@@ -1,8 +1,8 @@
 {
   "summary": {
-    "generated": "2026-12-03T20:36:00Z",
-    "totalFiles": 310,
-    "totalLines": 41636,
+    "generated": "2026-12-03T20:43:27Z",
+    "totalFiles": 311,
+    "totalLines": 41693,
     "concernsOver1": [],
     "largeFiles": [
       "src/Workbench.Editor/Properties/FormFields.Chrome.cs (977)",
@@ -20,7 +20,7 @@
       "MainWindow": 48,
       "MainWindow;SheetView": 2,
       "PageStore": 6,
-      "SheetView": 93,
+      "SheetView": 94,
       "SlotTreeView": 6
     }
   },
@@ -1674,8 +1674,8 @@
     },
     {
       "path": "src/Workbench.Editor/Page/SheetView.Mode.cs",
-      "lines": 190,
-      "size": 4969,
+      "lines": 204,
+      "size": 5246,
       "owns": "sheet mode",
       "job": "",
       "concerns": 1,
@@ -1683,8 +1683,8 @@
     },
     {
       "path": "src/Workbench.Editor/Page/SheetView.Overlay.cs",
-      "lines": 205,
-      "size": 6075,
+      "lines": 206,
+      "size": 6116,
       "owns": "geometry overlay",
       "job": "",
       "concerns": 1,
@@ -1722,6 +1722,15 @@
       "lines": 26,
       "size": 560,
       "owns": "line width and page scale",
+      "job": "",
+      "concerns": 1,
+      "partial": "SheetView"
+    },
+    {
+      "path": "src/Workbench.Editor/Page/SheetView.ToolExtension.cs",
+      "lines": 42,
+      "size": 866,
+      "owns": "tool extension",
       "job": "",
       "concerns": 1,
       "partial": "SheetView"

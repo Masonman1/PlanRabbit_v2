@@ -78,6 +78,12 @@ public partial class SheetView
         if (e.Key != Key.Enter || Keyboard.FocusedElement is TextBoxBase)
             return;
 
+        if (CommitToolExtension())
+        {
+            e.Handled = true;
+            return;
+        }
+
         if (!FreehandFinishOpen() || Draft.Points.Count < 2)
             return;
 
@@ -103,6 +109,12 @@ public partial class SheetView
         var view = e.GetPosition(this);
         if (_calibrating || OnLegendOverlay(view))
             return;
+
+        if (e.ClickCount >= 2 && CommitToolExtension())
+        {
+            e.Handled = true;
+            return;
+        }
 
         BindRecordDraft();
         if (_circleClosed || _arcPhase != 0 || ArmedToolId != LinearToolId || DraftKind == BoxKind)
@@ -173,6 +185,8 @@ public partial class SheetView
         ApplyRecordPointer(view);
         if (_mode == SheetMode.VertexDrag && !e.Handled)
             OnVertexDragMove(sender, e);
+
+        MoveToolGhost(view);
     }
 
     private void NoteDraftMode()
