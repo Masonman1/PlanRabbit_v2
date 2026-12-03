@@ -1,7 +1,7 @@
-Success: Merge the geometry-rewrite branch into main, push, then delete the geometry-rewrite branch. The geometry foundation becomes the new main. No other changes.
-Files: .ai/HANDOFF.md, .ai/STATUS.md
+Success: Add a .vscode/launch.json (or tasks.json) so F5 runs Workbench.Editor without the C# Dev Kit WriteProjectDataSliceTask. No source changes.
+Files: .vscode/launch.json, .ai/HANDOFF.md, .ai/STATUS.md
 Deviation: none
 Notes for next session:
-- main fast-forwarded to the geometry-rewrite tip. The geometry-rewrite branch is deleted locally and on origin.
-- This packet edited only .ai/HANDOFF.md and .ai/STATUS.md. files.json was not refreshed.
-- Unstaged icon PNGs, .ai/CLEANUP-PLAN.md, and untracked .vscode, icons_v2, bin, and obj were left unstaged.
+- Plan Workbench is a coreclr launch of src/Workbench.Editor/bin/Debug/net9.0-windows/Workbench.Editor.dll with no preLaunchTask.
+- .vscode/tasks.json, settings.json, and extensions.json stayed untracked and unstaged.
+- files.json was outside the allow list and was not refreshed.

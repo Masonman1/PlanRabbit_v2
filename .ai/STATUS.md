@@ -1,4 +1,4 @@
-Last completed: Merge the geometry-rewrite branch into main, push, then delete the geometry-rewrite branch. The geometry foundation becomes the new main. No other changes.
+Last completed: Add a .vscode/launch.json (or tasks.json) so F5 runs Workbench.Editor without the C# Dev Kit WriteProjectDataSliceTask. No source changes.
 Next allowed: wait for Jim
-Files: .ai/HANDOFF.md, .ai/STATUS.md
+Files: .vscode/launch.json, .ai/HANDOFF.md, .ai/STATUS.md
 Deviation: none
