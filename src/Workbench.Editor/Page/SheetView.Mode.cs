@@ -1,4 +1,5 @@
 using System.Windows;
+using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 
 namespace Workbench.Editor;
@@ -17,6 +18,8 @@ public partial class SheetView
     private SheetMode _mode = SheetMode.Idle;
 
     private bool _modeMoveHooked;
+
+    private Window? _modeKeyWindow;
 
     private bool _vertexDragActive => _mode == SheetMode.VertexDrag;
 
@@ -46,13 +49,87 @@ public partial class SheetView
 
         _modeMoveHooked = true;
         AddHandler(PreviewMouseMoveEvent, new MouseEventHandler(OnModeMouseMove), true);
+        PreviewMouseLeftButtonDown += OnModeClick;
+        Loaded += OnModeLoaded;
+        if (IsLoaded)
+            OnModeLoaded(this, new RoutedEventArgs());
+    }
+
+    private void OnModeLoaded(object sender, RoutedEventArgs e)
+    {
+        var window = Window.GetWindow(this);
+        if (window is null || ReferenceEquals(window, _modeKeyWindow))
+            return;
+
+        if (_modeKeyWindow is not null)
+            _modeKeyWindow.PreviewKeyDown -= OnModeKey;
+
+        _modeKeyWindow = window;
+        _modeKeyWindow.PreviewKeyDown += OnModeKey;
+    }
+
+    private void OnModeKey(object sender, KeyEventArgs e)
+    {
+        if (e.Handled || e.IsRepeat || Keyboard.Modifiers != ModifierKeys.None)
+            return;
+
+        if (e.Key != Key.Enter || Keyboard.FocusedElement is TextBoxBase)
+            return;
+
+        if (!FreehandFinishOpen() || Draft.Points.Count < 2)
+            return;
+
+        e.Handled = true;
+        FinishLinearDraft();
+    }
+
+    private void OnModeClick(object sender, MouseButtonEventArgs e)
+    {
+        if (e.Handled || e.ChangedButton != MouseButton.Left)
+            return;
+
+        var view = e.GetPosition(this);
+        if (_calibrating || OnLegendOverlay(view))
+            return;
+
+        BindRecordDraft();
+        if (_circleClosed || _arcPhase != 0 || ArmedToolId != LinearToolId || DraftKind == BoxKind)
+            return;
+
+        if (e.ClickCount >= 2)
+        {
+            DropDuplicateFinishPoint();
+            e.Handled = true;
+            if (Draft.Points.Count < 2)
+            {
+                NoteDraftMode();
+                ApplyRecordPointer(view);
+                return;
+            }
+
+            FinishLinearDraft();
+            return;
+        }
+
+        var page = ToPage(view);
+        GeometryRecordClick(page.X, page.Y);
+        e.Handled = true;
+        NoteDraftMode();
+        ApplyRecordPointer(view);
+    }
+
+    private void FinishLinearDraft()
+    {
+        if (!FreehandFinishOpen() || Draft.Points.Count < 2)
+            return;
+
+        FinishFreehandDraft();
     }
 
     private void OnModeMouseMove(object sender, MouseEventArgs e)
     {
         var view = e.GetPosition(this);
         TrackCrosshair(view);
-        BeginLiveOverlay();
         switch (_mode)
         {
             case SheetMode.Recording:

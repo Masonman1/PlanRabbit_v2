@@ -24,7 +24,6 @@ public partial class SheetView
     private void AttachRecordMove()
     {
         EnsureModeMove();
-        AddHandler(PreviewMouseLeftButtonDownEvent, new MouseButtonEventHandler(OnRecordPointerDown), true);
         Loaded += OnRecordMoveLoaded;
         if (IsLoaded)
             OnRecordMoveLoaded(this, new RoutedEventArgs());
@@ -43,16 +42,6 @@ public partial class SheetView
         _recordMoveWindow.PreviewKeyDown += OnRecordMoveKey;
     }
 
-    private void OnRecordPointerDown(object sender, MouseButtonEventArgs e)
-    {
-        if (e.ChangedButton != MouseButton.Left)
-            return;
-
-        NoteDraftMode();
-        var view = e.GetPosition(this);
-        Dispatcher.BeginInvoke(DispatcherPriority.Input, new Action(() => ApplyRecordPointer(view)));
-    }
-
     private void OnRecordMoveKey(object sender, KeyEventArgs e)
     {
         if (e.Key != Key.Escape)
@@ -66,6 +55,7 @@ public partial class SheetView
     {
         var page = ToPage(view);
         GeometryRecordMove(page.X, page.Y);
-        _pageStroke?.InvalidateVisual();
+        BeginLiveOverlay();
+        InvalidateOverlay();
     }
 }

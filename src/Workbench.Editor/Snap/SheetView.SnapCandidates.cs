@@ -294,4 +294,44 @@ public partial class SheetView
 
         dest.Add(candidate);
     }
+
+    private void PlugRecordingPoint(GeometryPoint point)
+    {
+        AddPublished(new SnapCandidate(SnapCandidateKind.Vertex, point, default, default));
+    }
+
+    private void PlugRecordingEdge(GeometryPoint start, GeometryPoint end)
+    {
+        AddPublished(new SnapCandidate(SnapCandidateKind.Edge, start, end, default));
+    }
+
+    private void UnplugRecordingPoint(GeometryPoint point)
+    {
+        if (Draft.Points.Contains(point))
+            return;
+
+        _snapCandidates.RemoveAll(candidate =>
+            (candidate.Kind == SnapCandidateKind.Vertex && candidate.Start == point)
+            || (candidate.Kind == SnapCandidateKind.Edge
+                && (candidate.Start == point || candidate.End == point)));
+    }
+
+    private void PlugGuideline(GeometryPoint origin)
+    {
+        AddPublished(new SnapCandidate(SnapCandidateKind.Guideline, origin, default, default));
+    }
+
+    private void UnplugGuideline(GeometryPoint origin)
+    {
+        _snapCandidates.RemoveAll(candidate =>
+            candidate.Kind == SnapCandidateKind.Guideline && candidate.Start == origin);
+    }
+
+    private void AddPublished(SnapCandidate candidate)
+    {
+        if (!VertexSnap || _snapCandidates.Contains(candidate))
+            return;
+
+        _snapCandidates.Add(candidate);
+    }
 }

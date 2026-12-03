@@ -112,7 +112,8 @@ public partial class SheetView
         _arcStartIndex = -1;
         _arcEnds.Clear();
         _circleClosed = false;
-        _pageStroke?.InvalidateVisual();
+        _liveMove = false;
+        InvalidateOverlay();
         if (Window.GetWindow(this) is MainWindow host)
             host.RefreshInstanceLists();
 
@@ -134,6 +135,6 @@ public partial class SheetView
         if (_mode != SheetMode.VertexDrag && _mode != SheetMode.SelectWindow)
             _mode = SheetMode.Idle;
 
-        _pageStroke?.InvalidateVisual();
+        InvalidateOverlay();
     }
 }

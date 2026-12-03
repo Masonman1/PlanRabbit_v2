@@ -1,4 +1,3 @@
-using System.Windows.Input;
 using Workbench.Domain;
 
 namespace Workbench.Editor;
@@ -18,32 +17,19 @@ public partial class SheetView
         if (ArmedToolId != LinearToolId)
             return;
 
-        Draft.Points.Add(SnapWinner(x, y));
+        var snapped = SnapWinner(x, y);
+        Draft.Points.Add(snapped);
         if (Guidelines.Count > 0)
             ClearGuidelines();
+
+        PlugRecordingPoint(snapped);
+        if (Draft.Points.Count >= 2)
+            PlugRecordingEdge(Draft.Points[Draft.Points.Count - 2], snapped);
     }
 
     private void AttachFreehandInput()
     {
-        PreviewMouseLeftButtonDown += OnFreehandMouse;
-    }
-
-    private void OnFreehandMouse(object sender, MouseButtonEventArgs e)
-    {
-        if (e.Handled || e.ChangedButton != MouseButton.Left)
-            return;
-
-        if (_calibrating || OnLegendOverlay(e.GetPosition(this)))
-            return;
-
-        BindRecordDraft();
-        if (_circleClosed || _arcPhase != 0 || ArmedToolId != LinearToolId || DraftKind == BoxKind)
-            return;
-
-        var page = ToPage(e.GetPosition(this));
-        GeometryRecordClick(page.X, page.Y);
-        e.Handled = true;
-        _pageStroke?.InvalidateVisual();
+        EnsureModeMove();
     }
 
     private void NoteSnapVertex(

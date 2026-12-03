@@ -38,9 +38,14 @@ public partial class SheetView
             if (!Guidelines.Contains(vertex))
             {
                 if (Guidelines.Count == 2)
+                {
+                    var dropped = Guidelines[0];
                     Guidelines.RemoveAt(0);
+                    UnplugGuideline(dropped);
+                }
 
                 Guidelines.Add(vertex);
+                PlugGuideline(vertex);
             }
         }
 
