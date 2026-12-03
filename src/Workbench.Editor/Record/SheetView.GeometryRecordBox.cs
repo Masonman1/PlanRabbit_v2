@@ -46,7 +46,7 @@ public partial class SheetView
             return;
 
         var count = Draft.Points.Count;
-        var page = ViewToPage(e.GetPosition(this));
+        var page = ToPage(e.GetPosition(this));
         GeometryRecordBox(page.X, page.Y);
         if (count < 2)
             e.Handled = true;

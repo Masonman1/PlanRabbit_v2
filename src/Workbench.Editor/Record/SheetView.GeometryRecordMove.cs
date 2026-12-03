@@ -68,7 +68,7 @@ public partial class SheetView
 
     private void ApplyRecordPointer(Point view)
     {
-        var page = ViewToPage(view);
+        var page = ToPage(view);
         GeometryRecordMove(page.X, page.Y);
         _pageStroke?.InvalidateVisual();
     }

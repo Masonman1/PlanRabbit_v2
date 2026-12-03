@@ -32,7 +32,7 @@ public partial class SheetView
         if (e.Handled || e.ChangedButton != MouseButton.Left || e.ClickCount < 2)
             return;
 
-        var page = ViewToPage(e.GetPosition(this));
+        var page = ToPage(e.GetPosition(this));
         if (!GeometryFinishLastPoint(page.X, page.Y))
             return;
 

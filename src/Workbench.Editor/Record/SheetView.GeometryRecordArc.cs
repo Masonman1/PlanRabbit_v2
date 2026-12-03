@@ -100,7 +100,7 @@ public partial class SheetView
         if (_circleClosed || _arcPhase == 0)
             return;
 
-        var page = ViewToPage(e.GetPosition(this));
+        var page = ToPage(e.GetPosition(this));
         GeometryRecordArc(page.X, page.Y);
         e.Handled = true;
         _pageStroke?.InvalidateVisual();

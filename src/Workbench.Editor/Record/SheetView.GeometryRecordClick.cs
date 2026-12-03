@@ -40,7 +40,7 @@ public partial class SheetView
         if (_circleClosed || _arcPhase != 0 || ArmedToolId != LinearToolId || DraftKind == BoxKind)
             return;
 
-        var page = ViewToPage(e.GetPosition(this));
+        var page = ToPage(e.GetPosition(this));
         GeometryRecordClick(page.X, page.Y);
         e.Handled = true;
         _pageStroke?.InvalidateVisual();

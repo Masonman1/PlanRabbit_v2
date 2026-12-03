@@ -23,7 +23,7 @@ public partial class SheetView
             return;
 
         var view = e.GetPosition(this);
-        ReadLegendView(out var scale, out _, out _);
+        ReadCalibrateView(out var scale, out _, out _);
         var page = new Rect(
             _legendDragPage.X + ((view.X - _legendDragView.X) / scale),
             _legendDragPage.Y + ((view.Y - _legendDragView.Y) / scale),
