@@ -24,6 +24,7 @@ public partial class SheetView
 
     public void RepaintSections()
     {
+        RefreshLineWidth();
         _rowSections = null;
         _rowBrush = null;
         _rowColored = null;
@@ -36,7 +37,7 @@ public partial class SheetView
         NotePaintedSections();
         NotePaintedHover();
         var scale = ViewScale();
-        var width = new AppPreference().ReadLineWidth() / scale;
+        var width = _lineWidth / scale;
         var plain = new Pen(Brushes.Black, width);
         plain.Freeze();
         Pen? band = null;

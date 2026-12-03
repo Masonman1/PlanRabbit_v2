@@ -1,7 +1,7 @@
-Success: Confirm the current geometry-rewrite HEAD builds. Remove the stale files.json entry for the deleted SheetView.ViewScale.cs. No other code changes.
-Files: files.json, .ai/HANDOFF.md, .ai/STATUS.md
+Success: Cache line width and page scale so the mouse-move and paint path no longer open the catalog or job database for those values. Read once on sheet show and on preference or scale change. No behavior change.
+Files: src/Workbench.Editor/Paint/SheetView.PaintSections.cs, src/Workbench.Editor/Paint/SheetView.PaintDraft.cs, src/Workbench.Editor/Paint/SheetView.MeasureCard.cs, src/Workbench.Editor/Page/SheetView.SessionCache.cs, src/Workbench.Editor/Page/SheetView.PageOpen.cs, .ai/HANDOFF.md, .ai/STATUS.md
 Deviation: none
 Notes for next session:
-- dotnet build PlanWorkbench.sln on geometry-rewrite at c16b6b5 succeeded: 0 errors, 26 warnings. ImageSharp 3.1.12 NU1902/NU1903 and CS8618 on SheetView._geometryStore remain.
-- files.json no longer names src/Workbench.Editor/Select/SheetView.ViewScale.cs. The refresh reports 307 files. ViewScale stays on SheetView.Coordinate.
-- No source files were changed. Main stays untouched.
+- _lineWidth starts at 1. ShowStoredSections and RepaintSections refresh it. PaintSections and PaintDraft read that field. The slider writes the preference, then calls RepaintSections.
+- MeasureRate and OpenDraftLength read SessionPageScale from _feetPerPaperInchByPage. ShowStoredSections calls ApplyStoredScale. Scale() assigns that dictionary. FeetPerPaperInch still opens PageStore for callers outside this packet.
+- files.json was not refreshed. A page-window sheet does not call ShowStoredSections, so its cache stays at the default until that sheet's RepaintSections or scale write.

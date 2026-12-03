@@ -62,6 +62,7 @@ public partial class SheetView
     {
         LoadStoredPage(pageId);
         ApplyStoredScale(pageId);
+        RefreshLineWidth();
         _pageStroke?.InvalidateVisual();
     }
 }

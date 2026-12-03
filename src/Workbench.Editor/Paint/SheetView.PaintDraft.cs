@@ -1,7 +1,6 @@
 using System.Windows;
 using System.Windows.Input;
 using System.Windows.Media;
-using Workbench.Data;
 using Workbench.Domain;
 
 namespace Workbench.Editor;
@@ -41,7 +40,7 @@ public partial class SheetView
         }
 
         var scale = ViewScale();
-        var pen = new Pen(Brushes.Black, new AppPreference().ReadLineWidth() / scale);
+        var pen = new Pen(Brushes.Black, _lineWidth / scale);
         pen.Freeze();
         PaintWalk(drawingContext, pen, DraftStroke());
 
@@ -190,6 +189,6 @@ public partial class SheetView
         if (armed is null || armed.Id != instance.Id)
             return 0;
 
-        return GeometryLength.Feet(DraftStroke(), FeetPerPaperInch(pageId));
+        return GeometryLength.Feet(DraftStroke(), SessionPageScale(pageId));
     }
 }

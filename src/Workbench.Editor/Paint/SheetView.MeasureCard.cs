@@ -248,7 +248,7 @@ public partial class SheetView
         if (string.IsNullOrEmpty(pageId))
             return 0;
 
-        return FeetPerPaperInch(pageId);
+        return SessionPageScale(pageId);
     }
 
     private bool MeasureInside(Point view)
