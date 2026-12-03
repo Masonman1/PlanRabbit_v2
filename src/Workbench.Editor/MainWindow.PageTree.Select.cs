@@ -31,7 +31,7 @@ public partial class MainWindow
                 var page = node.Parent is PageTreeNode parent && parent.Kind == PageTreeKind.Page
                     ? parent
                     : null;
-                SelectInstance(info.InstanceId, page, node);
+                SelectInstance(info.InstanceId, page, false);
             }
 
             ChooseTreeItem(node);

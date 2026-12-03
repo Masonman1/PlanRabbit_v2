@@ -57,7 +57,7 @@ public partial class MainWindow
         if (row is null)
             return;
 
-        SelectInstance(row.Id, null, null);
+        SelectInstance(row.Id, null, true);
     }
 
     private void OnSummaryOpen(object sender, MouseButtonEventArgs e)

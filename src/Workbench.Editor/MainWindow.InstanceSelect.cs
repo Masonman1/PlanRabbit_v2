@@ -6,16 +6,29 @@ namespace Workbench.Editor;
 
 public partial class MainWindow
 {
-    private void SelectInstance(string instanceId, PageTreeNode? page, PageTreeNode? anchor)
+    private void SelectInstance(string instanceId, PageTreeNode? page, bool markPages)
     {
         if (page is not null)
-            OpenClicked(page);
+            ShowInstancePage(page);
 
         Sheet.SelectInstanceSections(instanceId);
-        MarkInstancePages(instanceId, anchor);
+        if (markPages)
+            MarkInstancePages(instanceId);
     }
 
-    private void MarkInstancePages(string instanceId, PageTreeNode? anchor)
+    private void ShowInstancePage(PageTreeNode page)
+    {
+        if (page.Kind == PageTreeKind.Folder || page.IsPending || page.Id.Length == 0)
+            return;
+
+        var tab = SelectedSheetTab();
+        if (tab is not null && tab.PageId == page.Id && tab.Frame is not null)
+            return;
+
+        OpenListed(page);
+    }
+
+    private void MarkInstancePages(string instanceId)
     {
         SyncInstanceStructure();
         if (PageTree.ItemsSource is not IEnumerable<PageTreeNode> roots)
@@ -36,10 +49,7 @@ public partial class MainWindow
                     continue;
 
                 pair.Key.IsSelected = true;
-                if (ReferenceEquals(pair.Key, anchor))
-                    markedAnchor = pair.Key;
-                else
-                    markedAnchor ??= pair.Key;
+                markedAnchor ??= pair.Key;
             }
         }
 

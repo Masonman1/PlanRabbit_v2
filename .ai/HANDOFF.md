@@ -1,7 +1,7 @@
-Success: Select an instance’s geometry on the active sheet from GeometrySection.InstanceId, and mark every page that stores a section of that instance.
-Files: src/Workbench.Domain/GeometrySection.cs, src/Workbench.Data/GeometryStore.ReadSection.cs, src/Workbench.Data/GeometryStore.WriteSection.cs, src/Workbench.Data/GeometryStore.DeleteSection.cs, src/Workbench.Editor/Select/SheetView.SectionCopy.cs, src/Workbench.Editor/Select/SheetView.SectionDrop.cs, src/Workbench.Editor/Select/SheetView.GeometryDeleteKey.cs, src/Workbench.Editor/Select/SheetView.GeometryContext.cs, src/Workbench.Editor/Select/SheetView.GeometryPointEdit.cs, src/Workbench.Editor/Select/SheetView.SectionCommit.cs, src/Workbench.Editor/Select/SheetView.InstanceSelect.cs, src/Workbench.Editor/Paint/SheetView.SectionColor.cs, src/Workbench.Editor/Paste/CopyDialog.cs, src/Workbench.Editor/MainWindow.InstanceSelect.cs, src/Workbench.Editor/MainWindow.Summary.cs, src/Workbench.Editor/MainWindow.PageTree.Select.cs, src/Workbench.Editor/MainWindow.PageTree.Open.cs, files.json, .ai/STATUS.md, .ai/HANDOFF.md
+Success: Page-tree instance selection selects that page's sections and does not mark other pages.
+Files: src/Workbench.Editor/MainWindow.InstanceSelect.cs, src/Workbench.Editor/MainWindow.Summary.cs, src/Workbench.Editor/MainWindow.PageTree.Select.cs, files.json, .ai/STATUS.md, .ai/HANDOFF.md
 Deviation: none
 Notes for next session:
-- ReadSection is the only load assignment of GeometrySection.Id and InstanceId. LoadPage and LoadJob only call it.
-- SelectInstance is the one owner. Summary passes no page. A page-tree instance child opens that page first.
-- Section copy keeps Id. Paste clones do not. DeleteSection deletes by Id and InstanceId.
+- SelectInstance marks page and instance nodes only when the Takeoff Summary calls it.
+- A page-tree instance child opens its page through OpenListed when the active tab is not already that page, then selects sections. It does not walk or mark the tree.
+- ReadSection is the only load assignment of GeometrySection.Id and InstanceId.
