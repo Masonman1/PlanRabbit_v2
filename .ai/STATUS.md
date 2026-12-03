@@ -1,4 +1,4 @@
-Last completed: Introduce layered visuals. A stored-geometry visual paints only when stored data changes. An overlay visual owns live non-stored items (crosshair, rubber-band, snap marker). Mouse move invalidates only the overlay, never the stored visual. No behavior change yet — prove the separation.
+Last completed: Snap candidate list is built on page show or stored-geometry change and never rebuilt inside OnRender or on mouse move. The list is the only source for vertex and edge snap. No behavior change.
 Next allowed: wait for Jim
-Files: src/Workbench.Editor/Page/SheetView.PageStroke.cs, src/Workbench.Editor/Page/SheetView.Overlay.cs, src/Workbench.Editor/Paint/SheetView.PaintSections.cs, .ai/HANDOFF.md, .ai/STATUS.md
-Deviation: Marching ants and a live-dragged section paint on the overlay, so they draw above other stored strokes.
+Files: src/Workbench.Editor/Snap/SheetView.SnapCandidates.cs, src/Workbench.Editor/Page/SheetView.Overlay.cs, src/Workbench.Editor/Page/SheetView.PageOpen.cs, .ai/HANDOFF.md, .ai/STATUS.md
+Deviation: none

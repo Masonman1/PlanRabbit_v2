@@ -28,7 +28,6 @@ public partial class SheetView
 
     private void PaintOverlay(DrawingContext drawingContext)
     {
-        NotePaintedSections();
         NotePaintedHover();
         PaintLiveSection(drawingContext);
         PaintMarchingAnts(drawingContext);
@@ -56,7 +55,13 @@ public partial class SheetView
 
         var scale = ViewScale();
         var stamp = StoredStamp();
-        if (_storedStampHeld && stamp == _storedStamp && ScaleMatches(scale))
+        var geometryChanged = !_storedStampHeld || stamp != _storedStamp;
+        if (geometryChanged)
+            RebuildSnapCandidates();
+        else
+            RefreshDraggedSection();
+
+        if (!geometryChanged && ScaleMatches(scale))
             return;
 
         _storedStamp = stamp;

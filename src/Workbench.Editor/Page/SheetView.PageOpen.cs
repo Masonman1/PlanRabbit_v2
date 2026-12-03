@@ -63,6 +63,7 @@ public partial class SheetView
         LoadStoredPage(pageId);
         ApplyStoredScale(pageId);
         RefreshLineWidth();
+        RebuildSnapCandidates();
         _pageStroke?.InvalidateVisual();
     }
 }
