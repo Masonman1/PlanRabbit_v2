@@ -65,7 +65,7 @@ public partial class SheetView
         if (!IsMouseOver)
             return;
 
-        var page = ViewToPage(Mouse.GetPosition(this));
+        var page = ToPage(Mouse.GetPosition(this));
         var snapped = CrossingMark(page.X, page.Y);
         if (snapped is null && Draft.Points.Count == 0)
         {
@@ -167,7 +167,7 @@ public partial class SheetView
             return false;
         else
         {
-            var page = ViewToPage(Mouse.GetPosition(this));
+            var page = ToPage(Mouse.GetPosition(this));
             opposite = BoxCorner(page.X, page.Y);
         }
 

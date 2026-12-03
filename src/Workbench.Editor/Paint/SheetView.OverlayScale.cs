@@ -244,7 +244,7 @@ public partial class SheetView
 
     private bool TryOverlayPage(Point view, out Point page)
     {
-        var point = ViewToPage(view);
+        var point = ToPage(view);
         page = new Point(point.X, point.Y);
         return double.IsFinite(page.X) && double.IsFinite(page.Y);
     }

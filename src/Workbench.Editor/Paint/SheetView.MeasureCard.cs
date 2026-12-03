@@ -225,7 +225,7 @@ public partial class SheetView
 
         if (Draft.Points.Count >= 1)
         {
-            var page = ViewToPage(view);
+            var page = ToPage(view);
             var end = MeasureEnd(page.X, page.Y);
             var last = Draft.Points[^1];
             if (double.IsFinite(end.X)

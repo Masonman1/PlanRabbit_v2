@@ -59,7 +59,7 @@ public partial class SheetView
         if (!_liveHoverOpen)
             return false;
 
-        page = ViewToPage(Mouse.GetPosition(this));
+        page = ToPage(Mouse.GetPosition(this));
         scale = ViewScale();
         return true;
     }
@@ -153,7 +153,7 @@ public partial class SheetView
         if (!IsMouseOver)
             return double.PositiveInfinity;
 
-        var page = ViewToPage(Mouse.GetPosition(this));
+        var page = ToPage(Mouse.GetPosition(this));
         var dx = (point.X - page.X) * scale;
         var dy = (point.Y - page.Y) * scale;
         if (!double.IsFinite(dx) || !double.IsFinite(dy))

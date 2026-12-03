@@ -52,7 +52,7 @@ public partial class SheetView
 
         var scale = ViewScale();
 
-        var page = ViewToPage(view);
+        var page = ToPage(view);
         if (!HoverOnPage(page))
             return;
 

@@ -1,4 +1,4 @@
-Last completed: Migrate all Select/ call sites from the ViewToPage stub to SheetView.Coordinate.ToPage (and ToView where needed).
+Last completed: Migrate all Paint/ call sites from the ViewToPage stub to SheetView.Coordinate.ToPage (and ToView where needed).
 Next allowed: wait for Jim
-Files: src/Workbench.Editor/Select/SheetView.GeometrySelectControlClick.cs, src/Workbench.Editor/Select/SheetView.GeometrySelectShiftClick.cs, src/Workbench.Editor/Select/SheetView.GeometryVertexDrag.cs, src/Workbench.Editor/Select/SheetView.GeometrySelectClick.cs, src/Workbench.Editor/Select/SheetView.GeometryEdgeContext.cs, src/Workbench.Editor/Select/SheetView.GeometryPointInsert.cs, src/Workbench.Editor/Select/SheetView.GeometryContext.cs, src/Workbench.Editor/Select/SheetView.GeometrySectionMove.cs, src/Workbench.Editor/Select/SheetView.GeometrySelectWindow.cs, src/Workbench.Editor/Select/SheetView.GeometryPointEdit.cs, .ai/HANDOFF.md, .ai/STATUS.md
+Files: src/Workbench.Editor/Paint/SheetView.MeasureCard.cs, src/Workbench.Editor/Paint/SheetView.PaintHover.cs, src/Workbench.Editor/Paint/SheetView.PaintDraft.cs, src/Workbench.Editor/Paint/SheetView.PaintHoverNotes.cs, src/Workbench.Editor/Paint/SheetView.OverlayScale.cs, src/Workbench.Editor/Paint/SheetView.PaintSelectWindow.cs, .ai/HANDOFF.md, .ai/STATUS.md
 Deviation: none

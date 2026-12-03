@@ -11,7 +11,7 @@ public partial class SheetView
         if (!_selectWindowDown || ArmedToolId.Length > 0)
             return;
 
-        var page = ViewToPage(Mouse.GetPosition(this));
+        var page = ToPage(Mouse.GetPosition(this));
         if (!double.IsFinite(page.X) || !double.IsFinite(page.Y))
             return;
 
