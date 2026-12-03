@@ -24,6 +24,10 @@ Database is the source of truth for property values. There is no in-memory bag, 
 No global surface state. Each method receives the exact target it should read or write.
 Any change to bag ownership, cascade rules, or which surface may write which table updates SCHEMA.md in the same plan (or a prior SCHEMA-only plan) before UI work. UI plans do not invent the model.
 
+## Architecture scan
+
+When a scan is requested, read ARCHITECTURE-SCAN.md and run the scans it lists. That file is the only scan source.
+
 ## When finished
 
 - Run .\agent-cli.ps1 files (passing the list of paths this plan created or changed). The script remeasures src/, preserves owns and job on remaining paths, preserves concerns and partial on paths the plan does not name, rebuilds the summary, and writes files.json with UTF-8 no BOM and LF. Do not edit files.json by hand or with ConvertFrom-Json.
