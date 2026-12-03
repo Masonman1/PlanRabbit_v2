@@ -1,4 +1,4 @@
-Last completed: Add a .vscode/launch.json (or tasks.json) so F5 runs Workbench.Editor without the C# Dev Kit WriteProjectDataSliceTask. No source changes.
+Last completed: Rewrite AGENTS.md for plan mode and align CHAT.md vocabulary
 Next allowed: wait for Jim
-Files: .vscode/launch.json, .ai/HANDOFF.md, .ai/STATUS.md
-Deviation: none
+Files: AGENTS.md, CHAT.md, .ai/STATUS.md, .ai/HANDOFF.md
+Deviation: files.json not refreshed; agent-cli requires owns for four SheetView paths outside this plan

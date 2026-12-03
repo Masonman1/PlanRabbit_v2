@@ -1,7 +1,7 @@
-Success: Add a .vscode/launch.json (or tasks.json) so F5 runs Workbench.Editor without the C# Dev Kit WriteProjectDataSliceTask. No source changes.
-Files: .vscode/launch.json, .ai/HANDOFF.md, .ai/STATUS.md
-Deviation: none
+Success: Proposed AGENTS.md for plan mode
+Files: AGENTS.md, CHAT.md, .ai/STATUS.md, .ai/HANDOFF.md
+Deviation: files.json not refreshed; agent-cli requires owns for four SheetView paths outside this plan
 Notes for next session:
-- Plan Workbench is a coreclr launch of src/Workbench.Editor/bin/Debug/net9.0-windows/Workbench.Editor.dll with no preLaunchTask.
-- .vscode/tasks.json, settings.json, and extensions.json stayed untracked and unstaged.
-- files.json was outside the allow list and was not refreshed.
+- Approved plan is the allow-list contract; plans may be larger than one old packet.
+- Commit and push only when the plan says to or Jim asks.
+- Refreshing files.json needs owns for SheetView.Mode/Overlay/SessionCache/ToolExtension before agent-cli files succeeds.
