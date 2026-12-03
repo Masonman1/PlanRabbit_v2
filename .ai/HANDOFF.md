@@ -1,7 +1,7 @@
-Success: Hover, selection, and vertex drag run through the explicit mode owner. Vertex drag is a mode. Selection and hover are flags or short-lived modes. Mouse move dispatches only through the single entry point. No dual path.
-Files: src/Workbench.Editor/Page/SheetView.Mode.cs, src/Workbench.Editor/Select/SheetView.GeometrySelectClick.cs, src/Workbench.Editor/Select/SheetView.GeometrySelectControlClick.cs, src/Workbench.Editor/Select/SheetView.GeometrySelectShiftClick.cs, src/Workbench.Editor/Select/SheetView.GeometrySelectWindow.cs, src/Workbench.Editor/Select/SheetView.GeometryVertexDrag.cs, src/Workbench.Editor/Paint/SheetView.PaintHover.cs, .ai/HANDOFF.md, .ai/STATUS.md
+Success: Add extension points so area, count, grid, and markup tools can later supply a ghost and a commit action without touching the mode owner or the overlay foundation. No new tools yet. No behavior change for linear.
+Files: src/Workbench.Editor/Page/SheetView.Mode.cs, src/Workbench.Editor/Page/SheetView.Overlay.cs, src/Workbench.Editor/Page/SheetView.ToolExtension.cs, .ai/HANDOFF.md, .ai/STATUS.md
 Deviation: none
 Notes for next session:
-- EnterVertexDrag is the only SheetMode.VertexDrag assignment. LeaveVertexDrag is the only leave. EndVertexDrag calls it.
-- OnModeClick dispatches select click, control-click, shift-click, and the select window after the linear click. OnModeUp and OnModeLost are the mouse-up and capture-lost paths.
-- Hover paints from PaintOverlay. Mouse move still goes through OnModeMouseMove to ApplyRecordPointer, which sets the live overlay flag. The hover MouseLeave invalidate is gone.
+- RegisterToolExtension is the only registration. It stores one ghost painter and one commit. Nothing calls it yet.
+- OnModeMouseMove calls MoveToolGhost once. PaintOverlay calls PaintToolGhost once, and that invokes the painter. Enter and a double-click call CommitToolExtension, the only commit call.
+- Linear does not register. ApplyRecordPointer, FinishLinearDraft, and PaintDraft stay its path.
