@@ -39,7 +39,7 @@ Any change to bag ownership, cascade rules, or which surface may write which tab
   Notes for next session:
   - <0-3 short bullets of facts that prevent drift>
 - Stage every allowed file that was created or modified, including .ai/STATUS.md and .ai/HANDOFF.md.
-- Commit and push only when the approved plan says to, or when Jim asks.
+- Commit with a message matching the Goal/Success line, and push to origin.
 
 ## Clean code
 

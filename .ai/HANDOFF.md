@@ -1,7 +1,6 @@
-Success: Proposed AGENTS.md for plan mode
-Files: AGENTS.md, CHAT.md, .ai/STATUS.md, .ai/HANDOFF.md
+Success: After a successful plan the agent stages every changed allowed file, commits with a message matching the Goal/Success line, and pushes to origin.
+Files: AGENTS.md, .ai/STATUS.md, .ai/HANDOFF.md
 Deviation: files.json not refreshed; agent-cli requires owns for four SheetView paths outside this plan
 Notes for next session:
-- Approved plan is the allow-list contract; plans may be larger than one old packet.
-- Commit and push only when the plan says to or Jim asks.
-- Refreshing files.json needs owns for SheetView.Mode/Overlay/SessionCache/ToolExtension before agent-cli files succeeds.
+- Successful plans now stage allowed files, commit with the Goal/Success line, and push to origin.
+- Refreshing files.json still needs owns for SheetView.Mode/Overlay/SessionCache/ToolExtension before agent-cli files succeeds.
