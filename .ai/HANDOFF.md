@@ -1,7 +1,7 @@
-Success: Temporary ingest timing logs measure the pause after the last page raster and before palette sidecars.
-Files: .ai/HANDOFF.md, .ai/STATUS.md, files.json, src/Workbench.Data/Ingest.BlankPage.cs, src/Workbench.Data/Ingest.Import.cs, src/Workbench.Data/Ingest.TimingLog.cs, src/Workbench.Data/Ingest.WriteParallel.cs, src/Workbench.Data/Ingest.WriteTiff.Insert.cs, src/Workbench.Data/Ingest.WriteTiff.Walk.cs, src/Workbench.Editor/Job/IngestProgress.xaml.cs
+Success: Replace the raster worker pool hard-kill shutdown with a graceful, bounded shutdown.
+Files: .ai/HANDOFF.md, .ai/STATUS.md, files.json, src/Workbench.Data/Ingest.WriteParallel.cs
 Deviation: none
 Notes for next session:
-- LogIngestTiming is the only timing writer. Lines start with ingest-timing.
-- StopRemaining is timed in WriteParallel before it returns. The sidecar gap starts at that return and stops when the palette sidecar phase text is emitted. InsertPages is inside that gap.
-- View log appends those lines after the page rows. They are not page rows. A blank page passes a null log, so that InsertPages call is Debug only.
+- KillWorker is the only raster-worker shutdown. It writes one empty line, closes stdin, waits 3 seconds, then Kill(entireProcessTree: true) and WaitForExit for 2 seconds.
+- The process, the reader join, and Done are disposed on every path, including when the process has already exited. No wait is unbounded.
+- StopRemaining logs its duration through LogIngestTiming. That line is the stall check. Page assignment and RasterPage progress are unchanged.

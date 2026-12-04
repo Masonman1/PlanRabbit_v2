@@ -607,38 +607,88 @@ public static partial class Ingest
     {
         try
         {
-            if (!running.Process.HasExited)
+            var alive = false;
+            try
+            {
+                alive = !running.Process.HasExited;
+            }
+            catch (Exception error) when (error is InvalidOperationException or System.ComponentModel.Win32Exception)
+            {
+            }
+
+            if (!alive)
+                return;
+
+            try
+            {
+                running.Process.StandardInput.WriteLine();
+            }
+            catch (Exception error) when (error is InvalidOperationException or IOException or ObjectDisposedException)
+            {
+            }
+
+            try
+            {
+                running.Process.StandardInput.Close();
+            }
+            catch (Exception error) when (error is InvalidOperationException or IOException or ObjectDisposedException)
+            {
+            }
+
+            var exited = false;
+            try
+            {
+                exited = running.Process.WaitForExit(TimeSpan.FromSeconds(3));
+            }
+            catch (Exception error) when (error is InvalidOperationException or System.ComponentModel.Win32Exception)
+            {
+            }
+
+            if (exited)
+                return;
+
+            try
+            {
                 running.Process.Kill(entireProcessTree: true);
+            }
+            catch (Exception error) when (error is InvalidOperationException or System.ComponentModel.Win32Exception)
+            {
+            }
 
-            running.Process.WaitForExit();
+            try
+            {
+                running.Process.WaitForExit(TimeSpan.FromSeconds(2));
+            }
+            catch (Exception error) when (error is InvalidOperationException or System.ComponentModel.Win32Exception)
+            {
+            }
         }
-        catch (Exception error) when (error is InvalidOperationException or System.ComponentModel.Win32Exception)
+        finally
         {
-        }
+            try
+            {
+                if (running.Reader.IsAlive)
+                    running.Reader.Join(TimeSpan.FromSeconds(2));
+            }
+            catch (Exception error) when (error is ObjectDisposedException or ThreadStateException)
+            {
+            }
 
-        try
-        {
-            if (running.Reader.IsAlive)
-                running.Reader.Join(TimeSpan.FromSeconds(2));
-        }
-        catch (Exception error) when (error is ObjectDisposedException or ThreadStateException)
-        {
-        }
+            try
+            {
+                running.Process.Dispose();
+            }
+            catch (Exception error) when (error is InvalidOperationException or ObjectDisposedException)
+            {
+            }
 
-        try
-        {
-            running.Process.Dispose();
-        }
-        catch (Exception error) when (error is InvalidOperationException or ObjectDisposedException)
-        {
-        }
-
-        try
-        {
-            running.Done.Dispose();
-        }
-        catch (ObjectDisposedException)
-        {
+            try
+            {
+                running.Done.Dispose();
+            }
+            catch (ObjectDisposedException)
+            {
+            }
         }
     }
 
