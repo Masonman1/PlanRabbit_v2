@@ -232,7 +232,7 @@ public partial class MainWindow
         try
         {
             store = new GeometryStore(path);
-            store.WriteInstance(instance, tool.Name ?? "", "");
+            store.WriteInstance(instance, tool.Name ?? "", "", new AppCatalog());
         }
         catch (Exception error) when (error is InvalidOperationException
             or IOException

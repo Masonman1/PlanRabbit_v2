@@ -1,0 +1,720 @@
+using System.Diagnostics;
+using System.Globalization;
+using Microsoft.Data.Sqlite;
+using Workbench.Data;
+using Workbench.Domain;
+using Workbench.Editor;
+using Xunit;
+
+namespace Workbench.Data.Tests;
+
+public static class PropertyInvariantChecker
+{
+    private const string DefaultInstanceId = "default-instance";
+
+    private const string CustomInstanceId = "custom-instance";
+
+    private const string PageId = "page-1";
+
+    private const string DefaultInstanceName = "Default Takeoff";
+
+    private const string DefaultInstanceColor = "#112233";
+
+    private const string CustomInstanceName = "Custom Takeoff";
+
+    private const string CustomInstanceColor = "#445566";
+
+    private const string CustomToolName = "Custom Linear";
+
+    private const string BagLabel = "Description";
+
+    private const string DefaultGroup = "_Item";
+
+    private const string DefaultLabel = "Item #";
+
+    private const string ToolLabel = "Cost Code";
+
+    private const string InstanceFormula = "instance-edit";
+
+    private const string DefaultFormula = "default-edit";
+
+    private const string ToolFormula = "tool-edit";
+
+    private static readonly string[] Primitives = { "!LinearTotal", "!PointCount", "!SegmentCount" };
+
+    public static int Main(string[] args)
+    {
+        if (args.Length == 2 && string.Equals(args[0], "--readback", StringComparison.Ordinal))
+        {
+            try
+            {
+                Readback(args[1]);
+                return 0;
+            }
+            catch (Exception ex)
+            {
+                Console.Error.WriteLine(ex);
+                return 1;
+            }
+        }
+
+        return 0;
+    }
+
+    [Fact]
+    public static void PropertyLayerRulesHold()
+    {
+        var root = Path.Combine(Path.GetTempPath(), "planrabbit-invariants-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(root);
+        try
+        {
+            var catalogPath = Path.Combine(root, "catalog.sqlite");
+            var jobPath = Path.Combine(root, "job", "project.sqlite");
+            Directory.CreateDirectory(Path.GetDirectoryName(jobPath)!);
+            CreateCatalog(catalogPath);
+            Run(catalogPath, jobPath);
+            SqliteConnection.ClearAllPools();
+            RunReadback(root);
+        }
+        finally
+        {
+            SqliteConnection.ClearAllPools();
+            if (Directory.Exists(root))
+                Directory.Delete(root, true);
+        }
+    }
+
+    private static void Readback(string root)
+    {
+        AssertFinal(Path.Combine(root, "catalog.sqlite"), Path.Combine(root, "job", "project.sqlite"));
+    }
+
+    private static void Run(string catalogPath, string jobPath)
+    {
+        var seeded = Snapshot(new AppCatalog(catalogPath).ReadDefaultProperties());
+        Assert.NotEmpty(seeded);
+        AssertLinearUntouched(catalogPath);
+        Assert.False(new AppCatalog(catalogPath).CustomToolBag(ToolTemplate.LinearDefaultId));
+        Assert.Equal(ToolTemplate.LinearName, new AppCatalog(catalogPath).ReadToolName(ToolTemplate.LinearDefaultId));
+        AssertPrimitivesZero(null);
+
+        var typeRows = Snapshot(new AppCatalog(catalogPath).ReadTypeProperties(ToolTemplate.LinearKind));
+        RequireLabel(typeRows, DefaultGroup, AppCatalog.ScaffoldName);
+        RequireLabel(typeRows, DefaultGroup, AppCatalog.ScaffoldColor);
+        RequireLabel(typeRows, DefaultGroup, BagLabel);
+        RequireLabel(typeRows, DefaultGroup, DefaultLabel);
+        RequireLabel(typeRows, DefaultGroup, ToolLabel);
+        foreach (var name in Primitives)
+            RequireLabel(typeRows, "_Takeoff Item", name);
+
+        var tool = new AppCatalog(catalogPath).CopyLinear(new Dictionary<string, string>
+        {
+            [AppCatalog.ScaffoldName] = CustomToolName
+        });
+        Assert.Equal(Describe(seeded), Describe(new AppCatalog(catalogPath).ReadDefaultProperties()));
+        Assert.True(new AppCatalog(catalogPath).CustomToolBag(tool.Id));
+        Assert.Equal(CustomToolName, new AppCatalog(catalogPath).ReadToolName(tool.Id));
+        var toolBag = Snapshot(new AppCatalog(catalogPath).ReadToolBag(tool.Id));
+        AssertToolBagMatchesType(typeRows, toolBag);
+        AssertLinearUntouched(catalogPath);
+
+        new GeometryStore(jobPath).WriteInstance(DefaultInstance(), DefaultInstanceName, DefaultInstanceColor, new AppCatalog(catalogPath));
+        AssertGeometryCopy(
+            typeRows,
+            new GeometryStore(jobPath).ReadInstanceProperties(DefaultInstanceId),
+            DefaultInstanceName,
+            DefaultInstanceColor);
+        Assert.Equal(Describe(seeded), Describe(new AppCatalog(catalogPath).ReadDefaultProperties()));
+        Assert.Equal(Describe(toolBag), Describe(new AppCatalog(catalogPath).ReadToolBag(tool.Id)));
+        AssertLinearUntouched(catalogPath);
+
+        new GeometryStore(jobPath).WriteInstance(CustomInstance(tool.Id), CustomInstanceName, CustomInstanceColor, new AppCatalog(catalogPath));
+        AssertGeometryCopy(
+            toolBag,
+            new GeometryStore(jobPath).ReadInstanceProperties(CustomInstanceId),
+            CustomInstanceName,
+            CustomInstanceColor);
+        Assert.Equal(Describe(seeded), Describe(new AppCatalog(catalogPath).ReadDefaultProperties()));
+        Assert.Equal(Describe(toolBag), Describe(new AppCatalog(catalogPath).ReadToolBag(tool.Id)));
+        AssertLinearUntouched(catalogPath);
+
+        var created = new GeometryStore(jobPath).LoadJob();
+        Assert.Equal(2, created.Count);
+        var createdDefault = RequireInstance(created, DefaultInstanceId);
+        var createdCustom = RequireInstance(created, CustomInstanceId);
+        AssertIdentity(createdDefault, DefaultInstanceId, ToolTemplate.LinearDefaultId, ToolTemplate.LinearKind, 0);
+        AssertIdentity(createdCustom, CustomInstanceId, tool.Id, tool.Kind, 0);
+        AssertPrimitivesZero(createdDefault);
+        AssertPrimitivesZero(createdCustom);
+        AssertPrimitivesZero(null);
+        AssertNameAndColor(DefaultInstanceId, jobPath, DefaultInstanceName, DefaultInstanceColor);
+        AssertNameAndColor(CustomInstanceId, jobPath, CustomInstanceName, CustomInstanceColor);
+        AssertInstanceShape();
+        Assert.Equal(new[] { "Id", "ToolId", "Type" }, ReadInstanceColumns(jobPath));
+
+        InsertPage(jobPath);
+        var section = new GeometrySection { PageId = PageId };
+        section.Points.Add(new GeometryPoint(0, 0, 0, 0));
+        section.Points.Add(new GeometryPoint(0, 1, 10, 0));
+        new GeometryStore(jobPath).WriteSection(DefaultInstance(), section, null);
+
+        var drawn = new GeometryStore(jobPath).LoadJob();
+        var drawnDefault = RequireInstance(drawn, DefaultInstanceId);
+        var drawnCustom = RequireInstance(drawn, CustomInstanceId);
+        var drawnSection = Assert.Single(drawnDefault.Sections);
+        Assert.Equal(PageId, drawnSection.PageId);
+        Assert.Equal(2, drawnSection.Points.Count);
+        Assert.Empty(drawnCustom.Sections);
+        Assert.Equal(2, InstancePrimitives.Value("!PointCount", drawnDefault));
+        Assert.Equal(1, InstancePrimitives.Value("!SegmentCount", drawnDefault));
+        Assert.Equal(drawnSection.Length, InstancePrimitives.Value("!LinearTotal", drawnDefault));
+        AssertPrimitivesZero(drawnCustom);
+        AssertPrimitivesZero(null);
+
+        var defaultBag = Snapshot(new GeometryStore(jobPath).ReadInstanceProperties(DefaultInstanceId));
+        var customBag = Snapshot(new GeometryStore(jobPath).ReadInstanceProperties(CustomInstanceId));
+        new GeometryStore(jobPath).WriteInstanceBag(
+            CustomInstanceId,
+            new Dictionary<string, string> { [BagLabel] = InstanceFormula });
+        Assert.Equal(Describe(WithFormula(customBag, "", BagLabel, InstanceFormula)), Describe(new GeometryStore(jobPath).ReadInstanceProperties(CustomInstanceId)));
+        Assert.Equal(Describe(defaultBag), Describe(new GeometryStore(jobPath).ReadInstanceProperties(DefaultInstanceId)));
+        Assert.Equal(Describe(toolBag), Describe(new AppCatalog(catalogPath).ReadToolBag(tool.Id)));
+        Assert.Equal(Describe(seeded), Describe(new AppCatalog(catalogPath).ReadDefaultProperties()));
+        AssertLinearUntouched(catalogPath);
+        AssertIdentities(jobPath, tool.Id);
+
+        var editedBag = Snapshot(new GeometryStore(jobPath).ReadInstanceProperties(CustomInstanceId));
+        var writtenDefault = new AppCatalog(catalogPath).WriteDefaultProperty(
+            new PropertyRecord { Group = DefaultGroup, Label = DefaultLabel, Formula = DefaultFormula },
+            "Formula");
+        Assert.Equal(1, writtenDefault);
+        var editedDefaults = WithFormula(seeded, DefaultGroup, DefaultLabel, DefaultFormula);
+        Assert.Equal(Describe(editedDefaults), Describe(new AppCatalog(catalogPath).ReadDefaultProperties()));
+        Assert.Equal(Describe(defaultBag), Describe(new GeometryStore(jobPath).ReadInstanceProperties(DefaultInstanceId)));
+        Assert.Equal(Describe(editedBag), Describe(new GeometryStore(jobPath).ReadInstanceProperties(CustomInstanceId)));
+        Assert.Equal(Describe(toolBag), Describe(new AppCatalog(catalogPath).ReadToolBag(tool.Id)));
+        AssertLinearUntouched(catalogPath);
+        AssertIdentities(jobPath, tool.Id);
+
+        var writtenTool = new AppCatalog(catalogPath).UpdateToolBagFormula(tool.Id, ToolLabel, ToolFormula);
+        Assert.Equal(1, writtenTool);
+        Assert.Equal(Describe(WithFormula(toolBag, "", ToolLabel, ToolFormula)), Describe(new AppCatalog(catalogPath).ReadToolBag(tool.Id)));
+        Assert.Equal(Describe(editedDefaults), Describe(new AppCatalog(catalogPath).ReadDefaultProperties()));
+        Assert.Equal(Describe(defaultBag), Describe(new GeometryStore(jobPath).ReadInstanceProperties(DefaultInstanceId)));
+        Assert.Equal(Describe(editedBag), Describe(new GeometryStore(jobPath).ReadInstanceProperties(CustomInstanceId)));
+        AssertLinearUntouched(catalogPath);
+        AssertIdentities(jobPath, tool.Id);
+        Assert.Equal(new[] { "Id", "ToolId", "Type" }, ReadInstanceColumns(jobPath));
+    }
+
+    private static void AssertFinal(string catalogPath, string jobPath)
+    {
+        Assert.Equal(new[] { "Id", "ToolId", "Type" }, ReadInstanceColumns(jobPath));
+        AssertLinearUntouched(catalogPath);
+        Assert.False(new AppCatalog(catalogPath).CustomToolBag(ToolTemplate.LinearDefaultId));
+        Assert.Equal(ToolTemplate.LinearName, new AppCatalog(catalogPath).ReadToolName(ToolTemplate.LinearDefaultId));
+
+        var instances = new GeometryStore(jobPath).LoadJob();
+        Assert.Equal(2, instances.Count);
+        var defaultInstance = RequireInstance(instances, DefaultInstanceId);
+        var customInstance = RequireInstance(instances, CustomInstanceId);
+        AssertIdentity(defaultInstance, DefaultInstanceId, ToolTemplate.LinearDefaultId, ToolTemplate.LinearKind, 1);
+        var section = Assert.Single(defaultInstance.Sections);
+        Assert.Equal(PageId, section.PageId);
+        Assert.Equal(2, section.Points.Count);
+        AssertIdentity(customInstance, CustomInstanceId, customInstance.ToolId, ToolTemplate.LinearKind, 0);
+        Assert.NotEqual(ToolTemplate.LinearDefaultId, customInstance.ToolId);
+        Assert.True(new AppCatalog(catalogPath).CustomToolBag(customInstance.ToolId));
+        Assert.Equal(CustomToolName, new AppCatalog(catalogPath).ReadToolName(customInstance.ToolId));
+
+        AssertPrimitivesZero(null);
+        AssertPrimitivesZero(customInstance);
+        Assert.Equal(2, InstancePrimitives.Value("!PointCount", defaultInstance));
+        Assert.Equal(1, InstancePrimitives.Value("!SegmentCount", defaultInstance));
+        Assert.Equal(section.Length, InstancePrimitives.Value("!LinearTotal", defaultInstance));
+
+        var typeRows = new AppCatalog(catalogPath).ReadTypeProperties(ToolTemplate.LinearKind);
+        var defaults = new AppCatalog(catalogPath).ReadDefaultProperties();
+        Assert.Equal(DefaultFormula, RequireLabel(defaults, DefaultGroup, DefaultLabel).Formula);
+        Assert.Equal("", RequireLabel(defaults, DefaultGroup, ToolLabel).Formula);
+        Assert.Equal("", RequireLabel(defaults, DefaultGroup, BagLabel).Formula);
+
+        AssertFinalGeometry(
+            typeRows,
+            new GeometryStore(jobPath).ReadInstanceProperties(DefaultInstanceId),
+            DefaultInstanceName,
+            DefaultInstanceColor,
+            "");
+        AssertFinalGeometry(
+            typeRows,
+            new GeometryStore(jobPath).ReadInstanceProperties(CustomInstanceId),
+            CustomInstanceName,
+            CustomInstanceColor,
+            InstanceFormula);
+        AssertFinalToolBag(typeRows, new AppCatalog(catalogPath).ReadToolBag(customInstance.ToolId));
+        AssertNameAndColor(DefaultInstanceId, jobPath, DefaultInstanceName, DefaultInstanceColor);
+        AssertNameAndColor(CustomInstanceId, jobPath, CustomInstanceName, CustomInstanceColor);
+    }
+
+    private static void RunReadback(string root)
+    {
+        var start = new ProcessStartInfo
+        {
+            FileName = "dotnet",
+            UseShellExecute = false,
+            RedirectStandardOutput = true,
+            RedirectStandardError = true,
+            CreateNoWindow = true
+        };
+        start.ArgumentList.Add("exec");
+        start.ArgumentList.Add(typeof(PropertyInvariantChecker).Assembly.Location);
+        start.ArgumentList.Add("--readback");
+        start.ArgumentList.Add(root);
+        using var process = Process.Start(start);
+        Assert.NotNull(process);
+        var stdout = process.StandardOutput.ReadToEndAsync();
+        var stderr = process.StandardError.ReadToEndAsync();
+        if (!process.WaitForExit(60000))
+        {
+            process.Kill(entireProcessTree: true);
+            process.WaitForExit();
+        }
+
+        var output = stdout.GetAwaiter().GetResult() + stderr.GetAwaiter().GetResult();
+        Assert.True(process.ExitCode == 0, output);
+    }
+
+    private static void CreateCatalog(string catalogPath)
+    {
+        using var connection = OpenFile(catalogPath);
+        using var command = connection.CreateCommand();
+        command.CommandText =
+            """
+            CREATE TABLE PropertyKey (
+                Key TEXT NOT NULL PRIMARY KEY,
+                Label TEXT NOT NULL,
+                ValueType TEXT NOT NULL,
+                Unit TEXT NOT NULL
+            );
+            CREATE TABLE Definition (
+                Key TEXT NOT NULL,
+                Kind TEXT NOT NULL,
+                Expression TEXT NOT NULL,
+                PRIMARY KEY (Key, Kind)
+            );
+            CREATE TABLE Preference (
+                Key TEXT NOT NULL PRIMARY KEY,
+                Value TEXT NOT NULL
+            );
+            CREATE TABLE Store (
+                Path TEXT NOT NULL PRIMARY KEY,
+                IsDefault INTEGER NOT NULL,
+                SortOrder INTEGER NOT NULL
+            );
+            CREATE TABLE ToolTemplate (
+                Id TEXT NOT NULL PRIMARY KEY,
+                Kind TEXT NOT NULL,
+                Name TEXT NOT NULL,
+                SourceId TEXT NOT NULL,
+                IsDefault INTEGER NOT NULL
+            );
+            CREATE TABLE ProjectTemplate (
+                Key TEXT NOT NULL PRIMARY KEY,
+                Value TEXT NOT NULL
+            );
+            CREATE TABLE ProjectTemplatePrice (
+                Key TEXT NOT NULL PRIMARY KEY,
+                Value TEXT NOT NULL
+            );
+            INSERT INTO Store (Path, IsDefault, SortOrder) VALUES ($path, 1, 0);
+            """;
+        command.Parameters.AddWithValue("$path", AppStore.DefaultPath());
+        command.ExecuteNonQuery();
+    }
+
+    private static void InsertPage(string jobPath)
+    {
+        using var connection = OpenFile(jobPath);
+        using var command = connection.CreateCommand();
+        command.CommandText =
+            """
+            CREATE TABLE IF NOT EXISTS Page (
+                Id TEXT NOT NULL PRIMARY KEY,
+                SortOrder INTEGER NOT NULL,
+                Title TEXT NOT NULL,
+                FilePath TEXT NOT NULL,
+                Dpi INTEGER NOT NULL,
+                SourcePath TEXT NOT NULL,
+                SourcePageIndex INTEGER NOT NULL,
+                PixelWidth INTEGER NOT NULL,
+                PixelHeight INTEGER NOT NULL,
+                Photometric TEXT NOT NULL,
+                Rotation INTEGER NOT NULL,
+                WidthInches REAL NOT NULL,
+                HeightInches REAL NOT NULL,
+                LevelDegrees REAL NOT NULL DEFAULT 0
+            );
+            INSERT INTO Page (
+                Id, SortOrder, Title, FilePath, Dpi, SourcePath, SourcePageIndex,
+                PixelWidth, PixelHeight, Photometric, Rotation, WidthInches, HeightInches, LevelDegrees)
+            VALUES (
+                $id, 0, 'Page', 'pages/page.tif', 200, 'plans/page.pdf', 0,
+                1, 1, 'RGB', 0, 1, 1, 0);
+            """;
+        command.Parameters.AddWithValue("$id", PageId);
+        command.ExecuteNonQuery();
+    }
+
+    private static void AssertFinalGeometry(
+        IReadOnlyList<PropertyRecord> typeRows,
+        IReadOnlyList<PropertyRecord> bag,
+        string name,
+        string color,
+        string description)
+    {
+        var expected = Index(typeRows, skipPrimitives: true);
+        var actual = Index(bag, skipPrimitives: false);
+        Assert.Equal(expected.Count, actual.Count);
+        foreach (var pair in expected)
+        {
+            Assert.True(actual.ContainsKey(pair.Key), pair.Key);
+            var formula = FormulaForBag(pair.Key, pair.Value.Formula, name, color, description);
+            AssertCopiedColumns(pair.Value, actual[pair.Key], formula);
+        }
+
+        foreach (var primitive in Primitives)
+            Assert.False(actual.ContainsKey(primitive), primitive);
+    }
+
+    private static void AssertFinalToolBag(IReadOnlyList<PropertyRecord> typeRows, IReadOnlyList<PropertyRecord> toolRows)
+    {
+        var expected = Index(typeRows, skipPrimitives: false);
+        var actual = Index(toolRows, skipPrimitives: false);
+        Assert.Equal(expected.Count, actual.Count);
+        foreach (var pair in expected)
+        {
+            Assert.True(actual.ContainsKey(pair.Key), pair.Key);
+            var formula = pair.Key == DefaultLabel ? ""
+                : pair.Key == ToolLabel ? ToolFormula
+                : pair.Value.Formula;
+            var row = actual[pair.Key];
+            AssertCopiedColumns(pair.Value, row, formula);
+            Assert.Equal(pair.Value.ValueType, row.ValueType);
+            Assert.Equal(pair.Value.InputCondition, row.InputCondition);
+            Assert.Equal(pair.Value.FormPlacement, row.FormPlacement);
+        }
+    }
+
+    private static string FormulaForBag(string label, string sourceFormula, string name, string color, string description)
+    {
+        if (label == AppCatalog.ScaffoldName)
+            return name;
+
+        if (label == AppCatalog.ScaffoldColor)
+            return color;
+
+        if (label == DefaultLabel)
+            return "";
+
+        if (label == BagLabel)
+            return description;
+
+        return sourceFormula;
+    }
+
+    private static void AssertGeometryCopy(
+        IReadOnlyList<PropertyRecord> source,
+        IReadOnlyList<PropertyRecord> bag,
+        string name,
+        string color)
+    {
+        var expected = Index(source, skipPrimitives: true);
+        var actual = Index(bag, skipPrimitives: false);
+        Assert.Equal(expected.Count, actual.Count);
+        foreach (var pair in expected)
+        {
+            Assert.True(actual.ContainsKey(pair.Key), pair.Key);
+            var formula = pair.Key == AppCatalog.ScaffoldName ? name
+                : pair.Key == AppCatalog.ScaffoldColor ? color
+                : pair.Value.Formula;
+            AssertCopiedColumns(pair.Value, actual[pair.Key], formula);
+        }
+
+        foreach (var primitive in Primitives)
+            Assert.False(actual.ContainsKey(primitive), primitive);
+    }
+
+    private static void AssertToolBagMatchesType(IReadOnlyList<PropertyRecord> typeRows, IReadOnlyList<PropertyRecord> toolRows)
+    {
+        var expected = Index(typeRows, skipPrimitives: false);
+        var actual = Index(toolRows, skipPrimitives: false);
+        Assert.Equal(expected.Count, actual.Count);
+        foreach (var pair in expected)
+        {
+            Assert.True(actual.ContainsKey(pair.Key), pair.Key);
+            var row = actual[pair.Key];
+            AssertCopiedColumns(pair.Value, row, pair.Value.Formula);
+            Assert.Equal(pair.Value.ValueType, row.ValueType);
+            Assert.Equal(pair.Value.InputCondition, row.InputCondition);
+            Assert.Equal(pair.Value.FormPlacement, row.FormPlacement);
+        }
+    }
+
+    private static void AssertCopiedColumns(PropertyRecord source, PropertyRecord bag, string formula)
+    {
+        Assert.True(string.Equals(formula, bag.Formula, StringComparison.Ordinal), bag.Label + " formula");
+        Assert.True(string.Equals(source.InputUnits, bag.InputUnits, StringComparison.Ordinal), bag.Label + " input units");
+        Assert.True(string.Equals(source.Units, bag.Units, StringComparison.Ordinal), bag.Label + " units");
+        Assert.True(source.Locked == bag.Locked, bag.Label + " locked");
+        Assert.True(source.Input == bag.Input, bag.Label + " input");
+        Assert.True(string.Equals(source.AdvancedGroup, bag.AdvancedGroup, StringComparison.Ordinal), bag.Label + " group");
+        Assert.True(source.OrderIndex == bag.OrderIndex, bag.Label + " order " + source.OrderIndex + " " + bag.OrderIndex);
+    }
+
+    private static void AssertNameAndColor(string instanceId, string jobPath, string name, string color)
+    {
+        var rows = new GeometryStore(jobPath).ReadInstanceProperties(instanceId);
+        Assert.Equal(name, RequireLabel(rows, "", AppCatalog.ScaffoldName).Formula);
+        Assert.Equal(color, RequireLabel(rows, "", AppCatalog.ScaffoldColor).Formula);
+    }
+
+    private static void AssertIdentities(string jobPath, string customToolId)
+    {
+        var instances = new GeometryStore(jobPath).LoadJob();
+        AssertIdentity(RequireInstance(instances, DefaultInstanceId), DefaultInstanceId, ToolTemplate.LinearDefaultId, ToolTemplate.LinearKind, 1);
+        AssertIdentity(RequireInstance(instances, CustomInstanceId), CustomInstanceId, customToolId, ToolTemplate.LinearKind, 0);
+    }
+
+    private static void AssertIdentity(GeometryInstance instance, string id, string toolId, string type, int sections)
+    {
+        Assert.Equal(id, instance.Id);
+        Assert.Equal(toolId, instance.ToolId);
+        Assert.Equal(type, instance.Type);
+        Assert.Equal(sections, instance.Sections.Count);
+    }
+
+    private static void AssertInstanceShape()
+    {
+        var names = new List<string>();
+        foreach (var property in typeof(GeometryInstance).GetProperties())
+            names.Add(property.Name);
+
+        names.Sort(StringComparer.Ordinal);
+        Assert.Equal(new[] { "Id", "Sections", "ToolId", "Type" }, names);
+    }
+
+    private static void AssertPrimitivesZero(GeometryInstance? instance)
+    {
+        foreach (var name in Primitives)
+            Assert.Equal(0, InstancePrimitives.Value(name, instance));
+    }
+
+    private static void AssertLinearUntouched(string catalogPath)
+    {
+        var linear = ReadLinearProbe(catalogPath);
+        Assert.Equal(1, linear.IsDefault);
+        Assert.Equal(0, linear.ToolBagRows);
+    }
+
+    private static GeometryInstance DefaultInstance()
+    {
+        return new GeometryInstance
+        {
+            Id = DefaultInstanceId,
+            ToolId = ToolTemplate.LinearDefaultId,
+            Type = ToolTemplate.LinearKind
+        };
+    }
+
+    private static GeometryInstance CustomInstance(string toolId)
+    {
+        return new GeometryInstance
+        {
+            Id = CustomInstanceId,
+            ToolId = toolId,
+            Type = ToolTemplate.LinearKind
+        };
+    }
+
+    private static GeometryInstance RequireInstance(IReadOnlyList<GeometryInstance> instances, string id)
+    {
+        GeometryInstance? found = null;
+        foreach (var instance in instances)
+        {
+            if (!string.Equals(instance.Id, id, StringComparison.Ordinal))
+                continue;
+
+            Assert.True(found is null, id);
+            found = instance;
+        }
+
+        Assert.True(found is not null, id);
+        return found;
+    }
+
+    private static PropertyRecord RequireLabel(IReadOnlyList<PropertyRecord> rows, string group, string label)
+    {
+        PropertyRecord? found = null;
+        foreach (var row in rows)
+        {
+            if (!string.Equals(row.Group, group, StringComparison.Ordinal) || !string.Equals(row.Label, label, StringComparison.Ordinal))
+                continue;
+
+            Assert.True(found is null, label);
+            found = row;
+        }
+
+        Assert.True(found is not null, label);
+        return found;
+    }
+
+    private static Dictionary<string, PropertyRecord> Index(IReadOnlyList<PropertyRecord> rows, bool skipPrimitives)
+    {
+        var index = new Dictionary<string, PropertyRecord>(StringComparer.Ordinal);
+        foreach (var row in rows)
+        {
+            if (skipPrimitives && IsPrimitive(row.Label))
+                continue;
+
+            Assert.False(index.ContainsKey(row.Label), row.Label);
+            index[row.Label] = row;
+        }
+
+        return index;
+    }
+
+    private static bool IsPrimitive(string label)
+    {
+        foreach (var name in Primitives)
+        {
+            if (string.Equals(name, label, StringComparison.Ordinal))
+                return true;
+        }
+
+        return false;
+    }
+
+    private static List<PropertyRecord> Snapshot(IReadOnlyList<PropertyRecord> rows)
+    {
+        var copy = new List<PropertyRecord>(rows.Count);
+        foreach (var row in rows)
+            copy.Add(Copy(row));
+
+        return copy;
+    }
+
+    private static List<PropertyRecord> WithFormula(IReadOnlyList<PropertyRecord> rows, string group, string label, string formula)
+    {
+        var copy = new List<PropertyRecord>(rows.Count);
+        var found = false;
+        foreach (var row in rows)
+        {
+            var next = Copy(row);
+            if (string.Equals(next.Group, group, StringComparison.Ordinal) && string.Equals(next.Label, label, StringComparison.Ordinal))
+            {
+                next.Formula = formula;
+                found = true;
+            }
+
+            copy.Add(next);
+        }
+
+        Assert.True(found, label);
+        return copy;
+    }
+
+    private static PropertyRecord Copy(PropertyRecord row)
+    {
+        return new PropertyRecord
+        {
+            Group = row.Group,
+            AdvancedGroup = row.AdvancedGroup,
+            InputUnits = row.InputUnits,
+            Label = row.Label,
+            ValueType = row.ValueType,
+            Formula = row.Formula,
+            Input = row.Input,
+            InputCondition = row.InputCondition,
+            Units = row.Units,
+            OrderIndex = row.OrderIndex,
+            FormPlacement = row.FormPlacement,
+            Locked = row.Locked
+        };
+    }
+
+    private static string Describe(IReadOnlyList<PropertyRecord> rows)
+    {
+        var lines = new List<string>(rows.Count);
+        foreach (var row in rows)
+        {
+            lines.Add(string.Join(
+                "|",
+                row.Group,
+                row.Label,
+                row.Formula,
+                row.ValueType,
+                row.InputUnits,
+                row.Units,
+                row.InputCondition,
+                row.FormPlacement,
+                row.AdvancedGroup,
+                row.Input.ToString(CultureInfo.InvariantCulture),
+                row.OrderIndex.ToString(CultureInfo.InvariantCulture),
+                row.Locked ? "1" : "0"));
+        }
+
+        lines.Sort(StringComparer.Ordinal);
+        return string.Join("\n", lines);
+    }
+
+    private static (long IsDefault, long ToolBagRows) ReadLinearProbe(string catalogPath)
+    {
+        using var connection = OpenRead(catalogPath);
+        using var marker = connection.CreateCommand();
+        marker.CommandText = "SELECT IsDefault FROM ToolTemplate WHERE Id = $id";
+        marker.Parameters.AddWithValue("$id", ToolTemplate.LinearDefaultId);
+        var isDefault = marker.ExecuteScalar();
+        Assert.True(isDefault is not null, ToolTemplate.LinearDefaultId);
+        using var count = connection.CreateCommand();
+        count.CommandText = "SELECT COUNT(*) FROM ToolBag WHERE ToolId = $id";
+        count.Parameters.AddWithValue("$id", ToolTemplate.LinearDefaultId);
+        return (Convert.ToInt64(isDefault, CultureInfo.InvariantCulture), Convert.ToInt64(count.ExecuteScalar(), CultureInfo.InvariantCulture));
+    }
+
+    private static List<string> ReadInstanceColumns(string jobPath)
+    {
+        using var connection = OpenRead(jobPath);
+        using var command = connection.CreateCommand();
+        command.CommandText = "SELECT name FROM pragma_table_info('GeometryInstance') ORDER BY cid";
+        using var reader = command.ExecuteReader();
+        var names = new List<string>();
+        while (reader.Read())
+            names.Add(reader.GetString(0));
+
+        return names;
+    }
+
+    private static SqliteConnection OpenFile(string path)
+    {
+        var connection = new SqliteConnection(FileConnection(path, SqliteOpenMode.ReadWriteCreate));
+        connection.Open();
+        return connection;
+    }
+
+    private static SqliteConnection OpenRead(string path)
+    {
+        var connection = new SqliteConnection(FileConnection(path, SqliteOpenMode.ReadOnly));
+        connection.Open();
+        return connection;
+    }
+
+    private static string FileConnection(string path, SqliteOpenMode mode)
+    {
+        return new SqliteConnectionStringBuilder
+        {
+            DataSource = path,
+            Mode = mode,
+            Pooling = false
+        }.ConnectionString;
+    }
+}

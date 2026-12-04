@@ -1,18 +1,18 @@
 {
   "summary": {
-    "generated": "2026-12-04T05:49:02Z",
-    "totalFiles": 322,
-    "totalLines": 42504,
+    "generated": "2026-12-04T14:31:44Z",
+    "totalFiles": 324,
+    "totalLines": 43257,
     "concernsOver1": [],
     "largeFiles": [
       "src/Workbench.Editor/Properties/FormFields.Chrome.cs (977)",
       "src/Workbench.Editor/Properties/FormulaMath.cs (969)",
       "src/Workbench.Editor/Tree/SlotTreeView.Drag.cs (742)",
       "src/Workbench.Data/Ingest.WriteParallel.cs (729)",
-      "src/Workbench.Editor/Properties/PropertyGrid.cs (687)"
+      "src/Workbench.Data.Tests/PropertyInvariantChecker.cs (720)"
     ],
     "partialGroups": {
-      "": 115,
+      "": 117,
       "AppCatalog": 12,
       "GeometryStore": 13,
       "Ingest": 14,
@@ -25,6 +25,24 @@
     }
   },
   "files": [
+    {
+      "path": "src/Workbench.Data.Tests/PropertyInvariantChecker.cs",
+      "lines": 720,
+      "size": 29970,
+      "owns": "Property invariants",
+      "job": "",
+      "concerns": 1,
+      "partial": ""
+    },
+    {
+      "path": "src/Workbench.Data.Tests/Workbench.Data.Tests.csproj",
+      "lines": 27,
+      "size": 1027,
+      "owns": "Property invariants",
+      "job": "",
+      "concerns": 1,
+      "partial": ""
+    },
     {
       "path": "src/Workbench.Data/AppCatalog.CopyLinear.cs",
       "lines": 38,
@@ -279,8 +297,8 @@
     },
     {
       "path": "src/Workbench.Data/GeometryStore.WriteInstance.Create.cs",
-      "lines": 81,
-      "size": 2701,
+      "lines": 83,
+      "size": 2773,
       "owns": "Instance create",
       "job": "",
       "concerns": 1,
@@ -1261,7 +1279,7 @@
     {
       "path": "src/Workbench.Editor/MainWindow.CustomTools.cs",
       "lines": 276,
-      "size": 7432,
+      "size": 7450,
       "owns": "Custom tools",
       "job": "",
       "concerns": 1,
@@ -2071,7 +2089,7 @@
     {
       "path": "src/Workbench.Editor/Paste/SheetView.GeometryPasteNew.cs",
       "lines": 54,
-      "size": 1528,
+      "size": 1546,
       "owns": "New-instance paste",
       "job": "New-instance paste creates an instance copies the bag once and names it the source name plus \" copy\"",
       "concerns": 1,
@@ -2898,8 +2916,8 @@
     },
     {
       "path": "src/Workbench.Editor/Workbench.Editor.csproj",
-      "lines": 53,
-      "size": 1998,
+      "lines": 57,
+      "size": 2090,
       "owns": "Editor app",
       "job": "",
       "concerns": 1,

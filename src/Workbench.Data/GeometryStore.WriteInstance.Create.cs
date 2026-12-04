@@ -5,10 +5,13 @@ namespace Workbench.Data;
 
 public partial class GeometryStore
 {
-    public void WriteInstance(GeometryInstance instance, string name, string color)
+    public void WriteInstance(GeometryInstance instance, string name, string color, AppCatalog catalog)
     {
         if (instance is null || string.IsNullOrEmpty(instance.Id))
             return;
+
+        if (catalog is null)
+            throw new ArgumentNullException(nameof(catalog));
 
         using var connection = Open();
         RequireSchema(connection);
@@ -37,7 +40,6 @@ public partial class GeometryStore
                 instance.Type
             },
             transaction);
-        var catalog = new AppCatalog();
         var custom = catalog.CustomToolBag(instance.ToolId);
         var rows = custom
             ? catalog.ReadToolProperties(instance.ToolId)

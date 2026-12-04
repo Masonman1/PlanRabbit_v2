@@ -1,7 +1,7 @@
-Success: Replace the raster worker pool hard-kill shutdown with a graceful, bounded shutdown.
-Files: .ai/HANDOFF.md, .ai/STATUS.md, files.json, src/Workbench.Data/Ingest.WriteParallel.cs
+Success: Add an automated invariant checker that fails when a SCHEMA.md property-layer rule is broken.
+Files: .ai/HANDOFF.md, .ai/STATUS.md, files.json, PlanWorkbench.sln, src/Workbench.Data.Tests/PropertyInvariantChecker.cs, src/Workbench.Data.Tests/Workbench.Data.Tests.csproj, src/Workbench.Data/GeometryStore.WriteInstance.Create.cs, src/Workbench.Editor/MainWindow.CustomTools.cs, src/Workbench.Editor/Paste/SheetView.GeometryPasteNew.cs, src/Workbench.Editor/Workbench.Editor.csproj
 Deviation: none
 Notes for next session:
-- KillWorker is the only raster-worker shutdown. It writes one empty line, closes stdin, waits 3 seconds, then Kill(entireProcessTree: true) and WaitForExit for 2 seconds.
-- The process, the reader join, and Done are disposed on every path, including when the process has already exited. No wait is unbounded.
-- StopRemaining logs its duration through LogIngestTiming. That line is the stall check. Page assignment and RasterPage progress are unchanged.
+- WriteInstance copies from the AppCatalog it is given. The app passes a new default catalog. The checker passes the temporary catalog.
+- The linear default has no ToolBag and its instance copies DefaultProperty groups. A CopyLinear tool has a ToolBag and its instance copies that bag. Neither copy writes back.
+- A later migration packet is required before every tool has a ToolBag.
