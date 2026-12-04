@@ -4,7 +4,8 @@
         Title="New Job"
         Height="440"
         Width="560"
-        WindowStartupLocation="CenterOwner">
+        WindowStartupLocation="CenterOwner"
+        Loaded="WindowLoaded">
     <Grid Margin="12">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
@@ -34,7 +35,8 @@
             </Grid.ColumnDefinitions>
             <ComboBox x:Name="StoreBox"
                       Grid.Column="0"
-                      DisplayMemberPath="Path" />
+                      DisplayMemberPath="Path"
+                      SelectionChanged="StoreChanged" />
             <Button Grid.Column="1"
                     Margin="8,0,0,0"
                     Content="Add Store"

@@ -259,7 +259,7 @@ No code creates this table. Open checks the columns. Read throws when the key ha
 
 Snap key is snap-points. Read throws when the key is missing. Any stored text other than 0 means on.
 Invert key is invert. Read throws when the key is missing. Stored text 1 means on. Any other stored text means off.
-Last store key is last-store. Read throws when the key is missing. An empty stored value means the canonical %LocalAppData%\PlanRabbit\Jobs path.
+Last store key is last-store. Read throws when the key is missing. An empty stored value means the canonical %LocalAppData%\PlanRabbit\Jobs path. Dialogs use it only to pre-select a combobox. A missing key or a missing folder does not stop the dialog from opening.
 Show defaults tab key is show-defaults-tab. A missing key returns off and does not insert a row. Any stored text other than 1 means off.
 Custom tool tab key is custom-tool-tab. It stores the last selected Templates sub-tab id for the right-panel list. A missing key returns empty and does not insert a row.
 Line width key is line-width. A missing key returns 1 and does not insert a row. A stored value that is not a finite number returns 1. A value below 0.5 is read as 0.5.
@@ -274,7 +274,7 @@ The Developer tab is always available.
 
 ## Store
 
-The store list. No code creates this table. Open checks the columns. A missing %LocalAppData%\PlanRabbit\Jobs row throws "Store is missing." It is not inserted. IsDefault is 1 only on that row. That row cannot be removed. A cloud-sync path is refused.
+The store list. No code creates this table. Open checks the columns. A missing %LocalAppData%\PlanRabbit\Jobs row throws "Store is missing." It is not inserted. IsDefault is 1 only on that row. Open does not create its folder. That row cannot be removed or relocated. Recreate creates only that canonical folder and copies no jobs. A job written under that row creates the folder as part of the write. Any other row whose folder is not on disk stays in the list. Open does not create it. A job write does not create it. Relocate updates Path, keeps IsDefault and SortOrder, creates only the new folder, and copies no jobs. A cloud-sync path is refused. Remove deletes that row only while its folder is still absent. Listing jobs and the next job number skip a store folder that is not on disk. When relocate or remove replaces the path stored in last-store, that action writes last-store. Relocate writes the new path. Remove writes the default store path.
 
 - Path TEXT NOT NULL PRIMARY KEY
 - IsDefault INTEGER NOT NULL

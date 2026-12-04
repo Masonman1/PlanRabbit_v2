@@ -73,7 +73,7 @@ public partial class JobStore
     private static List<JobRecord> ReadDeleted(string storePath)
     {
         var found = new List<JobRecord>();
-        if (string.IsNullOrWhiteSpace(storePath) || !Directory.Exists(storePath))
+        if (AppStore.FolderMissing(storePath))
             return found;
 
         var bin = Path.Combine(storePath, "_deleted");

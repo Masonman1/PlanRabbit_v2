@@ -249,6 +249,9 @@ public partial class JobStore
     private static List<JobRecord> ReadStore(string storePath)
     {
         var found = new List<JobRecord>();
+        if (AppStore.FolderMissing(storePath))
+            return found;
+
         foreach (var jobPath in Directory.EnumerateDirectories(storePath, "*", SearchOption.TopDirectoryOnly))
         {
             if (string.Equals(Leaf(jobPath), "_deleted", StringComparison.OrdinalIgnoreCase))

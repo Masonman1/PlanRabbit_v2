@@ -2,6 +2,7 @@ using System.Collections.ObjectModel;
 using System.Globalization;
 using System.IO;
 using System.Windows;
+using System.Windows.Controls;
 using Microsoft.Win32;
 using Workbench.Data;
 using Workbench.Domain;
@@ -11,6 +12,10 @@ namespace Workbench.Editor;
 public partial class NewJob : Window
 {
     private readonly ObservableCollection<string> _pdfs = new();
+
+    private bool _ready;
+
+    private bool _warning;
 
     public NewJob()
     {
@@ -41,7 +46,16 @@ public partial class NewJob : Window
         }
 
         StoreBox.ItemsSource = offered;
-        var last = new AppStore().ReadLastStore();
+        string last;
+        try
+        {
+            last = new AppStore().ReadLastStore();
+        }
+        catch (Exception)
+        {
+            return;
+        }
+
         foreach (var store in offered)
         {
             if (!SamePath(store.Path, last))
@@ -49,6 +63,103 @@ public partial class NewJob : Window
 
             StoreBox.SelectedItem = store;
             break;
+        }
+    }
+
+    private void WindowLoaded(object sender, RoutedEventArgs e)
+    {
+        WarnForSelection();
+        _ready = true;
+    }
+
+    private void StoreChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (!_ready)
+            return;
+
+        WarnForSelection();
+    }
+
+    private void WarnForSelection()
+    {
+        if (_warning)
+            return;
+
+        if (StoreBox.SelectedItem is not Store selected || string.IsNullOrWhiteSpace(selected.Path))
+            return;
+
+        if (!AppStore.FolderMissing(selected.Path))
+            return;
+
+        _warning = true;
+        var wasReady = _ready;
+        _ready = false;
+        try
+        {
+            var result = MissingStore.Show(this, selected.Path);
+            LoadStores();
+            if (!result.Removed && !string.IsNullOrWhiteSpace(result.Path))
+                SelectAddedStore(result.Path);
+        }
+        catch (Exception error)
+        {
+            Refusal.Text = error.Message;
+        }
+        finally
+        {
+            _warning = false;
+            _ready = wasReady;
+        }
+    }
+
+    private Store? ResolveStore(Store store)
+    {
+        if (!AppStore.FolderMissing(store.Path))
+            return store;
+
+        try
+        {
+            if (new AppStore().IsDefaultStore(store.Path))
+                return store;
+        }
+        catch (Exception error)
+        {
+            Refusal.Text = error.Message;
+            return null;
+        }
+
+        _warning = true;
+        var wasReady = _ready;
+        _ready = false;
+        try
+        {
+            var result = MissingStore.Show(this, store.Path);
+            LoadStores();
+            if (result.Removed || string.IsNullOrWhiteSpace(result.Path) || AppStore.FolderMissing(result.Path))
+            {
+                if (!result.Removed && !string.IsNullOrWhiteSpace(result.Path))
+                    SelectAddedStore(result.Path);
+                return null;
+            }
+
+            SelectAddedStore(result.Path);
+            if (StoreBox.SelectedItem is not Store chosen || !SamePath(chosen.Path, result.Path))
+                return null;
+
+            if (AppStore.FolderMissing(chosen.Path))
+                return null;
+
+            return chosen;
+        }
+        catch (Exception error)
+        {
+            Refusal.Text = error.Message;
+            return null;
+        }
+        finally
+        {
+            _warning = false;
+            _ready = wasReady;
         }
     }
 
@@ -86,6 +197,10 @@ public partial class NewJob : Window
     private void AcceptClick(object sender, RoutedEventArgs e)
     {
         if (!TryReadForm(out var store, out var number, out var name) || store is null)
+            return;
+
+        store = ResolveStore(store);
+        if (store is null)
             return;
 
         if (number == 0)

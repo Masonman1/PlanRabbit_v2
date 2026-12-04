@@ -1,8 +1,8 @@
 {
   "summary": {
-    "generated": "2026-12-04T00:36:11Z",
-    "totalFiles": 318,
-    "totalLines": 41657,
+    "generated": "2026-12-04T02:15:57Z",
+    "totalFiles": 321,
+    "totalLines": 42394,
     "concernsOver1": [],
     "largeFiles": [
       "src/Workbench.Editor/Properties/FormFields.Chrome.cs (977)",
@@ -12,7 +12,7 @@
       "src/Workbench.Data/Ingest.WriteParallel.cs (670)"
     ],
     "partialGroups": {
-      "": 112,
+      "": 115,
       "AppCatalog": 12,
       "GeometryStore": 13,
       "Ingest": 13,
@@ -45,8 +45,8 @@
     },
     {
       "path": "src/Workbench.Data/AppCatalog.Open.cs",
-      "lines": 100,
-      "size": 3477,
+      "lines": 99,
+      "size": 3427,
       "owns": "Store",
       "job": "Default store is %LocalAppData%\\PlanRabbit\\Jobs; created on catalog open; cannot be removed",
       "concerns": 1,
@@ -157,6 +157,15 @@
       "size": 2926,
       "owns": "Preference",
       "job": "Last store, last job, show-defaults tab, and line width. A missing show-defaults or line-width key returns the hard-coded default",
+      "concerns": 1,
+      "partial": ""
+    },
+    {
+      "path": "src/Workbench.Data/AppStore.Missing.cs",
+      "lines": 163,
+      "size": 4682,
+      "owns": "Missing store",
+      "job": "",
       "concerns": 1,
       "partial": ""
     },
@@ -423,8 +432,8 @@
     },
     {
       "path": "src/Workbench.Data/JobNumber.Next.cs",
-      "lines": 94,
-      "size": 2604,
+      "lines": 97,
+      "size": 2683,
       "owns": "Job",
       "job": "Job numbers are global across stores; first is 1000; next is one past the highest positive; gaps stay unused",
       "concerns": 1,
@@ -459,8 +468,8 @@
     },
     {
       "path": "src/Workbench.Data/JobStore.Open.Core.cs",
-      "lines": 351,
-      "size": 10271,
+      "lines": 354,
+      "size": 10345,
       "owns": "Open and list",
       "job": "",
       "concerns": 1,
@@ -487,7 +496,7 @@
     {
       "path": "src/Workbench.Data/JobStore.Restore.cs",
       "lines": 228,
-      "size": 6874,
+      "size": 6839,
       "owns": "restore",
       "job": "",
       "concerns": 1,
@@ -720,8 +729,8 @@
     },
     {
       "path": "src/Workbench.Editor/App.xaml.cs",
-      "lines": 27,
-      "size": 674,
+      "lines": 30,
+      "size": 827,
       "owns": "Application startup",
       "job": "",
       "concerns": 1,
@@ -1052,6 +1061,24 @@
       "partial": ""
     },
     {
+      "path": "src/Workbench.Editor/Job/MissingStore.xaml",
+      "lines": 50,
+      "size": 2061,
+      "owns": "Missing store warning",
+      "job": "",
+      "concerns": 1,
+      "partial": ""
+    },
+    {
+      "path": "src/Workbench.Editor/Job/MissingStore.xaml.cs",
+      "lines": 354,
+      "size": 8808,
+      "owns": "Missing store warning",
+      "job": "",
+      "concerns": 1,
+      "partial": ""
+    },
+    {
       "path": "src/Workbench.Editor/Job/MoveJob.AddStore.cs",
       "lines": 44,
       "size": 1075,
@@ -1098,8 +1125,8 @@
     },
     {
       "path": "src/Workbench.Editor/Job/NewJob.xaml",
-      "lines": 110,
-      "size": 3717,
+      "lines": 112,
+      "size": 3801,
       "owns": "New job",
       "job": "",
       "concerns": 1,
@@ -1107,8 +1134,8 @@
     },
     {
       "path": "src/Workbench.Editor/Job/NewJob.xaml.cs",
-      "lines": 178,
-      "size": 4773,
+      "lines": 293,
+      "size": 7526,
       "owns": "New job",
       "job": "",
       "concerns": 1,
@@ -1125,8 +1152,8 @@
     },
     {
       "path": "src/Workbench.Editor/Job/OpenJob.xaml.cs",
-      "lines": 308,
-      "size": 7684,
+      "lines": 353,
+      "size": 8923,
       "owns": "Open job",
       "job": "",
       "concerns": 1,

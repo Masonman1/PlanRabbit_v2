@@ -89,7 +89,6 @@ public partial class AppCatalog
         if (existing is null)
             throw new InvalidOperationException("Store is missing.");
 
-        Directory.CreateDirectory(existing.Path);
         connection.Execute(
             """
             UPDATE Store

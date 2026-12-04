@@ -15,6 +15,8 @@ public partial class OpenJob : Window
 
     private bool _ready;
 
+    private bool _warning;
+
     public OpenJob()
     {
         InitializeComponent();
@@ -49,10 +51,53 @@ public partial class OpenJob : Window
 
     private void FilterChanged(object sender, SelectionChangedEventArgs e)
     {
-        if (!_ready)
+        if (!_ready || _warning)
             return;
 
+        var store = StoreBox.SelectedItem as string;
+        if (!string.IsNullOrWhiteSpace(store) && AppStore.FolderMissing(store))
+        {
+            _warning = true;
+            _ready = false;
+            try
+            {
+                var result = MissingStore.Show(this, store);
+                ReloadStores(result);
+            }
+            catch (Exception error)
+            {
+                Refusal.Text = error.Message;
+            }
+            finally
+            {
+                _warning = false;
+                _ready = true;
+            }
+        }
+
         ApplyFilter();
+    }
+
+    private void ReloadStores(MissingStoreResult result)
+    {
+        var stores = new List<string> { "" };
+        stores.AddRange(new JobStore().VisibleStorePaths());
+        var select = "";
+        if (!result.Removed && !string.IsNullOrWhiteSpace(result.Path))
+        {
+            foreach (var path in stores)
+            {
+                if (JobStore.PathsEqual(path, result.Path))
+                {
+                    select = path;
+                    break;
+                }
+            }
+        }
+
+        StoreBox.ItemsSource = stores;
+        StoreBox.SelectedItem = select;
+        LoadLists();
     }
 
     private void TextFindChanged(object sender, TextChangedEventArgs e)

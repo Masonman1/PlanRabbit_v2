@@ -24,6 +24,9 @@ public partial class JobNumber
         long highest = 0;
         foreach (var store in new AppStore(_catalog).List())
         {
+            if (AppStore.FolderMissing(store.Path))
+                continue;
+
             foreach (var number in StoredNumbers(store.Path))
             {
                 if (number <= 0)
