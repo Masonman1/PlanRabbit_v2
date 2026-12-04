@@ -1,8 +1,8 @@
 {
   "summary": {
-    "generated": "2026-12-04T18:08:37Z",
-    "totalFiles": 327,
-    "totalLines": 42335,
+    "generated": "2026-12-04T20:48:52Z",
+    "totalFiles": 329,
+    "totalLines": 42560,
     "concernsOver1": [],
     "largeFiles": [
       "src/Workbench.Editor/Properties/FormulaMath.cs (972)",
@@ -12,8 +12,8 @@
       "src/Workbench.Data/Ingest.WriteParallel.cs (729)"
     ],
     "partialGroups": {
-      "": 122,
-      "AppCatalog": 12,
+      "": 123,
+      "AppCatalog": 13,
       "GeometryStore": 12,
       "Ingest": 14,
       "JobStore": 10,
@@ -25,6 +25,15 @@
     }
   },
   "files": [
+    {
+      "path": "src/Workbench.Data.Tests/CatalogFormColumns.cs",
+      "lines": 180,
+      "size": 9093,
+      "owns": "Catalog form columns",
+      "job": "",
+      "concerns": 1,
+      "partial": ""
+    },
     {
       "path": "src/Workbench.Data.Tests/PropertyInvariantChecker.cs",
       "lines": 764,
@@ -53,6 +62,15 @@
       "partial": "AppCatalog"
     },
     {
+      "path": "src/Workbench.Data/AppCatalog.FormColumns.cs",
+      "lines": 44,
+      "size": 1778,
+      "owns": "Catalog form columns",
+      "job": "",
+      "concerns": 1,
+      "partial": "AppCatalog"
+    },
+    {
       "path": "src/Workbench.Data/AppCatalog.Keys.cs",
       "lines": 15,
       "size": 371,
@@ -63,8 +81,8 @@
     },
     {
       "path": "src/Workbench.Data/AppCatalog.Open.cs",
-      "lines": 109,
-      "size": 3583,
+      "lines": 110,
+      "size": 3622,
       "owns": "Store",
       "job": "Default store is %LocalAppData%\\PlanRabbit\\Jobs; created on catalog open; cannot be removed",
       "concerns": 1,

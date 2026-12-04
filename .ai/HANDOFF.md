@@ -1,7 +1,7 @@
-Success: Add Form Builder to the Properties dialog on the properties-dialog branch.
-Files: .ai/HANDOFF.md, .ai/STATUS.md, SCHEMA.md, files.json, src/Workbench.Data.Tests/PropertyInvariantChecker.cs, src/Workbench.Data/AppCatalog.CopyLinear.cs, src/Workbench.Data/AppCatalog.Open.cs, src/Workbench.Data/AppCatalog.Property.Crud.cs, src/Workbench.Data/AppCatalog.Property.Seed.cs, src/Workbench.Data/AppCatalog.Scaffold.cs, src/Workbench.Data/AppCatalog.ToolBag.cs, src/Workbench.Editor/MainWindow.CustomTools.cs, src/Workbench.Editor/MainWindow.PageTree.Instance.Properties.cs, src/Workbench.Editor/MainWindow.Properties.Layout.cs, src/Workbench.Editor/MainWindow.Properties.Ribbon.cs, src/Workbench.Editor/MainWindow.Templates.Form.cs, src/Workbench.Editor/MainWindow.xaml, src/Workbench.Editor/Properties/AdvancedTree.xaml, src/Workbench.Editor/Properties/AdvancedTree.xaml.cs, src/Workbench.Editor/Properties/FormBuilderView.xaml, src/Workbench.Editor/Properties/FormBuilderView.xaml.cs, src/Workbench.Editor/Properties/FormFields.Chrome.cs, src/Workbench.Editor/Properties/FormFields.Layout.cs, src/Workbench.Editor/Properties/FormOpener.cs, src/Workbench.Editor/Properties/FormView.xaml.cs, src/Workbench.Editor/Properties/PropertiesDialog.xaml, src/Workbench.Editor/Properties/PropertiesDialog.xaml.cs
+Success: Let an existing catalog open after the Form Builder columns were added.
+Files: .ai/HANDOFF.md, .ai/STATUS.md, SCHEMA.md, files.json, src/Workbench.Data.Tests/CatalogFormColumns.cs, src/Workbench.Data/AppCatalog.FormColumns.cs, src/Workbench.Data/AppCatalog.Open.cs
 Deviation: none
 Notes for next session:
-- Form Builder is a button on the Properties dialog for a default or custom item. An instance dialog collapses that button. Save writes OnForm, form layout, and the template grid size. Cancel writes nothing.
-- GeometryBag has no form columns. An instance form reads the item's stored flags and layout and does not write them.
-- Open fails when ToolTemplate, DefaultProperty, or ToolBag is missing the new columns. There is no migration. Preference form-layout keys are not read.
+- Open adds FormGridWidth and FormGridHeight on ToolTemplate, and OnForm plus the form layout columns on DefaultProperty and ToolBag, when the table exists and the column is missing. Existing rows receive empty text, OnForm 0, and FormOrder 0.
+- Preference form-layout keys are not read. A DefaultProperty table that already has rows is not re-seeded.
+- GeometryBag has no form columns. An empty DefaultProperty still seeds OnForm 1 for Name, Color, and Takeoff.
