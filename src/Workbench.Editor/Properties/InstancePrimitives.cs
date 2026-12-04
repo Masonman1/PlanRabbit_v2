@@ -4,11 +4,6 @@ namespace Workbench.Editor;
 
 internal static class InstancePrimitives
 {
-    internal static double Value(string name)
-    {
-        return Value(name, FormDialog.Open()?.Instance);
-    }
-
     internal static double Value(string name, GeometryInstance? instance)
     {
         if (instance is null)

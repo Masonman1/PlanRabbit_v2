@@ -118,7 +118,13 @@ public static class PropertyInvariantChecker
         AssertToolBagMatchesType(typeRows, toolBag);
         AssertLinearUntouched(catalogPath);
 
-        new GeometryStore(jobPath).WriteInstance(DefaultInstance(), DefaultInstanceName, DefaultInstanceColor, new AppCatalog(catalogPath));
+        var defaultStore = new GeometryStore(jobPath);
+        var defaultInstance = DefaultInstance();
+        defaultStore.WriteInstance(
+            defaultInstance,
+            DefaultInstanceName,
+            DefaultInstanceColor,
+            defaultStore.ReadInstanceSeed(defaultInstance, new AppCatalog(catalogPath)));
         AssertGeometryCopy(
             typeRows,
             new GeometryStore(jobPath).ReadInstanceProperties(DefaultInstanceId),
@@ -128,7 +134,13 @@ public static class PropertyInvariantChecker
         Assert.Equal(Describe(toolBag), Describe(new AppCatalog(catalogPath).ReadToolBag(tool.Id)));
         AssertLinearUntouched(catalogPath);
 
-        new GeometryStore(jobPath).WriteInstance(CustomInstance(tool.Id), CustomInstanceName, CustomInstanceColor, new AppCatalog(catalogPath));
+        var customStore = new GeometryStore(jobPath);
+        var customInstance = CustomInstance(tool.Id);
+        customStore.WriteInstance(
+            customInstance,
+            CustomInstanceName,
+            CustomInstanceColor,
+            customStore.ReadInstanceSeed(customInstance, new AppCatalog(catalogPath)));
         AssertGeometryCopy(
             toolBag,
             new GeometryStore(jobPath).ReadInstanceProperties(CustomInstanceId),

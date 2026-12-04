@@ -71,16 +71,13 @@ public partial class AppCatalog
         return text;
     }
 
-    public void SaveToolBag(ToolTemplate tool, IReadOnlyDictionary<string, string> values)
+    public void SaveTool(ToolTemplate tool, string name, IReadOnlyList<PropertyDraft> rows)
     {
-        if (values is null)
-            throw new ArgumentNullException(nameof(values));
+        if (tool is null || string.IsNullOrEmpty(tool.Id))
+            throw new InvalidOperationException("Tool is not stored.");
 
-        if (!FromDefaultsForm())
-            throw new InvalidOperationException("ToolTemplate default is closed.");
-
-        if (tool is null || tool.IsDefault == 0 || string.IsNullOrEmpty(tool.Id))
-            throw new InvalidOperationException("ToolTemplate default is closed.");
+        if (rows is null)
+            throw new ArgumentNullException(nameof(rows));
 
         using var connection = Open();
         using var transaction = connection.BeginTransaction();
@@ -92,73 +89,36 @@ public partial class AppCatalog
             """,
             new { tool.Id },
             transaction);
-        if (stored is null || stored.IsDefault == 0)
-        {
-            transaction.Rollback();
-            throw new InvalidOperationException("ToolTemplate default is closed.");
-        }
-
-        values.TryGetValue(ScaffoldName, out var entered);
-        var typed = (entered ?? "").Trim();
-        var name = typed.Length == 0 ? FactoryName(stored.Kind) : typed;
-        if (name.Length == 0)
-        {
-            transaction.Rollback();
-            throw new InvalidOperationException("ToolTemplate default is closed.");
-        }
-
-        var updated = connection.Execute(
-            """
-            UPDATE ToolTemplate
-            SET Name = @Name
-            WHERE Id = @Id AND IsDefault <> 0
-            """,
-            new { Name = name, stored.Id },
-            transaction);
-        if (updated == 0)
-        {
-            transaction.Rollback();
-            throw new InvalidOperationException("ToolTemplate default is closed.");
-        }
-
-        transaction.Commit();
-        tool.Name = name;
-    }
-
-    public void SaveCustomTool(ToolTemplate tool, IReadOnlyDictionary<string, string> values)
-    {
-        if (values is null)
-            throw new ArgumentNullException(nameof(values));
-
-        if (tool is null || tool.IsDefault != 0 || string.IsNullOrEmpty(tool.Id))
-            throw new InvalidOperationException("Tool is not stored.");
-
-        using var connection = Open();
-        using var transaction = connection.BeginTransaction();
-        var stored = connection.QuerySingleOrDefault<ToolTemplate>(
-            """
-            SELECT Id, Kind, Name, SourceId, IsDefault
-            FROM ToolTemplate
-            WHERE Id = @Id
-            """,
-            new { tool.Id },
-            transaction);
-        if (stored is null || stored.IsDefault != 0)
+        if (stored is null)
         {
             transaction.Rollback();
             throw new InvalidOperationException("Tool is not stored.");
         }
 
-        values.TryGetValue(ScaffoldName, out var entered);
-        var typed = (entered ?? "").Trim();
-        var name = typed.Length == 0 ? (stored.Name ?? "") : typed;
+        var typed = (name ?? "").Trim();
+        var custom = stored.IsDefault == 0;
+        var storedName = custom
+            ? (typed.Length == 0 ? (stored.Name ?? "") : typed)
+            : (typed.Length == 0 ? FactoryName(stored.Kind) : typed);
+        if (storedName.Length == 0)
+        {
+            transaction.Rollback();
+            throw new InvalidOperationException("Tool is not stored.");
+        }
+
         var updated = connection.Execute(
-            """
-            UPDATE ToolTemplate
-            SET Name = @Name
-            WHERE Id = @Id AND IsDefault = 0
-            """,
-            new { Name = name, stored.Id },
+            custom
+                ? """
+                  UPDATE ToolTemplate
+                  SET Name = @Name
+                  WHERE Id = @Id AND IsDefault = 0
+                  """
+                : """
+                  UPDATE ToolTemplate
+                  SET Name = @Name
+                  WHERE Id = @Id AND IsDefault <> 0
+                  """,
+            new { Name = storedName, stored.Id },
             transaction);
         if (updated == 0)
         {
@@ -166,38 +126,83 @@ public partial class AppCatalog
             throw new InvalidOperationException("Tool is not stored.");
         }
 
-        transaction.Commit();
-        tool.Name = name;
-    }
-
-    private static bool FromDefaultsForm()
-    {
-        var frames = new System.Diagnostics.StackTrace().GetFrames();
-        if (frames is null)
-            return false;
-
-        var seenSave = false;
-        foreach (var frame in frames)
+        foreach (var draft in rows)
         {
-            var method = frame.GetMethod();
-            if (method is null)
-                continue;
-
-            if (!seenSave)
+            if (draft?.Row is null)
             {
-                if (string.Equals(method.Name, nameof(SaveToolBag), StringComparison.Ordinal)
-                    && method.DeclaringType == typeof(AppCatalog))
-                    seenSave = true;
-
-                continue;
+                transaction.Rollback();
+                throw new InvalidOperationException("The value was not saved.");
             }
 
-            return string.Equals(method.Name, "EditDefaultTool", StringComparison.Ordinal)
-                && method.DeclaringType is not null
-                && string.Equals(method.DeclaringType.FullName, "Workbench.Editor.MainWindow", StringComparison.Ordinal);
+            var origin = string.IsNullOrEmpty(draft.Origin) ? (draft.Row.Label ?? "") : draft.Origin;
+            var label = (draft.Row.Label ?? "").Trim();
+            if (origin.Length == 0 || label.Length == 0)
+                continue;
+
+            var count = custom
+                ? connection.Execute(
+                    """
+                    UPDATE ToolBag
+                    SET Label = @Label,
+                        Formula = @Formula,
+                        InputUnits = @InputUnits,
+                        Units = @Units,
+                        Locked = @Locked,
+                        Input = @Input,
+                        AdvancedGroup = @AdvancedGroup,
+                        OrderIndex = @OrderIndex
+                    WHERE ToolId = @ToolId AND Label = @Origin
+                    """,
+                    new
+                    {
+                        Label = label,
+                        Formula = draft.Row.Formula ?? "",
+                        InputUnits = draft.Row.InputUnits ?? "",
+                        Units = draft.Row.Units ?? "",
+                        Locked = draft.Row.Locked ? 1 : 0,
+                        Input = draft.Row.Input,
+                        AdvancedGroup = draft.Row.AdvancedGroup ?? "",
+                        OrderIndex = draft.Row.OrderIndex,
+                        ToolId = stored.Id,
+                        Origin = origin
+                    },
+                    transaction)
+                : connection.Execute(
+                    """
+                    UPDATE DefaultProperty
+                    SET Label = @Label,
+                        Formula = @Formula,
+                        InputUnits = @InputUnits,
+                        Units = @Units,
+                        Locked = @Locked,
+                        Input = @Input,
+                        AdvancedGroup = @AdvancedGroup,
+                        OrderIndex = @OrderIndex
+                    WHERE "Group" = @Group AND Label = @Origin
+                    """,
+                    new
+                    {
+                        Label = label,
+                        Formula = draft.Row.Formula ?? "",
+                        InputUnits = draft.Row.InputUnits ?? "",
+                        Units = draft.Row.Units ?? "",
+                        Locked = draft.Row.Locked ? 1 : 0,
+                        Input = draft.Row.Input,
+                        AdvancedGroup = draft.Row.AdvancedGroup ?? "",
+                        OrderIndex = draft.Row.OrderIndex,
+                        Group = draft.Row.Group ?? "",
+                        Origin = origin
+                    },
+                    transaction);
+            if (count != 1)
+            {
+                transaction.Rollback();
+                throw new InvalidOperationException("The value was not saved.");
+            }
         }
 
-        return false;
+        transaction.Commit();
+        tool.Name = storedName;
     }
 
     private static string FactoryName(string kind)

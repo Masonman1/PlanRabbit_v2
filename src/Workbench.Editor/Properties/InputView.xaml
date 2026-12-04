@@ -1,0 +1,24 @@
+<UserControl x:Class="Workbench.Editor.InputView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="clr-namespace:Workbench.Editor"
+             xmlns:syncfusion="clr-namespace:Syncfusion.UI.Xaml.Grid;assembly=Syncfusion.SfGrid.WPF"
+             Background="White">
+    <local:PropertyGrid x:Name="InputGrid"
+                        AutoGenerateColumns="False"
+                        AllowEditing="True"
+                        ColumnSizer="Star"
+                        SelectionMode="Single"
+                        SelectionUnit="Cell"
+                        CurrentCellBeginEdit="CellBegin"
+                        CurrentCellEndEdit="CellEnd">
+        <local:PropertyGrid.Columns>
+            <syncfusion:GridTextColumn HeaderText="Name"
+                                       MappingName="Name" />
+            <syncfusion:GridTextColumn HeaderText="Value"
+                                       MappingName="Formula" />
+            <syncfusion:GridTextColumn HeaderText="Units"
+                                       MappingName="OutputUnits" />
+        </local:PropertyGrid.Columns>
+    </local:PropertyGrid>
+</UserControl>

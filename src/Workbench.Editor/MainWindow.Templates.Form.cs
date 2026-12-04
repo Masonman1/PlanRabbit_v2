@@ -9,10 +9,6 @@ namespace Workbench.Editor;
 
 public partial class MainWindow
 {
-    private bool _templateAdvanced;
-
-    internal bool TemplateAdvancedOpen => _templateAdvanced;
-
     private void TemplatesLinearClick(object sender, RoutedEventArgs e)
     {
         ToolTemplate? tool = null;
@@ -29,8 +25,7 @@ public partial class MainWindow
             return;
 
         tool.Name = "";
-        var values = ShowToolForm(tool, FormOpen.DefaultTool);
-        if (values is null)
+        if (!ShowToolForm(tool, FormOpen.DefaultTool))
             return;
 
         var item = CustomTemplateTab();
@@ -40,7 +35,11 @@ public partial class MainWindow
         ToolTemplate copy;
         try
         {
-            copy = new AppCatalog().CopyLinear(values);
+            var name = new AppCatalog().ReadToolName(tool.Id);
+            copy = new AppCatalog().CopyLinear(new Dictionary<string, string>(StringComparer.Ordinal)
+            {
+                [AppCatalog.ScaffoldName] = name
+            });
         }
         catch (Exception error) when (TemplateCatalogFault(error))
         {
@@ -92,20 +91,18 @@ public partial class MainWindow
         if (node.Folder || node.Tag is not ToolTemplate tool || tool.IsDefault == 0 || string.IsNullOrEmpty(tool.Id))
             return;
 
-        var values = ShowToolForm(tool, FormOpen.DefaultTool);
-        if (values is null)
+        if (!ShowToolForm(tool, FormOpen.DefaultTool))
             return;
 
         try
         {
-            new AppCatalog().SaveToolBag(tool, values);
+            var name = new AppCatalog().ReadToolName(tool.Id);
+            tool.Name = name;
+            node.Name = name;
         }
         catch (Exception error) when (TemplateCatalogFault(error))
         {
-            return;
         }
-
-        node.Name = tool.Name ?? "";
     }
 
     private void EditCustomTool(SlotItem node)
@@ -113,23 +110,19 @@ public partial class MainWindow
         if (node.Folder || node.Tag is not ToolTemplate tool || tool.IsDefault != 0 || string.IsNullOrEmpty(tool.Id))
             return;
 
-        var values = ShowToolForm(tool, FormOpen.CustomTool);
-        if (values is null)
+        if (!ShowToolForm(tool, FormOpen.CustomTool))
             return;
 
         try
         {
-            new AppCatalog().SaveCustomTool(tool, values);
+            RenameCustomToolRows(tool.Id, new AppCatalog().ReadToolName(tool.Id));
         }
         catch (Exception error) when (TemplateCatalogFault(error))
         {
-            return;
         }
-
-        RenameCustomToolRows(tool.Id, tool.Name ?? "");
     }
 
-    private Dictionary<string, string>? ShowToolForm(ToolTemplate tool, FormOpen open)
+    private bool ShowToolForm(ToolTemplate tool, FormOpen open)
     {
         IReadOnlyList<PropertyKey> keys;
         Dictionary<string, string> values;
@@ -154,21 +147,7 @@ public partial class MainWindow
             refusal = error.Message;
         }
 
-        _templateAdvanced = true;
-        bool accepted;
-        try
-        {
-            accepted = FormOpener.Show(this, open, FormOrder(keys), values, refusal, toolId: tool.Id);
-        }
-        finally
-        {
-            _templateAdvanced = false;
-        }
-
-        if (!accepted)
-            return null;
-
-        return values;
+        return FormOpener.Show(this, open, FormOrder(keys), values, refusal, toolId: tool.Id);
     }
 
     private void RenameCustomToolRows(string id, string name)

@@ -25,8 +25,6 @@ public partial class MainWindow
 
     private bool _formLaidOut;
 
-    private FormDialog? _openForm;
-
     internal void EnsureFormLayout()
     {
         if (_formLayoutReady)
@@ -68,7 +66,6 @@ public partial class MainWindow
 
         _formLaidOut = true;
         SaveFormLayout();
-        _openForm?.ApplySurface();
     }
 
     internal void HoldFormWidth(string key, double width)
@@ -90,17 +87,6 @@ public partial class MainWindow
     internal IReadOnlyList<string> FormLayoutOrder()
     {
         return _formOrder;
-    }
-
-    internal void AttachForm(FormDialog dialog)
-    {
-        _openForm = dialog;
-    }
-
-    internal void DetachForm(FormDialog dialog)
-    {
-        if (ReferenceEquals(_openForm, dialog))
-            _openForm = null;
     }
 
     internal bool ShowsOnForm(string key)

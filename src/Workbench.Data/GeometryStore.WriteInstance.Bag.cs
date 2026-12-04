@@ -3,6 +3,13 @@ using Microsoft.Data.Sqlite;
 
 namespace Workbench.Data;
 
+public sealed class PropertyDraft
+{
+    public string Origin { get; init; } = "";
+
+    public PropertyRecord Row { get; init; } = new();
+}
+
 public partial class GeometryStore
 {
     public IReadOnlyList<PropertyRecord> ReadInstanceProperties(string instanceId)
@@ -36,46 +43,65 @@ public partial class GeometryStore
         return records;
     }
 
-    public int WriteInstanceOrder(string instanceId, IReadOnlyList<PropertyRecord> rows)
+    public void SaveInstanceRows(string instanceId, IReadOnlyList<PropertyDraft> rows)
     {
-        if (string.IsNullOrEmpty(instanceId) || rows is null || rows.Count == 0)
-            return 0;
+        if (string.IsNullOrEmpty(instanceId))
+            throw new InvalidOperationException("Job is not open.");
+
+        if (rows is null)
+            throw new ArgumentNullException(nameof(rows));
 
         using var connection = Open();
+        RequireSchema(connection);
         using var transaction = connection.BeginTransaction();
-        var written = 0;
-        foreach (var row in rows)
+        foreach (var draft in rows)
         {
-            if (row is null || string.IsNullOrEmpty(row.Label))
+            if (draft?.Row is null)
             {
                 transaction.Rollback();
-                return 0;
+                throw new InvalidOperationException("The value was not saved.");
             }
+
+            var origin = string.IsNullOrEmpty(draft.Origin) ? (draft.Row.Label ?? "") : draft.Origin;
+            var label = (draft.Row.Label ?? "").Trim();
+            if (origin.Length == 0 || label.Length == 0 || origin.StartsWith("!", StringComparison.Ordinal))
+                continue;
 
             var count = connection.Execute(
                 """
                 UPDATE GeometryBag
-                SET OrderIndex = @OrderIndex
-                WHERE InstanceId = @InstanceId AND Label = @Label
+                SET Label = @Label,
+                    Formula = @Formula,
+                    InputUnits = @InputUnits,
+                    Units = @Units,
+                    Locked = @Locked,
+                    Input = @Input,
+                    AdvancedGroup = @AdvancedGroup,
+                    OrderIndex = @OrderIndex
+                WHERE InstanceId = @InstanceId AND Label = @Origin
                 """,
                 new
                 {
-                    OrderIndex = row.OrderIndex,
+                    Label = label,
+                    Formula = draft.Row.Formula ?? "",
+                    InputUnits = draft.Row.InputUnits ?? "",
+                    Units = draft.Row.Units ?? "",
+                    Locked = draft.Row.Locked ? 1 : 0,
+                    Input = draft.Row.Input,
+                    AdvancedGroup = draft.Row.AdvancedGroup ?? "",
+                    OrderIndex = draft.Row.OrderIndex,
                     InstanceId = instanceId,
-                    Label = row.Label
+                    Origin = origin
                 },
                 transaction);
-            if (count == 0)
+            if (count != 1)
             {
                 transaction.Rollback();
-                return 0;
+                throw new InvalidOperationException("The value was not saved.");
             }
-
-            written += count;
         }
 
         transaction.Commit();
-        return written;
     }
 
     public PropertyRecord? ReadInstanceProperty(string instanceId, string label)
@@ -107,105 +133,6 @@ public partial class GeometryStore
     public string ReadBagValue(string instanceId, string key)
     {
         return ReadInstanceProperty(instanceId, key)?.Formula ?? "";
-    }
-
-    public int WriteBagColumn(string instanceId, PropertyRecord row, string column, string? previous = null)
-    {
-        if (string.IsNullOrEmpty(instanceId) || row is null)
-            return 0;
-
-        var key = string.IsNullOrEmpty(previous) ? (row.Label ?? "") : previous;
-        if (key.Length == 0)
-            return 0;
-
-        using var connection = Open();
-        switch (column)
-        {
-            case "Label":
-                var label = (row.Label ?? "").Trim();
-                if (label.Length == 0)
-                    return 0;
-
-                return connection.Execute(
-                    """
-                    UPDATE GeometryBag
-                    SET Label = @Label
-                    WHERE InstanceId = @InstanceId AND Label = @Key
-                    """,
-                    new
-                    {
-                        Label = label,
-                        InstanceId = instanceId,
-                        Key = key
-                    });
-            case "InputUnits":
-                return connection.Execute(
-                    """
-                    UPDATE GeometryBag
-                    SET InputUnits = @InputUnits
-                    WHERE InstanceId = @InstanceId AND Label = @Label
-                    """,
-                    new
-                    {
-                        InputUnits = row.InputUnits ?? "",
-                        InstanceId = instanceId,
-                        Label = key
-                    });
-            case "Units":
-                return connection.Execute(
-                    """
-                    UPDATE GeometryBag
-                    SET Units = @Units
-                    WHERE InstanceId = @InstanceId AND Label = @Label
-                    """,
-                    new
-                    {
-                        Units = row.Units ?? "",
-                        InstanceId = instanceId,
-                        Label = key
-                    });
-            case "Locked":
-                return connection.Execute(
-                    """
-                    UPDATE GeometryBag
-                    SET Locked = @Locked
-                    WHERE InstanceId = @InstanceId AND Label = @Label
-                    """,
-                    new
-                    {
-                        Locked = row.Locked ? 1 : 0,
-                        InstanceId = instanceId,
-                        Label = key
-                    });
-            case "Input":
-                return connection.Execute(
-                    """
-                    UPDATE GeometryBag
-                    SET Input = @Input
-                    WHERE InstanceId = @InstanceId AND Label = @Label
-                    """,
-                    new
-                    {
-                        Input = row.Input,
-                        InstanceId = instanceId,
-                        Label = key
-                    });
-            case "AdvancedGroup":
-                return connection.Execute(
-                    """
-                    UPDATE GeometryBag
-                    SET AdvancedGroup = @AdvancedGroup
-                    WHERE InstanceId = @InstanceId AND Label = @Label
-                    """,
-                    new
-                    {
-                        AdvancedGroup = row.AdvancedGroup ?? "",
-                        InstanceId = instanceId,
-                        Label = key
-                    });
-            default:
-                return 0;
-        }
     }
 
     public void WriteInstanceBag(string instanceId, IReadOnlyDictionary<string, string> values)

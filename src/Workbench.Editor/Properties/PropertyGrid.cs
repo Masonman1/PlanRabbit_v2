@@ -43,7 +43,7 @@ public class PropertyGrid : SfDataGrid
         ResizingColumns += ColumnResized;
     }
 
-    internal Dictionary<string, string> Compute(IEnumerable? rows = null)
+    internal Dictionary<string, string> Compute(ComputeTarget target, IEnumerable? rows = null)
     {
         var source = rows ?? (ItemsSource as IEnumerable);
         var list = new List<IComputedRow>();
@@ -61,7 +61,7 @@ public class PropertyGrid : SfDataGrid
         }
 
         var refresh = ReferenceEquals(source, ItemsSource);
-        var results = FormulaMath.Results(items);
+        var results = FormulaMath.Results(items, target);
         foreach (var row in list)
         {
             var name = row.Name ?? "";

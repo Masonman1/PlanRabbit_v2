@@ -1,0 +1,41 @@
+<Window x:Class="Workbench.Editor.PropertiesDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Properties"
+        Width="880"
+        Height="640"
+        MinWidth="480"
+        MinHeight="360"
+        ShowInTaskbar="False"
+        WindowStartupLocation="CenterOwner">
+    <DockPanel>
+        <StackPanel DockPanel.Dock="Bottom"
+                    Orientation="Horizontal"
+                    HorizontalAlignment="Right"
+                    Margin="8">
+            <Button Content="Form"
+                    Width="88"
+                    Margin="4,0"
+                    Click="FormClick" />
+            <Button Content="Advanced"
+                    Width="88"
+                    Margin="4,0"
+                    Click="AdvancedClick" />
+            <Button Content="Input"
+                    Width="88"
+                    Margin="4,0"
+                    Click="InputClick" />
+            <Button x:Name="SaveButton"
+                    Content="Save"
+                    Width="88"
+                    Margin="4,0"
+                    IsDefault="True"
+                    Click="SaveClick" />
+            <Button Content="Cancel"
+                    Width="88"
+                    Margin="4,0"
+                    IsCancel="True" />
+        </StackPanel>
+        <Grid x:Name="Host" />
+    </DockPanel>
+</Window>

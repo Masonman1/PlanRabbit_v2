@@ -193,8 +193,6 @@ public partial class FormBuilderView : UserControl
         FormFields.SetPosition(_dragKey, _originX + dx, _originY + dy);
         if (source.Tag is FormRow row)
             MoveChrome(row);
-        else
-            FormFields.ApplyButton(source, _dragKey);
 
         Preview.UpdateLayout();
         source.CaptureMouse();
@@ -381,37 +379,7 @@ public partial class FormBuilderView : UserControl
         }
 
         FormFields.Place(Preview, slots);
-        FormFields.PlaceButtons(Preview, new List<FormFields.ButtonSlot>
-        {
-            BuilderButton(FormFields.AdvancedButton, "Advanced"),
-            BuilderButton(FormFields.OkButton, "OK"),
-            BuilderButton(FormFields.CancelButton, "Cancel")
-        });
         FormFields.ApplyExtent(Extent);
-    }
-
-    private FormFields.ButtonSlot BuilderButton(string key, string caption)
-    {
-        var face = new Button
-        {
-            Content = caption,
-            Focusable = false,
-            IsTabStop = false,
-            IsHitTestVisible = false,
-            HorizontalAlignment = HorizontalAlignment.Stretch,
-            VerticalAlignment = VerticalAlignment.Top
-        };
-        var host = new Border
-        {
-            Background = Brushes.Transparent,
-            Cursor = Cursors.SizeAll,
-            Tag = key,
-            Child = face
-        };
-        host.MouseLeftButtonDown += DragDown;
-        host.MouseMove += DragMove;
-        host.MouseLeftButtonUp += DragUp;
-        return new FormFields.ButtonSlot(key, host);
     }
 
     private void MoveChrome(FormRow row)

@@ -38,7 +38,12 @@ public partial class SheetView
 
         try
         {
-            store.WriteInstance(created, (sourceName ?? "") + " copy", sourceColor ?? "", new AppCatalog());
+            var catalog = new AppCatalog();
+            store.WriteInstance(
+                created,
+                (sourceName ?? "") + " copy",
+                sourceColor ?? "",
+                store.ReadInstanceSeed(created, catalog));
         }
         catch (Exception error) when (error is InvalidOperationException
             or IOException

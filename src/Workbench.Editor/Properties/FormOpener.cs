@@ -11,6 +11,14 @@ internal enum FormOpen
     SummaryInstance
 }
 
+internal enum FormBagKind
+{
+    DefaultTool,
+    CustomTool,
+    NewInstance,
+    ExistingInstance
+}
+
 internal static class FormOpener
 {
     internal static bool Show(
@@ -28,23 +36,16 @@ internal static class FormOpener
             id = instance.ToolId ?? "";
 
         window.EnsureFormLayout();
-        try
-        {
-            return FormDialog.Show(
-                window,
-                keys,
-                refusal,
-                Quantity(window, open, instance, pageId),
-                KindOf(open, instance),
-                id,
-                instance,
-                values,
-                window._openFolder);
-        }
-        finally
-        {
-            window.LoadAdvanced();
-        }
+        _ = values;
+        return PropertiesDialog.Show(
+            window,
+            keys,
+            refusal,
+            Quantity(window, open, instance, pageId),
+            KindOf(open, instance),
+            id,
+            instance,
+            window._openFolder);
     }
 
     private static FormBagKind KindOf(FormOpen open, GeometryInstance? instance)

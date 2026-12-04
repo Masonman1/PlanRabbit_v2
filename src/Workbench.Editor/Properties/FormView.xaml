@@ -1,0 +1,10 @@
+<UserControl x:Class="Workbench.Editor.FormView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Grid x:Name="Fields" Margin="12">
+        <TextBlock x:Name="Refusal"
+                   Margin="0,4"
+                   TextWrapping="Wrap"
+                   VerticalAlignment="Top" />
+    </Grid>
+</UserControl>

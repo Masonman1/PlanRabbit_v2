@@ -24,7 +24,9 @@ internal static class FormulaMath
         return TryEvaluate(formula, lookup, default, out result);
     }
 
-    internal static Dictionary<string, string> Results(IReadOnlyList<(string? Name, string? Formula)> rows)
+    internal static Dictionary<string, string> Results(
+        IReadOnlyList<(string? Name, string? Formula)> rows,
+        ComputeTarget target)
     {
         var results = new Dictionary<string, string>(StringComparer.Ordinal);
         var entered = new HashSet<string>(StringComparer.Ordinal);
@@ -36,11 +38,11 @@ internal static class FormulaMath
 
             if (IsSystemPrimitive(name))
             {
-                results[name] = Format(InstancePrimitives.Value(name));
+                results[name] = Format(InstancePrimitives.Value(name, target.Instance));
                 continue;
             }
 
-            results[name] = TryEvaluate(item.Formula, key => Lookup(key, rows, entered), out var value)
+            results[name] = TryEvaluate(item.Formula, key => Lookup(key, rows, entered, target), out var value)
                 ? Format(value)
                 : "";
         }
@@ -51,14 +53,15 @@ internal static class FormulaMath
     private static double? Lookup(
         string name,
         IReadOnlyList<(string? Name, string? Formula)> rows,
-        HashSet<string> entered)
+        HashSet<string> entered,
+        ComputeTarget target)
     {
         var wanted = (name ?? "").Trim();
         if (wanted.Length == 0)
             return null;
 
         if (wanted.StartsWith("!", StringComparison.Ordinal))
-            return InstancePrimitives.Value(wanted);
+            return InstancePrimitives.Value(wanted, target.Instance);
 
         string? formula = null;
         var found = false;
@@ -83,7 +86,7 @@ internal static class FormulaMath
 
         try
         {
-            TryEvaluate(formula, key => Lookup(key, rows, entered), out var result);
+            TryEvaluate(formula, key => Lookup(key, rows, entered, target), out var result);
             return result;
         }
         finally

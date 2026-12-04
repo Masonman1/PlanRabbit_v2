@@ -1,18 +1,17 @@
 using System.Collections.ObjectModel;
 using System.ComponentModel;
-using System.Data.Common;
 using System.Globalization;
-using System.IO;
 using System.Windows;
 using System.Windows.Controls;
 using Syncfusion.UI.Xaml.Grid;
 using Syncfusion.UI.Xaml.Grid.Helpers;
-using Workbench.Data;
 
 namespace Workbench.Editor;
 
 public partial class AdvancedTree : UserControl
 {
+    private ComputeTarget _target = ComputeTarget.Empty;
+
     public AdvancedTree()
     {
         InitializeComponent();
@@ -20,52 +19,16 @@ public partial class AdvancedTree : UserControl
         AdvancedGrid.CommitOrder = StoreOrder;
     }
 
-    internal void Load()
+    internal void Commit()
     {
-        var dialog = FormDialog.Open();
-        var rows = new ObservableCollection<AdvancedRow>();
-        var instanceId = InstanceId(dialog);
-        try
-        {
-            if (instanceId.Length > 0)
-            {
-                var store = OpenStore();
-                if (store is not null)
-                {
-                    foreach (var record in store.ReadInstanceProperties(instanceId))
-                        AddRecord(rows, record);
-                    AdvancedGrid.Compute(rows);
-                }
-            }
-            else if (TemplateTool(dialog, out var kind, out var toolId))
-            {
-                var catalog = new AppCatalog();
-                var records = kind == FormBagKind.CustomTool
-                    ? catalog.ReadToolBag(toolId)
-                    : catalog.ReadToolProperties(toolId);
-                foreach (var record in records)
-                    AddRecord(rows, record);
-                AdvancedGrid.Compute(rows);
-            }
-        }
-        catch (Exception error) when (error is InvalidOperationException
-            or IOException
-            or ArgumentException
-            or DbException)
-        {
-        }
-
-        AdvancedGrid.ItemsSource = rows;
+        AdvancedGrid.SelectionController?.CurrentCellManager?.EndEdit(true);
     }
 
-    private static void AddRecord(ObservableCollection<AdvancedRow> rows, PropertyRecord? record)
+    internal void Show(ObservableCollection<AdvancedRow> rows, ComputeTarget target)
     {
-        if (record is null || string.IsNullOrEmpty(record.Label))
-            return;
-
-        var row = new AdvancedRow();
-        ApplyStored(row, record);
-        rows.Add(row);
+        _target = target;
+        AdvancedGrid.ItemsSource = rows;
+        AdvancedGrid.Compute(target, rows);
     }
 
     private void CellBegin(object sender, CurrentCellBeginEditEventArgs e)
@@ -79,39 +42,15 @@ public partial class AdvancedTree : UserControl
             return;
         }
 
-        var origin = ValueOf(row, column);
-        var keyName = row.Name ?? "";
-        var dialog = FormDialog.Open();
-        var instanceId = InstanceId(dialog);
-        if (instanceId.Length > 0)
-        {
-            AdvancedGrid.Session.Begin(
-                row,
-                column,
-                origin,
-                keyName,
-                instanceId,
-                "",
-                "",
-                CellEdit.Bag.Instance);
-            return;
-        }
-
-        if (TemplateTool(dialog, out var kind, out var toolId))
-        {
-            AdvancedGrid.Session.Begin(
-                row,
-                column,
-                origin,
-                keyName,
-                "",
-                toolId,
-                row.Group ?? "",
-                kind == FormBagKind.CustomTool ? CellEdit.Bag.ToolBag : CellEdit.Bag.DefaultProperty);
-            return;
-        }
-
-        e.Cancel = true;
+        AdvancedGrid.Session.Begin(
+            row,
+            column,
+            ValueOf(row, column),
+            row.Name ?? "",
+            "",
+            "",
+            row.Group ?? "",
+            CellEdit.Bag.None);
     }
 
     private void CellValidating(object? sender, CurrentCellValidatingEventArgs e)
@@ -127,11 +66,6 @@ public partial class AdvancedTree : UserControl
         var column = session.Column;
         var text = session.Typed ?? (row is null ? null : ValueOf(row, column));
         var origin = session.Origin;
-        var instanceId = session.InstanceId;
-        var toolId = session.ToolId;
-        var group = session.Group;
-        var keyName = session.KeyName;
-        var write = session.Target;
         var open = session.Open;
         var rowIndex = e.RowColumnIndex.RowIndex;
         session.Clear();
@@ -145,224 +79,54 @@ public partial class AdvancedTree : UserControl
         {
             Assign(row, column, origin);
             AdvancedGrid.UpdateDataRow(rowIndex);
-            AdvancedGrid.Compute();
+            AdvancedGrid.Compute(_target);
             return;
         }
 
-        if (keyName.Length == 0 || Primitive(keyName) || (write == CellEdit.Bag.DefaultProperty && group.Length == 0))
+        if (Primitive(row.Name) || !TryFill(column, text, out var filled))
         {
             Restore(row, column, origin, rowIndex, "The value was not saved.");
             return;
         }
 
-        if (!TryFill(column, text, group, keyName, out var record))
-        {
-            Restore(row, column, origin, rowIndex, "The value was not saved.");
-            return;
-        }
-
-        int written;
-        PropertyRecord? stored;
-        try
-        {
-            switch (write)
-            {
-                case CellEdit.Bag.DefaultProperty:
-                    var catalog = new AppCatalog();
-                    written = catalog.WriteDefaultProperty(
-                        record,
-                        StoredColumn(column),
-                        column == "Name" ? keyName : null);
-                    stored = written == 0
-                        ? null
-                        : catalog.ReadDefaultProperty(record.Group, record.Label);
-                    break;
-                case CellEdit.Bag.ToolBag:
-                    if (toolId.Length == 0)
-                    {
-                        Restore(row, column, origin, rowIndex, "The value was not saved.");
-                        return;
-                    }
-
-                    var tools = new AppCatalog();
-                    if (column == "Formula")
-                        written = tools.UpdateToolBagFormula(toolId, keyName, record.Formula);
-                    else
-                        written = tools.WriteToolBag(
-                            toolId,
-                            record,
-                            StoredColumn(column),
-                            column == "Name" ? keyName : null);
-                    stored = written == 0
-                        ? null
-                        : tools.ReadToolBagRow(toolId, column == "Name" ? record.Label : keyName);
-                    break;
-                case CellEdit.Bag.Instance:
-                    if (instanceId.Length == 0)
-                    {
-                        Restore(row, column, origin, rowIndex, "The value was not saved.");
-                        return;
-                    }
-
-                    var store = OpenStore();
-                    if (store is null)
-                    {
-                        Restore(row, column, origin, rowIndex, "The value was not saved.");
-                        return;
-                    }
-
-                    if (column == "Formula")
-                    {
-                        Assign(row, column, record.Formula ?? "");
-                        var results = AdvancedGrid.Compute();
-                        written = WriteInstanceResults(
-                            store,
-                            instanceId,
-                            keyName,
-                            record.Formula ?? "",
-                            results);
-                        stored = written == 0
-                            ? null
-                            : store.ReadInstanceProperty(instanceId, keyName);
-                    }
-                    else
-                    {
-                        written = store.WriteBagColumn(
-                            instanceId,
-                            record,
-                            StoredColumn(column),
-                            column == "Name" ? keyName : null);
-                        stored = written == 0
-                            ? null
-                            : store.ReadInstanceProperty(
-                                instanceId,
-                                column == "Name" ? record.Label : keyName);
-                        if (written != 0 && stored is not null)
-                        {
-                            ApplyStored(row, stored);
-                            var results = AdvancedGrid.Compute();
-                            WriteInstanceResults(
-                                store,
-                                instanceId,
-                                stored.Label ?? "",
-                                stored.Formula ?? "",
-                                results);
-                        }
-                    }
-
-                    break;
-                default:
-                    Restore(row, column, origin, rowIndex, "The value was not saved.");
-                    return;
-            }
-        }
-        catch (Exception error) when (error is InvalidOperationException
-            or IOException
-            or ArgumentException
-            or DbException)
-        {
-            var message = string.IsNullOrEmpty(error.Message) ? "The value was not saved." : error.Message;
-            Restore(row, column, origin, rowIndex, message);
-            return;
-        }
-
-        if (written == 0)
-        {
-            Restore(row, column, origin, rowIndex, "The value was not saved.");
-            return;
-        }
-
-        if (stored is null || column == "AdvancedGroup")
-        {
-            Load();
-            return;
-        }
-
-        ApplyStored(row, stored);
-        if (write != CellEdit.Bag.Instance)
-            AdvancedGrid.Compute();
-
+        Assign(row, column, filled);
+        AdvancedGrid.Compute(_target);
         AdvancedGrid.UpdateDataRow(rowIndex);
-    }
-
-    private static int WriteInstanceResults(
-        GeometryStore store,
-        string instanceId,
-        string label,
-        string formula,
-        IReadOnlyDictionary<string, string> results)
-    {
-        if (label.Length == 0 || Primitive(label))
-            return 0;
-
-        return store.WriteFormulaResults(instanceId, label, formula, results);
     }
 
     private bool StoreOrder(IReadOnlyList<object> order)
     {
-        var dialog = FormDialog.Open();
-        var instanceId = InstanceId(dialog);
-        var instance = instanceId.Length > 0;
-        var kind = FormBagKind.DefaultTool;
-        var toolId = "";
-        if (!instance && !TemplateTool(dialog, out kind, out toolId))
+        if (AdvancedGrid.ItemsSource is not ObservableCollection<AdvancedRow> rows)
             return false;
 
-        var records = new List<PropertyRecord>();
-        for (var i = 0; i < order.Count; i++)
+        var next = new List<AdvancedRow>();
+        var index = 0;
+        foreach (var entry in order)
         {
-            if (order[i] is not AdvancedRow row)
+            if (entry is not AdvancedRow row)
                 continue;
 
-            var label = row.Name ?? "";
-            if (label.Length == 0 || Primitive(label))
-                continue;
+            if (!Primitive(row.Name))
+                row.OrderIndex = index;
 
-            if (!instance && kind != FormBagKind.CustomTool && (row.Group ?? "").Length == 0)
-                continue;
-
-            records.Add(new PropertyRecord
-            {
-                Group = row.Group ?? "",
-                Label = label,
-                OrderIndex = i
-            });
+            next.Add(row);
+            index++;
         }
 
-        if (records.Count == 0)
+        if (next.Count == 0)
             return false;
 
-        try
+        for (var i = 0; i < next.Count; i++)
         {
-            int written;
-            if (instance)
-            {
-                var store = OpenStore();
-                if (store is null)
-                    return false;
-
-                written = store.WriteInstanceOrder(instanceId, records);
-            }
-            else
-            {
-                var catalog = new AppCatalog();
-                written = kind == FormBagKind.CustomTool
-                    ? catalog.WriteToolOrder(toolId, records)
-                    : catalog.WriteDefaultOrder(records);
-            }
-
-            if (written != records.Count)
+            var current = rows.IndexOf(next[i]);
+            if (current < 0)
                 return false;
-        }
-        catch (Exception error) when (error is InvalidOperationException
-            or IOException
-            or ArgumentException
-            or DbException)
-        {
-            return false;
+
+            if (current != i)
+                rows.Move(current, i);
         }
 
-        Load();
+        AdvancedGrid.Compute(_target, rows);
         return true;
     }
 
@@ -370,7 +134,7 @@ public partial class AdvancedTree : UserControl
     {
         Assign(row, column, origin);
         AdvancedGrid.UpdateDataRow(rowIndex);
-        AdvancedGrid.Compute();
+        AdvancedGrid.Compute(_target);
         var owner = Window.GetWindow(this);
         if (owner is null)
             MessageBox.Show(message, "Advanced", MessageBoxButton.OK, MessageBoxImage.Warning);
@@ -378,70 +142,38 @@ public partial class AdvancedTree : UserControl
             MessageBox.Show(owner, message, "Advanced", MessageBoxButton.OK, MessageBoxImage.Warning);
     }
 
-    private static void ApplyStored(AdvancedRow row, PropertyRecord stored)
+    private static bool TryFill(string column, string text, out string filled)
     {
-        row.Group = stored.Group ?? "";
-        row.Name = stored.Label ?? "";
-        row.Formula = stored.Formula ?? "";
-        row.InputUnits = stored.InputUnits ?? "";
-        row.OutputUnits = stored.Units ?? "";
-        row.Lock = stored.Locked ? "True" : "False";
-        row.Lightbulb = stored.Input.ToString(CultureInfo.InvariantCulture);
-        row.AdvancedGroup = stored.AdvancedGroup ?? "";
-    }
-
-    private static bool TryFill(
-        string column,
-        string text,
-        string keyGroup,
-        string keyName,
-        out PropertyRecord record)
-    {
-        record = new PropertyRecord
-        {
-            Group = keyGroup,
-            Label = keyName
-        };
+        filled = text ?? "";
         switch (column)
         {
             case "Name":
-                var label = text.Trim();
-                if (label.Length == 0)
-                    return false;
-
-                record.Label = label;
-                return true;
+                filled = filled.Trim();
+                return filled.Length > 0;
             case "Formula":
-                record.Formula = text;
-                return true;
             case "InputUnits":
-                record.InputUnits = text;
-                return true;
             case "OutputUnits":
-                record.Units = text;
+            case "AdvancedGroup":
                 return true;
             case "Lock":
-                if (string.Equals(text, "True", StringComparison.OrdinalIgnoreCase))
+                if (string.Equals(filled, "True", StringComparison.OrdinalIgnoreCase))
                 {
-                    record.Locked = true;
+                    filled = "True";
                     return true;
                 }
 
-                if (string.Equals(text, "False", StringComparison.OrdinalIgnoreCase))
+                if (string.Equals(filled, "False", StringComparison.OrdinalIgnoreCase))
                 {
-                    record.Locked = false;
+                    filled = "False";
                     return true;
                 }
 
                 return false;
             case "Lightbulb":
-                if (!int.TryParse(text, NumberStyles.Integer, CultureInfo.InvariantCulture, out var input))
+                if (!int.TryParse(filled, NumberStyles.Integer, CultureInfo.InvariantCulture, out var input))
                     return false;
 
-                record.Input = input;
-                return true;
-            case "AdvancedGroup":
-                record.AdvancedGroup = text;
+                filled = input.ToString(CultureInfo.InvariantCulture);
                 return true;
             default:
                 return false;
@@ -453,19 +185,13 @@ public partial class AdvancedTree : UserControl
         switch (column)
         {
             case "Name":
-                return "Label";
             case "Formula":
-                return "Formula";
             case "InputUnits":
-                return "InputUnits";
             case "OutputUnits":
-                return "Units";
             case "Lock":
-                return "Locked";
             case "Lightbulb":
-                return "Input";
             case "AdvancedGroup":
-                return "AdvancedGroup";
+                return column;
             default:
                 return "";
         }
@@ -522,53 +248,11 @@ public partial class AdvancedTree : UserControl
         }
     }
 
-    private static bool Primitive(string name)
+    internal static bool Primitive(string name)
     {
         return string.Equals(name, "!LinearTotal", StringComparison.Ordinal)
             || string.Equals(name, "!PointCount", StringComparison.Ordinal)
             || string.Equals(name, "!SegmentCount", StringComparison.Ordinal);
-    }
-
-    private bool TemplateTool(FormDialog? dialog, out FormBagKind kind, out string toolId)
-    {
-        kind = FormBagKind.DefaultTool;
-        toolId = "";
-        if (dialog is null)
-            return false;
-
-        if (Window.GetWindow(this) is not MainWindow window || !window.TemplateAdvancedOpen)
-            return false;
-
-        if (dialog.Kind is not (FormBagKind.DefaultTool or FormBagKind.CustomTool))
-            return false;
-
-        var id = dialog.ToolId ?? "";
-        if (id.Length == 0)
-            return false;
-
-        kind = dialog.Kind;
-        toolId = id;
-        return true;
-    }
-
-    private static string InstanceId(FormDialog? dialog)
-    {
-        if (dialog is null || dialog.Kind != FormBagKind.ExistingInstance)
-            return "";
-
-        return dialog.InstanceId ?? "";
-    }
-
-    private GeometryStore? OpenStore()
-    {
-        if (Window.GetWindow(this) is not MainWindow window)
-            return null;
-
-        var folder = window._openFolder;
-        if (folder.Length == 0)
-            return null;
-
-        return new GeometryStore(Path.Combine(folder, "project.sqlite"));
     }
 
     internal sealed class AdvancedRow : IComputedRow, INotifyPropertyChanged
@@ -592,6 +276,12 @@ public partial class AdvancedTree : UserControl
         private string _group = "";
 
         public event PropertyChangedEventHandler? PropertyChanged;
+
+        public string OriginLabel { get; set; } = "";
+
+        public int OrderIndex { get; set; }
+
+        public string ValueType { get; set; } = "";
 
         public string Name
         {

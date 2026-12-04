@@ -115,17 +115,8 @@
                                         Click="ShowDefaultsTabClick" />
                 </RibbonGroup>
             </RibbonTab>
-            <RibbonTab x:Name="AdvancedRibbonTab"
-                       Header="Advanced"
-                       Visibility="Collapsed">
-                <RibbonGroup Header="Properties">
-                    <RibbonButton Label="Return"
-                                  Click="PropertiesReturnClick" />
-                </RibbonGroup>
-            </RibbonTab>
             <RibbonTab x:Name="FormBuilderRibbonTab"
-                       Header="Form builder"
-                       Visibility="Collapsed">
+                       Header="Form builder">
                 <RibbonGroup Header="Properties">
                     <RibbonButton Label="Return"
                                   Click="PropertiesReturnClick" />

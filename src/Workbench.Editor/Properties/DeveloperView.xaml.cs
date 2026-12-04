@@ -36,7 +36,7 @@ public partial class DeveloperView : UserControl
             rows.Add(row);
         }
 
-        DeveloperGrid.Compute(rows);
+        DeveloperGrid.Compute(ComputeTarget.Empty, rows);
         DeveloperGrid.ItemsSource = rows;
     }
 
@@ -91,7 +91,7 @@ public partial class DeveloperView : UserControl
         {
             Assign(row, column, origin);
             DeveloperGrid.UpdateDataRow(rowIndex);
-            DeveloperGrid.Compute();
+            DeveloperGrid.Compute(ComputeTarget.Empty);
             return;
         }
 
@@ -130,7 +130,7 @@ public partial class DeveloperView : UserControl
         var stored = catalog.ReadDefaultProperty(record.Group, record.Label);
         if (stored is null)
         {
-            DeveloperGrid.Compute();
+            DeveloperGrid.Compute(ComputeTarget.Empty);
             return;
         }
 
@@ -141,7 +141,7 @@ public partial class DeveloperView : UserControl
         }
 
         ApplyStored(row, stored);
-        DeveloperGrid.Compute();
+        DeveloperGrid.Compute(ComputeTarget.Empty);
         DeveloperGrid.UpdateDataRow(rowIndex);
     }
 
@@ -190,7 +190,7 @@ public partial class DeveloperView : UserControl
     {
         Assign(row, column, origin);
         DeveloperGrid.UpdateDataRow(rowIndex);
-        DeveloperGrid.Compute();
+        DeveloperGrid.Compute(ComputeTarget.Empty);
         var owner = Window.GetWindow(this);
         if (owner is null)
             MessageBox.Show(message, "Developer", MessageBoxButton.OK, MessageBoxImage.Warning);

@@ -212,12 +212,7 @@ public partial class MainWindow
             refusal = error.Message;
         }
 
-        var open = FormOpen.NewInstance;
-        if (kind == FormBagKind.DefaultTool)
-            open = FormOpen.DefaultTool;
-        else if (kind == FormBagKind.CustomTool)
-            open = FormOpen.CustomTool;
-
+        _ = kind;
         var instance = new GeometryInstance
         {
             Id = Guid.NewGuid().ToString("D"),
@@ -227,50 +222,14 @@ public partial class MainWindow
             Type = AppCatalog.CanonicalType(tool.Kind)
         };
 
-        var path = Path.Combine(folder, "project.sqlite");
-        GeometryStore store;
-        try
-        {
-            store = new GeometryStore(path);
-            store.WriteInstance(instance, tool.Name ?? "", "", new AppCatalog());
-        }
-        catch (Exception error) when (error is InvalidOperationException
-            or IOException
-            or ArgumentException
-            or DbException)
-        {
-            return null;
-        }
-
-        var accepted = false;
-        try
-        {
-            accepted = FormOpener.Show(
-                this,
-                open,
-                FormOrder(keys),
-                values,
-                refusal,
-                instance,
-                toolId: tool.Id);
-        }
-        finally
-        {
-            if (!accepted)
-            {
-                try
-                {
-                    store.DeleteInstance(instance.Id);
-                }
-                catch (Exception error) when (error is InvalidOperationException
-                    or IOException
-                    or ArgumentException
-                    or DbException)
-                {
-                }
-            }
-        }
-
+        var accepted = FormOpener.Show(
+            this,
+            FormOpen.NewInstance,
+            FormOrder(keys),
+            values,
+            refusal,
+            instance,
+            toolId: tool.Id);
         return accepted ? instance : null;
     }
 }
