@@ -30,7 +30,8 @@ public static partial class Ingest
         string pagesDirectory,
         RasterInbox inbox,
         List<string> createdTiffs,
-        Action<RasterPage>? progress)
+        Action<RasterPage>? progress,
+        Action<string>? log)
     {
         var rows = new List<PageRow>();
         var waiting = new Queue<PendingPage>();
@@ -151,7 +152,15 @@ public static partial class Ingest
         }
         finally
         {
-            StopRemaining(live, progress);
+            var disposal = Stopwatch.StartNew();
+            try
+            {
+                StopRemaining(live, progress);
+            }
+            finally
+            {
+                LogIngestTiming("StopRemaining", disposal.ElapsedMilliseconds, log);
+            }
         }
 
         if (inbox.Failure is not null)

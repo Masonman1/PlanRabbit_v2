@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using Dapper;
 using Microsoft.Data.Sqlite;
 
@@ -5,8 +6,9 @@ namespace Workbench.Data;
 
 public static partial class Ingest
 {
-    private static void InsertPages(string jobPath, List<PageRow> rows)
+    private static void InsertPages(string jobPath, List<PageRow> rows, Action<string>? log)
     {
+        var elapsed = Stopwatch.StartNew();
         try
         {
             using var connection = JobSqlite.Open(jobPath, SqliteOpenMode.ReadWriteCreate);
@@ -58,6 +60,10 @@ public static partial class Ingest
 
             RemoveRawPalettes(sidecars);
             throw;
+        }
+        finally
+        {
+            LogIngestTiming("InsertPages", elapsed.ElapsedMilliseconds, log);
         }
     }
 

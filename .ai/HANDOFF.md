@@ -1,7 +1,7 @@
-Success: Missing store folders warn once and do not block New Job or Open Job.
-Files: .ai/HANDOFF.md, .ai/STATUS.md, SCHEMA.md, files.json, src/Workbench.Data/AppCatalog.Open.cs, src/Workbench.Data/AppStore.Missing.cs, src/Workbench.Data/JobNumber.Next.cs, src/Workbench.Data/JobStore.Open.Core.cs, src/Workbench.Data/JobStore.Restore.cs, src/Workbench.Editor/App.xaml.cs, src/Workbench.Editor/Job/MissingStore.xaml, src/Workbench.Editor/Job/MissingStore.xaml.cs, src/Workbench.Editor/Job/NewJob.xaml, src/Workbench.Editor/Job/NewJob.xaml.cs, src/Workbench.Editor/Job/OpenJob.xaml.cs
+Success: Temporary ingest timing logs measure the pause after the last page raster and before palette sidecars.
+Files: .ai/HANDOFF.md, .ai/STATUS.md, files.json, src/Workbench.Data/Ingest.BlankPage.cs, src/Workbench.Data/Ingest.Import.cs, src/Workbench.Data/Ingest.TimingLog.cs, src/Workbench.Data/Ingest.WriteParallel.cs, src/Workbench.Data/Ingest.WriteTiff.Insert.cs, src/Workbench.Data/Ingest.WriteTiff.Walk.cs, src/Workbench.Editor/Job/IngestProgress.xaml.cs
 Deviation: none
 Notes for next session:
-- FolderMissing is the only store-folder check. Catalog open does not create a store folder.
-- The default Jobs row cannot be relocated or removed. Other missing rows can. Neither action copies jobs.
-- files.json still says the default store is created on catalog open. SCHEMA.md is the contract.
+- LogIngestTiming is the only timing writer. Lines start with ingest-timing.
+- StopRemaining is timed in WriteParallel before it returns. The sidecar gap starts at that return and stops when the palette sidecar phase text is emitted. InsertPages is inside that gap.
+- View log appends those lines after the page rows. They are not page rows. A blank page passes a null log, so that InsertPages call is Debug only.

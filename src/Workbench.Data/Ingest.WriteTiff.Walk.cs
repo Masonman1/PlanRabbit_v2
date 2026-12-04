@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using Dapper;
 using Microsoft.Data.Sqlite;
 using UglyToad.PdfPig;
@@ -10,7 +11,8 @@ public static partial class Ingest
         string jobPath,
         List<string> createdTiffs,
         Action<string>? onPage,
-        Action<Action<CopiedPlan>> feedPlans)
+        Action<Action<CopiedPlan>> feedPlans,
+        Action<string>? log)
     {
         var pagesDirectory = Path.Combine(jobPath, "pages");
         using var inbox = new RasterInbox();
@@ -39,13 +41,19 @@ public static partial class Ingest
                 pagesDirectory,
                 inbox,
                 createdTiffs,
-                RasterProgress);
+                RasterProgress,
+                log);
+            var untilSidecars = Stopwatch.StartNew();
             if (rows.Count == 0)
                 return;
 
-            InsertPages(jobPath, rows);
+            InsertPages(jobPath, rows, log);
             stored = rows;
             onPage?.Invoke("writing palette sidecars");
+            LogIngestTiming(
+                "WriteParallel return to palette sidecars",
+                untilSidecars.ElapsedMilliseconds,
+                log);
             WriteRawPalettes(createdTiffs);
         }
         catch

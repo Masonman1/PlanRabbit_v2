@@ -1,21 +1,21 @@
 {
   "summary": {
-    "generated": "2026-12-04T02:15:57Z",
-    "totalFiles": 321,
-    "totalLines": 42394,
+    "generated": "2026-12-04T03:19:28Z",
+    "totalFiles": 322,
+    "totalLines": 42454,
     "concernsOver1": [],
     "largeFiles": [
       "src/Workbench.Editor/Properties/FormFields.Chrome.cs (977)",
       "src/Workbench.Editor/Properties/FormulaMath.cs (969)",
       "src/Workbench.Editor/Tree/SlotTreeView.Drag.cs (742)",
       "src/Workbench.Editor/Properties/PropertyGrid.cs (687)",
-      "src/Workbench.Data/Ingest.WriteParallel.cs (670)"
+      "src/Workbench.Data/Ingest.WriteParallel.cs (679)"
     ],
     "partialGroups": {
       "": 115,
       "AppCatalog": 12,
       "GeometryStore": 13,
-      "Ingest": 13,
+      "Ingest": 14,
       "JobStore": 10,
       "MainWindow": 49,
       "MainWindow;SheetView": 2,
@@ -307,7 +307,7 @@
     {
       "path": "src/Workbench.Data/Ingest.BlankPage.cs",
       "lines": 113,
-      "size": 3942,
+      "size": 3948,
       "owns": "Blank page",
       "job": "",
       "concerns": 1,
@@ -324,8 +324,8 @@
     },
     {
       "path": "src/Workbench.Data/Ingest.Import.cs",
-      "lines": 34,
-      "size": 989,
+      "lines": 35,
+      "size": 1038,
       "owns": "Import",
       "job": "",
       "concerns": 1,
@@ -377,9 +377,18 @@
       "partial": "Ingest"
     },
     {
+      "path": "src/Workbench.Data/Ingest.TimingLog.cs",
+      "lines": 19,
+      "size": 581,
+      "owns": "Temporary ingest timing",
+      "job": "",
+      "concerns": 1,
+      "partial": "Ingest"
+    },
+    {
       "path": "src/Workbench.Data/Ingest.WriteParallel.cs",
-      "lines": 670,
-      "size": 20080,
+      "lines": 679,
+      "size": 20339,
       "owns": "Parallel page raster",
       "job": "",
       "concerns": 1,
@@ -387,8 +396,8 @@
     },
     {
       "path": "src/Workbench.Data/Ingest.WriteTiff.Insert.cs",
-      "lines": 75,
-      "size": 2529,
+      "lines": 81,
+      "size": 2734,
       "owns": "InsertPages",
       "job": "",
       "concerns": 1,
@@ -414,8 +423,8 @@
     },
     {
       "path": "src/Workbench.Data/Ingest.WriteTiff.Walk.cs",
-      "lines": 121,
-      "size": 3635,
+      "lines": 129,
+      "size": 3932,
       "owns": "Write TIFF pages",
       "job": "",
       "concerns": 1,
@@ -1008,8 +1017,8 @@
     },
     {
       "path": "src/Workbench.Editor/Job/IngestProgress.xaml.cs",
-      "lines": 310,
-      "size": 7614,
+      "lines": 327,
+      "size": 7975,
       "owns": "Ingest progress",
       "job": "",
       "concerns": 1,

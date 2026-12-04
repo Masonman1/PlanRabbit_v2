@@ -47,6 +47,8 @@ public partial class IngestProgress : Window
 
     private readonly Stopwatch _elapsed = new();
 
+    private readonly List<string> _timings = new();
+
     private IngestOutcome? _outcome;
 
     public IngestProgress(string folder, IReadOnlyList<string> pdfs)
@@ -82,7 +84,7 @@ public partial class IngestProgress : Window
         {
             try
             {
-                Ingest.Import(_folder, _pdfs, ShowPhase);
+                Ingest.Import(_folder, _pdfs, ShowPhase, NoteTiming);
             }
             catch (Exception ex)
             {
@@ -102,6 +104,12 @@ public partial class IngestProgress : Window
         {
             Ingest.RasterProgress = null;
         }
+    }
+
+    private void NoteTiming(string line)
+    {
+        lock (_timings)
+            _timings.Add(line);
     }
 
     private void ShowPhase(string text)
@@ -256,6 +264,15 @@ public partial class IngestProgress : Window
         {
             text.Append(CompleteText());
             text.Append('\n');
+        }
+
+        lock (_timings)
+        {
+            foreach (var line in _timings)
+            {
+                text.Append(line);
+                text.Append('\n');
+            }
         }
 
         return text.ToString();

@@ -1,4 +1,4 @@
-Last completed: Missing store folders warn once and do not block New Job or Open Job.
-Next allowed: wait for Jim
-Files: .ai/HANDOFF.md, .ai/STATUS.md, SCHEMA.md, files.json, src/Workbench.Data/AppCatalog.Open.cs, src/Workbench.Data/AppStore.Missing.cs, src/Workbench.Data/JobNumber.Next.cs, src/Workbench.Data/JobStore.Open.Core.cs, src/Workbench.Data/JobStore.Restore.cs, src/Workbench.Editor/App.xaml.cs, src/Workbench.Editor/Job/MissingStore.xaml, src/Workbench.Editor/Job/MissingStore.xaml.cs, src/Workbench.Editor/Job/NewJob.xaml, src/Workbench.Editor/Job/NewJob.xaml.cs, src/Workbench.Editor/Job/OpenJob.xaml.cs
+Last completed: Temporary ingest timing logs measure the pause after the last page raster and before palette sidecars.
+Next allowed: Remove the temporary ingest timing logs after the pause numbers are recorded.
+Files: .ai/HANDOFF.md, .ai/STATUS.md, files.json, src/Workbench.Data/Ingest.BlankPage.cs, src/Workbench.Data/Ingest.Import.cs, src/Workbench.Data/Ingest.TimingLog.cs, src/Workbench.Data/Ingest.WriteParallel.cs, src/Workbench.Data/Ingest.WriteTiff.Insert.cs, src/Workbench.Data/Ingest.WriteTiff.Walk.cs, src/Workbench.Editor/Job/IngestProgress.xaml.cs
 Deviation: none

@@ -2,7 +2,7 @@ namespace Workbench.Data;
 
 public static partial class Ingest
 {
-    public static void Import(string jobPath, IReadOnlyList<string> sources, Action<string>? onPage = null)
+    public static void Import(string jobPath, IReadOnlyList<string> sources, Action<string>? onPage = null, Action<string>? log = null)
     {
         if (sources is null)
             throw new ArgumentNullException(nameof(sources));
@@ -22,7 +22,8 @@ public static partial class Ingest
                 jobPath,
                 createdTiffs,
                 onPage,
-                feed => CopyPdf(jobPath, sources, createdPlans, feed));
+                feed => CopyPdf(jobPath, sources, createdPlans, feed),
+                log);
         }
         catch
         {
