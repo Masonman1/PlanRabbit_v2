@@ -29,6 +29,10 @@ public partial class PropertiesDialog : Window
 
     private readonly InputView _input = new();
 
+    private readonly FormBuilderView _builder = new();
+
+    private FormSheet _sheet;
+
     private string _toolName = "";
 
     private bool _loaded;
@@ -51,7 +55,10 @@ public partial class PropertiesDialog : Window
         _instance = instance;
         _folder = folder ?? "";
         Rows = new ObservableCollection<AdvancedTree.AdvancedRow>();
+        _sheet = new FormSheet(Rows, "", "");
         Target = TargetFor(kind, instance, _toolId);
+        if (kind is FormBagKind.NewInstance or FormBagKind.ExistingInstance)
+            FormBuilderButton.Visibility = Visibility.Collapsed;
         if (owner.IsVisible)
         {
             Owner = owner;
@@ -65,6 +72,7 @@ public partial class PropertiesDialog : Window
         Host.Children.Add(_form);
         Host.Children.Add(_advanced);
         Host.Children.Add(_input);
+        Host.Children.Add(_builder);
         LoadRows();
         ShowForm(refusal);
     }
@@ -121,7 +129,8 @@ public partial class PropertiesDialog : Window
         _form.Visibility = Visibility.Collapsed;
         _input.Visibility = Visibility.Collapsed;
         _advanced.Visibility = Visibility.Visible;
-        _advanced.Show(Rows, Target);
+        _builder.Visibility = Visibility.Collapsed;
+        _advanced.Show(Rows, Target, ItemForm());
     }
 
     private void InputClick(object sender, RoutedEventArgs e)
@@ -129,8 +138,22 @@ public partial class PropertiesDialog : Window
         CommitViews();
         _form.Visibility = Visibility.Collapsed;
         _advanced.Visibility = Visibility.Collapsed;
+        _builder.Visibility = Visibility.Collapsed;
         _input.Visibility = Visibility.Visible;
         _input.Show(Rows, Target);
+    }
+
+    private void FormBuilderClick(object sender, RoutedEventArgs e)
+    {
+        if (_kind is FormBagKind.NewInstance or FormBagKind.ExistingInstance)
+            return;
+
+        CommitViews();
+        _form.Visibility = Visibility.Collapsed;
+        _advanced.Visibility = Visibility.Collapsed;
+        _input.Visibility = Visibility.Collapsed;
+        _builder.Visibility = Visibility.Visible;
+        _builder.Show(_sheet);
     }
 
     private void SaveClick(object sender, RoutedEventArgs e)
@@ -165,7 +188,18 @@ public partial class PropertiesDialog : Window
         _advanced.Visibility = Visibility.Collapsed;
         _input.Visibility = Visibility.Collapsed;
         _form.Visibility = Visibility.Visible;
-        _form.Show(Rows, Target, _kind, _quantity, _keys, refusal, () => _toolName, text => _toolName = text ?? "");
+        _builder.Visibility = Visibility.Collapsed;
+        _form.Show(
+            Rows,
+            Target,
+            _kind,
+            _quantity,
+            _keys,
+            refusal,
+            () => _toolName,
+            text => _toolName = text ?? "",
+            _sheet,
+            _toolId);
     }
 
     private void LoadRows()
@@ -225,6 +259,11 @@ public partial class PropertiesDialog : Window
                     name.Formula = catalog.ReadToolName(_toolId);
             }
 
+            var grid = catalog.ReadFormGrid(_toolId);
+            _sheet = new FormSheet(Rows, grid.Width, grid.Height);
+            foreach (var row in Rows)
+                row.PropertyChanged += FormChecked;
+
             Recompute();
             _loaded = true;
         }
@@ -267,7 +306,35 @@ public partial class PropertiesDialog : Window
                 IsDefault = _kind == FormBagKind.DefaultTool ? 1 : 0
             },
             _toolName,
-            Drafts());
+            Drafts(),
+            _sheet.GridWidth,
+            _sheet.GridHeight);
+    }
+
+    private bool ItemForm()
+    {
+        return _kind is FormBagKind.DefaultTool or FormBagKind.CustomTool;
+    }
+
+    private void FormChecked(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
+    {
+        if (!ItemForm() || e.PropertyName != nameof(AdvancedTree.AdvancedRow.OnForm))
+            return;
+
+        if (sender is not AdvancedTree.AdvancedRow row || !row.OnForm)
+            return;
+
+        var next = 0;
+        foreach (var item in Rows)
+        {
+            if (ReferenceEquals(item, row) || !item.OnForm)
+                continue;
+
+            if (item.FormOrder >= next)
+                next = item.FormOrder + 1;
+        }
+
+        row.FormOrder = next;
     }
 
     private List<PropertyRecord> Records()
@@ -351,6 +418,14 @@ public partial class PropertiesDialog : Window
             Lightbulb = record.Input.ToString(CultureInfo.InvariantCulture),
             AdvancedGroup = record.AdvancedGroup ?? "",
             OrderIndex = record.OrderIndex,
+            FormOrder = record.FormOrder,
+            OnForm = record.OnForm != 0,
+            FormWidth = record.FormWidth ?? "",
+            FormHeight = record.FormHeight ?? "",
+            FormX = record.FormX ?? "",
+            FormY = record.FormY ?? "",
+            FormLabelGap = record.FormLabelGap ?? "",
+            FormLeadingGap = record.FormLeadingGap ?? "",
             ValueType = record.ValueType ?? ""
         };
     }
@@ -370,6 +445,14 @@ public partial class PropertiesDialog : Window
             Input = input,
             AdvancedGroup = row.AdvancedGroup ?? "",
             OrderIndex = row.OrderIndex,
+            FormOrder = row.FormOrder,
+            OnForm = row.OnForm ? 1 : 0,
+            FormWidth = row.FormWidth ?? "",
+            FormHeight = row.FormHeight ?? "",
+            FormX = row.FormX ?? "",
+            FormY = row.FormY ?? "",
+            FormLabelGap = row.FormLabelGap ?? "",
+            FormLeadingGap = row.FormLeadingGap ?? "",
             ValueType = row.ValueType ?? ""
         };
     }

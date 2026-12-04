@@ -115,13 +115,6 @@
                                         Click="ShowDefaultsTabClick" />
                 </RibbonGroup>
             </RibbonTab>
-            <RibbonTab x:Name="FormBuilderRibbonTab"
-                       Header="Form builder">
-                <RibbonGroup Header="Properties">
-                    <RibbonButton Label="Return"
-                                  Click="PropertiesReturnClick" />
-                </RibbonGroup>
-            </RibbonTab>
             <RibbonTab x:Name="DeveloperRibbonTab"
                        Header="Developer">
                 <RibbonGroup Header="Properties">

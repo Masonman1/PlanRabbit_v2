@@ -24,17 +24,36 @@ public partial class AdvancedTree : UserControl
         AdvancedGrid.SelectionController?.CurrentCellManager?.EndEdit(true);
     }
 
-    internal void Show(ObservableCollection<AdvancedRow> rows, ComputeTarget target)
+    internal void Show(ObservableCollection<AdvancedRow> rows, ComputeTarget target, bool itemForm)
     {
+        if (!itemForm)
+            DropOnFormColumn();
+
         _target = target;
         AdvancedGrid.ItemsSource = rows;
         AdvancedGrid.Compute(target, rows);
+    }
+
+    private void DropOnFormColumn()
+    {
+        GridColumn? column = null;
+        foreach (var item in AdvancedGrid.Columns)
+        {
+            if (item.MappingName == "OnForm")
+                column = item;
+        }
+
+        if (column is not null)
+            AdvancedGrid.Columns.Remove(column);
     }
 
     private void CellBegin(object sender, CurrentCellBeginEditEventArgs e)
     {
         var row = AdvancedGrid.GetRecordAtRowIndex(e.RowColumnIndex.RowIndex) as AdvancedRow;
         var column = e.Column?.MappingName ?? "";
+        if (column == "OnForm")
+            return;
+
         AdvancedGrid.Session.Clear();
         if (row is null || column == "Result" || Primitive(row.Name) || StoredColumn(column).Length == 0)
         {
@@ -281,7 +300,36 @@ public partial class AdvancedTree : UserControl
 
         public int OrderIndex { get; set; }
 
+        public int FormOrder { get; set; }
+
+        public string FormWidth { get; set; } = "";
+
+        public string FormHeight { get; set; } = "";
+
+        public string FormX { get; set; } = "";
+
+        public string FormY { get; set; } = "";
+
+        public string FormLabelGap { get; set; } = "";
+
+        public string FormLeadingGap { get; set; } = "";
+
         public string ValueType { get; set; } = "";
+
+        private bool _onForm;
+
+        public bool OnForm
+        {
+            get => _onForm;
+            set
+            {
+                if (_onForm == value)
+                    return;
+
+                _onForm = value;
+                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(OnForm)));
+            }
+        }
 
         public string Name
         {

@@ -25,6 +25,11 @@
                     Width="88"
                     Margin="4,0"
                     Click="InputClick" />
+            <Button x:Name="FormBuilderButton"
+                    Content="Form Builder"
+                    Width="112"
+                    Margin="4,0"
+                    Click="FormBuilderClick" />
             <Button x:Name="SaveButton"
                     Content="Save"
                     Width="88"

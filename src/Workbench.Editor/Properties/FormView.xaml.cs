@@ -27,6 +27,10 @@ public partial class FormView : UserControl
 
     private Func<string>? _readToolName;
 
+    private FormSheet? _sheet;
+
+    private string _toolId = "";
+
     private bool _applying;
 
     public FormView()
@@ -42,7 +46,9 @@ public partial class FormView : UserControl
         IReadOnlyList<PropertyKey> keys,
         string refusal,
         Func<string> readToolName,
-        Action<string> writeToolName)
+        Action<string> writeToolName,
+        FormSheet sheet,
+        string toolId)
     {
         _rows = rows;
         _target = target;
@@ -51,6 +57,8 @@ public partial class FormView : UserControl
         _keys = keys ?? Array.Empty<PropertyKey>();
         _readToolName = readToolName;
         _toolName = writeToolName;
+        _sheet = sheet;
+        _toolId = toolId ?? "";
         if (rows.Count == 0)
             Refusal.Text = refusal.Length == 0 ? "Property is missing." : refusal;
         else
@@ -67,34 +75,85 @@ public partial class FormView : UserControl
         foreach (var editor in _editors.Values)
             Detach(editor);
 
+        var sheet = Projection();
         var slots = new List<FormFields.FieldSlot>();
-        if (_rows is not null)
+        foreach (var row in sheet.Checked())
         {
-            foreach (var row in _rows)
-            {
-                var label = row.Name ?? "";
-                if (label.Length == 0)
-                    continue;
+            var label = row.Name ?? "";
+            if (label.Length == 0)
+                continue;
 
-                var key = Field(label, TypeOf(label, row.ValueType));
-                slots.Add(new FormFields.FieldSlot(label, CaptionFor(key), EditorFor(key)));
-            }
+            var key = Field(label, TypeOf(label, row.ValueType));
+            slots.Add(new FormFields.FieldSlot(label, CaptionFor(key), EditorFor(key)));
         }
 
-        if (_kind is FormBagKind.NewInstance or FormBagKind.ExistingInstance)
+        FormFields.Place(Fields, slots, sheet);
+        FormFields.ApplyExtent(this, sheet);
+    }
+
+    private FormSheet Projection()
+    {
+        if (_kind is FormBagKind.DefaultTool or FormBagKind.CustomTool)
+            return _sheet ?? new FormSheet(_rows ?? new ObservableCollection<AdvancedTree.AdvancedRow>(), "", "");
+
+        var layout = new List<AdvancedTree.AdvancedRow>();
+        var width = "";
+        var height = "";
+        try
         {
-            foreach (var label in new[] { "!LinearTotal", "!PointCount", "!SegmentCount" })
+            var catalog = new AppCatalog();
+            foreach (var record in catalog.ReadToolProperties(_toolId))
             {
-                if (Find(label) is not null)
+                var label = record.Label ?? "";
+                if (record.OnForm == 0 || label.Length == 0 || Find(label) is null)
                     continue;
 
-                var key = Field(label, "Number");
-                slots.Add(new FormFields.FieldSlot(label, CaptionFor(key), EditorFor(key)));
+                layout.Add(LayoutRow(record));
             }
+
+            var grid = catalog.ReadFormGrid(_toolId);
+            width = grid.Width;
+            height = grid.Height;
+        }
+        catch (Exception error) when (error is InvalidOperationException
+            or System.IO.IOException
+            or ArgumentException
+            or System.Data.Common.DbException)
+        {
         }
 
-        FormFields.Place(Fields, slots);
-        FormFields.ApplyExtent(this);
+        foreach (var label in new[] { "!LinearTotal", "!PointCount", "!SegmentCount" })
+        {
+            if (Find(label) is not null)
+                continue;
+
+            layout.Add(new AdvancedTree.AdvancedRow
+            {
+                Name = label,
+                OnForm = true,
+                ValueType = "Number"
+            });
+        }
+
+        return new FormSheet(layout, width, height);
+    }
+
+    private static AdvancedTree.AdvancedRow LayoutRow(PropertyRecord record)
+    {
+        return new AdvancedTree.AdvancedRow
+        {
+            Name = record.Label ?? "",
+            OnForm = true,
+            FormOrder = record.FormOrder,
+            OrderIndex = record.OrderIndex,
+            ValueType = record.ValueType ?? "",
+            FormWidth = record.FormWidth ?? "",
+            FormHeight = record.FormHeight ?? "",
+            FormX = record.FormX ?? "",
+            FormY = record.FormY ?? "",
+            FormLabelGap = record.FormLabelGap ?? "",
+            FormLeadingGap = record.FormLeadingGap ?? ""
+        };
     }
 
     private static void Detach(FrameworkElement element)

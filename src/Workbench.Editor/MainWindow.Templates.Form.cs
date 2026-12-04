@@ -147,7 +147,7 @@ public partial class MainWindow
             refusal = error.Message;
         }
 
-        return FormOpener.Show(this, open, FormOrder(keys), values, refusal, toolId: tool.Id);
+        return FormOpener.Show(this, open, keys, values, refusal, toolId: tool.Id);
     }
 
     private void RenameCustomToolRows(string id, string name)

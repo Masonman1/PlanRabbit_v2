@@ -37,10 +37,12 @@ public partial class AppCatalog
                 """
                 INSERT INTO DefaultProperty (
                     "Group", Label, ValueType, Unit, Formula, Input,
-                    InputCondition, Units, OrderIndex, FormPlacement, Locked, AdvancedGroup, InputUnits)
+                    InputCondition, Units, OrderIndex, FormPlacement, Locked, AdvancedGroup, InputUnits,
+                    OnForm, FormOrder, FormWidth, FormHeight, FormX, FormY, FormLabelGap, FormLeadingGap)
                 VALUES (
                     @Group, @Label, @ValueType, '', @Formula, @Input,
-                    '', @Units, @OrderIndex, '', @Locked, @AdvancedGroup, '')
+                    '', @Units, @OrderIndex, '', @Locked, @AdvancedGroup, '',
+                    @OnForm, @FormOrder, '', '', '', '', '', '')
                 """,
                 new
                 {
@@ -52,7 +54,9 @@ public partial class AppCatalog
                     Units = row.Units ?? "",
                     OrderIndex = row.OrderIndex,
                     Locked = row.Locked ? 1 : 0,
-                    AdvancedGroup = row.AdvancedGroup ?? ""
+                    AdvancedGroup = row.AdvancedGroup ?? "",
+                    OnForm = SeedOnForm(row.Label),
+                    FormOrder = SeedFormOrder(row.Label)
                 },
                 transaction);
         }
@@ -79,6 +83,30 @@ public partial class AppCatalog
         }
 
         return null;
+    }
+
+    private static int SeedOnForm(string? label)
+    {
+        if (string.Equals(label, "Name", StringComparison.Ordinal)
+            || string.Equals(label, "Color", StringComparison.Ordinal)
+            || string.Equals(label, "Takeoff", StringComparison.Ordinal))
+            return 1;
+
+        return 0;
+    }
+
+    private static int SeedFormOrder(string? label)
+    {
+        if (string.Equals(label, "Name", StringComparison.Ordinal))
+            return 0;
+
+        if (string.Equals(label, "Color", StringComparison.Ordinal))
+            return 1;
+
+        if (string.Equals(label, "Takeoff", StringComparison.Ordinal))
+            return 2;
+
+        return 0;
     }
 
     private static List<PropertyRecord> ReadDefaultCsv(string path)

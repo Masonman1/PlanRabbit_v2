@@ -24,10 +24,6 @@ internal static partial class FormFields
 
     private static bool _insetReady;
 
-    private static readonly Dictionary<string, double> Widths = new(StringComparer.Ordinal);
-
-    private static readonly Dictionary<string, double> Heights = new(StringComparer.Ordinal);
-
     private static readonly HashSet<string> Memos = new(StringComparer.Ordinal);
 
     private static readonly Dictionary<FrameworkElement, ChromeRequest> Chrome = new();
@@ -40,26 +36,10 @@ internal static partial class FormFields
             Memos.Add(key);
     }
 
-    internal static void SetWidth(string key, double width)
+    internal static void ApplyExtent(FrameworkElement element, FormSheet sheet)
     {
-        if (string.IsNullOrEmpty(key))
-            return;
-
-        Widths[key] = Snap(width);
-    }
-
-    internal static void SetHeight(string key, double height)
-    {
-        if (string.IsNullOrEmpty(key))
-            return;
-
-        Heights[key] = Snap(height);
-    }
-
-    internal static void ApplyExtent(FrameworkElement element)
-    {
-        element.Width = ExtentWidth();
-        element.Height = ExtentHeight();
+        element.Width = sheet.ExtentWidth();
+        element.Height = sheet.ExtentHeight();
     }
 
     internal static void ApplyPadding(FrameworkElement element)
@@ -82,8 +62,8 @@ internal static partial class FormFields
         var content = new Grid { Margin = ContentMargin };
         var window = new Window
         {
-            Width = DefaultExtentWidth,
-            Height = DefaultExtentHeight,
+            Width = FormSheet.DefaultWidth,
+            Height = FormSheet.DefaultHeight,
             ResizeMode = ResizeMode.NoResize,
             Opacity = 0,
             ShowInTaskbar = false,
@@ -127,40 +107,38 @@ internal static partial class FormFields
         public int Bottom;
     }
 
-    internal static double CurrentGap(FrameworkElement caption, string key)
+    internal static double CurrentGap(FrameworkElement caption, string key, FormSheet sheet)
     {
-        EnsureGap();
-        if (!string.IsNullOrEmpty(key) && Gaps.TryGetValue(key, out var stored))
+        if (sheet.TryGap(key, out var stored))
             return stored;
 
         var text = LabelBody(caption);
         return Math.Max(0, Math.Max(LabelWidth, text) - text);
     }
 
-    internal static double LabelSpan(FrameworkElement caption, string key)
+    internal static double LabelSpan(FrameworkElement caption, string key, FormSheet sheet)
     {
-        return LabelBody(caption) + CurrentGap(caption, key);
+        return LabelBody(caption) + CurrentGap(caption, key, sheet);
     }
 
-    internal static double CurrentLeading(string key)
+    internal static double CurrentLeading(string key, FormSheet sheet)
     {
-        EnsureLeading();
-        if (!string.IsNullOrEmpty(key) && Leading.TryGetValue(key, out var stored))
+        if (sheet.TryLeading(key, out var stored))
             return stored;
 
         return 0;
     }
 
-    internal static void ApplyPlace(FrameworkElement caption, FrameworkElement editor, string key)
+    internal static void ApplyPlace(FrameworkElement caption, FrameworkElement editor, string key, FormSheet sheet)
     {
         var x = 0d;
         var y = 0d;
         if (!string.IsNullOrEmpty(key))
-            TryPosition(key, out x, out y);
+            sheet.TryPosition(key, out x, out y);
 
-        var lead = CurrentLeading(key);
+        var lead = CurrentLeading(key, sheet);
         var body = LabelBody(caption);
-        var span = body + CurrentGap(caption, key);
+        var span = body + CurrentGap(caption, key, sheet);
         caption.Width = body;
         caption.HorizontalAlignment = HorizontalAlignment.Left;
         caption.VerticalAlignment = VerticalAlignment.Top;
@@ -176,28 +154,33 @@ internal static partial class FormFields
         Grid.SetColumn(editor, 0);
         Grid.SetColumnSpan(caption, 1);
         Grid.SetColumnSpan(editor, 1);
-        ApplySize(editor, key);
-        EnsureChrome(caption, editor, key);
+        ApplySize(editor, key, sheet);
+        EnsureChrome(caption, editor, key, sheet);
     }
 
     internal static void ApplySize(FrameworkElement control, string key)
     {
+        ApplySize(control, key, new FormSheet(new List<AdvancedTree.AdvancedRow>(), "", ""));
+    }
+
+    internal static void ApplySize(FrameworkElement control, string key, FormSheet sheet)
+    {
         if (string.IsNullOrEmpty(key))
             return;
 
-        control.Width = WidthOf(key);
+        control.Width = WidthOf(key, sheet);
         control.HorizontalAlignment = HorizontalAlignment.Left;
         if (!Memos.Contains(key))
             return;
 
         control.MinHeight = 0;
-        control.Height = CurrentHeight(key);
+        control.Height = CurrentHeight(key, sheet);
         control.VerticalAlignment = VerticalAlignment.Top;
     }
 
-    internal static double CurrentHeight(string key)
+    internal static double CurrentHeight(string key, FormSheet sheet)
     {
-        if (!string.IsNullOrEmpty(key) && Heights.TryGetValue(key, out var height))
+        if (sheet.TryHeight(key, out var height))
             return height;
 
         return MemoHeight;
@@ -239,57 +222,56 @@ internal static partial class FormFields
         return Math.Round(value / Step, MidpointRounding.AwayFromZero) * Step;
     }
 
-    internal static void Place(Grid grid, IReadOnlyList<FieldSlot> fields)
+    internal static void Place(Grid grid, IReadOnlyList<FieldSlot> fields, FormSheet sheet)
     {
         grid.RowDefinitions.Clear();
         grid.ColumnDefinitions.Clear();
-        EnsurePoint();
         foreach (var field in fields)
-            ApplySize(field.Editor, field.Key);
+            ApplySize(field.Editor, field.Key, sheet);
 
         var next = 0d;
         foreach (var field in fields)
         {
-            if (string.IsNullOrEmpty(field.Key) || !Points.ContainsKey(field.Key))
+            if (string.IsNullOrEmpty(field.Key) || !sheet.TryPosition(field.Key, out _, out var y))
                 continue;
 
-            next = Math.Max(next, Below(Points[field.Key].Y, MeasuredHeight(field)));
+            next = Math.Max(next, Below(y, MeasuredHeight(field, sheet)));
         }
 
         foreach (var field in fields)
         {
-            if (!string.IsNullOrEmpty(field.Key) && !Points.ContainsKey(field.Key))
+            if (!string.IsNullOrEmpty(field.Key) && !sheet.TryPosition(field.Key, out _, out _))
             {
-                SetPosition(field.Key, 0, next);
-                if (Points.TryGetValue(field.Key, out var assigned))
-                    next = Math.Max(next, Below(assigned.Y, MeasuredHeight(field)));
+                sheet.SetPosition(field.Key, 0, next);
+                if (sheet.TryPosition(field.Key, out _, out var assigned))
+                    next = Math.Max(next, Below(assigned, MeasuredHeight(field, sheet)));
             }
 
             Adopt(grid, field.Caption);
             Adopt(grid, field.Editor);
-            ApplyPlace(field.Caption, field.Editor, field.Key);
+            ApplyPlace(field.Caption, field.Editor, field.Key, sheet);
         }
     }
 
-    private static double WidthOf(string key)
+    private static double WidthOf(string key, FormSheet sheet)
     {
-        if (!string.IsNullOrEmpty(key) && Widths.TryGetValue(key, out var width))
+        if (sheet.TryWidth(key, out var width))
             return width;
 
-        var room = ExtentWidth() - LabelWidth;
+        var room = sheet.ExtentWidth() - LabelWidth;
         if (double.IsNaN(room) || double.IsInfinity(room) || room < Step)
             return Step;
 
         return Snap(room);
     }
 
-    private static double MeasuredHeight(FieldSlot field)
+    private static double MeasuredHeight(FieldSlot field, FormSheet sheet)
     {
-        var label = LabelSpan(field.Caption, field.Key);
+        var label = LabelSpan(field.Caption, field.Key, sheet);
         field.Caption.Measure(new Size(Math.Max(label, Step), double.PositiveInfinity));
         var editorWidth = field.Editor.Width;
         if (double.IsNaN(editorWidth) || double.IsInfinity(editorWidth) || editorWidth <= 0)
-            editorWidth = WidthOf(field.Key);
+            editorWidth = WidthOf(field.Key, sheet);
 
         field.Editor.Measure(new Size(Math.Max(editorWidth, Step), double.PositiveInfinity));
         return Math.Max(field.Caption.DesiredSize.Height, field.Editor.DesiredSize.Height);
@@ -304,7 +286,7 @@ internal static partial class FormFields
         return SnapUp(y + band + Step);
     }
 
-    private static double Clamp(double value, double extent)
+    internal static double Clamp(double value, double extent)
     {
         var limit = extent - Step;
         if (double.IsNaN(limit) || double.IsInfinity(limit) || limit <= 0)
@@ -381,21 +363,21 @@ internal static partial class FormFields
         return null;
     }
 
-    private static double CurrentWidth(string key)
+    private static double CurrentWidth(string key, FormSheet sheet)
     {
-        if (!string.IsNullOrEmpty(key) && Widths.TryGetValue(key, out var width))
+        if (sheet.TryWidth(key, out var width))
             return width;
 
-        return WidthOf(key);
+        return WidthOf(key, sheet);
     }
 
-    private static double DragHeight(string key, double origin, double delta)
+    private static double DragHeight(string key, double origin, double delta, FormSheet sheet)
     {
         var snapped = Snap(origin + delta);
-        if (!TryPosition(key, out _, out var top))
+        if (!sheet.TryPosition(key, out _, out var top))
             top = 0;
 
-        var limit = ExtentHeight() - top - Step;
+        var limit = sheet.ExtentHeight() - top - Step;
         if (double.IsNaN(limit) || double.IsInfinity(limit) || limit < Step)
             return Step;
 
@@ -409,13 +391,17 @@ internal static partial class FormFields
         return snapped;
     }
 
-    private static void EnsureChrome(FrameworkElement caption, FrameworkElement editor, string key)
+    private static void EnsureChrome(
+        FrameworkElement caption,
+        FrameworkElement editor,
+        string key,
+        FormSheet sheet)
     {
         if (BuilderOf(caption) is null)
             return;
 
-        RequestChrome(caption, caption, editor, key, false);
-        RequestChrome(editor, caption, editor, key, true);
+        RequestChrome(caption, caption, editor, key, false, sheet);
+        RequestChrome(editor, caption, editor, key, true, sheet);
     }
 
     private static void RequestChrome(
@@ -423,7 +409,8 @@ internal static partial class FormFields
         FrameworkElement caption,
         FrameworkElement editor,
         string key,
-        bool field)
+        bool field,
+        FormSheet sheet)
     {
         if (!Chrome.TryGetValue(adorned, out var request))
         {
@@ -435,6 +422,7 @@ internal static partial class FormFields
         request.Caption = caption;
         request.Editor = editor;
         request.Field = field;
+        request.Sheet = sheet;
         adorned.Loaded -= ChromeLoaded;
         adorned.Loaded += ChromeLoaded;
         adorned.Unloaded -= ChromeUnloaded;
@@ -521,28 +509,6 @@ internal static partial class FormFields
         return null;
     }
 
-    private static MainWindow? OpenShell(DependencyObject element)
-    {
-        var window = Window.GetWindow(element);
-        if (window is MainWindow main)
-            return main;
-
-        if (window?.Owner is MainWindow owner)
-            return owner;
-
-        return null;
-    }
-
-    private static void HoldWidth(DependencyObject element, string key, double width)
-    {
-        OpenShell(element)?.HoldFormWidth(key, width);
-    }
-
-    private static void HoldHeight(DependencyObject element, string key, double height)
-    {
-        OpenShell(element)?.HoldFormHeight(key, height);
-    }
-
     private static ControlTemplate HandleTemplate()
     {
         if (_handle is not null)
@@ -565,6 +531,8 @@ internal static partial class FormFields
         internal FrameworkElement Editor = null!;
 
         internal bool Field;
+
+        internal FormSheet Sheet = null!;
     }
 
     private sealed class HandleAdorner : Adorner
@@ -710,53 +678,51 @@ internal static partial class FormFields
 
         private void LeadingStarted(object sender, DragStartedEventArgs e)
         {
-            Begin(CurrentLeading(_request.Key));
+            Begin(CurrentLeading(_request.Key, _request.Sheet));
         }
 
         private void LeadingDelta(object sender, DragDeltaEventArgs e)
         {
-            SetLeading(_request.Key, _start + ShiftX());
-            ApplyPlace(_request.Caption, _request.Editor, _request.Key);
+            _request.Sheet.SetLeading(_request.Key, _start + ShiftX());
+            ApplyPlace(_request.Caption, _request.Editor, _request.Key, _request.Sheet);
             Follow();
         }
 
         private void GapStarted(object sender, DragStartedEventArgs e)
         {
-            Begin(CurrentGap(_request.Caption, _request.Key));
+            Begin(CurrentGap(_request.Caption, _request.Key, _request.Sheet));
         }
 
         private void GapDelta(object sender, DragDeltaEventArgs e)
         {
-            SetGap(_request.Key, _start + ShiftX());
-            ApplyPlace(_request.Caption, _request.Editor, _request.Key);
+            _request.Sheet.SetGap(_request.Key, _start + ShiftX());
+            ApplyPlace(_request.Caption, _request.Editor, _request.Key, _request.Sheet);
             Follow();
         }
 
         private void WidthStarted(object sender, DragStartedEventArgs e)
         {
-            Begin(CurrentWidth(_request.Key));
+            Begin(CurrentWidth(_request.Key, _request.Sheet));
         }
 
         private void WidthDelta(object sender, DragDeltaEventArgs e)
         {
             var width = Snap(_start + ShiftX());
-            SetWidth(_request.Key, width);
-            HoldWidth(AdornedElement, _request.Key, width);
-            ApplySize(_request.Editor, _request.Key);
+            _request.Sheet.SetWidth(_request.Key, width);
+            ApplySize(_request.Editor, _request.Key, _request.Sheet);
             Follow();
         }
 
         private void HeightStarted(object sender, DragStartedEventArgs e)
         {
-            Begin(CurrentHeight(_request.Key));
+            Begin(CurrentHeight(_request.Key, _request.Sheet));
         }
 
         private void HeightDelta(object sender, DragDeltaEventArgs e)
         {
-            var height = DragHeight(_request.Key, _start, ShiftY());
-            SetHeight(_request.Key, height);
-            HoldHeight(AdornedElement, _request.Key, height);
-            ApplySize(_request.Editor, _request.Key);
+            var height = DragHeight(_request.Key, _start, ShiftY(), _request.Sheet);
+            _request.Sheet.SetHeight(_request.Key, height);
+            ApplySize(_request.Editor, _request.Key, _request.Sheet);
             Follow();
         }
 

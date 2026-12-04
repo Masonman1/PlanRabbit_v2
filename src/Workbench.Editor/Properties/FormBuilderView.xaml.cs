@@ -9,13 +9,9 @@ namespace Workbench.Editor;
 
 public partial class FormBuilderView : UserControl
 {
-    private readonly List<FormRow> _rows = new();
-
-    private bool _filling;
+    private FormSheet? _sheet;
 
     private bool _sizing;
-
-    private bool _dragging;
 
     private FrameworkElement? _dragElement;
 
@@ -40,107 +36,18 @@ public partial class FormBuilderView : UserControl
         FormFields.ApplyPadding(Guide);
         Extent.Children.Add(ExtentGrip(true));
         Extent.Children.Add(ExtentGrip(false));
-        FormFields.ApplyExtent(Extent);
     }
 
-    public void Reload(IReadOnlyList<PropertyKey> keys)
+    internal void Show(FormSheet sheet)
     {
-        var incoming = new Dictionary<string, PropertyKey>(StringComparer.Ordinal);
-        foreach (var key in keys)
-        {
-            if (string.IsNullOrEmpty(key.Key))
-                continue;
-
-            incoming[key.Key] = key;
-        }
-
-        for (var index = _rows.Count - 1; index >= 0; index--)
-        {
-            if (!incoming.ContainsKey(_rows[index].Source.Key))
-                _rows.RemoveAt(index);
-        }
-
-        for (var index = 0; index < _rows.Count; index++)
-        {
-            if (incoming.TryGetValue(_rows[index].Source.Key, out var fresh))
-                _rows[index].Source = fresh;
-        }
-
-        foreach (var key in keys)
-        {
-            if (string.IsNullOrEmpty(key.Key))
-                continue;
-
-            if (_rows.Exists(row => string.Equals(row.Source.Key, key.Key, StringComparison.Ordinal)))
-                continue;
-
-            _rows.Add(new FormRow
-            {
-                Source = key,
-                OnForm = Marked(key.Key)
-            });
-        }
-
-        var selected = (PropertyList.SelectedItem as FormRow)?.Source.Key;
-        ApplyLayout(selected);
-    }
-
-    private void ApplyLayout(string? selected)
-    {
-        if (Window.GetWindow(this) is MainWindow window)
-        {
-            foreach (var row in _rows)
-            {
-                if (string.IsNullOrEmpty(row.Source.Key))
-                    continue;
-
-                row.OnForm = window.ShowsOnForm(row.Source.Key);
-            }
-
-            var order = window.FormLayoutOrder();
-            if (order.Count > 0)
-                Arrange(order);
-        }
-
+        _sheet = sheet;
+        var selected = (PropertyList.SelectedItem as AdvancedTree.AdvancedRow)?.Name;
         Bind(selected);
-    }
-
-    private void Arrange(IReadOnlyList<string> order)
-    {
-        var next = new List<FormRow>(_rows.Count);
-        var used = new bool[_rows.Count];
-        foreach (var name in order)
-        {
-            if (string.IsNullOrEmpty(name))
-                continue;
-
-            for (var index = 0; index < _rows.Count; index++)
-            {
-                if (used[index])
-                    continue;
-
-                if (!string.Equals(_rows[index].Source.Key, name, StringComparison.Ordinal))
-                    continue;
-
-                used[index] = true;
-                next.Add(_rows[index]);
-                break;
-            }
-        }
-
-        for (var index = 0; index < _rows.Count; index++)
-        {
-            if (!used[index])
-                next.Add(_rows[index]);
-        }
-
-        _rows.Clear();
-        _rows.AddRange(next);
     }
 
     private void DragDown(object sender, MouseButtonEventArgs e)
     {
-        if (e.OriginalSource is Thumb || sender is not FrameworkElement source)
+        if (_sheet is null || e.OriginalSource is Thumb || sender is not FrameworkElement source)
             return;
 
         var key = PositionKey(source.Tag);
@@ -150,10 +57,9 @@ public partial class FormBuilderView : UserControl
         _dragElement = source;
         _dragKey = key;
         _grab = e.GetPosition(Preview);
-        FormFields.TryPosition(key, out _originX, out _originY);
+        _sheet.TryPosition(key, out _originX, out _originY);
         _dragMoved = false;
-        _dragging = true;
-        if (source.Tag is FormRow row)
+        if (source.Tag is AdvancedTree.AdvancedRow row)
             PropertyList.SelectedItem = row;
 
         source.CaptureMouse();
@@ -162,8 +68,8 @@ public partial class FormBuilderView : UserControl
 
     private static string PositionKey(object? tag)
     {
-        if (tag is FormRow row)
-            return row.Source.Key;
+        if (tag is AdvancedTree.AdvancedRow row)
+            return row.Name ?? "";
 
         if (tag is string key)
             return key;
@@ -173,7 +79,7 @@ public partial class FormBuilderView : UserControl
 
     private void DragMove(object sender, MouseEventArgs e)
     {
-        if (_dragElement is null || sender is not FrameworkElement source || !source.IsMouseCaptured)
+        if (_sheet is null || _dragElement is null || sender is not FrameworkElement source || !source.IsMouseCaptured)
             return;
 
         if (string.IsNullOrEmpty(_dragKey))
@@ -190,13 +96,12 @@ public partial class FormBuilderView : UserControl
             _dragMoved = true;
         }
 
-        FormFields.SetPosition(_dragKey, _originX + dx, _originY + dy);
-        if (source.Tag is FormRow row)
+        _sheet.SetPosition(_dragKey, _originX + dx, _originY + dy);
+        if (source.Tag is AdvancedTree.AdvancedRow row)
             MoveChrome(row);
 
         Preview.UpdateLayout();
         source.CaptureMouse();
-        Remember();
     }
 
     private void DragUp(object sender, MouseButtonEventArgs e)
@@ -206,11 +111,10 @@ public partial class FormBuilderView : UserControl
 
         var key = _dragKey;
         var moved = _dragMoved;
-        var field = _dragElement?.Tag is FormRow;
+        var field = _dragElement?.Tag is AdvancedTree.AdvancedRow;
         _dragElement = null;
         _dragKey = null;
         _dragMoved = false;
-        _dragging = false;
         if (moved && field)
             Bind(key);
     }
@@ -227,14 +131,16 @@ public partial class FormBuilderView : UserControl
 
     internal void KeepLayout()
     {
-        Remember();
     }
 
     private void ExtentStarted(object sender, DragStartedEventArgs e)
     {
+        if (_sheet is null)
+            return;
+
         _sizing = true;
-        _extentWidth = FormFields.ExtentWidth();
-        _extentHeight = FormFields.ExtentHeight();
+        _extentWidth = _sheet.ExtentWidth();
+        _extentHeight = _sheet.ExtentHeight();
     }
 
     private void ExtentWidthDelta(object sender, DragDeltaEventArgs e)
@@ -251,8 +157,11 @@ public partial class FormBuilderView : UserControl
 
     private void CommitExtent()
     {
-        FormFields.SetExtent(_extentWidth, _extentHeight);
-        FormFields.ApplyExtent(Extent);
+        if (_sheet is null)
+            return;
+
+        _sheet.SetExtent(_extentWidth, _extentHeight);
+        FormFields.ApplyExtent(Extent, _sheet);
     }
 
     private void SizeCompleted(object sender, DragCompletedEventArgs e)
@@ -261,30 +170,19 @@ public partial class FormBuilderView : UserControl
         ShowPreview();
     }
 
-    private void OnFormClick(object sender, RoutedEventArgs e)
-    {
-        if (_filling)
-            return;
-
-        if (sender is CheckBox box && box.DataContext is FormRow row)
-        {
-            row.OnForm = box.IsChecked == true;
-            PropertyList.SelectedItem = row;
-        }
-
-        Publish();
-    }
-
     private void Bind(string? selected)
     {
-        _filling = true;
+        if (_sheet is null)
+            return;
+
+        var rows = _sheet.Checked();
         PropertyList.ItemsSource = null;
-        PropertyList.ItemsSource = _rows;
+        PropertyList.ItemsSource = rows;
         if (!string.IsNullOrEmpty(selected))
         {
-            for (var index = 0; index < _rows.Count; index++)
+            for (var index = 0; index < rows.Count; index++)
             {
-                if (!string.Equals(_rows[index].Source.Key, selected, StringComparison.Ordinal))
+                if (!string.Equals(rows[index].Name, selected, StringComparison.Ordinal))
                     continue;
 
                 PropertyList.SelectedIndex = index;
@@ -292,58 +190,26 @@ public partial class FormBuilderView : UserControl
             }
         }
 
-        _filling = false;
-        Publish();
-    }
-
-    private bool Marked(string key)
-    {
-        if (Window.GetWindow(this) is MainWindow window)
-            return window.ShowsOnForm(key);
-
-        return MainWindow.IsScaffoldKey(key);
-    }
-
-    private void Publish()
-    {
-        if (!_sizing && !_dragging)
+        if (!_sizing)
             ShowPreview();
-
-        Remember();
-    }
-
-    private void Remember()
-    {
-        if (_rows.Count == 0 || Window.GetWindow(this) is not MainWindow window)
-            return;
-
-        var order = new List<string>();
-        var shown = new List<string>();
-        foreach (var row in _rows)
-        {
-            if (string.IsNullOrEmpty(row.Source.Key))
-                continue;
-
-            order.Add(row.Source.Key);
-            if (row.OnForm)
-                shown.Add(row.Source.Key);
-        }
-
-        window.RememberFormLayout(order, shown);
     }
 
     private void ShowPreview()
     {
+        if (_sheet is null)
+            return;
+
         Preview.Children.Clear();
         var slots = new List<FormFields.FieldSlot>();
-        foreach (var item in _rows)
+        foreach (var item in _sheet.Checked())
         {
-            if (!item.OnForm || string.IsNullOrEmpty(item.Source.Key))
+            if (string.IsNullOrEmpty(item.Name))
                 continue;
 
+            var key = Field(item);
             var caption = new TextBlock
             {
-                Text = item.Label,
+                Text = item.Name,
                 VerticalAlignment = VerticalAlignment.Center,
                 HorizontalAlignment = HorizontalAlignment.Left
             };
@@ -358,7 +224,7 @@ public partial class FormBuilderView : UserControl
             label.MouseMove += DragMove;
             label.MouseLeftButtonUp += DragUp;
 
-            var editor = FormFields.Create(item.Source, "");
+            var editor = FormFields.Create(key, "");
             editor.IsHitTestVisible = false;
             editor.ClearValue(WidthProperty);
             editor.ClearValue(HeightProperty);
@@ -375,15 +241,28 @@ public partial class FormBuilderView : UserControl
             host.MouseMove += DragMove;
             host.MouseLeftButtonUp += DragUp;
             host.Children.Add(editor);
-            slots.Add(new FormFields.FieldSlot(item.Source.Key, label, host));
+            slots.Add(new FormFields.FieldSlot(item.Name, label, host));
         }
 
-        FormFields.Place(Preview, slots);
-        FormFields.ApplyExtent(Extent);
+        FormFields.Place(Preview, slots, _sheet);
+        FormFields.ApplyExtent(Extent, _sheet);
     }
 
-    private void MoveChrome(FormRow row)
+    private static PropertyKey Field(AdvancedTree.AdvancedRow row)
     {
+        return new PropertyKey
+        {
+            Key = row.Name ?? "",
+            Label = row.Name ?? "",
+            ValueType = row.ValueType ?? ""
+        };
+    }
+
+    private void MoveChrome(AdvancedTree.AdvancedRow row)
+    {
+        if (_sheet is null)
+            return;
+
         FrameworkElement? label = null;
         FrameworkElement? editor = null;
         foreach (var child in Preview.Children)
@@ -400,7 +279,7 @@ public partial class FormBuilderView : UserControl
         if (label is null || editor is null)
             return;
 
-        FormFields.ApplyPlace(label, editor, row.Source.Key);
+        FormFields.ApplyPlace(label, editor, row.Name ?? "", _sheet);
     }
 
     private Thumb ExtentGrip(bool width)
@@ -419,23 +298,5 @@ public partial class FormBuilderView : UserControl
 
         thumb.DragCompleted += SizeCompleted;
         return thumb;
-    }
-
-    public sealed class FormRow
-    {
-        public PropertyKey Source { get; set; } = new();
-
-        public string Label
-        {
-            get
-            {
-                if (string.IsNullOrEmpty(Source.Label))
-                    return Source.Key;
-
-                return Source.Label;
-            }
-        }
-
-        public bool OnForm { get; set; }
     }
 }

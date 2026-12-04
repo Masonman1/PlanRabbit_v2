@@ -52,7 +52,17 @@ public partial class AppCatalog
         JobSqlite.RequireColumns(connection, null, "Definition", "Key", "Kind", "Expression");
         JobSqlite.RequireColumns(connection, null, "Preference", "Key", "Value");
         JobSqlite.RequireColumns(connection, null, "Store", "Path", "IsDefault", "SortOrder");
-        JobSqlite.RequireColumns(connection, null, "ToolTemplate", "Id", "Kind", "Name", "SourceId", "IsDefault");
+        JobSqlite.RequireColumns(
+            connection,
+            null,
+            "ToolTemplate",
+            "Id",
+            "Kind",
+            "Name",
+            "SourceId",
+            "IsDefault",
+            "FormGridWidth",
+            "FormGridHeight");
         JobSqlite.RequireColumns(connection, null, "ProjectTemplate", "Key", "Value");
         JobSqlite.RequireColumns(connection, null, "ProjectTemplatePrice", "Key", "Value");
     }

@@ -11,15 +11,8 @@
                  VirtualizingPanel.IsVirtualizing="False">
             <ListBox.ItemTemplate>
                 <DataTemplate>
-                    <StackPanel Orientation="Horizontal">
-                        <CheckBox Margin="0,0,8,0"
-                                  VerticalAlignment="Center"
-                                  IsChecked="{Binding OnForm, Mode=TwoWay}"
-                                  Checked="OnFormClick"
-                                  Unchecked="OnFormClick" />
-                        <TextBlock VerticalAlignment="Center"
-                                   Text="{Binding Label}" />
-                    </StackPanel>
+                    <TextBlock VerticalAlignment="Center"
+                               Text="{Binding Name}" />
                 </DataTemplate>
             </ListBox.ItemTemplate>
         </ListBox>

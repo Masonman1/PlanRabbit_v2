@@ -225,7 +225,7 @@ public partial class MainWindow
         var accepted = FormOpener.Show(
             this,
             FormOpen.NewInstance,
-            FormOrder(keys),
+            keys,
             values,
             refusal,
             instance,

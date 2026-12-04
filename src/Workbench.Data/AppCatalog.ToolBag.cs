@@ -23,6 +23,14 @@ public partial class AppCatalog
                 Locked INTEGER NOT NULL,
                 AdvancedGroup TEXT NOT NULL DEFAULT '',
                 InputUnits TEXT NOT NULL DEFAULT '',
+                OnForm INTEGER NOT NULL DEFAULT 0,
+                FormOrder INTEGER NOT NULL DEFAULT 0,
+                FormWidth TEXT NOT NULL DEFAULT '',
+                FormHeight TEXT NOT NULL DEFAULT '',
+                FormX TEXT NOT NULL DEFAULT '',
+                FormY TEXT NOT NULL DEFAULT '',
+                FormLabelGap TEXT NOT NULL DEFAULT '',
+                FormLeadingGap TEXT NOT NULL DEFAULT '',
                 PRIMARY KEY (ToolId, Label)
             )
             """);
@@ -42,7 +50,15 @@ public partial class AppCatalog
             "FormPlacement",
             "Locked",
             "AdvancedGroup",
-            "InputUnits");
+            "InputUnits",
+            "OnForm",
+            "FormOrder",
+            "FormWidth",
+            "FormHeight",
+            "FormX",
+            "FormY",
+            "FormLabelGap",
+            "FormLeadingGap");
     }
 
     private static void CopyDefaultBag(
@@ -69,9 +85,11 @@ public partial class AppCatalog
             """
             INSERT INTO ToolBag (
                 ToolId, Label, ValueType, Unit, Formula, Input,
-                InputCondition, Units, OrderIndex, FormPlacement, Locked, AdvancedGroup, InputUnits)
+                InputCondition, Units, OrderIndex, FormPlacement, Locked, AdvancedGroup, InputUnits,
+                OnForm, FormOrder, FormWidth, FormHeight, FormX, FormY, FormLabelGap, FormLeadingGap)
             SELECT @ToolId, Label, ValueType, Unit, Formula, Input,
-                InputCondition, Units, OrderIndex, FormPlacement, Locked, AdvancedGroup, InputUnits
+                InputCondition, Units, OrderIndex, FormPlacement, Locked, AdvancedGroup, InputUnits,
+                OnForm, FormOrder, FormWidth, FormHeight, FormX, FormY, FormLabelGap, FormLeadingGap
             FROM DefaultProperty
             WHERE "Group" IN @Groups
             """,
@@ -154,7 +172,15 @@ public partial class AppCatalog
                    OrderIndex,
                    FormPlacement,
                    Locked,
-                   InputUnits
+                   InputUnits,
+                   OnForm,
+                   FormOrder,
+                   FormWidth,
+                   FormHeight,
+                   FormX,
+                   FormY,
+                   FormLabelGap,
+                   FormLeadingGap
             FROM ToolBag
             WHERE ToolId = @ToolId AND Label = @Label
             """,
@@ -323,7 +349,15 @@ public partial class AppCatalog
                    OrderIndex,
                    FormPlacement,
                    Locked,
-                   InputUnits
+                   InputUnits,
+                   OnForm,
+                   FormOrder,
+                   FormWidth,
+                   FormHeight,
+                   FormX,
+                   FormY,
+                   FormLabelGap,
+                   FormLeadingGap
             FROM ToolBag
             WHERE ToolId = @ToolId
             ORDER BY OrderIndex, Label

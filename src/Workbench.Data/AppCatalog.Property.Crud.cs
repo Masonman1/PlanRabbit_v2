@@ -27,6 +27,22 @@ public sealed class PropertyRecord
 
     public string FormPlacement { get; set; } = "";
 
+    public int OnForm { get; set; }
+
+    public int FormOrder { get; set; }
+
+    public string FormWidth { get; set; } = "";
+
+    public string FormHeight { get; set; } = "";
+
+    public string FormX { get; set; } = "";
+
+    public string FormY { get; set; } = "";
+
+    public string FormLabelGap { get; set; } = "";
+
+    public string FormLeadingGap { get; set; } = "";
+
     public bool Locked { get; set; }
 
     internal static int Clamp(long value)
@@ -61,6 +77,14 @@ public partial class AppCatalog
                 Locked INTEGER NOT NULL,
                 AdvancedGroup TEXT NOT NULL DEFAULT '',
                 InputUnits TEXT NOT NULL DEFAULT '',
+                OnForm INTEGER NOT NULL DEFAULT 0,
+                FormOrder INTEGER NOT NULL DEFAULT 0,
+                FormWidth TEXT NOT NULL DEFAULT '',
+                FormHeight TEXT NOT NULL DEFAULT '',
+                FormX TEXT NOT NULL DEFAULT '',
+                FormY TEXT NOT NULL DEFAULT '',
+                FormLabelGap TEXT NOT NULL DEFAULT '',
+                FormLeadingGap TEXT NOT NULL DEFAULT '',
                 PRIMARY KEY ("Group", Label)
             )
             """);
@@ -80,7 +104,15 @@ public partial class AppCatalog
             "FormPlacement",
             "Locked",
             "AdvancedGroup",
-            "InputUnits");
+            "InputUnits",
+            "OnForm",
+            "FormOrder",
+            "FormWidth",
+            "FormHeight",
+            "FormX",
+            "FormY",
+            "FormLabelGap",
+            "FormLeadingGap");
         SeedDefaultProperties(connection);
         EnsureToolBag(connection);
     }
@@ -113,7 +145,15 @@ public partial class AppCatalog
                    OrderIndex,
                    FormPlacement,
                    Locked,
-                   InputUnits
+                   InputUnits,
+                   OnForm,
+                   FormOrder,
+                   FormWidth,
+                   FormHeight,
+                   FormX,
+                   FormY,
+                   FormLabelGap,
+                   FormLeadingGap
             FROM DefaultProperty
             WHERE "Group" = @Group AND Label = @Label
             """,
@@ -308,7 +348,15 @@ public partial class AppCatalog
                    OrderIndex,
                    FormPlacement,
                    Locked,
-                   InputUnits
+                   InputUnits,
+                   OnForm,
+                   FormOrder,
+                   FormWidth,
+                   FormHeight,
+                   FormX,
+                   FormY,
+                   FormLabelGap,
+                   FormLeadingGap
             FROM DefaultProperty
             """ + filter + """
             
@@ -351,6 +399,14 @@ public partial class AppCatalog
             Units = row.Units ?? "",
             OrderIndex = PropertyRecord.Clamp(row.OrderIndex),
             FormPlacement = row.FormPlacement ?? "",
+            OnForm = PropertyRecord.Clamp(row.OnForm),
+            FormOrder = PropertyRecord.Clamp(row.FormOrder),
+            FormWidth = row.FormWidth ?? "",
+            FormHeight = row.FormHeight ?? "",
+            FormX = row.FormX ?? "",
+            FormY = row.FormY ?? "",
+            FormLabelGap = row.FormLabelGap ?? "",
+            FormLeadingGap = row.FormLeadingGap ?? "",
             Locked = row.Locked != 0
         };
     }
@@ -378,6 +434,22 @@ public partial class AppCatalog
         public long OrderIndex { get; set; }
 
         public string? FormPlacement { get; set; }
+
+        public long OnForm { get; set; }
+
+        public long FormOrder { get; set; }
+
+        public string? FormWidth { get; set; }
+
+        public string? FormHeight { get; set; }
+
+        public string? FormX { get; set; }
+
+        public string? FormY { get; set; }
+
+        public string? FormLabelGap { get; set; }
+
+        public string? FormLeadingGap { get; set; }
 
         public long Locked { get; set; }
     }

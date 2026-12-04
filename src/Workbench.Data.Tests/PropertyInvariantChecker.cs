@@ -328,7 +328,9 @@ public static class PropertyInvariantChecker
                 Kind TEXT NOT NULL,
                 Name TEXT NOT NULL,
                 SourceId TEXT NOT NULL,
-                IsDefault INTEGER NOT NULL
+                IsDefault INTEGER NOT NULL,
+                FormGridWidth TEXT NOT NULL DEFAULT '',
+                FormGridHeight TEXT NOT NULL DEFAULT ''
             );
             CREATE TABLE ProjectTemplate (
                 Key TEXT NOT NULL PRIMARY KEY,
@@ -414,6 +416,7 @@ public static class PropertyInvariantChecker
             Assert.Equal(pair.Value.ValueType, row.ValueType);
             Assert.Equal(pair.Value.InputCondition, row.InputCondition);
             Assert.Equal(pair.Value.FormPlacement, row.FormPlacement);
+            AssertFormColumns(pair.Value, row);
         }
     }
 
@@ -469,7 +472,20 @@ public static class PropertyInvariantChecker
             Assert.Equal(pair.Value.ValueType, row.ValueType);
             Assert.Equal(pair.Value.InputCondition, row.InputCondition);
             Assert.Equal(pair.Value.FormPlacement, row.FormPlacement);
+            AssertFormColumns(pair.Value, row);
         }
+    }
+
+    private static void AssertFormColumns(PropertyRecord source, PropertyRecord row)
+    {
+        Assert.Equal(source.OnForm, row.OnForm);
+        Assert.Equal(source.FormOrder, row.FormOrder);
+        Assert.Equal(source.FormWidth, row.FormWidth);
+        Assert.Equal(source.FormHeight, row.FormHeight);
+        Assert.Equal(source.FormX, row.FormX);
+        Assert.Equal(source.FormY, row.FormY);
+        Assert.Equal(source.FormLabelGap, row.FormLabelGap);
+        Assert.Equal(source.FormLeadingGap, row.FormLeadingGap);
     }
 
     private static void AssertCopiedColumns(PropertyRecord source, PropertyRecord bag, string formula)
@@ -650,6 +666,14 @@ public static class PropertyInvariantChecker
             Units = row.Units,
             OrderIndex = row.OrderIndex,
             FormPlacement = row.FormPlacement,
+            OnForm = row.OnForm,
+            FormOrder = row.FormOrder,
+            FormWidth = row.FormWidth,
+            FormHeight = row.FormHeight,
+            FormX = row.FormX,
+            FormY = row.FormY,
+            FormLabelGap = row.FormLabelGap,
+            FormLeadingGap = row.FormLeadingGap,
             Locked = row.Locked
         };
     }
@@ -669,6 +693,14 @@ public static class PropertyInvariantChecker
                 row.Units,
                 row.InputCondition,
                 row.FormPlacement,
+                row.OnForm.ToString(CultureInfo.InvariantCulture),
+                row.FormOrder.ToString(CultureInfo.InvariantCulture),
+                row.FormWidth,
+                row.FormHeight,
+                row.FormX,
+                row.FormY,
+                row.FormLabelGap,
+                row.FormLeadingGap,
                 row.AdvancedGroup,
                 row.Input.ToString(CultureInfo.InvariantCulture),
                 row.OrderIndex.ToString(CultureInfo.InvariantCulture),

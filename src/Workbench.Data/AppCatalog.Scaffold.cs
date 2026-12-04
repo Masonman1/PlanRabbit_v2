@@ -71,7 +71,25 @@ public partial class AppCatalog
         return text;
     }
 
-    public void SaveTool(ToolTemplate tool, string name, IReadOnlyList<PropertyDraft> rows)
+    public FormGrid ReadFormGrid(string toolId)
+    {
+        using var connection = Open();
+        var row = connection.QuerySingleOrDefault<FormGrid>(
+            """
+            SELECT FormGridWidth AS Width, FormGridHeight AS Height
+            FROM ToolTemplate
+            WHERE Id = @Id
+            """,
+            new { Id = toolId ?? "" });
+        return row ?? new FormGrid();
+    }
+
+    public void SaveTool(
+        ToolTemplate tool,
+        string name,
+        IReadOnlyList<PropertyDraft> rows,
+        string formGridWidth,
+        string formGridHeight)
     {
         if (tool is null || string.IsNullOrEmpty(tool.Id))
             throw new InvalidOperationException("Tool is not stored.");
@@ -126,6 +144,21 @@ public partial class AppCatalog
             throw new InvalidOperationException("Tool is not stored.");
         }
 
+        connection.Execute(
+            """
+            UPDATE ToolTemplate
+            SET FormGridWidth = @FormGridWidth,
+                FormGridHeight = @FormGridHeight
+            WHERE Id = @Id
+            """,
+            new
+            {
+                FormGridWidth = formGridWidth ?? "",
+                FormGridHeight = formGridHeight ?? "",
+                stored.Id
+            },
+            transaction);
+
         foreach (var draft in rows)
         {
             if (draft?.Row is null)
@@ -150,7 +183,15 @@ public partial class AppCatalog
                         Locked = @Locked,
                         Input = @Input,
                         AdvancedGroup = @AdvancedGroup,
-                        OrderIndex = @OrderIndex
+                        OrderIndex = @OrderIndex,
+                        OnForm = @OnForm,
+                        FormOrder = @FormOrder,
+                        FormWidth = @FormWidth,
+                        FormHeight = @FormHeight,
+                        FormX = @FormX,
+                        FormY = @FormY,
+                        FormLabelGap = @FormLabelGap,
+                        FormLeadingGap = @FormLeadingGap
                     WHERE ToolId = @ToolId AND Label = @Origin
                     """,
                     new
@@ -163,6 +204,14 @@ public partial class AppCatalog
                         Input = draft.Row.Input,
                         AdvancedGroup = draft.Row.AdvancedGroup ?? "",
                         OrderIndex = draft.Row.OrderIndex,
+                        OnForm = draft.Row.OnForm,
+                        FormOrder = draft.Row.FormOrder,
+                        FormWidth = draft.Row.FormWidth ?? "",
+                        FormHeight = draft.Row.FormHeight ?? "",
+                        FormX = draft.Row.FormX ?? "",
+                        FormY = draft.Row.FormY ?? "",
+                        FormLabelGap = draft.Row.FormLabelGap ?? "",
+                        FormLeadingGap = draft.Row.FormLeadingGap ?? "",
                         ToolId = stored.Id,
                         Origin = origin
                     },
@@ -177,7 +226,15 @@ public partial class AppCatalog
                         Locked = @Locked,
                         Input = @Input,
                         AdvancedGroup = @AdvancedGroup,
-                        OrderIndex = @OrderIndex
+                        OrderIndex = @OrderIndex,
+                        OnForm = @OnForm,
+                        FormOrder = @FormOrder,
+                        FormWidth = @FormWidth,
+                        FormHeight = @FormHeight,
+                        FormX = @FormX,
+                        FormY = @FormY,
+                        FormLabelGap = @FormLabelGap,
+                        FormLeadingGap = @FormLeadingGap
                     WHERE "Group" = @Group AND Label = @Origin
                     """,
                     new
@@ -190,6 +247,14 @@ public partial class AppCatalog
                         Input = draft.Row.Input,
                         AdvancedGroup = draft.Row.AdvancedGroup ?? "",
                         OrderIndex = draft.Row.OrderIndex,
+                        OnForm = draft.Row.OnForm,
+                        FormOrder = draft.Row.FormOrder,
+                        FormWidth = draft.Row.FormWidth ?? "",
+                        FormHeight = draft.Row.FormHeight ?? "",
+                        FormX = draft.Row.FormX ?? "",
+                        FormY = draft.Row.FormY ?? "",
+                        FormLabelGap = draft.Row.FormLabelGap ?? "",
+                        FormLeadingGap = draft.Row.FormLeadingGap ?? "",
                         Group = draft.Row.Group ?? "",
                         Origin = origin
                     },
@@ -232,4 +297,11 @@ public partial class AppCatalog
             Unit = ""
         };
     }
+}
+
+public sealed class FormGrid
+{
+    public string Width { get; set; } = "";
+
+    public string Height { get; set; } = "";
 }

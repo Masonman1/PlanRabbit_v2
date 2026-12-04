@@ -35,7 +35,6 @@ internal static class FormOpener
         if (id.Length == 0 && instance is not null)
             id = instance.ToolId ?? "";
 
-        window.EnsureFormLayout();
         _ = values;
         return PropertiesDialog.Show(
             window,

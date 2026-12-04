@@ -37,6 +37,8 @@
                                        MappingName="Lightbulb" />
             <syncfusion:GridTextColumn HeaderText="AdvancedGroup"
                                        MappingName="AdvancedGroup" />
+            <syncfusion:GridCheckBoxColumn HeaderText="On form"
+                                           MappingName="OnForm" />
         </local:PropertyGrid.Columns>
     </local:PropertyGrid>
 </UserControl>

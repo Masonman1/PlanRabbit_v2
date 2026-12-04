@@ -37,7 +37,7 @@ public partial class MainWindow
             refusal = error.Message;
         }
 
-        if (!FormOpener.Show(this, open, FormOrder(keys), values, refusal, instance, pageId))
+        if (!FormOpener.Show(this, open, keys, values, refusal, instance, pageId))
             return;
 
         PaintInstanceFaces();

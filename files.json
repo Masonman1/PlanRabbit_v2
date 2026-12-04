@@ -1,14 +1,14 @@
 {
   "summary": {
-    "generated": "2026-12-04T16:43:04Z",
-    "totalFiles": 328,
-    "totalLines": 42741,
+    "generated": "2026-12-04T18:08:37Z",
+    "totalFiles": 327,
+    "totalLines": 42335,
     "concernsOver1": [],
     "largeFiles": [
       "src/Workbench.Editor/Properties/FormulaMath.cs (972)",
-      "src/Workbench.Editor/Properties/FormFields.Chrome.cs (824)",
+      "src/Workbench.Editor/Properties/FormFields.Chrome.cs (790)",
+      "src/Workbench.Data.Tests/PropertyInvariantChecker.cs (764)",
       "src/Workbench.Editor/Tree/SlotTreeView.Drag.cs (742)",
-      "src/Workbench.Data.Tests/PropertyInvariantChecker.cs (732)",
       "src/Workbench.Data/Ingest.WriteParallel.cs (729)"
     ],
     "partialGroups": {
@@ -17,7 +17,7 @@
       "GeometryStore": 12,
       "Ingest": 14,
       "JobStore": 10,
-      "MainWindow": 49,
+      "MainWindow": 48,
       "MainWindow;SheetView": 2,
       "PageStore": 6,
       "SheetView": 95,
@@ -27,8 +27,8 @@
   "files": [
     {
       "path": "src/Workbench.Data.Tests/PropertyInvariantChecker.cs",
-      "lines": 732,
-      "size": 30334,
+      "lines": 764,
+      "size": 31709,
       "owns": "Property invariants",
       "job": "",
       "concerns": 1,
@@ -45,8 +45,8 @@
     },
     {
       "path": "src/Workbench.Data/AppCatalog.CopyLinear.cs",
-      "lines": 38,
-      "size": 1164,
+      "lines": 55,
+      "size": 1801,
       "owns": "Copy linear tool",
       "job": "",
       "concerns": 1,
@@ -63,8 +63,8 @@
     },
     {
       "path": "src/Workbench.Data/AppCatalog.Open.cs",
-      "lines": 99,
-      "size": 3427,
+      "lines": 109,
+      "size": 3583,
       "owns": "Store",
       "job": "Default store is %LocalAppData%\\PlanRabbit\\Jobs; created on catalog open; cannot be removed",
       "concerns": 1,
@@ -90,8 +90,8 @@
     },
     {
       "path": "src/Workbench.Data/AppCatalog.Property.Crud.cs",
-      "lines": 384,
-      "size": 11780,
+      "lines": 456,
+      "size": 14008,
       "owns": "DefaultProperty",
       "job": "",
       "concerns": 1,
@@ -108,8 +108,8 @@
     },
     {
       "path": "src/Workbench.Data/AppCatalog.Property.Seed.cs",
-      "lines": 228,
-      "size": 6749,
+      "lines": 256,
+      "size": 7705,
       "owns": "DefaultProperty seed",
       "job": "",
       "concerns": 1,
@@ -126,8 +126,8 @@
     },
     {
       "path": "src/Workbench.Data/AppCatalog.Scaffold.cs",
-      "lines": 235,
-      "size": 7855,
+      "lines": 307,
+      "size": 10621,
       "owns": "PropertyKey",
       "job": "Seeds the five scaffolding property keys when missing",
       "concerns": 1,
@@ -135,8 +135,8 @@
     },
     {
       "path": "src/Workbench.Data/AppCatalog.ToolBag.cs",
-      "lines": 357,
-      "size": 10845,
+      "lines": 391,
+      "size": 12141,
       "owns": "ToolBag",
       "job": "",
       "concerns": 1,
@@ -1270,7 +1270,7 @@
     {
       "path": "src/Workbench.Editor/MainWindow.CustomTools.cs",
       "lines": 235,
-      "size": 6291,
+      "size": 6280,
       "owns": "Custom tools",
       "job": "",
       "concerns": 1,
@@ -1360,7 +1360,7 @@
     {
       "path": "src/Workbench.Editor/MainWindow.PageTree.Instance.Properties.cs",
       "lines": 47,
-      "size": 1410,
+      "size": 1399,
       "owns": "Instance properties",
       "job": "Right-click Properties writes the instance name and bag",
       "concerns": 1,
@@ -1493,18 +1493,9 @@
       "partial": "MainWindow"
     },
     {
-      "path": "src/Workbench.Editor/MainWindow.Properties.Layout.cs",
-      "lines": 330,
-      "size": 9239,
-      "owns": "Remembering the form layout",
-      "job": "",
-      "concerns": 1,
-      "partial": "MainWindow"
-    },
-    {
       "path": "src/Workbench.Editor/MainWindow.Properties.Ribbon.cs",
-      "lines": 113,
-      "size": 3325,
+      "lines": 82,
+      "size": 2265,
       "owns": "Ribbon show and hide",
       "job": "",
       "concerns": 1,
@@ -1576,7 +1567,7 @@
     {
       "path": "src/Workbench.Editor/MainWindow.Templates.Form.cs",
       "lines": 199,
-      "size": 5756,
+      "size": 5745,
       "owns": "Tool form edit",
       "job": "",
       "concerns": 1,
@@ -1611,8 +1602,8 @@
     },
     {
       "path": "src/Workbench.Editor/MainWindow.xaml",
-      "lines": 487,
-      "size": 26186,
+      "lines": 480,
+      "size": 25858,
       "owns": "Editor window shell",
       "job": "Remove the Page Groups dialog and its menu item. The tree is the only tool.",
       "concerns": 1,
@@ -2133,8 +2124,8 @@
     },
     {
       "path": "src/Workbench.Editor/Properties/AdvancedTree.xaml",
-      "lines": 42,
-      "size": 2350,
+      "lines": 44,
+      "size": 2481,
       "owns": "Advanced tree",
       "job": "",
       "concerns": 1,
@@ -2142,8 +2133,8 @@
     },
     {
       "path": "src/Workbench.Editor/Properties/AdvancedTree.xaml.cs",
-      "lines": 349,
-      "size": 10013,
+      "lines": 397,
+      "size": 11158,
       "owns": "Advanced tree",
       "job": "",
       "concerns": 1,
@@ -2196,8 +2187,8 @@
     },
     {
       "path": "src/Workbench.Editor/Properties/FormBuilderView.xaml",
-      "lines": 64,
-      "size": 3158,
+      "lines": 57,
+      "size": 2752,
       "owns": "Form builder",
       "job": "",
       "concerns": 1,
@@ -2205,8 +2196,8 @@
     },
     {
       "path": "src/Workbench.Editor/Properties/FormBuilderView.xaml.cs",
-      "lines": 441,
-      "size": 11646,
+      "lines": 302,
+      "size": 8158,
       "owns": "Form builder",
       "job": "Orders the five scaffolding properties",
       "concerns": 1,
@@ -2223,8 +2214,8 @@
     },
     {
       "path": "src/Workbench.Editor/Properties/FormFields.Chrome.cs",
-      "lines": 824,
-      "size": 24498,
+      "lines": 790,
+      "size": 23925,
       "owns": "Chrome, snap, and place",
       "job": "",
       "concerns": 1,
@@ -2250,8 +2241,8 @@
     },
     {
       "path": "src/Workbench.Editor/Properties/FormFields.Layout.cs",
-      "lines": 538,
-      "size": 14319,
+      "lines": 219,
+      "size": 5634,
       "owns": "Form layout",
       "job": "",
       "concerns": 1,
@@ -2286,8 +2277,8 @@
     },
     {
       "path": "src/Workbench.Editor/Properties/FormOpener.cs",
-      "lines": 96,
-      "size": 2554,
+      "lines": 95,
+      "size": 2519,
       "owns": "Form open",
       "job": "",
       "concerns": 1,
@@ -2304,8 +2295,8 @@
     },
     {
       "path": "src/Workbench.Editor/Properties/FormView.xaml.cs",
-      "lines": 307,
-      "size": 8345,
+      "lines": 366,
+      "size": 10168,
       "owns": "Form view",
       "job": "",
       "concerns": 1,
@@ -2349,8 +2340,8 @@
     },
     {
       "path": "src/Workbench.Editor/Properties/PropertiesDialog.xaml",
-      "lines": 41,
-      "size": 1431,
+      "lines": 46,
+      "size": 1634,
       "owns": "Properties dialog",
       "job": "",
       "concerns": 1,
@@ -2358,8 +2349,8 @@
     },
     {
       "path": "src/Workbench.Editor/Properties/PropertiesDialog.xaml.cs",
-      "lines": 384,
-      "size": 11160,
+      "lines": 467,
+      "size": 13913,
       "owns": "Properties dialog",
       "job": "",
       "concerns": 1,

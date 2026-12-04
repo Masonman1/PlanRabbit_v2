@@ -24,12 +24,29 @@ public partial class AppCatalog
             SourceId = ToolTemplate.LinearDefaultId,
             IsDefault = 0
         };
+        var grid = connection.QuerySingleOrDefault<FormGrid>(
+            """
+            SELECT FormGridWidth AS Width, FormGridHeight AS Height
+            FROM ToolTemplate
+            WHERE Id = @Id
+            """,
+            new { Id = ToolTemplate.LinearDefaultId },
+            transaction);
         connection.Execute(
             """
-            INSERT INTO ToolTemplate (Id, Kind, Name, SourceId, IsDefault)
-            VALUES (@Id, @Kind, @Name, @SourceId, @IsDefault)
+            INSERT INTO ToolTemplate (Id, Kind, Name, SourceId, IsDefault, FormGridWidth, FormGridHeight)
+            VALUES (@Id, @Kind, @Name, @SourceId, @IsDefault, @FormGridWidth, @FormGridHeight)
             """,
-            copy,
+            new
+            {
+                copy.Id,
+                copy.Kind,
+                copy.Name,
+                copy.SourceId,
+                copy.IsDefault,
+                FormGridWidth = grid?.Width ?? "",
+                FormGridHeight = grid?.Height ?? ""
+            },
             transaction);
         CopyDefaultBag(connection, transaction, copy.Id);
         transaction.Commit();
