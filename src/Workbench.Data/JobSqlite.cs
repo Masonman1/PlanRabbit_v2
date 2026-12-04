@@ -38,6 +38,28 @@ public static class JobSqlite
         }
     }
 
+    public static void RequireForeignKeys(
+        SqliteConnection connection,
+        SqliteTransaction? transaction,
+        string table,
+        params string[] parents)
+    {
+        if (!TableExists(connection, transaction, table))
+            throw new InvalidOperationException(table + " is missing.");
+
+        foreach (var parent in parents)
+        {
+            var split = parent.Split('.');
+            var parentTable = split[0];
+            var parentColumn = split[1];
+            var present = connection.ExecuteScalar<long>(
+                "SELECT COUNT(*) FROM pragma_foreign_key_list('" + table + "') WHERE \"table\" = '" + parentTable + "' AND \"to\" = '" + parentColumn + "'",
+                transaction: transaction);
+            if (present == 0)
+                throw new InvalidOperationException(table + " is missing " + parentColumn + ".");
+        }
+    }
+
     public static SqliteConnection Open(
         string jobFolder,
         SqliteOpenMode mode,

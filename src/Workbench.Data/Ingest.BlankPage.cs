@@ -72,7 +72,6 @@ public static partial class Ingest
             pixelWidth,
             pixelHeight,
             photometric,
-            0,
             pixelWidth / (double)Dpi,
             pixelHeight / (double)Dpi);
     }

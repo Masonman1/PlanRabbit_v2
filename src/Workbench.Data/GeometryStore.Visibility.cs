@@ -138,6 +138,20 @@ public partial class GeometryStore
             transaction);
     }
 
+    private static void DeleteInstancePages(
+        SqliteConnection connection,
+        SqliteTransaction transaction,
+        string instanceId)
+    {
+        if (!JobSqlite.TableExists(connection, transaction, "GeometryInstancePage"))
+            return;
+
+        connection.Execute(
+            "DELETE FROM GeometryInstancePage WHERE InstanceId = @instanceId",
+            new { instanceId },
+            transaction);
+    }
+
     private sealed class PageVisibleRow
     {
         public string InstanceId { get; set; } = "";

@@ -23,7 +23,7 @@ public partial class PageWindow : Window
         Activated += (_, _) =>
         {
             HoldShownPlace();
-            MainWindow.FollowPaste(_host, View);
+            MainWindow.FollowPaste(_host, View, _pageId);
         };
     }
 
@@ -87,7 +87,6 @@ public partial class PageWindow : Window
     {
         _pageName = name ?? "";
         _pageId = pageId;
-        View.PasteShownPage(_pageId);
         HoldShownPlace();
         View.ApplyTemplate();
         View.ShowPageBitmap(frame);
@@ -97,7 +96,7 @@ public partial class PageWindow : Window
         if (!MainWindow.PageBannerOpened(_host, this))
             ShowToolRole(false);
 
-        MainWindow.FollowPaste(_host, View);
+        MainWindow.FollowPaste(_host, View, _pageId);
     }
 
     private void ShowStoredView()

@@ -70,7 +70,6 @@ public static partial class Ingest
         int PixelWidth,
         int PixelHeight,
         string Photometric,
-        int Rotation,
         double WidthInches,
         double HeightInches);
 }

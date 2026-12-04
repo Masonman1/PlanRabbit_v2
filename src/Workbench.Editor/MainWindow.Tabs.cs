@@ -176,7 +176,7 @@ public partial class MainWindow
         tabs.SelectedItem = tab.Item;
         EnterSheetMode();
         _sheetTabsAdjusting = false;
-        MovePaste(leaving, tab.View);
+        MovePaste(leaving, tab.View, tab.PageId);
         _highlightOpenedTab = true;
         if (!_openTabsRestoring)
             ScheduleOpenTabSave();
@@ -195,7 +195,7 @@ public partial class MainWindow
         var leaving = SheetFrom(e.RemovedItems);
         var arriving = SheetFrom(e.AddedItems) ?? SelectedSheetTab()?.View;
         var tab = SelectedSheetTab();
-        MovePaste(leaving, arriving ?? SheetStandby());
+        MovePaste(leaving, arriving ?? SheetStandby(), (SheetTabFrom(e.AddedItems) ?? tab)?.PageId ?? "");
         ApplyArrivingPageTree(SheetTabFrom(e.AddedItems) ?? tab);
         StampSheetPlaces();
         ReloadInstanceLists();
@@ -234,18 +234,18 @@ public partial class MainWindow
         if (_sheetTabsOpen.Count == 0)
         {
             LeaveSheetMode();
-            MovePaste(tab.View, SheetStandby());
+            MovePaste(tab.View, SheetStandby(), "");
         }
         else if (ReferenceEquals(active, tab))
         {
             var next = SelectedSheetTab();
-            MovePaste(tab.View, next?.View ?? SheetStandby());
+            MovePaste(tab.View, next?.View ?? SheetStandby(), next?.PageId ?? "");
             // Remove suppresses SelectionChanged, so the tab that remains restores itself.
             ApplyArrivingPageTree(next);
         }
         else
         {
-            MovePaste(tab.View, active?.View);
+            MovePaste(tab.View, active?.View, active?.PageId ?? "");
         }
 
         StampSheetPlaces();
@@ -282,7 +282,7 @@ public partial class MainWindow
         _sheetTabsAdjusting = false;
         LeaveSheetMode();
         foreach (var tab in holders)
-            MovePaste(tab.View, standby);
+            MovePaste(tab.View, standby, "");
 
         if (!clearShown)
         {
@@ -298,7 +298,7 @@ public partial class MainWindow
     private void DisarmSheets()
     {
         ArmedToolId = "";
-        ClearNextFinish();
+        ClearNextFinish(Sheet.RecordInstanceId);
         foreach (var tab in _sheetTabsOpen)
             DisarmSheet(tab.View);
 

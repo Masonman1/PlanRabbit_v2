@@ -37,7 +37,7 @@ public partial class SheetView
             for (var i = 0; i < section.Points.Count; i++)
             {
                 var point = section.Points[i];
-                section.Points[i] = new GeometryPoint(point.X + dx, point.Y + dy);
+                section.Points[i] = point with { X = point.X + dx, Y = point.Y + dy };
             }
 
             if (!SectionCommit(snapshot, section))
@@ -116,12 +116,12 @@ public partial class SheetView
     private static GeometrySection CopyMoveSection(GeometrySection section)
     {
         var copy = new GeometrySection();
-        SectionCopy(copy, section);
+        SectionCopy.Copy(copy, section);
         return copy;
     }
 
     private static void CopyMoveOnto(GeometrySection target, GeometrySection source)
     {
-        SectionCopy(target, source);
+        SectionCopy.Copy(target, source);
     }
 }

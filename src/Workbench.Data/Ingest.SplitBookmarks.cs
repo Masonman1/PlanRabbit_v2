@@ -34,7 +34,7 @@ public static partial class Ingest
             var path = NextSheetPath(sheetsDirectory, title);
             createdPlans.Add(path);
             WriteSheetRange(document, start, end, path);
-            feed(new CopiedPlan(RelativeToJob(jobPath, path), Path.GetFullPath(path), true, title));
+            feed(new CopiedPlan(RelativeToJob(jobPath, path), Path.GetFullPath(path), title));
         }
 
         return true;

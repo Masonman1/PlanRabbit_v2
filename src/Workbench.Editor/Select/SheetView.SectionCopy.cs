@@ -2,9 +2,9 @@ using Workbench.Domain;
 
 namespace Workbench.Editor;
 
-public partial class SheetView
+internal static class SectionCopy
 {
-    private static void SectionCopy(GeometrySection target, GeometrySection source)
+    public static void Copy(GeometrySection target, GeometrySection source)
     {
         target.Id = source.Id;
         target.InstanceId = source.InstanceId;

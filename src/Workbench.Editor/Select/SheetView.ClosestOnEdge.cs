@@ -21,6 +21,6 @@ public partial class SheetView
         else if (along > 1)
             along = 1;
 
-        return new GeometryPoint(start.X + (along * ex), start.Y + (along * ey));
+        return new GeometryPoint(0, 0, start.X + (along * ex), start.Y + (along * ey));
     }
 }

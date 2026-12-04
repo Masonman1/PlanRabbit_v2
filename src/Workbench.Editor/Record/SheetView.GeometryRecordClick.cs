@@ -18,7 +18,7 @@ public partial class SheetView
             return;
 
         var snapped = SnapWinner(x, y);
-        Draft.Points.Add(snapped);
+        Draft.Append(snapped);
         if (Guidelines.Count > 0)
             ClearGuidelines();
 

@@ -5,7 +5,7 @@ namespace Workbench.Editor;
 
 public partial class SheetView
 {
-    public bool GeometryPasteSame(GeometryPoint pointer)
+    public bool GeometryPasteSame(GeometryPoint pointer, string pageId)
     {
         var paste = _paste;
         if (paste is not { Armed: true, SameInstance: true })
@@ -14,7 +14,7 @@ public partial class SheetView
         if (!double.IsFinite(pointer.X) || !double.IsFinite(pointer.Y))
             return false;
 
-        var pageId = PasteTargetPage();
+        pageId ??= "";
         if (string.IsNullOrEmpty(pageId))
             return false;
 

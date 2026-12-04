@@ -14,13 +14,13 @@ public partial class MainWindow
 
         if (ArmedOnPage(instance, info.PageId, ActiveInstancePage()))
         {
-            Sheet.Stop();
+            Sheet.Stop(instance.Id);
             SyncInstanceStructure();
             return;
         }
 
         if (PageHasScale())
-            Sheet.Arm(instance);
+            Sheet.Arm(instance.Id, PageIdOfSheet(Sheet));
 
         SyncInstanceStructure();
     }

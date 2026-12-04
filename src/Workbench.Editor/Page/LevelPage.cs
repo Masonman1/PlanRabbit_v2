@@ -212,7 +212,7 @@ public partial class SheetView
         if (_levelLine is null || _levelStart is null)
             return;
 
-        ShowLevelLine(_levelStart.Value, new GeometryPoint(_levelLine.X2, _levelLine.Y2));
+        ShowLevelLine(_levelStart.Value, new GeometryPoint(0, 0, _levelLine.X2, _levelLine.Y2));
     }
 
     // Page.LevelDegrees makes this page-space line horizontal after the quarter-turn.

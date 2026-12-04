@@ -15,7 +15,7 @@ public partial class SheetView
 
         var corner = BoxCorner(x, y);
         if (Draft.Points.Count == 0)
-            Draft.Points.Add(corner);
+            Draft.Append(corner);
         else
         {
             var first = Draft.Points[0];
@@ -23,9 +23,9 @@ public partial class SheetView
             if (!WriteBox(box, first, corner))
                 return;
 
-            Draft.Points.Add(corner);
+            Draft.Append(corner);
             Draft.RubberBandEnd = null;
-            Stop();
+            Stop(_recordInstanceId);
         }
 
         if (Guidelines.Count > 0)

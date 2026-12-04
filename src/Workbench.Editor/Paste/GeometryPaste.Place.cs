@@ -10,15 +10,14 @@ public sealed partial class GeometryPaste
         var placed = new List<GeometrySection>();
         foreach (var section in Sections)
         {
-            var copy = new GeometrySection
+            var copy = new GeometrySection();
+            SectionCopy.Copy(copy, section);
+            copy.PageId = pageId ?? "";
+            for (var i = 0; i < copy.Points.Count; i++)
             {
-                PageId = pageId ?? "",
-                Closed = section.Closed
-            };
-            foreach (var point in section.Points)
-                copy.Points.Add(new GeometryPoint(point.X + dx, point.Y + dy));
-            foreach (var flag in section.EdgeFlags)
-                copy.EdgeFlags.Add(flag);
+                var point = copy.Points[i];
+                copy.Points[i] = point with { X = point.X + dx, Y = point.Y + dy };
+            }
 
             placed.Add(copy);
         }

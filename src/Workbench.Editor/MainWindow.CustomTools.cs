@@ -190,7 +190,7 @@ public partial class MainWindow
         if (instance is null)
             return;
 
-        Sheet.Arm(instance);
+        Sheet.Arm(instance.Id, PageIdOfSheet(Sheet));
     }
 
     private GeometryInstance? CreateToolInstance(ToolTemplate tool, FormBagKind kind)

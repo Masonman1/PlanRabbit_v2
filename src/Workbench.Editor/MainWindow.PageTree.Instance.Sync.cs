@@ -62,7 +62,7 @@ public partial class MainWindow
         {
             _instanceStructureReady = true;
             _instanceStructurePage = ActiveInstancePage();
-            _instanceStructureArmed = NextFinish?.Id ?? "";
+            _instanceStructureArmed = Sheet.RecordInstanceId;
 
             if (PageTree.ItemsSource is not IEnumerable<PageTreeNode> roots)
             {
@@ -95,16 +95,6 @@ public partial class MainWindow
             rows.Add(instance);
         }
 
-        if (NextFinish is not GeometryInstance armed || armed.Id.Length == 0)
-            return rows;
-
-        foreach (var instance in rows)
-        {
-            if (string.Equals(instance.Id, armed.Id, StringComparison.Ordinal))
-                return rows;
-        }
-
-        rows.Add(armed);
         return rows;
     }
 

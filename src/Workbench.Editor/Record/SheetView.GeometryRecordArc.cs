@@ -46,7 +46,7 @@ public partial class SheetView
         var point = ArcPoint(x, y);
         if (_arcPhase == ArcThroughPhase)
         {
-            Draft.Points.Add(point);
+            Draft.Append(point);
             _arcPhase = ArcEndPhase;
             return;
         }
@@ -62,7 +62,7 @@ public partial class SheetView
         if (GeometryRecordCircle(closeX, closeY))
             return;
 
-        Draft.Points.Add(point);
+        Draft.Append(point);
         RememberArcEnd(Draft.Points.Count - 1);
         _arcPhase = 0;
     }
@@ -139,5 +139,17 @@ public partial class SheetView
     private bool DraftPointEndsArc(int index)
     {
         return _arcEnds.Contains(index);
+    }
+
+    private bool DraftGuideThrough(int index)
+    {
+        var points = Draft.Points;
+        if (index < 0 || index >= points.Count)
+            return false;
+
+        if (_arcPhase == ArcEndPhase && index == points.Count - 1)
+            return true;
+
+        return index + 1 < points.Count && DraftPointEndsArc(index + 1);
     }
 }

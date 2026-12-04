@@ -176,7 +176,7 @@ public partial class SheetView
         if (!FreehandFinishOpen() || Draft.Points.Count < 2)
             return;
 
-        Stop();
+        Stop(_recordInstanceId);
     }
 
     private void OnModeMouseMove(object sender, MouseEventArgs e)

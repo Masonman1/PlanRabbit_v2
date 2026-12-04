@@ -73,13 +73,13 @@ public partial class SheetView
         {
             var page = inverse.Transform(view);
             if (double.IsFinite(page.X) && double.IsFinite(page.Y))
-                return new GeometryPoint(page.X, page.Y);
+                return new GeometryPoint(0, 0, page.X, page.Y);
         }
 
         if (_view.Scale > 0 && double.IsFinite(_view.Scale))
-            return new GeometryPoint((view.X - _view.OffsetX) / _view.Scale, (view.Y - _view.OffsetY) / _view.Scale);
+            return new GeometryPoint(0, 0, (view.X - _view.OffsetX) / _view.Scale, (view.Y - _view.OffsetY) / _view.Scale);
 
-        return new GeometryPoint(view.X, view.Y);
+        return new GeometryPoint(0, 0, view.X, view.Y);
     }
 
     public Point ToView(double x, double y)

@@ -8,17 +8,24 @@ namespace Workbench.Editor;
 
 public partial class SheetView
 {
-    public void Arm(GeometryInstance instance)
+    private string _recordInstanceId = "";
+
+    private string _recordPageId = "";
+
+    internal string RecordInstanceId => _recordInstanceId;
+
+    public void Arm(string instanceId, string pageId)
     {
         ArmLinearDraft();
         if (_mode != SheetMode.VertexDrag && _mode != SheetMode.SelectWindow)
             _mode = SheetMode.Armed;
 
+        _recordInstanceId = instanceId ?? "";
+        _recordPageId = pageId ?? "";
         if (Window.GetWindow(this) is not MainWindow host)
             return;
 
         host.ArmedToolId = LinearToolId;
-        host.NextFinish = instance;
     }
 
     public bool StopCircle(string instanceId)
@@ -29,35 +36,53 @@ public partial class SheetView
         if (_mode != SheetMode.Armed && _mode != SheetMode.Recording)
             return false;
 
-        var finish = FinishInstance();
-        return finish is not null && string.Equals(finish.Id, instanceId, StringComparison.Ordinal);
+        return string.Equals(_recordInstanceId, instanceId, StringComparison.Ordinal);
     }
 
-    public void ReleaseNextFinish()
-    {
-        if (Window.GetWindow(this) is MainWindow host)
-            host.NextFinish = null;
-    }
-
-    public void Stop()
+    public void Stop(string instanceId)
     {
         NoteDraftMode();
         if (_mode == SheetMode.Recording
-            && FinishInstance() is not null
-            && !CommitRecording())
+            && string.Equals(_recordInstanceId, instanceId, StringComparison.Ordinal)
+            && _recordInstanceId.Length > 0
+            && !CommitRecording(instanceId, _recordPageId))
             return;
 
         Draft.RubberBandEnd = null;
         EnterIdle();
     }
 
-    private bool CommitRecording()
+    internal void ReleaseRecord(string instanceId)
     {
-        var instance = FinishInstance();
-        if (instance is null || Draft.Points.Count < 2)
+        if (!string.Equals(_recordInstanceId, instanceId, StringComparison.Ordinal))
+            return;
+
+        _recordInstanceId = "";
+        _recordPageId = "";
+    }
+
+    private bool CommitRecording(string instanceId, string pageId)
+    {
+        if (string.IsNullOrEmpty(instanceId) || Draft.Points.Count < 2)
             return false;
 
-        var pageId = ScalePageId();
+        var store = JobGeometryStore(_folder);
+        if (store is null)
+            return false;
+
+        GeometryInstance? instance = null;
+        foreach (var row in store.LoadJob())
+        {
+            if (!string.Equals(row.Id, instanceId, StringComparison.Ordinal))
+                continue;
+
+            instance = row;
+            break;
+        }
+
+        if (instance is null)
+            return false;
+
         var rate = string.IsNullOrEmpty(pageId) ? 0 : FeetPerPaperInch(pageId);
         double? pageScale = rate == 0 ? null : rate;
         var section = new GeometrySection
@@ -75,10 +100,7 @@ public partial class SheetView
             AddArcEdgeFlags(section);
         }
 
-        var store = JobGeometryStore(_folder);
-        if (store is null)
-            return false;
-
+        section.Renumber();
         try
         {
             store.WriteSection(instance, section, pageScale);
@@ -109,6 +131,8 @@ public partial class SheetView
 
     private void EnterIdle()
     {
+        _recordInstanceId = "";
+        _recordPageId = "";
         ArmedToolId = "";
         if (Window.GetWindow(this) is MainWindow host && ReferenceEquals(host.Sheet, this))
         {

@@ -27,8 +27,8 @@ public partial class SheetView
             return;
 
         var meeting = vertical
-            ? new GeometryPoint(line, origin.Y + (t * dy))
-            : new GeometryPoint(origin.X + (t * dx), line);
+            ? new GeometryPoint(0, 0, line, origin.Y + (t * dy))
+            : new GeometryPoint(0, 0, origin.X + (t * dx), line);
         if (!double.IsFinite(meeting.X) || !double.IsFinite(meeting.Y))
             return;
 

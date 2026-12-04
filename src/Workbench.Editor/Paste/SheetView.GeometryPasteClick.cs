@@ -22,10 +22,10 @@ public partial class SheetView
             return;
 
         _ = PasteClickHook;
-        sheet.GeometryPasteClick(e);
+        sheet.GeometryPasteClick(e, sheet._pastePageId);
     }
 
-    private void GeometryPasteClick(MouseButtonEventArgs e)
+    private void GeometryPasteClick(MouseButtonEventArgs e, string pageId)
     {
         if (e.Handled || e.ChangedButton != MouseButton.Left || e.ClickCount != 1)
             return;
@@ -41,9 +41,9 @@ public partial class SheetView
         if (!double.IsFinite(page.X) || !double.IsFinite(page.Y))
             return;
 
-        var target = PasteTargetPage();
-        GeometryPastePage(target);
-        if (!GeometryPasteScale(target))
+        pageId ??= "";
+        GeometryPastePage(pageId);
+        if (!GeometryPasteScale(pageId))
         {
             e.Handled = true;
             return;
@@ -53,7 +53,7 @@ public partial class SheetView
         if (keep)
             _pasteCtrlChord = true;
 
-        var wrote = GeometryPasteKey(page);
+        var wrote = GeometryPasteKey(page, pageId);
         if (!keep && wrote && _paste is { Armed: true })
         {
             _paste.Drop();

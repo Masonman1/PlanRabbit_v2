@@ -19,7 +19,7 @@ public partial class SheetView
     public GeometryPoint CalibrateLine(GeometryPoint start, double x, double y)
     {
         if (!double.IsFinite(x) || !double.IsFinite(y) || !double.IsFinite(start.X) || !double.IsFinite(start.Y))
-            return new GeometryPoint(x, y);
+            return new GeometryPoint(0, 0, x, y);
 
         return Ortho(start, x, y);
     }

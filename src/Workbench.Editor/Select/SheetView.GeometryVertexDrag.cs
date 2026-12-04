@@ -16,7 +16,9 @@ public partial class SheetView
 
     private GeometrySection? _vertexDragSection;
 
-    private int _vertexDragIndex = -1;
+    private bool _vertexDragHeld;
+
+    private GeometryPoint _vertexDragPoint;
 
     private int _vertexDragCorner = -1;
 
@@ -41,20 +43,24 @@ public partial class SheetView
         if (ViewPixels(startX, startY, endX, endY) <= VertexDragSlop)
             return false;
 
-        if (!HitSelectedVertex(startX, startY, out var section, out var index) || section is null)
+        if (!HitSelectedVertex(startX, startY, out var section, out var point) || section is null)
+            return false;
+
+        var index = section.PointIndex(point);
+        if (index < 0)
             return false;
 
         var snapshot = CopyDragSection(section);
-        ReleaseDragVertex(section, index);
+        ReleaseDragVertex(section, point);
         var end = SnapWinner(endX, endY);
         var boxed = TryStoredBox(section, out _)
-            && TryStretchBox(index, section.Points[0], section.Points[2], end.X, end.Y, section.Points);
+            && TryStretchBox(point.Ordinal, section.Points[0], section.Points[2], end.X, end.Y, section.Points);
         if (!boxed)
         {
             if (TryStoredBox(snapshot, out _))
                 return false;
 
-            section.Points[index] = end;
+            section.Points[index] = end with { SectionId = point.SectionId, Ordinal = point.Ordinal };
         }
 
         if (!SectionCommit(snapshot, section))
@@ -88,19 +94,20 @@ public partial class SheetView
             return false;
 
         var page = ToPage(view);
-        if (!HitSelectedVertex(page.X, page.Y, out var section, out var index) || section is null)
+        if (!HitSelectedVertex(page.X, page.Y, out var section, out var point) || section is null)
             return false;
 
         _vertexDragSection = section;
-        _vertexDragIndex = index;
+        _vertexDragPoint = point;
+        _vertexDragHeld = true;
         _vertexDragStart = page;
         _vertexDragCaptured = CaptureMouse();
         _vertexDragCorner = -1;
         _liveDragReleased = false;
         _liveDragCorners = null;
-        if (TryStoredBox(section, out _) && index >= 0 && index <= 3)
+        if (TryStoredBox(section, out _) && point.Ordinal >= 0 && point.Ordinal <= 3)
         {
-            _vertexDragCorner = index;
+            _vertexDragCorner = point.Ordinal;
             _vertexDragFirst = section.Points[0];
             _vertexDragOpposite = section.Points[2];
         }
@@ -151,7 +158,8 @@ public partial class SheetView
     {
         _vertexDragCaptured = false;
         _vertexDragSection = null;
-        _vertexDragIndex = -1;
+        _vertexDragHeld = false;
+        _vertexDragPoint = default;
         _vertexDragCorner = -1;
         _liveDragReleased = false;
         _liveDragCorners = null;
@@ -173,7 +181,7 @@ public partial class SheetView
         var page = ToPage(e.GetPosition(this));
         if (!_liveDragReleased)
         {
-            ReleaseDragVertex(section, _vertexDragIndex);
+            ReleaseDragVertex(section, _vertexDragPoint);
             _liveDragReleased = true;
         }
 
@@ -193,7 +201,7 @@ public partial class SheetView
         if (!_vertexDragActive || ArmedToolId.Length > 0 || !ReferenceEquals(section, _vertexDragSection))
             return false;
 
-        if (_vertexDragIndex < 0 || _vertexDragIndex >= section.Points.Count)
+        if (!_vertexDragHeld || section.PointIndex(_vertexDragPoint) < 0)
             return false;
 
         var page = ToPage(Mouse.GetPosition(this));
@@ -212,10 +220,11 @@ public partial class SheetView
         if (_liveDragCorners is List<GeometryPoint> corners && index >= 0 && index < corners.Count)
             return corners[index];
 
-        if (index != _vertexDragIndex)
-            return section.Points[index];
+        var stored = section.Points[index];
+        if (!stored.SameKey(_vertexDragPoint))
+            return stored;
 
-        return live;
+        return live with { SectionId = stored.SectionId, Ordinal = stored.Ordinal };
     }
 
     private GeometryPoint LiveDragPoint()
@@ -241,18 +250,18 @@ public partial class SheetView
         var first = storedFirst;
         var opposite = storedOpposite;
         if (dragIndex == 0)
-            first = new GeometryPoint(endX, endY);
+            first = new GeometryPoint(first.SectionId, first.Ordinal, endX, endY);
         else if (dragIndex == 2)
-            opposite = new GeometryPoint(endX, endY);
+            opposite = new GeometryPoint(opposite.SectionId, opposite.Ordinal, endX, endY);
         else if (dragIndex == 1)
         {
-            first = new GeometryPoint(first.X, endY);
-            opposite = new GeometryPoint(endX, opposite.Y);
+            first = new GeometryPoint(first.SectionId, first.Ordinal, first.X, endY);
+            opposite = new GeometryPoint(opposite.SectionId, opposite.Ordinal, endX, opposite.Y);
         }
         else
         {
-            first = new GeometryPoint(endX, first.Y);
-            opposite = new GeometryPoint(opposite.X, endY);
+            first = new GeometryPoint(first.SectionId, first.Ordinal, endX, first.Y);
+            opposite = new GeometryPoint(opposite.SectionId, opposite.Ordinal, opposite.X, endY);
         }
 
         var box = new GeometrySection();
@@ -265,39 +274,39 @@ public partial class SheetView
         return true;
     }
 
-    private bool HitSelectedVertex(double x, double y, out GeometrySection? section, out int index)
+    private bool HitSelectedVertex(double x, double y, out GeometrySection? section, out GeometryPoint point)
     {
-        if (!HitDragVertex(x, y, out section, out index) || section is null || !Selection.Contains(section))
+        if (!HitDragVertex(x, y, out section, out point) || section is null || !Selection.Contains(section))
         {
             section = null;
-            index = -1;
+            point = default;
             return false;
         }
 
         return true;
     }
 
-    private bool HitDragVertex(double x, double y, out GeometrySection? section, out int index)
+    private bool HitDragVertex(double x, double y, out GeometrySection? section, out GeometryPoint point)
     {
         section = null;
-        index = -1;
+        point = default;
         if (!Finite(x, y))
             return false;
 
         var best = double.PositiveInfinity;
         GeometrySection? found = null;
-        var foundIndex = -1;
+        GeometryPoint foundPoint = default;
         foreach (var candidate in Sections)
         {
-            for (var i = 0; i < candidate.Points.Count; i++)
+            foreach (var candidatePoint in candidate.Points)
             {
-                var distance = ViewPixels(x, y, candidate.Points[i].X, candidate.Points[i].Y);
+                var distance = ViewPixels(x, y, candidatePoint.X, candidatePoint.Y);
                 if (distance >= best)
                     continue;
 
                 best = distance;
                 found = candidate;
-                foundIndex = i;
+                foundPoint = candidatePoint;
             }
         }
 
@@ -305,20 +314,20 @@ public partial class SheetView
             return false;
 
         section = found;
-        index = foundIndex;
+        point = foundPoint;
         return true;
     }
 
     private static GeometrySection CopyDragSection(GeometrySection section)
     {
         var copy = new GeometrySection();
-        SectionCopy(copy, section);
+        SectionCopy.Copy(copy, section);
         return copy;
     }
 
     private static void CopyDragOnto(GeometrySection target, GeometrySection source)
     {
-        SectionCopy(target, source);
+        SectionCopy.Copy(target, source);
     }
 
     private static bool Finite(double x, double y)

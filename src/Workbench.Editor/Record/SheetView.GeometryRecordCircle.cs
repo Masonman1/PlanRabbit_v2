@@ -19,7 +19,7 @@ public partial class SheetView
         _arcPhase = 0;
         _circleClosed = true;
         Draft.RubberBandEnd = null;
-        Stop();
+        Stop(_recordInstanceId);
         return true;
     }
 

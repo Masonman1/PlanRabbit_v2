@@ -238,9 +238,10 @@ public partial class SheetView
         AddSnapCandidate(new SnapCandidate(SnapCandidateKind.Guideline, origin, default, default));
     }
 
-    private void ReleaseDragVertex(GeometrySection section, int index)
+    private void ReleaseDragVertex(GeometrySection section, GeometryPoint point)
     {
-        if (index < 0 || index >= section.Points.Count)
+        var index = section.PointIndex(point);
+        if (index < 0)
             return;
 
         var stored = section.Points[index];
@@ -274,7 +275,7 @@ public partial class SheetView
     {
         if (_vertexDragSection is not null && DraggingSectionPoint(_vertexDragSection))
         {
-            var index = _vertexDragIndex;
+            var index = _vertexDragSection.PointIndex(_vertexDragPoint);
             var points = _vertexDragSection.Points;
             if (index >= 0 && index < points.Count && points[index] == point)
                 return true;

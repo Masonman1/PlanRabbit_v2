@@ -48,9 +48,8 @@ public partial class MainWindow
             return;
         }
 
-        var before = NextFinish?.Id ?? "";
-        ToolPick(sender, e);
-        if (NextFinish is null || string.Equals(NextFinish.Id, before, StringComparison.Ordinal))
+        var armedId = ToolPick(sender, e);
+        if (armedId.Length == 0)
             return;
 
         RevealPropertyTabs();

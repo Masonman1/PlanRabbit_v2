@@ -132,7 +132,7 @@ GeometryInstance, GeometryBag, GeometrySection, GeometryPoint, and GeometryEdgeF
 
 ## GeometrySection
 
-PageId is Page.Id. Closed is 1 when the section is closed and 0 when it is open. It is in the CREATE and defaults to 0. A missing Closed column fails. A box writes 1. A circle writes 1. A freehand polyline writes 0. Read uses the stored flag. A section whose last point equals the first stays open when the stored flag is 0.
+PageId is Page.Id. Closed is 1 when the section is closed and 0 when it is open. It is in the CREATE and defaults to 0. A missing Closed column fails. A box writes 1. A circle writes 1. A freehand polyline writes 0. Read uses the stored flag. A section whose last point equals the first stays open when the stored flag is 0. PageId references Page. There is no ON DELETE action. Page delete stays the explicit path with foreign keys off. A missing foreign key fails, the same way a missing column fails.
 
 - Id INTEGER PRIMARY KEY
 - InstanceId TEXT NOT NULL
@@ -140,6 +140,7 @@ PageId is Page.Id. Closed is 1 when the section is closed and 0 when it is open.
 - Length REAL NOT NULL
 - Closed INTEGER NOT NULL DEFAULT 0
 - FOREIGN KEY (InstanceId) REFERENCES GeometryInstance (Id) ON DELETE CASCADE
+- FOREIGN KEY (PageId) REFERENCES Page (Id)
 
 ## GeometryPoint
 
@@ -177,30 +178,14 @@ The instance owns the bag. There is no in-memory bag. Name and Color are rows on
 
 ## GeometryInstancePage
 
-A visibility write or a new instance creates this table when it is missing. ReadPageVisible reads it. Visible is 1 or 0. Deleting a page deletes rows for that page. Deleting an instance that has no sections left deletes its rows. A job with no GeometryInstancePage table has no rows to delete.
+A visibility write or a new instance creates this table when it is missing. ReadPageVisible reads it. Visible is 1 or 0. Deleting a page deletes rows for that page. Deleting an instance with no sections left deletes its GeometryInstancePage rows in that same delete. A job with no GeometryInstancePage table has no rows to delete. InstanceId references GeometryInstance. PageId references Page. There is no ON DELETE action. A missing foreign key fails, the same way a missing column fails.
 
 - InstanceId TEXT NOT NULL
 - PageId TEXT NOT NULL
 - Visible INTEGER NOT NULL
 - PRIMARY KEY (InstanceId, PageId)
-
-## Assembly
-
-Future. No code creates, reads, or writes this table. Child of GeometryInstance. The assembly owns AssemblyBag.
-
-- Id TEXT NOT NULL PRIMARY KEY
-- InstanceId TEXT NOT NULL
-- FOREIGN KEY (InstanceId) REFERENCES GeometryInstance (Id) ON DELETE CASCADE
-
-## AssemblyBag
-
-Future. No code creates, reads, or writes this table. The assembly owns the bag. Copy once at assembly create. No live push.
-
-- AssemblyId TEXT NOT NULL
-- PropertyKey TEXT NOT NULL
-- Value TEXT NOT NULL
-- PRIMARY KEY (AssemblyId, PropertyKey)
-- FOREIGN KEY (AssemblyId) REFERENCES Assembly (Id) ON DELETE CASCADE
+- FOREIGN KEY (InstanceId) REFERENCES GeometryInstance (Id)
+- FOREIGN KEY (PageId) REFERENCES Page (Id)
 
 ## Item
 

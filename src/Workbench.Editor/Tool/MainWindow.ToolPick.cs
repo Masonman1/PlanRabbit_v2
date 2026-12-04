@@ -9,21 +9,22 @@ namespace Workbench.Editor;
 
 public partial class MainWindow
 {
-    private void ToolPick(object sender, RoutedEventArgs e)
+    private string ToolPick(object sender, RoutedEventArgs e)
     {
         if (!PageHasScale())
-            return;
+            return "";
 
         var chosen = LinearToolPick.Show(this, LinearToolList.Load());
         if (chosen is null)
-            return;
+            return "";
 
         var kind = LinearToolList.IsDefault(chosen) ? FormBagKind.DefaultTool : FormBagKind.CustomTool;
         var instance = CreateToolInstance(chosen, kind);
         if (instance is null)
-            return;
+            return "";
 
-        Sheet.Arm(instance);
+        Sheet.Arm(instance.Id, PageIdOfSheet(Sheet));
+        return instance.Id;
     }
 }
 

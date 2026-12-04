@@ -27,14 +27,40 @@ public static class GeometryLength
         return paperInches * feetPerPaperInch;
     }
 
-    public static EdgeWalk Walk(IReadOnlyList<GeometryPoint> points, IReadOnlyList<bool> flags, bool closed = false)
+    public static EdgeWalk Walk(IReadOnlyList<GeometryPoint> points, IReadOnlyList<GeometryEdgeFlag> flags, bool closed = false)
     {
         return new EdgeWalk(points, flags, closed);
     }
 
-    public static bool ArcEdgePair(IReadOnlyList<bool> flags, int edge)
+    public static bool FlagAt(IReadOnlyList<GeometryEdgeFlag> flags, int ordinal)
     {
-        return edge >= 0 && edge + 1 < flags.Count && flags[edge] && flags[edge + 1];
+        foreach (var flag in flags)
+        {
+            if (flag.Ordinal == ordinal)
+                return flag.Flag;
+        }
+
+        return false;
+    }
+
+    public static bool TryFlag(IReadOnlyList<GeometryEdgeFlag> flags, int ordinal, out GeometryEdgeFlag flag)
+    {
+        foreach (var item in flags)
+        {
+            if (item.Ordinal != ordinal)
+                continue;
+
+            flag = item;
+            return true;
+        }
+
+        flag = default;
+        return false;
+    }
+
+    public static bool ArcEdgePair(IReadOnlyList<GeometryEdgeFlag> flags, int edge)
+    {
+        return FlagAt(flags, edge) && FlagAt(flags, edge + 1);
     }
 
     public static bool TrySweep(
@@ -285,6 +311,8 @@ public static class GeometryLength
     {
         var angle = clockwise ? startAngle + param : startAngle - param;
         return new GeometryPoint(
+            0,
+            0,
             centerX + (radius * Math.Cos(angle)),
             centerY + (radius * Math.Sin(angle)));
     }
@@ -314,11 +342,11 @@ public static class GeometryLength
     public struct EdgeWalk
     {
         private readonly IReadOnlyList<GeometryPoint> _points;
-        private readonly IReadOnlyList<bool> _flags;
+        private readonly IReadOnlyList<GeometryEdgeFlag> _flags;
         private readonly bool _closed;
         private int _index;
 
-        public EdgeWalk(IReadOnlyList<GeometryPoint> points, IReadOnlyList<bool> flags, bool closed)
+        public EdgeWalk(IReadOnlyList<GeometryPoint> points, IReadOnlyList<GeometryEdgeFlag> flags, bool closed)
         {
             _points = points;
             _flags = flags;
@@ -344,7 +372,8 @@ public static class GeometryLength
             if (_index < _points.Count - 1)
             {
                 Edge = _index;
-                Arc = _index + 2 < _points.Count && ArcEdgePair(_flags, _index);
+                var ordinal = _points[_index].Ordinal;
+                Arc = _index + 2 < _points.Count && ArcEdgePair(_flags, ordinal);
                 _index += Arc ? 2 : 1;
                 return true;
             }

@@ -117,9 +117,7 @@ public partial class MainWindow
             return;
         }
 
-        if (NextFinish is GeometryInstance armed
-            && string.Equals(armed.Id, instance.Id, StringComparison.Ordinal))
-            Sheet.ReleaseNextFinish();
+        Sheet.ReleaseRecord(instance.Id);
 
         ApplyStoredInstances(null);
     }

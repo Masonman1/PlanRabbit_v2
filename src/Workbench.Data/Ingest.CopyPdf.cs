@@ -4,37 +4,7 @@ namespace Workbench.Data;
 
 public static partial class Ingest
 {
-    internal readonly record struct CopiedPlan(string RelativePath, string FullPath, bool Created, string? Title = null);
-
-    public static void Import(string jobPath, IReadOnlyList<string> sources, Action<string>? onPage = null)
-    {
-        if (sources is null)
-            throw new ArgumentNullException(nameof(sources));
-
-        if (string.IsNullOrWhiteSpace(jobPath))
-            throw new ArgumentException("Job path is blank.");
-
-        jobPath = Path.GetFullPath(jobPath);
-        if (!JobStore.CanOpen(jobPath))
-            throw new ArgumentException("Incomplete job folder is refused.");
-
-        var createdPlans = new List<string>();
-        var createdTiffs = new List<string>();
-        try
-        {
-            WriteTiff(
-                jobPath,
-                createdTiffs,
-                onPage,
-                feed => CopyPdf(jobPath, sources, createdPlans, feed));
-        }
-        catch
-        {
-            DeleteCreated(createdTiffs);
-            DeleteCreated(createdPlans);
-            throw;
-        }
-    }
+    internal readonly record struct CopiedPlan(string RelativePath, string FullPath, string? Title = null);
 
     internal static void CopyPdf(
         string jobPath,
@@ -67,7 +37,6 @@ public static partial class Ingest
 
         var fileName = Path.GetFileName(sourceFull);
         var chosen = Path.Combine(plansDirectory, fileName);
-        var created = false;
         if (!SamePath(sourceFull, chosen))
         {
             var suffix = 1;
@@ -84,11 +53,10 @@ public static partial class Ingest
             {
                 createdPlans.Add(chosen);
                 File.Copy(sourceFull, chosen, overwrite: false);
-                created = true;
             }
         }
 
-        return new CopiedPlan(RelativeToJob(jobPath, chosen), Path.GetFullPath(chosen), created);
+        return new CopiedPlan(RelativeToJob(jobPath, chosen), Path.GetFullPath(chosen));
     }
 
     private static string CollidingName(string fileName, int suffix)

@@ -48,6 +48,6 @@ public partial class MainWindow
             return true;
 
         return !string.Equals(ActiveInstancePage(), _instanceStructurePage, StringComparison.Ordinal)
-            || !string.Equals(NextFinish?.Id ?? "", _instanceStructureArmed, StringComparison.Ordinal);
+            || !string.Equals(Sheet.RecordInstanceId, _instanceStructureArmed, StringComparison.Ordinal);
     }
 }

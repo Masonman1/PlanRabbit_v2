@@ -14,7 +14,11 @@ public partial class SheetView
         if (ArmedToolId.Length > 0)
             return false;
 
-        if (!HitContextEdge(x, y, out var section, out var edge, out var point) || section is null)
+        if (!HitContextEdge(x, y, out var section, out var edgePoint, out var point) || section is null)
+            return false;
+
+        var edge = section.PointIndex(edgePoint);
+        if (edge < 0)
             return false;
 
         var through = ArcThrough(section.Points[edge], section.Points[edge + 1], point);
@@ -64,9 +68,9 @@ public partial class SheetView
         OpenContextMenu(e, add, arc);
     }
 
-    private bool HitContextEdge(double x, double y, out GeometrySection? section, out int edge, out GeometryPoint point)
+    private bool HitContextEdge(double x, double y, out GeometrySection? section, out GeometryPoint edgePoint, out GeometryPoint point)
     {
-        return EdgeHit(x, y, out section, out edge, out point);
+        return EdgeHit(x, y, out section, out edgePoint, out point);
     }
 
     private bool HitEdgeVertex(double x, double y)
@@ -90,7 +94,7 @@ public partial class SheetView
         // Page Y grows downward, so clockwise of the chord is (-dy, dx).
         // A hit on the open chord is set off that side by a quarter of the chord.
         var quarter = length / 4;
-        return new GeometryPoint(
+        return new GeometryPoint(0, 0, 
             onChord.X + ((-dy / length) * quarter),
             onChord.Y + ((dx / length) * quarter));
     }
@@ -98,13 +102,13 @@ public partial class SheetView
     private static GeometrySection CopyEdgeSection(GeometrySection section)
     {
         var copy = new GeometrySection();
-        SectionCopy(copy, section);
+        SectionCopy.Copy(copy, section);
         return copy;
     }
 
     private static void CopyEdgeOnto(GeometrySection target, GeometrySection source)
     {
-        SectionCopy(target, source);
+        SectionCopy.Copy(target, source);
     }
 
 }

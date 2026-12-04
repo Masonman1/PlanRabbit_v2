@@ -4,6 +4,13 @@ namespace Workbench.Data;
 
 public partial class GeometryStore
 {
+    private readonly string _databasePath;
+
+    public GeometryStore(string databasePath)
+    {
+        _databasePath = databasePath;
+    }
+
     private SqliteConnection Open()
     {
         return JobSqlite.Open(

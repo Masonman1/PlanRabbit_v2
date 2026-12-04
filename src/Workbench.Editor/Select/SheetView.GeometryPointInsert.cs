@@ -13,7 +13,11 @@ public partial class SheetView
         if (ArmedToolId.Length > 0)
             return false;
 
-        if (!HitInsertEdge(x, y, out var section, out var edge, out var point) || section is null)
+        if (!HitInsertEdge(x, y, out var section, out var edgePoint, out var point) || section is null)
+            return false;
+
+        var edge = section.PointIndex(edgePoint);
+        if (edge < 0)
             return false;
 
         var snapshot = CopyInsertSection(section);
@@ -59,9 +63,9 @@ public partial class SheetView
         e.Handled = true;
     }
 
-    private bool HitInsertEdge(double x, double y, out GeometrySection? section, out int edge, out GeometryPoint point)
+    private bool HitInsertEdge(double x, double y, out GeometrySection? section, out GeometryPoint edgePoint, out GeometryPoint point)
     {
-        return EdgeHit(x, y, out section, out edge, out point);
+        return EdgeHit(x, y, out section, out edgePoint, out point);
     }
 
     private static bool InsertEditedPoint(GeometrySection section, int edge, GeometryPoint point)
@@ -81,12 +85,15 @@ public partial class SheetView
 
     private static bool TryArcStart(GeometrySection section, int edge, out int arc)
     {
+        var edgePoint = section.Points[edge];
         foreach (var step in GeometryLength.Walk(section.Points, section.EdgeFlags, section.Closed))
         {
             if (!step.Arc)
                 continue;
 
-            if (edge == step.Edge || edge == step.Edge + 1)
+            var start = section.Points[step.Edge];
+            var through = section.Points[step.Edge + 1];
+            if (edgePoint.SameKey(start) || edgePoint.SameKey(through))
             {
                 arc = step.Edge;
                 return true;
@@ -141,7 +148,13 @@ public partial class SheetView
             return false;
 
         var points = new List<GeometryPoint>();
-        var flags = new List<bool>();
+        var flags = new List<GeometryEdgeFlag>();
+        var sectionId = section.Points.Count == 0 ? 0 : section.Points[0].SectionId;
+        GeometryEdgeFlag Mark(bool value)
+        {
+            return new GeometryEdgeFlag(sectionId, flags.Count, value);
+        }
+
         foreach (var step in GeometryLength.Walk(section.Points, section.EdgeFlags, section.Closed))
         {
             if (step.Edge == arc)
@@ -149,19 +162,19 @@ public partial class SheetView
                 points.Add(start);
                 if (straightAtStart)
                 {
-                    points.Add(point);
-                    points.Add(kept);
-                    flags.Add(false);
-                    flags.Add(true);
-                    flags.Add(true);
+                    points.Add(new GeometryPoint(sectionId, 0, point.X, point.Y));
+                    points.Add(new GeometryPoint(sectionId, 0, kept.X, kept.Y));
+                    flags.Add(Mark(false));
+                    flags.Add(Mark(true));
+                    flags.Add(Mark(true));
                 }
                 else
                 {
-                    points.Add(kept);
-                    points.Add(point);
-                    flags.Add(true);
-                    flags.Add(true);
-                    flags.Add(false);
+                    points.Add(new GeometryPoint(sectionId, 0, kept.X, kept.Y));
+                    points.Add(new GeometryPoint(sectionId, 0, point.X, point.Y));
+                    flags.Add(Mark(true));
+                    flags.Add(Mark(true));
+                    flags.Add(Mark(false));
                 }
 
                 continue;
@@ -174,13 +187,13 @@ public partial class SheetView
             {
                 points.Add(section.Points[step.Edge]);
                 points.Add(section.Points[step.Edge + 1]);
-                flags.Add(true);
-                flags.Add(true);
+                flags.Add(Mark(true));
+                flags.Add(Mark(true));
                 continue;
             }
 
             points.Add(section.Points[step.Edge]);
-            flags.Add(step.Edge < section.EdgeFlags.Count && section.EdgeFlags[step.Edge]);
+            flags.Add(Mark(GeometryLength.FlagAt(section.EdgeFlags, section.Points[step.Edge].Ordinal)));
         }
 
         points.Add(section.Points[^1]);
@@ -188,6 +201,7 @@ public partial class SheetView
         section.Points.AddRange(points);
         section.EdgeFlags.Clear();
         section.EdgeFlags.AddRange(flags);
+        section.Renumber();
         return true;
     }
 
@@ -326,13 +340,13 @@ public partial class SheetView
     private static GeometrySection CopyInsertSection(GeometrySection section)
     {
         var copy = new GeometrySection();
-        SectionCopy(copy, section);
+        SectionCopy.Copy(copy, section);
         return copy;
     }
 
     private static void CopyInsertOnto(GeometrySection target, GeometrySection source)
     {
-        SectionCopy(target, source);
+        SectionCopy.Copy(target, source);
     }
 
 }

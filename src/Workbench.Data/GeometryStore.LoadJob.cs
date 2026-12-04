@@ -11,6 +11,19 @@ public partial class GeometryStore
         if (!JobSqlite.TableExists(connection, "GeometryInstance"))
             return new List<GeometryInstance>();
 
+        if (JobSqlite.TableExists(connection, "GeometrySection"))
+            JobSqlite.RequireForeignKeys(connection, null, "GeometrySection", "Page.Id");
+
+        if (JobSqlite.TableExists(connection, "GeometryInstancePage"))
+        {
+            JobSqlite.RequireForeignKeys(
+                connection,
+                null,
+                "GeometryInstancePage",
+                "GeometryInstance.Id",
+                "Page.Id");
+        }
+
         var rows = connection.Query<InstanceRow>(
             "SELECT Id, ToolId, Type FROM GeometryInstance ORDER BY Id");
 

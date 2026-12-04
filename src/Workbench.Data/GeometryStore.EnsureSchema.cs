@@ -40,7 +40,8 @@ public partial class GeometryStore
                 PageId TEXT NOT NULL,
                 Length REAL NOT NULL,
                 Closed INTEGER NOT NULL DEFAULT 0,
-                FOREIGN KEY (InstanceId) REFERENCES GeometryInstance(Id) ON DELETE CASCADE
+                FOREIGN KEY (InstanceId) REFERENCES GeometryInstance(Id) ON DELETE CASCADE,
+                FOREIGN KEY (PageId) REFERENCES Page(Id)
             )
             """);
         connection.Execute(
@@ -81,6 +82,7 @@ public partial class GeometryStore
             "Result",
             "OrderIndex");
         JobSqlite.RequireColumns(connection, null, "GeometrySection", "Id", "InstanceId", "PageId", "Length", "Closed");
+        JobSqlite.RequireForeignKeys(connection, null, "GeometrySection", "Page.Id");
         JobSqlite.RequireColumns(connection, null, "GeometryPoint", "SectionId", "Ordinal", "X", "Y");
         JobSqlite.RequireColumns(connection, null, "GeometryEdgeFlag", "SectionId", "Ordinal", "Flag");
     }

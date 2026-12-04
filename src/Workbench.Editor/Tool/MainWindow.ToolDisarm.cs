@@ -8,7 +8,7 @@ public partial class MainWindow
 
     public void ToolDisarm()
     {
-        ClearNextFinish();
+        ClearNextFinish(Sheet.RecordInstanceId);
         if (!ToolIsArmed())
             return;
 
@@ -31,7 +31,7 @@ public partial class MainWindow
         if (e.Key != Key.Escape || e.Handled)
             return;
 
-        ClearNextFinish();
+        ClearNextFinish(Sheet.RecordInstanceId);
         if (ToolIsArmed())
             ToolDisarm();
 

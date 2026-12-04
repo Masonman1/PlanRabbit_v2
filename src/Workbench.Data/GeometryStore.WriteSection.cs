@@ -43,15 +43,17 @@ public partial class GeometryStore
                 new
                 {
                     SectionId = sectionId,
-                    Ordinal = i,
+                    point.Ordinal,
                     point.X,
                     point.Y
                 },
                 transaction);
+            section.Points[i] = point with { SectionId = sectionId };
         }
 
         for (var i = 0; i < section.EdgeFlags.Count; i++)
         {
+            var flag = section.EdgeFlags[i];
             connection.Execute(
                 """
                 INSERT INTO GeometryEdgeFlag (SectionId, Ordinal, Flag)
@@ -60,10 +62,11 @@ public partial class GeometryStore
                 new
                 {
                     SectionId = sectionId,
-                    Ordinal = i,
-                    Flag = section.EdgeFlags[i] ? 1 : 0
+                    flag.Ordinal,
+                    Flag = flag.Flag ? 1 : 0
                 },
                 transaction);
+            section.EdgeFlags[i] = flag with { SectionId = sectionId };
         }
 
         transaction.Commit();

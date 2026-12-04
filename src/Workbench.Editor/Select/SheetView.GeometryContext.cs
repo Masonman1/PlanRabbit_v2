@@ -14,9 +14,10 @@ public partial class SheetView
         if (ArmedToolId.Length > 0)
             return false;
 
-        if (!HitContextVertex(x, y, out var section, out var index) || section is null)
+        if (!HitContextVertex(x, y, out var section, out var point) || section is null)
             return false;
 
+        var index = section.PointIndex(point);
         if (index <= 0 || index >= section.Points.Count - 1)
             return false;
 
@@ -76,25 +77,28 @@ public partial class SheetView
         OpenContextMenu(e, delete, split);
     }
 
-    private bool HitContextVertex(double x, double y, out GeometrySection? section, out int index)
+    private bool HitContextVertex(double x, double y, out GeometrySection? section, out GeometryPoint point)
     {
-        if (!HitDragVertex(x, y, out section, out index) || section is null || ContextThroughPoint(section, index))
+        if (!HitDragVertex(x, y, out section, out point) || section is null || ContextThroughPoint(section, point))
         {
             section = null;
-            index = -1;
+            point = default;
             return false;
         }
 
         return true;
     }
 
-    private static bool ContextThroughPoint(GeometrySection section, int index)
+    private static bool ContextThroughPoint(GeometrySection section, GeometryPoint point)
     {
-        return index > 0
-            && index < section.Points.Count - 1
-            && index < section.EdgeFlags.Count
-            && section.EdgeFlags[index - 1]
-            && section.EdgeFlags[index];
+        var index = section.PointIndex(point);
+        if (index <= 0 || index >= section.Points.Count - 1)
+            return false;
+
+        var left = section.Points[index - 1].Ordinal;
+        var here = section.Points[index].Ordinal;
+        return GeometryLength.FlagAt(section.EdgeFlags, left)
+            && GeometryLength.FlagAt(section.EdgeFlags, here);
     }
 
     private static GeometrySection SliceContext(GeometrySection source, int from, int to)
@@ -104,23 +108,32 @@ public partial class SheetView
             PageId = source.PageId,
             Closed = source.Closed && from == 0 && to == source.Points.Count - 1
         };
+        var sectionId = source.Points.Count == 0 ? 0 : source.Points[0].SectionId;
         for (var i = from; i <= to; i++)
             piece.Points.Add(source.Points[i]);
         for (var i = from; i < to; i++)
-            piece.EdgeFlags.Add(i < source.EdgeFlags.Count && source.EdgeFlags[i]);
+        {
+            var ordinal = source.Points[i].Ordinal;
+            piece.EdgeFlags.Add(new GeometryEdgeFlag(
+                sectionId,
+                piece.EdgeFlags.Count,
+                GeometryLength.FlagAt(source.EdgeFlags, ordinal)));
+        }
+
+        piece.Renumber();
         return piece;
     }
 
     private static GeometrySection CopyContextSection(GeometrySection section)
     {
         var copy = new GeometrySection();
-        SectionCopy(copy, section);
+        SectionCopy.Copy(copy, section);
         return copy;
     }
 
     private static void CopyContextOnto(GeometrySection target, GeometrySection source)
     {
-        SectionCopy(target, source);
+        SectionCopy.Copy(target, source);
     }
 
 }

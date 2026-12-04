@@ -99,10 +99,8 @@ public partial class MainWindow
             return;
         }
 
-        if (NextFinish is GeometryInstance armed
-            && string.Equals(armed.Id, info.InstanceId, StringComparison.Ordinal)
-            && string.Equals(info.PageId, ActiveInstancePage(), StringComparison.Ordinal))
-            Sheet.ReleaseNextFinish();
+        if (string.Equals(info.PageId, ActiveInstancePage(), StringComparison.Ordinal))
+            Sheet.ReleaseRecord(info.InstanceId);
 
         ApplyStoredInstances(info.PageId);
     }

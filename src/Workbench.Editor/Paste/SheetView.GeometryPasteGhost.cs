@@ -99,30 +99,23 @@ public sealed partial class GeometryPaste
         }
 
         if (!has)
-            return new GeometryPoint(0, 0);
+            return new GeometryPoint(0, 0, 0, 0);
 
         return Corner switch
         {
-            1 => new GeometryPoint(maxX, minY),
-            2 => new GeometryPoint(maxX, maxY),
-            3 => new GeometryPoint(minX, maxY),
-            _ => new GeometryPoint(minX, minY)
+            1 => new GeometryPoint(0, 0, maxX, minY),
+            2 => new GeometryPoint(0, 0, maxX, maxY),
+            3 => new GeometryPoint(0, 0, minX, maxY),
+            _ => new GeometryPoint(0, 0, minX, minY)
         };
     }
 
     private static GeometrySection Clone(GeometrySection section)
     {
-        var copy = new GeometrySection
-        {
-            PageId = section.PageId,
-            Length = section.Length,
-            Closed = section.Closed
-        };
-        foreach (var point in section.Points)
-            copy.Points.Add(point);
-        foreach (var flag in section.EdgeFlags)
-            copy.EdgeFlags.Add(flag);
-
+        var copy = new GeometrySection();
+        SectionCopy.Copy(copy, section);
+        copy.Id = 0;
+        copy.InstanceId = "";
         return copy;
     }
 }
@@ -273,7 +266,7 @@ public partial class SheetView
     private GeometryPoint PasteGhostPoint(GeometryPoint point, double dx, double dy)
     {
         var view = ToView(point.X + dx, point.Y + dy);
-        return new GeometryPoint(view.X, view.Y);
+        return new GeometryPoint(0, 0, view.X, view.Y);
     }
 
     protected override void OnMouseMove(MouseEventArgs e)
@@ -281,7 +274,7 @@ public partial class SheetView
         base.OnMouseMove(e);
         EnsurePasteTracking();
         if (Window.GetWindow(this) is Window window)
-            EnsurePastePageWatch(window);
+            EnsurePastePageWatch(window, _pastePageId);
 
         OnPasteGhostMove(this, e);
     }
@@ -299,9 +292,8 @@ public partial class SheetView
     private void OnPasteGhostMove(object sender, MouseEventArgs e)
     {
         GeometryPasteGhost(ToPage(e.GetPosition(this)));
-        var pageId = PasteTargetPage();
-        if (!string.Equals(pageId, _pasteOpenPage, StringComparison.Ordinal))
-            GeometryPastePage(pageId);
+        if (!string.Equals(_pastePageId, _pasteOpenPage, StringComparison.Ordinal))
+            GeometryPastePage(_pastePageId);
     }
 
     private void OnPasteGhostWheel(object sender, MouseWheelEventArgs e)

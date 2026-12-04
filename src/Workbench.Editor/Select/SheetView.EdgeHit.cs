@@ -4,7 +4,11 @@ namespace Workbench.Editor;
 
 public partial class SheetView
 {
-    private int _nearestEdge = -1;
+    private bool _nearestEdgeHit;
+
+    private GeometryEdgeFlag _nearestEdge;
+
+    private GeometryPoint _nearestEdgeVertex;
 
     private GeometryPoint _nearestEdgePoint;
 
@@ -16,18 +20,18 @@ public partial class SheetView
 
     private GeometryPoint _nearestEdgeEnd;
 
-    private bool EdgeHit(double x, double y, out GeometrySection? section, out int edge, out GeometryPoint point)
+    private bool EdgeHit(double x, double y, out GeometrySection? section, out GeometryPoint edgePoint, out GeometryPoint point)
     {
         section = null;
-        edge = -1;
+        edgePoint = default;
         point = default;
         if (HitDragVertex(x, y, out _, out _))
             return false;
 
-        if (!TryNearestSection(x, y, out section) || section is null || _nearestEdge < 0)
+        if (!TryNearestSection(x, y, out section) || section is null || !_nearestEdgeHit)
             return false;
 
-        edge = _nearestEdge;
+        edgePoint = _nearestEdgeVertex;
         point = _nearestEdgePoint;
         return true;
     }
@@ -35,7 +39,9 @@ public partial class SheetView
     private bool TryNearestSection(double x, double y, out GeometrySection? nearest)
     {
         nearest = null;
-        _nearestEdge = -1;
+        _nearestEdgeHit = false;
+        _nearestEdge = default;
+        _nearestEdgeVertex = default;
         _nearestEdgePoint = default;
         _nearestEdgeArc = false;
         _nearestEdgeStart = default;
@@ -59,20 +65,22 @@ public partial class SheetView
                     var through = points[step.Edge + 1];
                     var end = points[step.Edge + 2];
                     if (GeometryLength.TrySweep(x, y, start, through, end, out var point, out var offset, out _, out var sweep))
-                        Note(section, sweep * scale, step.Edge + offset, point, true, start, through, end);
+                        Note(section, sweep * scale, points[step.Edge + offset], point, true, start, through, end);
 
                     continue;
                 }
 
                 var chordEnd = step.Edge + 1 < points.Count ? points[step.Edge + 1] : points[0];
-                NoteChord(section, step.Edge, points[step.Edge], chordEnd);
+                NoteChord(section, points[step.Edge], chordEnd);
             }
         }
 
         if (found is null || nearestDistance > SelectReach)
         {
             nearest = null;
-            _nearestEdge = -1;
+            _nearestEdgeHit = false;
+            _nearestEdge = default;
+            _nearestEdgeVertex = default;
             _nearestEdgePoint = default;
             _nearestEdgeArc = false;
             _nearestEdgeStart = default;
@@ -84,16 +92,16 @@ public partial class SheetView
         nearest = found;
         return true;
 
-        void NoteChord(GeometrySection section, int edge, GeometryPoint start, GeometryPoint end)
+        void NoteChord(GeometrySection section, GeometryPoint start, GeometryPoint end)
         {
             DistanceToEdge(x, y, start, end, out var point);
-            Note(section, ViewPixels(x, y, point.X, point.Y), edge, point, false, start, start, end);
+            Note(section, ViewPixels(x, y, point.X, point.Y), start, point, false, start, start, end);
         }
 
         void Note(
             GeometrySection section,
             double distance,
-            int edge,
+            GeometryPoint edgeVertex,
             GeometryPoint point,
             bool arc,
             GeometryPoint start,
@@ -105,7 +113,11 @@ public partial class SheetView
 
             nearestDistance = distance;
             found = section;
-            _nearestEdge = edge;
+            _nearestEdgeHit = true;
+            _nearestEdgeVertex = edgeVertex;
+            _nearestEdge = GeometryLength.TryFlag(section.EdgeFlags, edgeVertex.Ordinal, out var flag)
+                ? flag
+                : default;
             _nearestEdgePoint = point;
             _nearestEdgeArc = arc;
             _nearestEdgeStart = start;

@@ -135,7 +135,7 @@ public partial class SheetView
             }
 
             foreach (var flag in section.EdgeFlags)
-                text.Append(flag ? '1' : '0');
+                text.Append(flag.Flag ? '1' : '0');
 
             text.Append('|');
         }

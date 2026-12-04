@@ -1,4 +1,3 @@
-using System.Windows;
 using Workbench.Domain;
 
 namespace Workbench.Editor;
@@ -41,15 +40,6 @@ public partial class SheetView
             return;
 
         for (var i = 0; i < edges; i++)
-            section.EdgeFlags.Add(flags[i]);
-    }
-
-    private GeometryInstance? FinishInstance()
-    {
-        var host = Window.GetWindow(this) as MainWindow;
-        if (host?.NextFinish is GeometryInstance armed && !string.IsNullOrEmpty(armed.Id))
-            return armed;
-
-        return null;
+            section.EdgeFlags.Add(new GeometryEdgeFlag(0, i, flags[i]));
     }
 }

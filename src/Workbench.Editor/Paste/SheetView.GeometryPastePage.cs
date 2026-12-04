@@ -11,7 +11,7 @@ public partial class SheetView
 
     private string _pasteOpenPage = "";
 
-    private string? _pasteShownPage;
+    private string _pastePageId = "";
 
     public void GeometryPastePage(string pageId)
     {
@@ -31,34 +31,20 @@ public partial class SheetView
         ShowPasteGhost();
     }
 
-    public void EnsurePastePageWatch(Window window)
+    public void EnsurePastePageWatch(Window window, string pageId)
     {
-        if (_pastePageWatch || window is null)
+        pageId ??= "";
+        _pastePageId = pageId;
+        if (window is null)
             return;
 
-        _pastePageWatch = true;
-        LayoutUpdated += OnPastePageLayout;
-        GeometryPastePage(PasteTargetPage());
-    }
+        if (!_pastePageWatch)
+        {
+            _pastePageWatch = true;
+            LayoutUpdated += OnPastePageLayout;
+        }
 
-    public void PasteShownPage(string pageId)
-    {
-        _pasteShownPage = pageId ?? "";
-    }
-
-    public string PasteTargetPage()
-    {
-        if (_pasteShownPage is not null)
-            return _pasteShownPage;
-
-        var pageId = PageIdOfThisSheet();
-        if (string.IsNullOrEmpty(pageId))
-            pageId = LastPage.ShownPage(MainShownTabPageId());
-
-        if (string.IsNullOrEmpty(pageId))
-            pageId = ScalePageId();
-
-        return pageId ?? "";
+        GeometryPastePage(pageId);
     }
 
     private void OnPastePageLayout(object? sender, EventArgs e)
@@ -66,7 +52,7 @@ public partial class SheetView
         if (_pastePageApplying || _paste is not { Armed: true })
             return;
 
-        var pageId = PasteTargetPage();
+        var pageId = _pastePageId;
         if (string.IsNullOrEmpty(pageId) || string.Equals(pageId, _pasteOpenPage, StringComparison.Ordinal))
             return;
 

@@ -144,10 +144,14 @@ public partial class SheetView
         {
             var throughEdge = _arcStartIndex + 1;
             while (section.EdgeFlags.Count <= throughEdge)
-                section.EdgeFlags.Add(false);
+                section.EdgeFlags.Add(new GeometryEdgeFlag(0, section.EdgeFlags.Count, false));
 
-            section.EdgeFlags[_arcStartIndex] = true;
-            section.EdgeFlags[throughEdge] = true;
+            for (var i = 0; i < section.EdgeFlags.Count; i++)
+            {
+                var flag = section.EdgeFlags[i];
+                if (flag.Ordinal == _arcStartIndex || flag.Ordinal == throughEdge)
+                    section.EdgeFlags[i] = flag with { Flag = true };
+            }
         }
 
         return section;
@@ -181,12 +185,8 @@ public partial class SheetView
         if (ArmedToolId != LinearToolId || Draft.Points.Count == 0)
             return 0;
 
-        var draftPage = ScalePageId();
-        if (draftPage.Length == 0 || draftPage != pageId)
-            return 0;
-
-        var armed = FinishInstance();
-        if (armed is null || armed.Id != instance.Id)
+        if (!string.Equals(_recordInstanceId, instance.Id, StringComparison.Ordinal)
+            || !string.Equals(_recordPageId, pageId, StringComparison.Ordinal))
             return 0;
 
         return GeometryLength.Feet(DraftStroke(), SessionPageScale(pageId));

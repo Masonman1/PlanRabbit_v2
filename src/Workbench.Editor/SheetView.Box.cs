@@ -36,13 +36,15 @@ public partial class SheetView
         if (first.X == opposite.X || first.Y == opposite.Y)
             return false;
 
+        var sectionId = first.SectionId;
         section.Points.Clear();
-        section.Points.Add(first);
-        section.Points.Add(new GeometryPoint(opposite.X, first.Y));
-        section.Points.Add(opposite);
-        section.Points.Add(new GeometryPoint(first.X, opposite.Y));
+        section.Points.Add(new GeometryPoint(sectionId, 0, first.X, first.Y));
+        section.Points.Add(new GeometryPoint(sectionId, 1, opposite.X, first.Y));
+        section.Points.Add(new GeometryPoint(sectionId, 2, opposite.X, opposite.Y));
+        section.Points.Add(new GeometryPoint(sectionId, 3, first.X, opposite.Y));
         section.EdgeFlags.Clear();
         section.Closed = true;
+        section.Renumber();
         return true;
     }
 

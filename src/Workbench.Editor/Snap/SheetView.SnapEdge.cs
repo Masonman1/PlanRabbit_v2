@@ -37,7 +37,7 @@ public partial class SheetView
         if (along < 0 || along > 1)
             return false;
 
-        meeting = new GeometryPoint(start.X + (along * ex), start.Y + (along * ey));
+        meeting = new GeometryPoint(0, 0, start.X + (along * ex), start.Y + (along * ey));
         return true;
     }
 

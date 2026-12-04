@@ -17,7 +17,7 @@ public partial class SheetView
     public GeometryPoint Ortho(double x, double y)
     {
         if (Draft.Points.Count < 1)
-            return new GeometryPoint(x, y);
+            return new GeometryPoint(0, 0, x, y);
 
         return Ortho(Draft.Points[^1], x, y);
     }
@@ -25,12 +25,12 @@ public partial class SheetView
     private GeometryPoint Ortho(GeometryPoint origin, double x, double y)
     {
         if (!OrthoOn)
-            return new GeometryPoint(x, y);
+            return new GeometryPoint(0, 0, x, y);
 
         var dx = x - origin.X;
         var dy = y - origin.Y;
         if (dx == 0 && dy == 0)
-            return new GeometryPoint(x, y);
+            return new GeometryPoint(0, 0, x, y);
 
         var pointerDegrees = Math.Atan2(dy, dx) * 180 / Math.PI;
         if (pointerDegrees < 0)
@@ -59,13 +59,13 @@ public partial class SheetView
         }
 
         if (nearestDelta > OrthoAngleStep)
-            return new GeometryPoint(x, y);
+            return new GeometryPoint(0, 0, x, y);
 
         var radians = nearestDegrees * Math.PI / 180;
         var cos = Math.Cos(radians);
         var sin = Math.Sin(radians);
         var along = (dx * cos) + (dy * sin);
-        return new GeometryPoint(origin.X + (along * cos), origin.Y + (along * sin));
+        return new GeometryPoint(0, 0, origin.X + (along * cos), origin.Y + (along * sin));
     }
 
     private static double NearestAngle(double pointerDegrees, double step, out double delta)

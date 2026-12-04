@@ -5,7 +5,7 @@ namespace Workbench.Editor;
 
 public partial class MainWindow
 {
-    private static void MovePaste(SheetView? from, SheetView? to)
+    private static void MovePaste(SheetView? from, SheetView? to, string pageId)
     {
         if (from is null || to is null || ReferenceEquals(from, to))
             return;
@@ -19,10 +19,10 @@ public partial class MainWindow
         from.ShowPasteGhost();
         WriteSheetField(to, "_paste", paste);
         WriteSheetField(to, "_pastePointer", pointer);
-        AimPaste(to);
+        AimPaste(to, pageId);
     }
 
-    internal static void FollowPaste(MainWindow? host, SheetView? to)
+    internal static void FollowPaste(MainWindow? host, SheetView? to, string pageId)
     {
         if (host is null || to is null)
             return;
@@ -33,20 +33,21 @@ public partial class MainWindow
             if (ReadSheetField(to, "_paste") is not GeometryPaste paste || !paste.Armed)
                 return;
 
-            AimPaste(to);
+            AimPaste(to, pageId);
             return;
         }
 
-        MovePaste(from, to);
+        MovePaste(from, to, pageId);
     }
 
-    private static void AimPaste(SheetView to)
+    private static void AimPaste(SheetView to, string pageId)
     {
+        pageId ??= "";
         var window = Window.GetWindow(to) ?? Application.Current?.MainWindow;
         if (window is not null)
-            to.EnsurePastePageWatch(window);
+            to.EnsurePastePageWatch(window, pageId);
 
-        to.GeometryPastePage(to.PasteTargetPage());
+        to.GeometryPastePage(pageId);
     }
 
     private SheetView? ArmedPasteSheet(SheetView except)

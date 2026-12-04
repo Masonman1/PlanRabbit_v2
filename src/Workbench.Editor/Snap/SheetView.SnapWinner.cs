@@ -7,11 +7,11 @@ public partial class SheetView
     public GeometryPoint SnapWinner(double x, double y)
     {
         if (!VertexSnap)
-            return new GeometryPoint(x, y);
+            return new GeometryPoint(0, 0, x, y);
 
         var candidates = SnapCandidates;
         if (candidates.Count == 0)
-            return new GeometryPoint(x, y);
+            return new GeometryPoint(0, 0, x, y);
 
         if (TryWinnerVertex(x, y, candidates, out var vertex))
             return vertex;
@@ -33,7 +33,7 @@ public partial class SheetView
             && DistanceToCrossing(x, y, locked) <= VertexSnapViewPixels)
             return locked;
 
-        return new GeometryPoint(x, y);
+        return new GeometryPoint(0, 0, x, y);
     }
 
     private bool TryWinnerVertex(
@@ -86,8 +86,8 @@ public partial class SheetView
         if (older is not GeometryPoint first || newer is not GeometryPoint second)
             return false;
 
-        olderVertical = new GeometryPoint(first.X, second.Y);
-        newerVertical = new GeometryPoint(second.X, first.Y);
+        olderVertical = new GeometryPoint(0, 0, first.X, second.Y);
+        newerVertical = new GeometryPoint(0, 0, second.X, first.Y);
         return true;
     }
 
@@ -295,7 +295,7 @@ public partial class SheetView
         if (!double.IsFinite(t))
             return;
 
-        var hit = new GeometryPoint(origin.X + (t * dx), origin.Y + (t * dy));
+        var hit = new GeometryPoint(0, 0, origin.X + (t * dx), origin.Y + (t * dy));
         if (!OnArcSweep(hit, centerX, centerY, startAngle, sweep, clockwise))
             return;
 
@@ -387,19 +387,19 @@ public partial class SheetView
 
         if (lockedX is double lineX && lockedY is double lineY)
         {
-            locked = new GeometryPoint(lineX, lineY);
+            locked = new GeometryPoint(0, 0, lineX, lineY);
             return true;
         }
 
         if (lockedX is double verticalX)
         {
-            locked = new GeometryPoint(verticalX, y);
+            locked = new GeometryPoint(0, 0, verticalX, y);
             return true;
         }
 
         if (lockedY is double horizontalY)
         {
-            locked = new GeometryPoint(x, horizontalY);
+            locked = new GeometryPoint(0, 0, x, horizontalY);
             return true;
         }
 
