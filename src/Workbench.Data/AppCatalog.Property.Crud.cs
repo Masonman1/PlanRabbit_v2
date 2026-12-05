@@ -257,12 +257,13 @@ public partial class AppCatalog
                 return connection.Execute(
                     """
                     UPDATE DefaultProperty
-                    SET InputUnits = @InputUnits
+                    SET InputUnits = @InputUnits, Units = @Units
                     WHERE "Group" = @Group AND Label = @Label
                     """,
                     new
                     {
                         InputUnits = row.InputUnits ?? "",
+                        Units = row.Units ?? "",
                         Group = row.Group ?? "",
                         Label = row.Label ?? ""
                     });

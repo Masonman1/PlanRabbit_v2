@@ -114,7 +114,12 @@ public partial class PropertiesDialog : Window
         _input.Visibility = Visibility.Collapsed;
         _advanced.Visibility = Visibility.Visible;
         _builder.Visibility = Visibility.Collapsed;
-        _advanced.Show(Rows, Target, Surface(), AllowedGroups());
+        _advanced.Show(
+            Rows,
+            Target,
+            Surface(),
+            AllowedGroups(),
+            new AppCatalog().CustomToolBag(_toolId));
     }
 
     private void InputClick(object sender, RoutedEventArgs e)

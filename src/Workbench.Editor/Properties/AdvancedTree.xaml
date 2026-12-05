@@ -22,6 +22,16 @@
                     Margin="8"
                     Content="Delete Property"
                     Click="DeletePropertyClick" />
+            <ToggleButton x:Name="LightbulbToggle"
+                          Width="16"
+                          Height="16"
+                          MinWidth="0"
+                          MinHeight="0"
+                          Margin="8"
+                          Padding="0"
+                          Style="{x:Static local:ListRowFormat.IconToggle}"
+                          Checked="LightbulbToggleChanged"
+                          Unchecked="LightbulbToggleChanged" />
         </StackPanel>
         <local:PropertyGrid x:Name="AdvancedGrid"
                             Grid.Row="1"
@@ -44,19 +54,24 @@
                                            MappingName="Name" />
                 <syncfusion:GridTextColumn HeaderText="Formula"
                                            MappingName="Formula" />
-                <syncfusion:GridTextColumn HeaderText="Input Units"
-                                           MappingName="InputUnits" />
+                <syncfusion:GridComboBoxColumn HeaderText="Input Units"
+                                               MappingName="InputUnits"
+                                               IsEditable="False"
+                                               ItemsSource="{x:Static local:PropertyColumns.Units}" />
                 <syncfusion:GridTextColumn HeaderText="Result"
                                            MappingName="Result"
                                            AllowEditing="False" />
-                <syncfusion:GridTextColumn HeaderText="Output Units"
-                                           MappingName="OutputUnits" />
+                <syncfusion:GridComboBoxColumn HeaderText="Output Units"
+                                               MappingName="OutputUnits"
+                                               IsEditable="False"
+                                               ItemsSource="{x:Static local:PropertyColumns.Units}" />
                 <syncfusion:GridTextColumn HeaderText="Lock"
                                            MappingName="Lock" />
                 <syncfusion:GridTextColumn HeaderText="Lightbulb"
                                            MappingName="Lightbulb" />
                 <syncfusion:GridTextColumn HeaderText="AdvancedGroup"
-                                           MappingName="AdvancedGroup" />
+                                           MappingName="AdvancedGroup"
+                                           IsHidden="True" />
                 <syncfusion:GridCheckBoxColumn HeaderText="On form"
                                                MappingName="OnForm" />
             </local:PropertyGrid.Columns>

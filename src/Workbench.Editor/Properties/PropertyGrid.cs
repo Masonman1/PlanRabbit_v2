@@ -7,6 +7,7 @@ using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
+using Syncfusion.Data;
 using Syncfusion.UI.Xaml.Grid;
 using Syncfusion.UI.Xaml.Grid.Helpers;
 using Syncfusion.UI.Xaml.ScrollAxis;
@@ -27,6 +28,8 @@ public class PropertyGrid : SfDataGrid
 
     internal Func<IReadOnlyList<object>, bool>? CommitOrder { get; set; }
 
+    internal bool CustomLock { get; set; }
+
     public PropertyGrid()
     {
         AllowResizingColumns = true;
@@ -36,6 +39,7 @@ public class PropertyGrid : SfDataGrid
         RowDragDropController = new GroupDrag(this);
         GridCopyPaste = new CellPaste(this);
         AlternatingRowStyle = AlternateRows();
+        RowStyleSelector = new LockRows(this);
         var menu = new ContextMenu();
         menu.Opened += ShowColumns;
         HeaderContextMenu = menu;
@@ -92,6 +96,9 @@ public class PropertyGrid : SfDataGrid
         menu.Items.Clear();
         foreach (var column in Columns)
         {
+            if (PropertyColumns.StaysHidden(column.MappingName))
+                continue;
+
             var caption = ColumnCaption(column);
             if (caption.Length == 0)
                 continue;
@@ -134,31 +141,38 @@ public class PropertyGrid : SfDataGrid
 
     private void ApplyWidths(object sender, RoutedEventArgs e)
     {
-        string stored;
         try
         {
-            stored = new AppPreference().Read(StorageKey()).Value ?? "";
-        }
-        catch (InvalidOperationException error) when (error.Message == "Preference is missing.")
-        {
-            return;
-        }
-        catch (Exception error) when (StoreFault(error))
-        {
-            return;
-        }
+            string stored;
+            try
+            {
+                stored = new AppPreference().Read(StorageKey()).Value ?? "";
+            }
+            catch (InvalidOperationException error) when (error.Message == "Preference is missing.")
+            {
+                return;
+            }
+            catch (Exception error) when (StoreFault(error))
+            {
+                return;
+            }
 
-        _applying = true;
-        try
-        {
-            foreach (var line in stored.Split('\n'))
-                ApplyLine(line.Trim());
+            _applying = true;
+            try
+            {
+                foreach (var line in stored.Split('\n'))
+                    ApplyLine(line.Trim());
 
-            _saved = stored;
+                _saved = stored;
+            }
+            finally
+            {
+                _applying = false;
+            }
         }
         finally
         {
-            _applying = false;
+            HideFixed();
         }
     }
 
@@ -170,6 +184,15 @@ public class PropertyGrid : SfDataGrid
         var column = FindColumn(name);
         if (column is null)
             return;
+
+        if (PropertyColumns.StaysHidden(name))
+        {
+            if (!double.IsNaN(width))
+                column.Width = width;
+
+            column.IsHidden = true;
+            return;
+        }
 
         if (!double.IsNaN(width))
             column.Width = width;
@@ -307,11 +330,62 @@ public class PropertyGrid : SfDataGrid
 
         foreach (var record in records)
         {
-            if (record is null || !SameGroup(record, target))
+            if (record is null || PropertyColumns.IsLocked(record) || !SameGroup(record, target))
+                return false;
+        }
+
+        if (ItemsSource is IList list)
+        {
+            var planned = Plan(list, records, index, position);
+            if (planned is not null && ShiftsLocked(list, planned))
                 return false;
         }
 
         return true;
+    }
+
+    internal void ShowLit(bool onlyLit)
+    {
+        if (View is not CollectionViewAdv view)
+            return;
+
+        view.Filter = onlyLit ? IncludeLit : null;
+        view.RefreshFilter(true);
+    }
+
+    internal void RefreshRows()
+    {
+        if (View is CollectionViewAdv view)
+            view.Refresh();
+    }
+
+    private void HideFixed()
+    {
+        foreach (var column in Columns)
+        {
+            if (PropertyColumns.StaysHidden(column.MappingName))
+                column.IsHidden = true;
+        }
+    }
+
+    private static bool IncludeLit(object row)
+    {
+        return PropertyColumns.IsLit(row);
+    }
+
+    private static bool ShiftsLocked(IList list, List<object> planned)
+    {
+        var count = Math.Min(list.Count, planned.Count);
+        for (var i = 0; i < count; i++)
+        {
+            if (ReferenceEquals(list[i], planned[i]))
+                continue;
+
+            if (PropertyColumns.IsLocked(list[i]) || PropertyColumns.IsLocked(planned[i]))
+                return true;
+        }
+
+        return false;
     }
 
     private bool Reorder(ObservableCollection<object> records, RowColumnIndex index, DropPosition position)
@@ -597,6 +671,38 @@ public class PropertyGrid : SfDataGrid
             return null;
 
         return property;
+    }
+
+    private sealed class LockRows : StyleSelector
+    {
+        private readonly PropertyGrid _grid;
+
+        private readonly Style _developer;
+
+        private readonly Style _custom;
+
+        internal LockRows(PropertyGrid grid)
+        {
+            _grid = grid;
+            _developer = Paint(false);
+            _custom = Paint(true);
+        }
+
+        public override Style? SelectStyle(object item, DependencyObject container)
+        {
+            if (PropertyColumns.LockBrush(_grid.CustomLock, item) is null)
+                return null;
+
+            return _grid.CustomLock ? _custom : _developer;
+        }
+
+        private static Style Paint(bool custom)
+        {
+            var style = new Style(typeof(VirtualizingCellsControl));
+            style.Setters.Add(new Setter(Control.BackgroundProperty, PropertyColumns.LockColor(custom)));
+            style.Seal();
+            return style;
+        }
     }
 
     private sealed class GroupDrag : GridRowDragDropController

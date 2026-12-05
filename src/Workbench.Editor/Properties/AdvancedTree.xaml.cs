@@ -20,6 +20,7 @@ public partial class AdvancedTree : UserControl
     public AdvancedTree()
     {
         InitializeComponent();
+        ListRowFormat.ApplyVisibleFace(LightbulbToggle);
         AdvancedGrid.CurrentCellValidating += CellValidating;
         AdvancedGrid.CommitOrder = StoreOrder;
         AdvancedGrid.SelectionChanged += (_, _) => RefreshCommands();
@@ -35,7 +36,8 @@ public partial class AdvancedTree : UserControl
         ObservableCollection<AdvancedRow> rows,
         GeometryPrimitive.Target target,
         PropertySurface surface,
-        IReadOnlyList<string> groups)
+        IReadOnlyList<string> groups,
+        bool customLock)
     {
         if (surface == PropertySurface.Instance)
             DropColumn("OnForm");
@@ -43,8 +45,10 @@ public partial class AdvancedTree : UserControl
         _surface = surface;
         _groups = groups ?? Array.Empty<string>();
         _target = target;
+        AdvancedGrid.CustomLock = customLock;
         AdvancedGrid.ItemsSource = rows;
         AdvancedGrid.Compute(target, rows);
+        AdvancedGrid.ShowLit(LightbulbToggle.IsChecked == true);
         RefreshCommands();
     }
 
@@ -118,6 +122,7 @@ public partial class AdvancedTree : UserControl
         if (rowIndex >= 0)
             AdvancedGrid.UpdateDataRow(rowIndex);
 
+        PaintLock();
         RefreshCommands();
     }
 
@@ -207,6 +212,19 @@ public partial class AdvancedTree : UserControl
             AdvancedGrid.Columns.Remove(column);
     }
 
+    private void LightbulbToggleChanged(object sender, RoutedEventArgs e)
+    {
+        Commit();
+        ListRowFormat.ApplyVisibleFace(LightbulbToggle);
+        AdvancedGrid.ShowLit(LightbulbToggle.IsChecked == true);
+    }
+
+    private void PaintLock()
+    {
+        AdvancedGrid.RefreshRows();
+        AdvancedGrid.ShowLit(LightbulbToggle.IsChecked == true);
+    }
+
     private void CellBegin(object sender, CurrentCellBeginEditEventArgs e)
     {
         var row = AdvancedGrid.GetRecordAtRowIndex(e.RowColumnIndex.RowIndex) as AdvancedRow;
@@ -215,7 +233,7 @@ public partial class AdvancedTree : UserControl
             return;
 
         AdvancedGrid.Session.Clear();
-        if (row is null || column == "Result" || GeometryPrimitive.Is(row.Name) || StoredColumn(column).Length == 0)
+        if (row is null || !PropertyColumns.CanEdit(column, PropertyColumns.IsLocked(row), GeometryPrimitive.Is(row.Name)))
         {
             e.Cancel = true;
             return;
@@ -264,6 +282,25 @@ public partial class AdvancedTree : UserControl
             return;
         }
 
+        if (column is "InputUnits" or "OutputUnits")
+        {
+            if (!PropertyColumns.TryEditUnit(column, text, out var edit))
+            {
+                Restore(row, column, origin, rowIndex, "The value was not saved.");
+                return;
+            }
+
+            if (column == "InputUnits")
+                Assign(row, "InputUnits", edit.Input);
+
+            if (edit.WroteOutput || column == "OutputUnits")
+                Assign(row, "OutputUnits", edit.Output);
+
+            AdvancedGrid.Compute(_target);
+            AdvancedGrid.UpdateDataRow(rowIndex);
+            return;
+        }
+
         if (GeometryPrimitive.Is(row.Name) || !TryFill(column, text, out var filled))
         {
             Restore(row, column, origin, rowIndex, "The value was not saved.");
@@ -273,6 +310,8 @@ public partial class AdvancedTree : UserControl
         Assign(row, column, filled);
         AdvancedGrid.Compute(_target);
         AdvancedGrid.UpdateDataRow(rowIndex);
+        if (column == "Lock")
+            PaintLock();
         }
         finally
         {
@@ -342,8 +381,6 @@ public partial class AdvancedTree : UserControl
                 filled = filled.Trim();
                 return filled.Length > 0;
             case "Formula":
-            case "InputUnits":
-            case "OutputUnits":
             case "AdvancedGroup":
                 return true;
             case "Lock":
@@ -439,7 +476,7 @@ public partial class AdvancedTree : UserControl
         }
     }
 
-    internal sealed class AdvancedRow : IComputedRow, INotifyPropertyChanged
+    internal sealed class AdvancedRow : IComputedRow, IPropertyFlag, INotifyPropertyChanged
     {
         private string _name = "";
 
@@ -460,6 +497,11 @@ public partial class AdvancedTree : UserControl
         private string _group = "";
 
         public event PropertyChangedEventHandler? PropertyChanged;
+
+        bool IPropertyFlag.RowLocked =>
+            string.Equals(Lock, "True", StringComparison.OrdinalIgnoreCase);
+
+        bool IPropertyFlag.RowLit => PropertyColumns.Lit(Lightbulb);
 
         public string OriginLabel { get; set; } = "";
 

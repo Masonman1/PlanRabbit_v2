@@ -17,6 +17,7 @@ public partial class DeveloperView : UserControl
     public DeveloperView()
     {
         InitializeComponent();
+        ListRowFormat.ApplyVisibleFace(LightbulbToggle);
         DeveloperGrid.CurrentCellValidating += CellValidating;
         DeveloperGrid.CommitOrder = StoreOrder;
         DeveloperGrid.SelectionChanged += (_, _) => RefreshCommands();
@@ -41,7 +42,21 @@ public partial class DeveloperView : UserControl
 
         DeveloperGrid.Compute(GeometryPrimitive.Target.Catalog, rows);
         DeveloperGrid.ItemsSource = rows;
+        DeveloperGrid.ShowLit(LightbulbToggle.IsChecked == true);
         RefreshCommands();
+    }
+
+    private void LightbulbToggleChanged(object sender, RoutedEventArgs e)
+    {
+        DeveloperGrid.SelectionController?.CurrentCellManager?.EndEdit(true);
+        ListRowFormat.ApplyVisibleFace(LightbulbToggle);
+        DeveloperGrid.ShowLit(LightbulbToggle.IsChecked == true);
+    }
+
+    private void PaintLock()
+    {
+        DeveloperGrid.RefreshRows();
+        DeveloperGrid.ShowLit(LightbulbToggle.IsChecked == true);
     }
 
     private void CellBegin(object sender, CurrentCellBeginEditEventArgs e)
@@ -49,7 +64,7 @@ public partial class DeveloperView : UserControl
         var row = DeveloperGrid.GetRecordAtRowIndex(e.RowColumnIndex.RowIndex) as DeveloperRow;
         var column = e.Column?.MappingName ?? "";
         DeveloperGrid.Session.Clear();
-        if (row is null || column == "Result" || GeometryPrimitive.Is(row.Name))
+        if (row is null || !PropertyColumns.CanEdit(column, PropertyColumns.IsLocked(row), GeometryPrimitive.Is(row.Name)))
         {
             e.Cancel = true;
             return;
@@ -149,6 +164,8 @@ public partial class DeveloperView : UserControl
         ApplyStored(row, stored);
         DeveloperGrid.Compute(GeometryPrimitive.Target.Catalog);
         DeveloperGrid.UpdateDataRow(rowIndex);
+        if (column == "Lock")
+            PaintLock();
         }
         finally
         {
@@ -446,6 +463,7 @@ public partial class DeveloperView : UserControl
         }
 
         DeveloperGrid.Compute(GeometryPrimitive.Target.Catalog);
+        PaintLock();
         if (message is null)
             return;
 
@@ -484,10 +502,17 @@ public partial class DeveloperView : UserControl
                 record.Formula = text;
                 return true;
             case "InputUnits":
-                record.InputUnits = text;
+                if (!PropertyColumns.TryEditUnit("InputUnits", text, out var inputEdit))
+                    return false;
+
+                record.InputUnits = inputEdit.Input;
+                record.Units = inputEdit.Output;
                 return true;
             case "OutputUnits":
-                record.Units = text;
+                if (!PropertyColumns.TryEditUnit("OutputUnits", text, out var outputEdit))
+                    return false;
+
+                record.Units = outputEdit.Output;
                 return true;
             case "Lock":
                 if (string.Equals(text, "True", StringComparison.OrdinalIgnoreCase))
@@ -598,7 +623,7 @@ public partial class DeveloperView : UserControl
         }
     }
 
-    private sealed class DeveloperRow : IComputedRow, INotifyPropertyChanged
+    private sealed class DeveloperRow : IComputedRow, IPropertyFlag, INotifyPropertyChanged
     {
         private string _group = "";
 
@@ -619,6 +644,11 @@ public partial class DeveloperView : UserControl
         private string _advancedGroup = "";
 
         public event PropertyChangedEventHandler? PropertyChanged;
+
+        bool IPropertyFlag.RowLocked =>
+            string.Equals(Lock, "True", StringComparison.OrdinalIgnoreCase);
+
+        bool IPropertyFlag.RowLit => PropertyColumns.Lit(Lightbulb);
 
         public string Group
         {

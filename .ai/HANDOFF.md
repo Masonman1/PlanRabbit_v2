@@ -1,7 +1,7 @@
-Success: New, Edit, and Delete Property
-Files: SCHEMA.md, .ai/HANDOFF.md, .ai/STATUS.md, files.json, src/Workbench.Data.Tests/CatalogPropertyColumns.cs, src/Workbench.Data/AppCatalog.Property.Crud.cs, src/Workbench.Data/AppCatalog.Scaffold.cs, src/Workbench.Editor/Properties/AdvancedTree.xaml, src/Workbench.Editor/Properties/AdvancedTree.xaml.cs, src/Workbench.Editor/Properties/DeveloperView.xaml, src/Workbench.Editor/Properties/DeveloperView.xaml.cs, src/Workbench.Editor/Properties/EditPropertyDialog.cs, src/Workbench.Editor/Properties/PropertyRowCommands.cs, src/Workbench.Editor/Properties/PropertiesDialog.xaml.cs
+Success: Advanced and Developer columns behave as locked
+Files: SCHEMA.md, .ai/HANDOFF.md, .ai/STATUS.md, files.json, src/Workbench.Data/AppCatalog.Property.Crud.cs, src/Workbench.Editor/Properties/AdvancedTree.xaml, src/Workbench.Editor/Properties/AdvancedTree.xaml.cs, src/Workbench.Editor/Properties/DeveloperView.xaml, src/Workbench.Editor/Properties/DeveloperView.xaml.cs, src/Workbench.Editor/Properties/PropertiesDialog.xaml.cs, src/Workbench.Editor/Properties/PropertyColumns.cs, src/Workbench.Editor/Properties/PropertyGrid.cs
 Deviation: none
 Notes for next session:
-- New Property opens Edit Property empty. Name is required. Group is required only when that surface supplies allowed groups. A custom tool does not.
-- Edit and Delete are refused for an instance, a locked row, and a system primitive. On form stays editable. The Lock cell is the unlock.
-- Advanced add and delete stay in the draft until Properties Save. SaveTool inserts an empty origin and deletes a missing label for that tool only. Developer inserts or deletes one DefaultProperty row and does not call SaveTool.
+- PropertyColumns owns the unit list, TryEditUnit, CanEdit, lock color, the lit check, and StaysHidden. Both grids call it.
+- An Input Units edit stores that same text in Units. Output Units can be stored as a different text afterward. Nothing converts.
+- Developer and default-tool locks paint pale blue. A custom tool and an instance of a custom tool paint pale gold. The lightbulb toggle only filters. AdvancedGroup stays hidden.
