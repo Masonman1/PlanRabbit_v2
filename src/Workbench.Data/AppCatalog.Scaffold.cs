@@ -167,7 +167,9 @@ public partial class AppCatalog
                         FormY = @FormY,
                         FormLabelGap = @FormLabelGap,
                         FormLeadingGap = @FormLeadingGap,
-                        Type = @Type
+                        Type = @Type,
+                        DecimalPlaces = @DecimalPlaces,
+                        Hidden = @Hidden
                     WHERE ToolId = @ToolId AND Label = @Origin
                     """,
                     new
@@ -189,6 +191,8 @@ public partial class AppCatalog
                         FormLabelGap = draft.Row.FormLabelGap ?? "",
                         FormLeadingGap = draft.Row.FormLeadingGap ?? "",
                         Type = draft.Row.Type ?? "",
+                        DecimalPlaces = draft.Row.DecimalPlaces,
+                        Hidden = draft.Row.Hidden,
                         ToolId = stored.Id,
                         Origin = origin
                     },
@@ -212,7 +216,9 @@ public partial class AppCatalog
                         FormY = @FormY,
                         FormLabelGap = @FormLabelGap,
                         FormLeadingGap = @FormLeadingGap,
-                        Type = @Type
+                        Type = @Type,
+                        DecimalPlaces = @DecimalPlaces,
+                        Hidden = @Hidden
                     WHERE "Group" = @Group AND Label = @Origin
                     """,
                     new
@@ -234,6 +240,8 @@ public partial class AppCatalog
                         FormLabelGap = draft.Row.FormLabelGap ?? "",
                         FormLeadingGap = draft.Row.FormLeadingGap ?? "",
                         Type = draft.Row.Type ?? "",
+                        DecimalPlaces = draft.Row.DecimalPlaces,
+                        Hidden = draft.Row.Hidden,
                         Group = draft.Row.Group ?? "",
                         Origin = origin
                     },

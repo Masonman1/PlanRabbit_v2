@@ -1,7 +1,6 @@
 <UserControl x:Class="Workbench.Editor.AdvancedTree"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:data="clr-namespace:Workbench.Data;assembly=Workbench.Data"
              xmlns:local="clr-namespace:Workbench.Editor"
              xmlns:syncfusion="clr-namespace:Syncfusion.UI.Xaml.Grid;assembly=Syncfusion.SfGrid.WPF"
              Background="White">
@@ -23,10 +22,6 @@
         <local:PropertyGrid.Columns>
             <syncfusion:GridTextColumn HeaderText="Name"
                                        MappingName="Name" />
-            <syncfusion:GridComboBoxColumn HeaderText="Type"
-                                           MappingName="Type"
-                                           IsEditable="False"
-                                           ItemsSource="{x:Static data:AppCatalog.PropertyTypes}" />
             <syncfusion:GridTextColumn HeaderText="Formula"
                                        MappingName="Formula" />
             <syncfusion:GridTextColumn HeaderText="Input Units"

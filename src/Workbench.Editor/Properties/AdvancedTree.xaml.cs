@@ -1,10 +1,10 @@
 using System.Collections.ObjectModel;
-using Workbench.Data;
 using Workbench.Domain;
 using System.ComponentModel;
 using System.Globalization;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Input;
 using Syncfusion.UI.Xaml.Grid;
 using Syncfusion.UI.Xaml.Grid.Helpers;
 
@@ -14,11 +14,16 @@ public partial class AdvancedTree : UserControl
 {
     private GeometryPrimitive.Target _target = GeometryPrimitive.Target.Empty;
 
+    private bool _itemForm;
+
+    private string _itemId = "";
+
     public AdvancedTree()
     {
         InitializeComponent();
         AdvancedGrid.CurrentCellValidating += CellValidating;
         AdvancedGrid.CommitOrder = StoreOrder;
+        AdvancedGrid.PreviewMouseRightButtonUp += RowClick;
     }
 
     internal void Commit()
@@ -26,17 +31,61 @@ public partial class AdvancedTree : UserControl
         AdvancedGrid.SelectionController?.CurrentCellManager?.EndEdit(true);
     }
 
-    internal void Show(ObservableCollection<AdvancedRow> rows, GeometryPrimitive.Target target, bool itemForm)
+    internal void Show(ObservableCollection<AdvancedRow> rows, GeometryPrimitive.Target target, bool itemForm, string itemId)
     {
         if (!itemForm)
-        {
             DropColumn("OnForm");
-            DropColumn("Type");
-        }
 
+        _itemForm = itemForm;
+        _itemId = itemId ?? "";
         _target = target;
         AdvancedGrid.ItemsSource = rows;
         AdvancedGrid.Compute(target, rows);
+    }
+
+    private void RowClick(object sender, MouseButtonEventArgs e)
+    {
+        if (!_itemForm)
+            return;
+
+        Commit();
+        var container = AdvancedGrid.GetVisualContainer();
+        if (container is null)
+            return;
+
+        var index = container.PointToCellRowColumnIndex(e.GetPosition(container), false);
+        if (AdvancedGrid.GetRecordAtRowIndex(index.RowIndex) is not AdvancedRow row)
+            return;
+
+        var group = row.Group ?? "";
+        var label = row.OriginLabel ?? "";
+        if (!EditPropertyDialog.TryShow(
+                Window.GetWindow(this),
+                _itemId,
+                group,
+                label,
+                row.Type ?? "",
+                row.OutputUnits ?? "",
+                row.DecimalPlaces,
+                row.Hidden,
+                string.Equals(row.Lock, "True", StringComparison.OrdinalIgnoreCase),
+                out var edited))
+            return;
+
+        if (!string.Equals(row.Group ?? "", group, StringComparison.Ordinal)
+            || !string.Equals(row.OriginLabel ?? "", label, StringComparison.Ordinal))
+            return;
+
+        row.Type = edited.Type;
+        row.OutputUnits = edited.Units;
+        row.DecimalPlaces = edited.DecimalPlaces;
+        row.Hidden = edited.Hidden;
+        row.Lock = edited.Locked ? "True" : "False";
+        var rowIndex = AdvancedGrid.ResolveToRowIndex(row);
+        if (rowIndex >= 0)
+            AdvancedGrid.UpdateDataRow(rowIndex);
+
+        e.Handled = true;
     }
 
     private void DropColumn(string mappingName)
@@ -179,8 +228,6 @@ public partial class AdvancedTree : UserControl
             case "OutputUnits":
             case "AdvancedGroup":
                 return true;
-            case "Type":
-                return AppCatalog.AcceptsType(filled);
             case "Lock":
                 if (string.Equals(filled, "True", StringComparison.OrdinalIgnoreCase))
                 {
@@ -217,7 +264,6 @@ public partial class AdvancedTree : UserControl
             case "Lock":
             case "Lightbulb":
             case "AdvancedGroup":
-            case "Type":
                 return column;
             default:
                 return "";
@@ -242,8 +288,6 @@ public partial class AdvancedTree : UserControl
                 return row.Lightbulb ?? "";
             case "AdvancedGroup":
                 return row.AdvancedGroup ?? "";
-            case "Type":
-                return row.Type ?? "";
             default:
                 return "";
         }
@@ -274,9 +318,6 @@ public partial class AdvancedTree : UserControl
             case "AdvancedGroup":
                 row.AdvancedGroup = value;
                 break;
-            case "Type":
-                row.Type = value;
-                break;
         }
     }
 
@@ -297,8 +338,6 @@ public partial class AdvancedTree : UserControl
         private string _lightbulb = "";
 
         private string _advancedGroup = "";
-
-        private string _type = "";
 
         private string _group = "";
 
@@ -323,6 +362,12 @@ public partial class AdvancedTree : UserControl
         public string FormLeadingGap { get; set; } = "";
 
         public string ValueType { get; set; } = "";
+
+        public string Type { get; set; } = "";
+
+        public int DecimalPlaces { get; set; }
+
+        public int Hidden { get; set; }
 
         private bool _onForm;
 
@@ -385,12 +430,6 @@ public partial class AdvancedTree : UserControl
         {
             get => _advancedGroup;
             set => Set(ref _advancedGroup, value, nameof(AdvancedGroup));
-        }
-
-        public string Type
-        {
-            get => _type;
-            set => Set(ref _type, value, nameof(Type));
         }
 
         public string Group

@@ -49,6 +49,26 @@ public static class CatalogPropertyColumns
                 Assert.Equal(AppCatalog.TypeCheckBox, Text(again, "SELECT Type FROM ToolBag WHERE ToolId = $custom AND Label = 'Qty'"));
                 Assert.Equal(AppCatalog.TypeText, Text(again, "SELECT Type FROM ToolBag WHERE ToolId = $custom AND Label = 'Name'"));
             }
+
+            SaveDefinition(catalogPath, ToolTemplate.LinearDefaultId, "_Item", "Qty", 2, 1, "ft", true);
+            SaveDefinition(catalogPath, CustomId, "", "Qty", 3, 1, "ea", true);
+            using (var defined = new AppCatalog(catalogPath).Open())
+            {
+                AssertStored(defined, "DefaultProperty", "Qty", AppCatalog.TypeCheckBox, 2, 1, "ft", 1);
+                AssertStored(defined, "ToolBag", "Qty", AppCatalog.TypeCheckBox, 3, 1, "ea", 1, custom: true);
+            }
+
+            var rejectedDefined = Require(catalogPath, ToolTemplate.LinearDefaultId, "_Item", "Qty");
+            rejectedDefined.Type = "bool";
+            Assert.Throws<InvalidOperationException>(() => Save(catalogPath, ToolTemplate.LinearDefaultId, "Qty", rejectedDefined));
+            var rejectedCustom = Require(catalogPath, CustomId, "", "Qty");
+            rejectedCustom.Type = "bool";
+            Assert.Throws<InvalidOperationException>(() => Save(catalogPath, CustomId, "Qty", rejectedCustom));
+            using (var kept = new AppCatalog(catalogPath).Open())
+            {
+                AssertStored(kept, "DefaultProperty", "Qty", AppCatalog.TypeCheckBox, 2, 1, "ft", 1);
+                AssertStored(kept, "ToolBag", "Qty", AppCatalog.TypeCheckBox, 3, 1, "ea", 1, custom: true);
+            }
         }
         finally
         {
@@ -72,6 +92,46 @@ public static class CatalogPropertyColumns
         Assert.Equal(valueType, Text(connection, "SELECT ValueType FROM " + table + where, label));
         Assert.Equal(0L, Integer(connection, "SELECT DecimalPlaces FROM " + table + where, label));
         Assert.Equal(0L, Integer(connection, "SELECT Hidden FROM " + table + where, label));
+    }
+
+    private static void AssertStored(
+        SqliteConnection connection,
+        string table,
+        string label,
+        string type,
+        long decimalPlaces,
+        long hidden,
+        string units,
+        long locked,
+        bool custom = false)
+    {
+        var tool = custom ? "$custom" : "$id";
+        var where = table == "ToolBag"
+            ? " WHERE ToolId = " + tool + " AND Label = $label"
+            : " WHERE Label = $label";
+        Assert.Equal(type, Text(connection, "SELECT Type FROM " + table + where, label));
+        Assert.Equal(decimalPlaces, Integer(connection, "SELECT DecimalPlaces FROM " + table + where, label));
+        Assert.Equal(hidden, Integer(connection, "SELECT Hidden FROM " + table + where, label));
+        Assert.Equal(units, Text(connection, "SELECT Units FROM " + table + where, label));
+        Assert.Equal(locked, Integer(connection, "SELECT Locked FROM " + table + where, label));
+    }
+
+    private static void SaveDefinition(
+        string catalogPath,
+        string toolId,
+        string group,
+        string label,
+        int decimalPlaces,
+        int hidden,
+        string units,
+        bool locked)
+    {
+        var row = Require(catalogPath, toolId, group, label);
+        row.DecimalPlaces = decimalPlaces;
+        row.Hidden = hidden;
+        row.Units = units;
+        row.Locked = locked;
+        Save(catalogPath, toolId, label, row);
     }
 
     private static void SaveType(string catalogPath, string toolId, string group, string label, string type)

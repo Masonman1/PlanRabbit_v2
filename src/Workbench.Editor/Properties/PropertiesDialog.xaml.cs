@@ -114,7 +114,7 @@ public partial class PropertiesDialog : Window
         _input.Visibility = Visibility.Collapsed;
         _advanced.Visibility = Visibility.Visible;
         _builder.Visibility = Visibility.Collapsed;
-        _advanced.Show(Rows, Target, ItemForm());
+        _advanced.Show(Rows, Target, ItemForm(), _id);
     }
 
     private void InputClick(object sender, RoutedEventArgs e)
@@ -452,7 +452,9 @@ public partial class PropertiesDialog : Window
             FormLabelGap = record.FormLabelGap ?? "",
             FormLeadingGap = record.FormLeadingGap ?? "",
             ValueType = record.ValueType ?? "",
-            Type = record.Type ?? ""
+            Type = record.Type ?? "",
+            DecimalPlaces = record.DecimalPlaces,
+            Hidden = record.Hidden
         };
     }
 
@@ -480,7 +482,9 @@ public partial class PropertiesDialog : Window
             FormLabelGap = row.FormLabelGap ?? "",
             FormLeadingGap = row.FormLeadingGap ?? "",
             ValueType = row.ValueType ?? "",
-            Type = row.Type ?? ""
+            Type = row.Type ?? "",
+            DecimalPlaces = row.DecimalPlaces,
+            Hidden = row.Hidden
         };
     }
 

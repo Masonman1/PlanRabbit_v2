@@ -1,8 +1,8 @@
 {
   "summary": {
-    "generated": "2026-12-05T07:57:13Z",
-    "totalFiles": 330,
-    "totalLines": 42592,
+    "generated": "2026-12-05T08:29:32Z",
+    "totalFiles": 331,
+    "totalLines": 42886,
     "concernsOver1": [],
     "largeFiles": [
       "src/Workbench.Editor/Properties/FormulaMath.cs (967)",
@@ -12,7 +12,7 @@
       "src/Workbench.Data/Ingest.WriteParallel.cs (729)"
     ],
     "partialGroups": {
-      "": 123,
+      "": 124,
       "AppCatalog": 15,
       "GeometryStore": 12,
       "Ingest": 14,
@@ -36,8 +36,8 @@
     },
     {
       "path": "src/Workbench.Data.Tests/CatalogPropertyColumns.cs",
-      "lines": 237,
-      "size": 10642,
+      "lines": 297,
+      "size": 13379,
       "owns": "Property type columns",
       "job": "",
       "concerns": 1,
@@ -171,8 +171,8 @@
     },
     {
       "path": "src/Workbench.Data/AppCatalog.Scaffold.cs",
-      "lines": 277,
-      "size": 9700,
+      "lines": 285,
+      "size": 10128,
       "owns": "PropertyKey",
       "job": "Seeds the five scaffolding property keys when missing",
       "concerns": 1,
@@ -2178,8 +2178,8 @@
     },
     {
       "path": "src/Workbench.Editor/Properties/AdvancedTree.xaml",
-      "lines": 49,
-      "size": 2846,
+      "lines": 44,
+      "size": 2481,
       "owns": "Advanced tree",
       "job": "",
       "concerns": 1,
@@ -2187,8 +2187,8 @@
     },
     {
       "path": "src/Workbench.Editor/Properties/AdvancedTree.xaml.cs",
-      "lines": 411,
-      "size": 11463,
+      "lines": 450,
+      "size": 12850,
       "owns": "Advanced tree",
       "job": "",
       "concerns": 1,
@@ -2227,6 +2227,15 @@
       "size": 12940,
       "owns": "Developer",
       "job": "Lists the eight property layers",
+      "concerns": 1,
+      "partial": ""
+    },
+    {
+      "path": "src/Workbench.Editor/Properties/EditPropertyDialog.cs",
+      "lines": 188,
+      "size": 5471,
+      "owns": "Edit property dialog",
+      "job": "",
       "concerns": 1,
       "partial": ""
     },
@@ -2376,8 +2385,8 @@
     },
     {
       "path": "src/Workbench.Editor/Properties/PropertiesDialog.xaml.cs",
-      "lines": 541,
-      "size": 15836,
+      "lines": 545,
+      "size": 16007,
       "owns": "Properties dialog",
       "job": "",
       "concerns": 1,
