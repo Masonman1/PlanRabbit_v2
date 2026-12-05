@@ -114,7 +114,7 @@ public partial class PropertiesDialog : Window
         _input.Visibility = Visibility.Collapsed;
         _advanced.Visibility = Visibility.Visible;
         _builder.Visibility = Visibility.Collapsed;
-        _advanced.Show(Rows, Target, ItemForm(), _id);
+        _advanced.Show(Rows, Target, ItemForm());
     }
 
     private void InputClick(object sender, RoutedEventArgs e)

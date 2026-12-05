@@ -78,6 +78,49 @@ public static class CatalogPropertyColumns
         }
     }
 
+    [Fact]
+    public static void WriteDefaultPropertySetsTypeOnThatRowOnly()
+    {
+        var root = Path.Combine(Path.GetTempPath(), "planrabbit-property-write-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(root);
+        var catalogPath = Path.Combine(root, "catalog.sqlite");
+        try
+        {
+            CreateOldCatalog(catalogPath);
+            using (var opened = new AppCatalog(catalogPath).Open())
+            {
+                AssertDefinition(opened, "DefaultProperty", "Qty", AppCatalog.TypeNumber, "Number");
+                AssertDefinition(opened, "ToolBag", "Qty", AppCatalog.TypeNumber, "Number");
+            }
+
+            var catalog = new AppCatalog(catalogPath);
+            var qty = Require(catalogPath, ToolTemplate.LinearDefaultId, "_Item", "Qty");
+            qty.Type = AppCatalog.TypeCheckBox;
+            qty.DecimalPlaces = 2;
+            qty.Hidden = 1;
+            Assert.Equal(1, catalog.WriteDefaultProperty(qty, "Type"));
+            Assert.Equal(1, catalog.WriteDefaultProperty(qty, "DecimalPlaces"));
+            Assert.Equal(1, catalog.WriteDefaultProperty(qty, "Hidden"));
+
+            var rejected = Require(catalogPath, ToolTemplate.LinearDefaultId, "_Item", "Qty");
+            rejected.Type = "bool";
+            Assert.Equal(0, catalog.WriteDefaultProperty(rejected, "Type"));
+
+            using (var saved = new AppCatalog(catalogPath).Open())
+            {
+                AssertStored(saved, "DefaultProperty", "Qty", AppCatalog.TypeCheckBox, 2, 1, "", 0);
+                AssertDefinition(saved, "DefaultProperty", "Name", AppCatalog.TypeText, "Text");
+                AssertStored(saved, "ToolBag", "Qty", AppCatalog.TypeNumber, 0, 0, "", 0);
+            }
+        }
+        finally
+        {
+            SqliteConnection.ClearAllPools();
+            if (Directory.Exists(root))
+                Directory.Delete(root, true);
+        }
+    }
+
     private static void AssertDefinition(
         SqliteConnection connection,
         string table,

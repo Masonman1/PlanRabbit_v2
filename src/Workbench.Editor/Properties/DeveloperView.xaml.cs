@@ -5,6 +5,7 @@ using System.Globalization;
 using System.IO;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Input;
 using Syncfusion.UI.Xaml.Grid;
 using Syncfusion.UI.Xaml.Grid.Helpers;
 using Workbench.Data;
@@ -19,6 +20,7 @@ public partial class DeveloperView : UserControl
         InitializeComponent();
         DeveloperGrid.CurrentCellValidating += CellValidating;
         DeveloperGrid.CommitOrder = StoreOrder;
+        DeveloperGrid.PreviewMouseRightButtonUp += RowClick;
     }
 
     private void Shown(object sender, DependencyPropertyChangedEventArgs e)
@@ -203,12 +205,134 @@ public partial class DeveloperView : UserControl
     {
         row.Group = stored.Group ?? "";
         row.Name = stored.Label ?? "";
+        row.OriginLabel = stored.Label ?? "";
         row.Formula = stored.Formula ?? "";
         row.InputUnits = stored.InputUnits ?? "";
         row.OutputUnits = stored.Units ?? "";
         row.Lock = stored.Locked ? "True" : "False";
         row.Lightbulb = stored.Input.ToString(CultureInfo.InvariantCulture);
         row.AdvancedGroup = stored.AdvancedGroup ?? "";
+        row.Type = stored.Type ?? "";
+        row.DecimalPlaces = stored.DecimalPlaces;
+        row.Hidden = stored.Hidden;
+    }
+
+    private void RowClick(object sender, MouseButtonEventArgs e)
+    {
+        DeveloperGrid.SelectionController?.CurrentCellManager?.EndEdit(true);
+        var container = DeveloperGrid.GetVisualContainer();
+        if (container is null)
+            return;
+
+        var index = container.PointToCellRowColumnIndex(e.GetPosition(container), false);
+        if (DeveloperGrid.GetRecordAtRowIndex(index.RowIndex) is not DeveloperRow row)
+            return;
+
+        var group = row.Group ?? "";
+        var label = row.OriginLabel ?? "";
+        if (group.Length == 0
+            || label.Length == 0
+            || GeometryPrimitive.Is(row.Name)
+            || GeometryPrimitive.Is(label))
+            return;
+
+        if (!EditPropertyDialog.TryShow(
+                Window.GetWindow(this),
+                group,
+                label,
+                row.Type ?? "",
+                row.OutputUnits ?? "",
+                row.DecimalPlaces,
+                row.Hidden,
+                string.Equals(row.Lock, "True", StringComparison.OrdinalIgnoreCase),
+                out var edited))
+            return;
+
+        if (!string.Equals(row.Group ?? "", group, StringComparison.Ordinal)
+            || !string.Equals(row.OriginLabel ?? "", label, StringComparison.Ordinal))
+            return;
+
+        SaveEdit(row, group, label, edited);
+        e.Handled = true;
+    }
+
+    private void SaveEdit(DeveloperRow row, string group, string label, PropertyEdit edited)
+    {
+        var record = new PropertyRecord
+        {
+            Group = group,
+            Label = label,
+            Type = edited.Type,
+            Units = edited.Units ?? "",
+            DecimalPlaces = edited.DecimalPlaces,
+            Hidden = edited.Hidden,
+            Locked = edited.Locked
+        };
+        var catalog = new AppCatalog();
+        try
+        {
+            if (!WriteChanged(catalog, row, record))
+            {
+                ShowStored(catalog, row, group, label, "The value was not saved.");
+                return;
+            }
+        }
+        catch (Exception error)
+        {
+            var message = string.IsNullOrEmpty(error.Message) ? "The value was not saved." : error.Message;
+            ShowStored(catalog, row, group, label, message);
+            return;
+        }
+
+        ShowStored(catalog, row, group, label, null);
+    }
+
+    private static bool WriteChanged(AppCatalog catalog, DeveloperRow row, PropertyRecord record)
+    {
+        if (!string.Equals(row.Type ?? "", record.Type ?? "", StringComparison.Ordinal)
+            && catalog.WriteDefaultProperty(record, "Type") != 1)
+            return false;
+
+        if (row.DecimalPlaces != record.DecimalPlaces
+            && catalog.WriteDefaultProperty(record, "DecimalPlaces") != 1)
+            return false;
+
+        if (row.Hidden != record.Hidden
+            && catalog.WriteDefaultProperty(record, "Hidden") != 1)
+            return false;
+
+        if (!string.Equals(row.OutputUnits ?? "", record.Units ?? "", StringComparison.Ordinal)
+            && catalog.WriteDefaultProperty(record, "Units") != 1)
+            return false;
+
+        var locked = string.Equals(row.Lock, "True", StringComparison.OrdinalIgnoreCase);
+        if (locked != record.Locked
+            && catalog.WriteDefaultProperty(record, "Locked") != 1)
+            return false;
+
+        return true;
+    }
+
+    private void ShowStored(AppCatalog catalog, DeveloperRow row, string group, string label, string? message)
+    {
+        var stored = catalog.ReadDefaultProperty(group, label);
+        if (stored is not null)
+        {
+            ApplyStored(row, stored);
+            var rowIndex = DeveloperGrid.ResolveToRowIndex(row);
+            if (rowIndex >= 0)
+                DeveloperGrid.UpdateDataRow(rowIndex);
+        }
+
+        DeveloperGrid.Compute(GeometryPrimitive.Target.Catalog);
+        if (message is null)
+            return;
+
+        var owner = Window.GetWindow(this);
+        if (owner is null)
+            MessageBox.Show(message, "Developer", MessageBoxButton.OK, MessageBoxImage.Warning);
+        else
+            MessageBox.Show(owner, message, "Developer", MessageBoxButton.OK, MessageBoxImage.Warning);
     }
 
     private static bool TryFill(
@@ -428,6 +552,14 @@ public partial class DeveloperView : UserControl
             get => _advancedGroup;
             set => Set(ref _advancedGroup, value, nameof(AdvancedGroup));
         }
+
+        public string OriginLabel { get; set; } = "";
+
+        public string Type { get; set; } = "";
+
+        public int DecimalPlaces { get; set; }
+
+        public int Hidden { get; set; }
 
         private void Set(ref string field, string value, string name)
         {

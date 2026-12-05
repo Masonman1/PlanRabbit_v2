@@ -289,6 +289,54 @@ public partial class AppCatalog
                     WHERE "Group"=@Group AND Label=@Label
                     """,
                     row);
+            case "Type":
+                if (!AcceptsType(row.Type) || (row.Group ?? "").Length == 0 || (row.Label ?? "").Length == 0)
+                    return 0;
+
+                return connection.Execute(
+                    """
+                    UPDATE DefaultProperty
+                    SET Type = @Type
+                    WHERE "Group"=@Group AND Label=@Label
+                    """,
+                    new
+                    {
+                        Type = row.Type ?? "",
+                        Group = row.Group ?? "",
+                        Label = row.Label ?? ""
+                    });
+            case "DecimalPlaces":
+                if ((row.Group ?? "").Length == 0 || (row.Label ?? "").Length == 0)
+                    return 0;
+
+                return connection.Execute(
+                    """
+                    UPDATE DefaultProperty
+                    SET DecimalPlaces = @DecimalPlaces
+                    WHERE "Group"=@Group AND Label=@Label
+                    """,
+                    new
+                    {
+                        row.DecimalPlaces,
+                        Group = row.Group ?? "",
+                        Label = row.Label ?? ""
+                    });
+            case "Hidden":
+                if ((row.Group ?? "").Length == 0 || (row.Label ?? "").Length == 0)
+                    return 0;
+
+                return connection.Execute(
+                    """
+                    UPDATE DefaultProperty
+                    SET Hidden = @Hidden
+                    WHERE "Group"=@Group AND Label=@Label
+                    """,
+                    new
+                    {
+                        row.Hidden,
+                        Group = row.Group ?? "",
+                        Label = row.Label ?? ""
+                    });
             default:
                 return 0;
         }

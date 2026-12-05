@@ -1,8 +1,8 @@
 {
   "summary": {
-    "generated": "2026-12-05T08:29:32Z",
+    "generated": "2026-12-05T21:04:27Z",
     "totalFiles": 331,
-    "totalLines": 42886,
+    "totalLines": 43098,
     "concernsOver1": [],
     "largeFiles": [
       "src/Workbench.Editor/Properties/FormulaMath.cs (967)",
@@ -36,8 +36,8 @@
     },
     {
       "path": "src/Workbench.Data.Tests/CatalogPropertyColumns.cs",
-      "lines": 297,
-      "size": 13379,
+      "lines": 340,
+      "size": 15300,
       "owns": "Property type columns",
       "job": "",
       "concerns": 1,
@@ -135,8 +135,8 @@
     },
     {
       "path": "src/Workbench.Data/AppCatalog.Property.Crud.cs",
-      "lines": 484,
-      "size": 14893,
+      "lines": 532,
+      "size": 16689,
       "owns": "DefaultProperty",
       "job": "",
       "concerns": 1,
@@ -2187,8 +2187,8 @@
     },
     {
       "path": "src/Workbench.Editor/Properties/AdvancedTree.xaml.cs",
-      "lines": 450,
-      "size": 12850,
+      "lines": 446,
+      "size": 12744,
       "owns": "Advanced tree",
       "job": "",
       "concerns": 1,
@@ -2223,8 +2223,8 @@
     },
     {
       "path": "src/Workbench.Editor/Properties/DeveloperView.xaml.cs",
-      "lines": 441,
-      "size": 12940,
+      "lines": 573,
+      "size": 17583,
       "owns": "Developer",
       "job": "Lists the eight property layers",
       "concerns": 1,
@@ -2232,8 +2232,8 @@
     },
     {
       "path": "src/Workbench.Editor/Properties/EditPropertyDialog.cs",
-      "lines": 188,
-      "size": 5471,
+      "lines": 181,
+      "size": 5235,
       "owns": "Edit property dialog",
       "job": "",
       "concerns": 1,
@@ -2386,7 +2386,7 @@
     {
       "path": "src/Workbench.Editor/Properties/PropertiesDialog.xaml.cs",
       "lines": 545,
-      "size": 16007,
+      "size": 16002,
       "owns": "Properties dialog",
       "job": "",
       "concerns": 1,

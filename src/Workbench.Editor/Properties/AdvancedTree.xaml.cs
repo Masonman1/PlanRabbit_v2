@@ -16,8 +16,6 @@ public partial class AdvancedTree : UserControl
 
     private bool _itemForm;
 
-    private string _itemId = "";
-
     public AdvancedTree()
     {
         InitializeComponent();
@@ -31,13 +29,12 @@ public partial class AdvancedTree : UserControl
         AdvancedGrid.SelectionController?.CurrentCellManager?.EndEdit(true);
     }
 
-    internal void Show(ObservableCollection<AdvancedRow> rows, GeometryPrimitive.Target target, bool itemForm, string itemId)
+    internal void Show(ObservableCollection<AdvancedRow> rows, GeometryPrimitive.Target target, bool itemForm)
     {
         if (!itemForm)
             DropColumn("OnForm");
 
         _itemForm = itemForm;
-        _itemId = itemId ?? "";
         _target = target;
         AdvancedGrid.ItemsSource = rows;
         AdvancedGrid.Compute(target, rows);
@@ -61,7 +58,6 @@ public partial class AdvancedTree : UserControl
         var label = row.OriginLabel ?? "";
         if (!EditPropertyDialog.TryShow(
                 Window.GetWindow(this),
-                _itemId,
                 group,
                 label,
                 row.Type ?? "",

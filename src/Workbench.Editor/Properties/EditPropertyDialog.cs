@@ -20,8 +20,6 @@ public readonly struct PropertyEdit
 
 public sealed class EditPropertyDialog : Window
 {
-    private readonly string _itemId;
-
     private readonly string _group;
 
     private readonly string _label;
@@ -39,7 +37,6 @@ public sealed class EditPropertyDialog : Window
     private readonly TextBlock _refusal = new();
 
     private EditPropertyDialog(
-        string itemId,
         string group,
         string label,
         string type,
@@ -48,7 +45,6 @@ public sealed class EditPropertyDialog : Window
         int hidden,
         bool locked)
     {
-        _itemId = itemId;
         _group = group;
         _label = label;
         Title = "Edit Property";
@@ -69,7 +65,6 @@ public sealed class EditPropertyDialog : Window
 
     public static bool TryShow(
         Window? owner,
-        string itemId,
         string group,
         string label,
         string type,
@@ -80,14 +75,13 @@ public sealed class EditPropertyDialog : Window
         out PropertyEdit edited)
     {
         edited = default;
-        var targetId = itemId ?? "";
+        var targetGroup = group ?? "";
         var targetLabel = label ?? "";
-        if (targetId.Length == 0 || targetLabel.Length == 0)
+        if (targetLabel.Length == 0)
             return false;
 
         var dialog = new EditPropertyDialog(
-            targetId,
-            group ?? "",
+            targetGroup,
             targetLabel,
             type ?? "",
             units ?? "",
@@ -100,8 +94,7 @@ public sealed class EditPropertyDialog : Window
         if (dialog.ShowDialog() != true)
             return false;
 
-        if (!string.Equals(dialog._itemId, targetId, StringComparison.Ordinal)
-            || !string.Equals(dialog._group, group ?? "", StringComparison.Ordinal)
+        if (!string.Equals(dialog._group, targetGroup, StringComparison.Ordinal)
             || !string.Equals(dialog._label, targetLabel, StringComparison.Ordinal))
             return false;
 
