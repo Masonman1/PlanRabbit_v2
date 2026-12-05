@@ -11,18 +11,4 @@
     <ImplicitUsings>enable</ImplicitUsings>
   </PropertyGroup>
 
-  <Target Name="CopyRasterHost" AfterTargets="Build">
-    <PropertyGroup>
-      <EditorOutput>$(MSBuildThisFileDirectory)..\Workbench.Editor\bin\$(Configuration)\net9.0-windows\</EditorOutput>
-    </PropertyGroup>
-    <ItemGroup>
-      <RasterHost Include="$(TargetDir)$(TargetName).exe" />
-      <RasterHost Include="$(TargetDir)$(TargetName).dll" />
-      <RasterHost Include="$(TargetDir)$(TargetName).deps.json" />
-      <RasterHost Include="$(TargetDir)$(TargetName).runtimeconfig.json" />
-      <RasterHost Include="$(TargetDir)$(TargetName).pdb" Condition="Exists('$(TargetDir)$(TargetName).pdb')" />
-    </ItemGroup>
-    <Copy SourceFiles="@(RasterHost)" DestinationFolder="$(EditorOutput)" SkipUnchangedFiles="true" />
-  </Target>
-
 </Project>

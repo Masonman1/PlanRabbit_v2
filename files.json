@@ -1,8 +1,8 @@
 {
   "summary": {
-    "generated": "2026-12-05T06:27:57Z",
+    "generated": "2026-12-05T06:56:40Z",
     "totalFiles": 328,
-    "totalLines": 42192,
+    "totalLines": 42195,
     "concernsOver1": [],
     "largeFiles": [
       "src/Workbench.Editor/Properties/FormulaMath.cs (967)",
@@ -2952,8 +2952,8 @@
     },
     {
       "path": "src/Workbench.Editor/Workbench.Editor.csproj",
-      "lines": 57,
-      "size": 2090,
+      "lines": 74,
+      "size": 3037,
       "owns": "Editor app",
       "job": "",
       "concerns": 1,
@@ -2970,8 +2970,8 @@
     },
     {
       "path": "src/Workbench.Raster/Workbench.Raster.csproj",
-      "lines": 28,
-      "size": 1116,
+      "lines": 14,
+      "size": 361,
       "owns": "Raster console exe",
       "job": "",
       "concerns": 1,

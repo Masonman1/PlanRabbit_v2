@@ -3,6 +3,9 @@
   <ItemGroup>
     <ProjectReference Include="..\Workbench.Domain\Workbench.Domain.csproj" />
     <ProjectReference Include="..\Workbench.Data\Workbench.Data.csproj" />
+    <ProjectReference Include="..\Workbench.Raster\Workbench.Raster.csproj">
+      <ReferenceOutputAssembly>false</ReferenceOutputAssembly>
+    </ProjectReference>
   </ItemGroup>
 
   <ItemGroup>
@@ -53,5 +56,19 @@
     <Resource Include="Icons\New_Window16.png" />
     <Resource Include="Icons\Cancel16.png" />
   </ItemGroup>
+
+  <Target Name="CopyRasterHost" AfterTargets="Build">
+    <PropertyGroup>
+      <RasterOutput>$(MSBuildThisFileDirectory)..\Workbench.Raster\bin\$(Configuration)\net9.0\</RasterOutput>
+    </PropertyGroup>
+    <ItemGroup>
+      <RasterHost Include="$(RasterOutput)Workbench.Raster.exe" />
+      <RasterHost Include="$(RasterOutput)Workbench.Raster.dll" />
+      <RasterHost Include="$(RasterOutput)Workbench.Raster.deps.json" />
+      <RasterHost Include="$(RasterOutput)Workbench.Raster.runtimeconfig.json" />
+      <RasterHost Include="$(RasterOutput)Workbench.Raster.pdb" Condition="Exists('$(RasterOutput)Workbench.Raster.pdb')" />
+    </ItemGroup>
+    <Copy SourceFiles="@(RasterHost)" DestinationFolder="$(TargetDir)" SkipUnchangedFiles="true" />
+  </Target>
 
 </Project>
