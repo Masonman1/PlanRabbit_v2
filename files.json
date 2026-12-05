@@ -1,8 +1,8 @@
 {
   "summary": {
-    "generated": "2026-12-05T00:42:36Z",
+    "generated": "2026-12-05T03:41:55Z",
     "totalFiles": 329,
-    "totalLines": 42458,
+    "totalLines": 42455,
     "concernsOver1": [],
     "largeFiles": [
       "src/Workbench.Editor/Properties/FormulaMath.cs (972)",
@@ -2295,8 +2295,8 @@
     },
     {
       "path": "src/Workbench.Editor/Properties/FormOpener.cs",
-      "lines": 95,
-      "size": 2519,
+      "lines": 92,
+      "size": 2359,
       "owns": "Form open",
       "job": "",
       "concerns": 1,

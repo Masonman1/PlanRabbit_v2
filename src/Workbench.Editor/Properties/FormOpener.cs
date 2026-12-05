@@ -41,17 +41,14 @@ internal static class FormOpener
             keys,
             refusal,
             Quantity(window, open, instance, pageId),
-            KindOf(open, instance),
+            KindOf(open),
             id,
             instance,
             window._openFolder);
     }
 
-    private static FormBagKind KindOf(FormOpen open, GeometryInstance? instance)
+    private static FormBagKind KindOf(FormOpen open)
     {
-        if (instance is not null && !string.IsNullOrEmpty(instance.Id))
-            return FormBagKind.ExistingInstance;
-
         if (open == FormOpen.DefaultTool)
             return FormBagKind.DefaultTool;
 
