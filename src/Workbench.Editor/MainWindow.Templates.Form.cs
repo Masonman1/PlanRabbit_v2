@@ -23,7 +23,6 @@ public partial class MainWindow
         if (tool is null)
             return;
 
-        tool.Name = "";
         if (!ShowToolForm(tool, FormOpen.DefaultTool))
             return;
 
@@ -34,7 +33,7 @@ public partial class MainWindow
         ToolTemplate copy;
         try
         {
-            var name = new AppCatalog().ReadToolName(tool.Id);
+            var name = new AppCatalog().ReadItemName(tool.Id);
             copy = new AppCatalog().CopyLinear(new Dictionary<string, string>(StringComparer.Ordinal)
             {
                 [AppCatalog.ScaffoldName] = name
@@ -47,12 +46,12 @@ public partial class MainWindow
 
         tree.Items.Add(new SlotItem
         {
-            Name = copy.Name,
             Id = copy.Id,
             Tag = copy
         });
         TemplateTabs.SelectedItem = item;
         SaveCustomTemplateTabs();
+        ReloadTemplateTabs(SelectedTemplateTabId());
     }
 
     private bool OpenTemplateTool(TabItem tab, DependencyObject? source)
@@ -90,18 +89,11 @@ public partial class MainWindow
         if (node.Folder || node.Tag is not ToolTemplate tool || tool.IsDefault == 0 || string.IsNullOrEmpty(tool.Id))
             return;
 
+        var selectedId = SelectedTemplateTabId();
         if (!ShowToolForm(tool, FormOpen.DefaultTool))
             return;
 
-        try
-        {
-            var name = new AppCatalog().ReadToolName(tool.Id);
-            tool.Name = name;
-            node.Name = name;
-        }
-        catch (Exception error) when (TemplateCatalogFault(error))
-        {
-        }
+        ReloadTemplateTabs(selectedId);
     }
 
     private void EditCustomTool(SlotItem node)
@@ -109,30 +101,12 @@ public partial class MainWindow
         if (node.Folder || node.Tag is not ToolTemplate tool || tool.IsDefault != 0 || string.IsNullOrEmpty(tool.Id))
             return;
 
+        var selectedId = SelectedTemplateTabId();
         if (!ShowToolForm(tool, FormOpen.CustomTool))
             return;
 
-        var selectedId = "";
-        if (TemplateTabs.SelectedItem is TabItem selected && selected.Tag is TemplateTabMark mark)
-            selectedId = mark.Id ?? "";
-
-        if (!ApplyTemplateTabs())
+        if (!ReloadTemplateTabs(selectedId))
             return;
-
-        if (selectedId.Length > 0)
-        {
-            foreach (TabItem item in TemplateTabs.Items)
-            {
-                if (item.Tag is not TemplateTabMark tab)
-                    continue;
-
-                if (!string.Equals(tab.Id, selectedId, StringComparison.Ordinal))
-                    continue;
-
-                TemplateTabs.SelectedItem = item;
-                break;
-            }
-        }
 
         ReloadCustomTools();
     }
@@ -150,10 +124,6 @@ public partial class MainWindow
             values = new Dictionary<string, string>(StringComparer.Ordinal);
             foreach (var key in keys)
                 values[key.Key] = text.TryGetValue(key.Key, out var value) ? value ?? "" : "";
-
-            var toolName = (tool.Name ?? "").Trim();
-            if (toolName.Length > 0)
-                values[AppCatalog.ScaffoldName] = toolName;
         }
         catch (Exception error) when (TemplateCatalogFault(error))
         {
@@ -163,6 +133,37 @@ public partial class MainWindow
         }
 
         return FormOpener.Show(this, open, keys, values, refusal, toolId: tool.Id);
+    }
+
+    private string SelectedTemplateTabId()
+    {
+        if (TemplateTabs.SelectedItem is TabItem selected && selected.Tag is TemplateTabMark mark)
+            return mark.Id ?? "";
+
+        return "";
+    }
+
+    private bool ReloadTemplateTabs(string selectedId)
+    {
+        if (!ApplyTemplateTabs())
+            return false;
+
+        if (selectedId.Length == 0)
+            return true;
+
+        foreach (TabItem item in TemplateTabs.Items)
+        {
+            if (item.Tag is not TemplateTabMark tab)
+                continue;
+
+            if (!string.Equals(tab.Id, selectedId, StringComparison.Ordinal))
+                continue;
+
+            TemplateTabs.SelectedItem = item;
+            break;
+        }
+
+        return true;
     }
 
     private static SlotItem? TemplateToolRow(DependencyObject? source)

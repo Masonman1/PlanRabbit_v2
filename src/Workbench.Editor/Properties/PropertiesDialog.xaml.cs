@@ -33,8 +33,6 @@ public partial class PropertiesDialog : Window
 
     private FormSheet _sheet;
 
-    private string _toolName = "";
-
     private bool _loaded;
 
     private PropertiesDialog(
@@ -196,8 +194,6 @@ public partial class PropertiesDialog : Window
             _quantity,
             _keys,
             refusal,
-            () => _toolName,
-            text => _toolName = text ?? "",
             _sheet,
             _toolId);
     }
@@ -207,9 +203,6 @@ public partial class PropertiesDialog : Window
         try
         {
             var catalog = new AppCatalog();
-            if (_kind is FormBagKind.DefaultTool or FormBagKind.CustomTool)
-                _toolName = catalog.ReadToolName(_toolId);
-
             IReadOnlyList<PropertyRecord> source;
             if (_kind == FormBagKind.NewInstance)
             {
@@ -305,7 +298,6 @@ public partial class PropertiesDialog : Window
                 Id = _toolId,
                 IsDefault = _kind == FormBagKind.DefaultTool ? 1 : 0
             },
-            _toolName,
             Drafts(),
             _sheet.GridWidth,
             _sheet.GridHeight);

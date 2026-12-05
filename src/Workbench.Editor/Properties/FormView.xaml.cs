@@ -23,10 +23,6 @@ public partial class FormView : UserControl
 
     private IReadOnlyList<PropertyKey> _keys = Array.Empty<PropertyKey>();
 
-    private Action<string>? _toolName;
-
-    private Func<string>? _readToolName;
-
     private FormSheet? _sheet;
 
     private string _toolId = "";
@@ -45,8 +41,6 @@ public partial class FormView : UserControl
         string quantity,
         IReadOnlyList<PropertyKey> keys,
         string refusal,
-        Func<string> readToolName,
-        Action<string> writeToolName,
         FormSheet sheet,
         string toolId)
     {
@@ -55,8 +49,6 @@ public partial class FormView : UserControl
         _kind = kind;
         _quantity = string.IsNullOrEmpty(quantity) ? "0" : quantity;
         _keys = keys ?? Array.Empty<PropertyKey>();
-        _readToolName = readToolName;
-        _toolName = writeToolName;
         _sheet = sheet;
         _toolId = toolId ?? "";
         if (rows.Count == 0)
@@ -240,19 +232,12 @@ public partial class FormView : UserControl
         }
 
         text ??= "";
-        if (ToolName(label) || InstanceName(label))
+        if (NameRow(label))
             text = text.Trim();
 
-        if ((ToolName(label) || InstanceName(label)) && text.Length == 0)
+        if (NameRow(label) && text.Length == 0)
         {
             ShowValue(label, Display(label));
-            return;
-        }
-
-        if (ToolName(label))
-        {
-            _toolName?.Invoke(text);
-            ShowValue(label, text);
             return;
         }
 
@@ -274,9 +259,6 @@ public partial class FormView : UserControl
 
         if (label.StartsWith("!", StringComparison.Ordinal))
             return InstancePrimitives.Value(label, _target.Instance).ToString(CultureInfo.InvariantCulture);
-
-        if (ToolName(label))
-            return _readToolName?.Invoke() ?? "";
 
         return Find(label)?.Formula ?? "";
     }
@@ -352,15 +334,8 @@ public partial class FormView : UserControl
             || label.StartsWith("!", StringComparison.Ordinal);
     }
 
-    private bool ToolName(string label)
+    private static bool NameRow(string label)
     {
-        return _kind is FormBagKind.DefaultTool or FormBagKind.CustomTool
-            && string.Equals(label, AppCatalog.ScaffoldName, StringComparison.Ordinal);
-    }
-
-    private bool InstanceName(string label)
-    {
-        return _kind is FormBagKind.NewInstance or FormBagKind.ExistingInstance
-            && string.Equals(label, AppCatalog.ScaffoldName, StringComparison.Ordinal);
+        return string.Equals(label, AppCatalog.ScaffoldName, StringComparison.Ordinal);
     }
 }

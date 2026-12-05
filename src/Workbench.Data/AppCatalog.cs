@@ -47,12 +47,17 @@ public partial class AppCatalog
 
     public TemplateTabsState ReadTemplateTabs()
     {
-        using var connection = Open();
-        EnsureTemplateTabs(connection);
-        using var transaction = connection.BeginTransaction();
-        SeedTemplateTabs(connection, transaction);
-        var state = LoadTemplateTabs(connection, transaction);
-        transaction.Commit();
+        TemplateTabsState state;
+        using (var connection = Open())
+        {
+            EnsureTemplateTabs(connection);
+            using var transaction = connection.BeginTransaction();
+            SeedTemplateTabs(connection, transaction);
+            state = LoadTemplateTabs(connection, transaction);
+            transaction.Commit();
+        }
+
+        ApplyItemNames(state);
         return state;
     }
 
@@ -264,7 +269,6 @@ public partial class AppCatalog
                 i.ParentId,
                 i.SortOrder,
                 IFNULL(t.Kind, '') AS Kind,
-                IFNULL(t.Name, '') AS ToolName,
                 IFNULL(t.SourceId, '') AS SourceId,
                 IFNULL(t.IsDefault, 0) AS ToolIsDefault
             FROM TemplateTabItem AS i
@@ -302,7 +306,7 @@ public partial class AppCatalog
                 {
                     Id = toolId,
                     Kind = item.Kind ?? "",
-                    Name = item.ToolName ?? "",
+                    Name = "",
                     SourceId = item.SourceId ?? "",
                     IsDefault = item.ToolIsDefault
                 };
@@ -330,6 +334,20 @@ public partial class AppCatalog
         }
 
         return state;
+    }
+
+    private void ApplyItemNames(TemplateTabsState state)
+    {
+        foreach (var tab in state.Tabs)
+        {
+            foreach (var item in tab.Items)
+            {
+                if (item.Tool is null || string.IsNullOrEmpty(item.Tool.Id))
+                    continue;
+
+                item.Tool.Name = ReadItemName(item.Tool.Id);
+            }
+        }
     }
 
     private static void WriteTemplateItems(
@@ -404,8 +422,6 @@ public partial class AppCatalog
         public long SortOrder { get; set; }
 
         public string Kind { get; set; } = "";
-
-        public string ToolName { get; set; } = "";
 
         public string SourceId { get; set; } = "";
 

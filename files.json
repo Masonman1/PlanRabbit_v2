@@ -1,8 +1,8 @@
 {
   "summary": {
-    "generated": "2026-12-05T04:08:15Z",
-    "totalFiles": 329,
-    "totalLines": 42441,
+    "generated": "2026-12-05T04:37:16Z",
+    "totalFiles": 330,
+    "totalLines": 42384,
     "concernsOver1": [],
     "largeFiles": [
       "src/Workbench.Editor/Properties/FormulaMath.cs (972)",
@@ -13,7 +13,7 @@
     ],
     "partialGroups": {
       "": 124,
-      "AppCatalog": 13,
+      "AppCatalog": 14,
       "GeometryStore": 12,
       "Ingest": 14,
       "JobStore": 10,
@@ -66,6 +66,15 @@
       "lines": 44,
       "size": 1778,
       "owns": "Catalog form columns",
+      "job": "",
+      "concerns": 1,
+      "partial": "AppCatalog"
+    },
+    {
+      "path": "src/Workbench.Data/AppCatalog.ItemName.cs",
+      "lines": 18,
+      "size": 407,
+      "owns": "item name",
       "job": "",
       "concerns": 1,
       "partial": "AppCatalog"
@@ -135,8 +144,8 @@
     },
     {
       "path": "src/Workbench.Data/AppCatalog.Property.ToolName.cs",
-      "lines": 40,
-      "size": 923,
+      "lines": 21,
+      "size": 444,
       "owns": "ToolTemplate name",
       "job": "",
       "concerns": 1,
@@ -144,8 +153,8 @@
     },
     {
       "path": "src/Workbench.Data/AppCatalog.Scaffold.cs",
-      "lines": 307,
-      "size": 10621,
+      "lines": 267,
+      "size": 9322,
       "owns": "PropertyKey",
       "job": "Seeds the five scaffolding property keys when missing",
       "concerns": 1,
@@ -162,8 +171,8 @@
     },
     {
       "path": "src/Workbench.Data/AppCatalog.cs",
-      "lines": 414,
-      "size": 12851,
+      "lines": 430,
+      "size": 13207,
       "owns": "Templates tab persistence",
       "job": "",
       "concerns": 1,
@@ -1584,8 +1593,8 @@
     },
     {
       "path": "src/Workbench.Editor/MainWindow.Templates.Form.cs",
-      "lines": 183,
-      "size": 5288,
+      "lines": 184,
+      "size": 5206,
       "owns": "Tool form edit",
       "job": "",
       "concerns": 1,
@@ -2313,8 +2322,8 @@
     },
     {
       "path": "src/Workbench.Editor/Properties/FormView.xaml.cs",
-      "lines": 366,
-      "size": 10168,
+      "lines": 341,
+      "size": 9374,
       "owns": "Form view",
       "job": "",
       "concerns": 1,
@@ -2367,8 +2376,8 @@
     },
     {
       "path": "src/Workbench.Editor/Properties/PropertiesDialog.xaml.cs",
-      "lines": 467,
-      "size": 13913,
+      "lines": 459,
+      "size": 13645,
       "owns": "Properties dialog",
       "job": "",
       "concerns": 1,

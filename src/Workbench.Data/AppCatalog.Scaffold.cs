@@ -86,7 +86,6 @@ public partial class AppCatalog
 
     public void SaveTool(
         ToolTemplate tool,
-        string name,
         IReadOnlyList<PropertyDraft> rows,
         string formGridWidth,
         string formGridHeight)
@@ -101,7 +100,7 @@ public partial class AppCatalog
         using var transaction = connection.BeginTransaction();
         var stored = connection.QuerySingleOrDefault<ToolTemplate>(
             """
-            SELECT Id, Kind, Name, SourceId, IsDefault
+            SELECT Id, IsDefault
             FROM ToolTemplate
             WHERE Id = @Id
             """,
@@ -113,37 +112,7 @@ public partial class AppCatalog
             throw new InvalidOperationException("Tool is not stored.");
         }
 
-        var typed = (name ?? "").Trim();
         var custom = stored.IsDefault == 0;
-        var storedName = custom
-            ? (typed.Length == 0 ? (stored.Name ?? "") : typed)
-            : (typed.Length == 0 ? FactoryName(stored.Kind) : typed);
-        if (storedName.Length == 0)
-        {
-            transaction.Rollback();
-            throw new InvalidOperationException("Tool is not stored.");
-        }
-
-        var updated = connection.Execute(
-            custom
-                ? """
-                  UPDATE ToolTemplate
-                  SET Name = @Name
-                  WHERE Id = @Id AND IsDefault = 0
-                  """
-                : """
-                  UPDATE ToolTemplate
-                  SET Name = @Name
-                  WHERE Id = @Id AND IsDefault <> 0
-                  """,
-            new { Name = storedName, stored.Id },
-            transaction);
-        if (updated == 0)
-        {
-            transaction.Rollback();
-            throw new InvalidOperationException("Tool is not stored.");
-        }
-
         connection.Execute(
             """
             UPDATE ToolTemplate
@@ -267,15 +236,6 @@ public partial class AppCatalog
         }
 
         transaction.Commit();
-        tool.Name = storedName;
-    }
-
-    private static string FactoryName(string kind)
-    {
-        if (string.Equals(kind, ToolTemplate.LinearKind, StringComparison.OrdinalIgnoreCase))
-            return ToolTemplate.LinearName;
-
-        return "";
     }
 
     private static IEnumerable<PropertyKey> Seeds()
