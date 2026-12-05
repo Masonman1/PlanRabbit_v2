@@ -119,6 +119,7 @@ public partial class MainWindow
                     continue;
 
                 info.Instance = item.Instance;
+                node.InstanceId = item.Instance.Id;
                 if (shown is not null)
                     info.Visible = PageShown(shown, item.Instance.Id, item.Page.Id);
                 keep = true;
@@ -143,7 +144,8 @@ public partial class MainWindow
                 Kind = PageTreeKind.Instance,
                 Name = InstanceToolName(item.Instance),
                 Parent = item.Page,
-                ParentId = item.Page.Id
+                ParentId = item.Page.Id,
+                InstanceId = item.Instance.Id
             };
             _instanceNodes[child] = new InstanceNodeInfo
             {

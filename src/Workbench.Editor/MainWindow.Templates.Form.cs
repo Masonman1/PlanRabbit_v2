@@ -23,7 +23,7 @@ public partial class MainWindow
         if (tool is null)
             return;
 
-        if (!ShowToolForm(tool, FormOpen.DefaultTool))
+        if (!PropertiesDialog.Show(this, PropertiesTarget.DefaultItem(tool.Id)).Accepted)
             return;
 
         var item = CustomTemplateTab();
@@ -90,7 +90,7 @@ public partial class MainWindow
             return;
 
         var selectedId = SelectedTemplateTabId();
-        if (!ShowToolForm(tool, FormOpen.DefaultTool))
+        if (!PropertiesDialog.Show(this, PropertiesTarget.DefaultItem(tool.Id)).Accepted)
             return;
 
         ReloadTemplateTabs(selectedId);
@@ -102,37 +102,13 @@ public partial class MainWindow
             return;
 
         var selectedId = SelectedTemplateTabId();
-        if (!ShowToolForm(tool, FormOpen.CustomTool))
+        if (!PropertiesDialog.Show(this, PropertiesTarget.CustomItem(tool.Id)).Accepted)
             return;
 
         if (!ReloadTemplateTabs(selectedId))
             return;
 
         ReloadCustomTools();
-    }
-
-    private bool ShowToolForm(ToolTemplate tool, FormOpen open)
-    {
-        IReadOnlyList<PropertyKey> keys;
-        Dictionary<string, string> values;
-        var refusal = "";
-        try
-        {
-            var catalog = new AppCatalog();
-            keys = catalog.LoadScaffoldingProperties();
-            var text = catalog.ReadFormText(tool.Id);
-            values = new Dictionary<string, string>(StringComparer.Ordinal);
-            foreach (var key in keys)
-                values[key.Key] = text.TryGetValue(key.Key, out var value) ? value ?? "" : "";
-        }
-        catch (Exception error) when (TemplateCatalogFault(error))
-        {
-            keys = Array.Empty<PropertyKey>();
-            values = new Dictionary<string, string>(StringComparer.Ordinal);
-            refusal = error.Message;
-        }
-
-        return FormOpener.Show(this, open, keys, values, refusal, toolId: tool.Id);
     }
 
     private string SelectedTemplateTabId()

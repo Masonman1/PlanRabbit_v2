@@ -59,6 +59,8 @@ public sealed class PageTreeNode : SlotNode
 
     public string ParentId { get; set; } = "";
 
+    public string InstanceId { get; set; } = "";
+
     public string FilePath { get; set; } = "";
 
     public PageTreeNode? Parent { get; set; }

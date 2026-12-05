@@ -1,4 +1,5 @@
 using Dapper;
+using Microsoft.Data.Sqlite;
 using Workbench.Domain;
 
 namespace Workbench.Data;
@@ -11,6 +12,38 @@ public partial class GeometryStore
         if (!JobSqlite.TableExists(connection, "GeometryInstance"))
             return new List<GeometryInstance>();
 
+        RequireInstanceRead(connection);
+        var rows = connection.Query<InstanceRow>(
+            "SELECT Id, ToolId, Type FROM GeometryInstance ORDER BY Id");
+        var instances = new List<GeometryInstance>();
+        foreach (var row in rows)
+            instances.Add(ReadInstance(connection, row));
+
+        return instances;
+    }
+
+    public GeometryInstance? LoadInstance(string instanceId)
+    {
+        if (string.IsNullOrEmpty(instanceId))
+            return null;
+
+        using var connection = Open();
+        if (!JobSqlite.TableExists(connection, "GeometryInstance"))
+            return null;
+
+        RequireInstanceRead(connection);
+        var row = connection.QuerySingleOrDefault<InstanceRow>(
+            """
+            SELECT Id, ToolId, Type
+            FROM GeometryInstance
+            WHERE Id = @Id
+            """,
+            new { Id = instanceId });
+        return row is null ? null : ReadInstance(connection, row);
+    }
+
+    private static void RequireInstanceRead(SqliteConnection connection)
+    {
         if (JobSqlite.TableExists(connection, "GeometrySection"))
             JobSqlite.RequireForeignKeys(connection, null, "GeometrySection", "Page.Id");
 
@@ -23,34 +56,26 @@ public partial class GeometryStore
                 "GeometryInstance.Id",
                 "Page.Id");
         }
+    }
 
-        var rows = connection.Query<InstanceRow>(
-            "SELECT Id, ToolId, Type FROM GeometryInstance ORDER BY Id");
-
-        var sections = JobSqlite.TableExists(connection, "GeometrySection");
-        var instances = new List<GeometryInstance>();
-        foreach (var row in rows)
+    private static GeometryInstance ReadInstance(SqliteConnection connection, InstanceRow row)
+    {
+        var instance = new GeometryInstance
         {
-            var instance = new GeometryInstance
-            {
-                Id = row.Id,
-                ToolId = row.ToolId,
-                Type = row.Type
-            };
+            Id = row.Id,
+            ToolId = row.ToolId,
+            Type = row.Type
+        };
+        if (!JobSqlite.TableExists(connection, "GeometrySection"))
+            return instance;
 
-            if (sections)
-            {
-                var sectionIds = connection.Query<long>(
-                    "SELECT Id FROM GeometrySection WHERE InstanceId = @Id ORDER BY Id",
-                    new { row.Id });
-                foreach (var sectionId in sectionIds)
-                    instance.Sections.Add(ReadSection(connection, sectionId));
-            }
+        var sectionIds = connection.Query<long>(
+            "SELECT Id FROM GeometrySection WHERE InstanceId = @Id ORDER BY Id",
+            new { row.Id });
+        foreach (var sectionId in sectionIds)
+            instance.Sections.Add(ReadSection(connection, sectionId));
 
-            instances.Add(instance);
-        }
-
-        return instances;
+        return instance;
     }
 
     private sealed class InstanceRow

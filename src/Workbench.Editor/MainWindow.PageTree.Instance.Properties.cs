@@ -1,6 +1,3 @@
-using Workbench.Data;
-using Workbench.Domain;
-
 namespace Workbench.Editor;
 
 public partial class MainWindow
@@ -10,34 +7,15 @@ public partial class MainWindow
         if (node.Kind != PageTreeKind.Instance)
             return;
 
-        if (!_instanceNodes.TryGetValue(node, out var info) || info.Instance is not GeometryInstance instance)
-            return;
-
-        EditInstanceProperties(instance, FormOpen.PageInstance, info.PageId);
+        EditInstanceProperties(node.InstanceId);
     }
 
-    private void EditInstanceProperties(GeometryInstance instance, FormOpen open, string? pageId)
+    private void EditInstanceProperties(string instanceId)
     {
-        if (instance.Id.Length == 0)
+        if (instanceId.Length == 0)
             return;
 
-        IReadOnlyList<PropertyKey> keys;
-        Dictionary<string, string> values;
-        var refusal = "";
-        try
-        {
-            var catalog = new AppCatalog();
-            keys = catalog.LoadScaffoldingProperties();
-            values = new Dictionary<string, string>(StringComparer.Ordinal);
-        }
-        catch (Exception error) when (TemplateCatalogFault(error))
-        {
-            keys = Array.Empty<PropertyKey>();
-            values = new Dictionary<string, string>(StringComparer.Ordinal);
-            refusal = error.Message;
-        }
-
-        if (!FormOpener.Show(this, open, keys, values, refusal, instance, pageId))
+        if (!PropertiesDialog.Show(this, PropertiesTarget.ExistingInstance(instanceId, Session.Folder)).Accepted)
             return;
 
         PaintInstanceFaces();

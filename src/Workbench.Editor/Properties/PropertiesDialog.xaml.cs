@@ -13,15 +13,21 @@ public partial class PropertiesDialog : Window
 {
     private readonly FormBagKind _kind;
 
-    private readonly string _toolId;
-
-    private readonly GeometryInstance? _instance;
+    private readonly string _id;
 
     private readonly string _folder;
 
-    private readonly IReadOnlyList<PropertyKey> _keys;
+    private string _toolId = "";
 
-    private readonly string _quantity;
+    private string _itemType = "";
+
+    private string _createdId = "";
+
+    private GeometryInstance? _instance;
+
+    private IReadOnlyList<PropertyKey> _keys;
+
+    private string _quantity;
 
     private readonly FormView _form = new();
 
@@ -33,29 +39,20 @@ public partial class PropertiesDialog : Window
 
     private FormSheet _sheet;
 
-    private bool _loaded;
+    private bool _ready;
 
-    private PropertiesDialog(
-        IReadOnlyList<PropertyKey> keys,
-        string refusal,
-        string quantity,
-        FormBagKind kind,
-        string toolId,
-        GeometryInstance? instance,
-        Window owner,
-        string folder)
+    private PropertiesDialog(PropertiesTarget target, Window owner)
     {
         InitializeComponent();
-        _keys = keys ?? Array.Empty<PropertyKey>();
-        _quantity = string.IsNullOrEmpty(quantity) ? "0" : quantity;
-        _kind = kind;
-        _toolId = toolId ?? "";
-        _instance = instance;
-        _folder = folder ?? "";
+        _kind = target.Kind;
+        _id = target.Id ?? "";
+        _folder = target.JobFolder ?? "";
+        _keys = Array.Empty<PropertyKey>();
+        _quantity = "0";
         Rows = new ObservableCollection<AdvancedTree.AdvancedRow>();
         _sheet = new FormSheet(Rows, "", "");
-        Target = TargetFor(kind, instance, _toolId);
-        if (kind is FormBagKind.NewInstance or FormBagKind.ExistingInstance)
+        Target = ComputeTarget.Empty;
+        if (_kind is FormBagKind.NewInstance or FormBagKind.ExistingInstance)
             FormBuilderButton.Visibility = Visibility.Collapsed;
         if (owner.IsVisible)
         {
@@ -72,33 +69,22 @@ public partial class PropertiesDialog : Window
         Host.Children.Add(_input);
         Host.Children.Add(_builder);
         LoadRows();
-        ShowForm(refusal);
+        ShowForm();
     }
 
     internal ObservableCollection<AdvancedTree.AdvancedRow> Rows { get; }
 
-    internal ComputeTarget Target { get; }
+    internal ComputeTarget Target { get; private set; }
 
-    internal static bool Show(
-        Window owner,
-        IReadOnlyList<PropertyKey> keys,
-        string refusal,
-        string quantity,
-        FormBagKind kind,
-        string toolId,
-        GeometryInstance? instance,
-        string folder)
+    internal static PropertiesOpenResult Show(Window owner, PropertiesTarget target)
     {
-        var dialog = new PropertiesDialog(
-            keys,
-            refusal,
-            string.IsNullOrEmpty(quantity) ? "0" : quantity,
-            kind,
-            toolId,
-            instance,
-            owner,
-            folder);
-        return dialog.ShowDialog() == true;
+        var dialog = new PropertiesDialog(target, owner);
+        var accepted = dialog.ShowDialog() == true;
+        return new PropertiesOpenResult
+        {
+            Accepted = accepted,
+            InstanceId = accepted ? dialog._createdId : ""
+        };
     }
 
     internal void Recompute()
@@ -118,7 +104,7 @@ public partial class PropertiesDialog : Window
     private void FormClick(object sender, RoutedEventArgs e)
     {
         CommitViews();
-        ShowForm("");
+        ShowForm();
     }
 
     private void AdvancedClick(object sender, RoutedEventArgs e)
@@ -158,7 +144,7 @@ public partial class PropertiesDialog : Window
     {
         CommitViews();
         Focus();
-        if (!_loaded)
+        if (!_ready)
             return;
 
         try
@@ -181,7 +167,7 @@ public partial class PropertiesDialog : Window
         _input.Commit();
     }
 
-    private void ShowForm(string refusal)
+    private void ShowForm()
     {
         _advanced.Visibility = Visibility.Collapsed;
         _input.Visibility = Visibility.Collapsed;
@@ -193,7 +179,7 @@ public partial class PropertiesDialog : Window
             _kind,
             _quantity,
             _keys,
-            refusal,
+            "",
             _sheet,
             _toolId);
     }
@@ -203,34 +189,65 @@ public partial class PropertiesDialog : Window
         try
         {
             var catalog = new AppCatalog();
+            try
+            {
+                _keys = catalog.LoadScaffoldingProperties();
+            }
+            catch (Exception error) when (Fault(error))
+            {
+                _keys = Array.Empty<PropertyKey>();
+            }
+
             IReadOnlyList<PropertyRecord> source;
             if (_kind == FormBagKind.NewInstance)
             {
-                if (_instance is null)
+                if (_id.Length == 0 || _folder.Length == 0)
                 {
                     SaveButton.IsEnabled = false;
                     return;
                 }
 
-                source = new GeometryStore(JobPath()).ReadInstanceSeed(_instance, catalog);
+                _itemType = AppCatalog.CanonicalType(catalog.ReadItemKind(_id));
+                if (_itemType.Length == 0)
+                {
+                    SaveButton.IsEnabled = false;
+                    return;
+                }
+
+                _createdId = Guid.NewGuid().ToString("D");
+                _toolId = _id;
+                source = new GeometryStore(JobPath()).ReadInstanceSeed(DraftInstance(), catalog);
             }
             else if (_kind == FormBagKind.ExistingInstance)
             {
-                if (_instance is null || string.IsNullOrEmpty(_instance.Id))
+                if (_id.Length == 0 || _folder.Length == 0)
                 {
                     SaveButton.IsEnabled = false;
                     return;
                 }
 
-                source = new GeometryStore(JobPath()).ReadInstanceProperties(_instance.Id);
+                var store = new GeometryStore(JobPath());
+                var instance = store.LoadInstance(_id);
+                if (instance is null || instance.Id.Length == 0)
+                {
+                    SaveButton.IsEnabled = false;
+                    return;
+                }
+
+                _instance = instance;
+                _toolId = instance.ToolId ?? "";
+                _quantity = ListRowFormat.FormatLength(MainWindow.JobLength(instance));
+                source = store.ReadInstanceProperties(_id);
             }
             else if (_kind == FormBagKind.CustomTool)
             {
-                source = catalog.ReadToolBag(_toolId);
+                _toolId = _id;
+                source = catalog.ReadToolBag(_id);
             }
             else
             {
-                source = catalog.ReadToolProperties(_toolId);
+                _toolId = _id;
+                source = catalog.ReadTypeProperties(catalog.ReadItemKind(_id));
             }
 
             foreach (var record in source)
@@ -245,25 +262,19 @@ public partial class PropertiesDialog : Window
                 Rows.Add(ToRow(record));
             }
 
-            if (_kind == FormBagKind.NewInstance)
-            {
-                var name = Find(AppCatalog.ScaffoldName);
-                if (name is not null && (name.Formula ?? "").Length == 0)
-                    name.Formula = catalog.ReadToolName(_toolId);
-            }
-
             var grid = catalog.ReadFormGrid(_toolId);
             _sheet = new FormSheet(Rows, grid.Width, grid.Height);
             foreach (var row in Rows)
                 row.PropertyChanged += FormChecked;
 
+            Target = TargetFor();
             Recompute();
-            _loaded = true;
+            _ready = true;
         }
         catch (Exception error) when (Fault(error))
         {
             Rows.Clear();
-            _loaded = false;
+            _ready = false;
             SaveButton.IsEnabled = false;
         }
     }
@@ -272,11 +283,11 @@ public partial class PropertiesDialog : Window
     {
         if (_kind == FormBagKind.NewInstance)
         {
-            if (_instance is null || _folder.Length == 0)
+            if (_createdId.Length == 0 || _folder.Length == 0)
                 throw new InvalidOperationException("Job is not open.");
 
             new GeometryStore(JobPath()).WriteInstance(
-                _instance,
+                DraftInstance(),
                 Formula(AppCatalog.ScaffoldName),
                 Formula(AppCatalog.ScaffoldColor),
                 Records());
@@ -285,22 +296,32 @@ public partial class PropertiesDialog : Window
 
         if (_kind == FormBagKind.ExistingInstance)
         {
-            if (_instance is null || string.IsNullOrEmpty(_instance.Id) || _folder.Length == 0)
+            if (_instance is null || _id.Length == 0 || _folder.Length == 0)
                 throw new InvalidOperationException("Job is not open.");
 
-            new GeometryStore(JobPath()).SaveInstanceRows(_instance.Id, Drafts());
+            new GeometryStore(JobPath()).SaveInstanceRows(_id, Drafts());
             return;
         }
 
         new AppCatalog().SaveTool(
             new ToolTemplate
             {
-                Id = _toolId,
+                Id = _id,
                 IsDefault = _kind == FormBagKind.DefaultTool ? 1 : 0
             },
             Drafts(),
             _sheet.GridWidth,
             _sheet.GridHeight);
+    }
+
+    private GeometryInstance DraftInstance()
+    {
+        return new GeometryInstance
+        {
+            Id = _createdId,
+            ToolId = _id,
+            Type = _itemType
+        };
     }
 
     private bool ItemForm()
@@ -385,13 +406,13 @@ public partial class PropertiesDialog : Window
         return Path.Combine(_folder, "project.sqlite");
     }
 
-    private static ComputeTarget TargetFor(FormBagKind kind, GeometryInstance? instance, string toolId)
+    private ComputeTarget TargetFor()
     {
-        if (kind == FormBagKind.ExistingInstance && instance is not null)
-            return ComputeTarget.ForInstance(instance);
+        if (_kind == FormBagKind.ExistingInstance && _instance is not null)
+            return ComputeTarget.ForInstance(_instance);
 
-        if (kind is FormBagKind.DefaultTool or FormBagKind.CustomTool)
-            return ComputeTarget.ForTool(toolId);
+        if (_kind is FormBagKind.DefaultTool or FormBagKind.CustomTool)
+            return ComputeTarget.ForTool(_toolId);
 
         return ComputeTarget.Empty;
     }
@@ -456,4 +477,55 @@ public partial class PropertiesDialog : Window
             or ArgumentException
             or DbException;
     }
+}
+
+internal enum FormBagKind
+{
+    DefaultTool,
+    CustomTool,
+    NewInstance,
+    ExistingInstance
+}
+
+internal readonly struct PropertiesTarget
+{
+    private PropertiesTarget(FormBagKind kind, string id, string jobFolder)
+    {
+        Kind = kind;
+        Id = id ?? "";
+        JobFolder = jobFolder ?? "";
+    }
+
+    internal FormBagKind Kind { get; }
+
+    internal string Id { get; }
+
+    internal string JobFolder { get; }
+
+    internal static PropertiesTarget NewInstance(string itemId, string jobFolder)
+    {
+        return new PropertiesTarget(FormBagKind.NewInstance, itemId, jobFolder);
+    }
+
+    internal static PropertiesTarget ExistingInstance(string instanceId, string jobFolder)
+    {
+        return new PropertiesTarget(FormBagKind.ExistingInstance, instanceId, jobFolder);
+    }
+
+    internal static PropertiesTarget DefaultItem(string itemId)
+    {
+        return new PropertiesTarget(FormBagKind.DefaultTool, itemId, "");
+    }
+
+    internal static PropertiesTarget CustomItem(string itemId)
+    {
+        return new PropertiesTarget(FormBagKind.CustomTool, itemId, "");
+    }
+}
+
+internal readonly struct PropertiesOpenResult
+{
+    internal bool Accepted { get; init; }
+
+    internal string InstanceId { get; init; }
 }

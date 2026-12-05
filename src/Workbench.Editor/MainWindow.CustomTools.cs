@@ -1,5 +1,3 @@
-using System.Data.Common;
-using System.IO;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
@@ -186,50 +184,10 @@ public partial class MainWindow
         if (!PageHasScale())
             return;
 
-        var instance = CreateToolInstance(tool, FormBagKind.NewInstance);
-        if (instance is null)
+        var opened = PropertiesDialog.Show(this, PropertiesTarget.NewInstance(tool.Id, Session.Folder));
+        if (!opened.Accepted || opened.InstanceId.Length == 0)
             return;
 
-        Sheet.Arm(instance.Id, PageIdOfSheet(Sheet));
-    }
-
-    private GeometryInstance? CreateToolInstance(ToolTemplate tool, FormBagKind kind)
-    {
-        var folder = _openFolder;
-        if (folder.Length == 0)
-            return null;
-
-        IReadOnlyList<PropertyKey> keys;
-        var values = new Dictionary<string, string>(StringComparer.Ordinal);
-        var refusal = "";
-        try
-        {
-            keys = new AppCatalog().LoadScaffoldingProperties();
-        }
-        catch (Exception error) when (TemplateCatalogFault(error))
-        {
-            keys = Array.Empty<PropertyKey>();
-            refusal = error.Message;
-        }
-
-        _ = kind;
-        var instance = new GeometryInstance
-        {
-            Id = Guid.NewGuid().ToString("D"),
-            ToolId = LinearToolList.IsDefault(tool) || string.IsNullOrEmpty(tool.Id)
-                ? LinearToolId
-                : tool.Id,
-            Type = AppCatalog.CanonicalType(tool.Kind)
-        };
-
-        var accepted = FormOpener.Show(
-            this,
-            FormOpen.NewInstance,
-            keys,
-            values,
-            refusal,
-            instance,
-            toolId: tool.Id);
-        return accepted ? instance : null;
+        Sheet.Arm(opened.InstanceId, PageIdOfSheet(Sheet));
     }
 }

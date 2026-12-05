@@ -69,7 +69,7 @@ public partial class MainWindow
         if (instance is null)
             return;
 
-        EditInstanceProperties(instance, FormOpen.SummaryInstance, null);
+        EditInstanceProperties(instance.Id);
     }
 
     private void OnSummaryProperties(object sender, MouseButtonEventArgs e)
@@ -81,7 +81,7 @@ public partial class MainWindow
 
         item.IsSelected = true;
         var properties = new MenuItem { Header = "Properties" };
-        properties.Click += (_, _) => EditInstanceProperties(instance, FormOpen.SummaryInstance, null);
+        properties.Click += (_, _) => EditInstanceProperties(instance.Id);
         var delete = new MenuItem { Header = "Delete" };
         delete.Click += (_, _) => DeleteSummaryInstance(instance);
         var menu = new ContextMenu
