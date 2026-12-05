@@ -25,10 +25,11 @@ public partial class MainWindow
 
     private void LinearToolClick(object sender, RoutedEventArgs e)
     {
-        if (ToolIsArmed())
+        var tool = LinearToolList.StoredDefault();
+        if (tool is null)
             return;
 
-        ToolPick(sender, e);
+        ShowToolForm(tool, FormOpen.DefaultTool);
     }
 
     private void PropertiesRibbonChanged(object sender, SelectionChangedEventArgs e)

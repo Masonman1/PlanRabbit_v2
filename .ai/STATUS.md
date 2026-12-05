@@ -1,4 +1,4 @@
-Last completed: Let an existing catalog open after the Form Builder columns were added.
+Last completed: Home ribbon default tool goes straight to the Properties dialog. Remove the tool-choice popup.
 Next allowed: Remove the temporary ingest timing logs after the StopRemaining duration and the sidecar pause are recorded.
-Files: .ai/HANDOFF.md, .ai/STATUS.md, SCHEMA.md, files.json, src/Workbench.Data.Tests/CatalogFormColumns.cs, src/Workbench.Data/AppCatalog.FormColumns.cs, src/Workbench.Data/AppCatalog.Open.cs
+Files: .ai/HANDOFF.md, .ai/STATUS.md, files.json, src/Workbench.Editor/MainWindow.Properties.Ribbon.cs, src/Workbench.Editor/Tool/LinearToolList.cs, src/Workbench.Editor/Tool/MainWindow.ToolPick.cs
 Deviation: none

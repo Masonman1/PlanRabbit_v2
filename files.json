@@ -1,8 +1,8 @@
 {
   "summary": {
-    "generated": "2026-12-04T20:48:52Z",
+    "generated": "2026-12-05T00:29:05Z",
     "totalFiles": 329,
-    "totalLines": 42560,
+    "totalLines": 42458,
     "concernsOver1": [],
     "largeFiles": [
       "src/Workbench.Editor/Properties/FormulaMath.cs (972)",
@@ -12,12 +12,12 @@
       "src/Workbench.Data/Ingest.WriteParallel.cs (729)"
     ],
     "partialGroups": {
-      "": 123,
+      "": 124,
       "AppCatalog": 13,
       "GeometryStore": 12,
       "Ingest": 14,
       "JobStore": 10,
-      "MainWindow": 48,
+      "MainWindow": 47,
       "MainWindow;SheetView": 2,
       "PageStore": 6,
       "SheetView": 95,
@@ -1512,8 +1512,8 @@
     },
     {
       "path": "src/Workbench.Editor/MainWindow.Properties.Ribbon.cs",
-      "lines": 82,
-      "size": 2265,
+      "lines": 83,
+      "size": 2336,
       "owns": "Ribbon show and hide",
       "job": "",
       "concerns": 1,
@@ -2852,6 +2852,15 @@
       "partial": "SheetView"
     },
     {
+      "path": "src/Workbench.Editor/Tool/LinearToolList.cs",
+      "lines": 102,
+      "size": 2628,
+      "owns": "Linear tool list",
+      "job": "",
+      "concerns": 1,
+      "partial": ""
+    },
+    {
       "path": "src/Workbench.Editor/Tool/MainWindow.ToolArm.cs",
       "lines": 31,
       "size": 710,
@@ -2866,15 +2875,6 @@
       "size": 1110,
       "owns": "GeometryDraft",
       "job": "Esc while armed disarms the tool and drops the draft",
-      "concerns": 1,
-      "partial": "MainWindow"
-    },
-    {
-      "path": "src/Workbench.Editor/Tool/MainWindow.ToolPick.cs",
-      "lines": 205,
-      "size": 5463,
-      "owns": "Linear tool pick",
-      "job": "The Linear button opens a pick of the default linear tool then custom linear tools by name; Cancel leaves the tool that was already armed and writes nothing",
       "concerns": 1,
       "partial": "MainWindow"
     },
