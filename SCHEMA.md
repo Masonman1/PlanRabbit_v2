@@ -337,7 +337,7 @@ The Defaults tab is inserted when no IsDefaults row exists. Id is defaults. Name
 
 ## TemplateTabItem
 
-One tool or one folder under a TemplateTab. A tool row sets ToolId and leaves FolderId empty. A folder row sets FolderId and leaves ToolId empty. Name is the folder title and is empty on a tool row. The tool title is ToolTemplate.Name. ParentId empty is a root. A child sets ParentId to its parent FolderId. SortOrder is the order among siblings.
+One tool or one folder under a TemplateTab. A tool row sets ToolId and leaves FolderId empty. A folder row sets FolderId and leaves ToolId empty. Name is the folder title and is empty on a tool row. The tool title is ToolTemplate.Name. The Templates list reads that title from sqlite when the tabs load. A custom tool Properties Save reloads that list from sqlite. Cancel does not. ParentId empty is a root. A child sets ParentId to its parent FolderId. SortOrder is the order among siblings.
 
 - TabId TEXT NOT NULL
 - ToolId TEXT NOT NULL

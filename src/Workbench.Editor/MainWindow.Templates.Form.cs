@@ -1,4 +1,3 @@
-using System.Collections;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
@@ -113,13 +112,29 @@ public partial class MainWindow
         if (!ShowToolForm(tool, FormOpen.CustomTool))
             return;
 
-        try
+        var selectedId = "";
+        if (TemplateTabs.SelectedItem is TabItem selected && selected.Tag is TemplateTabMark mark)
+            selectedId = mark.Id ?? "";
+
+        if (!ApplyTemplateTabs())
+            return;
+
+        if (selectedId.Length > 0)
         {
-            RenameCustomToolRows(tool.Id, new AppCatalog().ReadToolName(tool.Id));
+            foreach (TabItem item in TemplateTabs.Items)
+            {
+                if (item.Tag is not TemplateTabMark tab)
+                    continue;
+
+                if (!string.Equals(tab.Id, selectedId, StringComparison.Ordinal))
+                    continue;
+
+                TemplateTabs.SelectedItem = item;
+                break;
+            }
         }
-        catch (Exception error) when (TemplateCatalogFault(error))
-        {
-        }
+
+        ReloadCustomTools();
     }
 
     private bool ShowToolForm(ToolTemplate tool, FormOpen open)
@@ -148,37 +163,6 @@ public partial class MainWindow
         }
 
         return FormOpener.Show(this, open, keys, values, refusal, toolId: tool.Id);
-    }
-
-    private void RenameCustomToolRows(string id, string name)
-    {
-        foreach (TabItem item in TemplateTabs.Items)
-        {
-            if (item.Content is SlotTreeView tree)
-                RenameCustomToolRows(tree.Items, id, name);
-        }
-
-        RenameCustomToolRows(CustomToolTree.Items, id, name);
-    }
-
-    private static void RenameCustomToolRows(IList nodes, string id, string name)
-    {
-        foreach (var entry in nodes)
-        {
-            if (entry is not SlotItem node)
-                continue;
-
-            if (!node.Folder
-                && node.Tag is ToolTemplate tool
-                && string.Equals(tool.Id, id, StringComparison.Ordinal))
-            {
-                tool.Name = name;
-                node.Name = name;
-            }
-
-            if (node.Children.Count > 0)
-                RenameCustomToolRows(node.Children, id, name);
-        }
     }
 
     private static SlotItem? TemplateToolRow(DependencyObject? source)

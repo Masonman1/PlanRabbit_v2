@@ -120,7 +120,7 @@ public partial class MainWindow
         ApplyTemplateTabs();
     }
 
-    private void ApplyTemplateTabs()
+    private bool ApplyTemplateTabs()
     {
         TemplateTabsState state;
         var showDefaults = false;
@@ -131,7 +131,7 @@ public partial class MainWindow
         }
         catch (Exception error) when (TemplateCatalogFault(error))
         {
-            return;
+            return false;
         }
 
         TemplateTabs.Items.Clear();
@@ -145,6 +145,8 @@ public partial class MainWindow
 
         if (!HasCustomTemplateTab())
             AddTemplateTab();
+
+        return true;
     }
 
     private TabItem AddTemplateTab()

@@ -1,8 +1,8 @@
 {
   "summary": {
-    "generated": "2026-12-05T03:41:55Z",
+    "generated": "2026-12-05T04:08:15Z",
     "totalFiles": 329,
-    "totalLines": 42455,
+    "totalLines": 42441,
     "concernsOver1": [],
     "largeFiles": [
       "src/Workbench.Editor/Properties/FormulaMath.cs (972)",
@@ -1584,8 +1584,8 @@
     },
     {
       "path": "src/Workbench.Editor/MainWindow.Templates.Form.cs",
-      "lines": 199,
-      "size": 5745,
+      "lines": 183,
+      "size": 5288,
       "owns": "Tool form edit",
       "job": "",
       "concerns": 1,
@@ -1602,8 +1602,8 @@
     },
     {
       "path": "src/Workbench.Editor/MainWindow.Templates.Tabs.cs",
-      "lines": 361,
-      "size": 9503,
+      "lines": 363,
+      "size": 9531,
       "owns": "Tab chrome and saving it",
       "job": "",
       "concerns": 1,
