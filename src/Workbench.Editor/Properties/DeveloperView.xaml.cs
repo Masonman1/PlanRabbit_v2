@@ -5,7 +5,6 @@ using System.Globalization;
 using System.IO;
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Input;
 using Syncfusion.UI.Xaml.Grid;
 using Syncfusion.UI.Xaml.Grid.Helpers;
 using Workbench.Data;
@@ -20,7 +19,8 @@ public partial class DeveloperView : UserControl
         InitializeComponent();
         DeveloperGrid.CurrentCellValidating += CellValidating;
         DeveloperGrid.CommitOrder = StoreOrder;
-        DeveloperGrid.PreviewMouseRightButtonUp += RowClick;
+        DeveloperGrid.SelectionChanged += (_, _) => RefreshCommands();
+        RefreshCommands();
     }
 
     private void Shown(object sender, DependencyPropertyChangedEventArgs e)
@@ -41,6 +41,7 @@ public partial class DeveloperView : UserControl
 
         DeveloperGrid.Compute(GeometryPrimitive.Target.Catalog, rows);
         DeveloperGrid.ItemsSource = rows;
+        RefreshCommands();
     }
 
     private void CellBegin(object sender, CurrentCellBeginEditEventArgs e)
@@ -72,6 +73,8 @@ public partial class DeveloperView : UserControl
 
     private void CellEnd(object sender, CurrentCellEndEditEventArgs e)
     {
+        try
+        {
         var session = DeveloperGrid.Session;
         var row = session.Row as DeveloperRow
             ?? DeveloperGrid.GetRecordAtRowIndex(e.RowColumnIndex.RowIndex) as DeveloperRow;
@@ -146,6 +149,11 @@ public partial class DeveloperView : UserControl
         ApplyStored(row, stored);
         DeveloperGrid.Compute(GeometryPrimitive.Target.Catalog);
         DeveloperGrid.UpdateDataRow(rowIndex);
+        }
+        finally
+        {
+            RefreshCommands();
+        }
     }
 
     private bool StoreOrder(IReadOnlyList<object> order)
@@ -217,34 +225,64 @@ public partial class DeveloperView : UserControl
         row.Hidden = stored.Hidden;
     }
 
-    private void RowClick(object sender, MouseButtonEventArgs e)
+    private void NewPropertyClick(object sender, RoutedEventArgs e)
     {
         DeveloperGrid.SelectionController?.CurrentCellManager?.EndEdit(true);
-        var container = DeveloperGrid.GetVisualContainer();
-        if (container is null)
+        if (!PropertyRowCommands.TryNew(Window.GetWindow(this), PropertySurface.Developer, AppCatalog.KnownGroups, out var edited))
             return;
 
-        var index = container.PointToCellRowColumnIndex(e.GetPosition(container), false);
-        if (DeveloperGrid.GetRecordAtRowIndex(index.RowIndex) is not DeveloperRow row)
+        var record = new PropertyRecord
+        {
+            Group = edited.Group ?? "",
+            Label = edited.Label ?? "",
+            Type = edited.Type ?? "",
+            Units = edited.Units ?? "",
+            DecimalPlaces = edited.DecimalPlaces,
+            Hidden = edited.Hidden,
+            Locked = edited.Locked,
+            Formula = "",
+            Input = 0,
+            InputUnits = "",
+            AdvancedGroup = "",
+            OnForm = 0,
+            OrderIndex = NextOrder()
+        };
+        var catalog = new AppCatalog();
+        int written;
+        try
+        {
+            written = catalog.InsertDefaultProperty(record);
+        }
+        catch (Exception error)
+        {
+            var message = string.IsNullOrEmpty(error.Message) ? "The value was not saved." : error.Message;
+            LoadRows();
+            ShowMessage(message);
+            return;
+        }
+
+        LoadRows();
+        if (written != 1)
+            ShowMessage("The value was not saved.");
+    }
+
+    private void EditPropertyClick(object sender, RoutedEventArgs e)
+    {
+        DeveloperGrid.SelectionController?.CurrentCellManager?.EndEdit(true);
+        if (SelectedRow() is not DeveloperRow row)
             return;
 
         var group = row.Group ?? "";
         var label = row.OriginLabel ?? "";
-        if (group.Length == 0
-            || label.Length == 0
-            || GeometryPrimitive.Is(row.Name)
-            || GeometryPrimitive.Is(label))
-            return;
-
-        if (!EditPropertyDialog.TryShow(
+        var command = CommandRow(row);
+        if (!PropertyRowCommands.TryEdit(
                 Window.GetWindow(this),
-                group,
-                label,
+                PropertySurface.Developer,
+                command,
                 row.Type ?? "",
                 row.OutputUnits ?? "",
                 row.DecimalPlaces,
                 row.Hidden,
-                string.Equals(row.Lock, "True", StringComparison.OrdinalIgnoreCase),
                 out var edited))
             return;
 
@@ -253,7 +291,90 @@ public partial class DeveloperView : UserControl
             return;
 
         SaveEdit(row, group, label, edited);
-        e.Handled = true;
+        RefreshCommands();
+    }
+
+    private void DeletePropertyClick(object sender, RoutedEventArgs e)
+    {
+        DeveloperGrid.SelectionController?.CurrentCellManager?.EndEdit(true);
+        if (SelectedRow() is not DeveloperRow row)
+            return;
+
+        if (!PropertyRowCommands.AllowDelete(PropertySurface.Developer, CommandRow(row)))
+            return;
+
+        var group = row.Group ?? "";
+        var label = row.OriginLabel ?? "";
+        var catalog = new AppCatalog();
+        int written;
+        try
+        {
+            written = catalog.DeleteDefaultProperty(group, label);
+        }
+        catch (Exception error)
+        {
+            var message = string.IsNullOrEmpty(error.Message) ? "The value was not saved." : error.Message;
+            LoadRows();
+            ShowMessage(message);
+            return;
+        }
+
+        LoadRows();
+        if (written != 1)
+            ShowMessage("The value was not saved.");
+    }
+
+    private void RefreshCommands()
+    {
+        var command = CommandRow(SelectedRow());
+        NewPropertyButton.IsEnabled = PropertyRowCommands.AllowNew(PropertySurface.Developer);
+        EditPropertyButton.IsEnabled = PropertyRowCommands.AllowEdit(PropertySurface.Developer, command);
+        DeletePropertyButton.IsEnabled = PropertyRowCommands.AllowDelete(PropertySurface.Developer, command);
+    }
+
+    private DeveloperRow? SelectedRow()
+    {
+        if (DeveloperGrid.CurrentCellInfo is { IsDataRowCell: true, RowData: DeveloperRow current })
+            return current;
+
+        var manager = DeveloperGrid.SelectionController?.CurrentCellManager;
+        if (manager is not { HasCurrentCell: true })
+            return null;
+
+        return DeveloperGrid.GetRecordAtRowIndex(manager.CurrentRowColumnIndex.RowIndex) as DeveloperRow;
+    }
+
+    private static PropertyCommandRow CommandRow(DeveloperRow? row)
+    {
+        if (row is null)
+            return new PropertyCommandRow();
+
+        var label = row.OriginLabel ?? "";
+        return new PropertyCommandRow
+        {
+            Group = row.Group ?? "",
+            Label = label,
+            Locked = string.Equals(row.Lock, "True", StringComparison.OrdinalIgnoreCase),
+            Primitive = GeometryPrimitive.Is(row.Name) || GeometryPrimitive.Is(label),
+            Selected = true
+        };
+    }
+
+    private int NextOrder()
+    {
+        if (DeveloperGrid.ItemsSource is ObservableCollection<DeveloperRow> rows)
+            return rows.Count;
+
+        return 0;
+    }
+
+    private void ShowMessage(string message)
+    {
+        var owner = Window.GetWindow(this);
+        if (owner is null)
+            MessageBox.Show(message, "Developer", MessageBoxButton.OK, MessageBoxImage.Warning);
+        else
+            MessageBox.Show(owner, message, "Developer", MessageBoxButton.OK, MessageBoxImage.Warning);
     }
 
     private void SaveEdit(DeveloperRow row, string group, string label, PropertyEdit edited)

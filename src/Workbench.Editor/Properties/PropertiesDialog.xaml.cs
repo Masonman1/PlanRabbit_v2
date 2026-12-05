@@ -114,7 +114,7 @@ public partial class PropertiesDialog : Window
         _input.Visibility = Visibility.Collapsed;
         _advanced.Visibility = Visibility.Visible;
         _builder.Visibility = Visibility.Collapsed;
-        _advanced.Show(Rows, Target, ItemForm());
+        _advanced.Show(Rows, Target, Surface(), AllowedGroups());
     }
 
     private void InputClick(object sender, RoutedEventArgs e)
@@ -331,6 +331,25 @@ public partial class PropertiesDialog : Window
         return _kind is FormBagKind.DefaultTool or FormBagKind.CustomTool;
     }
 
+    private PropertySurface Surface()
+    {
+        if (_kind == FormBagKind.CustomTool)
+            return PropertySurface.CustomTool;
+
+        if (_kind == FormBagKind.DefaultTool)
+            return PropertySurface.DefaultTool;
+
+        return PropertySurface.Instance;
+    }
+
+    private IReadOnlyList<string> AllowedGroups()
+    {
+        if (_kind != FormBagKind.DefaultTool)
+            return Array.Empty<string>();
+
+        return AppCatalog.GroupsForType(new AppCatalog().ReadItemKind(_id));
+    }
+
     private void FormChecked(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
     {
         if (!ItemForm() || e.PropertyName != nameof(AdvancedTree.AdvancedRow.OnForm))
@@ -372,10 +391,26 @@ public partial class PropertiesDialog : Window
         foreach (var row in Rows)
         {
             var origin = row.OriginLabel ?? "";
-            if (GeometryPrimitive.Is(origin) && _kind is FormBagKind.NewInstance or FormBagKind.ExistingInstance)
+            var instance = _kind is FormBagKind.NewInstance or FormBagKind.ExistingInstance;
+            if (GeometryPrimitive.Is(origin) && instance)
                 continue;
+
             if (origin.Length == 0)
+            {
+                if (instance)
+                    continue;
+
+                var label = row.Name ?? "";
+                if (label.Length == 0 || GeometryPrimitive.Is(label))
+                    continue;
+
+                drafts.Add(new PropertyDraft
+                {
+                    Origin = "",
+                    Row = ToRecord(row)
+                });
                 continue;
+            }
 
             drafts.Add(new PropertyDraft
             {

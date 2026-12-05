@@ -1,8 +1,8 @@
 {
   "summary": {
-    "generated": "2026-12-05T21:04:27Z",
-    "totalFiles": 331,
-    "totalLines": 43098,
+    "generated": "2026-12-05T21:27:42Z",
+    "totalFiles": 332,
+    "totalLines": 44167,
     "concernsOver1": [],
     "largeFiles": [
       "src/Workbench.Editor/Properties/FormulaMath.cs (967)",
@@ -12,7 +12,7 @@
       "src/Workbench.Data/Ingest.WriteParallel.cs (729)"
     ],
     "partialGroups": {
-      "": 124,
+      "": 125,
       "AppCatalog": 15,
       "GeometryStore": 12,
       "Ingest": 14,
@@ -36,8 +36,8 @@
     },
     {
       "path": "src/Workbench.Data.Tests/CatalogPropertyColumns.cs",
-      "lines": 340,
-      "size": 15300,
+      "lines": 579,
+      "size": 27591,
       "owns": "Property type columns",
       "job": "",
       "concerns": 1,
@@ -135,8 +135,8 @@
     },
     {
       "path": "src/Workbench.Data/AppCatalog.Property.Crud.cs",
-      "lines": 532,
-      "size": 16689,
+      "lines": 653,
+      "size": 20800,
       "owns": "DefaultProperty",
       "job": "",
       "concerns": 1,
@@ -171,8 +171,8 @@
     },
     {
       "path": "src/Workbench.Data/AppCatalog.Scaffold.cs",
-      "lines": 285,
-      "size": 10128,
+      "lines": 507,
+      "size": 17293,
       "owns": "PropertyKey",
       "job": "Seeds the five scaffolding property keys when missing",
       "concerns": 1,
@@ -2178,8 +2178,8 @@
     },
     {
       "path": "src/Workbench.Editor/Properties/AdvancedTree.xaml",
-      "lines": 44,
-      "size": 2481,
+      "lines": 65,
+      "size": 3432,
       "owns": "Advanced tree",
       "job": "",
       "concerns": 1,
@@ -2187,8 +2187,8 @@
     },
     {
       "path": "src/Workbench.Editor/Properties/AdvancedTree.xaml.cs",
-      "lines": 446,
-      "size": 12744,
+      "lines": 568,
+      "size": 16487,
       "owns": "Advanced tree",
       "job": "",
       "concerns": 1,
@@ -2214,8 +2214,8 @@
     },
     {
       "path": "src/Workbench.Editor/Properties/DeveloperView.xaml",
-      "lines": 63,
-      "size": 3397,
+      "lines": 69,
+      "size": 3706,
       "owns": "Developer",
       "job": "",
       "concerns": 1,
@@ -2223,8 +2223,8 @@
     },
     {
       "path": "src/Workbench.Editor/Properties/DeveloperView.xaml.cs",
-      "lines": 573,
-      "size": 17583,
+      "lines": 694,
+      "size": 21419,
       "owns": "Developer",
       "job": "Lists the eight property layers",
       "concerns": 1,
@@ -2232,8 +2232,8 @@
     },
     {
       "path": "src/Workbench.Editor/Properties/EditPropertyDialog.cs",
-      "lines": 181,
-      "size": 5235,
+      "lines": 259,
+      "size": 7486,
       "owns": "Edit property dialog",
       "job": "",
       "concerns": 1,
@@ -2385,8 +2385,8 @@
     },
     {
       "path": "src/Workbench.Editor/Properties/PropertiesDialog.xaml.cs",
-      "lines": 545,
-      "size": 16002,
+      "lines": 580,
+      "size": 16955,
       "owns": "Properties dialog",
       "job": "",
       "concerns": 1,
@@ -2397,6 +2397,15 @@
       "lines": 687,
       "size": 19184,
       "owns": "Property grid",
+      "job": "",
+      "concerns": 1,
+      "partial": ""
+    },
+    {
+      "path": "src/Workbench.Editor/Properties/PropertyRowCommands.cs",
+      "lines": 104,
+      "size": 2276,
+      "owns": "Property row commands",
       "job": "",
       "concerns": 1,
       "partial": ""

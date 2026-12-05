@@ -4,7 +4,6 @@ using System.ComponentModel;
 using System.Globalization;
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Input;
 using Syncfusion.UI.Xaml.Grid;
 using Syncfusion.UI.Xaml.Grid.Helpers;
 
@@ -14,14 +13,17 @@ public partial class AdvancedTree : UserControl
 {
     private GeometryPrimitive.Target _target = GeometryPrimitive.Target.Empty;
 
-    private bool _itemForm;
+    private PropertySurface _surface = PropertySurface.Instance;
+
+    private IReadOnlyList<string> _groups = Array.Empty<string>();
 
     public AdvancedTree()
     {
         InitializeComponent();
         AdvancedGrid.CurrentCellValidating += CellValidating;
         AdvancedGrid.CommitOrder = StoreOrder;
-        AdvancedGrid.PreviewMouseRightButtonUp += RowClick;
+        AdvancedGrid.SelectionChanged += (_, _) => RefreshCommands();
+        RefreshCommands();
     }
 
     internal void Commit()
@@ -29,47 +31,82 @@ public partial class AdvancedTree : UserControl
         AdvancedGrid.SelectionController?.CurrentCellManager?.EndEdit(true);
     }
 
-    internal void Show(ObservableCollection<AdvancedRow> rows, GeometryPrimitive.Target target, bool itemForm)
+    internal void Show(
+        ObservableCollection<AdvancedRow> rows,
+        GeometryPrimitive.Target target,
+        PropertySurface surface,
+        IReadOnlyList<string> groups)
     {
-        if (!itemForm)
+        if (surface == PropertySurface.Instance)
             DropColumn("OnForm");
 
-        _itemForm = itemForm;
+        _surface = surface;
+        _groups = groups ?? Array.Empty<string>();
         _target = target;
         AdvancedGrid.ItemsSource = rows;
         AdvancedGrid.Compute(target, rows);
+        RefreshCommands();
     }
 
-    private void RowClick(object sender, MouseButtonEventArgs e)
+    private void NewPropertyClick(object sender, RoutedEventArgs e)
     {
-        if (!_itemForm)
-            return;
-
         Commit();
-        var container = AdvancedGrid.GetVisualContainer();
-        if (container is null)
+        if (!PropertyRowCommands.TryNew(Window.GetWindow(this), _surface, _groups, out var edited))
             return;
 
-        var index = container.PointToCellRowColumnIndex(e.GetPosition(container), false);
-        if (AdvancedGrid.GetRecordAtRowIndex(index.RowIndex) is not AdvancedRow row)
+        if (AdvancedGrid.ItemsSource is not ObservableCollection<AdvancedRow> rows)
             return;
 
+        if (Duplicate(rows, edited))
+        {
+            ShowMessage("The value was not saved.");
+            return;
+        }
+
+        var group = _surface == PropertySurface.DefaultTool ? (edited.Group ?? "") : "";
+        rows.Add(new AdvancedRow
+        {
+            Name = edited.Label ?? "",
+            OriginLabel = "",
+            Group = group,
+            Type = edited.Type ?? "",
+            OutputUnits = edited.Units ?? "",
+            DecimalPlaces = edited.DecimalPlaces,
+            Hidden = edited.Hidden,
+            Lock = edited.Locked ? "True" : "False",
+            Formula = "",
+            InputUnits = "",
+            AdvancedGroup = "",
+            Lightbulb = "0",
+            OnForm = false,
+            OrderIndex = rows.Count
+        });
+        AdvancedGrid.Compute(_target, rows);
+        RefreshCommands();
+    }
+
+    private void EditPropertyClick(object sender, RoutedEventArgs e)
+    {
+        Commit();
+        if (SelectedRow() is not AdvancedRow row)
+            return;
+
+        var command = CommandRow(row);
         var group = row.Group ?? "";
-        var label = row.OriginLabel ?? "";
-        if (!EditPropertyDialog.TryShow(
+        var label = row.Name ?? "";
+        if (!PropertyRowCommands.TryEdit(
                 Window.GetWindow(this),
-                group,
-                label,
+                _surface,
+                command,
                 row.Type ?? "",
                 row.OutputUnits ?? "",
                 row.DecimalPlaces,
                 row.Hidden,
-                string.Equals(row.Lock, "True", StringComparison.OrdinalIgnoreCase),
                 out var edited))
             return;
 
         if (!string.Equals(row.Group ?? "", group, StringComparison.Ordinal)
-            || !string.Equals(row.OriginLabel ?? "", label, StringComparison.Ordinal))
+            || !string.Equals(row.Name ?? "", label, StringComparison.Ordinal))
             return;
 
         row.Type = edited.Type;
@@ -81,7 +118,80 @@ public partial class AdvancedTree : UserControl
         if (rowIndex >= 0)
             AdvancedGrid.UpdateDataRow(rowIndex);
 
-        e.Handled = true;
+        RefreshCommands();
+    }
+
+    private void DeletePropertyClick(object sender, RoutedEventArgs e)
+    {
+        Commit();
+        if (SelectedRow() is not AdvancedRow row)
+            return;
+
+        if (!PropertyRowCommands.AllowDelete(_surface, CommandRow(row)))
+            return;
+
+        if (AdvancedGrid.ItemsSource is not ObservableCollection<AdvancedRow> rows)
+            return;
+
+        if (!rows.Remove(row))
+            return;
+
+        AdvancedGrid.Compute(_target, rows);
+        RefreshCommands();
+    }
+
+    private void RefreshCommands()
+    {
+        var command = CommandRow(SelectedRow());
+        NewPropertyButton.IsEnabled = PropertyRowCommands.AllowNew(_surface);
+        EditPropertyButton.IsEnabled = PropertyRowCommands.AllowEdit(_surface, command);
+        DeletePropertyButton.IsEnabled = PropertyRowCommands.AllowDelete(_surface, command);
+    }
+
+    private AdvancedRow? SelectedRow()
+    {
+        if (AdvancedGrid.CurrentCellInfo is { IsDataRowCell: true, RowData: AdvancedRow current })
+            return current;
+
+        var manager = AdvancedGrid.SelectionController?.CurrentCellManager;
+        if (manager is not { HasCurrentCell: true })
+            return null;
+
+        return AdvancedGrid.GetRecordAtRowIndex(manager.CurrentRowColumnIndex.RowIndex) as AdvancedRow;
+    }
+
+    private PropertyCommandRow CommandRow(AdvancedRow? row)
+    {
+        if (row is null)
+            return new PropertyCommandRow();
+
+        var label = row.Name ?? "";
+        return new PropertyCommandRow
+        {
+            Group = row.Group ?? "",
+            Label = label,
+            Locked = string.Equals(row.Lock, "True", StringComparison.OrdinalIgnoreCase),
+            Primitive = GeometryPrimitive.Is(label) || GeometryPrimitive.Is(row.OriginLabel),
+            Selected = true
+        };
+    }
+
+    private bool Duplicate(ObservableCollection<AdvancedRow> rows, PropertyEdit edited)
+    {
+        var label = edited.Label ?? "";
+        var group = edited.Group ?? "";
+        foreach (var row in rows)
+        {
+            if (string.Equals(row.Name ?? "", label, StringComparison.Ordinal))
+                return true;
+
+            if (_surface == PropertySurface.DefaultTool
+                && string.Equals(row.Group ?? "", group, StringComparison.Ordinal)
+                && string.Equals(row.Name ?? "", label, StringComparison.Ordinal))
+                return true;
+        }
+
+        return false;
     }
 
     private void DropColumn(string mappingName)
@@ -129,6 +239,8 @@ public partial class AdvancedTree : UserControl
 
     private void CellEnd(object sender, CurrentCellEndEditEventArgs e)
     {
+        try
+        {
         var session = AdvancedGrid.Session;
         var row = session.Row as AdvancedRow
             ?? AdvancedGrid.GetRecordAtRowIndex(e.RowColumnIndex.RowIndex) as AdvancedRow;
@@ -161,6 +273,11 @@ public partial class AdvancedTree : UserControl
         Assign(row, column, filled);
         AdvancedGrid.Compute(_target);
         AdvancedGrid.UpdateDataRow(rowIndex);
+        }
+        finally
+        {
+            RefreshCommands();
+        }
     }
 
     private bool StoreOrder(IReadOnlyList<object> order)
@@ -204,6 +321,11 @@ public partial class AdvancedTree : UserControl
         Assign(row, column, origin);
         AdvancedGrid.UpdateDataRow(rowIndex);
         AdvancedGrid.Compute(_target);
+        ShowMessage(message);
+    }
+
+    private void ShowMessage(string message)
+    {
         var owner = Window.GetWindow(this);
         if (owner is null)
             MessageBox.Show(message, "Advanced", MessageBoxButton.OK, MessageBoxImage.Warning);

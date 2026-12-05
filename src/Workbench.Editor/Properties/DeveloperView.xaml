@@ -12,12 +12,18 @@
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
         <StackPanel Orientation="Horizontal">
-            <Button Margin="8,8,0,8"
-                    Content="Add" />
-            <Button Margin="8"
-                    Content="Delete" />
-            <Button Margin="8"
-                    Content="Import" />
+            <Button x:Name="NewPropertyButton"
+                    Margin="8,8,0,8"
+                    Content="New Property"
+                    Click="NewPropertyClick" />
+            <Button x:Name="EditPropertyButton"
+                    Margin="8"
+                    Content="Edit Property"
+                    Click="EditPropertyClick" />
+            <Button x:Name="DeletePropertyButton"
+                    Margin="8"
+                    Content="Delete Property"
+                    Click="DeletePropertyClick" />
         </StackPanel>
         <local:PropertyGrid x:Name="DeveloperGrid"
                             Grid.Row="1"

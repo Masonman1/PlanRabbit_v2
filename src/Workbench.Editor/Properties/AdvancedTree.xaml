@@ -4,41 +4,62 @@
              xmlns:local="clr-namespace:Workbench.Editor"
              xmlns:syncfusion="clr-namespace:Syncfusion.UI.Xaml.Grid;assembly=Syncfusion.SfGrid.WPF"
              Background="White">
-    <local:PropertyGrid x:Name="AdvancedGrid"
-                        AutoGenerateColumns="False"
-                        AllowEditing="True"
-                        AllowGrouping="True"
-                        AutoExpandGroups="True"
-                        ColumnSizer="Star"
-                        GroupCaptionTextFormat="{}{Key}"
-                        SelectionMode="Single"
-                        SelectionUnit="Cell"
-                        ShowGroupDropArea="False"
-                        CurrentCellBeginEdit="CellBegin"
-                        CurrentCellEndEdit="CellEnd">
-        <local:PropertyGrid.GroupColumnDescriptions>
-            <syncfusion:GroupColumnDescription ColumnName="AdvancedGroup" />
-        </local:PropertyGrid.GroupColumnDescriptions>
-        <local:PropertyGrid.Columns>
-            <syncfusion:GridTextColumn HeaderText="Name"
-                                       MappingName="Name" />
-            <syncfusion:GridTextColumn HeaderText="Formula"
-                                       MappingName="Formula" />
-            <syncfusion:GridTextColumn HeaderText="Input Units"
-                                       MappingName="InputUnits" />
-            <syncfusion:GridTextColumn HeaderText="Result"
-                                       MappingName="Result"
-                                       AllowEditing="False" />
-            <syncfusion:GridTextColumn HeaderText="Output Units"
-                                       MappingName="OutputUnits" />
-            <syncfusion:GridTextColumn HeaderText="Lock"
-                                       MappingName="Lock" />
-            <syncfusion:GridTextColumn HeaderText="Lightbulb"
-                                       MappingName="Lightbulb" />
-            <syncfusion:GridTextColumn HeaderText="AdvancedGroup"
-                                       MappingName="AdvancedGroup" />
-            <syncfusion:GridCheckBoxColumn HeaderText="On form"
-                                           MappingName="OnForm" />
-        </local:PropertyGrid.Columns>
-    </local:PropertyGrid>
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+        <StackPanel Orientation="Horizontal">
+            <Button x:Name="NewPropertyButton"
+                    Margin="8,8,0,8"
+                    Content="New Property"
+                    Click="NewPropertyClick" />
+            <Button x:Name="EditPropertyButton"
+                    Margin="8"
+                    Content="Edit Property"
+                    Click="EditPropertyClick" />
+            <Button x:Name="DeletePropertyButton"
+                    Margin="8"
+                    Content="Delete Property"
+                    Click="DeletePropertyClick" />
+        </StackPanel>
+        <local:PropertyGrid x:Name="AdvancedGrid"
+                            Grid.Row="1"
+                            AutoGenerateColumns="False"
+                            AllowEditing="True"
+                            AllowGrouping="True"
+                            AutoExpandGroups="True"
+                            ColumnSizer="Star"
+                            GroupCaptionTextFormat="{}{Key}"
+                            SelectionMode="Single"
+                            SelectionUnit="Cell"
+                            ShowGroupDropArea="False"
+                            CurrentCellBeginEdit="CellBegin"
+                            CurrentCellEndEdit="CellEnd">
+            <local:PropertyGrid.GroupColumnDescriptions>
+                <syncfusion:GroupColumnDescription ColumnName="AdvancedGroup" />
+            </local:PropertyGrid.GroupColumnDescriptions>
+            <local:PropertyGrid.Columns>
+                <syncfusion:GridTextColumn HeaderText="Name"
+                                           MappingName="Name" />
+                <syncfusion:GridTextColumn HeaderText="Formula"
+                                           MappingName="Formula" />
+                <syncfusion:GridTextColumn HeaderText="Input Units"
+                                           MappingName="InputUnits" />
+                <syncfusion:GridTextColumn HeaderText="Result"
+                                           MappingName="Result"
+                                           AllowEditing="False" />
+                <syncfusion:GridTextColumn HeaderText="Output Units"
+                                           MappingName="OutputUnits" />
+                <syncfusion:GridTextColumn HeaderText="Lock"
+                                           MappingName="Lock" />
+                <syncfusion:GridTextColumn HeaderText="Lightbulb"
+                                           MappingName="Lightbulb" />
+                <syncfusion:GridTextColumn HeaderText="AdvancedGroup"
+                                           MappingName="AdvancedGroup" />
+                <syncfusion:GridCheckBoxColumn HeaderText="On form"
+                                               MappingName="OnForm" />
+            </local:PropertyGrid.Columns>
+        </local:PropertyGrid>
+    </Grid>
 </UserControl>

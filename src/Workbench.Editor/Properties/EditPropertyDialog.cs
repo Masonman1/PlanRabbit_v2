@@ -2,11 +2,16 @@ using System.Globalization;
 using System.Windows;
 using System.Windows.Controls;
 using Workbench.Data;
+using Workbench.Domain;
 
 namespace Workbench.Editor;
 
 public readonly struct PropertyEdit
 {
+    public string Group { get; init; }
+
+    public string Label { get; init; }
+
     public string Type { get; init; }
 
     public string Units { get; init; }
@@ -20,9 +25,17 @@ public readonly struct PropertyEdit
 
 public sealed class EditPropertyDialog : Window
 {
+    private readonly bool _creating;
+
     private readonly string _group;
 
     private readonly string _label;
+
+    private readonly IReadOnlyList<string> _groups;
+
+    private readonly TextBox _name = new();
+
+    private readonly ComboBox _groupList = new() { IsEditable = false };
 
     private readonly ComboBox _type = new() { IsEditable = false };
 
@@ -37,34 +50,7 @@ public sealed class EditPropertyDialog : Window
     private readonly TextBlock _refusal = new();
 
     private EditPropertyDialog(
-        string group,
-        string label,
-        string type,
-        string units,
-        int decimalPlaces,
-        int hidden,
-        bool locked)
-    {
-        _group = group;
-        _label = label;
-        Title = "Edit Property";
-        Width = 360;
-        SizeToContent = SizeToContent.Height;
-        WindowStartupLocation = WindowStartupLocation.CenterOwner;
-        ResizeMode = ResizeMode.NoResize;
-        ShowInTaskbar = false;
-        _type.ItemsSource = AppCatalog.PropertyTypes;
-        _type.SelectedItem = AppCatalog.AcceptsType(type) ? type : null;
-        _units.Text = units ?? "";
-        _decimalPlaces.Text = decimalPlaces.ToString(CultureInfo.InvariantCulture);
-        _hidden.IsChecked = hidden != 0;
-        _locked.IsChecked = locked;
-        Content = Body();
-        Loaded += (_, _) => _type.Focus();
-    }
-
-    public static bool TryShow(
-        Window? owner,
+        bool creating,
         string group,
         string label,
         string type,
@@ -72,30 +58,75 @@ public sealed class EditPropertyDialog : Window
         int decimalPlaces,
         int hidden,
         bool locked,
+        IReadOnlyList<string> groups)
+    {
+        _creating = creating;
+        _group = group;
+        _label = label;
+        _groups = groups;
+        Title = "Edit Property";
+        Width = 360;
+        SizeToContent = SizeToContent.Height;
+        WindowStartupLocation = WindowStartupLocation.CenterOwner;
+        ResizeMode = ResizeMode.NoResize;
+        ShowInTaskbar = false;
+        _name.Text = "";
+        _groupList.ItemsSource = groups;
+        _type.ItemsSource = AppCatalog.PropertyTypes;
+        _type.SelectedItem = AppCatalog.AcceptsType(type) ? type : null;
+        _units.Text = units ?? "";
+        _decimalPlaces.Text = creating ? "" : decimalPlaces.ToString(CultureInfo.InvariantCulture);
+        _hidden.IsChecked = hidden != 0;
+        _locked.IsChecked = locked;
+        Content = Body();
+        Loaded += (_, _) =>
+        {
+            if (creating)
+                _name.Focus();
+            else
+                _type.Focus();
+        };
+    }
+
+    public static bool TryShow(
+        Window? owner,
+        bool creating,
+        string group,
+        string label,
+        string type,
+        string units,
+        int decimalPlaces,
+        int hidden,
+        bool locked,
+        IReadOnlyList<string>? groups,
         out PropertyEdit edited)
     {
         edited = default;
         var targetGroup = group ?? "";
         var targetLabel = label ?? "";
-        if (targetLabel.Length == 0)
+        if (!creating && targetLabel.Length == 0)
             return false;
 
+        var allowed = groups ?? Array.Empty<string>();
         var dialog = new EditPropertyDialog(
+            creating,
             targetGroup,
-            targetLabel,
-            type ?? "",
-            units ?? "",
-            decimalPlaces,
-            hidden,
-            locked);
+            creating ? "" : targetLabel,
+            creating ? "" : (type ?? ""),
+            creating ? "" : (units ?? ""),
+            creating ? 0 : decimalPlaces,
+            creating ? 0 : hidden,
+            creating ? false : locked,
+            allowed);
         if (owner is not null)
             dialog.Owner = owner;
 
         if (dialog.ShowDialog() != true)
             return false;
 
-        if (!string.Equals(dialog._group, targetGroup, StringComparison.Ordinal)
-            || !string.Equals(dialog._label, targetLabel, StringComparison.Ordinal))
+        if (!creating
+            && (!string.Equals(dialog._group, targetGroup, StringComparison.Ordinal)
+                || !string.Equals(dialog._label, targetLabel, StringComparison.Ordinal)))
             return false;
 
         edited = dialog.Edited;
@@ -107,6 +138,19 @@ public sealed class EditPropertyDialog : Window
     private UIElement Body()
     {
         var panel = new StackPanel();
+        if (_creating)
+        {
+            panel.Children.Add(Caption("Name"));
+            _name.Margin = new Thickness(12, 0, 12, 4);
+            panel.Children.Add(_name);
+            if (_groups.Count > 0)
+            {
+                panel.Children.Add(Caption("Group"));
+                _groupList.Margin = new Thickness(12, 0, 12, 4);
+                panel.Children.Add(_groupList);
+            }
+        }
+
         panel.Children.Add(Caption("Type"));
         _type.Margin = new Thickness(12, 0, 12, 4);
         panel.Children.Add(_type);
@@ -161,6 +205,27 @@ public sealed class EditPropertyDialog : Window
     private void AcceptClick(object sender, RoutedEventArgs e)
     {
         var type = _type.SelectedItem as string;
+        var name = _creating ? (_name.Text ?? "").Trim() : _label;
+        var group = _group;
+        if (_creating)
+        {
+            if (name.Length == 0 || GeometryPrimitive.Is(name))
+            {
+                _refusal.Text = "The value was not saved.";
+                return;
+            }
+
+            if (_groups.Count > 0)
+            {
+                group = _groupList.SelectedItem as string ?? "";
+                if (!Listed(group))
+                {
+                    _refusal.Text = "The value was not saved.";
+                    return;
+                }
+            }
+        }
+
         if (!AppCatalog.AcceptsType(type)
             || !int.TryParse(_decimalPlaces.Text, NumberStyles.Integer, CultureInfo.InvariantCulture, out var places))
         {
@@ -170,6 +235,8 @@ public sealed class EditPropertyDialog : Window
 
         Edited = new PropertyEdit
         {
+            Group = group ?? "",
+            Label = name ?? "",
             Type = type ?? "",
             Units = _units.Text ?? "",
             DecimalPlaces = places,
@@ -177,5 +244,16 @@ public sealed class EditPropertyDialog : Window
             Locked = _locked.IsChecked == true
         };
         DialogResult = true;
+    }
+
+    private bool Listed(string group)
+    {
+        foreach (var name in _groups)
+        {
+            if (string.Equals(name, group, StringComparison.Ordinal))
+                return true;
+        }
+
+        return false;
     }
 }

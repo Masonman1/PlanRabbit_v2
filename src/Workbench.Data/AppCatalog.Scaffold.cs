@@ -100,7 +100,7 @@ public partial class AppCatalog
         using var transaction = connection.BeginTransaction();
         var stored = connection.QuerySingleOrDefault<ToolTemplate>(
             """
-            SELECT Id, IsDefault
+            SELECT Id, IsDefault, Kind
             FROM ToolTemplate
             WHERE Id = @Id
             """,
@@ -113,6 +113,7 @@ public partial class AppCatalog
         }
 
         var custom = stored.IsDefault == 0;
+        var groups = custom ? Array.Empty<string>() : GroupsForType(stored.Kind);
         connection.Execute(
             """
             UPDATE ToolTemplate
@@ -128,6 +129,8 @@ public partial class AppCatalog
             },
             transaction);
 
+        var updates = new List<PropertyDraft>();
+        var inserts = new List<PropertyDraft>();
         foreach (var draft in rows)
         {
             if (draft?.Row is null)
@@ -136,10 +139,26 @@ public partial class AppCatalog
                 throw new InvalidOperationException("The value was not saved.");
             }
 
-            var origin = string.IsNullOrEmpty(draft.Origin) ? (draft.Row.Label ?? "") : draft.Origin;
+            var origin = draft.Origin ?? "";
             var label = (draft.Row.Label ?? "").Trim();
-            if (origin.Length == 0 || label.Length == 0)
+            if (label.Length == 0)
                 continue;
+
+            if (origin.Length == 0)
+            {
+                if (GeometryPrimitive.Is(label))
+                    continue;
+
+                if (!AcceptsType(draft.Row.Type)
+                    || (!custom && !GroupListed(groups, draft.Row.Group)))
+                {
+                    transaction.Rollback();
+                    throw new InvalidOperationException("The value was not saved.");
+                }
+
+                inserts.Add(draft);
+                continue;
+            }
 
             if (!AcceptsType(draft.Row.Type))
             {
@@ -147,6 +166,22 @@ public partial class AppCatalog
                 throw new InvalidOperationException("The value was not saved.");
             }
 
+            updates.Add(draft);
+        }
+
+        var removed = custom
+            ? DeleteMissingToolBag(connection, transaction, stored.Id, updates)
+            : DeleteMissingDefault(connection, transaction, groups, updates);
+        if (!removed)
+        {
+            transaction.Rollback();
+            throw new InvalidOperationException("The value was not saved.");
+        }
+
+        foreach (var draft in updates)
+        {
+            var origin = draft.Origin ?? "";
+            var label = (draft.Row.Label ?? "").Trim();
             var count = custom
                 ? connection.Execute(
                     """
@@ -253,7 +288,194 @@ public partial class AppCatalog
             }
         }
 
+        foreach (var draft in inserts)
+        {
+            var count = custom
+                ? InsertToolBagRow(connection, transaction, stored.Id, draft.Row)
+                : InsertDefaultRow(connection, transaction, draft.Row);
+            if (count != 1)
+            {
+                transaction.Rollback();
+                throw new InvalidOperationException("The value was not saved.");
+            }
+        }
+
         transaction.Commit();
+    }
+
+    private static bool DeleteMissingToolBag(
+        SqliteConnection connection,
+        SqliteTransaction transaction,
+        string toolId,
+        IReadOnlyList<PropertyDraft> updates)
+    {
+        var stored = connection.Query<string>(
+            """
+            SELECT Label
+            FROM ToolBag
+            WHERE ToolId = @ToolId
+            """,
+            new { ToolId = toolId },
+            transaction);
+        foreach (var label in stored)
+        {
+            if (string.IsNullOrEmpty(label) || GeometryPrimitive.Is(label) || KeptOrigin(updates, label))
+                continue;
+
+            var count = connection.Execute(
+                """
+                DELETE FROM ToolBag
+                WHERE ToolId = @ToolId AND Label = @Label
+                """,
+                new { ToolId = toolId, Label = label },
+                transaction);
+            if (count != 1)
+                return false;
+        }
+
+        return true;
+    }
+
+    private static bool DeleteMissingDefault(
+        SqliteConnection connection,
+        SqliteTransaction transaction,
+        IReadOnlyList<string> groups,
+        IReadOnlyList<PropertyDraft> updates)
+    {
+        if (groups is null || groups.Count == 0)
+            return true;
+
+        var stored = connection.Query<DefaultKey>(
+            """
+            SELECT "Group", Label
+            FROM DefaultProperty
+            WHERE "Group" IN @Groups
+            """,
+            new { Groups = groups },
+            transaction);
+        foreach (var row in stored)
+        {
+            var group = row.Group ?? "";
+            var label = row.Label ?? "";
+            if (label.Length == 0 || GeometryPrimitive.Is(label) || KeptDefault(updates, group, label))
+                continue;
+
+            if (DeleteDefaultRow(connection, transaction, group, label) != 1)
+                return false;
+        }
+
+        return true;
+    }
+
+    private static int InsertToolBagRow(
+        SqliteConnection connection,
+        SqliteTransaction transaction,
+        string toolId,
+        PropertyRecord row)
+    {
+        var label = (row.Label ?? "").Trim();
+        var type = row.Type ?? "";
+        if (string.IsNullOrEmpty(toolId)
+            || label.Length == 0
+            || GeometryPrimitive.Is(label)
+            || !AcceptsType(type))
+            return 0;
+
+        var existing = connection.ExecuteScalar<long>(
+            """
+            SELECT COUNT(*)
+            FROM ToolBag
+            WHERE ToolId = @ToolId AND Label = @Label
+            """,
+            new { ToolId = toolId, Label = label },
+            transaction);
+        if (existing != 0)
+            return 0;
+
+        return connection.Execute(
+            """
+            INSERT INTO ToolBag (
+                ToolId, Label, ValueType, Unit, Formula, Input,
+                InputCondition, Units, OrderIndex, FormPlacement, Locked, AdvancedGroup, InputUnits,
+                OnForm, FormOrder, FormWidth, FormHeight, FormX, FormY, FormLabelGap, FormLeadingGap,
+                Type, DecimalPlaces, Hidden)
+            VALUES (
+                @ToolId, @Label, @ValueType, '', @Formula, @Input,
+                '', @Units, @OrderIndex, '', @Locked, @AdvancedGroup, @InputUnits,
+                @OnForm, @FormOrder, @FormWidth, @FormHeight, @FormX, @FormY, @FormLabelGap, @FormLeadingGap,
+                @Type, @DecimalPlaces, @Hidden)
+            """,
+            new
+            {
+                ToolId = toolId,
+                Label = label,
+                ValueType = StoredValueType(type),
+                Formula = row.Formula ?? "",
+                Input = row.Input,
+                Units = row.Units ?? "",
+                OrderIndex = row.OrderIndex,
+                Locked = row.Locked ? 1 : 0,
+                AdvancedGroup = row.AdvancedGroup ?? "",
+                InputUnits = row.InputUnits ?? "",
+                OnForm = row.OnForm,
+                FormOrder = row.FormOrder,
+                FormWidth = row.FormWidth ?? "",
+                FormHeight = row.FormHeight ?? "",
+                FormX = row.FormX ?? "",
+                FormY = row.FormY ?? "",
+                FormLabelGap = row.FormLabelGap ?? "",
+                FormLeadingGap = row.FormLeadingGap ?? "",
+                Type = type,
+                DecimalPlaces = row.DecimalPlaces,
+                Hidden = row.Hidden
+            },
+            transaction);
+    }
+
+    private static bool KeptOrigin(IReadOnlyList<PropertyDraft> updates, string label)
+    {
+        foreach (var draft in updates)
+        {
+            if (string.Equals(draft.Origin ?? "", label, StringComparison.Ordinal))
+                return true;
+        }
+
+        return false;
+    }
+
+    private static bool KeptDefault(IReadOnlyList<PropertyDraft> updates, string group, string label)
+    {
+        foreach (var draft in updates)
+        {
+            if (!string.Equals(draft.Origin ?? "", label, StringComparison.Ordinal))
+                continue;
+
+            if (string.Equals(draft.Row?.Group ?? "", group, StringComparison.Ordinal))
+                return true;
+        }
+
+        return false;
+    }
+
+    private static bool GroupListed(IReadOnlyList<string> groups, string? group)
+    {
+        if (groups is null)
+            return false;
+
+        foreach (var name in groups)
+        {
+            if (string.Equals(name, group ?? "", StringComparison.Ordinal))
+                return true;
+        }
+
+        return false;
+    }
+
+    private sealed class DefaultKey
+    {
+        public string? Group { get; set; }
+
+        public string? Label { get; set; }
     }
 
     private static IEnumerable<PropertyKey> Seeds()

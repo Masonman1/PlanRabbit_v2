@@ -1,5 +1,6 @@
 using Dapper;
 using Microsoft.Data.Sqlite;
+using Workbench.Domain;
 
 namespace Workbench.Data;
 
@@ -175,6 +176,37 @@ public partial class AppCatalog
             """,
             new { Group = group ?? "", Label = label ?? "" });
         return row is null ? null : MapProperty(row);
+    }
+
+    public int InsertDefaultProperty(PropertyRecord row)
+    {
+        if (row is null)
+            throw new ArgumentNullException(nameof(row));
+
+        using var connection = Open();
+        using var transaction = connection.BeginTransaction();
+        var written = InsertDefaultRow(connection, transaction, row);
+        if (written != 1)
+        {
+            transaction.Rollback();
+            return 0;
+        }
+
+        transaction.Commit();
+        return written;
+    }
+
+    public int DeleteDefaultProperty(string group, string label)
+    {
+        var stored = ReadDefaultProperty(group ?? "", label ?? "");
+        if (stored is null
+            || stored.Locked
+            || GeometryPrimitive.Is(stored.Label)
+            || GeometryPrimitive.Is(label))
+            return 0;
+
+        using var connection = Open();
+        return DeleteDefaultRow(connection, null, stored.Group, stored.Label);
     }
 
     public int WriteDefaultProperty(PropertyRecord row, string column, string? previous = null)
@@ -385,6 +417,95 @@ public partial class AppCatalog
             """,
             row,
             transaction);
+    }
+
+    private static int InsertDefaultRow(
+        SqliteConnection connection,
+        SqliteTransaction? transaction,
+        PropertyRecord row)
+    {
+        var label = (row.Label ?? "").Trim();
+        var group = row.Group ?? "";
+        var type = row.Type ?? "";
+        if (label.Length == 0
+            || !IsKnownGroup(group)
+            || GeometryPrimitive.Is(label)
+            || !AcceptsType(type))
+            return 0;
+
+        var existing = connection.ExecuteScalar<long>(
+            """
+            SELECT COUNT(*)
+            FROM DefaultProperty
+            WHERE "Group" = @Group AND Label = @Label
+            """,
+            new { Group = group, Label = label },
+            transaction);
+        if (existing != 0)
+            return 0;
+
+        return connection.Execute(
+            """
+            INSERT INTO DefaultProperty (
+                "Group", Label, ValueType, Unit, Formula, Input,
+                InputCondition, Units, OrderIndex, FormPlacement, Locked, AdvancedGroup, InputUnits,
+                OnForm, FormOrder, FormWidth, FormHeight, FormX, FormY, FormLabelGap, FormLeadingGap,
+                Type, DecimalPlaces, Hidden)
+            VALUES (
+                @Group, @Label, @ValueType, '', @Formula, @Input,
+                '', @Units, @OrderIndex, '', @Locked, @AdvancedGroup, @InputUnits,
+                @OnForm, @FormOrder, @FormWidth, @FormHeight, @FormX, @FormY, @FormLabelGap, @FormLeadingGap,
+                @Type, @DecimalPlaces, @Hidden)
+            """,
+            new
+            {
+                Group = group,
+                Label = label,
+                ValueType = StoredValueType(type),
+                Formula = row.Formula ?? "",
+                Input = row.Input,
+                Units = row.Units ?? "",
+                OrderIndex = row.OrderIndex,
+                Locked = row.Locked ? 1 : 0,
+                AdvancedGroup = row.AdvancedGroup ?? "",
+                InputUnits = row.InputUnits ?? "",
+                OnForm = row.OnForm,
+                FormOrder = row.FormOrder,
+                FormWidth = row.FormWidth ?? "",
+                FormHeight = row.FormHeight ?? "",
+                FormX = row.FormX ?? "",
+                FormY = row.FormY ?? "",
+                FormLabelGap = row.FormLabelGap ?? "",
+                FormLeadingGap = row.FormLeadingGap ?? "",
+                Type = type,
+                DecimalPlaces = row.DecimalPlaces,
+                Hidden = row.Hidden
+            },
+            transaction);
+    }
+
+    private static int DeleteDefaultRow(
+        SqliteConnection connection,
+        SqliteTransaction? transaction,
+        string group,
+        string label)
+    {
+        return connection.Execute(
+            """
+            DELETE FROM DefaultProperty
+            WHERE "Group" = @Group AND Label = @Label
+            """,
+            new
+            {
+                Group = group ?? "",
+                Label = label ?? ""
+            },
+            transaction);
+    }
+
+    private static string StoredValueType(string? type)
+    {
+        return string.Equals(type, TypeText, StringComparison.Ordinal) ? TypeText : TypeNumber;
     }
 
     private static List<PropertyRecord> ReadStored(SqliteConnection connection)
