@@ -44,14 +44,14 @@ public partial class PropertiesDialog : Window
     private PropertiesDialog(PropertiesTarget target, Window owner)
     {
         InitializeComponent();
-        _kind = target.Kind;
         _id = target.Id ?? "";
         _folder = target.JobFolder ?? "";
         _keys = Array.Empty<PropertyKey>();
         _quantity = "0";
         Rows = new ObservableCollection<AdvancedTree.AdvancedRow>();
         _sheet = new FormSheet(Rows, "", "");
-        Target = ComputeTarget.Empty;
+        _kind = Classified(target);
+        Target = GeometryPrimitive.Target.Empty;
         if (_kind is FormBagKind.NewInstance or FormBagKind.ExistingInstance)
             FormBuilderButton.Visibility = Visibility.Collapsed;
         if (owner.IsVisible)
@@ -74,7 +74,7 @@ public partial class PropertiesDialog : Window
 
     internal ObservableCollection<AdvancedTree.AdvancedRow> Rows { get; }
 
-    internal ComputeTarget Target { get; private set; }
+    internal GeometryPrimitive.Target Target { get; private set; }
 
     internal static PropertiesOpenResult Show(Window owner, PropertiesTarget target)
     {
@@ -236,7 +236,9 @@ public partial class PropertiesDialog : Window
 
                 _instance = instance;
                 _toolId = instance.ToolId ?? "";
-                _quantity = ListRowFormat.FormatLength(MainWindow.JobLength(instance));
+                _quantity = ListRowFormat.FormatLength(GeometryPrimitive.Value(
+                    GeometryPrimitive.Target.Instance(instance),
+                    GeometryPrimitive.LinearTotal));
                 source = store.ReadInstanceProperties(_id);
             }
             else if (_kind == FormBagKind.CustomTool)
@@ -256,7 +258,7 @@ public partial class PropertiesDialog : Window
                     continue;
 
                 if (_kind is FormBagKind.NewInstance or FormBagKind.ExistingInstance
-                    && AdvancedTree.Primitive(record.Label))
+                    && GeometryPrimitive.Is(record.Label))
                     continue;
 
                 Rows.Add(ToRow(record));
@@ -355,7 +357,7 @@ public partial class PropertiesDialog : Window
         var records = new List<PropertyRecord>();
         foreach (var row in Rows)
         {
-            if (AdvancedTree.Primitive(row.Name ?? "") || AdvancedTree.Primitive(row.OriginLabel ?? ""))
+            if (GeometryPrimitive.Is(row.Name ?? "") || GeometryPrimitive.Is(row.OriginLabel ?? ""))
                 continue;
 
             records.Add(ToRecord(row));
@@ -370,7 +372,7 @@ public partial class PropertiesDialog : Window
         foreach (var row in Rows)
         {
             var origin = row.OriginLabel ?? "";
-            if (AdvancedTree.Primitive(origin) && _kind is FormBagKind.NewInstance or FormBagKind.ExistingInstance)
+            if (GeometryPrimitive.Is(origin) && _kind is FormBagKind.NewInstance or FormBagKind.ExistingInstance)
                 continue;
             if (origin.Length == 0)
                 continue;
@@ -406,15 +408,25 @@ public partial class PropertiesDialog : Window
         return Path.Combine(_folder, "project.sqlite");
     }
 
-    private ComputeTarget TargetFor()
+    private GeometryPrimitive.Target TargetFor()
     {
         if (_kind == FormBagKind.ExistingInstance && _instance is not null)
-            return ComputeTarget.ForInstance(_instance);
+            return GeometryPrimitive.Target.Instance(_instance);
 
         if (_kind is FormBagKind.DefaultTool or FormBagKind.CustomTool)
-            return ComputeTarget.ForTool(_toolId);
+            return GeometryPrimitive.Target.Item;
 
-        return ComputeTarget.Empty;
+        return GeometryPrimitive.Target.Empty;
+    }
+
+    private static FormBagKind Classified(PropertiesTarget target)
+    {
+        if (target.Kind != FormBagKind.Item)
+            return target.Kind;
+
+        return new AppCatalog().CustomToolBag(target.Id ?? "")
+            ? FormBagKind.CustomTool
+            : FormBagKind.DefaultTool;
     }
 
     private static AdvancedTree.AdvancedRow ToRow(PropertyRecord record)
@@ -481,6 +493,7 @@ public partial class PropertiesDialog : Window
 
 internal enum FormBagKind
 {
+    Item,
     DefaultTool,
     CustomTool,
     NewInstance,
@@ -512,14 +525,9 @@ internal readonly struct PropertiesTarget
         return new PropertiesTarget(FormBagKind.ExistingInstance, instanceId, jobFolder);
     }
 
-    internal static PropertiesTarget DefaultItem(string itemId)
+    internal static PropertiesTarget Item(string itemId)
     {
-        return new PropertiesTarget(FormBagKind.DefaultTool, itemId, "");
-    }
-
-    internal static PropertiesTarget CustomItem(string itemId)
-    {
-        return new PropertiesTarget(FormBagKind.CustomTool, itemId, "");
+        return new PropertiesTarget(FormBagKind.Item, itemId, "");
     }
 }
 

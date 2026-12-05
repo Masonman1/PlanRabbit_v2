@@ -140,7 +140,6 @@ public static class ListRowFormat
         IReadOnlyList<GeometryInstance> instances,
         Func<GeometryInstance, double> length,
         Func<GeometryInstance, bool> visible,
-        Func<GeometryInstance, string> toolName,
         string folder)
     {
         list.Items.Clear();
@@ -148,7 +147,7 @@ public static class ListRowFormat
         {
             list.Items.Add(new ListBoxItem
             {
-                Content = Row(folder, instance, length(instance), visible(instance), toolName(instance)),
+                Content = Row(folder, instance, length(instance), visible(instance)),
                 Tag = instance,
                 HorizontalContentAlignment = HorizontalAlignment.Stretch
             });
@@ -177,7 +176,7 @@ public static class ListRowFormat
         return item?.Tag as GeometryInstance;
     }
 
-    private static UIElement Row(string folder, GeometryInstance instance, double feet, bool visible, string toolName)
+    private static UIElement Row(string folder, GeometryInstance instance, double feet, bool visible)
     {
         var face = new GridLength(MainWindow.PageFaceGap + MainWindow.PageFaceButton);
         var grid = new Grid();
@@ -191,7 +190,7 @@ public static class ListRowFormat
         badge.Margin = new Thickness(0, 0, 4, 0);
         var title = new TextBlock
         {
-            Text = MainWindow.InstanceFaceName(folder, instance, toolName),
+            Text = MainWindow.InstanceFaceName(folder, instance),
             VerticalAlignment = VerticalAlignment.Center,
             TextTrimming = TextTrimming.CharacterEllipsis
         };

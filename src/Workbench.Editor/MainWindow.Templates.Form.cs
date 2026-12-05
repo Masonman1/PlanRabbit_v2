@@ -23,7 +23,7 @@ public partial class MainWindow
         if (tool is null)
             return;
 
-        if (!PropertiesDialog.Show(this, PropertiesTarget.DefaultItem(tool.Id)).Accepted)
+        if (!PropertiesDialog.Show(this, PropertiesTarget.Item(tool.Id)).Accepted)
             return;
 
         var item = CustomTemplateTab();
@@ -75,34 +75,11 @@ public partial class MainWindow
 
     private void OpenToolEditor(SlotItem node)
     {
-        if (node.Tag is not ToolTemplate tool)
-            return;
-
-        if (tool.IsDefault != 0)
-            EditDefaultTool(node);
-        else
-            EditCustomTool(node);
-    }
-
-    private void EditDefaultTool(SlotItem node)
-    {
-        if (node.Folder || node.Tag is not ToolTemplate tool || tool.IsDefault == 0 || string.IsNullOrEmpty(tool.Id))
+        if (node.Tag is not ToolTemplate tool || string.IsNullOrEmpty(tool.Id))
             return;
 
         var selectedId = SelectedTemplateTabId();
-        if (!PropertiesDialog.Show(this, PropertiesTarget.DefaultItem(tool.Id)).Accepted)
-            return;
-
-        ReloadTemplateTabs(selectedId);
-    }
-
-    private void EditCustomTool(SlotItem node)
-    {
-        if (node.Folder || node.Tag is not ToolTemplate tool || tool.IsDefault != 0 || string.IsNullOrEmpty(tool.Id))
-            return;
-
-        var selectedId = SelectedTemplateTabId();
-        if (!PropertiesDialog.Show(this, PropertiesTarget.CustomItem(tool.Id)).Accepted)
+        if (!PropertiesDialog.Show(this, PropertiesTarget.Item(tool.Id)).Accepted)
             return;
 
         if (!ReloadTemplateTabs(selectedId))

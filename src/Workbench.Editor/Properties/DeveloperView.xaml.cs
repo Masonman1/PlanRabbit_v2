@@ -8,6 +8,7 @@ using System.Windows.Controls;
 using Syncfusion.UI.Xaml.Grid;
 using Syncfusion.UI.Xaml.Grid.Helpers;
 using Workbench.Data;
+using Workbench.Domain;
 
 namespace Workbench.Editor;
 
@@ -36,7 +37,7 @@ public partial class DeveloperView : UserControl
             rows.Add(row);
         }
 
-        DeveloperGrid.Compute(ComputeTarget.Empty, rows);
+        DeveloperGrid.Compute(GeometryPrimitive.Target.Catalog, rows);
         DeveloperGrid.ItemsSource = rows;
     }
 
@@ -45,7 +46,7 @@ public partial class DeveloperView : UserControl
         var row = DeveloperGrid.GetRecordAtRowIndex(e.RowColumnIndex.RowIndex) as DeveloperRow;
         var column = e.Column?.MappingName ?? "";
         DeveloperGrid.Session.Clear();
-        if (row is null || column == "Result" || Primitive(row.Name))
+        if (row is null || column == "Result" || GeometryPrimitive.Is(row.Name))
         {
             e.Cancel = true;
             return;
@@ -91,11 +92,11 @@ public partial class DeveloperView : UserControl
         {
             Assign(row, column, origin);
             DeveloperGrid.UpdateDataRow(rowIndex);
-            DeveloperGrid.Compute(ComputeTarget.Empty);
+            DeveloperGrid.Compute(GeometryPrimitive.Target.Catalog);
             return;
         }
 
-        if (keyGroup.Length == 0 || keyName.Length == 0 || Primitive(keyName))
+        if (keyGroup.Length == 0 || keyName.Length == 0 || GeometryPrimitive.Is(keyName))
         {
             Restore(row, column, origin, rowIndex, "The value was not saved.");
             return;
@@ -130,7 +131,7 @@ public partial class DeveloperView : UserControl
         var stored = catalog.ReadDefaultProperty(record.Group, record.Label);
         if (stored is null)
         {
-            DeveloperGrid.Compute(ComputeTarget.Empty);
+            DeveloperGrid.Compute(GeometryPrimitive.Target.Catalog);
             return;
         }
 
@@ -141,7 +142,7 @@ public partial class DeveloperView : UserControl
         }
 
         ApplyStored(row, stored);
-        DeveloperGrid.Compute(ComputeTarget.Empty);
+        DeveloperGrid.Compute(GeometryPrimitive.Target.Catalog);
         DeveloperGrid.UpdateDataRow(rowIndex);
     }
 
@@ -155,7 +156,7 @@ public partial class DeveloperView : UserControl
 
             var label = row.Name ?? "";
             var group = row.Group ?? "";
-            if (label.Length == 0 || group.Length == 0 || Primitive(label))
+            if (label.Length == 0 || group.Length == 0 || GeometryPrimitive.Is(label))
                 continue;
 
             records.Add(new PropertyRecord
@@ -190,7 +191,7 @@ public partial class DeveloperView : UserControl
     {
         Assign(row, column, origin);
         DeveloperGrid.UpdateDataRow(rowIndex);
-        DeveloperGrid.Compute(ComputeTarget.Empty);
+        DeveloperGrid.Compute(GeometryPrimitive.Target.Catalog);
         var owner = Window.GetWindow(this);
         if (owner is null)
             MessageBox.Show(message, "Developer", MessageBoxButton.OK, MessageBoxImage.Warning);
@@ -350,13 +351,6 @@ public partial class DeveloperView : UserControl
                 row.AdvancedGroup = value;
                 break;
         }
-    }
-
-    private static bool Primitive(string name)
-    {
-        return string.Equals(name, "!LinearTotal", StringComparison.Ordinal)
-            || string.Equals(name, "!PointCount", StringComparison.Ordinal)
-            || string.Equals(name, "!SegmentCount", StringComparison.Ordinal);
     }
 
     private sealed class DeveloperRow : IComputedRow, INotifyPropertyChanged

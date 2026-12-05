@@ -26,7 +26,7 @@ public partial class MainWindow
         if (info.Instance is not GeometryInstance instance)
             return;
 
-        var name = InstanceFaceName(_openFolder, instance, InstanceToolName(instance));
+        var name = InstanceFaceName(_openFolder, instance);
         if (!string.Equals(node.Name, name, StringComparison.Ordinal))
             node.Name = name;
 
@@ -45,13 +45,9 @@ public partial class MainWindow
         ApplyInstanceMark(info);
     }
 
-    internal static string InstanceFaceName(string folder, GeometryInstance instance, string toolName)
+    internal static string InstanceFaceName(string folder, GeometryInstance instance)
     {
-        var name = InstanceBagValue(folder, instance.Id, AppCatalog.ScaffoldName);
-        if (name.Length > 0)
-            return name;
-
-        return toolName;
+        return InstanceBagValue(folder, instance.Id, AppCatalog.ScaffoldName);
     }
 
     internal static string InstanceBagValue(string folder, string instanceId, string key)

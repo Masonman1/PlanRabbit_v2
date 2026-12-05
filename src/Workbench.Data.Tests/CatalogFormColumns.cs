@@ -18,7 +18,6 @@ public static class CatalogFormColumns
             CreateOldCatalog(catalogPath);
             using (var opened = new AppCatalog(catalogPath).Open())
             {
-                Assert.Equal("Keep Me", Text(opened, "SELECT Name FROM ToolTemplate WHERE Id = $id"));
                 Assert.Equal("", Text(opened, "SELECT FormGridWidth FROM ToolTemplate WHERE Id = $id"));
                 Assert.Equal("", Text(opened, "SELECT FormGridHeight FROM ToolTemplate WHERE Id = $id"));
                 Assert.Equal("keep-formula", Text(opened, "SELECT Formula FROM DefaultProperty WHERE Label = 'Name'"));
@@ -49,7 +48,6 @@ public static class CatalogFormColumns
 
             using var again = new AppCatalog(catalogPath).Open();
             Assert.Equal("123", Text(again, "SELECT FormGridWidth FROM ToolTemplate WHERE Id = $id"));
-            Assert.Equal("Keep Me", Text(again, "SELECT Name FROM ToolTemplate WHERE Id = $id"));
             Assert.Equal("keep-formula", Text(again, "SELECT Formula FROM DefaultProperty WHERE Label = 'Name'"));
             Assert.Equal(0L, Integer(again, "SELECT OnForm FROM DefaultProperty WHERE Label = 'Name'"));
             Assert.Equal("bag-formula", Text(again, "SELECT Formula FROM ToolBag WHERE ToolId = $id"));
@@ -99,8 +97,6 @@ public static class CatalogFormColumns
             CREATE TABLE ToolTemplate (
                 Id TEXT NOT NULL PRIMARY KEY,
                 Kind TEXT NOT NULL,
-                Name TEXT NOT NULL,
-                SourceId TEXT NOT NULL,
                 IsDefault INTEGER NOT NULL
             );
             CREATE TABLE ProjectTemplate (
@@ -144,8 +140,8 @@ public static class CatalogFormColumns
                 PRIMARY KEY (ToolId, Label)
             );
             INSERT INTO Store (Path, IsDefault, SortOrder) VALUES ($path, 1, 0);
-            INSERT INTO ToolTemplate (Id, Kind, Name, SourceId, IsDefault)
-            VALUES ($id, $kind, 'Keep Me', '', 1);
+            INSERT INTO ToolTemplate (Id, Kind, IsDefault)
+            VALUES ($id, $kind, 1);
             INSERT INTO DefaultProperty (
                 "Group", Label, ValueType, Unit, Formula, Input,
                 InputCondition, Units, OrderIndex, FormPlacement, Locked, AdvancedGroup, InputUnits)

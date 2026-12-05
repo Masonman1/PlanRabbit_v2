@@ -1,5 +1,5 @@
 Group,Label,ValueType,Formula,Input,Units,OrderIndex,Locked,AdvancedGroup
-_Item,Name,Text,,0,,0,0,Item
+_Item,Name,Text,Linear,0,,0,0,Item
 _Item,Description,Text,,0,,1,0,Item
 _Item,Item #,Text,,0,,2,0,Item
 _Item,Color,Text,,0,,3,0,Fill

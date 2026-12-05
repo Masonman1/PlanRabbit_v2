@@ -1,4 +1,5 @@
 using System.Globalization;
+using Workbench.Domain;
 
 namespace Workbench.Editor;
 
@@ -26,19 +27,20 @@ internal static class FormulaMath
 
     internal static Dictionary<string, string> Results(
         IReadOnlyList<(string? Name, string? Formula)> rows,
-        ComputeTarget target)
+        GeometryPrimitive.Target target)
     {
         var results = new Dictionary<string, string>(StringComparer.Ordinal);
         var entered = new HashSet<string>(StringComparer.Ordinal);
+        var amounts = GeometryPrimitive.Evaluate(target);
         foreach (var item in rows)
         {
             var name = item.Name ?? "";
             if (name.Length == 0 || results.ContainsKey(name))
                 continue;
 
-            if (IsSystemPrimitive(name))
+            if (GeometryPrimitive.Is(name))
             {
-                results[name] = Format(InstancePrimitives.Value(name, target.Instance));
+                results[name] = Format(amounts.For(name));
                 continue;
             }
 
@@ -54,14 +56,14 @@ internal static class FormulaMath
         string name,
         IReadOnlyList<(string? Name, string? Formula)> rows,
         HashSet<string> entered,
-        ComputeTarget target)
+        GeometryPrimitive.Target target)
     {
         var wanted = (name ?? "").Trim();
         if (wanted.Length == 0)
             return null;
 
-        if (wanted.StartsWith("!", StringComparison.Ordinal))
-            return InstancePrimitives.Value(wanted, target.Instance);
+        if (GeometryPrimitive.Is(wanted))
+            return GeometryPrimitive.Value(target, wanted);
 
         string? formula = null;
         var found = false;
@@ -98,13 +100,6 @@ internal static class FormulaMath
     private static string Format(double value)
     {
         return value.ToString("0.########", CultureInfo.InvariantCulture);
-    }
-
-    private static bool IsSystemPrimitive(string name)
-    {
-        return string.Equals(name, "!LinearTotal", StringComparison.Ordinal)
-            || string.Equals(name, "!PointCount", StringComparison.Ordinal)
-            || string.Equals(name, "!SegmentCount", StringComparison.Ordinal);
     }
 
     private static bool TryEvaluate(

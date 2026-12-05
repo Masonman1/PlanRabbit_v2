@@ -1,4 +1,5 @@
 using System.Collections.ObjectModel;
+using Workbench.Domain;
 using System.Windows;
 using System.Windows.Controls;
 using Syncfusion.UI.Xaml.Grid;
@@ -8,7 +9,7 @@ namespace Workbench.Editor;
 
 public partial class InputView : UserControl
 {
-    private ComputeTarget _target = ComputeTarget.Empty;
+    private GeometryPrimitive.Target _target = GeometryPrimitive.Target.Empty;
 
     public InputView()
     {
@@ -21,7 +22,7 @@ public partial class InputView : UserControl
         InputGrid.SelectionController?.CurrentCellManager?.EndEdit(true);
     }
 
-    internal void Show(ObservableCollection<AdvancedTree.AdvancedRow> rows, ComputeTarget target)
+    internal void Show(ObservableCollection<AdvancedTree.AdvancedRow> rows, GeometryPrimitive.Target target)
     {
         _target = target;
         InputGrid.ItemsSource = rows;
@@ -33,7 +34,7 @@ public partial class InputView : UserControl
         var row = InputGrid.GetRecordAtRowIndex(e.RowColumnIndex.RowIndex) as AdvancedTree.AdvancedRow;
         var column = e.Column?.MappingName ?? "";
         InputGrid.Session.Clear();
-        if (row is null || AdvancedTree.Primitive(row.Name) || ColumnOf(column).Length == 0)
+        if (row is null || GeometryPrimitive.Is(row.Name) || ColumnOf(column).Length == 0)
         {
             e.Cancel = true;
             return;

@@ -15,7 +15,7 @@ public partial class FormView : UserControl
 
     private ObservableCollection<AdvancedTree.AdvancedRow>? _rows;
 
-    private ComputeTarget _target = ComputeTarget.Empty;
+    private GeometryPrimitive.Target _target = GeometryPrimitive.Target.Empty;
 
     private FormBagKind _kind;
 
@@ -36,7 +36,7 @@ public partial class FormView : UserControl
 
     internal void Show(
         ObservableCollection<AdvancedTree.AdvancedRow> rows,
-        ComputeTarget target,
+        GeometryPrimitive.Target target,
         FormBagKind kind,
         string quantity,
         IReadOnlyList<PropertyKey> keys,
@@ -112,19 +112,6 @@ public partial class FormView : UserControl
             or ArgumentException
             or System.Data.Common.DbException)
         {
-        }
-
-        foreach (var label in new[] { "!LinearTotal", "!PointCount", "!SegmentCount" })
-        {
-            if (Find(label) is not null)
-                continue;
-
-            layout.Add(new AdvancedTree.AdvancedRow
-            {
-                Name = label,
-                OnForm = true,
-                ValueType = "Number"
-            });
         }
 
         return new FormSheet(layout, width, height);
@@ -257,8 +244,8 @@ public partial class FormView : UserControl
         if (string.Equals(label, AppCatalog.ScaffoldTakeoff, StringComparison.Ordinal))
             return _quantity;
 
-        if (label.StartsWith("!", StringComparison.Ordinal))
-            return InstancePrimitives.Value(label, _target.Instance).ToString(CultureInfo.InvariantCulture);
+        if (GeometryPrimitive.Is(label))
+            return GeometryPrimitive.Value(_target, label).ToString(CultureInfo.InvariantCulture);
 
         return Find(label)?.Formula ?? "";
     }
@@ -331,7 +318,7 @@ public partial class FormView : UserControl
     private static bool ReadOnly(string label)
     {
         return string.Equals(label, AppCatalog.ScaffoldTakeoff, StringComparison.Ordinal)
-            || label.StartsWith("!", StringComparison.Ordinal);
+            || GeometryPrimitive.Is(label);
     }
 
     private static bool NameRow(string label)

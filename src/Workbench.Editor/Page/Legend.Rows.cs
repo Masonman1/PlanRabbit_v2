@@ -83,10 +83,7 @@ public partial class SheetView
 
     private static string RowName(string? name)
     {
-        if (string.IsNullOrWhiteSpace(name))
-            return "Linear";
-
-        return name.Trim();
+        return (name ?? "").Trim();
     }
 
     private static string FormatLegend(IReadOnlyList<LegendRow> rows)
@@ -97,7 +94,7 @@ public partial class SheetView
         var lines = new string[rows.Count];
         for (var i = 0; i < rows.Count; i++)
         {
-            var name = string.IsNullOrWhiteSpace(rows[i].Name) ? "Linear" : rows[i].Name.Trim();
+            var name = rows[i].Name ?? "";
             var length = rows[i].Feet.ToString("0.##", CultureInfo.InvariantCulture);
             lines[i] = name + "  " + length;
         }

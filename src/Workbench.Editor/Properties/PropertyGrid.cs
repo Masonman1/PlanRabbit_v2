@@ -43,7 +43,7 @@ public class PropertyGrid : SfDataGrid
         ResizingColumns += ColumnResized;
     }
 
-    internal Dictionary<string, string> Compute(ComputeTarget target, IEnumerable? rows = null)
+    internal Dictionary<string, string> Compute(GeometryPrimitive.Target target, IEnumerable? rows = null)
     {
         var source = rows ?? (ItemsSource as IEnumerable);
         var list = new List<IComputedRow>();

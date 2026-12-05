@@ -3,7 +3,6 @@ using System.Globalization;
 using Microsoft.Data.Sqlite;
 using Workbench.Data;
 using Workbench.Domain;
-using Workbench.Editor;
 using Xunit;
 
 namespace Workbench.Data.Tests;
@@ -95,7 +94,7 @@ public static class PropertyInvariantChecker
         Assert.NotEmpty(seeded);
         AssertLinearUntouched(catalogPath);
         Assert.False(new AppCatalog(catalogPath).CustomToolBag(ToolTemplate.LinearDefaultId));
-        Assert.Equal(ToolTemplate.LinearName, new AppCatalog(catalogPath).ReadToolName(ToolTemplate.LinearDefaultId));
+        Assert.Equal("Linear", new AppCatalog(catalogPath).ReadItemName(ToolTemplate.LinearDefaultId));
         AssertPrimitivesZero(null);
 
         var typeRows = Snapshot(new AppCatalog(catalogPath).ReadTypeProperties(ToolTemplate.LinearKind));
@@ -113,7 +112,8 @@ public static class PropertyInvariantChecker
         });
         Assert.Equal(Describe(seeded), Describe(new AppCatalog(catalogPath).ReadDefaultProperties()));
         Assert.True(new AppCatalog(catalogPath).CustomToolBag(tool.Id));
-        Assert.Equal(CustomToolName, new AppCatalog(catalogPath).ReadToolName(tool.Id));
+        Assert.Equal(CustomToolName, new AppCatalog(catalogPath).ReadItemName(tool.Id));
+        Assert.Equal(CustomToolName, RequireLabel(new AppCatalog(catalogPath).ReadToolBag(tool.Id), "", AppCatalog.ScaffoldName).Formula);
         var toolBag = Snapshot(new AppCatalog(catalogPath).ReadToolBag(tool.Id));
         AssertToolBagMatchesType(typeRows, toolBag);
         AssertLinearUntouched(catalogPath);
@@ -177,9 +177,10 @@ public static class PropertyInvariantChecker
         Assert.Equal(PageId, drawnSection.PageId);
         Assert.Equal(2, drawnSection.Points.Count);
         Assert.Empty(drawnCustom.Sections);
-        Assert.Equal(2, InstancePrimitives.Value("!PointCount", drawnDefault));
-        Assert.Equal(1, InstancePrimitives.Value("!SegmentCount", drawnDefault));
-        Assert.Equal(drawnSection.Length, InstancePrimitives.Value("!LinearTotal", drawnDefault));
+        var drawnTarget = GeometryPrimitive.Target.Instance(drawnDefault);
+        Assert.Equal(2, GeometryPrimitive.Value(drawnTarget, GeometryPrimitive.PointCount));
+        Assert.Equal(1, GeometryPrimitive.Value(drawnTarget, GeometryPrimitive.SegmentCount));
+        Assert.Equal(drawnSection.Length, GeometryPrimitive.Value(drawnTarget, GeometryPrimitive.LinearTotal));
         AssertPrimitivesZero(drawnCustom);
         AssertPrimitivesZero(null);
 
@@ -224,7 +225,7 @@ public static class PropertyInvariantChecker
         Assert.Equal(new[] { "Id", "ToolId", "Type" }, ReadInstanceColumns(jobPath));
         AssertLinearUntouched(catalogPath);
         Assert.False(new AppCatalog(catalogPath).CustomToolBag(ToolTemplate.LinearDefaultId));
-        Assert.Equal(ToolTemplate.LinearName, new AppCatalog(catalogPath).ReadToolName(ToolTemplate.LinearDefaultId));
+        Assert.Equal("Linear", new AppCatalog(catalogPath).ReadItemName(ToolTemplate.LinearDefaultId));
 
         var instances = new GeometryStore(jobPath).LoadJob();
         Assert.Equal(2, instances.Count);
@@ -237,13 +238,14 @@ public static class PropertyInvariantChecker
         AssertIdentity(customInstance, CustomInstanceId, customInstance.ToolId, ToolTemplate.LinearKind, 0);
         Assert.NotEqual(ToolTemplate.LinearDefaultId, customInstance.ToolId);
         Assert.True(new AppCatalog(catalogPath).CustomToolBag(customInstance.ToolId));
-        Assert.Equal(CustomToolName, new AppCatalog(catalogPath).ReadToolName(customInstance.ToolId));
+        Assert.Equal(CustomToolName, new AppCatalog(catalogPath).ReadItemName(customInstance.ToolId));
 
         AssertPrimitivesZero(null);
         AssertPrimitivesZero(customInstance);
-        Assert.Equal(2, InstancePrimitives.Value("!PointCount", defaultInstance));
-        Assert.Equal(1, InstancePrimitives.Value("!SegmentCount", defaultInstance));
-        Assert.Equal(section.Length, InstancePrimitives.Value("!LinearTotal", defaultInstance));
+        var storedTarget = GeometryPrimitive.Target.Instance(defaultInstance);
+        Assert.Equal(2, GeometryPrimitive.Value(storedTarget, GeometryPrimitive.PointCount));
+        Assert.Equal(1, GeometryPrimitive.Value(storedTarget, GeometryPrimitive.SegmentCount));
+        Assert.Equal(section.Length, GeometryPrimitive.Value(storedTarget, GeometryPrimitive.LinearTotal));
 
         var typeRows = new AppCatalog(catalogPath).ReadTypeProperties(ToolTemplate.LinearKind);
         var defaults = new AppCatalog(catalogPath).ReadDefaultProperties();
@@ -326,8 +328,6 @@ public static class PropertyInvariantChecker
             CREATE TABLE ToolTemplate (
                 Id TEXT NOT NULL PRIMARY KEY,
                 Kind TEXT NOT NULL,
-                Name TEXT NOT NULL,
-                SourceId TEXT NOT NULL,
                 IsDefault INTEGER NOT NULL,
                 FormGridWidth TEXT NOT NULL DEFAULT '',
                 FormGridHeight TEXT NOT NULL DEFAULT ''
@@ -410,6 +410,7 @@ public static class PropertyInvariantChecker
             Assert.True(actual.ContainsKey(pair.Key), pair.Key);
             var formula = pair.Key == DefaultLabel ? ""
                 : pair.Key == ToolLabel ? ToolFormula
+                : pair.Key == AppCatalog.ScaffoldName ? CustomToolName
                 : pair.Value.Formula;
             var row = actual[pair.Key];
             AssertCopiedColumns(pair.Value, row, formula);
@@ -467,8 +468,9 @@ public static class PropertyInvariantChecker
         foreach (var pair in expected)
         {
             Assert.True(actual.ContainsKey(pair.Key), pair.Key);
+            var formula = pair.Key == AppCatalog.ScaffoldName ? CustomToolName : pair.Value.Formula;
             var row = actual[pair.Key];
-            AssertCopiedColumns(pair.Value, row, pair.Value.Formula);
+            AssertCopiedColumns(pair.Value, row, formula);
             Assert.Equal(pair.Value.ValueType, row.ValueType);
             Assert.Equal(pair.Value.InputCondition, row.InputCondition);
             Assert.Equal(pair.Value.FormPlacement, row.FormPlacement);
@@ -533,8 +535,11 @@ public static class PropertyInvariantChecker
 
     private static void AssertPrimitivesZero(GeometryInstance? instance)
     {
+        var target = instance is null
+            ? GeometryPrimitive.Target.Empty
+            : GeometryPrimitive.Target.Instance(instance);
         foreach (var name in Primitives)
-            Assert.Equal(0, InstancePrimitives.Value(name, instance));
+            Assert.Equal(0, GeometryPrimitive.Value(target, name));
     }
 
     private static void AssertLinearUntouched(string catalogPath)
@@ -601,7 +606,7 @@ public static class PropertyInvariantChecker
         var index = new Dictionary<string, PropertyRecord>(StringComparer.Ordinal);
         foreach (var row in rows)
         {
-            if (skipPrimitives && IsPrimitive(row.Label))
+            if (skipPrimitives && GeometryPrimitive.Is(row.Label))
                 continue;
 
             Assert.False(index.ContainsKey(row.Label), row.Label);
@@ -609,17 +614,6 @@ public static class PropertyInvariantChecker
         }
 
         return index;
-    }
-
-    private static bool IsPrimitive(string label)
-    {
-        foreach (var name in Primitives)
-        {
-            if (string.Equals(name, label, StringComparison.Ordinal))
-                return true;
-        }
-
-        return false;
     }
 
     private static List<PropertyRecord> Snapshot(IReadOnlyList<PropertyRecord> rows)

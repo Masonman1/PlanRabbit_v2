@@ -9,6 +9,7 @@ public partial class MainWindow
     {
         var nodes = new Dictionary<string, SlotItem>(StringComparer.Ordinal);
         var rows = new List<TemplateTabItemRecord>();
+        var catalog = new AppCatalog();
         foreach (var item in items)
         {
             var id = item.ToolId.Length > 0 ? item.ToolId : item.FolderId;
@@ -21,7 +22,7 @@ public partial class MainWindow
             var node = new SlotItem { Id = id };
             if (item.ToolId.Length > 0)
             {
-                node.Name = item.Tool!.Name;
+                node.Name = catalog.ReadItemName(item.ToolId);
                 node.Tag = item.Tool;
             }
             else

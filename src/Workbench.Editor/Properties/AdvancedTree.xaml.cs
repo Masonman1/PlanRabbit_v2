@@ -1,4 +1,5 @@
 using System.Collections.ObjectModel;
+using Workbench.Domain;
 using System.ComponentModel;
 using System.Globalization;
 using System.Windows;
@@ -10,7 +11,7 @@ namespace Workbench.Editor;
 
 public partial class AdvancedTree : UserControl
 {
-    private ComputeTarget _target = ComputeTarget.Empty;
+    private GeometryPrimitive.Target _target = GeometryPrimitive.Target.Empty;
 
     public AdvancedTree()
     {
@@ -24,7 +25,7 @@ public partial class AdvancedTree : UserControl
         AdvancedGrid.SelectionController?.CurrentCellManager?.EndEdit(true);
     }
 
-    internal void Show(ObservableCollection<AdvancedRow> rows, ComputeTarget target, bool itemForm)
+    internal void Show(ObservableCollection<AdvancedRow> rows, GeometryPrimitive.Target target, bool itemForm)
     {
         if (!itemForm)
             DropOnFormColumn();
@@ -55,7 +56,7 @@ public partial class AdvancedTree : UserControl
             return;
 
         AdvancedGrid.Session.Clear();
-        if (row is null || column == "Result" || Primitive(row.Name) || StoredColumn(column).Length == 0)
+        if (row is null || column == "Result" || GeometryPrimitive.Is(row.Name) || StoredColumn(column).Length == 0)
         {
             e.Cancel = true;
             return;
@@ -102,7 +103,7 @@ public partial class AdvancedTree : UserControl
             return;
         }
 
-        if (Primitive(row.Name) || !TryFill(column, text, out var filled))
+        if (GeometryPrimitive.Is(row.Name) || !TryFill(column, text, out var filled))
         {
             Restore(row, column, origin, rowIndex, "The value was not saved.");
             return;
@@ -125,7 +126,7 @@ public partial class AdvancedTree : UserControl
             if (entry is not AdvancedRow row)
                 continue;
 
-            if (!Primitive(row.Name))
+            if (!GeometryPrimitive.Is(row.Name))
                 row.OrderIndex = index;
 
             next.Add(row);
@@ -265,13 +266,6 @@ public partial class AdvancedTree : UserControl
                 row.AdvancedGroup = value;
                 break;
         }
-    }
-
-    internal static bool Primitive(string name)
-    {
-        return string.Equals(name, "!LinearTotal", StringComparison.Ordinal)
-            || string.Equals(name, "!PointCount", StringComparison.Ordinal)
-            || string.Equals(name, "!SegmentCount", StringComparison.Ordinal);
     }
 
     internal sealed class AdvancedRow : IComputedRow, INotifyPropertyChanged

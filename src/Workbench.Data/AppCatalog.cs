@@ -57,7 +57,6 @@ public partial class AppCatalog
             transaction.Commit();
         }
 
-        ApplyItemNames(state);
         return state;
     }
 
@@ -269,7 +268,6 @@ public partial class AppCatalog
                 i.ParentId,
                 i.SortOrder,
                 IFNULL(t.Kind, '') AS Kind,
-                IFNULL(t.SourceId, '') AS SourceId,
                 IFNULL(t.IsDefault, 0) AS ToolIsDefault
             FROM TemplateTabItem AS i
             LEFT JOIN ToolTemplate AS t ON t.Id = i.ToolId AND i.ToolId <> ''
@@ -306,8 +304,6 @@ public partial class AppCatalog
                 {
                     Id = toolId,
                     Kind = item.Kind ?? "",
-                    Name = "",
-                    SourceId = item.SourceId ?? "",
                     IsDefault = item.ToolIsDefault
                 };
             }
@@ -334,20 +330,6 @@ public partial class AppCatalog
         }
 
         return state;
-    }
-
-    private void ApplyItemNames(TemplateTabsState state)
-    {
-        foreach (var tab in state.Tabs)
-        {
-            foreach (var item in tab.Items)
-            {
-                if (item.Tool is null || string.IsNullOrEmpty(item.Tool.Id))
-                    continue;
-
-                item.Tool.Name = ReadItemName(item.Tool.Id);
-            }
-        }
     }
 
     private static void WriteTemplateItems(
@@ -422,8 +404,6 @@ public partial class AppCatalog
         public long SortOrder { get; set; }
 
         public string Kind { get; set; } = "";
-
-        public string SourceId { get; set; } = "";
 
         public long ToolIsDefault { get; set; }
     }

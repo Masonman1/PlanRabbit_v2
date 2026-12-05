@@ -1,5 +1,6 @@
 using Dapper;
 using Microsoft.Data.Sqlite;
+using Workbench.Domain;
 
 namespace Workbench.Data;
 
@@ -64,7 +65,7 @@ public partial class GeometryStore
 
             var origin = string.IsNullOrEmpty(draft.Origin) ? (draft.Row.Label ?? "") : draft.Origin;
             var label = (draft.Row.Label ?? "").Trim();
-            if (origin.Length == 0 || label.Length == 0 || origin.StartsWith("!", StringComparison.Ordinal))
+            if (origin.Length == 0 || label.Length == 0 || GeometryPrimitive.Is(origin))
                 continue;
 
             var count = connection.Execute(
@@ -145,7 +146,7 @@ public partial class GeometryStore
         using var transaction = connection.BeginTransaction();
         foreach (var entry in values)
         {
-            if (string.IsNullOrEmpty(entry.Key) || entry.Key.StartsWith("!", StringComparison.Ordinal))
+            if (string.IsNullOrEmpty(entry.Key) || GeometryPrimitive.Is(entry.Key))
                 continue;
 
             UpsertBagRow(connection, transaction, instanceId, entry.Key, entry.Value ?? "");

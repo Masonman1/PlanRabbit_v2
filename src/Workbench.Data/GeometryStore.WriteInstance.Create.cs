@@ -24,7 +24,7 @@ public partial class GeometryStore
                 continue;
 
             var label = row.Label ?? "";
-            if (label.Length == 0 || SystemPrimitive(label))
+            if (label.Length == 0 || GeometryPrimitive.Is(label))
                 continue;
 
             rows.Add(row);
@@ -75,7 +75,7 @@ public partial class GeometryStore
                 continue;
 
             var label = row.Label ?? "";
-            if (label.Length == 0 || SystemPrimitive(label))
+            if (label.Length == 0 || GeometryPrimitive.Is(label))
                 continue;
 
             connection.Execute(
@@ -103,23 +103,5 @@ public partial class GeometryStore
         UpsertBagRow(connection, transaction, instance.Id, AppCatalog.ScaffoldName, name ?? "");
         UpsertBagRow(connection, transaction, instance.Id, AppCatalog.ScaffoldColor, color ?? "");
         transaction.Commit();
-    }
-
-    private static readonly string[] SystemPrimitives =
-    {
-        "!LinearTotal",
-        "!PointCount",
-        "!SegmentCount"
-    };
-
-    private static bool SystemPrimitive(string label)
-    {
-        foreach (var name in SystemPrimitives)
-        {
-            if (string.Equals(name, label, StringComparison.Ordinal))
-                return true;
-        }
-
-        return false;
     }
 }

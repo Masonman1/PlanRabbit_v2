@@ -59,8 +59,6 @@ public partial class AppCatalog
             "ToolTemplate",
             "Id",
             "Kind",
-            "Name",
-            "SourceId",
             "IsDefault",
             "FormGridWidth",
             "FormGridHeight");
@@ -73,8 +71,8 @@ public partial class AppCatalog
         using var transaction = connection.BeginTransaction();
         connection.Execute(
             """
-            INSERT INTO ToolTemplate (Id, Kind, Name, SourceId, IsDefault)
-            SELECT @Id, @Kind, @Name, @SourceId, @IsDefault
+            INSERT INTO ToolTemplate (Id, Kind, IsDefault)
+            SELECT @Id, @Kind, @IsDefault
             WHERE NOT EXISTS (
                 SELECT 1 FROM ToolTemplate WHERE Id = @Id
             )
@@ -83,8 +81,6 @@ public partial class AppCatalog
             {
                 Id = ToolTemplate.LinearDefaultId,
                 Kind = ToolTemplate.LinearKind,
-                Name = ToolTemplate.LinearName,
-                SourceId = "",
                 IsDefault = 1
             },
             transaction);

@@ -12,7 +12,6 @@ public partial class AppCatalog
 
         values.TryGetValue(ScaffoldName, out var entered);
         var typed = (entered ?? "").Trim();
-        var name = typed.Length == 0 ? ToolTemplate.LinearName : typed;
 
         using var connection = Open();
         using var transaction = connection.BeginTransaction();
@@ -20,8 +19,6 @@ public partial class AppCatalog
         {
             Id = Guid.NewGuid().ToString("N"),
             Kind = ToolTemplate.LinearKind,
-            Name = name,
-            SourceId = ToolTemplate.LinearDefaultId,
             IsDefault = 0
         };
         var grid = connection.QuerySingleOrDefault<FormGrid>(
@@ -34,21 +31,36 @@ public partial class AppCatalog
             transaction);
         connection.Execute(
             """
-            INSERT INTO ToolTemplate (Id, Kind, Name, SourceId, IsDefault, FormGridWidth, FormGridHeight)
-            VALUES (@Id, @Kind, @Name, @SourceId, @IsDefault, @FormGridWidth, @FormGridHeight)
+            INSERT INTO ToolTemplate (Id, Kind, IsDefault, FormGridWidth, FormGridHeight)
+            VALUES (@Id, @Kind, @IsDefault, @FormGridWidth, @FormGridHeight)
             """,
             new
             {
                 copy.Id,
                 copy.Kind,
-                copy.Name,
-                copy.SourceId,
                 copy.IsDefault,
                 FormGridWidth = grid?.Width ?? "",
                 FormGridHeight = grid?.Height ?? ""
             },
             transaction);
         CopyDefaultBag(connection, transaction, copy.Id);
+        if (typed.Length > 0)
+        {
+            connection.Execute(
+                """
+                UPDATE ToolBag
+                SET Formula = @Formula
+                WHERE ToolId = @ToolId AND Label = @Label
+                """,
+                new
+                {
+                    Formula = typed,
+                    ToolId = copy.Id,
+                    Label = ScaffoldName
+                },
+                transaction);
+        }
+
         transaction.Commit();
         return copy;
     }

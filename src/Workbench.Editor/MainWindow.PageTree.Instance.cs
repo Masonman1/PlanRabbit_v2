@@ -9,8 +9,6 @@ namespace Workbench.Editor;
 
 public partial class MainWindow
 {
-    private readonly Dictionary<string, string> _instanceToolNames = new(StringComparer.Ordinal);
-
     private string ActiveInstancePage()
     {
         var shown = LastPage.ShownPage(ShownTabPageId());
@@ -43,32 +41,6 @@ public partial class MainWindow
         }
 
         return false;
-    }
-
-    private void LoadInstanceToolNames()
-    {
-        _instanceToolNames.Clear();
-        foreach (var tool in LinearToolList.Load())
-        {
-            if (tool.Id.Length == 0)
-                continue;
-
-            _instanceToolNames[tool.Id] = tool.Name.Length == 0 ? ToolTemplate.LinearName : tool.Name;
-        }
-    }
-
-    private string InstanceToolName(GeometryInstance instance)
-    {
-        if (string.Equals(instance.ToolId, LinearToolId, StringComparison.OrdinalIgnoreCase)
-            || string.Equals(instance.ToolId, ToolTemplate.LinearDefaultId, StringComparison.OrdinalIgnoreCase))
-            return ToolTemplate.LinearName;
-
-        if (instance.ToolId.Length > 0
-            && _instanceToolNames.TryGetValue(instance.ToolId, out var name)
-            && name.Length > 0)
-            return name;
-
-        return ToolTemplate.LinearName;
     }
 
     internal void DeletePageInstance(PageTreeNode node)

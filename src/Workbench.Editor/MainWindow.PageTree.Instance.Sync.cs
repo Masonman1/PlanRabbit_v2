@@ -73,7 +73,6 @@ public partial class MainWindow
 
             _instanceRows = InstanceRows();
             var shown = ReadInstancePages();
-            LoadInstanceToolNames();
             SyncInstanceChildren(roots, shown);
             PaintInstanceFaces();
             ShowPageVisibleButtons();
@@ -142,7 +141,7 @@ public partial class MainWindow
             var child = new PageTreeNode
             {
                 Kind = PageTreeKind.Instance,
-                Name = InstanceToolName(item.Instance),
+                Name = InstanceFaceName(_openFolder, item.Instance),
                 Parent = item.Page,
                 ParentId = item.Page.Id,
                 InstanceId = item.Instance.Id

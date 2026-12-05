@@ -26,7 +26,12 @@ public static class LinearToolList
                 custom.Add(tool);
         }
 
-        custom.Sort(CompareName);
+        if (custom.Count > 1)
+        {
+            var catalog = new AppCatalog();
+            custom.Sort((left, right) => CompareName(catalog, left, right));
+        }
+
         def ??= DefaultTool();
         custom.Insert(0, def);
         return custom;
@@ -59,7 +64,7 @@ public static class LinearToolList
         using var connection = new AppCatalog().Open();
         return connection.Query<ToolTemplate>(
             """
-            SELECT Id, Kind, Name, SourceId, IsDefault
+            SELECT Id, Kind, IsDefault
             FROM ToolTemplate
             WHERE Kind = @Kind
             """,
@@ -85,15 +90,16 @@ public static class LinearToolList
         {
             Id = ToolTemplate.LinearDefaultId,
             Kind = ToolTemplate.LinearKind,
-            Name = ToolTemplate.LinearName,
-            SourceId = "",
             IsDefault = 1
         };
     }
 
-    private static int CompareName(ToolTemplate left, ToolTemplate right)
+    private static int CompareName(AppCatalog catalog, ToolTemplate left, ToolTemplate right)
     {
-        var name = string.Compare(left.Name, right.Name, StringComparison.OrdinalIgnoreCase);
+        var name = string.Compare(
+            catalog.ReadItemName(left.Id),
+            catalog.ReadItemName(right.Id),
+            StringComparison.OrdinalIgnoreCase);
         if (name != 0)
             return name;
 

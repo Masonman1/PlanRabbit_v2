@@ -138,23 +138,14 @@ public partial class MainWindow
         var instances = LoadListedInstances();
         var rows = PageList(instances);
         var shown = ReadInstancePages();
-        LoadInstanceToolNames();
         ListRowFormat.Fill(
             PageItems,
             rows,
-            JobLength,
+            instance => GeometryPrimitive.Value(
+                GeometryPrimitive.Target.Instance(instance),
+                GeometryPrimitive.LinearTotal),
             instance => InstanceShown(instance, shown),
-            InstanceToolName,
             _openFolder);
-    }
-
-    internal static double JobLength(GeometryInstance instance)
-    {
-        var sum = 0.0;
-        foreach (var section in instance.Sections)
-            sum += section.Length;
-
-        return sum;
     }
 
     private static bool InstanceShown(GeometryInstance instance, Dictionary<string, bool>? shown)
