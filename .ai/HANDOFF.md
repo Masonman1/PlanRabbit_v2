@@ -1,7 +1,7 @@
-Success: Advanced and Developer columns behave as locked
-Files: SCHEMA.md, .ai/HANDOFF.md, .ai/STATUS.md, files.json, src/Workbench.Data/AppCatalog.Property.Crud.cs, src/Workbench.Editor/Properties/AdvancedTree.xaml, src/Workbench.Editor/Properties/AdvancedTree.xaml.cs, src/Workbench.Editor/Properties/DeveloperView.xaml, src/Workbench.Editor/Properties/DeveloperView.xaml.cs, src/Workbench.Editor/Properties/PropertiesDialog.xaml.cs, src/Workbench.Editor/Properties/PropertyColumns.cs, src/Workbench.Editor/Properties/PropertyGrid.cs
+Success: Result converts from Input Units to Output Units
+Files: SCHEMA.md, .ai/HANDOFF.md, .ai/STATUS.md, files.json, src/Workbench.Editor/Properties/AdvancedTree.xaml.cs, src/Workbench.Editor/Properties/DeveloperView.xaml.cs, src/Workbench.Editor/Properties/FormulaMath.cs, src/Workbench.Editor/Properties/InputView.xaml.cs, src/Workbench.Editor/Properties/PropertiesDialog.xaml.cs, src/Workbench.Editor/Properties/PropertyGrid.cs, src/Workbench.Editor/Properties/UnitConvert.cs
 Deviation: none
 Notes for next session:
-- PropertyColumns owns the unit list, TryEditUnit, CanEdit, lock color, the lit check, and StaysHidden. Both grids call it.
-- An Input Units edit stores that same text in Units. Output Units can be stored as a different text afterward. Nothing converts.
-- Developer and default-tool locks paint pale blue. A custom tool and an instance of a custom tool paint pale gold. The lightbulb toggle only filters. AdvancedGroup stays hidden.
+- FormulaMath.Results is the only place a Result string is produced. Lookup uses the formula value before conversion.
+- UnitConvert owns ScaleUsable and Apply. Scale Units converts as FT only when every section page on that instance has a positive scale. The feet-per-paper-inch rate is not applied.
+- Developer passes an empty job folder, so Scale Units stays unchanged there.

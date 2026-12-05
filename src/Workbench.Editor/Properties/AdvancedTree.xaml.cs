@@ -13,6 +13,8 @@ public partial class AdvancedTree : UserControl
 {
     private GeometryPrimitive.Target _target = GeometryPrimitive.Target.Empty;
 
+    private string _folder = "";
+
     private PropertySurface _surface = PropertySurface.Instance;
 
     private IReadOnlyList<string> _groups = Array.Empty<string>();
@@ -35,6 +37,7 @@ public partial class AdvancedTree : UserControl
     internal void Show(
         ObservableCollection<AdvancedRow> rows,
         GeometryPrimitive.Target target,
+        string? jobFolder,
         PropertySurface surface,
         IReadOnlyList<string> groups,
         bool customLock)
@@ -45,9 +48,10 @@ public partial class AdvancedTree : UserControl
         _surface = surface;
         _groups = groups ?? Array.Empty<string>();
         _target = target;
+        _folder = jobFolder ?? "";
         AdvancedGrid.CustomLock = customLock;
         AdvancedGrid.ItemsSource = rows;
-        AdvancedGrid.Compute(target, rows);
+        AdvancedGrid.Compute(target, _folder, rows);
         AdvancedGrid.ShowLit(LightbulbToggle.IsChecked == true);
         RefreshCommands();
     }
@@ -85,7 +89,7 @@ public partial class AdvancedTree : UserControl
             OnForm = false,
             OrderIndex = rows.Count
         });
-        AdvancedGrid.Compute(_target, rows);
+        AdvancedGrid.Compute(_target, _folder, rows);
         RefreshCommands();
     }
 
@@ -141,7 +145,7 @@ public partial class AdvancedTree : UserControl
         if (!rows.Remove(row))
             return;
 
-        AdvancedGrid.Compute(_target, rows);
+        AdvancedGrid.Compute(_target, _folder, rows);
         RefreshCommands();
     }
 
@@ -278,7 +282,7 @@ public partial class AdvancedTree : UserControl
         {
             Assign(row, column, origin);
             AdvancedGrid.UpdateDataRow(rowIndex);
-            AdvancedGrid.Compute(_target);
+            AdvancedGrid.Compute(_target, _folder);
             return;
         }
 
@@ -296,7 +300,7 @@ public partial class AdvancedTree : UserControl
             if (edit.WroteOutput || column == "OutputUnits")
                 Assign(row, "OutputUnits", edit.Output);
 
-            AdvancedGrid.Compute(_target);
+            AdvancedGrid.Compute(_target, _folder);
             AdvancedGrid.UpdateDataRow(rowIndex);
             return;
         }
@@ -308,7 +312,7 @@ public partial class AdvancedTree : UserControl
         }
 
         Assign(row, column, filled);
-        AdvancedGrid.Compute(_target);
+        AdvancedGrid.Compute(_target, _folder);
         AdvancedGrid.UpdateDataRow(rowIndex);
         if (column == "Lock")
             PaintLock();
@@ -351,7 +355,7 @@ public partial class AdvancedTree : UserControl
                 rows.Move(current, i);
         }
 
-        AdvancedGrid.Compute(_target, rows);
+        AdvancedGrid.Compute(_target, _folder, rows);
         return true;
     }
 
@@ -359,7 +363,7 @@ public partial class AdvancedTree : UserControl
     {
         Assign(row, column, origin);
         AdvancedGrid.UpdateDataRow(rowIndex);
-        AdvancedGrid.Compute(_target);
+        AdvancedGrid.Compute(_target, _folder);
         ShowMessage(message);
     }
 

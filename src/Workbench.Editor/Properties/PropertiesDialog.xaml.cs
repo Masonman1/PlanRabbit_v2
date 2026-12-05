@@ -89,11 +89,11 @@ public partial class PropertiesDialog : Window
 
     internal void Recompute()
     {
-        var items = new List<(string? Name, string? Formula)>();
+        var items = new List<(string? Name, string? Formula, string? InputUnits, string? OutputUnits)>();
         foreach (var row in Rows)
-            items.Add((row.Name, row.Formula));
+            items.Add((row.Name, row.Formula, row.InputUnits, row.OutputUnits));
 
-        var results = FormulaMath.Results(items, Target);
+        var results = FormulaMath.Results(items, Target, _folder);
         foreach (var row in Rows)
         {
             var name = row.Name ?? "";
@@ -117,6 +117,7 @@ public partial class PropertiesDialog : Window
         _advanced.Show(
             Rows,
             Target,
+            _folder,
             Surface(),
             AllowedGroups(),
             new AppCatalog().CustomToolBag(_toolId));
@@ -129,7 +130,7 @@ public partial class PropertiesDialog : Window
         _advanced.Visibility = Visibility.Collapsed;
         _builder.Visibility = Visibility.Collapsed;
         _input.Visibility = Visibility.Visible;
-        _input.Show(Rows, Target);
+        _input.Show(Rows, Target, _folder);
     }
 
     private void FormBuilderClick(object sender, RoutedEventArgs e)

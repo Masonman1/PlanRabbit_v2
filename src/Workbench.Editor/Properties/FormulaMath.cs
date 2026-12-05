@@ -26,12 +26,14 @@ internal static class FormulaMath
     }
 
     internal static Dictionary<string, string> Results(
-        IReadOnlyList<(string? Name, string? Formula)> rows,
-        GeometryPrimitive.Target target)
+        IReadOnlyList<(string? Name, string? Formula, string? InputUnits, string? OutputUnits)> rows,
+        GeometryPrimitive.Target target,
+        string? jobFolder)
     {
         var results = new Dictionary<string, string>(StringComparer.Ordinal);
         var entered = new HashSet<string>(StringComparer.Ordinal);
         var amounts = GeometryPrimitive.Evaluate(target);
+        var scaleUsable = UnitConvert.ScaleUsable(target, jobFolder);
         foreach (var item in rows)
         {
             var name = item.Name ?? "";
@@ -40,12 +42,12 @@ internal static class FormulaMath
 
             if (GeometryPrimitive.Is(name))
             {
-                results[name] = Format(amounts.For(name));
+                results[name] = Format(UnitConvert.Apply(amounts.For(name), item.InputUnits, item.OutputUnits, scaleUsable));
                 continue;
             }
 
             results[name] = TryEvaluate(item.Formula, key => Lookup(key, rows, entered, target), out var value)
-                ? Format(value)
+                ? Format(UnitConvert.Apply(value, item.InputUnits, item.OutputUnits, scaleUsable))
                 : "";
         }
 
@@ -54,7 +56,7 @@ internal static class FormulaMath
 
     private static double? Lookup(
         string name,
-        IReadOnlyList<(string? Name, string? Formula)> rows,
+        IReadOnlyList<(string? Name, string? Formula, string? InputUnits, string? OutputUnits)> rows,
         HashSet<string> entered,
         GeometryPrimitive.Target target)
     {

@@ -11,6 +11,8 @@ public partial class InputView : UserControl
 {
     private GeometryPrimitive.Target _target = GeometryPrimitive.Target.Empty;
 
+    private string _folder = "";
+
     public InputView()
     {
         InitializeComponent();
@@ -22,11 +24,12 @@ public partial class InputView : UserControl
         InputGrid.SelectionController?.CurrentCellManager?.EndEdit(true);
     }
 
-    internal void Show(ObservableCollection<AdvancedTree.AdvancedRow> rows, GeometryPrimitive.Target target)
+    internal void Show(ObservableCollection<AdvancedTree.AdvancedRow> rows, GeometryPrimitive.Target target, string? jobFolder)
     {
         _target = target;
+        _folder = jobFolder ?? "";
         InputGrid.ItemsSource = rows;
-        InputGrid.Compute(target, rows);
+        InputGrid.Compute(target, _folder, rows);
     }
 
     private void CellBegin(object sender, CurrentCellBeginEditEventArgs e)
@@ -83,12 +86,12 @@ public partial class InputView : UserControl
         {
             Assign(row, column, origin);
             InputGrid.UpdateDataRow(rowIndex);
-            InputGrid.Compute(_target);
+            InputGrid.Compute(_target, _folder);
             return;
         }
 
         Assign(row, column, text);
-        InputGrid.Compute(_target);
+        InputGrid.Compute(_target, _folder);
         InputGrid.UpdateDataRow(rowIndex);
     }
 
@@ -96,7 +99,7 @@ public partial class InputView : UserControl
     {
         Assign(row, column, origin);
         InputGrid.UpdateDataRow(rowIndex);
-        InputGrid.Compute(_target);
+        InputGrid.Compute(_target, _folder);
         var owner = Window.GetWindow(this);
         if (owner is null)
             MessageBox.Show("The value was not saved.", "Input", MessageBoxButton.OK, MessageBoxImage.Warning);

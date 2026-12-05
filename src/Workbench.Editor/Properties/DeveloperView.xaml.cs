@@ -40,7 +40,7 @@ public partial class DeveloperView : UserControl
             rows.Add(row);
         }
 
-        DeveloperGrid.Compute(GeometryPrimitive.Target.Catalog, rows);
+        DeveloperGrid.Compute(GeometryPrimitive.Target.Catalog, "", rows);
         DeveloperGrid.ItemsSource = rows;
         DeveloperGrid.ShowLit(LightbulbToggle.IsChecked == true);
         RefreshCommands();
@@ -112,7 +112,7 @@ public partial class DeveloperView : UserControl
         {
             Assign(row, column, origin);
             DeveloperGrid.UpdateDataRow(rowIndex);
-            DeveloperGrid.Compute(GeometryPrimitive.Target.Catalog);
+            DeveloperGrid.Compute(GeometryPrimitive.Target.Catalog, "");
             return;
         }
 
@@ -151,7 +151,7 @@ public partial class DeveloperView : UserControl
         var stored = catalog.ReadDefaultProperty(record.Group, record.Label);
         if (stored is null)
         {
-            DeveloperGrid.Compute(GeometryPrimitive.Target.Catalog);
+            DeveloperGrid.Compute(GeometryPrimitive.Target.Catalog, "");
             return;
         }
 
@@ -162,7 +162,7 @@ public partial class DeveloperView : UserControl
         }
 
         ApplyStored(row, stored);
-        DeveloperGrid.Compute(GeometryPrimitive.Target.Catalog);
+        DeveloperGrid.Compute(GeometryPrimitive.Target.Catalog, "");
         DeveloperGrid.UpdateDataRow(rowIndex);
         if (column == "Lock")
             PaintLock();
@@ -218,7 +218,7 @@ public partial class DeveloperView : UserControl
     {
         Assign(row, column, origin);
         DeveloperGrid.UpdateDataRow(rowIndex);
-        DeveloperGrid.Compute(GeometryPrimitive.Target.Catalog);
+        DeveloperGrid.Compute(GeometryPrimitive.Target.Catalog, "");
         var owner = Window.GetWindow(this);
         if (owner is null)
             MessageBox.Show(message, "Developer", MessageBoxButton.OK, MessageBoxImage.Warning);
@@ -462,7 +462,7 @@ public partial class DeveloperView : UserControl
                 DeveloperGrid.UpdateDataRow(rowIndex);
         }
 
-        DeveloperGrid.Compute(GeometryPrimitive.Target.Catalog);
+        DeveloperGrid.Compute(GeometryPrimitive.Target.Catalog, "");
         PaintLock();
         if (message is null)
             return;

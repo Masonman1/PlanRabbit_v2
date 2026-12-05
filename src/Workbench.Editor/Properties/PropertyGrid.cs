@@ -47,11 +47,11 @@ public class PropertyGrid : SfDataGrid
         ResizingColumns += ColumnResized;
     }
 
-    internal Dictionary<string, string> Compute(GeometryPrimitive.Target target, IEnumerable? rows = null)
+    internal Dictionary<string, string> Compute(GeometryPrimitive.Target target, string? jobFolder, IEnumerable? rows = null)
     {
         var source = rows ?? (ItemsSource as IEnumerable);
         var list = new List<IComputedRow>();
-        var items = new List<(string? Name, string? Formula)>();
+        var items = new List<(string? Name, string? Formula, string? InputUnits, string? OutputUnits)>();
         if (source is not null)
         {
             foreach (var entry in source)
@@ -60,12 +60,12 @@ public class PropertyGrid : SfDataGrid
                     continue;
 
                 list.Add(row);
-                items.Add((row.Name, row.Formula));
+                items.Add((row.Name, row.Formula, row.InputUnits, row.OutputUnits));
             }
         }
 
         var refresh = ReferenceEquals(source, ItemsSource);
-        var results = FormulaMath.Results(items, target);
+        var results = FormulaMath.Results(items, target, jobFolder);
         foreach (var row in list)
         {
             var name = row.Name ?? "";
@@ -788,6 +788,10 @@ internal interface IComputedRow
     string Name { get; }
 
     string Formula { get; }
+
+    string InputUnits { get; }
+
+    string OutputUnits { get; }
 
     string Result { get; set; }
 }
