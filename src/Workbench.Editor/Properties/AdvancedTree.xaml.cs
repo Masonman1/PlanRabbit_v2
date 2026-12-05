@@ -1,4 +1,5 @@
 using System.Collections.ObjectModel;
+using Workbench.Data;
 using Workbench.Domain;
 using System.ComponentModel;
 using System.Globalization;
@@ -28,19 +29,22 @@ public partial class AdvancedTree : UserControl
     internal void Show(ObservableCollection<AdvancedRow> rows, GeometryPrimitive.Target target, bool itemForm)
     {
         if (!itemForm)
-            DropOnFormColumn();
+        {
+            DropColumn("OnForm");
+            DropColumn("Type");
+        }
 
         _target = target;
         AdvancedGrid.ItemsSource = rows;
         AdvancedGrid.Compute(target, rows);
     }
 
-    private void DropOnFormColumn()
+    private void DropColumn(string mappingName)
     {
         GridColumn? column = null;
         foreach (var item in AdvancedGrid.Columns)
         {
-            if (item.MappingName == "OnForm")
+            if (item.MappingName == mappingName)
                 column = item;
         }
 
@@ -175,6 +179,8 @@ public partial class AdvancedTree : UserControl
             case "OutputUnits":
             case "AdvancedGroup":
                 return true;
+            case "Type":
+                return AppCatalog.AcceptsType(filled);
             case "Lock":
                 if (string.Equals(filled, "True", StringComparison.OrdinalIgnoreCase))
                 {
@@ -211,6 +217,7 @@ public partial class AdvancedTree : UserControl
             case "Lock":
             case "Lightbulb":
             case "AdvancedGroup":
+            case "Type":
                 return column;
             default:
                 return "";
@@ -235,6 +242,8 @@ public partial class AdvancedTree : UserControl
                 return row.Lightbulb ?? "";
             case "AdvancedGroup":
                 return row.AdvancedGroup ?? "";
+            case "Type":
+                return row.Type ?? "";
             default:
                 return "";
         }
@@ -265,6 +274,9 @@ public partial class AdvancedTree : UserControl
             case "AdvancedGroup":
                 row.AdvancedGroup = value;
                 break;
+            case "Type":
+                row.Type = value;
+                break;
         }
     }
 
@@ -285,6 +297,8 @@ public partial class AdvancedTree : UserControl
         private string _lightbulb = "";
 
         private string _advancedGroup = "";
+
+        private string _type = "";
 
         private string _group = "";
 
@@ -371,6 +385,12 @@ public partial class AdvancedTree : UserControl
         {
             get => _advancedGroup;
             set => Set(ref _advancedGroup, value, nameof(AdvancedGroup));
+        }
+
+        public string Type
+        {
+            get => _type;
+            set => Set(ref _type, value, nameof(Type));
         }
 
         public string Group

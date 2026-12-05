@@ -38,11 +38,13 @@ public partial class AppCatalog
                 INSERT INTO DefaultProperty (
                     "Group", Label, ValueType, Unit, Formula, Input,
                     InputCondition, Units, OrderIndex, FormPlacement, Locked, AdvancedGroup, InputUnits,
-                    OnForm, FormOrder, FormWidth, FormHeight, FormX, FormY, FormLabelGap, FormLeadingGap)
+                    OnForm, FormOrder, FormWidth, FormHeight, FormX, FormY, FormLabelGap, FormLeadingGap,
+                    Type, DecimalPlaces, Hidden)
                 VALUES (
                     @Group, @Label, @ValueType, '', @Formula, @Input,
                     '', @Units, @OrderIndex, '', @Locked, @AdvancedGroup, '',
-                    @OnForm, @FormOrder, '', '', '', '', '', '')
+                    @OnForm, @FormOrder, '', '', '', '', '', '',
+                    @Type, @DecimalPlaces, @Hidden)
                 """,
                 new
                 {
@@ -56,7 +58,10 @@ public partial class AppCatalog
                     Locked = row.Locked ? 1 : 0,
                     AdvancedGroup = row.AdvancedGroup ?? "",
                     OnForm = SeedOnForm(row.Label),
-                    FormOrder = SeedFormOrder(row.Label)
+                    FormOrder = SeedFormOrder(row.Label),
+                    Type = SeedType(row.Label),
+                    DecimalPlaces = 0,
+                    Hidden = 0
                 },
                 transaction);
         }

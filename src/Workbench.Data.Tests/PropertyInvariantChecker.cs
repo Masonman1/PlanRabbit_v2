@@ -394,6 +394,7 @@ public static class PropertyInvariantChecker
             Assert.True(actual.ContainsKey(pair.Key), pair.Key);
             var formula = FormulaForBag(pair.Key, pair.Value.Formula, name, color, description);
             AssertCopiedColumns(pair.Value, actual[pair.Key], formula);
+            Assert.Equal("", actual[pair.Key].Type);
         }
 
         foreach (var primitive in Primitives)
@@ -415,6 +416,9 @@ public static class PropertyInvariantChecker
             var row = actual[pair.Key];
             AssertCopiedColumns(pair.Value, row, formula);
             Assert.Equal(pair.Value.ValueType, row.ValueType);
+            Assert.Equal(pair.Value.Type, row.Type);
+            Assert.Equal(pair.Value.DecimalPlaces, row.DecimalPlaces);
+            Assert.Equal(pair.Value.Hidden, row.Hidden);
             Assert.Equal(pair.Value.InputCondition, row.InputCondition);
             Assert.Equal(pair.Value.FormPlacement, row.FormPlacement);
             AssertFormColumns(pair.Value, row);
@@ -454,6 +458,7 @@ public static class PropertyInvariantChecker
                 : pair.Key == AppCatalog.ScaffoldColor ? color
                 : pair.Value.Formula;
             AssertCopiedColumns(pair.Value, actual[pair.Key], formula);
+            Assert.Equal("", actual[pair.Key].Type);
         }
 
         foreach (var primitive in Primitives)
@@ -472,6 +477,9 @@ public static class PropertyInvariantChecker
             var row = actual[pair.Key];
             AssertCopiedColumns(pair.Value, row, formula);
             Assert.Equal(pair.Value.ValueType, row.ValueType);
+            Assert.Equal(pair.Value.Type, row.Type);
+            Assert.Equal(pair.Value.DecimalPlaces, row.DecimalPlaces);
+            Assert.Equal(pair.Value.Hidden, row.Hidden);
             Assert.Equal(pair.Value.InputCondition, row.InputCondition);
             Assert.Equal(pair.Value.FormPlacement, row.FormPlacement);
             AssertFormColumns(pair.Value, row);
@@ -668,6 +676,9 @@ public static class PropertyInvariantChecker
             FormY = row.FormY,
             FormLabelGap = row.FormLabelGap,
             FormLeadingGap = row.FormLeadingGap,
+            Type = row.Type,
+            DecimalPlaces = row.DecimalPlaces,
+            Hidden = row.Hidden,
             Locked = row.Locked
         };
     }
@@ -695,6 +706,9 @@ public static class PropertyInvariantChecker
                 row.FormY,
                 row.FormLabelGap,
                 row.FormLeadingGap,
+                row.Type,
+                row.DecimalPlaces.ToString(CultureInfo.InvariantCulture),
+                row.Hidden.ToString(CultureInfo.InvariantCulture),
                 row.AdvancedGroup,
                 row.Input.ToString(CultureInfo.InvariantCulture),
                 row.OrderIndex.ToString(CultureInfo.InvariantCulture),

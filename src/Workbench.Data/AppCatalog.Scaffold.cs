@@ -141,6 +141,12 @@ public partial class AppCatalog
             if (origin.Length == 0 || label.Length == 0)
                 continue;
 
+            if (!AcceptsType(draft.Row.Type))
+            {
+                transaction.Rollback();
+                throw new InvalidOperationException("The value was not saved.");
+            }
+
             var count = custom
                 ? connection.Execute(
                     """
@@ -160,7 +166,8 @@ public partial class AppCatalog
                         FormX = @FormX,
                         FormY = @FormY,
                         FormLabelGap = @FormLabelGap,
-                        FormLeadingGap = @FormLeadingGap
+                        FormLeadingGap = @FormLeadingGap,
+                        Type = @Type
                     WHERE ToolId = @ToolId AND Label = @Origin
                     """,
                     new
@@ -181,6 +188,7 @@ public partial class AppCatalog
                         FormY = draft.Row.FormY ?? "",
                         FormLabelGap = draft.Row.FormLabelGap ?? "",
                         FormLeadingGap = draft.Row.FormLeadingGap ?? "",
+                        Type = draft.Row.Type ?? "",
                         ToolId = stored.Id,
                         Origin = origin
                     },
@@ -203,7 +211,8 @@ public partial class AppCatalog
                         FormX = @FormX,
                         FormY = @FormY,
                         FormLabelGap = @FormLabelGap,
-                        FormLeadingGap = @FormLeadingGap
+                        FormLeadingGap = @FormLeadingGap,
+                        Type = @Type
                     WHERE "Group" = @Group AND Label = @Origin
                     """,
                     new
@@ -224,6 +233,7 @@ public partial class AppCatalog
                         FormY = draft.Row.FormY ?? "",
                         FormLabelGap = draft.Row.FormLabelGap ?? "",
                         FormLeadingGap = draft.Row.FormLeadingGap ?? "",
+                        Type = draft.Row.Type ?? "",
                         Group = draft.Row.Group ?? "",
                         Origin = origin
                     },

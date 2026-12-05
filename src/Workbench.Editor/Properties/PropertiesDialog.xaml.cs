@@ -451,7 +451,8 @@ public partial class PropertiesDialog : Window
             FormY = record.FormY ?? "",
             FormLabelGap = record.FormLabelGap ?? "",
             FormLeadingGap = record.FormLeadingGap ?? "",
-            ValueType = record.ValueType ?? ""
+            ValueType = record.ValueType ?? "",
+            Type = record.Type ?? ""
         };
     }
 
@@ -478,7 +479,8 @@ public partial class PropertiesDialog : Window
             FormY = row.FormY ?? "",
             FormLabelGap = row.FormLabelGap ?? "",
             FormLeadingGap = row.FormLeadingGap ?? "",
-            ValueType = row.ValueType ?? ""
+            ValueType = row.ValueType ?? "",
+            Type = row.Type ?? ""
         };
     }
 

@@ -31,9 +31,13 @@ public partial class AppCatalog
                 FormY TEXT NOT NULL DEFAULT '',
                 FormLabelGap TEXT NOT NULL DEFAULT '',
                 FormLeadingGap TEXT NOT NULL DEFAULT '',
+                Type TEXT NOT NULL DEFAULT 'Number',
+                DecimalPlaces INTEGER NOT NULL DEFAULT 0,
+                Hidden INTEGER NOT NULL DEFAULT 0,
                 PRIMARY KEY (ToolId, Label)
             )
             """);
+        EnsurePropertyColumns(connection, "ToolBag");
         JobSqlite.RequireColumns(
             connection,
             null,
@@ -58,7 +62,10 @@ public partial class AppCatalog
             "FormX",
             "FormY",
             "FormLabelGap",
-            "FormLeadingGap");
+            "FormLeadingGap",
+            "Type",
+            "DecimalPlaces",
+            "Hidden");
     }
 
     private static void CopyDefaultBag(
@@ -86,10 +93,12 @@ public partial class AppCatalog
             INSERT INTO ToolBag (
                 ToolId, Label, ValueType, Unit, Formula, Input,
                 InputCondition, Units, OrderIndex, FormPlacement, Locked, AdvancedGroup, InputUnits,
-                OnForm, FormOrder, FormWidth, FormHeight, FormX, FormY, FormLabelGap, FormLeadingGap)
+                OnForm, FormOrder, FormWidth, FormHeight, FormX, FormY, FormLabelGap, FormLeadingGap,
+                Type, DecimalPlaces, Hidden)
             SELECT @ToolId, Label, ValueType, Unit, Formula, Input,
                 InputCondition, Units, OrderIndex, FormPlacement, Locked, AdvancedGroup, InputUnits,
-                OnForm, FormOrder, FormWidth, FormHeight, FormX, FormY, FormLabelGap, FormLeadingGap
+                OnForm, FormOrder, FormWidth, FormHeight, FormX, FormY, FormLabelGap, FormLeadingGap,
+                Type, DecimalPlaces, Hidden
             FROM DefaultProperty
             WHERE "Group" IN @Groups
             """,
@@ -180,7 +189,10 @@ public partial class AppCatalog
                    FormX,
                    FormY,
                    FormLabelGap,
-                   FormLeadingGap
+                   FormLeadingGap,
+                   Type,
+                   DecimalPlaces,
+                   Hidden
             FROM ToolBag
             WHERE ToolId = @ToolId AND Label = @Label
             """,
@@ -357,7 +369,10 @@ public partial class AppCatalog
                    FormX,
                    FormY,
                    FormLabelGap,
-                   FormLeadingGap
+                   FormLeadingGap,
+                   Type,
+                   DecimalPlaces,
+                   Hidden
             FROM ToolBag
             WHERE ToolId = @ToolId
             ORDER BY OrderIndex, Label

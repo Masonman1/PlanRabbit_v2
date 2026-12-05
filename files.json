@@ -1,19 +1,19 @@
 {
   "summary": {
-    "generated": "2026-12-05T06:56:40Z",
-    "totalFiles": 328,
-    "totalLines": 42195,
+    "generated": "2026-12-05T07:57:13Z",
+    "totalFiles": 330,
+    "totalLines": 42592,
     "concernsOver1": [],
     "largeFiles": [
       "src/Workbench.Editor/Properties/FormulaMath.cs (967)",
       "src/Workbench.Editor/Properties/FormFields.Chrome.cs (790)",
-      "src/Workbench.Data.Tests/PropertyInvariantChecker.cs (758)",
+      "src/Workbench.Data.Tests/PropertyInvariantChecker.cs (772)",
       "src/Workbench.Editor/Tree/SlotTreeView.Drag.cs (742)",
       "src/Workbench.Data/Ingest.WriteParallel.cs (729)"
     ],
     "partialGroups": {
-      "": 122,
-      "AppCatalog": 14,
+      "": 123,
+      "AppCatalog": 15,
       "GeometryStore": 12,
       "Ingest": 14,
       "JobStore": 10,
@@ -35,9 +35,18 @@
       "partial": ""
     },
     {
+      "path": "src/Workbench.Data.Tests/CatalogPropertyColumns.cs",
+      "lines": 237,
+      "size": 10642,
+      "owns": "Property type columns",
+      "job": "",
+      "concerns": 1,
+      "partial": ""
+    },
+    {
       "path": "src/Workbench.Data.Tests/PropertyInvariantChecker.cs",
-      "lines": 758,
-      "size": 32007,
+      "lines": 772,
+      "size": 32751,
       "owns": "Property invariants",
       "job": "",
       "concerns": 1,
@@ -126,8 +135,8 @@
     },
     {
       "path": "src/Workbench.Data/AppCatalog.Property.Crud.cs",
-      "lines": 456,
-      "size": 14008,
+      "lines": 484,
+      "size": 14893,
       "owns": "DefaultProperty",
       "job": "",
       "concerns": 1,
@@ -144,17 +153,26 @@
     },
     {
       "path": "src/Workbench.Data/AppCatalog.Property.Seed.cs",
-      "lines": 256,
-      "size": 7705,
+      "lines": 261,
+      "size": 7925,
       "owns": "DefaultProperty seed",
       "job": "",
       "concerns": 1,
       "partial": "AppCatalog"
     },
     {
+      "path": "src/Workbench.Data/AppCatalog.PropertyColumns.cs",
+      "lines": 61,
+      "size": 1905,
+      "owns": "Property type columns",
+      "job": "",
+      "concerns": 1,
+      "partial": "AppCatalog"
+    },
+    {
       "path": "src/Workbench.Data/AppCatalog.Scaffold.cs",
-      "lines": 267,
-      "size": 9322,
+      "lines": 277,
+      "size": 9700,
       "owns": "PropertyKey",
       "job": "Seeds the five scaffolding property keys when missing",
       "concerns": 1,
@@ -162,8 +180,8 @@
     },
     {
       "path": "src/Workbench.Data/AppCatalog.ToolBag.cs",
-      "lines": 391,
-      "size": 12141,
+      "lines": 406,
+      "size": 12690,
       "owns": "ToolBag",
       "job": "",
       "concerns": 1,
@@ -2160,8 +2178,8 @@
     },
     {
       "path": "src/Workbench.Editor/Properties/AdvancedTree.xaml",
-      "lines": 44,
-      "size": 2481,
+      "lines": 49,
+      "size": 2846,
       "owns": "Advanced tree",
       "job": "",
       "concerns": 1,
@@ -2169,8 +2187,8 @@
     },
     {
       "path": "src/Workbench.Editor/Properties/AdvancedTree.xaml.cs",
-      "lines": 391,
-      "size": 10955,
+      "lines": 411,
+      "size": 11463,
       "owns": "Advanced tree",
       "job": "",
       "concerns": 1,
@@ -2358,8 +2376,8 @@
     },
     {
       "path": "src/Workbench.Editor/Properties/PropertiesDialog.xaml.cs",
-      "lines": 539,
-      "size": 15763,
+      "lines": 541,
+      "size": 15836,
       "owns": "Properties dialog",
       "job": "",
       "concerns": 1,

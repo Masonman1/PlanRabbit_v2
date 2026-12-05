@@ -43,6 +43,12 @@ public sealed class PropertyRecord
 
     public string FormLeadingGap { get; set; } = "";
 
+    public string Type { get; set; } = "";
+
+    public int DecimalPlaces { get; set; }
+
+    public int Hidden { get; set; }
+
     public bool Locked { get; set; }
 
     internal static int Clamp(long value)
@@ -85,9 +91,13 @@ public partial class AppCatalog
                 FormY TEXT NOT NULL DEFAULT '',
                 FormLabelGap TEXT NOT NULL DEFAULT '',
                 FormLeadingGap TEXT NOT NULL DEFAULT '',
+                Type TEXT NOT NULL DEFAULT 'Number',
+                DecimalPlaces INTEGER NOT NULL DEFAULT 0,
+                Hidden INTEGER NOT NULL DEFAULT 0,
                 PRIMARY KEY ("Group", Label)
             )
             """);
+        EnsurePropertyColumns(connection, "DefaultProperty");
         JobSqlite.RequireColumns(
             connection,
             null,
@@ -112,7 +122,10 @@ public partial class AppCatalog
             "FormX",
             "FormY",
             "FormLabelGap",
-            "FormLeadingGap");
+            "FormLeadingGap",
+            "Type",
+            "DecimalPlaces",
+            "Hidden");
         SeedDefaultProperties(connection);
         EnsureToolBag(connection);
     }
@@ -153,7 +166,10 @@ public partial class AppCatalog
                    FormX,
                    FormY,
                    FormLabelGap,
-                   FormLeadingGap
+                   FormLeadingGap,
+                   Type,
+                   DecimalPlaces,
+                   Hidden
             FROM DefaultProperty
             WHERE "Group" = @Group AND Label = @Label
             """,
@@ -356,7 +372,10 @@ public partial class AppCatalog
                    FormX,
                    FormY,
                    FormLabelGap,
-                   FormLeadingGap
+                   FormLeadingGap,
+                   Type,
+                   DecimalPlaces,
+                   Hidden
             FROM DefaultProperty
             """ + filter + """
             
@@ -407,6 +426,9 @@ public partial class AppCatalog
             FormY = row.FormY ?? "",
             FormLabelGap = row.FormLabelGap ?? "",
             FormLeadingGap = row.FormLeadingGap ?? "",
+            Type = row.Type ?? "",
+            DecimalPlaces = PropertyRecord.Clamp(row.DecimalPlaces),
+            Hidden = PropertyRecord.Clamp(row.Hidden),
             Locked = row.Locked != 0
         };
     }
@@ -450,6 +472,12 @@ public partial class AppCatalog
         public string? FormLabelGap { get; set; }
 
         public string? FormLeadingGap { get; set; }
+
+        public string? Type { get; set; }
+
+        public long DecimalPlaces { get; set; }
+
+        public long Hidden { get; set; }
 
         public long Locked { get; set; }
     }

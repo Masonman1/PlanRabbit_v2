@@ -1,7 +1,7 @@
-Success: A new job processes pages again.
-Files: .ai/HANDOFF.md, .ai/STATUS.md, files.json, src/Workbench.Editor/Workbench.Editor.csproj, src/Workbench.Raster/Workbench.Raster.csproj
+Success: Advanced grid sets property Type on the item definition.
+Files: .ai/HANDOFF.md, .ai/STATUS.md, files.json, SCHEMA.md, src/Workbench.Data.Tests/CatalogPropertyColumns.cs, src/Workbench.Data.Tests/PropertyInvariantChecker.cs, src/Workbench.Data/AppCatalog.Property.Crud.cs, src/Workbench.Data/AppCatalog.Property.Seed.cs, src/Workbench.Data/AppCatalog.PropertyColumns.cs, src/Workbench.Data/AppCatalog.Scaffold.cs, src/Workbench.Data/AppCatalog.ToolBag.cs, src/Workbench.Editor/Properties/AdvancedTree.xaml, src/Workbench.Editor/Properties/AdvancedTree.xaml.cs, src/Workbench.Editor/Properties/PropertiesDialog.xaml.cs
 Deviation: none
 Notes for next session:
-- Workbench.Raster.exe is started from the Workbench.Data.dll directory. The editor build copies the exe, dll, deps.json, and runtimeconfig.json there. The raster project does not.
-- A missing exe throws before any page is written. The ingest log is only StopRemaining 0 ms and Page stays empty.
-- Job 1000 test 1 was left with sheet PDFs and no Page rows. This change does not repair that folder.
+- Type is a column on DefaultProperty and ToolBag. It is not ValueType. GeometryBag does not store Type, DecimalPlaces, or Hidden.
+- Open sets existing rows to Number, and Name to Text, only when the Type column is added. A later open leaves a stored Type.
+- The Advanced Type combo is shown for an item. An instance dialog drops it. SaveTool is the only Type write.
