@@ -29,7 +29,7 @@ public partial class MainWindow
         if (tool is null)
             return;
 
-        ShowToolForm(tool, FormOpen.DefaultTool);
+        StartCustomTool(tool);
     }
 
     private void PropertiesRibbonChanged(object sender, SelectionChangedEventArgs e)

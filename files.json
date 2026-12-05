@@ -1,6 +1,6 @@
 {
   "summary": {
-    "generated": "2026-12-05T00:29:05Z",
+    "generated": "2026-12-05T00:42:36Z",
     "totalFiles": 329,
     "totalLines": 42458,
     "concernsOver1": [],
@@ -1513,7 +1513,7 @@
     {
       "path": "src/Workbench.Editor/MainWindow.Properties.Ribbon.cs",
       "lines": 83,
-      "size": 2336,
+      "size": 2317,
       "owns": "Ribbon show and hide",
       "job": "",
       "concerns": 1,
