@@ -16,10 +16,10 @@ Active development. Geometry-only path.
 .NET 9, WPF, SQLite, CommunityToolkit.Mvvm, Dapper, Microsoft.Data.Sqlite, SixLabors.ImageSharp, PdfPig, PDFtoImage.
 
 ## Development process
-PlanRabbit is built with a strict three-role process:
+PlanRabbit is built with a strict three-role Grok process:
 
-- **Chat** discusses features and architectural constraints, then writes short prompts. It does not edit the tree.
-- **Build** (desktop, plan mode) explores the current tree, produces the complete plan, and executes the approved plan.
-- **Bot** is used only for targeted scans that shape a feature discussion. After a scan is sent, Chat waits for the result before writing the next prompt.
+- **Grok Chat** discusses features and architectural constraints, then writes short prompts. It does not edit the tree.
+- **Grok Build** (desktop, plan mode) explores the current tree, produces the complete plan, and executes the approved plan.
+- **Grok Bot** is used only for targeted scans that shape a feature discussion. After a scan is sent, Chat waits for the result before writing the next prompt.
 
-Source of truth is SCHEMA.md, then AGENTS.md. After each push, Chat confirms origin HEAD and the four STATUS lines before the next prompt is written.
+Source of truth is SCHEMA.md, then AGENTS.md. After each push, Grok Chat confirms origin HEAD and the four STATUS lines before the next prompt is written.
