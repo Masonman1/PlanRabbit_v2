@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Windows.Controls;
 using Workbench.Data;
 
@@ -8,6 +9,18 @@ internal static class NumberField
     internal static bool Matches(string? type)
     {
         return string.Equals(type, "number", StringComparison.OrdinalIgnoreCase);
+    }
+
+    internal static string Present(string? value, string? formula, int decimalPlaces)
+    {
+        if (string.IsNullOrEmpty(value))
+            return "";
+
+        if (!double.TryParse(value, NumberStyles.Float, CultureInfo.InvariantCulture, out var number)
+            || !double.IsFinite(number))
+            return value;
+
+        return FormulaMath.Format(number, FormulaMath.DisplayPlaces(formula, decimalPlaces));
     }
 
     internal static Control Create(string? key, string? value)

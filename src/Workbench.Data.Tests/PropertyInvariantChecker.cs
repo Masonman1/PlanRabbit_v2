@@ -3,6 +3,7 @@ using System.Globalization;
 using Microsoft.Data.Sqlite;
 using Workbench.Data;
 using Workbench.Domain;
+using Workbench.Editor;
 using Xunit;
 
 namespace Workbench.Data.Tests;
@@ -58,6 +59,108 @@ public static class PropertyInvariantChecker
         }
 
         return 0;
+    }
+
+    [Fact]
+    public static void DecimalPlacesCopiesOnceAndRoundOverrides()
+    {
+        var root = Path.Combine(Path.GetTempPath(), "planrabbit-places-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(root);
+        try
+        {
+            var catalogPath = Path.Combine(root, "catalog.sqlite");
+            var jobPath = Path.Combine(root, "job", "project.sqlite");
+            Directory.CreateDirectory(Path.GetDirectoryName(jobPath)!);
+            CreateCatalog(catalogPath);
+            Assert.NotEmpty(new AppCatalog(catalogPath).ReadDefaultProperties());
+            var qty = new AppCatalog(catalogPath).ReadDefaultProperty("_Item", "Qty");
+            Assert.NotNull(qty);
+            qty.DecimalPlaces = 3;
+            Assert.Equal(1, new AppCatalog(catalogPath).WriteDefaultProperty(qty, "DecimalPlaces"));
+            var tool = new AppCatalog(catalogPath).CopyLinear(new Dictionary<string, string>
+            {
+                [AppCatalog.ScaffoldName] = "Places Tool"
+            });
+            Assert.Equal(3, new AppCatalog(catalogPath).ReadToolBagRow(tool.Id, "Qty")!.DecimalPlaces);
+
+            var store = new GeometryStore(jobPath);
+            var instance = new GeometryInstance
+            {
+                Id = "places-instance",
+                ToolId = tool.Id,
+                Type = tool.Kind
+            };
+            store.WriteInstance(instance, "Places", "#112233", store.ReadInstanceSeed(instance, new AppCatalog(catalogPath)));
+            Assert.Equal(3, new GeometryStore(jobPath).ReadInstanceProperty("places-instance", "Qty")!.DecimalPlaces);
+
+            qty.DecimalPlaces = 1;
+            Assert.Equal(1, new AppCatalog(catalogPath).WriteDefaultProperty(qty, "DecimalPlaces"));
+            Assert.Equal(1, new AppCatalog(catalogPath).ReadDefaultProperty("_Item", "Qty")!.DecimalPlaces);
+            Assert.Equal(3, new AppCatalog(catalogPath).ReadToolBagRow(tool.Id, "Qty")!.DecimalPlaces);
+
+            new GeometryStore(jobPath).SaveInstanceRows(
+                "places-instance",
+                new[]
+                {
+                    new PropertyDraft
+                    {
+                        Origin = "Qty",
+                        Row = new PropertyRecord
+                        {
+                            Name = "Qty",
+                            Formula = "1.23456",
+                            DecimalPlaces = 9
+                        }
+                    }
+                });
+            SqliteConnection.ClearAllPools();
+            var kept = new GeometryStore(jobPath).ReadInstanceProperty("places-instance", "Qty");
+            Assert.NotNull(kept);
+            Assert.Equal(3, kept.DecimalPlaces);
+            Assert.Equal("1.23456", kept.Formula);
+            Assert.Equal("1.235", Show("Qty", kept.Formula, kept.DecimalPlaces));
+            Assert.Equal("1.235", NumberField.Present(kept.Formula, kept.Formula, kept.DecimalPlaces));
+            Assert.Equal("1.23", Show("Qty", "Round(1.23456, 2)", 3));
+            Assert.Equal("2", Show("Qty", "Round(1.5)", 3));
+            Assert.Equal("1", Show("Qty", "Round(Round(1.239, 2))", 4));
+            Assert.Equal("2.24", Show("Qty", "1+Round(1.239, 2)", 0));
+            Assert.Equal("", Show("Qty", "RoundUp(1.2)", 3));
+            Assert.Equal("3", Show("Qty", "1+2", 0));
+            Assert.Equal("11", Show("Qty", "10.5", 0));
+            Assert.Equal("Linear", ShowText("Name", "Linear", 3));
+            var pair = FormulaMath.Results(
+                new (string? Name, string? Formula, string? InputUnits, string? OutputUnits, string? Type, int DecimalPlaces)[]
+                {
+                    ("A", "Round(1.239, 1)", "", "", AppCatalog.TypeNumber, 4),
+                    ("B", "[A]+0.111", "", "", AppCatalog.TypeNumber, 3)
+                },
+                GeometryPrimitive.Target.Empty,
+                "");
+            Assert.Equal("1.2", pair["A"]);
+            Assert.Equal("1.311", pair["B"]);
+            Assert.Equal("12.3 FT", NumberField.Present("12.3 FT", "1.23456", 3));
+            Assert.False(PropertyRowCommands.AllowEdit(
+                PropertySurface.Instance,
+                new PropertyCommandRow { Name = "Qty", Selected = true }));
+            Assert.True(PropertyRowCommands.AllowEdit(
+                PropertySurface.Developer,
+                new PropertyCommandRow { Name = "Qty", Selected = true }));
+            Assert.True(PropertyRowCommands.AllowEdit(
+                PropertySurface.CustomTool,
+                new PropertyCommandRow { Name = "Qty", Selected = true }));
+
+            var aged = Path.Combine(root, "aged", "project.sqlite");
+            Directory.CreateDirectory(Path.GetDirectoryName(aged)!);
+            CreateAgedBag(aged);
+            Assert.Equal(0, new GeometryStore(aged).ReadInstanceProperty("aged", "Qty")!.DecimalPlaces);
+            Assert.Equal(0L, AgedPlaces(aged));
+        }
+        finally
+        {
+            SqliteConnection.ClearAllPools();
+            if (Directory.Exists(root))
+                Directory.Delete(root, true);
+        }
     }
 
     [Fact]
@@ -395,6 +498,7 @@ public static class PropertyInvariantChecker
             var formula = FormulaForBag(pair.Key, pair.Value.Formula, name, color, description);
             AssertCopiedColumns(pair.Value, actual[pair.Key], formula);
             Assert.Equal("", actual[pair.Key].Type);
+            Assert.Equal(pair.Value.DecimalPlaces, actual[pair.Key].DecimalPlaces);
         }
 
         foreach (var primitive in Primitives)
@@ -459,6 +563,7 @@ public static class PropertyInvariantChecker
                 : pair.Value.Formula;
             AssertCopiedColumns(pair.Value, actual[pair.Key], formula);
             Assert.Equal("", actual[pair.Key].Type);
+            Assert.Equal(pair.Value.DecimalPlaces, actual[pair.Key].DecimalPlaces);
         }
 
         foreach (var primitive in Primitives)
@@ -744,6 +849,61 @@ public static class PropertyInvariantChecker
             names.Add(reader.GetString(0));
 
         return names;
+    }
+
+    private static string Show(string name, string? formula, int places)
+    {
+        return ShowKind(name, formula, places, AppCatalog.TypeNumber);
+    }
+
+    private static string ShowText(string name, string? formula, int places)
+    {
+        return ShowKind(name, formula, places, AppCatalog.TypeText);
+    }
+
+    private static string ShowKind(string name, string? formula, int places, string type)
+    {
+        IReadOnlyList<(string? Name, string? Formula, string? InputUnits, string? OutputUnits, string? Type, int DecimalPlaces)> rows =
+            new (string?, string?, string?, string?, string?, int)[]
+            {
+                (name, formula, "", "", type, places)
+            };
+        var results = FormulaMath.Results(rows, GeometryPrimitive.Target.Empty, "");
+        return results[name];
+    }
+
+    private static void CreateAgedBag(string jobPath)
+    {
+        using var connection = OpenFile(jobPath);
+        using var command = connection.CreateCommand();
+        command.CommandText =
+            """
+            CREATE TABLE GeometryBag (
+                InstanceId TEXT NOT NULL,
+                Name TEXT NOT NULL,
+                Formula TEXT NOT NULL,
+                InputUnits TEXT NOT NULL DEFAULT '',
+                Units TEXT NOT NULL,
+                Locked INTEGER NOT NULL,
+                Input INTEGER NOT NULL,
+                AdvancedGroup TEXT NOT NULL DEFAULT '',
+                Result TEXT NOT NULL DEFAULT '',
+                OrderIndex INTEGER NOT NULL DEFAULT 0,
+                PRIMARY KEY (InstanceId, Name)
+            );
+            INSERT INTO GeometryBag (
+                InstanceId, Name, Formula, InputUnits, Units, Locked, Input, AdvancedGroup, Result, OrderIndex)
+            VALUES ('aged', 'Qty', '1.23456', '', '', 0, 0, '', '', 0);
+            """;
+        command.ExecuteNonQuery();
+    }
+
+    private static long AgedPlaces(string jobPath)
+    {
+        using var connection = OpenRead(jobPath);
+        using var command = connection.CreateCommand();
+        command.CommandText = "SELECT DecimalPlaces FROM GeometryBag WHERE InstanceId = 'aged' AND Name = 'Qty'";
+        return (long)command.ExecuteScalar()!;
     }
 
     private static SqliteConnection OpenFile(string path)

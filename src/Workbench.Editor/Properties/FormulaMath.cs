@@ -8,7 +8,7 @@ namespace Workbench.Editor;
 internal static class FormulaMath
 {
     internal static Dictionary<string, string> Results(
-        IReadOnlyList<(string? Name, string? Formula, string? InputUnits, string? OutputUnits, string? Type)> rows,
+        IReadOnlyList<(string? Name, string? Formula, string? InputUnits, string? OutputUnits, string? Type, int DecimalPlaces)> rows,
         GeometryPrimitive.Target target,
         string? jobFolder)
     {
@@ -36,9 +36,38 @@ internal static class FormulaMath
         return results;
     }
 
-    private static string Format(double value)
+    internal static string Format(double value, int places)
     {
-        return value.ToString("0.########", CultureInfo.InvariantCulture);
+        if (!double.IsFinite(value))
+            return "";
+
+        places = Clamp(places);
+        var rounded = Math.Round(value, places, MidpointRounding.AwayFromZero);
+        return rounded.ToString("F" + places.ToString(CultureInfo.InvariantCulture), CultureInfo.InvariantCulture);
+    }
+
+    internal static int DisplayPlaces(string? formula, int decimalPlaces)
+    {
+        var places = Clamp(decimalPlaces);
+        if (string.IsNullOrEmpty(formula))
+            return places;
+
+        var reader = new Reader(formula, _ => 0);
+        if (!reader.TryParse(out _, out var used) || used is null)
+            return places;
+
+        return Clamp(used.Value);
+    }
+
+    private static int Clamp(int places)
+    {
+        if (places < 0)
+            return 0;
+
+        if (places > 15)
+            return 15;
+
+        return places;
     }
 
     private static bool IsText(string? type)
@@ -57,7 +86,7 @@ internal static class FormulaMath
 
     private sealed class Run
     {
-        private readonly IReadOnlyList<(string? Name, string? Formula, string? InputUnits, string? OutputUnits, string? Type)> _rows;
+        private readonly IReadOnlyList<(string? Name, string? Formula, string? InputUnits, string? OutputUnits, string? Type, int DecimalPlaces)> _rows;
 
         private readonly Dictionary<string, int> _byLabel;
 
@@ -74,7 +103,7 @@ internal static class FormulaMath
         private readonly List<string> _stack = new();
 
         internal Run(
-            IReadOnlyList<(string? Name, string? Formula, string? InputUnits, string? OutputUnits, string? Type)> rows,
+            IReadOnlyList<(string? Name, string? Formula, string? InputUnits, string? OutputUnits, string? Type, int DecimalPlaces)> rows,
             Dictionary<string, int> byLabel,
             GeometryPrimitive.Target target,
             bool scaleUsable)
@@ -122,7 +151,7 @@ internal static class FormulaMath
             {
                 var row = _rows[primitive];
                 var amount = _amounts.For(label);
-                return Number(amount, row.InputUnits, row.OutputUnits);
+                return Number(amount, row.InputUnits, row.OutputUnits, row.DecimalPlaces);
             }
 
             if (!_byLabel.TryGetValue(label, out var index))
@@ -131,7 +160,7 @@ internal static class FormulaMath
                     return Blank();
 
                 var amount = GeometryPrimitive.Value(_target, label);
-                return Number(amount, "", "");
+                return Number(amount, "", "", 0);
             }
 
             var item = _rows[index];
@@ -142,20 +171,20 @@ internal static class FormulaMath
             if (IsText(item.Type))
                 return new Slot { Result = Join(formula) };
 
-            if (!TryNumber(formula, out var raw))
+            if (!TryNumber(formula, out var raw, out var places))
                 return Blank();
 
-            return Number(raw, item.InputUnits, item.OutputUnits);
+            return Number(raw, item.InputUnits, item.OutputUnits, places ?? item.DecimalPlaces);
         }
 
-        private Slot Number(double raw, string? inputUnits, string? outputUnits)
+        private Slot Number(double raw, string? inputUnits, string? outputUnits, int places)
         {
             var shown = UnitConvert.Apply(raw, inputUnits, outputUnits, _scaleUsable);
             return new Slot
             {
                 HasNumber = true,
                 Raw = raw,
-                Result = Format(shown)
+                Result = Format(shown, places)
             };
         }
 
@@ -205,12 +234,13 @@ internal static class FormulaMath
             return slot.Raw;
         }
 
-        private bool TryNumber(string formula, out double value)
+        private bool TryNumber(string formula, out double value, out int? places)
         {
             var reader = new Reader(formula, LookupNumber);
-            if (!reader.TryParse(out value))
+            if (!reader.TryParse(out value, out places))
             {
                 value = 0;
+                places = null;
                 return false;
             }
 
@@ -237,19 +267,26 @@ internal static class FormulaMath
 
         private int _index;
 
+        private int? _places;
+
         internal Reader(string text, Func<string, double?> lookup)
         {
             _text = text;
             _lookup = lookup;
         }
 
-        internal bool TryParse(out double value)
+        internal bool TryParse(out double value, out int? places)
         {
+            places = null;
             if (!TrySum(out value))
                 return false;
 
             Skip();
-            return _index >= _text.Length;
+            if (_index < _text.Length)
+                return false;
+
+            places = _places;
+            return true;
         }
 
         private bool TrySum(out double value)
@@ -336,6 +373,9 @@ internal static class FormulaMath
                 return true;
             }
 
+            if (StartsWithWord("Round"))
+                return TryRound(out value);
+
             if (IsNumberStart(Peek()))
                 return TryNumber(out value);
 
@@ -343,6 +383,78 @@ internal static class FormulaMath
                 return TryLabel(out value);
 
             return false;
+        }
+
+        private bool TryRound(out double value)
+        {
+            value = 0;
+            var mark = _index;
+            _index += "Round".Length;
+            Skip();
+            if (Peek() != '(')
+            {
+                _index = mark;
+                return false;
+            }
+
+            var outermost = _places is null;
+            _index++;
+            if (!TrySum(out value))
+                return false;
+
+            Skip();
+            var places = 0;
+            if (Peek() == ',')
+            {
+                _index++;
+                Skip();
+                if (!TryInteger(out places) || places > 15)
+                    return false;
+            }
+
+            Skip();
+            if (Peek() != ')')
+                return false;
+
+            _index++;
+            value = Math.Round(value, places, MidpointRounding.AwayFromZero);
+            if (outermost)
+                _places = places;
+
+            return true;
+        }
+
+        private bool TryInteger(out int value)
+        {
+            value = 0;
+            if (!char.IsDigit(Peek()))
+                return false;
+
+            var start = _index;
+            while (char.IsDigit(Peek()))
+                _index++;
+
+            return int.TryParse(
+                _text[start.._index],
+                NumberStyles.Integer,
+                CultureInfo.InvariantCulture,
+                out value);
+        }
+
+        private bool StartsWithWord(string word)
+        {
+            Skip();
+            if (_index + word.Length > _text.Length)
+                return false;
+
+            if (!string.Equals(_text.Substring(_index, word.Length), word, StringComparison.OrdinalIgnoreCase))
+                return false;
+
+            var after = _index + word.Length;
+            if (after < _text.Length && (char.IsLetterOrDigit(_text[after]) || _text[after] == '_'))
+                return false;
+
+            return true;
         }
 
         private bool TryLabel(out double value)

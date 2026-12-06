@@ -66,7 +66,7 @@ internal static class PropertyResult
         GeometryPrimitive.Target target,
         string? jobFolder)
     {
-        var items = new List<(string? Name, string? Formula, string? InputUnits, string? OutputUnits, string? Type)>();
+        var items = new List<(string? Name, string? Formula, string? InputUnits, string? OutputUnits, string? Type, int DecimalPlaces)>();
         foreach (var row in rows)
         {
             if (row is null)
@@ -79,7 +79,7 @@ internal static class PropertyResult
                 && types.TryGetValue(label.Trim(), out var defined))
                 type = defined ?? "";
 
-            items.Add((label, row.Formula, row.InputUnits, row.Units, type));
+            items.Add((label, row.Formula, row.InputUnits, row.Units, type, row.DecimalPlaces));
         }
 
         var results = FormulaMath.Results(items, target, jobFolder);

@@ -51,7 +51,7 @@ public class PropertyGrid : SfDataGrid
     {
         var source = rows ?? (ItemsSource as IEnumerable);
         var list = new List<IComputedRow>();
-        var items = new List<(string? Name, string? Formula, string? InputUnits, string? OutputUnits, string? Type)>();
+        var items = new List<(string? Name, string? Formula, string? InputUnits, string? OutputUnits, string? Type, int DecimalPlaces)>();
         if (source is not null)
         {
             foreach (var entry in source)
@@ -60,7 +60,7 @@ public class PropertyGrid : SfDataGrid
                     continue;
 
                 list.Add(row);
-                items.Add((row.Name, row.Formula, row.InputUnits, row.OutputUnits, row.Type));
+                items.Add((row.Name, row.Formula, row.InputUnits, row.OutputUnits, row.Type, row.DecimalPlaces));
             }
         }
 
@@ -794,6 +794,8 @@ internal interface IComputedRow
     string OutputUnits { get; }
 
     string Type { get; }
+
+    int DecimalPlaces { get; }
 
     string Result { get; set; }
 }

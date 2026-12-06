@@ -89,9 +89,9 @@ public partial class PropertiesDialog : Window
 
     internal void Recompute()
     {
-        var items = new List<(string? Name, string? Formula, string? InputUnits, string? OutputUnits, string? Type)>();
+        var items = new List<(string? Name, string? Formula, string? InputUnits, string? OutputUnits, string? Type, int DecimalPlaces)>();
         foreach (var row in Rows)
-            items.Add((row.Name, row.Formula, row.InputUnits, row.OutputUnits, row.Type));
+            items.Add((row.Name, row.Formula, row.InputUnits, row.OutputUnits, row.Type, row.DecimalPlaces));
 
         var results = FormulaMath.Results(items, Target, _folder);
         foreach (var row in Rows)

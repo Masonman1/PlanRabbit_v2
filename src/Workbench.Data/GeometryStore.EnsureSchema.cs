@@ -28,6 +28,7 @@ public partial class GeometryStore
                 AdvancedGroup TEXT NOT NULL DEFAULT '',
                 Result TEXT NOT NULL DEFAULT '',
                 OrderIndex INTEGER NOT NULL DEFAULT 0,
+                DecimalPlaces INTEGER NOT NULL DEFAULT 0,
                 PRIMARY KEY (InstanceId, Name),
                 FOREIGN KEY (InstanceId) REFERENCES GeometryInstance(Id) ON DELETE CASCADE
             )
@@ -68,6 +69,7 @@ public partial class GeometryStore
 
         JobSqlite.RequireColumns(connection, null, "GeometryInstance", "Id", "ToolId", "Type");
         PropertyNameColumn.UseName(connection, null, "GeometryBag");
+        EnsureBagDecimalPlaces(connection, null);
         JobSqlite.RequireColumns(
             connection,
             null,
@@ -81,10 +83,29 @@ public partial class GeometryStore
             "Input",
             "AdvancedGroup",
             "Result",
-            "OrderIndex");
+            "OrderIndex",
+            "DecimalPlaces");
         JobSqlite.RequireColumns(connection, null, "GeometrySection", "Id", "InstanceId", "PageId", "Length", "Closed");
         JobSqlite.RequireForeignKeys(connection, null, "GeometrySection", "Page.Id");
         JobSqlite.RequireColumns(connection, null, "GeometryPoint", "SectionId", "Ordinal", "X", "Y");
         JobSqlite.RequireColumns(connection, null, "GeometryEdgeFlag", "SectionId", "Ordinal", "Flag");
+    }
+
+    internal static void EnsureBagDecimalPlaces(SqliteConnection connection, SqliteTransaction? transaction)
+    {
+        if (!JobSqlite.TableExists(connection, transaction, "GeometryBag"))
+            return;
+
+        var present = connection.ExecuteScalar<long>(
+            "SELECT COUNT(*) FROM pragma_table_info('GeometryBag') WHERE name = 'DecimalPlaces'",
+            null,
+            transaction);
+        if (present != 0)
+            return;
+
+        connection.Execute(
+            "ALTER TABLE GeometryBag ADD COLUMN DecimalPlaces INTEGER NOT NULL DEFAULT 0",
+            null,
+            transaction);
     }
 }

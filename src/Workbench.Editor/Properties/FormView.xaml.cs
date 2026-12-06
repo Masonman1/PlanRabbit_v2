@@ -167,7 +167,7 @@ public partial class FormView : UserControl
             return editor;
         }
 
-        editor = FormFields.Create(key, Display(key.Key));
+        editor = FormFields.Create(key, Shown(key.Key, Display(key.Key)));
         if (editor is TextBox box)
         {
             if (ReadOnly(key.Key))
@@ -252,6 +252,30 @@ public partial class FormView : UserControl
         ShowValue(label, Find(label)?.Result ?? "");
     }
 
+    private string Shown(string label, string? value)
+    {
+        var text = value ?? "";
+        if (string.Equals(_editing, label, StringComparison.Ordinal))
+            return text;
+
+        var row = Find(label);
+        if (!NumberRow(row))
+            return text;
+
+        return NumberField.Present(text, row?.Formula, row?.DecimalPlaces ?? 0);
+    }
+
+    private bool NumberRow(AdvancedTree.AdvancedRow? row)
+    {
+        if (row is null)
+            return false;
+
+        if (NumberField.Matches(row.ValueType) || NumberField.Matches(row.Type))
+            return true;
+
+        return NumberField.Matches(TypeOf(row.Name ?? "", ""));
+    }
+
     private string Display(string label)
     {
         if (string.Equals(label, AppCatalog.ScaffoldTakeoff, StringComparison.Ordinal))
@@ -311,8 +335,12 @@ public partial class FormView : UserControl
         {
             if (editor is CheckBox box)
                 box.IsChecked = string.Equals(value, "1", StringComparison.Ordinal);
-            else if (editor is TextBox text && !string.Equals(text.Text, value ?? "", StringComparison.Ordinal))
-                text.Text = value ?? "";
+            else if (editor is TextBox text)
+            {
+                var shown = Shown(label, value);
+                if (!string.Equals(text.Text, shown, StringComparison.Ordinal))
+                    text.Text = shown;
+            }
         }
         finally
         {

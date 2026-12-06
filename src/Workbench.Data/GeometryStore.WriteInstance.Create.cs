@@ -81,9 +81,9 @@ public partial class GeometryStore
             connection.Execute(
                 """
                 INSERT INTO GeometryBag (
-                    InstanceId, Name, Formula, InputUnits, Units, Locked, Input, AdvancedGroup, Result, OrderIndex)
+                    InstanceId, Name, Formula, InputUnits, Units, Locked, Input, AdvancedGroup, Result, OrderIndex, DecimalPlaces)
                 VALUES (
-                    @InstanceId, @Name, @Formula, @InputUnits, @Units, @Locked, @Input, @AdvancedGroup, '', @OrderIndex)
+                    @InstanceId, @Name, @Formula, @InputUnits, @Units, @Locked, @Input, @AdvancedGroup, '', @OrderIndex, @DecimalPlaces)
                 """,
                 new
                 {
@@ -95,7 +95,8 @@ public partial class GeometryStore
                     Locked = row.Locked ? 1 : 0,
                     Input = row.Input,
                     AdvancedGroup = row.AdvancedGroup ?? "",
-                    OrderIndex = row.OrderIndex
+                    OrderIndex = row.OrderIndex,
+                    DecimalPlaces = row.DecimalPlaces
                 },
                 transaction);
         }

@@ -24,6 +24,7 @@ public partial class GeometryStore
             return records;
 
         PropertyNameColumn.UseName(connection, null, "GeometryBag");
+        EnsureBagDecimalPlaces(connection, null);
         var rows = connection.Query<BagStored>(
             """
             SELECT Name,
@@ -33,7 +34,8 @@ public partial class GeometryStore
                    Locked,
                    Input,
                    AdvancedGroup,
-                   OrderIndex
+                   OrderIndex,
+                   DecimalPlaces
             FROM GeometryBag
             WHERE InstanceId = @InstanceId
             ORDER BY OrderIndex, Name
@@ -116,6 +118,7 @@ public partial class GeometryStore
             return null;
 
         PropertyNameColumn.UseName(connection, null, "GeometryBag");
+        EnsureBagDecimalPlaces(connection, null);
         var row = connection.QuerySingleOrDefault<BagStored>(
             """
             SELECT Name,
@@ -125,7 +128,8 @@ public partial class GeometryStore
                    Locked,
                    Input,
                    AdvancedGroup,
-                   OrderIndex
+                   OrderIndex,
+                   DecimalPlaces
             FROM GeometryBag
             WHERE InstanceId = @InstanceId AND Name = @Name
             """,
@@ -191,7 +195,8 @@ public partial class GeometryStore
             Locked = row.Locked != 0,
             Input = PropertyRecord.Clamp(row.Input),
             AdvancedGroup = row.AdvancedGroup ?? "",
-            OrderIndex = PropertyRecord.Clamp(row.OrderIndex)
+            OrderIndex = PropertyRecord.Clamp(row.OrderIndex),
+            DecimalPlaces = PropertyRecord.Clamp(row.DecimalPlaces)
         };
     }
 
@@ -212,5 +217,7 @@ public partial class GeometryStore
         public string? AdvancedGroup { get; set; }
 
         public long OrderIndex { get; set; }
+
+        public long DecimalPlaces { get; set; }
     }
 }
