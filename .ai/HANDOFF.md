@@ -1,7 +1,7 @@
-Success: Type on the property definition selects the control. One owner maps Type to the control. Both the form and the Advanced grid use that owner. Type is copied once to the instance and is read-only there.
-Files: .ai/HANDOFF.md, .ai/STATUS.md, SCHEMA.md, files.json, src/Workbench.Data.Tests/PropertyInvariantChecker.cs, src/Workbench.Data/AppCatalog.PropertyColumns.cs, src/Workbench.Data/GeometryStore.EnsureSchema.cs, src/Workbench.Data/GeometryStore.WriteInstance.Bag.cs, src/Workbench.Data/GeometryStore.WriteInstance.Create.cs, src/Workbench.Editor/Properties/AdvancedTree.xaml, src/Workbench.Editor/Properties/AdvancedTree.xaml.cs, src/Workbench.Editor/Properties/FormBuilderView.xaml.cs, src/Workbench.Editor/Properties/FormFields.Bool.cs, src/Workbench.Editor/Properties/FormFields.Color.cs, src/Workbench.Editor/Properties/FormFields.Factory.cs, src/Workbench.Editor/Properties/FormFields.Line.cs, src/Workbench.Editor/Properties/FormFields.Memo.cs, src/Workbench.Editor/Properties/FormFields.Number.cs, src/Workbench.Editor/Properties/FormView.xaml.cs, src/Workbench.Editor/Properties/FormulaMath.cs, src/Workbench.Editor/Properties/PropertiesDialog.xaml.cs, src/Workbench.Editor/Properties/PropertyGrid.cs, src/Workbench.Editor/Properties/PropertyResult.cs, src/Workbench.Editor/Properties/PropertyTypeHost.cs
+Success: Creating a property succeeds when DecimalPlaces is left blank. Blank is stored as 0. An entered number is stored as entered. Existing edit behavior is unchanged.
+Files: .ai/HANDOFF.md, .ai/STATUS.md, files.json, src/Workbench.Editor/Properties/EditPropertyDialog.cs
 Deviation: none
 Notes for next session:
-- FormFields.Create is the only Type-to-control map. Stored spellings are Text, Number, CheckBox, Color, and Memo. PropertyKey.ValueType does not pick the control.
-- GeometryBag.Type is copied once from the source row. An instance save does not write it. Edit Property stays closed on an instance.
-- CheckBox, Color, and Memo join like Text. Number still uses math. Slider, Combobox, and Messagebox are not types.
+- EditPropertyDialog.AcceptClick is the only DecimalPlaces parse. A blank create stores 0. Edit requires a valid integer.
+- Developer New and Advanced New both store the integer that dialog returns.
+- DecimalPlaces is INTEGER NOT NULL DEFAULT 0.

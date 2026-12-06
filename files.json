@@ -1,8 +1,8 @@
 {
   "summary": {
-    "generated": "2026-12-06T21:15:44Z",
+    "generated": "2026-12-06T21:27:53Z",
     "totalFiles": 338,
-    "totalLines": 45068,
+    "totalLines": 45072,
     "concernsOver1": [],
     "largeFiles": [
       "src/Workbench.Data.Tests/PropertyInvariantChecker.cs (967)",
@@ -2250,8 +2250,8 @@
     },
     {
       "path": "src/Workbench.Editor/Properties/EditPropertyDialog.cs",
-      "lines": 259,
-      "size": 7484,
+      "lines": 263,
+      "size": 7622,
       "owns": "Edit property dialog",
       "job": "",
       "concerns": 1,

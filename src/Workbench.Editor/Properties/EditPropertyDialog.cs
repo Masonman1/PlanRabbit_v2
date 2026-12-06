@@ -226,8 +226,12 @@ public sealed class EditPropertyDialog : Window
             }
         }
 
+        var placesText = _decimalPlaces.Text ?? "";
+        if (_creating && string.IsNullOrWhiteSpace(placesText))
+            placesText = "0";
+
         if (!AppCatalog.AcceptsType(type)
-            || !int.TryParse(_decimalPlaces.Text, NumberStyles.Integer, CultureInfo.InvariantCulture, out var places))
+            || !int.TryParse(placesText, NumberStyles.Integer, CultureInfo.InvariantCulture, out var places))
         {
             _refusal.Text = "The value was not saved.";
             return;
