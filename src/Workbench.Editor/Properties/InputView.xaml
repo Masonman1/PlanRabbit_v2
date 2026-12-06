@@ -16,7 +16,7 @@
             <syncfusion:GridTextColumn HeaderText="Name"
                                        MappingName="Name" />
             <syncfusion:GridTextColumn HeaderText="Value"
-                                       MappingName="Formula" />
+                                       MappingName="Result" />
             <syncfusion:GridTextColumn HeaderText="Units"
                                        MappingName="OutputUnits" />
         </local:PropertyGrid.Columns>

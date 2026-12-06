@@ -28,8 +28,7 @@ public static class LinearToolList
 
         if (custom.Count > 1)
         {
-            var catalog = new AppCatalog();
-            custom.Sort((left, right) => CompareName(catalog, left, right));
+            custom.Sort(CompareName);
         }
 
         def ??= DefaultTool();
@@ -94,11 +93,11 @@ public static class LinearToolList
         };
     }
 
-    private static int CompareName(AppCatalog catalog, ToolTemplate left, ToolTemplate right)
+    private static int CompareName(ToolTemplate left, ToolTemplate right)
     {
         var name = string.Compare(
-            catalog.ReadItemName(left.Id),
-            catalog.ReadItemName(right.Id),
+            PropertyResult.ItemName(left.Id),
+            PropertyResult.ItemName(right.Id),
             StringComparison.OrdinalIgnoreCase);
         if (name != 0)
             return name;

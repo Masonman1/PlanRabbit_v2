@@ -1,18 +1,18 @@
 {
   "summary": {
-    "generated": "2026-12-05T22:30:29Z",
-    "totalFiles": 334,
-    "totalLines": 44663,
+    "generated": "2026-12-06T00:05:54Z",
+    "totalFiles": 335,
+    "totalLines": 44283,
     "concernsOver1": [],
     "largeFiles": [
-      "src/Workbench.Editor/Properties/FormulaMath.cs (969)",
-      "src/Workbench.Editor/Properties/PropertyGrid.cs (797)",
+      "src/Workbench.Editor/Properties/PropertyGrid.cs (799)",
       "src/Workbench.Editor/Properties/FormFields.Chrome.cs (790)",
       "src/Workbench.Data.Tests/PropertyInvariantChecker.cs (772)",
-      "src/Workbench.Editor/Tree/SlotTreeView.Drag.cs (742)"
+      "src/Workbench.Editor/Tree/SlotTreeView.Drag.cs (742)",
+      "src/Workbench.Data/Ingest.WriteParallel.cs (729)"
     ],
     "partialGroups": {
-      "": 127,
+      "": 128,
       "AppCatalog": 15,
       "GeometryStore": 12,
       "Ingest": 14,
@@ -1396,7 +1396,7 @@
     {
       "path": "src/Workbench.Editor/MainWindow.PageTree.Instance.Face.cs",
       "lines": 363,
-      "size": 11933,
+      "size": 11916,
       "owns": "Instance face",
       "job": "",
       "concerns": 1,
@@ -1647,8 +1647,8 @@
     },
     {
       "path": "src/Workbench.Editor/MainWindow.Templates.Tree.cs",
-      "lines": 96,
-      "size": 2909,
+      "lines": 95,
+      "size": 2871,
       "owns": "Tree fill",
       "job": "",
       "concerns": 1,
@@ -1710,8 +1710,8 @@
     },
     {
       "path": "src/Workbench.Editor/Page/Legend.cs",
-      "lines": 294,
-      "size": 8089,
+      "lines": 290,
+      "size": 7953,
       "owns": "On-sheet legend",
       "job": "Legend lists linear rows on the page; drag saves box on the page; font clamped; not burned",
       "concerns": 1,
@@ -2340,8 +2340,8 @@
     },
     {
       "path": "src/Workbench.Editor/Properties/FormView.xaml.cs",
-      "lines": 328,
-      "size": 9328,
+      "lines": 341,
+      "size": 9566,
       "owns": "Form view",
       "job": "",
       "concerns": 1,
@@ -2349,8 +2349,8 @@
     },
     {
       "path": "src/Workbench.Editor/Properties/FormulaMath.cs",
-      "lines": 969,
-      "size": 26252,
+      "lines": 423,
+      "size": 11926,
       "owns": "Formula evaluator",
       "job": "",
       "concerns": 1,
@@ -2359,7 +2359,7 @@
     {
       "path": "src/Workbench.Editor/Properties/InputView.xaml",
       "lines": 24,
-      "size": 1280,
+      "size": 1279,
       "owns": "Input view",
       "job": "",
       "concerns": 1,
@@ -2367,8 +2367,8 @@
     },
     {
       "path": "src/Workbench.Editor/Properties/InputView.xaml.cs",
-      "lines": 141,
-      "size": 4509,
+      "lines": 174,
+      "size": 5482,
       "owns": "Input view",
       "job": "",
       "concerns": 1,
@@ -2385,8 +2385,8 @@
     },
     {
       "path": "src/Workbench.Editor/Properties/PropertiesDialog.xaml.cs",
-      "lines": 586,
-      "size": 17756,
+      "lines": 614,
+      "size": 18559,
       "owns": "Properties dialog",
       "job": "",
       "concerns": 1,
@@ -2403,9 +2403,18 @@
     },
     {
       "path": "src/Workbench.Editor/Properties/PropertyGrid.cs",
-      "lines": 797,
-      "size": 22988,
+      "lines": 799,
+      "size": 23040,
       "owns": "Property grid",
+      "job": "",
+      "concerns": 1,
+      "partial": ""
+    },
+    {
+      "path": "src/Workbench.Editor/Properties/PropertyResult.cs",
+      "lines": 96,
+      "size": 2877,
+      "owns": "Displayed Name Result",
       "job": "",
       "concerns": 1,
       "partial": ""
@@ -2422,7 +2431,7 @@
     {
       "path": "src/Workbench.Editor/Properties/UnitConvert.cs",
       "lines": 119,
-      "size": 3153,
+      "size": 3272,
       "owns": "Result unit conversion",
       "job": "",
       "concerns": 1,
@@ -2898,8 +2907,8 @@
     },
     {
       "path": "src/Workbench.Editor/Tool/LinearToolList.cs",
-      "lines": 108,
-      "size": 2884,
+      "lines": 107,
+      "size": 2786,
       "owns": "Linear tool list",
       "job": "",
       "concerns": 1,

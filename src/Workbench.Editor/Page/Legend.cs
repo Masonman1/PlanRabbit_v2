@@ -2,7 +2,6 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
-using Workbench.Data;
 
 namespace Workbench.Editor;
 
@@ -102,7 +101,6 @@ public partial class SheetView
         if (instances is null)
             return rows;
 
-        var store = JobGeometryStore(_folder);
         foreach (var instance in instances)
         {
             if (!IsLinear(instance))
@@ -122,9 +120,7 @@ public partial class SheetView
             if (!onPage)
                 continue;
 
-            var name = store is null
-                ? ""
-                : store.ReadBagValue(instance.Id, AppCatalog.ScaffoldName);
+            var name = PropertyResult.InstanceName(_folder, instance);
             rows.Add(new LegendRow(RowName(name), length));
         }
 

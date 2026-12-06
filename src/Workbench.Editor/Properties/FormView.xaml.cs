@@ -1,5 +1,4 @@
 using System.Collections.ObjectModel;
-using System.Globalization;
 using System.Windows;
 using System.Windows.Controls;
 using Workbench.Data;
@@ -15,8 +14,6 @@ public partial class FormView : UserControl
 
     private ObservableCollection<AdvancedTree.AdvancedRow>? _rows;
 
-    private GeometryPrimitive.Target _target = GeometryPrimitive.Target.Empty;
-
     private FormBagKind _kind;
 
     private string _quantity = "0";
@@ -27,6 +24,8 @@ public partial class FormView : UserControl
 
     private string _toolId = "";
 
+    private string _editing = "";
+
     private bool _applying;
 
     public FormView()
@@ -36,7 +35,6 @@ public partial class FormView : UserControl
 
     internal void Show(
         ObservableCollection<AdvancedTree.AdvancedRow> rows,
-        GeometryPrimitive.Target target,
         FormBagKind kind,
         string quantity,
         IReadOnlyList<PropertyKey> keys,
@@ -45,7 +43,6 @@ public partial class FormView : UserControl
         string toolId)
     {
         _rows = rows;
-        _target = target;
         _kind = kind;
         _quantity = string.IsNullOrEmpty(quantity) ? "0" : quantity;
         _keys = keys ?? Array.Empty<PropertyKey>();
@@ -177,9 +174,8 @@ public partial class FormView : UserControl
                 box.IsReadOnly = true;
             else
             {
+                box.GotFocus += EditorFocus;
                 box.LostFocus += EditorChanged;
-                if (ColorField.Matches(key.ValueType))
-                    box.TextChanged += EditorChanged;
             }
         }
         else if (editor is CheckBox check)
@@ -193,6 +189,22 @@ public partial class FormView : UserControl
         Fields.Children.Add(editor);
         _editors[key.Key] = editor;
         return editor;
+    }
+
+    private void EditorFocus(object sender, RoutedEventArgs e)
+    {
+        if (_applying || sender is not Control editor)
+            return;
+
+        foreach (var pair in _editors)
+        {
+            if (!ReferenceEquals(pair.Value, editor))
+                continue;
+
+            _editing = pair.Key;
+            ShowValue(pair.Key, Find(pair.Key)?.Formula ?? "");
+            return;
+        }
     }
 
     private void EditorChanged(object sender, RoutedEventArgs e)
@@ -212,6 +224,7 @@ public partial class FormView : UserControl
 
     private void Store(string label, string text)
     {
+        _editing = "";
         if (ReadOnly(label))
         {
             ShowValue(label, Display(label));
@@ -236,7 +249,7 @@ public partial class FormView : UserControl
         if (Window.GetWindow(this) is PropertiesDialog dialog)
             dialog.Recompute();
 
-        ShowValue(label, text);
+        ShowValue(label, Find(label)?.Result ?? "");
     }
 
     private string Display(string label)
@@ -244,10 +257,10 @@ public partial class FormView : UserControl
         if (string.Equals(label, AppCatalog.ScaffoldTakeoff, StringComparison.Ordinal))
             return _quantity;
 
-        if (GeometryPrimitive.Is(label))
-            return GeometryPrimitive.Value(_target, label).ToString(CultureInfo.InvariantCulture);
+        if (string.Equals(_editing, label, StringComparison.Ordinal))
+            return Find(label)?.Formula ?? "";
 
-        return Find(label)?.Formula ?? "";
+        return Find(label)?.Result ?? "";
     }
 
     private AdvancedTree.AdvancedRow? Find(string label)

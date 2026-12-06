@@ -89,9 +89,9 @@ public partial class PropertiesDialog : Window
 
     internal void Recompute()
     {
-        var items = new List<(string? Name, string? Formula, string? InputUnits, string? OutputUnits)>();
+        var items = new List<(string? Name, string? Formula, string? InputUnits, string? OutputUnits, string? Type)>();
         foreach (var row in Rows)
-            items.Add((row.Name, row.Formula, row.InputUnits, row.OutputUnits));
+            items.Add((row.Name, row.Formula, row.InputUnits, row.OutputUnits, row.Type));
 
         var results = FormulaMath.Results(items, Target, _folder);
         foreach (var row in Rows)
@@ -181,7 +181,6 @@ public partial class PropertiesDialog : Window
         _builder.Visibility = Visibility.Collapsed;
         _form.Show(
             Rows,
-            Target,
             _kind,
             _quantity,
             _keys,
@@ -275,6 +274,7 @@ public partial class PropertiesDialog : Window
             foreach (var row in Rows)
                 row.PropertyChanged += FormChecked;
 
+            ApplyDefinitionTypes();
             Target = TargetFor();
             Recompute();
             _ready = true;
@@ -426,6 +426,34 @@ public partial class PropertiesDialog : Window
         }
 
         return drafts;
+    }
+
+    private void ApplyDefinitionTypes()
+    {
+        if (_kind is not (FormBagKind.NewInstance or FormBagKind.ExistingInstance))
+            return;
+
+        IReadOnlyDictionary<string, string> types;
+        try
+        {
+            types = PropertyResult.DefinitionTypes(_toolId);
+        }
+        catch (Exception error) when (Fault(error))
+        {
+            return;
+        }
+
+        foreach (var row in Rows)
+        {
+            if (!string.IsNullOrEmpty(row.Type))
+                continue;
+
+            var name = (row.Name ?? "").Trim();
+            if (name.Length == 0 || !types.TryGetValue(name, out var type) || string.IsNullOrEmpty(type))
+                continue;
+
+            row.Type = type;
+        }
     }
 
     private string Formula(string label)

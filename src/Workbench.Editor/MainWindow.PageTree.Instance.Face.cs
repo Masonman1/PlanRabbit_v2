@@ -47,7 +47,7 @@ public partial class MainWindow
 
     internal static string InstanceFaceName(string folder, GeometryInstance instance)
     {
-        return InstanceBagValue(folder, instance.Id, AppCatalog.ScaffoldName);
+        return PropertyResult.InstanceName(folder, instance);
     }
 
     internal static string InstanceBagValue(string folder, string instanceId, string key)
