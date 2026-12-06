@@ -1,8 +1,8 @@
 {
   "summary": {
-    "generated": "2026-12-06T00:05:54Z",
-    "totalFiles": 335,
-    "totalLines": 44283,
+    "generated": "2026-12-06T05:54:38Z",
+    "totalFiles": 336,
+    "totalLines": 44434,
     "concernsOver1": [],
     "largeFiles": [
       "src/Workbench.Editor/Properties/PropertyGrid.cs (799)",
@@ -13,7 +13,7 @@
     ],
     "partialGroups": {
       "": 128,
-      "AppCatalog": 15,
+      "AppCatalog": 16,
       "GeometryStore": 12,
       "Ingest": 14,
       "JobStore": 10,
@@ -80,6 +80,15 @@
       "partial": "AppCatalog"
     },
     {
+      "path": "src/Workbench.Data/AppCatalog.FormulaSmoke.cs",
+      "lines": 150,
+      "size": 5234,
+      "owns": "Formula smoke tool",
+      "job": "",
+      "concerns": 1,
+      "partial": "AppCatalog"
+    },
+    {
       "path": "src/Workbench.Data/AppCatalog.ItemKind.cs",
       "lines": 21,
       "size": 465,
@@ -108,8 +117,8 @@
     },
     {
       "path": "src/Workbench.Data/AppCatalog.Open.cs",
-      "lines": 106,
-      "size": 3571,
+      "lines": 107,
+      "size": 3612,
       "owns": "Store",
       "job": "Default store is %LocalAppData%\\PlanRabbit\\Jobs; created on catalog open; cannot be removed",
       "concerns": 1,

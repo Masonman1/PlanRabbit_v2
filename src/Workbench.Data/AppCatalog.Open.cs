@@ -44,6 +44,7 @@ public partial class AppCatalog
         EnsureScaffoldingProperties(connection);
         EnsureLinearDefault(connection);
         EnsureProperty(connection);
+        EnsureFormulaSmoke(connection);
         return connection;
     }
 
