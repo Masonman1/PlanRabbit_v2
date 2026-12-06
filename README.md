@@ -5,6 +5,8 @@ Offline WPF construction takeoff workbench.
 ## Status
 Active development. Geometry-only path.
 
+Current: Properties dialog is the sole editor for tool and instance bags. Evaluate-on-read. Existing catalogs discarded (no migration).
+
 ## Architecture
 - Working page is a 200 DPI TIFF. Zoom is a transform of pixels already in memory.
 - SQLite is the source of truth. Property values are never cached in memory.
@@ -23,3 +25,5 @@ PlanRabbit is built with a strict three-role Grok process:
 - **Grok Bot** is used only for targeted scans that shape a feature discussion. After a scan is sent, Chat waits for the result before writing the next prompt.
 
 Source of truth is SCHEMA.md, then AGENTS.md. After each push, Grok Chat confirms origin HEAD and the four STATUS lines before the next prompt is written.
+
+Core contracts: [SCHEMA.md](SCHEMA.md) (data model) and [AGENTS.md](AGENTS.md) (plan rules).
