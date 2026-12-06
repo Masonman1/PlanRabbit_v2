@@ -583,6 +583,12 @@ public class PropertyGrid : SfDataGrid
         if (manager.CurrentCell is not { IsEditing: true } && !manager.BeginEdit())
             return;
 
+        if (PropertyTypeHost.TryWrite(this, text))
+        {
+            manager.EndEdit(true);
+            return;
+        }
+
         var renderer = manager.CurrentCell?.Renderer;
         if (renderer is null)
             return;

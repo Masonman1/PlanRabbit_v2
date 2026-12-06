@@ -1,6 +1,7 @@
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
+using Workbench.Data;
 
 namespace Workbench.Editor;
 
@@ -8,7 +9,7 @@ internal static class ColorField
 {
     internal static bool Matches(string? type)
     {
-        return string.Equals(type, "color", StringComparison.OrdinalIgnoreCase);
+        return string.Equals(type, AppCatalog.TypeColor, StringComparison.Ordinal);
     }
 
     internal static Control Create(string? value)

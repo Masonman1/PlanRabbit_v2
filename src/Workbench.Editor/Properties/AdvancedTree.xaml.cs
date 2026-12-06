@@ -257,7 +257,17 @@ public partial class AdvancedTree : UserControl
 
     private void CellValidating(object? sender, CurrentCellValidatingEventArgs e)
     {
-        AdvancedGrid.Session.Note(e.NewValue?.ToString() ?? "", e.Column?.MappingName ?? "");
+        var column = e.Column?.MappingName ?? "";
+        if (column == "Formula" && PropertyTypeHost.TryRead(AdvancedGrid, out var live))
+        {
+            AdvancedGrid.Session.Note(live, column);
+            return;
+        }
+
+        if (column == "Formula")
+            return;
+
+        AdvancedGrid.Session.Note(e.NewValue?.ToString() ?? "", column);
     }
 
     private void CellEnd(object sender, CurrentCellEndEditEventArgs e)
@@ -268,7 +278,11 @@ public partial class AdvancedTree : UserControl
         var row = session.Row as AdvancedRow
             ?? AdvancedGrid.GetRecordAtRowIndex(e.RowColumnIndex.RowIndex) as AdvancedRow;
         var column = session.Column;
-        var text = session.Typed ?? (row is null ? null : ValueOf(row, column));
+        string? text;
+        if (column == "Formula" && PropertyTypeHost.TryRead(AdvancedGrid, out var live))
+            text = live;
+        else
+            text = session.Typed ?? (row is null ? null : ValueOf(row, column));
         var origin = session.Origin;
         var open = session.Open;
         var rowIndex = e.RowColumnIndex.RowIndex;
@@ -528,7 +542,7 @@ public partial class AdvancedTree : UserControl
 
         public string ValueType { get; set; } = "";
 
-        public string Type { get; set; } = "";
+        private string _type = "";
 
         public int DecimalPlaces { get; set; }
 
@@ -601,6 +615,12 @@ public partial class AdvancedTree : UserControl
         {
             get => _group;
             set => Set(ref _group, value, nameof(Group));
+        }
+
+        public string Type
+        {
+            get => _type;
+            set => Set(ref _type, value, nameof(Type));
         }
 
         private void Set(ref string field, string value, string name)

@@ -75,13 +75,16 @@ public static class PropertyInvariantChecker
             Assert.NotEmpty(new AppCatalog(catalogPath).ReadDefaultProperties());
             var qty = new AppCatalog(catalogPath).ReadDefaultProperty("_Item", "Qty");
             Assert.NotNull(qty);
+            qty.Type = AppCatalog.TypeColor;
             qty.DecimalPlaces = 3;
+            Assert.Equal(1, new AppCatalog(catalogPath).WriteDefaultProperty(qty, "Type"));
             Assert.Equal(1, new AppCatalog(catalogPath).WriteDefaultProperty(qty, "DecimalPlaces"));
             var tool = new AppCatalog(catalogPath).CopyLinear(new Dictionary<string, string>
             {
                 [AppCatalog.ScaffoldName] = "Places Tool"
             });
             Assert.Equal(3, new AppCatalog(catalogPath).ReadToolBagRow(tool.Id, "Qty")!.DecimalPlaces);
+            Assert.Equal(AppCatalog.TypeColor, new AppCatalog(catalogPath).ReadToolBagRow(tool.Id, "Qty")!.Type);
 
             var store = new GeometryStore(jobPath);
             var instance = new GeometryInstance
@@ -92,9 +95,14 @@ public static class PropertyInvariantChecker
             };
             store.WriteInstance(instance, "Places", "#112233", store.ReadInstanceSeed(instance, new AppCatalog(catalogPath)));
             Assert.Equal(3, new GeometryStore(jobPath).ReadInstanceProperty("places-instance", "Qty")!.DecimalPlaces);
+            Assert.Equal(AppCatalog.TypeColor, new GeometryStore(jobPath).ReadInstanceProperty("places-instance", "Qty")!.Type);
 
+            qty.Type = AppCatalog.TypeMemo;
             qty.DecimalPlaces = 1;
+            Assert.Equal(1, new AppCatalog(catalogPath).WriteDefaultProperty(qty, "Type"));
             Assert.Equal(1, new AppCatalog(catalogPath).WriteDefaultProperty(qty, "DecimalPlaces"));
+            Assert.Equal(AppCatalog.TypeMemo, new AppCatalog(catalogPath).ReadDefaultProperty("_Item", "Qty")!.Type);
+            Assert.Equal(AppCatalog.TypeColor, new AppCatalog(catalogPath).ReadToolBagRow(tool.Id, "Qty")!.Type);
             Assert.Equal(1, new AppCatalog(catalogPath).ReadDefaultProperty("_Item", "Qty")!.DecimalPlaces);
             Assert.Equal(3, new AppCatalog(catalogPath).ReadToolBagRow(tool.Id, "Qty")!.DecimalPlaces);
 
@@ -109,7 +117,8 @@ public static class PropertyInvariantChecker
                         {
                             Name = "Qty",
                             Formula = "1.23456",
-                            DecimalPlaces = 9
+                            DecimalPlaces = 9,
+                            Type = AppCatalog.TypeMemo
                         }
                     }
                 });
@@ -117,7 +126,19 @@ public static class PropertyInvariantChecker
             var kept = new GeometryStore(jobPath).ReadInstanceProperty("places-instance", "Qty");
             Assert.NotNull(kept);
             Assert.Equal(3, kept.DecimalPlaces);
+            Assert.Equal(AppCatalog.TypeColor, kept.Type);
             Assert.Equal("1.23456", kept.Formula);
+            Assert.True(ColorField.Matches(kept.Type));
+            Assert.True(BoolField.Matches(AppCatalog.TypeCheckBox));
+            Assert.True(LineField.Matches(AppCatalog.TypeText));
+            Assert.True(NumberField.Matches(AppCatalog.TypeNumber));
+            Assert.True(MemoField.Matches(AppCatalog.TypeMemo));
+            Assert.False(BoolField.Matches("bool"));
+            Assert.False(ColorField.Matches("color"));
+            Assert.False(MemoField.Matches("memo"));
+            Assert.Equal("#112233", ShowKind("Color", "#112233", 2, AppCatalog.TypeColor));
+            Assert.Equal("hello", ShowKind("Note", "hello", 2, AppCatalog.TypeMemo));
+            Assert.Equal("1", ShowKind("Flag", "1", 2, AppCatalog.TypeCheckBox));
             Assert.Equal("1.235", Show("Qty", kept.Formula, kept.DecimalPlaces));
             Assert.Equal("1.235", NumberField.Present(kept.Formula, kept.Formula, kept.DecimalPlaces));
             Assert.Equal("1.23", Show("Qty", "Round(1.23456, 2)", 3));
@@ -153,7 +174,18 @@ public static class PropertyInvariantChecker
             Directory.CreateDirectory(Path.GetDirectoryName(aged)!);
             CreateAgedBag(aged);
             Assert.Equal(0, new GeometryStore(aged).ReadInstanceProperty("aged", "Qty")!.DecimalPlaces);
+            Assert.Equal(AppCatalog.TypeNumber, new GeometryStore(aged).ReadInstanceProperty("aged", "Qty")!.Type);
+            Assert.Equal(AppCatalog.TypeText, new GeometryStore(aged).ReadInstanceProperty("aged", "Name")!.Type);
             Assert.Equal(0L, AgedPlaces(aged));
+            using (var connection = OpenFile(aged))
+            using (var command = connection.CreateCommand())
+            {
+                command.CommandText = "UPDATE GeometryBag SET Type = $type WHERE InstanceId = 'aged' AND Name = 'Name'";
+                command.Parameters.AddWithValue("$type", AppCatalog.TypeColor);
+                command.ExecuteNonQuery();
+            }
+
+            Assert.Equal(AppCatalog.TypeColor, new GeometryStore(aged).ReadInstanceProperty("aged", "Name")!.Type);
         }
         finally
         {
@@ -497,7 +529,7 @@ public static class PropertyInvariantChecker
             Assert.True(actual.ContainsKey(pair.Key), pair.Key);
             var formula = FormulaForBag(pair.Key, pair.Value.Formula, name, color, description);
             AssertCopiedColumns(pair.Value, actual[pair.Key], formula);
-            Assert.Equal("", actual[pair.Key].Type);
+            Assert.Equal(pair.Value.Type, actual[pair.Key].Type);
             Assert.Equal(pair.Value.DecimalPlaces, actual[pair.Key].DecimalPlaces);
         }
 
@@ -562,7 +594,7 @@ public static class PropertyInvariantChecker
                 : pair.Key == AppCatalog.ScaffoldColor ? color
                 : pair.Value.Formula;
             AssertCopiedColumns(pair.Value, actual[pair.Key], formula);
-            Assert.Equal("", actual[pair.Key].Type);
+            Assert.Equal(pair.Value.Type, actual[pair.Key].Type);
             Assert.Equal(pair.Value.DecimalPlaces, actual[pair.Key].DecimalPlaces);
         }
 
@@ -894,6 +926,9 @@ public static class PropertyInvariantChecker
             INSERT INTO GeometryBag (
                 InstanceId, Name, Formula, InputUnits, Units, Locked, Input, AdvancedGroup, Result, OrderIndex)
             VALUES ('aged', 'Qty', '1.23456', '', '', 0, 0, '', '', 0);
+            INSERT INTO GeometryBag (
+                InstanceId, Name, Formula, InputUnits, Units, Locked, Input, AdvancedGroup, Result, OrderIndex)
+            VALUES ('aged', 'Name', 'Linear', '', '', 0, 0, '', '', 1);
             """;
         command.ExecuteNonQuery();
     }

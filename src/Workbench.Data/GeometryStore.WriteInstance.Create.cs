@@ -81,9 +81,9 @@ public partial class GeometryStore
             connection.Execute(
                 """
                 INSERT INTO GeometryBag (
-                    InstanceId, Name, Formula, InputUnits, Units, Locked, Input, AdvancedGroup, Result, OrderIndex, DecimalPlaces)
+                    InstanceId, Name, Formula, InputUnits, Units, Locked, Input, AdvancedGroup, Result, OrderIndex, DecimalPlaces, Type)
                 VALUES (
-                    @InstanceId, @Name, @Formula, @InputUnits, @Units, @Locked, @Input, @AdvancedGroup, '', @OrderIndex, @DecimalPlaces)
+                    @InstanceId, @Name, @Formula, @InputUnits, @Units, @Locked, @Input, @AdvancedGroup, '', @OrderIndex, @DecimalPlaces, @Type)
                 """,
                 new
                 {
@@ -96,13 +96,14 @@ public partial class GeometryStore
                     Input = row.Input,
                     AdvancedGroup = row.AdvancedGroup ?? "",
                     OrderIndex = row.OrderIndex,
-                    DecimalPlaces = row.DecimalPlaces
+                    DecimalPlaces = row.DecimalPlaces,
+                    Type = row.Type ?? ""
                 },
                 transaction);
         }
 
-        UpsertBagRow(connection, transaction, instance.Id, AppCatalog.ScaffoldName, name ?? "");
-        UpsertBagRow(connection, transaction, instance.Id, AppCatalog.ScaffoldColor, color ?? "");
+        UpsertBagRow(connection, transaction, instance.Id, AppCatalog.ScaffoldName, name ?? "", AppCatalog.TypeText);
+        UpsertBagRow(connection, transaction, instance.Id, AppCatalog.ScaffoldColor, color ?? "", AppCatalog.TypeNumber);
         transaction.Commit();
     }
 }

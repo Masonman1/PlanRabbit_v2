@@ -70,9 +70,12 @@ internal static class FormulaMath
         return places;
     }
 
-    private static bool IsText(string? type)
+    private static bool Joins(string? type)
     {
-        return string.Equals(type, AppCatalog.TypeText, StringComparison.Ordinal);
+        return string.Equals(type, AppCatalog.TypeText, StringComparison.Ordinal)
+            || string.Equals(type, AppCatalog.TypeCheckBox, StringComparison.Ordinal)
+            || string.Equals(type, AppCatalog.TypeColor, StringComparison.Ordinal)
+            || string.Equals(type, AppCatalog.TypeMemo, StringComparison.Ordinal);
     }
 
     private readonly struct Slot
@@ -168,7 +171,7 @@ internal static class FormulaMath
             if (formula.Length == 0)
                 return Blank();
 
-            if (IsText(item.Type))
+            if (Joins(item.Type))
                 return new Slot { Result = Join(formula) };
 
             if (!TryNumber(formula, out var raw, out var places))

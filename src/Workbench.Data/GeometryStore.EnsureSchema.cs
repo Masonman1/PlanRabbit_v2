@@ -29,6 +29,7 @@ public partial class GeometryStore
                 Result TEXT NOT NULL DEFAULT '',
                 OrderIndex INTEGER NOT NULL DEFAULT 0,
                 DecimalPlaces INTEGER NOT NULL DEFAULT 0,
+                Type TEXT NOT NULL DEFAULT 'Number',
                 PRIMARY KEY (InstanceId, Name),
                 FOREIGN KEY (InstanceId) REFERENCES GeometryInstance(Id) ON DELETE CASCADE
             )
@@ -70,6 +71,7 @@ public partial class GeometryStore
         JobSqlite.RequireColumns(connection, null, "GeometryInstance", "Id", "ToolId", "Type");
         PropertyNameColumn.UseName(connection, null, "GeometryBag");
         EnsureBagDecimalPlaces(connection, null);
+        EnsureBagType(connection, null);
         JobSqlite.RequireColumns(
             connection,
             null,
@@ -84,7 +86,8 @@ public partial class GeometryStore
             "AdvancedGroup",
             "Result",
             "OrderIndex",
-            "DecimalPlaces");
+            "DecimalPlaces",
+            "Type");
         JobSqlite.RequireColumns(connection, null, "GeometrySection", "Id", "InstanceId", "PageId", "Length", "Closed");
         JobSqlite.RequireForeignKeys(connection, null, "GeometrySection", "Page.Id");
         JobSqlite.RequireColumns(connection, null, "GeometryPoint", "SectionId", "Ordinal", "X", "Y");
@@ -105,6 +108,28 @@ public partial class GeometryStore
 
         connection.Execute(
             "ALTER TABLE GeometryBag ADD COLUMN DecimalPlaces INTEGER NOT NULL DEFAULT 0",
+            null,
+            transaction);
+    }
+
+    internal static void EnsureBagType(SqliteConnection connection, SqliteTransaction? transaction)
+    {
+        if (!JobSqlite.TableExists(connection, transaction, "GeometryBag"))
+            return;
+
+        var present = connection.ExecuteScalar<long>(
+            "SELECT COUNT(*) FROM pragma_table_info('GeometryBag') WHERE name = 'Type'",
+            null,
+            transaction);
+        if (present != 0)
+            return;
+
+        connection.Execute(
+            "ALTER TABLE GeometryBag ADD COLUMN Type TEXT NOT NULL DEFAULT '" + AppCatalog.TypeNumber + "'",
+            null,
+            transaction);
+        connection.Execute(
+            "UPDATE GeometryBag SET Type = '" + AppCatalog.TypeText + "' WHERE Name = 'Name'",
             null,
             transaction);
     }

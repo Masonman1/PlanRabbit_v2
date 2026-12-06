@@ -52,8 +52,19 @@
             <local:PropertyGrid.Columns>
                 <syncfusion:GridTextColumn HeaderText="Name"
                                            MappingName="Name" />
-                <syncfusion:GridTextColumn HeaderText="Formula"
-                                           MappingName="Formula" />
+                <syncfusion:GridTemplateColumn HeaderText="Formula"
+                                               MappingName="Formula">
+                    <syncfusion:GridTemplateColumn.CellTemplate>
+                        <DataTemplate>
+                            <local:PropertyTypeHost Value="{Binding Formula, Mode=OneWay}" />
+                        </DataTemplate>
+                    </syncfusion:GridTemplateColumn.CellTemplate>
+                    <syncfusion:GridTemplateColumn.EditTemplate>
+                        <DataTemplate>
+                            <local:PropertyTypeHost Editing="True" />
+                        </DataTemplate>
+                    </syncfusion:GridTemplateColumn.EditTemplate>
+                </syncfusion:GridTemplateColumn>
                 <syncfusion:GridComboBoxColumn HeaderText="Input Units"
                                                MappingName="InputUnits"
                                                IsEditable="False"

@@ -1,7 +1,7 @@
-Success: After a DecimalPlaces edit on Advanced or Developer, the grid result cell reformats immediately. Close-and-reopen is not required. Round in the formula continues to override.
-Files: .ai/HANDOFF.md, .ai/STATUS.md, files.json, src/Workbench.Editor/Properties/AdvancedTree.xaml.cs
+Success: Type on the property definition selects the control. One owner maps Type to the control. Both the form and the Advanced grid use that owner. Type is copied once to the instance and is read-only there.
+Files: .ai/HANDOFF.md, .ai/STATUS.md, SCHEMA.md, files.json, src/Workbench.Data.Tests/PropertyInvariantChecker.cs, src/Workbench.Data/AppCatalog.PropertyColumns.cs, src/Workbench.Data/GeometryStore.EnsureSchema.cs, src/Workbench.Data/GeometryStore.WriteInstance.Bag.cs, src/Workbench.Data/GeometryStore.WriteInstance.Create.cs, src/Workbench.Editor/Properties/AdvancedTree.xaml, src/Workbench.Editor/Properties/AdvancedTree.xaml.cs, src/Workbench.Editor/Properties/FormBuilderView.xaml.cs, src/Workbench.Editor/Properties/FormFields.Bool.cs, src/Workbench.Editor/Properties/FormFields.Color.cs, src/Workbench.Editor/Properties/FormFields.Factory.cs, src/Workbench.Editor/Properties/FormFields.Line.cs, src/Workbench.Editor/Properties/FormFields.Memo.cs, src/Workbench.Editor/Properties/FormFields.Number.cs, src/Workbench.Editor/Properties/FormView.xaml.cs, src/Workbench.Editor/Properties/FormulaMath.cs, src/Workbench.Editor/Properties/PropertiesDialog.xaml.cs, src/Workbench.Editor/Properties/PropertyGrid.cs, src/Workbench.Editor/Properties/PropertyResult.cs, src/Workbench.Editor/Properties/PropertyTypeHost.cs
 Deviation: none
 Notes for next session:
-- PropertyGrid.Compute is the display apply point. FormulaMath.Format still formats the result. An outermost Round still overrides DecimalPlaces.
-- Advanced EditPropertyClick calls Compute after the edit. Developer ShowStored already calls Compute after the stored row is read back.
-- The DecimalPlaces write is unchanged. An instance still cannot edit it.
+- FormFields.Create is the only Type-to-control map. Stored spellings are Text, Number, CheckBox, Color, and Memo. PropertyKey.ValueType does not pick the control.
+- GeometryBag.Type is copied once from the source row. An instance save does not write it. Edit Property stays closed on an instance.
+- CheckBox, Color, and Memo join like Text. Number still uses math. Slider, Combobox, and Messagebox are not types.

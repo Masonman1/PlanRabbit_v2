@@ -11,11 +11,17 @@ public partial class AppCatalog
 
     public const string TypeCheckBox = "CheckBox";
 
+    public const string TypeColor = "Color";
+
+    public const string TypeMemo = "Memo";
+
     public static IReadOnlyList<string> PropertyTypes { get; } = new[]
     {
         TypeNumber,
         TypeText,
-        TypeCheckBox
+        TypeCheckBox,
+        TypeColor,
+        TypeMemo
     };
 
     public static bool AcceptsType(string? type)

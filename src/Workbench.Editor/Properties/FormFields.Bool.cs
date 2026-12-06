@@ -1,5 +1,6 @@
 using System.Windows;
 using System.Windows.Controls;
+using Workbench.Data;
 
 namespace Workbench.Editor;
 
@@ -7,7 +8,7 @@ internal static class BoolField
 {
     internal static bool Matches(string? type)
     {
-        return string.Equals(type, "bool", StringComparison.OrdinalIgnoreCase);
+        return string.Equals(type, AppCatalog.TypeCheckBox, StringComparison.Ordinal);
     }
 
     internal static Control Create(string? value)

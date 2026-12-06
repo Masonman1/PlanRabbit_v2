@@ -18,8 +18,6 @@ public partial class FormView : UserControl
 
     private string _quantity = "0";
 
-    private IReadOnlyList<PropertyKey> _keys = Array.Empty<PropertyKey>();
-
     private FormSheet? _sheet;
 
     private string _toolId = "";
@@ -37,7 +35,6 @@ public partial class FormView : UserControl
         ObservableCollection<AdvancedTree.AdvancedRow> rows,
         FormBagKind kind,
         string quantity,
-        IReadOnlyList<PropertyKey> keys,
         string refusal,
         FormSheet sheet,
         string toolId)
@@ -45,7 +42,6 @@ public partial class FormView : UserControl
         _rows = rows;
         _kind = kind;
         _quantity = string.IsNullOrEmpty(quantity) ? "0" : quantity;
-        _keys = keys ?? Array.Empty<PropertyKey>();
         _sheet = sheet;
         _toolId = toolId ?? "";
         if (rows.Count == 0)
@@ -72,8 +68,8 @@ public partial class FormView : UserControl
             if (label.Length == 0)
                 continue;
 
-            var key = Field(label, TypeOf(label, row.ValueType));
-            slots.Add(new FormFields.FieldSlot(label, CaptionFor(key), EditorFor(key)));
+            var stored = Find(label);
+            slots.Add(new FormFields.FieldSlot(label, CaptionFor(label), EditorFor(label, stored?.Type ?? "")));
         }
 
         FormFields.Place(Fields, slots, sheet);
@@ -140,10 +136,9 @@ public partial class FormView : UserControl
         element.Visibility = Visibility.Collapsed;
     }
 
-    private TextBlock CaptionFor(PropertyKey key)
+    private TextBlock CaptionFor(string label)
     {
-        var label = string.IsNullOrEmpty(key.Label) ? key.Key : key.Label;
-        if (_captions.TryGetValue(key.Key, out var caption))
+        if (_captions.TryGetValue(label, out var caption))
         {
             caption.Text = label;
             return caption;
@@ -155,22 +150,28 @@ public partial class FormView : UserControl
             VerticalAlignment = VerticalAlignment.Center
         };
         Fields.Children.Add(caption);
-        _captions[key.Key] = caption;
+        _captions[label] = caption;
         return caption;
     }
 
-    private Control EditorFor(PropertyKey key)
+    private Control EditorFor(string label, string type)
     {
-        if (_editors.TryGetValue(key.Key, out var editor))
+        if (_editors.TryGetValue(label, out var editor) && FormFields.Same(editor, type))
         {
-            ShowValue(key.Key, Display(key.Key));
+            ShowValue(label, Display(label));
             return editor;
         }
 
-        editor = FormFields.Create(key, Shown(key.Key, Display(key.Key)));
+        if (editor is not null)
+        {
+            Detach(editor);
+            _editors.Remove(label);
+        }
+
+        editor = FormFields.Create(type, label, Shown(label, Display(label)));
         if (editor is TextBox box)
         {
-            if (ReadOnly(key.Key))
+            if (ReadOnly(label))
                 box.IsReadOnly = true;
             else
             {
@@ -180,14 +181,14 @@ public partial class FormView : UserControl
         }
         else if (editor is CheckBox check)
         {
-            if (ReadOnly(key.Key))
+            if (ReadOnly(label))
                 check.IsEnabled = false;
             else
                 check.Click += EditorChanged;
         }
 
         Fields.Children.Add(editor);
-        _editors[key.Key] = editor;
+        _editors[label] = editor;
         return editor;
     }
 
@@ -217,7 +218,7 @@ public partial class FormView : UserControl
             if (!ReferenceEquals(pair.Value, editor))
                 continue;
 
-            Store(pair.Key, EditorText(editor));
+            Store(pair.Key, FormFields.Read(editor));
             return;
         }
     }
@@ -270,10 +271,7 @@ public partial class FormView : UserControl
         if (row is null)
             return false;
 
-        if (NumberField.Matches(row.ValueType) || NumberField.Matches(row.Type))
-            return true;
-
-        return NumberField.Matches(TypeOf(row.Name ?? "", ""));
+        return NumberField.Matches(row.Type);
     }
 
     private string Display(string label)
@@ -301,30 +299,6 @@ public partial class FormView : UserControl
         return null;
     }
 
-    private string TypeOf(string label, string stored)
-    {
-        if (!string.IsNullOrEmpty(stored))
-            return stored;
-
-        foreach (var key in _keys)
-        {
-            if (string.Equals(key.Key, label, StringComparison.Ordinal))
-                return key.ValueType ?? "";
-        }
-
-        return "";
-    }
-
-    private static PropertyKey Field(string label, string valueType)
-    {
-        return new PropertyKey
-        {
-            Key = label,
-            Label = label,
-            ValueType = valueType
-        };
-    }
-
     private void ShowValue(string label, string value)
     {
         if (!_editors.TryGetValue(label, out var editor))
@@ -346,14 +320,6 @@ public partial class FormView : UserControl
         {
             _applying = false;
         }
-    }
-
-    private static string EditorText(Control editor)
-    {
-        if (BoolField.Owns(editor))
-            return BoolField.Read(editor);
-
-        return editor is TextBox text ? text.Text ?? "" : "";
     }
 
     private static bool ReadOnly(string label)

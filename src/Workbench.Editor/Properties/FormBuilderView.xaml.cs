@@ -3,7 +3,6 @@ using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Media;
-using Workbench.Domain;
 
 namespace Workbench.Editor;
 
@@ -206,7 +205,6 @@ public partial class FormBuilderView : UserControl
             if (string.IsNullOrEmpty(item.Name))
                 continue;
 
-            var key = Field(item);
             var caption = new TextBlock
             {
                 Text = item.Name,
@@ -224,7 +222,7 @@ public partial class FormBuilderView : UserControl
             label.MouseMove += DragMove;
             label.MouseLeftButtonUp += DragUp;
 
-            var editor = FormFields.Create(key, "");
+            var editor = FormFields.Create(item.Type, item.Name, "");
             editor.IsHitTestVisible = false;
             editor.ClearValue(WidthProperty);
             editor.ClearValue(HeightProperty);
@@ -246,16 +244,6 @@ public partial class FormBuilderView : UserControl
 
         FormFields.Place(Preview, slots, _sheet);
         FormFields.ApplyExtent(Extent, _sheet);
-    }
-
-    private static PropertyKey Field(AdvancedTree.AdvancedRow row)
-    {
-        return new PropertyKey
-        {
-            Key = row.Name ?? "",
-            Label = row.Name ?? "",
-            ValueType = row.ValueType ?? ""
-        };
     }
 
     private void MoveChrome(AdvancedTree.AdvancedRow row)

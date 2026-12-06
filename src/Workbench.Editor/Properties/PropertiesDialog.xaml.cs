@@ -25,8 +25,6 @@ public partial class PropertiesDialog : Window
 
     private GeometryInstance? _instance;
 
-    private IReadOnlyList<PropertyKey> _keys;
-
     private string _quantity;
 
     private readonly FormView _form = new();
@@ -46,7 +44,6 @@ public partial class PropertiesDialog : Window
         InitializeComponent();
         _id = target.Id ?? "";
         _folder = target.JobFolder ?? "";
-        _keys = Array.Empty<PropertyKey>();
         _quantity = "0";
         Rows = new ObservableCollection<AdvancedTree.AdvancedRow>();
         _sheet = new FormSheet(Rows, "", "");
@@ -183,7 +180,6 @@ public partial class PropertiesDialog : Window
             Rows,
             _kind,
             _quantity,
-            _keys,
             "",
             _sheet,
             _toolId);
@@ -194,15 +190,6 @@ public partial class PropertiesDialog : Window
         try
         {
             var catalog = new AppCatalog();
-            try
-            {
-                _keys = catalog.LoadScaffoldingProperties();
-            }
-            catch (Exception error) when (Fault(error))
-            {
-                _keys = Array.Empty<PropertyKey>();
-            }
-
             IReadOnlyList<PropertyRecord> source;
             if (_kind == FormBagKind.NewInstance)
             {
@@ -274,7 +261,6 @@ public partial class PropertiesDialog : Window
             foreach (var row in Rows)
                 row.PropertyChanged += FormChecked;
 
-            ApplyDefinitionTypes();
             Target = TargetFor();
             Recompute();
             _ready = true;
@@ -426,34 +412,6 @@ public partial class PropertiesDialog : Window
         }
 
         return drafts;
-    }
-
-    private void ApplyDefinitionTypes()
-    {
-        if (_kind is not (FormBagKind.NewInstance or FormBagKind.ExistingInstance))
-            return;
-
-        IReadOnlyDictionary<string, string> types;
-        try
-        {
-            types = PropertyResult.DefinitionTypes(_toolId);
-        }
-        catch (Exception error) when (Fault(error))
-        {
-            return;
-        }
-
-        foreach (var row in Rows)
-        {
-            if (!string.IsNullOrEmpty(row.Type))
-                continue;
-
-            var name = (row.Name ?? "").Trim();
-            if (name.Length == 0 || !types.TryGetValue(name, out var type) || string.IsNullOrEmpty(type))
-                continue;
-
-            row.Type = type;
-        }
     }
 
     private string Formula(string label)

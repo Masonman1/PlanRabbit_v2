@@ -7,27 +7,6 @@ namespace Workbench.Editor;
 
 internal static class PropertyResult
 {
-    internal static IReadOnlyDictionary<string, string> DefinitionTypes(string? toolId)
-    {
-        var types = new Dictionary<string, string>(StringComparer.Ordinal);
-        if (string.IsNullOrEmpty(toolId))
-            return types;
-
-        foreach (var row in new AppCatalog().ReadToolProperties(toolId))
-        {
-            if (row is null)
-                continue;
-
-            var label = (row.Name ?? "").Trim();
-            if (label.Length == 0 || types.ContainsKey(label))
-                continue;
-
-            types[label] = row.Type ?? "";
-        }
-
-        return types;
-    }
-
     internal static string ItemName(string? toolId)
     {
         if (string.IsNullOrEmpty(toolId))
@@ -35,7 +14,7 @@ internal static class PropertyResult
 
         try
         {
-            return NameOf(new AppCatalog().ReadToolProperties(toolId), null, GeometryPrimitive.Target.Item, "");
+            return NameOf(new AppCatalog().ReadToolProperties(toolId), GeometryPrimitive.Target.Item, "");
         }
         catch (Exception error) when (Fault(error))
         {
@@ -52,7 +31,7 @@ internal static class PropertyResult
         {
             var path = Path.Combine(folder, "project.sqlite");
             var rows = new GeometryStore(path).ReadInstanceProperties(instance.Id);
-            return NameOf(rows, DefinitionTypes(instance.ToolId), GeometryPrimitive.Target.Instance(instance), folder);
+            return NameOf(rows, GeometryPrimitive.Target.Instance(instance), folder);
         }
         catch (Exception error) when (Fault(error))
         {
@@ -62,7 +41,6 @@ internal static class PropertyResult
 
     private static string NameOf(
         IReadOnlyList<PropertyRecord> rows,
-        IReadOnlyDictionary<string, string>? types,
         GeometryPrimitive.Target target,
         string? jobFolder)
     {
@@ -72,14 +50,7 @@ internal static class PropertyResult
             if (row is null)
                 continue;
 
-            var label = row.Name ?? "";
-            var type = row.Type ?? "";
-            if (type.Length == 0
-                && types is not null
-                && types.TryGetValue(label.Trim(), out var defined))
-                type = defined ?? "";
-
-            items.Add((label, row.Formula, row.InputUnits, row.Units, type, row.DecimalPlaces));
+            items.Add((row.Name ?? "", row.Formula, row.InputUnits, row.Units, row.Type ?? "", row.DecimalPlaces));
         }
 
         var results = FormulaMath.Results(items, target, jobFolder);

@@ -8,7 +8,7 @@ internal static class NumberField
 {
     internal static bool Matches(string? type)
     {
-        return string.Equals(type, "number", StringComparison.OrdinalIgnoreCase);
+        return string.Equals(type, AppCatalog.TypeNumber, StringComparison.Ordinal);
     }
 
     internal static string Present(string? value, string? formula, int decimalPlaces)

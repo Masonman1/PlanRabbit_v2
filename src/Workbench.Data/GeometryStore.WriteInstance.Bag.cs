@@ -25,6 +25,7 @@ public partial class GeometryStore
 
         PropertyNameColumn.UseName(connection, null, "GeometryBag");
         EnsureBagDecimalPlaces(connection, null);
+        EnsureBagType(connection, null);
         var rows = connection.Query<BagStored>(
             """
             SELECT Name,
@@ -35,7 +36,8 @@ public partial class GeometryStore
                    Input,
                    AdvancedGroup,
                    OrderIndex,
-                   DecimalPlaces
+                   DecimalPlaces,
+                   Type
             FROM GeometryBag
             WHERE InstanceId = @InstanceId
             ORDER BY OrderIndex, Name
@@ -119,6 +121,7 @@ public partial class GeometryStore
 
         PropertyNameColumn.UseName(connection, null, "GeometryBag");
         EnsureBagDecimalPlaces(connection, null);
+        EnsureBagType(connection, null);
         var row = connection.QuerySingleOrDefault<BagStored>(
             """
             SELECT Name,
@@ -129,7 +132,8 @@ public partial class GeometryStore
                    Input,
                    AdvancedGroup,
                    OrderIndex,
-                   DecimalPlaces
+                   DecimalPlaces,
+                   Type
             FROM GeometryBag
             WHERE InstanceId = @InstanceId AND Name = @Name
             """,
@@ -155,7 +159,10 @@ public partial class GeometryStore
             if (string.IsNullOrEmpty(entry.Key) || GeometryPrimitive.Is(entry.Key))
                 continue;
 
-            UpsertBagRow(connection, transaction, instanceId, entry.Key, entry.Value ?? "");
+            var type = string.Equals(entry.Key, AppCatalog.ScaffoldName, StringComparison.Ordinal)
+                ? AppCatalog.TypeText
+                : AppCatalog.TypeNumber;
+            UpsertBagRow(connection, transaction, instanceId, entry.Key, entry.Value ?? "", type);
         }
 
         transaction.Commit();
@@ -166,20 +173,22 @@ public partial class GeometryStore
         SqliteTransaction transaction,
         string instanceId,
         string key,
-        string value)
+        string value,
+        string type)
     {
         connection.Execute(
             """
             INSERT INTO GeometryBag (
-                InstanceId, Name, Formula, InputUnits, Units, Locked, Input, AdvancedGroup, Result)
-            VALUES (@InstanceId, @Name, @Formula, '', '', 0, 0, '', '')
+                InstanceId, Name, Formula, InputUnits, Units, Locked, Input, AdvancedGroup, Result, Type)
+            VALUES (@InstanceId, @Name, @Formula, '', '', 0, 0, '', '', @Type)
             ON CONFLICT(InstanceId, Name) DO UPDATE SET Formula = excluded.Formula
             """,
             new
             {
                 InstanceId = instanceId,
                 Name = key,
-                Formula = value ?? ""
+                Formula = value ?? "",
+                Type = type ?? ""
             },
             transaction);
     }
@@ -196,7 +205,8 @@ public partial class GeometryStore
             Input = PropertyRecord.Clamp(row.Input),
             AdvancedGroup = row.AdvancedGroup ?? "",
             OrderIndex = PropertyRecord.Clamp(row.OrderIndex),
-            DecimalPlaces = PropertyRecord.Clamp(row.DecimalPlaces)
+            DecimalPlaces = PropertyRecord.Clamp(row.DecimalPlaces),
+            Type = row.Type ?? ""
         };
     }
 
@@ -219,5 +229,7 @@ public partial class GeometryStore
         public long OrderIndex { get; set; }
 
         public long DecimalPlaces { get; set; }
+
+        public string? Type { get; set; }
     }
 }
