@@ -1,7 +1,7 @@
-Success: DecimalPlaces is the default display precision for a property. The evaluator uses it unless the formula contains a Round that overrides it. Copied once to the instance bag and read-only on an instance.
-Files: .ai/HANDOFF.md, .ai/STATUS.md, SCHEMA.md, files.json, src/Workbench.Data.Tests/PropertyInvariantChecker.cs, src/Workbench.Data/GeometryStore.EnsureSchema.cs, src/Workbench.Data/GeometryStore.WriteInstance.Bag.cs, src/Workbench.Data/GeometryStore.WriteInstance.Create.cs, src/Workbench.Editor/Properties/FormFields.Number.cs, src/Workbench.Editor/Properties/FormView.xaml.cs, src/Workbench.Editor/Properties/FormulaMath.cs, src/Workbench.Editor/Properties/PropertiesDialog.xaml.cs, src/Workbench.Editor/Properties/PropertyGrid.cs, src/Workbench.Editor/Properties/PropertyResult.cs
+Success: After a DecimalPlaces edit on Advanced or Developer, the grid result cell reformats immediately. Close-and-reopen is not required. Round in the formula continues to override.
+Files: .ai/HANDOFF.md, .ai/STATUS.md, files.json, src/Workbench.Editor/Properties/AdvancedTree.xaml.cs
 Deviation: none
 Notes for next session:
-- FormulaMath.Format is the only display formatter. NumberField.Present calls it.
-- Round(value) uses 0 digits. Round(value, places) uses that count when places is 0 through 15. The outermost Round wins. DecimalPlaces does not change a lookup.
-- GeometryBag.DecimalPlaces is copied at create. SaveInstanceRows does not write it. A missing column is added and existing rows receive 0.
+- PropertyGrid.Compute is the display apply point. FormulaMath.Format still formats the result. An outermost Round still overrides DecimalPlaces.
+- Advanced EditPropertyClick calls Compute after the edit. Developer ShowStored already calls Compute after the stored row is read back.
+- The DecimalPlaces write is unchanged. An instance still cannot edit it.

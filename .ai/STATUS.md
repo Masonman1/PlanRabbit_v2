@@ -1,4 +1,4 @@
-Last completed: DecimalPlaces is the default display precision for a property. The evaluator uses it unless the formula contains a Round that overrides it. Copied once to the instance bag and read-only on an instance.
+Last completed: After a DecimalPlaces edit on Advanced or Developer, the grid result cell reformats immediately. Close-and-reopen is not required. Round in the formula continues to override.
 Next allowed: Wait for the next approved plan.
-Files: .ai/HANDOFF.md, .ai/STATUS.md, SCHEMA.md, files.json, src/Workbench.Data.Tests/PropertyInvariantChecker.cs, src/Workbench.Data/GeometryStore.EnsureSchema.cs, src/Workbench.Data/GeometryStore.WriteInstance.Bag.cs, src/Workbench.Data/GeometryStore.WriteInstance.Create.cs, src/Workbench.Editor/Properties/FormFields.Number.cs, src/Workbench.Editor/Properties/FormView.xaml.cs, src/Workbench.Editor/Properties/FormulaMath.cs, src/Workbench.Editor/Properties/PropertiesDialog.xaml.cs, src/Workbench.Editor/Properties/PropertyGrid.cs, src/Workbench.Editor/Properties/PropertyResult.cs
+Files: .ai/HANDOFF.md, .ai/STATUS.md, files.json, src/Workbench.Editor/Properties/AdvancedTree.xaml.cs
 Deviation: none

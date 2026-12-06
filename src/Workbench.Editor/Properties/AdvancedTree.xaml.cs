@@ -122,6 +122,7 @@ public partial class AdvancedTree : UserControl
         row.DecimalPlaces = edited.DecimalPlaces;
         row.Hidden = edited.Hidden;
         row.Lock = edited.Locked ? "True" : "False";
+        AdvancedGrid.Compute(_target, _folder);
         var rowIndex = AdvancedGrid.ResolveToRowIndex(row);
         if (rowIndex >= 0)
             AdvancedGrid.UpdateDataRow(rowIndex);
