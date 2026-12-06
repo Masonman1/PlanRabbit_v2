@@ -43,7 +43,7 @@ public partial class AppCatalog
             transaction,
             new PropertyRecord
             {
-                Label = ScaffoldName,
+                Name = ScaffoldName,
                 Type = TypeText,
                 Formula = FormulaSmokeTitle,
                 OnForm = 1,
@@ -142,7 +142,7 @@ public partial class AppCatalog
     {
         return new PropertyRecord
         {
-            Label = label,
+            Name = label,
             Type = type,
             Formula = formula
         };

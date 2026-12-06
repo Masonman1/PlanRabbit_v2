@@ -15,7 +15,7 @@ internal readonly struct PropertyCommandRow
 {
     public string Group { get; init; }
 
-    public string Label { get; init; }
+    public string Name { get; init; }
 
     public bool Locked { get; init; }
 
@@ -83,7 +83,7 @@ internal static class PropertyRowCommands
             owner,
             false,
             row.Group ?? "",
-            row.Label ?? "",
+            row.Name ?? "",
             type ?? "",
             units ?? "",
             decimalPlaces,
@@ -99,6 +99,6 @@ internal static class PropertyRowCommands
             && row.Selected
             && !row.Locked
             && !row.Primitive
-            && (row.Label ?? "").Length > 0;
+            && (row.Name ?? "").Length > 0;
     }
 }

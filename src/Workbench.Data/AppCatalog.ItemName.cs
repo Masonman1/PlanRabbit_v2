@@ -9,7 +9,7 @@ public partial class AppCatalog
 
         foreach (var row in ReadToolProperties(toolId))
         {
-            if (string.Equals(row.Label, ScaffoldName, StringComparison.Ordinal))
+            if (string.Equals(row.Name, ScaffoldName, StringComparison.Ordinal))
                 return row.Formula ?? "";
         }
 

@@ -36,12 +36,12 @@ public partial class AppCatalog
             connection.Execute(
                 """
                 INSERT INTO DefaultProperty (
-                    "Group", Label, ValueType, Unit, Formula, Input,
+                    "Group", Name, ValueType, Unit, Formula, Input,
                     InputCondition, Units, OrderIndex, FormPlacement, Locked, AdvancedGroup, InputUnits,
                     OnForm, FormOrder, FormWidth, FormHeight, FormX, FormY, FormLabelGap, FormLeadingGap,
                     Type, DecimalPlaces, Hidden)
                 VALUES (
-                    @Group, @Label, @ValueType, '', @Formula, @Input,
+                    @Group, @Name, @ValueType, '', @Formula, @Input,
                     '', @Units, @OrderIndex, '', @Locked, @AdvancedGroup, '',
                     @OnForm, @FormOrder, '', '', '', '', '', '',
                     @Type, @DecimalPlaces, @Hidden)
@@ -49,7 +49,7 @@ public partial class AppCatalog
                 new
                 {
                     Group = row.Group ?? "",
-                    Label = row.Label ?? "",
+                    Name = row.Name ?? "",
                     ValueType = row.ValueType ?? "",
                     Formula = row.Formula ?? "",
                     Input = row.Input,
@@ -57,9 +57,9 @@ public partial class AppCatalog
                     OrderIndex = row.OrderIndex,
                     Locked = row.Locked ? 1 : 0,
                     AdvancedGroup = row.AdvancedGroup ?? "",
-                    OnForm = SeedOnForm(row.Label),
-                    FormOrder = SeedFormOrder(row.Label),
-                    Type = SeedType(row.Label),
+                    OnForm = SeedOnForm(row.Name),
+                    FormOrder = SeedFormOrder(row.Name),
+                    Type = SeedType(row.Name),
                     DecimalPlaces = 0,
                     Hidden = 0
                 },
@@ -128,7 +128,7 @@ public partial class AppCatalog
         foreach (var name in new[]
         {
             "Group",
-            "Label",
+            "Name",
             "ValueType",
             "Formula",
             "Input",
@@ -149,7 +149,7 @@ public partial class AppCatalog
             if (fields.Length == 0 || (fields.Length == 1 && fields[0].Length == 0))
                 continue;
 
-            var label = Field(fields, map, "Label");
+            var label = Field(fields, map, "Name");
             if (label.Length == 0)
                 continue;
 
@@ -157,7 +157,7 @@ public partial class AppCatalog
             {
                 Group = Field(fields, map, "Group"),
                 AdvancedGroup = Field(fields, map, "AdvancedGroup"),
-                Label = label,
+                Name = label,
                 ValueType = Field(fields, map, "ValueType"),
                 Formula = Field(fields, map, "Formula"),
                 Input = ReadCsvInt(Field(fields, map, "Input")),

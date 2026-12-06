@@ -1,8 +1,8 @@
 {
   "summary": {
-    "generated": "2026-12-06T05:54:38Z",
-    "totalFiles": 336,
-    "totalLines": 44434,
+    "generated": "2026-12-06T20:07:00Z",
+    "totalFiles": 337,
+    "totalLines": 44478,
     "concernsOver1": [],
     "largeFiles": [
       "src/Workbench.Editor/Properties/PropertyGrid.cs (799)",
@@ -12,7 +12,7 @@
       "src/Workbench.Data/Ingest.WriteParallel.cs (729)"
     ],
     "partialGroups": {
-      "": 128,
+      "": 129,
       "AppCatalog": 16,
       "GeometryStore": 12,
       "Ingest": 14,
@@ -28,7 +28,7 @@
     {
       "path": "src/Workbench.Data.Tests/CatalogFormColumns.cs",
       "lines": 176,
-      "size": 8961,
+      "size": 8768,
       "owns": "Catalog form columns",
       "job": "",
       "concerns": 1,
@@ -37,7 +37,7 @@
     {
       "path": "src/Workbench.Data.Tests/CatalogPropertyColumns.cs",
       "lines": 579,
-      "size": 28170,
+      "size": 27547,
       "owns": "Property type columns",
       "job": "",
       "concerns": 1,
@@ -46,7 +46,7 @@
     {
       "path": "src/Workbench.Data.Tests/PropertyInvariantChecker.cs",
       "lines": 772,
-      "size": 33523,
+      "size": 32734,
       "owns": "Property invariants",
       "job": "",
       "concerns": 1,
@@ -64,7 +64,7 @@
     {
       "path": "src/Workbench.Data/AppCatalog.CopyLinear.cs",
       "lines": 67,
-      "size": 2081,
+      "size": 2011,
       "owns": "Copy linear tool",
       "job": "",
       "concerns": 1,
@@ -82,7 +82,7 @@
     {
       "path": "src/Workbench.Data/AppCatalog.FormulaSmoke.cs",
       "lines": 150,
-      "size": 5234,
+      "size": 5232,
       "owns": "Formula smoke tool",
       "job": "",
       "concerns": 1,
@@ -100,7 +100,7 @@
     {
       "path": "src/Workbench.Data/AppCatalog.ItemName.cs",
       "lines": 18,
-      "size": 425,
+      "size": 406,
       "owns": "item name",
       "job": "",
       "concerns": 1,
@@ -144,8 +144,8 @@
     },
     {
       "path": "src/Workbench.Data/AppCatalog.Property.Crud.cs",
-      "lines": 654,
-      "size": 21519,
+      "lines": 655,
+      "size": 20867,
       "owns": "DefaultProperty",
       "job": "",
       "concerns": 1,
@@ -163,7 +163,7 @@
     {
       "path": "src/Workbench.Data/AppCatalog.Property.Seed.cs",
       "lines": 261,
-      "size": 8186,
+      "size": 7915,
       "owns": "DefaultProperty seed",
       "job": "",
       "concerns": 1,
@@ -172,7 +172,7 @@
     {
       "path": "src/Workbench.Data/AppCatalog.PropertyColumns.cs",
       "lines": 61,
-      "size": 1966,
+      "size": 1904,
       "owns": "Property type columns",
       "job": "",
       "concerns": 1,
@@ -181,7 +181,7 @@
     {
       "path": "src/Workbench.Data/AppCatalog.Scaffold.cs",
       "lines": 507,
-      "size": 17800,
+      "size": 17269,
       "owns": "PropertyKey",
       "job": "Seeds the five scaffolding property keys when missing",
       "concerns": 1,
@@ -189,8 +189,8 @@
     },
     {
       "path": "src/Workbench.Data/AppCatalog.ToolBag.cs",
-      "lines": 406,
-      "size": 13096,
+      "lines": 407,
+      "size": 12714,
       "owns": "ToolBag",
       "job": "",
       "concerns": 1,
@@ -288,8 +288,8 @@
     },
     {
       "path": "src/Workbench.Data/GeometryStore.EnsureSchema.cs",
-      "lines": 89,
-      "size": 3324,
+      "lines": 90,
+      "size": 3390,
       "owns": "Geometry schema",
       "job": "",
       "concerns": 1,
@@ -342,8 +342,8 @@
     },
     {
       "path": "src/Workbench.Data/GeometryStore.WriteInstance.Bag.cs",
-      "lines": 214,
-      "size": 6925,
+      "lines": 216,
+      "size": 6830,
       "owns": "Bag read, write, and order",
       "job": "",
       "concerns": 1,
@@ -352,7 +352,7 @@
     {
       "path": "src/Workbench.Data/GeometryStore.WriteInstance.Create.cs",
       "lines": 107,
-      "size": 3567,
+      "size": 3455,
       "owns": "Instance create",
       "job": "",
       "concerns": 1,
@@ -639,8 +639,8 @@
     },
     {
       "path": "src/Workbench.Data/PageStore.Delete.cs",
-      "lines": 233,
-      "size": 8198,
+      "lines": 234,
+      "size": 8273,
       "owns": "Delete page and Connect",
       "job": "",
       "concerns": 1,
@@ -690,6 +690,15 @@
       "job": "",
       "concerns": 1,
       "partial": "PageStore"
+    },
+    {
+      "path": "src/Workbench.Data/PropertyNameColumn.cs",
+      "lines": 38,
+      "size": 1185,
+      "owns": "Property name column",
+      "job": "",
+      "concerns": 1,
+      "partial": ""
     },
     {
       "path": "src/Workbench.Data/Workbench.Data.csproj",
@@ -2197,7 +2206,7 @@
     {
       "path": "src/Workbench.Editor/Properties/AdvancedTree.xaml.cs",
       "lines": 614,
-      "size": 18668,
+      "size": 18048,
       "owns": "Advanced tree",
       "job": "",
       "concerns": 1,
@@ -2233,7 +2242,7 @@
     {
       "path": "src/Workbench.Editor/Properties/DeveloperView.xaml.cs",
       "lines": 724,
-      "size": 23368,
+      "size": 22627,
       "owns": "Developer",
       "job": "Lists the eight property layers",
       "concerns": 1,
@@ -2242,7 +2251,7 @@
     {
       "path": "src/Workbench.Editor/Properties/EditPropertyDialog.cs",
       "lines": 259,
-      "size": 7745,
+      "size": 7484,
       "owns": "Edit property dialog",
       "job": "",
       "concerns": 1,
@@ -2350,7 +2359,7 @@
     {
       "path": "src/Workbench.Editor/Properties/FormView.xaml.cs",
       "lines": 341,
-      "size": 9566,
+      "size": 9564,
       "owns": "Form view",
       "job": "",
       "concerns": 1,
@@ -2395,7 +2404,7 @@
     {
       "path": "src/Workbench.Editor/Properties/PropertiesDialog.xaml.cs",
       "lines": 614,
-      "size": 18559,
+      "size": 17937,
       "owns": "Properties dialog",
       "job": "",
       "concerns": 1,
@@ -2422,7 +2431,7 @@
     {
       "path": "src/Workbench.Editor/Properties/PropertyResult.cs",
       "lines": 96,
-      "size": 2877,
+      "size": 2875,
       "owns": "Displayed Name Result",
       "job": "",
       "concerns": 1,
@@ -2431,7 +2440,7 @@
     {
       "path": "src/Workbench.Editor/Properties/PropertyRowCommands.cs",
       "lines": 104,
-      "size": 2380,
+      "size": 2273,
       "owns": "Property row commands",
       "job": "",
       "concerns": 1,

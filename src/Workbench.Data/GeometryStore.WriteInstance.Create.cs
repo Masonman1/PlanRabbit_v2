@@ -23,7 +23,7 @@ public partial class GeometryStore
             if (row is null)
                 continue;
 
-            var label = row.Label ?? "";
+            var label = row.Name ?? "";
             if (label.Length == 0 || GeometryPrimitive.Is(label))
                 continue;
 
@@ -74,21 +74,21 @@ public partial class GeometryStore
             if (row is null)
                 continue;
 
-            var label = row.Label ?? "";
+            var label = row.Name ?? "";
             if (label.Length == 0 || GeometryPrimitive.Is(label))
                 continue;
 
             connection.Execute(
                 """
                 INSERT INTO GeometryBag (
-                    InstanceId, Label, Formula, InputUnits, Units, Locked, Input, AdvancedGroup, Result, OrderIndex)
+                    InstanceId, Name, Formula, InputUnits, Units, Locked, Input, AdvancedGroup, Result, OrderIndex)
                 VALUES (
-                    @InstanceId, @Label, @Formula, @InputUnits, @Units, @Locked, @Input, @AdvancedGroup, '', @OrderIndex)
+                    @InstanceId, @Name, @Formula, @InputUnits, @Units, @Locked, @Input, @AdvancedGroup, '', @OrderIndex)
                 """,
                 new
                 {
                     InstanceId = instance.Id,
-                    Label = label,
+                    Name = label,
                     Formula = row.Formula ?? "",
                     InputUnits = row.InputUnits ?? "",
                     Units = row.Units ?? "",

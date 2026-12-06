@@ -74,8 +74,8 @@ public partial class AdvancedTree : UserControl
         var group = _surface == PropertySurface.DefaultTool ? (edited.Group ?? "") : "";
         rows.Add(new AdvancedRow
         {
-            Name = edited.Label ?? "",
-            OriginLabel = "",
+            Name = edited.Name ?? "",
+            OriginName = "",
             Group = group,
             Type = edited.Type ?? "",
             OutputUnits = edited.Units ?? "",
@@ -178,16 +178,16 @@ public partial class AdvancedTree : UserControl
         return new PropertyCommandRow
         {
             Group = row.Group ?? "",
-            Label = label,
+            Name = label,
             Locked = string.Equals(row.Lock, "True", StringComparison.OrdinalIgnoreCase),
-            Primitive = GeometryPrimitive.Is(label) || GeometryPrimitive.Is(row.OriginLabel),
+            Primitive = GeometryPrimitive.Is(label) || GeometryPrimitive.Is(row.OriginName),
             Selected = true
         };
     }
 
     private bool Duplicate(ObservableCollection<AdvancedRow> rows, PropertyEdit edited)
     {
-        var label = edited.Label ?? "";
+        var label = edited.Name ?? "";
         var group = edited.Group ?? "";
         foreach (var row in rows)
         {
@@ -507,7 +507,7 @@ public partial class AdvancedTree : UserControl
 
         bool IPropertyFlag.RowLit => PropertyColumns.Lit(Lightbulb);
 
-        public string OriginLabel { get; set; } = "";
+        public string OriginName { get; set; } = "";
 
         public int OrderIndex { get; set; }
 

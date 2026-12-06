@@ -10,7 +10,7 @@ public readonly struct PropertyEdit
 {
     public string Group { get; init; }
 
-    public string Label { get; init; }
+    public string Name { get; init; }
 
     public string Type { get; init; }
 
@@ -236,7 +236,7 @@ public sealed class EditPropertyDialog : Window
         Edited = new PropertyEdit
         {
             Group = group ?? "",
-            Label = name ?? "",
+            Name = name ?? "",
             Type = type ?? "",
             Units = _units.Text ?? "",
             DecimalPlaces = places,

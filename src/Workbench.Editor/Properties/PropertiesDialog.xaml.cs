@@ -259,11 +259,11 @@ public partial class PropertiesDialog : Window
 
             foreach (var record in source)
             {
-                if (record is null || string.IsNullOrEmpty(record.Label))
+                if (record is null || string.IsNullOrEmpty(record.Name))
                     continue;
 
                 if (_kind is FormBagKind.NewInstance or FormBagKind.ExistingInstance
-                    && GeometryPrimitive.Is(record.Label))
+                    && GeometryPrimitive.Is(record.Name))
                     continue;
 
                 Rows.Add(ToRow(record));
@@ -382,7 +382,7 @@ public partial class PropertiesDialog : Window
         var records = new List<PropertyRecord>();
         foreach (var row in Rows)
         {
-            if (GeometryPrimitive.Is(row.Name ?? "") || GeometryPrimitive.Is(row.OriginLabel ?? ""))
+            if (GeometryPrimitive.Is(row.Name ?? "") || GeometryPrimitive.Is(row.OriginName ?? ""))
                 continue;
 
             records.Add(ToRecord(row));
@@ -396,7 +396,7 @@ public partial class PropertiesDialog : Window
         var drafts = new List<PropertyDraft>();
         foreach (var row in Rows)
         {
-            var origin = row.OriginLabel ?? "";
+            var origin = row.OriginName ?? "";
             var instance = _kind is FormBagKind.NewInstance or FormBagKind.ExistingInstance;
             if (GeometryPrimitive.Is(origin) && instance)
                 continue;
@@ -503,8 +503,8 @@ public partial class PropertiesDialog : Window
         return new AdvancedTree.AdvancedRow
         {
             Group = record.Group ?? "",
-            Name = record.Label ?? "",
-            OriginLabel = record.Label ?? "",
+            Name = record.Name ?? "",
+            OriginName = record.Name ?? "",
             Formula = record.Formula ?? "",
             InputUnits = record.InputUnits ?? "",
             OutputUnits = record.Units ?? "",
@@ -534,7 +534,7 @@ public partial class PropertiesDialog : Window
         return new PropertyRecord
         {
             Group = row.Group ?? "",
-            Label = row.Name ?? "",
+            Name = row.Name ?? "",
             Formula = row.Formula ?? "",
             InputUnits = row.InputUnits ?? "",
             Units = row.OutputUnits ?? "",

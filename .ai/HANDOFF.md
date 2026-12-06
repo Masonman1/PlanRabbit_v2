@@ -1,7 +1,7 @@
-Success: Create one custom Linear tool and write the sample property rows (Label, Type, Formula) into its ToolBag so the formula syntax can be smoked.
-Files: .ai/HANDOFF.md, .ai/STATUS.md, files.json, src/Workbench.Data/AppCatalog.FormulaSmoke.cs, src/Workbench.Data/AppCatalog.Open.cs
+Success: Rename the property identifier column from Label to Name on DefaultProperty, ToolBag, and GeometryBag so the stored name matches the UI and PlanSwift. The row whose Name is "Name" remains the item display-name row. No dual path; the old Label column is removed.
+Files: .ai/HANDOFF.md, .ai/STATUS.md, SCHEMA.md, artifacts/default-properties.csv, files.json, src/Workbench.Data.Tests/CatalogFormColumns.cs, src/Workbench.Data.Tests/CatalogPropertyColumns.cs, src/Workbench.Data.Tests/PropertyInvariantChecker.cs, src/Workbench.Data/AppCatalog.CopyLinear.cs, src/Workbench.Data/AppCatalog.FormulaSmoke.cs, src/Workbench.Data/AppCatalog.ItemName.cs, src/Workbench.Data/AppCatalog.Property.Crud.cs, src/Workbench.Data/AppCatalog.Property.Seed.cs, src/Workbench.Data/AppCatalog.PropertyColumns.cs, src/Workbench.Data/AppCatalog.Scaffold.cs, src/Workbench.Data/AppCatalog.ToolBag.cs, src/Workbench.Data/GeometryStore.EnsureSchema.cs, src/Workbench.Data/GeometryStore.WriteInstance.Bag.cs, src/Workbench.Data/GeometryStore.WriteInstance.Create.cs, src/Workbench.Data/PageStore.Delete.cs, src/Workbench.Data/PropertyNameColumn.cs, src/Workbench.Editor/Properties/AdvancedTree.xaml.cs, src/Workbench.Editor/Properties/DeveloperView.xaml.cs, src/Workbench.Editor/Properties/EditPropertyDialog.cs, src/Workbench.Editor/Properties/FormView.xaml.cs, src/Workbench.Editor/Properties/PropertiesDialog.xaml.cs, src/Workbench.Editor/Properties/PropertyResult.cs, src/Workbench.Editor/Properties/PropertyRowCommands.cs
 Deviation: none
 Notes for next session:
-- Catalog open writes tool id formula-smoke and tab id formula-smoke only when that tool id is absent.
-- The tool title is the Name formula Formula Smoke. The 34 sample rows follow it in the listed order.
-- The seed does not write DefaultProperty or tool id linear.
+- PropertyNameColumn is the only code that still names the old column, and only to rename it when Name is absent.
+- PropertyKey.Label, FormLabelGap, and stored formula text such as [Qty] are unchanged.
+- Instance bag reads call PropertyNameColumn before selecting GeometryBag.

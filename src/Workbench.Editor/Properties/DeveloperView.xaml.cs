@@ -148,7 +148,7 @@ public partial class DeveloperView : UserControl
             return;
         }
 
-        var stored = catalog.ReadDefaultProperty(record.Group, record.Label);
+        var stored = catalog.ReadDefaultProperty(record.Group, record.Name);
         if (stored is null)
         {
             DeveloperGrid.Compute(GeometryPrimitive.Target.Catalog, "");
@@ -189,7 +189,7 @@ public partial class DeveloperView : UserControl
             records.Add(new PropertyRecord
             {
                 Group = group,
-                Label = label,
+                Name = label,
                 OrderIndex = i
             });
         }
@@ -229,8 +229,8 @@ public partial class DeveloperView : UserControl
     private static void ApplyStored(DeveloperRow row, PropertyRecord stored)
     {
         row.Group = stored.Group ?? "";
-        row.Name = stored.Label ?? "";
-        row.OriginLabel = stored.Label ?? "";
+        row.Name = stored.Name ?? "";
+        row.OriginName = stored.Name ?? "";
         row.Formula = stored.Formula ?? "";
         row.InputUnits = stored.InputUnits ?? "";
         row.OutputUnits = stored.Units ?? "";
@@ -251,7 +251,7 @@ public partial class DeveloperView : UserControl
         var record = new PropertyRecord
         {
             Group = edited.Group ?? "",
-            Label = edited.Label ?? "",
+            Name = edited.Name ?? "",
             Type = edited.Type ?? "",
             Units = edited.Units ?? "",
             DecimalPlaces = edited.DecimalPlaces,
@@ -290,7 +290,7 @@ public partial class DeveloperView : UserControl
             return;
 
         var group = row.Group ?? "";
-        var label = row.OriginLabel ?? "";
+        var label = row.OriginName ?? "";
         var command = CommandRow(row);
         if (!PropertyRowCommands.TryEdit(
                 Window.GetWindow(this),
@@ -304,7 +304,7 @@ public partial class DeveloperView : UserControl
             return;
 
         if (!string.Equals(row.Group ?? "", group, StringComparison.Ordinal)
-            || !string.Equals(row.OriginLabel ?? "", label, StringComparison.Ordinal))
+            || !string.Equals(row.OriginName ?? "", label, StringComparison.Ordinal))
             return;
 
         SaveEdit(row, group, label, edited);
@@ -321,7 +321,7 @@ public partial class DeveloperView : UserControl
             return;
 
         var group = row.Group ?? "";
-        var label = row.OriginLabel ?? "";
+        var label = row.OriginName ?? "";
         var catalog = new AppCatalog();
         int written;
         try
@@ -366,11 +366,11 @@ public partial class DeveloperView : UserControl
         if (row is null)
             return new PropertyCommandRow();
 
-        var label = row.OriginLabel ?? "";
+        var label = row.OriginName ?? "";
         return new PropertyCommandRow
         {
             Group = row.Group ?? "",
-            Label = label,
+            Name = label,
             Locked = string.Equals(row.Lock, "True", StringComparison.OrdinalIgnoreCase),
             Primitive = GeometryPrimitive.Is(row.Name) || GeometryPrimitive.Is(label),
             Selected = true
@@ -399,7 +399,7 @@ public partial class DeveloperView : UserControl
         var record = new PropertyRecord
         {
             Group = group,
-            Label = label,
+            Name = label,
             Type = edited.Type,
             Units = edited.Units ?? "",
             DecimalPlaces = edited.DecimalPlaces,
@@ -484,7 +484,7 @@ public partial class DeveloperView : UserControl
         record = new PropertyRecord
         {
             Group = keyGroup,
-            Label = keyName
+            Name = keyName
         };
         switch (column)
         {
@@ -493,7 +493,7 @@ public partial class DeveloperView : UserControl
                 if (label.Length == 0)
                     return false;
 
-                record.Label = label;
+                record.Name = label;
                 return true;
             case "Group":
                 record.Group = text;
@@ -547,7 +547,7 @@ public partial class DeveloperView : UserControl
         switch (column)
         {
             case "Name":
-                return "Label";
+                return "Name";
             case "Formula":
                 return "Formula";
             case "InputUnits":
@@ -704,7 +704,7 @@ public partial class DeveloperView : UserControl
             set => Set(ref _advancedGroup, value, nameof(AdvancedGroup));
         }
 
-        public string OriginLabel { get; set; } = "";
+        public string OriginName { get; set; } = "";
 
         public string Type { get; set; } = "";
 

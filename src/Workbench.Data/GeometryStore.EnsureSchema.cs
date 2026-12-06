@@ -19,7 +19,7 @@ public partial class GeometryStore
             """
             CREATE TABLE IF NOT EXISTS GeometryBag (
                 InstanceId TEXT NOT NULL,
-                Label TEXT NOT NULL,
+                Name TEXT NOT NULL,
                 Formula TEXT NOT NULL,
                 InputUnits TEXT NOT NULL DEFAULT '',
                 Units TEXT NOT NULL,
@@ -28,7 +28,7 @@ public partial class GeometryStore
                 AdvancedGroup TEXT NOT NULL DEFAULT '',
                 Result TEXT NOT NULL DEFAULT '',
                 OrderIndex INTEGER NOT NULL DEFAULT 0,
-                PRIMARY KEY (InstanceId, Label),
+                PRIMARY KEY (InstanceId, Name),
                 FOREIGN KEY (InstanceId) REFERENCES GeometryInstance(Id) ON DELETE CASCADE
             )
             """);
@@ -67,12 +67,13 @@ public partial class GeometryStore
             """);
 
         JobSqlite.RequireColumns(connection, null, "GeometryInstance", "Id", "ToolId", "Type");
+        PropertyNameColumn.UseName(connection, null, "GeometryBag");
         JobSqlite.RequireColumns(
             connection,
             null,
             "GeometryBag",
             "InstanceId",
-            "Label",
+            "Name",
             "Formula",
             "InputUnits",
             "Units",

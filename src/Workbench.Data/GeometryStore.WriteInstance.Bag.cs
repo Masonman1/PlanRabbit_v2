@@ -23,9 +23,10 @@ public partial class GeometryStore
         if (!JobSqlite.TableExists(connection, "GeometryBag"))
             return records;
 
+        PropertyNameColumn.UseName(connection, null, "GeometryBag");
         var rows = connection.Query<BagStored>(
             """
-            SELECT Label,
+            SELECT Name,
                    Formula,
                    InputUnits,
                    Units,
@@ -35,7 +36,7 @@ public partial class GeometryStore
                    OrderIndex
             FROM GeometryBag
             WHERE InstanceId = @InstanceId
-            ORDER BY OrderIndex, Label
+            ORDER BY OrderIndex, Name
             """,
             new { InstanceId = instanceId });
         foreach (var row in rows)
@@ -63,15 +64,15 @@ public partial class GeometryStore
                 throw new InvalidOperationException("The value was not saved.");
             }
 
-            var origin = string.IsNullOrEmpty(draft.Origin) ? (draft.Row.Label ?? "") : draft.Origin;
-            var label = (draft.Row.Label ?? "").Trim();
+            var origin = string.IsNullOrEmpty(draft.Origin) ? (draft.Row.Name ?? "") : draft.Origin;
+            var label = (draft.Row.Name ?? "").Trim();
             if (origin.Length == 0 || label.Length == 0 || GeometryPrimitive.Is(origin))
                 continue;
 
             var count = connection.Execute(
                 """
                 UPDATE GeometryBag
-                SET Label = @Label,
+                SET Name = @Name,
                     Formula = @Formula,
                     InputUnits = @InputUnits,
                     Units = @Units,
@@ -79,11 +80,11 @@ public partial class GeometryStore
                     Input = @Input,
                     AdvancedGroup = @AdvancedGroup,
                     OrderIndex = @OrderIndex
-                WHERE InstanceId = @InstanceId AND Label = @Origin
+                WHERE InstanceId = @InstanceId AND Name = @Origin
                 """,
                 new
                 {
-                    Label = label,
+                    Name = label,
                     Formula = draft.Row.Formula ?? "",
                     InputUnits = draft.Row.InputUnits ?? "",
                     Units = draft.Row.Units ?? "",
@@ -114,9 +115,10 @@ public partial class GeometryStore
         if (!JobSqlite.TableExists(connection, "GeometryBag"))
             return null;
 
+        PropertyNameColumn.UseName(connection, null, "GeometryBag");
         var row = connection.QuerySingleOrDefault<BagStored>(
             """
-            SELECT Label,
+            SELECT Name,
                    Formula,
                    InputUnits,
                    Units,
@@ -125,9 +127,9 @@ public partial class GeometryStore
                    AdvancedGroup,
                    OrderIndex
             FROM GeometryBag
-            WHERE InstanceId = @InstanceId AND Label = @Label
+            WHERE InstanceId = @InstanceId AND Name = @Name
             """,
-            new { InstanceId = instanceId, Label = label });
+            new { InstanceId = instanceId, Name = label });
         return row is null ? null : MapBag(row);
     }
 
@@ -165,14 +167,14 @@ public partial class GeometryStore
         connection.Execute(
             """
             INSERT INTO GeometryBag (
-                InstanceId, Label, Formula, InputUnits, Units, Locked, Input, AdvancedGroup, Result)
-            VALUES (@InstanceId, @Label, @Formula, '', '', 0, 0, '', '')
-            ON CONFLICT(InstanceId, Label) DO UPDATE SET Formula = excluded.Formula
+                InstanceId, Name, Formula, InputUnits, Units, Locked, Input, AdvancedGroup, Result)
+            VALUES (@InstanceId, @Name, @Formula, '', '', 0, 0, '', '')
+            ON CONFLICT(InstanceId, Name) DO UPDATE SET Formula = excluded.Formula
             """,
             new
             {
                 InstanceId = instanceId,
-                Label = key,
+                Name = key,
                 Formula = value ?? ""
             },
             transaction);
@@ -182,7 +184,7 @@ public partial class GeometryStore
     {
         return new PropertyRecord
         {
-            Label = row.Label ?? "",
+            Name = row.Name ?? "",
             Formula = row.Formula ?? "",
             InputUnits = row.InputUnits ?? "",
             Units = row.Units ?? "",
@@ -195,7 +197,7 @@ public partial class GeometryStore
 
     private sealed class BagStored
     {
-        public string? Label { get; set; }
+        public string? Name { get; set; }
 
         public string? Formula { get; set; }
 

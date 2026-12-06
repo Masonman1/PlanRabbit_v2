@@ -18,7 +18,7 @@ internal static class PropertyResult
             if (row is null)
                 continue;
 
-            var label = (row.Label ?? "").Trim();
+            var label = (row.Name ?? "").Trim();
             if (label.Length == 0 || types.ContainsKey(label))
                 continue;
 
@@ -72,7 +72,7 @@ internal static class PropertyResult
             if (row is null)
                 continue;
 
-            var label = row.Label ?? "";
+            var label = row.Name ?? "";
             var type = row.Type ?? "";
             if (type.Length == 0
                 && types is not null

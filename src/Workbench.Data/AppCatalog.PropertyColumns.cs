@@ -49,7 +49,7 @@ public partial class AppCatalog
             return;
 
         connection.Execute(
-            "UPDATE " + table + " SET Type = '" + TypeText + "' WHERE Label = 'Name'");
+            "UPDATE " + table + " SET Type = '" + TypeText + "' WHERE Name = 'Name'");
     }
 
     private static bool HasColumn(SqliteConnection connection, string table, string column)

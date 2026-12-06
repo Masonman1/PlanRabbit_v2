@@ -198,7 +198,7 @@ public static class PropertyInvariantChecker
 
         var editedBag = Snapshot(new GeometryStore(jobPath).ReadInstanceProperties(CustomInstanceId));
         var writtenDefault = new AppCatalog(catalogPath).WriteDefaultProperty(
-            new PropertyRecord { Group = DefaultGroup, Label = DefaultLabel, Formula = DefaultFormula },
+            new PropertyRecord { Group = DefaultGroup, Name = DefaultLabel, Formula = DefaultFormula },
             "Formula");
         Assert.Equal(1, writtenDefault);
         var editedDefaults = WithFormula(seeded, DefaultGroup, DefaultLabel, DefaultFormula);
@@ -500,13 +500,13 @@ public static class PropertyInvariantChecker
 
     private static void AssertCopiedColumns(PropertyRecord source, PropertyRecord bag, string formula)
     {
-        Assert.True(string.Equals(formula, bag.Formula, StringComparison.Ordinal), bag.Label + " formula");
-        Assert.True(string.Equals(source.InputUnits, bag.InputUnits, StringComparison.Ordinal), bag.Label + " input units");
-        Assert.True(string.Equals(source.Units, bag.Units, StringComparison.Ordinal), bag.Label + " units");
-        Assert.True(source.Locked == bag.Locked, bag.Label + " locked");
-        Assert.True(source.Input == bag.Input, bag.Label + " input");
-        Assert.True(string.Equals(source.AdvancedGroup, bag.AdvancedGroup, StringComparison.Ordinal), bag.Label + " group");
-        Assert.True(source.OrderIndex == bag.OrderIndex, bag.Label + " order " + source.OrderIndex + " " + bag.OrderIndex);
+        Assert.True(string.Equals(formula, bag.Formula, StringComparison.Ordinal), bag.Name + " formula");
+        Assert.True(string.Equals(source.InputUnits, bag.InputUnits, StringComparison.Ordinal), bag.Name + " input units");
+        Assert.True(string.Equals(source.Units, bag.Units, StringComparison.Ordinal), bag.Name + " units");
+        Assert.True(source.Locked == bag.Locked, bag.Name + " locked");
+        Assert.True(source.Input == bag.Input, bag.Name + " input");
+        Assert.True(string.Equals(source.AdvancedGroup, bag.AdvancedGroup, StringComparison.Ordinal), bag.Name + " group");
+        Assert.True(source.OrderIndex == bag.OrderIndex, bag.Name + " order " + source.OrderIndex + " " + bag.OrderIndex);
     }
 
     private static void AssertNameAndColor(string instanceId, string jobPath, string name, string color)
@@ -598,7 +598,7 @@ public static class PropertyInvariantChecker
         PropertyRecord? found = null;
         foreach (var row in rows)
         {
-            if (!string.Equals(row.Group, group, StringComparison.Ordinal) || !string.Equals(row.Label, label, StringComparison.Ordinal))
+            if (!string.Equals(row.Group, group, StringComparison.Ordinal) || !string.Equals(row.Name, label, StringComparison.Ordinal))
                 continue;
 
             Assert.True(found is null, label);
@@ -614,11 +614,11 @@ public static class PropertyInvariantChecker
         var index = new Dictionary<string, PropertyRecord>(StringComparer.Ordinal);
         foreach (var row in rows)
         {
-            if (skipPrimitives && GeometryPrimitive.Is(row.Label))
+            if (skipPrimitives && GeometryPrimitive.Is(row.Name))
                 continue;
 
-            Assert.False(index.ContainsKey(row.Label), row.Label);
-            index[row.Label] = row;
+            Assert.False(index.ContainsKey(row.Name), row.Name);
+            index[row.Name] = row;
         }
 
         return index;
@@ -640,7 +640,7 @@ public static class PropertyInvariantChecker
         foreach (var row in rows)
         {
             var next = Copy(row);
-            if (string.Equals(next.Group, group, StringComparison.Ordinal) && string.Equals(next.Label, label, StringComparison.Ordinal))
+            if (string.Equals(next.Group, group, StringComparison.Ordinal) && string.Equals(next.Name, label, StringComparison.Ordinal))
             {
                 next.Formula = formula;
                 found = true;
@@ -660,7 +660,7 @@ public static class PropertyInvariantChecker
             Group = row.Group,
             AdvancedGroup = row.AdvancedGroup,
             InputUnits = row.InputUnits,
-            Label = row.Label,
+            Name = row.Name,
             ValueType = row.ValueType,
             Formula = row.Formula,
             Input = row.Input,
@@ -691,7 +691,7 @@ public static class PropertyInvariantChecker
             lines.Add(string.Join(
                 "|",
                 row.Group,
-                row.Label,
+                row.Name,
                 row.Formula,
                 row.ValueType,
                 row.InputUnits,

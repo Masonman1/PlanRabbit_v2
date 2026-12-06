@@ -50,13 +50,13 @@ public partial class AppCatalog
                 """
                 UPDATE ToolBag
                 SET Formula = @Formula
-                WHERE ToolId = @ToolId AND Label = @Label
+                WHERE ToolId = @ToolId AND Name = @Name
                 """,
                 new
                 {
                     Formula = typed,
                     ToolId = copy.Id,
-                    Label = ScaffoldName
+                    Name = ScaffoldName
                 },
                 transaction);
         }

@@ -93,7 +93,7 @@ public partial class FormView : UserControl
             var catalog = new AppCatalog();
             foreach (var record in catalog.ReadToolProperties(_toolId))
             {
-                var label = record.Label ?? "";
+                var label = record.Name ?? "";
                 if (record.OnForm == 0 || label.Length == 0 || Find(label) is null)
                     continue;
 
@@ -118,7 +118,7 @@ public partial class FormView : UserControl
     {
         return new AdvancedTree.AdvancedRow
         {
-            Name = record.Label ?? "",
+            Name = record.Name ?? "",
             OnForm = true,
             FormOrder = record.FormOrder,
             OrderIndex = record.OrderIndex,

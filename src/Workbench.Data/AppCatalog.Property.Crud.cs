@@ -12,7 +12,7 @@ public sealed class PropertyRecord
 
     public string InputUnits { get; set; } = "";
 
-    public string Label { get; set; } = "";
+    public string Name { get; set; } = "";
 
     public string ValueType { get; set; } = "";
 
@@ -72,7 +72,7 @@ public partial class AppCatalog
             """
             CREATE TABLE IF NOT EXISTS DefaultProperty (
                 "Group" TEXT NOT NULL,
-                Label TEXT NOT NULL,
+                Name TEXT NOT NULL,
                 ValueType TEXT NOT NULL,
                 Unit TEXT NOT NULL,
                 Formula TEXT NOT NULL,
@@ -95,16 +95,17 @@ public partial class AppCatalog
                 Type TEXT NOT NULL DEFAULT 'Number',
                 DecimalPlaces INTEGER NOT NULL DEFAULT 0,
                 Hidden INTEGER NOT NULL DEFAULT 0,
-                PRIMARY KEY ("Group", Label)
+                PRIMARY KEY ("Group", Name)
             )
             """);
+        PropertyNameColumn.UseName(connection, null, "DefaultProperty");
         EnsurePropertyColumns(connection, "DefaultProperty");
         JobSqlite.RequireColumns(
             connection,
             null,
             "DefaultProperty",
             "Group",
-            "Label",
+            "Name",
             "ValueType",
             "Unit",
             "Formula",
@@ -150,7 +151,7 @@ public partial class AppCatalog
             """
             SELECT "Group",
                    AdvancedGroup,
-                   Label,
+                   Name,
                    ValueType,
                    Formula,
                    Input,
@@ -172,9 +173,9 @@ public partial class AppCatalog
                    DecimalPlaces,
                    Hidden
             FROM DefaultProperty
-            WHERE "Group" = @Group AND Label = @Label
+            WHERE "Group" = @Group AND Name = @Name
             """,
-            new { Group = group ?? "", Label = label ?? "" });
+            new { Group = group ?? "", Name = label ?? "" });
         return row is null ? null : MapProperty(row);
     }
 
@@ -201,12 +202,12 @@ public partial class AppCatalog
         var stored = ReadDefaultProperty(group ?? "", label ?? "");
         if (stored is null
             || stored.Locked
-            || GeometryPrimitive.Is(stored.Label)
+            || GeometryPrimitive.Is(stored.Name)
             || GeometryPrimitive.Is(label))
             return 0;
 
         using var connection = Open();
-        return DeleteDefaultRow(connection, null, stored.Group, stored.Label);
+        return DeleteDefaultRow(connection, null, stored.Group, stored.Name);
     }
 
     public int WriteDefaultProperty(PropertyRecord row, string column, string? previous = null)
@@ -217,8 +218,8 @@ public partial class AppCatalog
         using var connection = Open();
         switch (column)
         {
-            case "Label":
-                var label = (row.Label ?? "").Trim();
+            case "Name":
+                var label = (row.Name ?? "").Trim();
                 var labelKey = previous ?? label;
                 if (label.Length == 0 || (row.Group ?? "").Length == 0 || labelKey.Length == 0)
                     return 0;
@@ -226,53 +227,53 @@ public partial class AppCatalog
                 return connection.Execute(
                     """
                     UPDATE DefaultProperty
-                    SET Label = @Label
-                    WHERE "Group" = @Group AND Label = @Key
+                    SET Name = @Name
+                    WHERE "Group" = @Group AND Name = @Key
                     """,
                     new
                     {
-                        Label = label,
+                        Name = label,
                         Group = row.Group ?? "",
                         Key = labelKey
                     });
             case "Group":
                 var group = row.Group ?? "";
                 var groupKey = previous ?? group;
-                if (!IsKnownGroup(group) || (row.Label ?? "").Length == 0 || groupKey.Length == 0)
+                if (!IsKnownGroup(group) || (row.Name ?? "").Length == 0 || groupKey.Length == 0)
                     return 0;
 
                 return connection.Execute(
                     """
                     UPDATE DefaultProperty
                     SET "Group" = @Group
-                    WHERE "Group" = @Key AND Label = @Label
+                    WHERE "Group" = @Key AND Name = @Name
                     """,
                     new
                     {
                         Group = group,
                         Key = groupKey,
-                        Label = row.Label ?? ""
+                        Name = row.Name ?? ""
                     });
             case "InputUnits":
                 return connection.Execute(
                     """
                     UPDATE DefaultProperty
                     SET InputUnits = @InputUnits, Units = @Units
-                    WHERE "Group" = @Group AND Label = @Label
+                    WHERE "Group" = @Group AND Name = @Name
                     """,
                     new
                     {
                         InputUnits = row.InputUnits ?? "",
                         Units = row.Units ?? "",
                         Group = row.Group ?? "",
-                        Label = row.Label ?? ""
+                        Name = row.Name ?? ""
                     });
             case "ValueType":
                 return connection.Execute(
                     """
                     UPDATE DefaultProperty
                     SET ValueType = @ValueType
-                    WHERE "Group"=@Group AND Label=@Label
+                    WHERE "Group"=@Group AND Name=@Name
                     """,
                     row);
             case "Formula":
@@ -280,7 +281,7 @@ public partial class AppCatalog
                     """
                     UPDATE DefaultProperty
                     SET Formula = @Formula
-                    WHERE "Group"=@Group AND Label=@Label
+                    WHERE "Group"=@Group AND Name=@Name
                     """,
                     row);
             case "Input":
@@ -288,7 +289,7 @@ public partial class AppCatalog
                     """
                     UPDATE DefaultProperty
                     SET Input = @Input
-                    WHERE "Group"=@Group AND Label=@Label
+                    WHERE "Group"=@Group AND Name=@Name
                     """,
                     row);
             case "Units":
@@ -296,7 +297,7 @@ public partial class AppCatalog
                     """
                     UPDATE DefaultProperty
                     SET Units = @Units
-                    WHERE "Group"=@Group AND Label=@Label
+                    WHERE "Group"=@Group AND Name=@Name
                     """,
                     row);
             case "OrderIndex":
@@ -306,12 +307,12 @@ public partial class AppCatalog
                     """
                     UPDATE DefaultProperty
                     SET Locked = @Locked
-                    WHERE "Group"=@Group AND Label=@Label
+                    WHERE "Group"=@Group AND Name=@Name
                     """,
                     new
                     {
                         row.Group,
-                        row.Label,
+                        row.Name,
                         Locked = row.Locked ? 1 : 0
                     });
             case "AdvancedGroup":
@@ -319,56 +320,56 @@ public partial class AppCatalog
                     """
                     UPDATE DefaultProperty
                     SET AdvancedGroup = @AdvancedGroup
-                    WHERE "Group"=@Group AND Label=@Label
+                    WHERE "Group"=@Group AND Name=@Name
                     """,
                     row);
             case "Type":
-                if (!AcceptsType(row.Type) || (row.Group ?? "").Length == 0 || (row.Label ?? "").Length == 0)
+                if (!AcceptsType(row.Type) || (row.Group ?? "").Length == 0 || (row.Name ?? "").Length == 0)
                     return 0;
 
                 return connection.Execute(
                     """
                     UPDATE DefaultProperty
                     SET Type = @Type
-                    WHERE "Group"=@Group AND Label=@Label
+                    WHERE "Group"=@Group AND Name=@Name
                     """,
                     new
                     {
                         Type = row.Type ?? "",
                         Group = row.Group ?? "",
-                        Label = row.Label ?? ""
+                        Name = row.Name ?? ""
                     });
             case "DecimalPlaces":
-                if ((row.Group ?? "").Length == 0 || (row.Label ?? "").Length == 0)
+                if ((row.Group ?? "").Length == 0 || (row.Name ?? "").Length == 0)
                     return 0;
 
                 return connection.Execute(
                     """
                     UPDATE DefaultProperty
                     SET DecimalPlaces = @DecimalPlaces
-                    WHERE "Group"=@Group AND Label=@Label
+                    WHERE "Group"=@Group AND Name=@Name
                     """,
                     new
                     {
                         row.DecimalPlaces,
                         Group = row.Group ?? "",
-                        Label = row.Label ?? ""
+                        Name = row.Name ?? ""
                     });
             case "Hidden":
-                if ((row.Group ?? "").Length == 0 || (row.Label ?? "").Length == 0)
+                if ((row.Group ?? "").Length == 0 || (row.Name ?? "").Length == 0)
                     return 0;
 
                 return connection.Execute(
                     """
                     UPDATE DefaultProperty
                     SET Hidden = @Hidden
-                    WHERE "Group"=@Group AND Label=@Label
+                    WHERE "Group"=@Group AND Name=@Name
                     """,
                     new
                     {
                         row.Hidden,
                         Group = row.Group ?? "",
-                        Label = row.Label ?? ""
+                        Name = row.Name ?? ""
                     });
             default:
                 return 0;
@@ -385,7 +386,7 @@ public partial class AppCatalog
         var written = 0;
         foreach (var row in rows)
         {
-            if (row is null || string.IsNullOrEmpty(row.Group) || string.IsNullOrEmpty(row.Label))
+            if (row is null || string.IsNullOrEmpty(row.Group) || string.IsNullOrEmpty(row.Name))
             {
                 transaction.Rollback();
                 return 0;
@@ -414,7 +415,7 @@ public partial class AppCatalog
             """
             UPDATE DefaultProperty
             SET OrderIndex = @OrderIndex
-            WHERE "Group"=@Group AND Label=@Label
+            WHERE "Group"=@Group AND Name=@Name
             """,
             row,
             transaction);
@@ -425,7 +426,7 @@ public partial class AppCatalog
         SqliteTransaction? transaction,
         PropertyRecord row)
     {
-        var label = (row.Label ?? "").Trim();
+        var label = (row.Name ?? "").Trim();
         var group = row.Group ?? "";
         var type = row.Type ?? "";
         if (label.Length == 0
@@ -438,9 +439,9 @@ public partial class AppCatalog
             """
             SELECT COUNT(*)
             FROM DefaultProperty
-            WHERE "Group" = @Group AND Label = @Label
+            WHERE "Group" = @Group AND Name = @Name
             """,
-            new { Group = group, Label = label },
+            new { Group = group, Name = label },
             transaction);
         if (existing != 0)
             return 0;
@@ -448,12 +449,12 @@ public partial class AppCatalog
         return connection.Execute(
             """
             INSERT INTO DefaultProperty (
-                "Group", Label, ValueType, Unit, Formula, Input,
+                "Group", Name, ValueType, Unit, Formula, Input,
                 InputCondition, Units, OrderIndex, FormPlacement, Locked, AdvancedGroup, InputUnits,
                 OnForm, FormOrder, FormWidth, FormHeight, FormX, FormY, FormLabelGap, FormLeadingGap,
                 Type, DecimalPlaces, Hidden)
             VALUES (
-                @Group, @Label, @ValueType, '', @Formula, @Input,
+                @Group, @Name, @ValueType, '', @Formula, @Input,
                 '', @Units, @OrderIndex, '', @Locked, @AdvancedGroup, @InputUnits,
                 @OnForm, @FormOrder, @FormWidth, @FormHeight, @FormX, @FormY, @FormLabelGap, @FormLeadingGap,
                 @Type, @DecimalPlaces, @Hidden)
@@ -461,7 +462,7 @@ public partial class AppCatalog
             new
             {
                 Group = group,
-                Label = label,
+                Name = label,
                 ValueType = StoredValueType(type),
                 Formula = row.Formula ?? "",
                 Input = row.Input,
@@ -494,12 +495,12 @@ public partial class AppCatalog
         return connection.Execute(
             """
             DELETE FROM DefaultProperty
-            WHERE "Group" = @Group AND Label = @Label
+            WHERE "Group" = @Group AND Name = @Name
             """,
             new
             {
                 Group = group ?? "",
-                Label = label ?? ""
+                Name = label ?? ""
             },
             transaction);
     }
@@ -525,7 +526,7 @@ public partial class AppCatalog
         var sql = """
             SELECT "Group",
                    AdvancedGroup,
-                   Label,
+                   Name,
                    ValueType,
                    Formula,
                    Input,
@@ -561,7 +562,7 @@ public partial class AppCatalog
                 WHEN '_Job' THEN 8
                 ELSE 9 END,
                 OrderIndex,
-                Label
+                Name
             """;
         var rows = groups is null
             ? connection.Query<PropertyStored>(sql)
@@ -580,7 +581,7 @@ public partial class AppCatalog
             Group = row.Group ?? "",
             AdvancedGroup = row.AdvancedGroup ?? "",
             InputUnits = row.InputUnits ?? "",
-            Label = row.Label ?? "",
+            Name = row.Name ?? "",
             ValueType = row.ValueType ?? "",
             Formula = row.Formula ?? "",
             Input = PropertyRecord.Clamp(row.Input),
@@ -611,7 +612,7 @@ public partial class AppCatalog
 
         public string? InputUnits { get; set; }
 
-        public string? Label { get; set; }
+        public string? Name { get; set; }
 
         public string? ValueType { get; set; }
 

@@ -11,7 +11,7 @@ public partial class AppCatalog
             """
             CREATE TABLE IF NOT EXISTS ToolBag (
                 ToolId TEXT NOT NULL,
-                Label TEXT NOT NULL,
+                Name TEXT NOT NULL,
                 ValueType TEXT NOT NULL,
                 Unit TEXT NOT NULL,
                 Formula TEXT NOT NULL,
@@ -34,16 +34,17 @@ public partial class AppCatalog
                 Type TEXT NOT NULL DEFAULT 'Number',
                 DecimalPlaces INTEGER NOT NULL DEFAULT 0,
                 Hidden INTEGER NOT NULL DEFAULT 0,
-                PRIMARY KEY (ToolId, Label)
+                PRIMARY KEY (ToolId, Name)
             )
             """);
+        PropertyNameColumn.UseName(connection, null, "ToolBag");
         EnsurePropertyColumns(connection, "ToolBag");
         JobSqlite.RequireColumns(
             connection,
             null,
             "ToolBag",
             "ToolId",
-            "Label",
+            "Name",
             "ValueType",
             "Unit",
             "Formula",
@@ -91,11 +92,11 @@ public partial class AppCatalog
         connection.Execute(
             """
             INSERT INTO ToolBag (
-                ToolId, Label, ValueType, Unit, Formula, Input,
+                ToolId, Name, ValueType, Unit, Formula, Input,
                 InputCondition, Units, OrderIndex, FormPlacement, Locked, AdvancedGroup, InputUnits,
                 OnForm, FormOrder, FormWidth, FormHeight, FormX, FormY, FormLabelGap, FormLeadingGap,
                 Type, DecimalPlaces, Hidden)
-            SELECT @ToolId, Label, ValueType, Unit, Formula, Input,
+            SELECT @ToolId, Name, ValueType, Unit, Formula, Input,
                 InputCondition, Units, OrderIndex, FormPlacement, Locked, AdvancedGroup, InputUnits,
                 OnForm, FormOrder, FormWidth, FormHeight, FormX, FormY, FormLabelGap, FormLeadingGap,
                 Type, DecimalPlaces, Hidden
@@ -150,12 +151,12 @@ public partial class AppCatalog
             """
             UPDATE ToolBag
             SET Formula = @Formula
-            WHERE ToolId = @ToolId AND Label = @Label
+            WHERE ToolId = @ToolId AND Name = @Name
             """,
             new
             {
                 ToolId = toolId,
-                Label = label,
+                Name = label,
                 Formula = formula ?? ""
             });
     }
@@ -171,7 +172,7 @@ public partial class AppCatalog
 
         var row = connection.QuerySingleOrDefault<PropertyStored>(
             """
-            SELECT Label,
+            SELECT Name,
                    AdvancedGroup,
                    ValueType,
                    Formula,
@@ -194,9 +195,9 @@ public partial class AppCatalog
                    DecimalPlaces,
                    Hidden
             FROM ToolBag
-            WHERE ToolId = @ToolId AND Label = @Label
+            WHERE ToolId = @ToolId AND Name = @Name
             """,
-            new { ToolId = toolId, Label = label });
+            new { ToolId = toolId, Name = label });
         return row is null ? null : MapProperty(row);
     }
 
@@ -205,7 +206,7 @@ public partial class AppCatalog
         if (string.IsNullOrEmpty(toolId) || row is null)
             return 0;
 
-        var key = string.IsNullOrEmpty(previous) ? (row.Label ?? "") : previous;
+        var key = string.IsNullOrEmpty(previous) ? (row.Name ?? "") : previous;
         if (key.Length == 0)
             return 0;
 
@@ -215,20 +216,20 @@ public partial class AppCatalog
 
         switch (column)
         {
-            case "Label":
-                var label = (row.Label ?? "").Trim();
+            case "Name":
+                var label = (row.Name ?? "").Trim();
                 if (label.Length == 0)
                     return 0;
 
                 return connection.Execute(
                     """
                     UPDATE ToolBag
-                    SET Label = @Label
-                    WHERE ToolId = @ToolId AND Label = @Key
+                    SET Name = @Name
+                    WHERE ToolId = @ToolId AND Name = @Key
                     """,
                     new
                     {
-                        Label = label,
+                        Name = label,
                         ToolId = toolId,
                         Key = key
                     });
@@ -237,65 +238,65 @@ public partial class AppCatalog
                     """
                     UPDATE ToolBag
                     SET InputUnits = @InputUnits
-                    WHERE ToolId = @ToolId AND Label = @Label
+                    WHERE ToolId = @ToolId AND Name = @Name
                     """,
                     new
                     {
                         InputUnits = row.InputUnits ?? "",
                         ToolId = toolId,
-                        Label = key
+                        Name = key
                     });
             case "Units":
                 return connection.Execute(
                     """
                     UPDATE ToolBag
                     SET Units = @Units
-                    WHERE ToolId = @ToolId AND Label = @Label
+                    WHERE ToolId = @ToolId AND Name = @Name
                     """,
                     new
                     {
                         Units = row.Units ?? "",
                         ToolId = toolId,
-                        Label = key
+                        Name = key
                     });
             case "Locked":
                 return connection.Execute(
                     """
                     UPDATE ToolBag
                     SET Locked = @Locked
-                    WHERE ToolId = @ToolId AND Label = @Label
+                    WHERE ToolId = @ToolId AND Name = @Name
                     """,
                     new
                     {
                         Locked = row.Locked ? 1 : 0,
                         ToolId = toolId,
-                        Label = key
+                        Name = key
                     });
             case "Input":
                 return connection.Execute(
                     """
                     UPDATE ToolBag
                     SET Input = @Input
-                    WHERE ToolId = @ToolId AND Label = @Label
+                    WHERE ToolId = @ToolId AND Name = @Name
                     """,
                     new
                     {
                         Input = row.Input,
                         ToolId = toolId,
-                        Label = key
+                        Name = key
                     });
             case "AdvancedGroup":
                 return connection.Execute(
                     """
                     UPDATE ToolBag
                     SET AdvancedGroup = @AdvancedGroup
-                    WHERE ToolId = @ToolId AND Label = @Label
+                    WHERE ToolId = @ToolId AND Name = @Name
                     """,
                     new
                     {
                         AdvancedGroup = row.AdvancedGroup ?? "",
                         ToolId = toolId,
-                        Label = key
+                        Name = key
                     });
             default:
                 return 0;
@@ -315,7 +316,7 @@ public partial class AppCatalog
         var written = 0;
         foreach (var row in rows)
         {
-            if (row is null || string.IsNullOrEmpty(row.Label))
+            if (row is null || string.IsNullOrEmpty(row.Name))
             {
                 transaction.Rollback();
                 return 0;
@@ -325,13 +326,13 @@ public partial class AppCatalog
                 """
                 UPDATE ToolBag
                 SET OrderIndex = @OrderIndex
-                WHERE ToolId = @ToolId AND Label = @Label
+                WHERE ToolId = @ToolId AND Name = @Name
                 """,
                 new
                 {
                     OrderIndex = row.OrderIndex,
                     ToolId = toolId,
-                    Label = row.Label
+                    Name = row.Name
                 },
                 transaction);
             if (count == 0)
@@ -351,7 +352,7 @@ public partial class AppCatalog
     {
         var rows = connection.Query<PropertyStored>(
             """
-            SELECT Label,
+            SELECT Name,
                    AdvancedGroup,
                    ValueType,
                    Formula,
@@ -375,7 +376,7 @@ public partial class AppCatalog
                    Hidden
             FROM ToolBag
             WHERE ToolId = @ToolId
-            ORDER BY OrderIndex, Label
+            ORDER BY OrderIndex, Name
             """,
             new { ToolId = toolId });
         var records = new List<PropertyRecord>();

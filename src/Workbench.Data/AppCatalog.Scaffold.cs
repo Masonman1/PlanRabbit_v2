@@ -140,7 +140,7 @@ public partial class AppCatalog
             }
 
             var origin = draft.Origin ?? "";
-            var label = (draft.Row.Label ?? "").Trim();
+            var label = (draft.Row.Name ?? "").Trim();
             if (label.Length == 0)
                 continue;
 
@@ -181,12 +181,12 @@ public partial class AppCatalog
         foreach (var draft in updates)
         {
             var origin = draft.Origin ?? "";
-            var label = (draft.Row.Label ?? "").Trim();
+            var label = (draft.Row.Name ?? "").Trim();
             var count = custom
                 ? connection.Execute(
                     """
                     UPDATE ToolBag
-                    SET Label = @Label,
+                    SET Name = @Name,
                         Formula = @Formula,
                         InputUnits = @InputUnits,
                         Units = @Units,
@@ -205,11 +205,11 @@ public partial class AppCatalog
                         Type = @Type,
                         DecimalPlaces = @DecimalPlaces,
                         Hidden = @Hidden
-                    WHERE ToolId = @ToolId AND Label = @Origin
+                    WHERE ToolId = @ToolId AND Name = @Origin
                     """,
                     new
                     {
-                        Label = label,
+                        Name = label,
                         Formula = draft.Row.Formula ?? "",
                         InputUnits = draft.Row.InputUnits ?? "",
                         Units = draft.Row.Units ?? "",
@@ -235,7 +235,7 @@ public partial class AppCatalog
                 : connection.Execute(
                     """
                     UPDATE DefaultProperty
-                    SET Label = @Label,
+                    SET Name = @Name,
                         Formula = @Formula,
                         InputUnits = @InputUnits,
                         Units = @Units,
@@ -254,11 +254,11 @@ public partial class AppCatalog
                         Type = @Type,
                         DecimalPlaces = @DecimalPlaces,
                         Hidden = @Hidden
-                    WHERE "Group" = @Group AND Label = @Origin
+                    WHERE "Group" = @Group AND Name = @Origin
                     """,
                     new
                     {
-                        Label = label,
+                        Name = label,
                         Formula = draft.Row.Formula ?? "",
                         InputUnits = draft.Row.InputUnits ?? "",
                         Units = draft.Row.Units ?? "",
@@ -311,7 +311,7 @@ public partial class AppCatalog
     {
         var stored = connection.Query<string>(
             """
-            SELECT Label
+            SELECT Name
             FROM ToolBag
             WHERE ToolId = @ToolId
             """,
@@ -325,9 +325,9 @@ public partial class AppCatalog
             var count = connection.Execute(
                 """
                 DELETE FROM ToolBag
-                WHERE ToolId = @ToolId AND Label = @Label
+                WHERE ToolId = @ToolId AND Name = @Name
                 """,
-                new { ToolId = toolId, Label = label },
+                new { ToolId = toolId, Name = label },
                 transaction);
             if (count != 1)
                 return false;
@@ -347,7 +347,7 @@ public partial class AppCatalog
 
         var stored = connection.Query<DefaultKey>(
             """
-            SELECT "Group", Label
+            SELECT "Group", Name
             FROM DefaultProperty
             WHERE "Group" IN @Groups
             """,
@@ -356,7 +356,7 @@ public partial class AppCatalog
         foreach (var row in stored)
         {
             var group = row.Group ?? "";
-            var label = row.Label ?? "";
+            var label = row.Name ?? "";
             if (label.Length == 0 || GeometryPrimitive.Is(label) || KeptDefault(updates, group, label))
                 continue;
 
@@ -373,7 +373,7 @@ public partial class AppCatalog
         string toolId,
         PropertyRecord row)
     {
-        var label = (row.Label ?? "").Trim();
+        var label = (row.Name ?? "").Trim();
         var type = row.Type ?? "";
         if (string.IsNullOrEmpty(toolId)
             || label.Length == 0
@@ -385,9 +385,9 @@ public partial class AppCatalog
             """
             SELECT COUNT(*)
             FROM ToolBag
-            WHERE ToolId = @ToolId AND Label = @Label
+            WHERE ToolId = @ToolId AND Name = @Name
             """,
-            new { ToolId = toolId, Label = label },
+            new { ToolId = toolId, Name = label },
             transaction);
         if (existing != 0)
             return 0;
@@ -395,12 +395,12 @@ public partial class AppCatalog
         return connection.Execute(
             """
             INSERT INTO ToolBag (
-                ToolId, Label, ValueType, Unit, Formula, Input,
+                ToolId, Name, ValueType, Unit, Formula, Input,
                 InputCondition, Units, OrderIndex, FormPlacement, Locked, AdvancedGroup, InputUnits,
                 OnForm, FormOrder, FormWidth, FormHeight, FormX, FormY, FormLabelGap, FormLeadingGap,
                 Type, DecimalPlaces, Hidden)
             VALUES (
-                @ToolId, @Label, @ValueType, '', @Formula, @Input,
+                @ToolId, @Name, @ValueType, '', @Formula, @Input,
                 '', @Units, @OrderIndex, '', @Locked, @AdvancedGroup, @InputUnits,
                 @OnForm, @FormOrder, @FormWidth, @FormHeight, @FormX, @FormY, @FormLabelGap, @FormLeadingGap,
                 @Type, @DecimalPlaces, @Hidden)
@@ -408,7 +408,7 @@ public partial class AppCatalog
             new
             {
                 ToolId = toolId,
-                Label = label,
+                Name = label,
                 ValueType = StoredValueType(type),
                 Formula = row.Formula ?? "",
                 Input = row.Input,
@@ -475,7 +475,7 @@ public partial class AppCatalog
     {
         public string? Group { get; set; }
 
-        public string? Label { get; set; }
+        public string? Name { get; set; }
     }
 
     private static IEnumerable<PropertyKey> Seeds()

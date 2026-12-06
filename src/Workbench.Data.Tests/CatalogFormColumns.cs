@@ -20,15 +20,15 @@ public static class CatalogFormColumns
             {
                 Assert.Equal("", Text(opened, "SELECT FormGridWidth FROM ToolTemplate WHERE Id = $id"));
                 Assert.Equal("", Text(opened, "SELECT FormGridHeight FROM ToolTemplate WHERE Id = $id"));
-                Assert.Equal("keep-formula", Text(opened, "SELECT Formula FROM DefaultProperty WHERE Label = 'Name'"));
-                Assert.Equal(0L, Integer(opened, "SELECT OnForm FROM DefaultProperty WHERE Label = 'Name'"));
-                Assert.Equal(0L, Integer(opened, "SELECT FormOrder FROM DefaultProperty WHERE Label = 'Name'"));
-                Assert.Equal("", Text(opened, "SELECT FormWidth FROM DefaultProperty WHERE Label = 'Name'"));
-                Assert.Equal("", Text(opened, "SELECT FormHeight FROM DefaultProperty WHERE Label = 'Name'"));
-                Assert.Equal("", Text(opened, "SELECT FormX FROM DefaultProperty WHERE Label = 'Name'"));
-                Assert.Equal("", Text(opened, "SELECT FormY FROM DefaultProperty WHERE Label = 'Name'"));
-                Assert.Equal("", Text(opened, "SELECT FormLabelGap FROM DefaultProperty WHERE Label = 'Name'"));
-                Assert.Equal("", Text(opened, "SELECT FormLeadingGap FROM DefaultProperty WHERE Label = 'Name'"));
+                Assert.Equal("keep-formula", Text(opened, "SELECT Formula FROM DefaultProperty WHERE Name = 'Name'"));
+                Assert.Equal(0L, Integer(opened, "SELECT OnForm FROM DefaultProperty WHERE Name = 'Name'"));
+                Assert.Equal(0L, Integer(opened, "SELECT FormOrder FROM DefaultProperty WHERE Name = 'Name'"));
+                Assert.Equal("", Text(opened, "SELECT FormWidth FROM DefaultProperty WHERE Name = 'Name'"));
+                Assert.Equal("", Text(opened, "SELECT FormHeight FROM DefaultProperty WHERE Name = 'Name'"));
+                Assert.Equal("", Text(opened, "SELECT FormX FROM DefaultProperty WHERE Name = 'Name'"));
+                Assert.Equal("", Text(opened, "SELECT FormY FROM DefaultProperty WHERE Name = 'Name'"));
+                Assert.Equal("", Text(opened, "SELECT FormLabelGap FROM DefaultProperty WHERE Name = 'Name'"));
+                Assert.Equal("", Text(opened, "SELECT FormLeadingGap FROM DefaultProperty WHERE Name = 'Name'"));
                 Assert.Equal(1L, Integer(opened, "SELECT COUNT(*) FROM DefaultProperty"));
                 Assert.Equal("bag-formula", Text(opened, "SELECT Formula FROM ToolBag WHERE ToolId = $id"));
                 Assert.Equal(0L, Integer(opened, "SELECT OnForm FROM ToolBag WHERE ToolId = $id"));
@@ -48,8 +48,8 @@ public static class CatalogFormColumns
 
             using var again = new AppCatalog(catalogPath).Open();
             Assert.Equal("123", Text(again, "SELECT FormGridWidth FROM ToolTemplate WHERE Id = $id"));
-            Assert.Equal("keep-formula", Text(again, "SELECT Formula FROM DefaultProperty WHERE Label = 'Name'"));
-            Assert.Equal(0L, Integer(again, "SELECT OnForm FROM DefaultProperty WHERE Label = 'Name'"));
+            Assert.Equal("keep-formula", Text(again, "SELECT Formula FROM DefaultProperty WHERE Name = 'Name'"));
+            Assert.Equal(0L, Integer(again, "SELECT OnForm FROM DefaultProperty WHERE Name = 'Name'"));
             Assert.Equal("bag-formula", Text(again, "SELECT Formula FROM ToolBag WHERE ToolId = $id"));
             Assert.Equal("sentinel-layout", Text(again, "SELECT Value FROM Preference WHERE Key = 'form-layout'"));
         }
@@ -109,7 +109,7 @@ public static class CatalogFormColumns
             );
             CREATE TABLE DefaultProperty (
                 "Group" TEXT NOT NULL,
-                Label TEXT NOT NULL,
+                Name TEXT NOT NULL,
                 ValueType TEXT NOT NULL,
                 Unit TEXT NOT NULL,
                 Formula TEXT NOT NULL,
@@ -121,11 +121,11 @@ public static class CatalogFormColumns
                 Locked INTEGER NOT NULL,
                 AdvancedGroup TEXT NOT NULL DEFAULT '',
                 InputUnits TEXT NOT NULL DEFAULT '',
-                PRIMARY KEY ("Group", Label)
+                PRIMARY KEY ("Group", Name)
             );
             CREATE TABLE ToolBag (
                 ToolId TEXT NOT NULL,
-                Label TEXT NOT NULL,
+                Name TEXT NOT NULL,
                 ValueType TEXT NOT NULL,
                 Unit TEXT NOT NULL,
                 Formula TEXT NOT NULL,
@@ -137,17 +137,17 @@ public static class CatalogFormColumns
                 Locked INTEGER NOT NULL,
                 AdvancedGroup TEXT NOT NULL DEFAULT '',
                 InputUnits TEXT NOT NULL DEFAULT '',
-                PRIMARY KEY (ToolId, Label)
+                PRIMARY KEY (ToolId, Name)
             );
             INSERT INTO Store (Path, IsDefault, SortOrder) VALUES ($path, 1, 0);
             INSERT INTO ToolTemplate (Id, Kind, IsDefault)
             VALUES ($id, $kind, 1);
             INSERT INTO DefaultProperty (
-                "Group", Label, ValueType, Unit, Formula, Input,
+                "Group", Name, ValueType, Unit, Formula, Input,
                 InputCondition, Units, OrderIndex, FormPlacement, Locked, AdvancedGroup, InputUnits)
             VALUES ('_Item', 'Name', 'Text', '', 'keep-formula', 0, '', '', 0, '', 0, 'Item', '');
             INSERT INTO ToolBag (
-                ToolId, Label, ValueType, Unit, Formula, Input,
+                ToolId, Name, ValueType, Unit, Formula, Input,
                 InputCondition, Units, OrderIndex, FormPlacement, Locked, AdvancedGroup, InputUnits)
             VALUES ($id, 'Name', 'Text', '', 'bag-formula', 0, '', '', 0, '', 0, 'Item', '');
             INSERT INTO Preference (Key, Value) VALUES ('form-layout', 'sentinel-layout');

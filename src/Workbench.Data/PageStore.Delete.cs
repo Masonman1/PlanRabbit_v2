@@ -64,12 +64,13 @@ public partial class PageStore
         JobSqlite.RequireColumns(connection, transaction, "GeometrySection", "Id", "InstanceId", "PageId", "Length", "Closed");
         JobSqlite.RequireColumns(connection, transaction, "GeometryPoint", "SectionId", "Ordinal", "X", "Y");
         JobSqlite.RequireColumns(connection, transaction, "GeometryEdgeFlag", "SectionId", "Ordinal", "Flag");
+        PropertyNameColumn.UseName(connection, transaction, "GeometryBag");
         JobSqlite.RequireColumns(
             connection,
             transaction,
             "GeometryBag",
             "InstanceId",
-            "Label",
+            "Name",
             "Formula",
             "InputUnits",
             "Units",

@@ -25,8 +25,8 @@ public static class CatalogPropertyColumns
                 AssertDefinition(opened, "DefaultProperty", "Qty", AppCatalog.TypeNumber, "Number");
                 AssertDefinition(opened, "ToolBag", "Name", AppCatalog.TypeText, "Text");
                 AssertDefinition(opened, "ToolBag", "Qty", AppCatalog.TypeNumber, "Number");
-                Assert.Equal(AppCatalog.TypeText, Text(opened, "SELECT Type FROM ToolBag WHERE ToolId = $custom AND Label = 'Name'"));
-                Assert.Equal(AppCatalog.TypeNumber, Text(opened, "SELECT Type FROM ToolBag WHERE ToolId = $custom AND Label = 'Qty'"));
+                Assert.Equal(AppCatalog.TypeText, Text(opened, "SELECT Type FROM ToolBag WHERE ToolId = $custom AND Name = 'Name'"));
+                Assert.Equal(AppCatalog.TypeNumber, Text(opened, "SELECT Type FROM ToolBag WHERE ToolId = $custom AND Name = 'Qty'"));
             }
 
             SaveType(catalogPath, ToolTemplate.LinearDefaultId, "_Item", "Qty", AppCatalog.TypeCheckBox);
@@ -35,8 +35,8 @@ public static class CatalogPropertyColumns
             {
                 AssertDefinition(saved, "DefaultProperty", "Qty", AppCatalog.TypeCheckBox, "Number");
                 AssertDefinition(saved, "DefaultProperty", "Name", AppCatalog.TypeText, "Text");
-                Assert.Equal(AppCatalog.TypeCheckBox, Text(saved, "SELECT Type FROM ToolBag WHERE ToolId = $custom AND Label = 'Qty'"));
-                Assert.Equal("Number", Text(saved, "SELECT ValueType FROM ToolBag WHERE ToolId = $custom AND Label = 'Qty'"));
+                Assert.Equal(AppCatalog.TypeCheckBox, Text(saved, "SELECT Type FROM ToolBag WHERE ToolId = $custom AND Name = 'Qty'"));
+                Assert.Equal("Number", Text(saved, "SELECT ValueType FROM ToolBag WHERE ToolId = $custom AND Name = 'Qty'"));
             }
 
             var rejected = Require(catalogPath, ToolTemplate.LinearDefaultId, "_Item", "Qty");
@@ -46,8 +46,8 @@ public static class CatalogPropertyColumns
             {
                 AssertDefinition(again, "DefaultProperty", "Qty", AppCatalog.TypeCheckBox, "Number");
                 AssertDefinition(again, "DefaultProperty", "Name", AppCatalog.TypeText, "Text");
-                Assert.Equal(AppCatalog.TypeCheckBox, Text(again, "SELECT Type FROM ToolBag WHERE ToolId = $custom AND Label = 'Qty'"));
-                Assert.Equal(AppCatalog.TypeText, Text(again, "SELECT Type FROM ToolBag WHERE ToolId = $custom AND Label = 'Name'"));
+                Assert.Equal(AppCatalog.TypeCheckBox, Text(again, "SELECT Type FROM ToolBag WHERE ToolId = $custom AND Name = 'Qty'"));
+                Assert.Equal(AppCatalog.TypeText, Text(again, "SELECT Type FROM ToolBag WHERE ToolId = $custom AND Name = 'Name'"));
             }
 
             SaveDefinition(catalogPath, ToolTemplate.LinearDefaultId, "_Item", "Qty", 2, 1, "ft", true);
@@ -134,19 +134,19 @@ public static class CatalogPropertyColumns
             Assert.Equal(1, catalog.InsertDefaultProperty(Added("_Item", "Added", AppCatalog.TypeText, "ea", 2, 1, true)));
             Assert.Equal(1, catalog.InsertDefaultProperty(Added("_Linear", "Added", AppCatalog.TypeCheckBox, "", 0, 0, false)));
             using var saved = catalog.Open();
-            Assert.Equal(AppCatalog.TypeText, Text(saved, "SELECT Type FROM DefaultProperty WHERE \"Group\" = '_Item' AND Label = $label", "Added"));
-            Assert.Equal(2L, Integer(saved, "SELECT DecimalPlaces FROM DefaultProperty WHERE \"Group\" = '_Item' AND Label = $label", "Added"));
-            Assert.Equal(1L, Integer(saved, "SELECT Hidden FROM DefaultProperty WHERE \"Group\" = '_Item' AND Label = $label", "Added"));
-            Assert.Equal("ea", Text(saved, "SELECT Units FROM DefaultProperty WHERE \"Group\" = '_Item' AND Label = $label", "Added"));
-            Assert.Equal(1L, Integer(saved, "SELECT Locked FROM DefaultProperty WHERE \"Group\" = '_Item' AND Label = $label", "Added"));
-            Assert.Equal(AppCatalog.TypeText, Text(saved, "SELECT ValueType FROM DefaultProperty WHERE \"Group\" = '_Item' AND Label = $label", "Added"));
-            Assert.Equal("added-formula", Text(saved, "SELECT Formula FROM DefaultProperty WHERE \"Group\" = '_Item' AND Label = $label", "Added"));
-            Assert.Equal(AppCatalog.TypeCheckBox, Text(saved, "SELECT Type FROM DefaultProperty WHERE \"Group\" = '_Linear' AND Label = $label", "Added"));
-            Assert.Equal(AppCatalog.TypeNumber, Text(saved, "SELECT ValueType FROM DefaultProperty WHERE \"Group\" = '_Linear' AND Label = $label", "Added"));
+            Assert.Equal(AppCatalog.TypeText, Text(saved, "SELECT Type FROM DefaultProperty WHERE \"Group\" = '_Item' AND Name = $label", "Added"));
+            Assert.Equal(2L, Integer(saved, "SELECT DecimalPlaces FROM DefaultProperty WHERE \"Group\" = '_Item' AND Name = $label", "Added"));
+            Assert.Equal(1L, Integer(saved, "SELECT Hidden FROM DefaultProperty WHERE \"Group\" = '_Item' AND Name = $label", "Added"));
+            Assert.Equal("ea", Text(saved, "SELECT Units FROM DefaultProperty WHERE \"Group\" = '_Item' AND Name = $label", "Added"));
+            Assert.Equal(1L, Integer(saved, "SELECT Locked FROM DefaultProperty WHERE \"Group\" = '_Item' AND Name = $label", "Added"));
+            Assert.Equal(AppCatalog.TypeText, Text(saved, "SELECT ValueType FROM DefaultProperty WHERE \"Group\" = '_Item' AND Name = $label", "Added"));
+            Assert.Equal("added-formula", Text(saved, "SELECT Formula FROM DefaultProperty WHERE \"Group\" = '_Item' AND Name = $label", "Added"));
+            Assert.Equal(AppCatalog.TypeCheckBox, Text(saved, "SELECT Type FROM DefaultProperty WHERE \"Group\" = '_Linear' AND Name = $label", "Added"));
+            Assert.Equal(AppCatalog.TypeNumber, Text(saved, "SELECT ValueType FROM DefaultProperty WHERE \"Group\" = '_Linear' AND Name = $label", "Added"));
             AssertDefinition(saved, "DefaultProperty", "Name", AppCatalog.TypeText, "Text");
-            Assert.Equal("keep-name", Text(saved, "SELECT Formula FROM DefaultProperty WHERE Label = $label", "Name"));
+            Assert.Equal("keep-name", Text(saved, "SELECT Formula FROM DefaultProperty WHERE Name = $label", "Name"));
             AssertStored(saved, "ToolBag", "Qty", AppCatalog.TypeNumber, 0, 0, "", 0);
-            Assert.Equal("custom-qty", Text(saved, "SELECT Formula FROM ToolBag WHERE ToolId = $custom AND Label = $label", "Qty"));
+            Assert.Equal("custom-qty", Text(saved, "SELECT Formula FROM ToolBag WHERE ToolId = $custom AND Name = $label", "Qty"));
         }
         finally
         {
@@ -203,7 +203,7 @@ public static class CatalogPropertyColumns
                 command.CommandText =
                     """
                     INSERT INTO DefaultProperty (
-                        "Group", Label, ValueType, Unit, Formula, Input,
+                        "Group", Name, ValueType, Unit, Formula, Input,
                         InputCondition, Units, OrderIndex, FormPlacement, Locked, AdvancedGroup, InputUnits)
                     VALUES ('_Takeoff Item', '!LinearTotal', 'Number', '', '', 0, '', '', 0, '', 0, 'Takeoff Data', '')
                     """;
@@ -223,7 +223,7 @@ public static class CatalogPropertyColumns
             Assert.Equal(0, catalog.DeleteDefaultProperty("_Item", "Missing"));
             using var saved = catalog.Open();
             AssertStored(saved, "ToolBag", "Qty", AppCatalog.TypeNumber, 0, 0, "", 0);
-            Assert.Equal("custom-qty", Text(saved, "SELECT Formula FROM ToolBag WHERE ToolId = $custom AND Label = $label", "Qty"));
+            Assert.Equal("custom-qty", Text(saved, "SELECT Formula FROM ToolBag WHERE ToolId = $custom AND Name = $label", "Qty"));
         }
         finally
         {
@@ -244,8 +244,8 @@ public static class CatalogPropertyColumns
             CreateOldCatalog(catalogPath);
             using (var opened = new AppCatalog(catalogPath).Open())
             {
-                Assert.Equal("keep-qty", Text(opened, "SELECT Formula FROM DefaultProperty WHERE Label = $label", "Qty"));
-                Assert.Equal("bag-qty", Text(opened, "SELECT Formula FROM ToolBag WHERE ToolId = $id AND Label = $label", "Qty"));
+                Assert.Equal("keep-qty", Text(opened, "SELECT Formula FROM DefaultProperty WHERE Name = $label", "Qty"));
+                Assert.Equal("bag-qty", Text(opened, "SELECT Formula FROM ToolBag WHERE ToolId = $id AND Name = $label", "Qty"));
             }
 
             var drafts = DraftsOf(catalogPath, CustomId);
@@ -257,12 +257,12 @@ public static class CatalogPropertyColumns
             });
             new AppCatalog(catalogPath).SaveTool(new ToolTemplate { Id = CustomId }, drafts, "", "");
             using var saved = new AppCatalog(catalogPath).Open();
-            Assert.Equal("added-formula", Text(saved, "SELECT Formula FROM ToolBag WHERE ToolId = $custom AND Label = $label", "Added"));
+            Assert.Equal("added-formula", Text(saved, "SELECT Formula FROM ToolBag WHERE ToolId = $custom AND Name = $label", "Added"));
             AssertStored(saved, "ToolBag", "Added", AppCatalog.TypeNumber, 1, 0, "ft", 0, custom: true);
-            Assert.Equal(0L, Integer(saved, "SELECT COUNT(*) FROM ToolBag WHERE ToolId = $custom AND Label = 'Qty'"));
-            Assert.Equal("custom-name", Text(saved, "SELECT Formula FROM ToolBag WHERE ToolId = $custom AND Label = $label", "Name"));
-            Assert.Equal("keep-qty", Text(saved, "SELECT Formula FROM DefaultProperty WHERE Label = $label", "Qty"));
-            Assert.Equal("bag-qty", Text(saved, "SELECT Formula FROM ToolBag WHERE ToolId = $id AND Label = $label", "Qty"));
+            Assert.Equal(0L, Integer(saved, "SELECT COUNT(*) FROM ToolBag WHERE ToolId = $custom AND Name = 'Qty'"));
+            Assert.Equal("custom-name", Text(saved, "SELECT Formula FROM ToolBag WHERE ToolId = $custom AND Name = $label", "Name"));
+            Assert.Equal("keep-qty", Text(saved, "SELECT Formula FROM DefaultProperty WHERE Name = $label", "Qty"));
+            Assert.Equal("bag-qty", Text(saved, "SELECT Formula FROM ToolBag WHERE ToolId = $id AND Name = $label", "Qty"));
         }
         finally
         {
@@ -292,13 +292,13 @@ public static class CatalogPropertyColumns
             });
             catalog.SaveTool(new ToolTemplate { Id = ToolTemplate.LinearDefaultId }, drafts, "", "");
             using var saved = catalog.Open();
-            Assert.Equal("added-formula", Text(saved, "SELECT Formula FROM DefaultProperty WHERE \"Group\" = '_Item' AND Label = $label", "Added"));
+            Assert.Equal("added-formula", Text(saved, "SELECT Formula FROM DefaultProperty WHERE \"Group\" = '_Item' AND Name = $label", "Added"));
             AssertStored(saved, "DefaultProperty", "Added", AppCatalog.TypeText, 3, 1, "ea", 1);
-            Assert.Equal(0L, Integer(saved, "SELECT COUNT(*) FROM DefaultProperty WHERE Label = 'Qty'"));
-            Assert.Equal("keep-name", Text(saved, "SELECT Formula FROM DefaultProperty WHERE Label = $label", "Name"));
+            Assert.Equal(0L, Integer(saved, "SELECT COUNT(*) FROM DefaultProperty WHERE Name = 'Qty'"));
+            Assert.Equal("keep-name", Text(saved, "SELECT Formula FROM DefaultProperty WHERE Name = $label", "Name"));
             Assert.NotNull(catalog.ReadDefaultProperty("_Job", "Outside"));
-            Assert.Equal("bag-qty", Text(saved, "SELECT Formula FROM ToolBag WHERE ToolId = $id AND Label = $label", "Qty"));
-            Assert.Equal("custom-qty", Text(saved, "SELECT Formula FROM ToolBag WHERE ToolId = $custom AND Label = $label", "Qty"));
+            Assert.Equal("bag-qty", Text(saved, "SELECT Formula FROM ToolBag WHERE ToolId = $id AND Name = $label", "Qty"));
+            Assert.Equal("custom-qty", Text(saved, "SELECT Formula FROM ToolBag WHERE ToolId = $custom AND Name = $label", "Qty"));
         }
         finally
         {
@@ -320,7 +320,7 @@ public static class CatalogPropertyColumns
         return new PropertyRecord
         {
             Group = group,
-            Label = label,
+            Name = label,
             Type = type,
             Units = units,
             DecimalPlaces = decimalPlaces,
@@ -343,8 +343,8 @@ public static class CatalogPropertyColumns
         string valueType)
     {
         var where = table == "ToolBag"
-            ? " WHERE ToolId = $id AND Label = $label"
-            : " WHERE Label = $label";
+            ? " WHERE ToolId = $id AND Name = $label"
+            : " WHERE Name = $label";
         Assert.Equal(type, Text(connection, "SELECT Type FROM " + table + where, label));
         Assert.Equal(valueType, Text(connection, "SELECT ValueType FROM " + table + where, label));
         Assert.Equal(0L, Integer(connection, "SELECT DecimalPlaces FROM " + table + where, label));
@@ -364,8 +364,8 @@ public static class CatalogPropertyColumns
     {
         var tool = custom ? "$custom" : "$id";
         var where = table == "ToolBag"
-            ? " WHERE ToolId = " + tool + " AND Label = $label"
-            : " WHERE Label = $label";
+            ? " WHERE ToolId = " + tool + " AND Name = $label"
+            : " WHERE Name = $label";
         Assert.Equal(type, Text(connection, "SELECT Type FROM " + table + where, label));
         Assert.Equal(decimalPlaces, Integer(connection, "SELECT DecimalPlaces FROM " + table + where, label));
         Assert.Equal(hidden, Integer(connection, "SELECT Hidden FROM " + table + where, label));
@@ -431,7 +431,7 @@ public static class CatalogPropertyColumns
         {
             drafts.Add(new PropertyDraft
             {
-                Origin = item.Label ?? "",
+                Origin = item.Name ?? "",
                 Row = item
             });
         }
@@ -446,7 +446,7 @@ public static class CatalogPropertyColumns
             : new AppCatalog(catalogPath).ReadToolBag(toolId);
         foreach (var row in rows)
         {
-            if (string.Equals(row.Label, label, StringComparison.Ordinal)
+            if (string.Equals(row.Name, label, StringComparison.Ordinal)
                 && (group.Length == 0 || string.Equals(row.Group, group, StringComparison.Ordinal)))
                 return row;
         }
@@ -502,7 +502,7 @@ public static class CatalogPropertyColumns
             );
             CREATE TABLE DefaultProperty (
                 "Group" TEXT NOT NULL,
-                Label TEXT NOT NULL,
+                Name TEXT NOT NULL,
                 ValueType TEXT NOT NULL,
                 Unit TEXT NOT NULL,
                 Formula TEXT NOT NULL,
@@ -514,11 +514,11 @@ public static class CatalogPropertyColumns
                 Locked INTEGER NOT NULL,
                 AdvancedGroup TEXT NOT NULL DEFAULT '',
                 InputUnits TEXT NOT NULL DEFAULT '',
-                PRIMARY KEY ("Group", Label)
+                PRIMARY KEY ("Group", Name)
             );
             CREATE TABLE ToolBag (
                 ToolId TEXT NOT NULL,
-                Label TEXT NOT NULL,
+                Name TEXT NOT NULL,
                 ValueType TEXT NOT NULL,
                 Unit TEXT NOT NULL,
                 Formula TEXT NOT NULL,
@@ -530,19 +530,19 @@ public static class CatalogPropertyColumns
                 Locked INTEGER NOT NULL,
                 AdvancedGroup TEXT NOT NULL DEFAULT '',
                 InputUnits TEXT NOT NULL DEFAULT '',
-                PRIMARY KEY (ToolId, Label)
+                PRIMARY KEY (ToolId, Name)
             );
             INSERT INTO Store (Path, IsDefault, SortOrder) VALUES ($path, 1, 0);
             INSERT INTO ToolTemplate (Id, Kind, IsDefault) VALUES ($id, $kind, 1);
             INSERT INTO ToolTemplate (Id, Kind, IsDefault) VALUES ($custom, $kind, 0);
             INSERT INTO DefaultProperty (
-                "Group", Label, ValueType, Unit, Formula, Input,
+                "Group", Name, ValueType, Unit, Formula, Input,
                 InputCondition, Units, OrderIndex, FormPlacement, Locked, AdvancedGroup, InputUnits)
             VALUES
                 ('_Item', 'Name', 'Text', '', 'keep-name', 0, '', '', 0, '', 0, 'Item', ''),
                 ('_Item', 'Qty', 'Number', '', 'keep-qty', 0, '', '', 1, '', 0, 'Estimating', '');
             INSERT INTO ToolBag (
-                ToolId, Label, ValueType, Unit, Formula, Input,
+                ToolId, Name, ValueType, Unit, Formula, Input,
                 InputCondition, Units, OrderIndex, FormPlacement, Locked, AdvancedGroup, InputUnits)
             VALUES
                 ($id, 'Name', 'Text', '', 'bag-name', 0, '', '', 0, '', 0, 'Item', ''),
