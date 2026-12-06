@@ -1,6 +1,7 @@
 using System.Collections.ObjectModel;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Input;
 using Workbench.Data;
 using Workbench.Domain;
 
@@ -186,6 +187,13 @@ public partial class FormView : UserControl
             else
                 check.Click += EditorChanged;
         }
+        else if (ColorField.Owns(editor))
+        {
+            if (ReadOnly(label))
+                editor.IsHitTestVisible = false;
+            else
+                editor.PreviewMouseLeftButtonDown += PickColor;
+        }
 
         Fields.Children.Add(editor);
         _editors[label] = editor;
@@ -204,6 +212,26 @@ public partial class FormView : UserControl
 
             _editing = pair.Key;
             ShowValue(pair.Key, Find(pair.Key)?.Formula ?? "");
+            return;
+        }
+    }
+
+    private void PickColor(object sender, MouseButtonEventArgs e)
+    {
+        e.Handled = true;
+        if (_applying || sender is not Control editor)
+            return;
+
+        foreach (var pair in _editors)
+        {
+            if (!ReferenceEquals(pair.Value, editor))
+                continue;
+
+            var current = Find(pair.Key)?.Formula ?? "";
+            if (!ColorField.TryPick(Window.GetWindow(this), current, out var hex))
+                return;
+
+            Store(pair.Key, hex);
             return;
         }
     }
@@ -307,7 +335,9 @@ public partial class FormView : UserControl
         _applying = true;
         try
         {
-            if (editor is CheckBox box)
+            if (ColorField.Owns(editor))
+                ColorField.Paint(editor, value);
+            else if (editor is CheckBox box)
                 box.IsChecked = string.Equals(value, "1", StringComparison.Ordinal);
             else if (editor is TextBox text)
             {

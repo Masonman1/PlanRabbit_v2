@@ -196,7 +196,9 @@ public sealed class PropertyTypeHost : ContentControl
         try
         {
             var text = value ?? "";
-            if (control is CheckBox box)
+            if (ColorField.Owns(control))
+                ColorField.Paint(control, text);
+            else if (control is CheckBox box)
                 box.IsChecked = string.Equals(text, "1", StringComparison.Ordinal);
             else if (control is TextBox field && !string.Equals(field.Text, text, StringComparison.Ordinal))
                 field.Text = text;

@@ -1,13 +1,13 @@
 {
   "summary": {
-    "generated": "2026-12-06T21:44:31Z",
+    "generated": "2026-12-06T22:05:26Z",
     "totalFiles": 338,
-    "totalLines": 45220,
+    "totalLines": 45356,
     "concernsOver1": [],
     "largeFiles": [
       "src/Workbench.Data.Tests/PropertyInvariantChecker.cs (967)",
       "src/Workbench.Editor/Properties/PropertyGrid.cs (807)",
-      "src/Workbench.Editor/Properties/DeveloperView.xaml.cs (794)",
+      "src/Workbench.Editor/Properties/DeveloperView.xaml.cs (795)",
       "src/Workbench.Editor/Properties/FormFields.Chrome.cs (790)",
       "src/Workbench.Editor/Tree/SlotTreeView.Drag.cs (742)"
     ],
@@ -2241,8 +2241,8 @@
     },
     {
       "path": "src/Workbench.Editor/Properties/DeveloperView.xaml.cs",
-      "lines": 794,
-      "size": 25290,
+      "lines": 795,
+      "size": 25342,
       "owns": "Developer",
       "job": "Lists the eight property layers",
       "concerns": 1,
@@ -2295,8 +2295,8 @@
     },
     {
       "path": "src/Workbench.Editor/Properties/FormFields.Color.cs",
-      "lines": 43,
-      "size": 1025,
+      "lines": 146,
+      "size": 4785,
       "owns": "Color field",
       "job": "",
       "concerns": 1,
@@ -2358,8 +2358,8 @@
     },
     {
       "path": "src/Workbench.Editor/Properties/FormView.xaml.cs",
-      "lines": 335,
-      "size": 9335,
+      "lines": 365,
+      "size": 10253,
       "owns": "Form view",
       "job": "",
       "concerns": 1,
@@ -2448,8 +2448,8 @@
     },
     {
       "path": "src/Workbench.Editor/Properties/PropertyTypeHost.cs",
-      "lines": 222,
-      "size": 5884,
+      "lines": 224,
+      "size": 5980,
       "owns": "Type control host",
       "job": "",
       "concerns": 1,

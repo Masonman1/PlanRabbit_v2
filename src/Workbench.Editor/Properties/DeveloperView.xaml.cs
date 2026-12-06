@@ -19,6 +19,7 @@ public partial class DeveloperView : UserControl
     public DeveloperView()
     {
         InitializeComponent();
+        ColorField.UseFormulaSwatch(DeveloperGrid);
         ListRowFormat.ApplyVisibleFace(LightbulbToggle);
         DeveloperGrid.CurrentCellValidating += CellValidating;
         DeveloperGrid.CellTapped += FormulaTap;
