@@ -5,6 +5,8 @@ using System.Globalization;
 using System.IO;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Input;
+using System.Windows.Threading;
 using Syncfusion.UI.Xaml.Grid;
 using Syncfusion.UI.Xaml.Grid.Helpers;
 using Workbench.Data;
@@ -19,6 +21,7 @@ public partial class DeveloperView : UserControl
         InitializeComponent();
         ListRowFormat.ApplyVisibleFace(LightbulbToggle);
         DeveloperGrid.CurrentCellValidating += CellValidating;
+        DeveloperGrid.CellTapped += FormulaTap;
         DeveloperGrid.CommitOrder = StoreOrder;
         DeveloperGrid.SelectionChanged += (_, _) => RefreshCommands();
         RefreshCommands();
@@ -79,11 +82,71 @@ public partial class DeveloperView : UserControl
             "",
             row.Group ?? "",
             CellEdit.Bag.DefaultProperty);
+        if (column == "Formula" && ColorField.Matches(row.Type))
+            PickFormula(e);
+    }
+
+    private void FormulaTap(object? sender, GridCellTappedEventArgs e)
+    {
+        if (e.ChangedButton != MouseButton.Left)
+            return;
+
+        if ((e.Column?.MappingName ?? "") != "Formula")
+            return;
+
+        if (e.Record is not DeveloperRow row || !ColorField.Matches(row.Type))
+            return;
+
+        if (!PropertyColumns.CanEdit("Formula", PropertyColumns.IsLocked(row), GeometryPrimitive.Is(row.Name)))
+            return;
+
+        var index = e.RowColumnIndex;
+        var manager = DeveloperGrid.SelectionController?.CurrentCellManager;
+        if (manager is not null
+            && (!manager.HasCurrentCell
+                || manager.CurrentRowColumnIndex.RowIndex != index.RowIndex
+                || manager.CurrentRowColumnIndex.ColumnIndex != index.ColumnIndex))
+            DeveloperGrid.MoveCurrentCell(index, false);
+
+        DeveloperGrid.Dispatcher.BeginInvoke(() =>
+        {
+            var current = DeveloperGrid.SelectionController?.CurrentCellManager;
+            if (current is not { HasCurrentCell: true }
+                || current.CurrentRowColumnIndex.RowIndex != index.RowIndex
+                || current.CurrentRowColumnIndex.ColumnIndex != index.ColumnIndex
+                || current.CurrentCell is { IsEditing: true })
+                return;
+
+            current.BeginEdit();
+        }, DispatcherPriority.Normal);
+    }
+
+    private void PickFormula(CurrentCellBeginEditEventArgs e)
+    {
+        e.Cancel = true;
+        var owner = Window.GetWindow(this);
+        if (owner is not null && ColorField.TryPick(owner, DeveloperGrid.Session.Origin, out var hex))
+        {
+            DeveloperGrid.Session.Note(hex, "Formula");
+            DeveloperGrid.Dispatcher.BeginInvoke(
+                () => CellEnd(DeveloperGrid, new CurrentCellEndEditEventArgs(DeveloperGrid)),
+                DispatcherPriority.Normal);
+            return;
+        }
+
+        DeveloperGrid.Session.Clear();
     }
 
     private void CellValidating(object? sender, CurrentCellValidatingEventArgs e)
     {
-        DeveloperGrid.Session.Note(e.NewValue?.ToString() ?? "", e.Column?.MappingName ?? "");
+        var column = e.Column?.MappingName ?? "";
+        if (column == "Formula"
+            && DeveloperGrid.Session.Row is DeveloperRow colorRow
+            && ColorField.Matches(colorRow.Type)
+            && DeveloperGrid.Session.Typed is not null)
+            return;
+
+        DeveloperGrid.Session.Note(e.NewValue?.ToString() ?? "", column);
     }
 
     private void CellEnd(object sender, CurrentCellEndEditEventArgs e)
@@ -101,6 +164,13 @@ public partial class DeveloperView : UserControl
         var write = session.Target;
         var open = session.Open;
         var rowIndex = e.RowColumnIndex.RowIndex;
+        if (row is not null && !ReferenceEquals(DeveloperGrid.GetRecordAtRowIndex(rowIndex), row))
+        {
+            var resolved = DeveloperGrid.ResolveToRowIndex(row);
+            if (resolved >= 0)
+                rowIndex = resolved;
+        }
+
         session.Clear();
         if (!open || write != CellEdit.Bag.DefaultProperty || row is null || text is null || StoredColumn(column).Length == 0)
             return;

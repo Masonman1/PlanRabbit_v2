@@ -1,15 +1,15 @@
 {
   "summary": {
-    "generated": "2026-12-06T21:27:53Z",
+    "generated": "2026-12-06T21:44:31Z",
     "totalFiles": 338,
-    "totalLines": 45072,
+    "totalLines": 45220,
     "concernsOver1": [],
     "largeFiles": [
       "src/Workbench.Data.Tests/PropertyInvariantChecker.cs (967)",
       "src/Workbench.Editor/Properties/PropertyGrid.cs (807)",
+      "src/Workbench.Editor/Properties/DeveloperView.xaml.cs (794)",
       "src/Workbench.Editor/Properties/FormFields.Chrome.cs (790)",
-      "src/Workbench.Editor/Tree/SlotTreeView.Drag.cs (742)",
-      "src/Workbench.Data/Ingest.WriteParallel.cs (729)"
+      "src/Workbench.Editor/Tree/SlotTreeView.Drag.cs (742)"
     ],
     "partialGroups": {
       "": 130,
@@ -2205,8 +2205,8 @@
     },
     {
       "path": "src/Workbench.Editor/Properties/AdvancedTree.xaml.cs",
-      "lines": 635,
-      "size": 18629,
+      "lines": 705,
+      "size": 21379,
       "owns": "Advanced tree",
       "job": "",
       "concerns": 1,
@@ -2241,8 +2241,8 @@
     },
     {
       "path": "src/Workbench.Editor/Properties/DeveloperView.xaml.cs",
-      "lines": 724,
-      "size": 22627,
+      "lines": 794,
+      "size": 25290,
       "owns": "Developer",
       "job": "Lists the eight property layers",
       "concerns": 1,
@@ -2295,8 +2295,8 @@
     },
     {
       "path": "src/Workbench.Editor/Properties/FormFields.Color.cs",
-      "lines": 35,
-      "size": 854,
+      "lines": 43,
+      "size": 1025,
       "owns": "Color field",
       "job": "",
       "concerns": 1,

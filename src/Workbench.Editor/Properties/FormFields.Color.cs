@@ -20,14 +20,22 @@ internal static class ColorField
         return box;
     }
 
+    internal static bool TryPick(Window? owner, string? current, out string hex)
+    {
+        hex = "";
+        if (owner is null)
+            return false;
+
+        return ColorDialog.TryPick(owner, current, out hex);
+    }
+
     private static void Pick(object sender, MouseButtonEventArgs e)
     {
         e.Handled = true;
         if (sender is not TextBox box)
             return;
 
-        var owner = Window.GetWindow(box);
-        if (owner is null || !ColorDialog.TryPick(owner, box.Text, out var hex))
+        if (!TryPick(Window.GetWindow(box), box.Text, out var hex))
             return;
 
         box.Text = hex;

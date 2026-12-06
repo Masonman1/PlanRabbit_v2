@@ -1,7 +1,7 @@
-Success: Creating a property succeeds when DecimalPlaces is left blank. Blank is stored as 0. An entered number is stored as entered. Existing edit behavior is unchanged.
-Files: .ai/HANDOFF.md, .ai/STATUS.md, files.json, src/Workbench.Editor/Properties/EditPropertyDialog.cs
+Success: On Advanced and Developer, clicking the formula cell of a property whose Type is Color opens the same color picker the form uses. The chosen hex is written to Formula. Other types are unchanged.
+Files: .ai/HANDOFF.md, .ai/STATUS.md, files.json, src/Workbench.Editor/Properties/AdvancedTree.xaml.cs, src/Workbench.Editor/Properties/DeveloperView.xaml.cs, src/Workbench.Editor/Properties/FormFields.Color.cs
 Deviation: none
 Notes for next session:
-- EditPropertyDialog.AcceptClick is the only DecimalPlaces parse. A blank create stores 0. Edit requires a valid integer.
-- Developer New and Advanced New both store the integer that dialog returns.
-- DecimalPlaces is INTEGER NOT NULL DEFAULT 0.
+- ColorField.TryPick is the only color picker. The form box and both formula grids call it.
+- The hex is applied by the existing cell-end write. Developer stores DefaultProperty and reloads the row before the cell refreshes. Advanced assigns the dialog draft, then the cell refreshes.
+- Text, Number, CheckBox, and Memo formula cells still use the grid editor.

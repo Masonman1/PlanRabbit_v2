@@ -4,6 +4,8 @@ using System.ComponentModel;
 using System.Globalization;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Input;
+using System.Windows.Threading;
 using Syncfusion.UI.Xaml.Grid;
 using Syncfusion.UI.Xaml.Grid.Helpers;
 
@@ -24,6 +26,7 @@ public partial class AdvancedTree : UserControl
         InitializeComponent();
         ListRowFormat.ApplyVisibleFace(LightbulbToggle);
         AdvancedGrid.CurrentCellValidating += CellValidating;
+        AdvancedGrid.CellTapped += FormulaTap;
         AdvancedGrid.CommitOrder = StoreOrder;
         AdvancedGrid.SelectionChanged += (_, _) => RefreshCommands();
         RefreshCommands();
@@ -253,11 +256,70 @@ public partial class AdvancedTree : UserControl
             "",
             row.Group ?? "",
             CellEdit.Bag.None);
+        if (column == "Formula" && ColorField.Matches(row.Type))
+            PickFormula(e);
+    }
+
+    private void FormulaTap(object? sender, GridCellTappedEventArgs e)
+    {
+        if (e.ChangedButton != MouseButton.Left)
+            return;
+
+        if ((e.Column?.MappingName ?? "") != "Formula")
+            return;
+
+        if (e.Record is not AdvancedRow row || !ColorField.Matches(row.Type))
+            return;
+
+        if (!PropertyColumns.CanEdit("Formula", PropertyColumns.IsLocked(row), GeometryPrimitive.Is(row.Name)))
+            return;
+
+        var index = e.RowColumnIndex;
+        var manager = AdvancedGrid.SelectionController?.CurrentCellManager;
+        if (manager is not null
+            && (!manager.HasCurrentCell
+                || manager.CurrentRowColumnIndex.RowIndex != index.RowIndex
+                || manager.CurrentRowColumnIndex.ColumnIndex != index.ColumnIndex))
+            AdvancedGrid.MoveCurrentCell(index, false);
+
+        AdvancedGrid.Dispatcher.BeginInvoke(() =>
+        {
+            var current = AdvancedGrid.SelectionController?.CurrentCellManager;
+            if (current is not { HasCurrentCell: true }
+                || current.CurrentRowColumnIndex.RowIndex != index.RowIndex
+                || current.CurrentRowColumnIndex.ColumnIndex != index.ColumnIndex
+                || current.CurrentCell is { IsEditing: true })
+                return;
+
+            current.BeginEdit();
+        }, DispatcherPriority.Normal);
+    }
+
+    private void PickFormula(CurrentCellBeginEditEventArgs e)
+    {
+        e.Cancel = true;
+        var owner = Window.GetWindow(this);
+        if (owner is not null && ColorField.TryPick(owner, AdvancedGrid.Session.Origin, out var hex))
+        {
+            AdvancedGrid.Session.Note(hex, "Formula");
+            AdvancedGrid.Dispatcher.BeginInvoke(
+                () => CellEnd(AdvancedGrid, new CurrentCellEndEditEventArgs(AdvancedGrid)),
+                DispatcherPriority.Normal);
+            return;
+        }
+
+        AdvancedGrid.Session.Clear();
     }
 
     private void CellValidating(object? sender, CurrentCellValidatingEventArgs e)
     {
         var column = e.Column?.MappingName ?? "";
+        if (column == "Formula"
+            && AdvancedGrid.Session.Row is AdvancedRow colorRow
+            && ColorField.Matches(colorRow.Type)
+            && AdvancedGrid.Session.Typed is not null)
+            return;
+
         if (column == "Formula" && PropertyTypeHost.TryRead(AdvancedGrid, out var live))
         {
             AdvancedGrid.Session.Note(live, column);
@@ -279,13 +341,21 @@ public partial class AdvancedTree : UserControl
             ?? AdvancedGrid.GetRecordAtRowIndex(e.RowColumnIndex.RowIndex) as AdvancedRow;
         var column = session.Column;
         string? text;
-        if (column == "Formula" && PropertyTypeHost.TryRead(AdvancedGrid, out var live))
+        if (column == "Formula" && ColorField.Matches(row?.Type) && session.Typed is not null)
+            text = session.Typed;
+        else if (column == "Formula" && PropertyTypeHost.TryRead(AdvancedGrid, out var live))
             text = live;
         else
             text = session.Typed ?? (row is null ? null : ValueOf(row, column));
         var origin = session.Origin;
         var open = session.Open;
         var rowIndex = e.RowColumnIndex.RowIndex;
+        if (row is not null && !ReferenceEquals(AdvancedGrid.GetRecordAtRowIndex(rowIndex), row))
+        {
+            var resolved = AdvancedGrid.ResolveToRowIndex(row);
+            if (resolved >= 0)
+                rowIndex = resolved;
+        }
         session.Clear();
         if (!open || row is null || text is null || StoredColumn(column).Length == 0)
             return;
