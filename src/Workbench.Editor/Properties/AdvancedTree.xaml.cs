@@ -1,11 +1,15 @@
 using System.Collections.ObjectModel;
+using Workbench.Data;
 using Workbench.Domain;
 using System.ComponentModel;
+using System.Data.Common;
 using System.Globalization;
+using System.IO;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Threading;
+using Syncfusion.Data;
 using Syncfusion.UI.Xaml.Grid;
 using Syncfusion.UI.Xaml.Grid.Helpers;
 
@@ -54,6 +58,7 @@ public partial class AdvancedTree : UserControl
         _folder = jobFolder ?? "";
         AdvancedGrid.CustomLock = customLock;
         AdvancedGrid.ItemsSource = rows;
+        ApplyGroupOrder();
         AdvancedGrid.Compute(target, _folder, rows);
         AdvancedGrid.ShowLit(LightbulbToggle.IsChecked == true);
         RefreshCommands();
@@ -562,6 +567,88 @@ public partial class AdvancedTree : UserControl
             case "AdvancedGroup":
                 row.AdvancedGroup = value;
                 break;
+        }
+    }
+
+    private void ApplyGroupOrder()
+    {
+        IReadOnlyList<AdvancedGroupRecord> order;
+        try
+        {
+            order = new AppCatalog().ReadAdvancedGroups();
+        }
+        catch (Exception error) when (GroupOrderFault(error))
+        {
+            ShowMessage("The value was not saved.");
+            return;
+        }
+
+        GroupColumnDescription? description = null;
+        foreach (var column in AdvancedGrid.GroupColumnDescriptions)
+        {
+            if (string.Equals(column.ColumnName, "AdvancedGroup", StringComparison.Ordinal))
+            {
+                description = column;
+                break;
+            }
+        }
+
+        if (description is null)
+            return;
+
+        description.Comparer = new GroupOrder(order);
+        var index = AdvancedGrid.GroupColumnDescriptions.IndexOf(description);
+        if (index >= 0)
+        {
+            AdvancedGrid.GroupColumnDescriptions.RemoveAt(index);
+            AdvancedGrid.GroupColumnDescriptions.Insert(index, description);
+        }
+
+        if (AdvancedGrid.View is CollectionViewAdv view)
+            view.Refresh();
+    }
+
+    private static bool GroupOrderFault(Exception error)
+    {
+        return error is InvalidOperationException
+            or IOException
+            or ArgumentException
+            or DbException;
+    }
+
+    private sealed class GroupOrder : IComparer<object>
+    {
+        private readonly Dictionary<string, int> _index;
+
+        internal GroupOrder(IReadOnlyList<AdvancedGroupRecord> rows)
+        {
+            _index = new Dictionary<string, int>(StringComparer.Ordinal);
+            foreach (var row in rows)
+                _index[row.Name ?? ""] = row.SortOrder;
+        }
+
+        public int Compare(object? left, object? right)
+        {
+            var leftKnown = _index.TryGetValue(Key(left), out var leftIndex);
+            var rightKnown = _index.TryGetValue(Key(right), out var rightIndex);
+            if (leftKnown && rightKnown)
+                return leftIndex.CompareTo(rightIndex);
+
+            if (leftKnown)
+                return -1;
+
+            if (rightKnown)
+                return 1;
+
+            return string.CompareOrdinal(Key(left), Key(right));
+        }
+
+        private static string Key(object? value)
+        {
+            if (value is Group group)
+                return group.Key?.ToString() ?? "";
+
+            return value?.ToString() ?? "";
         }
     }
 

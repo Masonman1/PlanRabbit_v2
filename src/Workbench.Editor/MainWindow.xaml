@@ -113,6 +113,8 @@
                                         Label="Defaults"
                                         Loaded="ShowDefaultsTabLoaded"
                                         Click="ShowDefaultsTabClick" />
+                    <RibbonButton Label="Lists"
+                                  Click="ListsClick" />
                 </RibbonGroup>
             </RibbonTab>
             <RibbonTab x:Name="DeveloperRibbonTab"

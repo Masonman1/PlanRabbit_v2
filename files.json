@@ -1,23 +1,23 @@
 {
   "summary": {
-    "generated": "2026-12-06T22:05:26Z",
-    "totalFiles": 338,
-    "totalLines": 45356,
+    "generated": "2026-12-07T03:22:32Z",
+    "totalFiles": 342,
+    "totalLines": 45955,
     "concernsOver1": [],
     "largeFiles": [
       "src/Workbench.Data.Tests/PropertyInvariantChecker.cs (967)",
       "src/Workbench.Editor/Properties/PropertyGrid.cs (807)",
       "src/Workbench.Editor/Properties/DeveloperView.xaml.cs (795)",
-      "src/Workbench.Editor/Properties/FormFields.Chrome.cs (790)",
-      "src/Workbench.Editor/Tree/SlotTreeView.Drag.cs (742)"
+      "src/Workbench.Editor/Properties/AdvancedTree.xaml.cs (792)",
+      "src/Workbench.Editor/Properties/FormFields.Chrome.cs (790)"
     ],
     "partialGroups": {
-      "": 130,
-      "AppCatalog": 16,
+      "": 132,
+      "AppCatalog": 17,
       "GeometryStore": 12,
       "Ingest": 14,
       "JobStore": 10,
-      "MainWindow": 47,
+      "MainWindow": 48,
       "MainWindow;SheetView": 2,
       "PageStore": 6,
       "SheetView": 95,
@@ -60,6 +60,15 @@
       "job": "",
       "concerns": 1,
       "partial": ""
+    },
+    {
+      "path": "src/Workbench.Data/AppCatalog.AdvancedGroups.cs",
+      "lines": 237,
+      "size": 7143,
+      "owns": "Advanced group list",
+      "job": "",
+      "concerns": 1,
+      "partial": "AppCatalog"
     },
     {
       "path": "src/Workbench.Data/AppCatalog.CopyLinear.cs",
@@ -1340,6 +1349,24 @@
       "partial": "MainWindow"
     },
     {
+      "path": "src/Workbench.Editor/Lists/ListManager.xaml",
+      "lines": 74,
+      "size": 3517,
+      "owns": "List manager",
+      "job": "",
+      "concerns": 1,
+      "partial": ""
+    },
+    {
+      "path": "src/Workbench.Editor/Lists/ListManager.xaml.cs",
+      "lines": 184,
+      "size": 5242,
+      "owns": "List manager",
+      "job": "",
+      "concerns": 1,
+      "partial": ""
+    },
+    {
       "path": "src/Workbench.Editor/MainWindow.CustomTools.cs",
       "lines": 193,
       "size": 5321,
@@ -1353,6 +1380,15 @@
       "lines": 107,
       "size": 3048,
       "owns": "Instance select",
+      "job": "",
+      "concerns": 1,
+      "partial": "MainWindow"
+    },
+    {
+      "path": "src/Workbench.Editor/MainWindow.Lists.cs",
+      "lines": 15,
+      "size": 274,
+      "owns": "Lists button",
       "job": "",
       "concerns": 1,
       "partial": "MainWindow"
@@ -1674,8 +1710,8 @@
     },
     {
       "path": "src/Workbench.Editor/MainWindow.xaml",
-      "lines": 480,
-      "size": 25858,
+      "lines": 482,
+      "size": 25964,
       "owns": "Editor window shell",
       "job": "Remove the Page Groups dialog and its menu item. The tree is the only tool.",
       "concerns": 1,
@@ -2205,8 +2241,8 @@
     },
     {
       "path": "src/Workbench.Editor/Properties/AdvancedTree.xaml.cs",
-      "lines": 705,
-      "size": 21379,
+      "lines": 792,
+      "size": 23929,
       "owns": "Advanced tree",
       "job": "",
       "concerns": 1,

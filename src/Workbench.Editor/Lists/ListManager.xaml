@@ -1,0 +1,74 @@
+<Window x:Class="Workbench.Editor.ListManager"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:syncfusion="clr-namespace:Syncfusion.UI.Xaml.Grid;assembly=Syncfusion.SfGrid.WPF"
+        Title="Lists"
+        Height="480"
+        Width="720"
+        WindowStartupLocation="CenterOwner">
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="180" />
+            <ColumnDefinition Width="Auto" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+        <ListBox x:Name="ListNames"
+                 Grid.Column="0">
+            <ListBoxItem Content="Advanced Groups"
+                         IsSelected="True" />
+        </ListBox>
+        <GridSplitter Grid.Column="1"
+                      Width="5"
+                      HorizontalAlignment="Stretch"
+                      VerticalAlignment="Stretch"
+                      ResizeDirection="Columns"
+                      ResizeBehavior="PreviousAndNext" />
+        <Grid Grid.Column="2">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+            <StackPanel Orientation="Horizontal">
+                <TextBox x:Name="NameBox"
+                         Width="160"
+                         Margin="8,8,0,8" />
+                <Button Content="New Group"
+                        Margin="8"
+                        Click="NewGroupClick" />
+                <Button x:Name="DeleteButton"
+                        Content="Delete"
+                        Margin="8"
+                        IsEnabled="False"
+                        Click="DeleteClick" />
+            </StackPanel>
+            <syncfusion:SfDataGrid x:Name="GroupGrid"
+                                   Grid.Row="1"
+                                   AutoGenerateColumns="False"
+                                   AllowDraggingRows="True"
+                                   AllowDrop="True"
+                                   AllowEditing="False"
+                                   ColumnSizer="Star"
+                                   SelectionMode="Single"
+                                   SelectionUnit="Row">
+                <syncfusion:SfDataGrid.Columns>
+                    <syncfusion:GridTextColumn HeaderText="Name"
+                                               MappingName="Name"
+                                               AllowEditing="False" />
+                    <syncfusion:GridTemplateColumn HeaderText="Locked"
+                                                   MappingName="IsLocked"
+                                                   AllowEditing="False">
+                        <syncfusion:GridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <CheckBox IsChecked="{Binding IsLocked, Mode=OneWay}"
+                                          IsEnabled="False"
+                                          Focusable="False"
+                                          HorizontalAlignment="Center"
+                                          VerticalAlignment="Center" />
+                            </DataTemplate>
+                        </syncfusion:GridTemplateColumn.CellTemplate>
+                    </syncfusion:GridTemplateColumn>
+                </syncfusion:SfDataGrid.Columns>
+            </syncfusion:SfDataGrid>
+        </Grid>
+    </Grid>
+</Window>
