@@ -1,14 +1,14 @@
 {
   "summary": {
-    "generated": "2026-12-07T03:52:10Z",
+    "generated": "2026-12-07T05:09:34Z",
     "totalFiles": 342,
-    "totalLines": 46052,
+    "totalLines": 46358,
     "concernsOver1": [],
     "largeFiles": [
       "src/Workbench.Data.Tests/PropertyInvariantChecker.cs (967)",
-      "src/Workbench.Editor/Properties/PropertyGrid.cs (807)",
-      "src/Workbench.Editor/Properties/AdvancedTree.xaml.cs (798)",
-      "src/Workbench.Editor/Properties/DeveloperView.xaml.cs (795)",
+      "src/Workbench.Editor/Properties/DeveloperView.xaml.cs (870)",
+      "src/Workbench.Editor/Properties/AdvancedTree.xaml.cs (843)",
+      "src/Workbench.Editor/Properties/PropertyGrid.cs (820)",
       "src/Workbench.Editor/Properties/FormFields.Chrome.cs (790)"
     ],
     "partialGroups": {
@@ -2232,8 +2232,8 @@
     },
     {
       "path": "src/Workbench.Editor/Properties/AdvancedTree.xaml",
-      "lines": 91,
-      "size": 5048,
+      "lines": 96,
+      "size": 5315,
       "owns": "Advanced tree",
       "job": "",
       "concerns": 1,
@@ -2241,8 +2241,8 @@
     },
     {
       "path": "src/Workbench.Editor/Properties/AdvancedTree.xaml.cs",
-      "lines": 798,
-      "size": 24308,
+      "lines": 843,
+      "size": 25903,
       "owns": "Advanced tree",
       "job": "",
       "concerns": 1,
@@ -2268,8 +2268,8 @@
     },
     {
       "path": "src/Workbench.Editor/Properties/DeveloperView.xaml",
-      "lines": 84,
-      "size": 4676,
+      "lines": 89,
+      "size": 4943,
       "owns": "Developer",
       "job": "",
       "concerns": 1,
@@ -2277,8 +2277,8 @@
     },
     {
       "path": "src/Workbench.Editor/Properties/DeveloperView.xaml.cs",
-      "lines": 795,
-      "size": 25342,
+      "lines": 870,
+      "size": 28094,
       "owns": "Developer",
       "job": "Lists the eight property layers",
       "concerns": 1,
@@ -2286,8 +2286,8 @@
     },
     {
       "path": "src/Workbench.Editor/Properties/EditPropertyDialog.cs",
-      "lines": 348,
-      "size": 9862,
+      "lines": 397,
+      "size": 11184,
       "owns": "Edit property dialog",
       "job": "",
       "concerns": 1,
@@ -2439,8 +2439,8 @@
     },
     {
       "path": "src/Workbench.Editor/Properties/PropertiesDialog.xaml.cs",
-      "lines": 572,
-      "size": 16852,
+      "lines": 573,
+      "size": 16877,
       "owns": "Properties dialog",
       "job": "",
       "concerns": 1,
@@ -2448,8 +2448,8 @@
     },
     {
       "path": "src/Workbench.Editor/Properties/PropertyColumns.cs",
-      "lines": 149,
-      "size": 3490,
+      "lines": 254,
+      "size": 6017,
       "owns": "Property column rules",
       "job": "",
       "concerns": 1,
@@ -2457,8 +2457,8 @@
     },
     {
       "path": "src/Workbench.Editor/Properties/PropertyGrid.cs",
-      "lines": 807,
-      "size": 23245,
+      "lines": 820,
+      "size": 23563,
       "owns": "Property grid",
       "job": "",
       "concerns": 1,
@@ -2475,8 +2475,8 @@
     },
     {
       "path": "src/Workbench.Editor/Properties/PropertyRowCommands.cs",
-      "lines": 110,
-      "size": 2555,
+      "lines": 118,
+      "size": 3100,
       "owns": "Property row commands",
       "job": "",
       "concerns": 1,

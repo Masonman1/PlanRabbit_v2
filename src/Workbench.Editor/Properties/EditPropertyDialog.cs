@@ -59,6 +59,14 @@ public sealed class EditPropertyDialog : Window
 
     private readonly Action<PropertyEdit>? _saved;
 
+    private readonly bool _warnUnlock;
+
+    private readonly bool _customLock;
+
+    private readonly bool _openedLocked;
+
+    private bool _lockGuard;
+
     private EditPropertyDialog(
         bool creating,
         string group,
@@ -71,7 +79,9 @@ public sealed class EditPropertyDialog : Window
         IReadOnlyList<string> groups,
         bool advancedGroups,
         string advancedGroup,
-        Action<PropertyEdit>? saved)
+        Action<PropertyEdit>? saved,
+        bool warnUnlock,
+        bool customLock)
     {
         _creating = creating;
         _group = group;
@@ -80,6 +90,9 @@ public sealed class EditPropertyDialog : Window
         _advancedGroup = advancedGroup ?? "";
         _groups = groups;
         _saved = saved;
+        _warnUnlock = warnUnlock;
+        _customLock = customLock;
+        _openedLocked = locked;
         Title = "Edit Property";
         Width = 360;
         SizeToContent = SizeToContent.Height;
@@ -96,7 +109,10 @@ public sealed class EditPropertyDialog : Window
         _decimalPlaces.Text = creating ? "" : decimalPlaces.ToString(CultureInfo.InvariantCulture);
         _hidden.IsChecked = hidden != 0;
         _locked.IsChecked = locked;
+        _locked.Checked += LockChanged;
+        _locked.Unchecked += LockChanged;
         Content = Body();
+        ApplyLockChrome();
         Loaded += (_, _) =>
         {
             if (creating)
@@ -120,7 +136,9 @@ public sealed class EditPropertyDialog : Window
         out PropertyEdit edited,
         bool advancedGroups = false,
         string advancedGroup = "",
-        Action<PropertyEdit>? saved = null)
+        Action<PropertyEdit>? saved = null,
+        bool warnUnlock = false,
+        bool customLock = false)
     {
         edited = default;
         var targetGroup = group ?? "";
@@ -146,14 +164,16 @@ public sealed class EditPropertyDialog : Window
             targetGroup,
             creating ? "" : targetLabel,
             creating ? "" : (type ?? ""),
-            creating ? "" : (units ?? ""),
+            units ?? "",
             creating ? 0 : decimalPlaces,
             creating ? 0 : hidden,
             creating ? false : locked,
             allowed,
             advancedGroups,
             advancedGroup ?? "",
-            saved);
+            saved,
+            warnUnlock,
+            customLock);
         if (owner is not null)
             dialog.Owner = owner;
 
@@ -303,6 +323,35 @@ public sealed class EditPropertyDialog : Window
         };
         _saved?.Invoke(Edited);
         DialogResult = true;
+    }
+
+    private void LockChanged(object sender, RoutedEventArgs e)
+    {
+        if (_lockGuard)
+            return;
+
+        if (_locked.IsChecked != true && _warnUnlock && _openedLocked
+            && !PropertyRowCommands.ConfirmDeveloperUnlock(this))
+        {
+            _lockGuard = true;
+            _locked.IsChecked = true;
+            _lockGuard = false;
+        }
+
+        ApplyLockChrome();
+    }
+
+    private void ApplyLockChrome()
+    {
+        var locked = _locked.IsChecked == true;
+        _type.IsEnabled = !locked;
+        _units.IsEnabled = !locked;
+        _decimalPlaces.IsEnabled = !locked;
+        _hidden.IsEnabled = !locked;
+        _groupList.IsEnabled = !locked;
+        Background = locked
+            ? PropertyColumns.LockColor(_customLock)
+            : SystemColors.WindowBrush;
     }
 
     private bool Listed(string group)

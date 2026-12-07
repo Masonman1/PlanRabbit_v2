@@ -33,19 +33,32 @@ internal static class PropertyRowCommands
 
     public static bool AllowEdit(PropertySurface surface, PropertyCommandRow row)
     {
-        return Allowed(surface, row);
+        return surface != PropertySurface.Instance
+            && row.Selected
+            && !row.Primitive
+            && (row.Name ?? "").Length > 0;
     }
 
     public static bool AllowDelete(PropertySurface surface, PropertyCommandRow row)
     {
-        return Allowed(surface, row);
+        return AllowEdit(surface, row) && !row.Locked;
+    }
+
+    public static bool ConfirmDeveloperUnlock(Window? owner)
+    {
+        const string text = "Unlock this locked property?";
+        var answer = owner is null
+            ? MessageBox.Show(text, "Developer", MessageBoxButton.OKCancel, MessageBoxImage.Warning)
+            : MessageBox.Show(owner, text, "Developer", MessageBoxButton.OKCancel, MessageBoxImage.Warning);
+        return answer == MessageBoxResult.OK;
     }
 
     public static bool TryNew(
         Window? owner,
         PropertySurface surface,
         IReadOnlyList<string>? groups,
-        out PropertyEdit edited)
+        out PropertyEdit edited,
+        string units = "")
     {
         edited = default;
         if (!AllowNew(surface))
@@ -57,12 +70,14 @@ internal static class PropertyRowCommands
             "",
             "",
             "",
-            "",
+            units ?? "",
             0,
             0,
             false,
             groups,
-            out edited);
+            out edited,
+            warnUnlock: surface == PropertySurface.Developer,
+            customLock: surface == PropertySurface.CustomTool);
     }
 
     public static bool TryEdit(
@@ -96,15 +111,8 @@ internal static class PropertyRowCommands
             out edited,
             advancedGroups,
             advancedGroups ? (advancedGroup ?? "") : "",
-            saved);
-    }
-
-    private static bool Allowed(PropertySurface surface, PropertyCommandRow row)
-    {
-        return surface != PropertySurface.Instance
-            && row.Selected
-            && !row.Locked
-            && !row.Primitive
-            && (row.Name ?? "").Length > 0;
+            saved,
+            surface == PropertySurface.Developer,
+            surface == PropertySurface.CustomTool);
     }
 }

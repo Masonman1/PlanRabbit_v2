@@ -86,6 +86,7 @@ public partial class PropertiesDialog : Window
 
     internal void Recompute()
     {
+        PropertyColumns.ApplyScale(Rows);
         var items = new List<(string? Name, string? Formula, string? InputUnits, string? OutputUnits, string? Type, int DecimalPlaces)>();
         foreach (var row in Rows)
             items.Add((row.Name, row.Formula, row.InputUnits, row.OutputUnits, row.Type, row.DecimalPlaces));
@@ -458,14 +459,12 @@ public partial class PropertiesDialog : Window
 
     private static AdvancedTree.AdvancedRow ToRow(PropertyRecord record)
     {
-        return new AdvancedTree.AdvancedRow
+        var row = new AdvancedTree.AdvancedRow
         {
             Group = record.Group ?? "",
             Name = record.Name ?? "",
             OriginName = record.Name ?? "",
             Formula = record.Formula ?? "",
-            InputUnits = record.InputUnits ?? "",
-            OutputUnits = record.Units ?? "",
             Lock = record.Locked ? "True" : "False",
             Lightbulb = record.Input.ToString(CultureInfo.InvariantCulture),
             AdvancedGroup = record.AdvancedGroup ?? "",
@@ -483,6 +482,8 @@ public partial class PropertiesDialog : Window
             DecimalPlaces = record.DecimalPlaces,
             Hidden = record.Hidden
         };
+        row.KeepUnits(record.InputUnits, record.Units);
+        return row;
     }
 
     private static PropertyRecord ToRecord(AdvancedTree.AdvancedRow row)
@@ -494,8 +495,8 @@ public partial class PropertiesDialog : Window
             Group = row.Group ?? "",
             Name = row.Name ?? "",
             Formula = row.Formula ?? "",
-            InputUnits = row.InputUnits ?? "",
-            Units = row.OutputUnits ?? "",
+            InputUnits = row.StoredInputUnits,
+            Units = row.StoredOutputUnits,
             Locked = locked,
             Input = input,
             AdvancedGroup = row.AdvancedGroup ?? "",

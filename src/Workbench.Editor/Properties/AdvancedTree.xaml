@@ -32,6 +32,11 @@
                           Style="{x:Static local:ListRowFormat.IconToggle}"
                           Checked="LightbulbToggleChanged"
                           Unchecked="LightbulbToggleChanged" />
+            <ToggleButton x:Name="ShowHiddenToggle"
+                          Margin="8"
+                          Content="Show hidden"
+                          Checked="ShowHiddenToggleChanged"
+                          Unchecked="ShowHiddenToggleChanged" />
         </StackPanel>
         <local:PropertyGrid x:Name="AdvancedGrid"
                             Grid.Row="1"

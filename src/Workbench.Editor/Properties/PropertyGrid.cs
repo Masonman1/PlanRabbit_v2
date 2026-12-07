@@ -30,6 +30,10 @@ public class PropertyGrid : SfDataGrid
 
     internal bool CustomLock { get; set; }
 
+    private bool _onlyLit;
+
+    private bool _showHidden;
+
     public PropertyGrid()
     {
         AllowResizingColumns = true;
@@ -50,6 +54,7 @@ public class PropertyGrid : SfDataGrid
     internal Dictionary<string, string> Compute(GeometryPrimitive.Target target, string? jobFolder, IEnumerable? rows = null)
     {
         var source = rows ?? (ItemsSource as IEnumerable);
+        PropertyColumns.ApplyScale(source);
         var list = new List<IComputedRow>();
         var items = new List<(string? Name, string? Formula, string? InputUnits, string? OutputUnits, string? Type, int DecimalPlaces)>();
         if (source is not null)
@@ -344,12 +349,14 @@ public class PropertyGrid : SfDataGrid
         return true;
     }
 
-    internal void ShowLit(bool onlyLit)
+    internal void ShowLit(bool onlyLit, bool showHidden)
     {
         if (View is not CollectionViewAdv view)
             return;
 
-        view.Filter = onlyLit ? IncludeLit : null;
+        _onlyLit = onlyLit;
+        _showHidden = showHidden;
+        view.Filter = IncludeRow;
         view.RefreshFilter(true);
     }
 
@@ -368,9 +375,15 @@ public class PropertyGrid : SfDataGrid
         }
     }
 
-    private static bool IncludeLit(object row)
+    private bool IncludeRow(object row)
     {
-        return PropertyColumns.IsLit(row);
+        if (!_showHidden && PropertyColumns.IsRowHidden(row))
+            return false;
+
+        if (_onlyLit && !PropertyColumns.IsLit(row))
+            return false;
+
+        return true;
     }
 
     private static bool ShiftsLocked(IList list, List<object> planned)

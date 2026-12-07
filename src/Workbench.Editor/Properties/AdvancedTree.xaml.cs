@@ -60,17 +60,22 @@ public partial class AdvancedTree : UserControl
         AdvancedGrid.ItemsSource = rows;
         ApplyGroupOrder();
         AdvancedGrid.Compute(target, _folder, rows);
-        AdvancedGrid.ShowLit(LightbulbToggle.IsChecked == true);
+        ShowRows();
         RefreshCommands();
     }
 
     private void NewPropertyClick(object sender, RoutedEventArgs e)
     {
         Commit();
-        if (!PropertyRowCommands.TryNew(Window.GetWindow(this), _surface, _groups, out var edited))
+        if (AdvancedGrid.ItemsSource is not ObservableCollection<AdvancedRow> rows)
             return;
 
-        if (AdvancedGrid.ItemsSource is not ObservableCollection<AdvancedRow> rows)
+        if (!PropertyRowCommands.TryNew(
+                Window.GetWindow(this),
+                _surface,
+                _groups,
+                out var edited,
+                PropertyColumns.ScaleFormula(rows)))
             return;
 
         if (Duplicate(rows, edited))
@@ -86,7 +91,7 @@ public partial class AdvancedTree : UserControl
             OriginName = "",
             Group = group,
             Type = edited.Type ?? "",
-            OutputUnits = edited.Units ?? "",
+            OutputUnits = "",
             DecimalPlaces = edited.DecimalPlaces,
             Hidden = edited.Hidden,
             Lock = edited.Locked ? "True" : "False",
@@ -97,6 +102,7 @@ public partial class AdvancedTree : UserControl
             OnForm = false,
             OrderIndex = rows.Count
         });
+        PropertyColumns.WriteScaleFormula(rows, edited.Units);
         AdvancedGrid.Compute(_target, _folder, rows);
         RefreshCommands();
     }
@@ -115,7 +121,7 @@ public partial class AdvancedTree : UserControl
                 _surface,
                 command,
                 row.Type ?? "",
-                row.OutputUnits ?? "",
+                PropertyColumns.ScaleFormula(AdvancedGrid.ItemsSource as System.Collections.IEnumerable),
                 row.DecimalPlaces,
                 row.Hidden,
                 out _,
@@ -133,11 +139,11 @@ public partial class AdvancedTree : UserControl
             return;
 
         row.Type = edited.Type;
-        row.OutputUnits = edited.Units;
         row.DecimalPlaces = edited.DecimalPlaces;
         row.Hidden = edited.Hidden;
         row.Lock = edited.Locked ? "True" : "False";
         row.AdvancedGroup = edited.AdvancedGroup ?? "";
+        PropertyColumns.WriteScaleFormula(AdvancedGrid.ItemsSource as System.Collections.IEnumerable, edited.Units);
         var items = AdvancedGrid.ItemsSource as IEnumerable<AdvancedRow>;
         AdvancedGrid.Compute(_target, _folder, items is null ? Array.Empty<AdvancedRow>() : items.ToList());
         PaintLock();
@@ -235,13 +241,23 @@ public partial class AdvancedTree : UserControl
     {
         Commit();
         ListRowFormat.ApplyVisibleFace(LightbulbToggle);
-        AdvancedGrid.ShowLit(LightbulbToggle.IsChecked == true);
+        ShowRows();
+    }
+
+    private void ShowHiddenToggleChanged(object sender, RoutedEventArgs e)
+    {
+        ShowRows();
+    }
+
+    private void ShowRows()
+    {
+        AdvancedGrid.ShowLit(LightbulbToggle.IsChecked == true, ShowHiddenToggle.IsChecked == true);
     }
 
     private void PaintLock()
     {
         AdvancedGrid.RefreshRows();
-        AdvancedGrid.ShowLit(LightbulbToggle.IsChecked == true);
+        ShowRows();
     }
 
     private void CellBegin(object sender, CurrentCellBeginEditEventArgs e)
@@ -658,13 +674,15 @@ public partial class AdvancedTree : UserControl
         }
     }
 
-    internal sealed class AdvancedRow : IComputedRow, IPropertyFlag, INotifyPropertyChanged
+    internal sealed class AdvancedRow : IComputedRow, IPropertyFlag, IScaleRow, INotifyPropertyChanged
     {
         private string _name = "";
 
         private string _formula = "";
 
         private string _inputUnits = "";
+
+        private string _scaleFormula = "";
 
         private string _result = "";
 
@@ -684,6 +702,23 @@ public partial class AdvancedTree : UserControl
             string.Equals(Lock, "True", StringComparison.OrdinalIgnoreCase);
 
         bool IPropertyFlag.RowLit => PropertyColumns.Lit(Lightbulb);
+
+        bool IPropertyFlag.RowHidden => Hidden != 0;
+
+        string IScaleRow.ScaleFormula
+        {
+            get => _scaleFormula;
+            set
+            {
+                var text = value ?? "";
+                if (string.Equals(_scaleFormula, text, StringComparison.Ordinal))
+                    return;
+
+                _scaleFormula = text;
+                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(InputUnits)));
+                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(OutputUnits)));
+            }
+        }
 
         public string OriginName { get; set; } = "";
 
@@ -710,6 +745,16 @@ public partial class AdvancedTree : UserControl
         public int DecimalPlaces { get; set; }
 
         public int Hidden { get; set; }
+
+        internal string StoredInputUnits => _inputUnits;
+
+        internal string StoredOutputUnits => _outputUnits;
+
+        internal void KeepUnits(string? input, string? output)
+        {
+            Set(ref _inputUnits, input ?? "", nameof(InputUnits));
+            Set(ref _outputUnits, output ?? "", nameof(OutputUnits));
+        }
 
         private bool _onForm;
 
@@ -740,8 +785,8 @@ public partial class AdvancedTree : UserControl
 
         public string InputUnits
         {
-            get => _inputUnits;
-            set => Set(ref _inputUnits, value, nameof(InputUnits));
+            get => PropertyColumns.EffectiveUnit(_inputUnits, _scaleFormula);
+            set => Set(ref _inputUnits, PropertyColumns.StoreUnit(_inputUnits, value, _scaleFormula), nameof(InputUnits));
         }
 
         public string Result
@@ -752,8 +797,8 @@ public partial class AdvancedTree : UserControl
 
         public string OutputUnits
         {
-            get => _outputUnits;
-            set => Set(ref _outputUnits, value, nameof(OutputUnits));
+            get => PropertyColumns.EffectiveUnit(_outputUnits, _scaleFormula);
+            set => Set(ref _outputUnits, PropertyColumns.StoreUnit(_outputUnits, value, _scaleFormula), nameof(OutputUnits));
         }
 
         public string Lock

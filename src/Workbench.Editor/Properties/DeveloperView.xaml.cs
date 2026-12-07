@@ -46,7 +46,7 @@ public partial class DeveloperView : UserControl
 
         DeveloperGrid.Compute(GeometryPrimitive.Target.Catalog, "", rows);
         DeveloperGrid.ItemsSource = rows;
-        DeveloperGrid.ShowLit(LightbulbToggle.IsChecked == true);
+        ShowRows();
         RefreshCommands();
     }
 
@@ -54,13 +54,23 @@ public partial class DeveloperView : UserControl
     {
         DeveloperGrid.SelectionController?.CurrentCellManager?.EndEdit(true);
         ListRowFormat.ApplyVisibleFace(LightbulbToggle);
-        DeveloperGrid.ShowLit(LightbulbToggle.IsChecked == true);
+        ShowRows();
+    }
+
+    private void ShowHiddenToggleChanged(object sender, RoutedEventArgs e)
+    {
+        ShowRows();
+    }
+
+    private void ShowRows()
+    {
+        DeveloperGrid.ShowLit(LightbulbToggle.IsChecked == true, ShowHiddenToggle.IsChecked == true);
     }
 
     private void PaintLock()
     {
         DeveloperGrid.RefreshRows();
-        DeveloperGrid.ShowLit(LightbulbToggle.IsChecked == true);
+        ShowRows();
     }
 
     private void CellBegin(object sender, CurrentCellBeginEditEventArgs e)
@@ -178,6 +188,16 @@ public partial class DeveloperView : UserControl
 
         if (column == "Name" || column == "Lock" || column == "Lightbulb")
             text = text.Trim();
+
+        if (column == "Lock"
+            && string.Equals(origin, "True", StringComparison.OrdinalIgnoreCase)
+            && string.Equals(text, "False", StringComparison.OrdinalIgnoreCase)
+            && !PropertyRowCommands.ConfirmDeveloperUnlock(Window.GetWindow(this)))
+        {
+            Assign(row, column, origin);
+            DeveloperGrid.UpdateDataRow(rowIndex);
+            return;
+        }
 
         if (string.Equals(text, origin, StringComparison.Ordinal))
         {
@@ -303,8 +323,7 @@ public partial class DeveloperView : UserControl
         row.Name = stored.Name ?? "";
         row.OriginName = stored.Name ?? "";
         row.Formula = stored.Formula ?? "";
-        row.InputUnits = stored.InputUnits ?? "";
-        row.OutputUnits = stored.Units ?? "";
+        row.KeepUnits(stored.InputUnits, stored.Units);
         row.Lock = stored.Locked ? "True" : "False";
         row.Lightbulb = stored.Input.ToString(CultureInfo.InvariantCulture);
         row.AdvancedGroup = stored.AdvancedGroup ?? "";
@@ -316,7 +335,12 @@ public partial class DeveloperView : UserControl
     private void NewPropertyClick(object sender, RoutedEventArgs e)
     {
         DeveloperGrid.SelectionController?.CurrentCellManager?.EndEdit(true);
-        if (!PropertyRowCommands.TryNew(Window.GetWindow(this), PropertySurface.Developer, AppCatalog.KnownGroups, out var edited))
+        if (!PropertyRowCommands.TryNew(
+                Window.GetWindow(this),
+                PropertySurface.Developer,
+                AppCatalog.KnownGroups,
+                out var edited,
+                PropertyColumns.ScaleFormula(DeveloperGrid.ItemsSource as System.Collections.IEnumerable)))
             return;
 
         var record = new PropertyRecord
@@ -324,7 +348,7 @@ public partial class DeveloperView : UserControl
             Group = edited.Group ?? "",
             Name = edited.Name ?? "",
             Type = edited.Type ?? "",
-            Units = edited.Units ?? "",
+            Units = "",
             DecimalPlaces = edited.DecimalPlaces,
             Hidden = edited.Hidden,
             Locked = edited.Locked,
@@ -349,6 +373,13 @@ public partial class DeveloperView : UserControl
             return;
         }
 
+        if (written == 1 && !WriteScale(catalog, edited.Units))
+        {
+            LoadRows();
+            ShowMessage("The value was not saved.");
+            return;
+        }
+
         LoadRows();
         if (written != 1)
             ShowMessage("The value was not saved.");
@@ -368,7 +399,7 @@ public partial class DeveloperView : UserControl
                 PropertySurface.Developer,
                 command,
                 row.Type ?? "",
-                row.OutputUnits ?? "",
+                PropertyColumns.ScaleFormula(DeveloperGrid.ItemsSource as System.Collections.IEnumerable),
                 row.DecimalPlaces,
                 row.Hidden,
                 out var edited))
@@ -472,7 +503,6 @@ public partial class DeveloperView : UserControl
             Group = group,
             Name = label,
             Type = edited.Type,
-            Units = edited.Units ?? "",
             DecimalPlaces = edited.DecimalPlaces,
             Hidden = edited.Hidden,
             Locked = edited.Locked
@@ -480,8 +510,16 @@ public partial class DeveloperView : UserControl
         var catalog = new AppCatalog();
         try
         {
+            if (!WriteScale(catalog, edited.Units))
+            {
+                LoadRows();
+                ShowMessage("The value was not saved.");
+                return;
+            }
+
             if (!WriteChanged(catalog, row, record))
             {
+                PropertyColumns.WriteScaleFormula(DeveloperGrid.ItemsSource as System.Collections.IEnumerable, edited.Units);
                 ShowStored(catalog, row, group, label, "The value was not saved.");
                 return;
             }
@@ -489,11 +527,27 @@ public partial class DeveloperView : UserControl
         catch (Exception error)
         {
             var message = string.IsNullOrEmpty(error.Message) ? "The value was not saved." : error.Message;
+            PropertyColumns.WriteScaleFormula(DeveloperGrid.ItemsSource as System.Collections.IEnumerable, edited.Units);
             ShowStored(catalog, row, group, label, message);
             return;
         }
 
+        PropertyColumns.WriteScaleFormula(DeveloperGrid.ItemsSource as System.Collections.IEnumerable, edited.Units);
         ShowStored(catalog, row, group, label, null);
+    }
+
+    private static bool WriteScale(AppCatalog catalog, string? formula)
+    {
+        var text = formula ?? "";
+        var stored = catalog.ReadDefaultProperty(PropertyColumns.ScaleGroup, PropertyColumns.ScaleName);
+        if (stored is null)
+            return false;
+
+        if (string.Equals(stored.Formula ?? "", text, StringComparison.Ordinal))
+            return true;
+
+        stored.Formula = text;
+        return catalog.WriteDefaultProperty(stored, "Formula") == 1;
     }
 
     private static bool WriteChanged(AppCatalog catalog, DeveloperRow row, PropertyRecord record)
@@ -508,10 +562,6 @@ public partial class DeveloperView : UserControl
 
         if (row.Hidden != record.Hidden
             && catalog.WriteDefaultProperty(record, "Hidden") != 1)
-            return false;
-
-        if (!string.Equals(row.OutputUnits ?? "", record.Units ?? "", StringComparison.Ordinal)
-            && catalog.WriteDefaultProperty(record, "Units") != 1)
             return false;
 
         var locked = string.Equals(row.Lock, "True", StringComparison.OrdinalIgnoreCase);
@@ -694,7 +744,7 @@ public partial class DeveloperView : UserControl
         }
     }
 
-    private sealed class DeveloperRow : IComputedRow, IPropertyFlag, INotifyPropertyChanged
+    private sealed class DeveloperRow : IComputedRow, IPropertyFlag, IScaleRow, INotifyPropertyChanged
     {
         private string _group = "";
 
@@ -703,6 +753,8 @@ public partial class DeveloperView : UserControl
         private string _formula = "";
 
         private string _inputUnits = "";
+
+        private string _scaleFormula = "";
 
         private string _result = "";
 
@@ -720,6 +772,23 @@ public partial class DeveloperView : UserControl
             string.Equals(Lock, "True", StringComparison.OrdinalIgnoreCase);
 
         bool IPropertyFlag.RowLit => PropertyColumns.Lit(Lightbulb);
+
+        bool IPropertyFlag.RowHidden => Hidden != 0;
+
+        string IScaleRow.ScaleFormula
+        {
+            get => _scaleFormula;
+            set
+            {
+                var text = value ?? "";
+                if (string.Equals(_scaleFormula, text, StringComparison.Ordinal))
+                    return;
+
+                _scaleFormula = text;
+                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(InputUnits)));
+                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(OutputUnits)));
+            }
+        }
 
         public string Group
         {
@@ -741,8 +810,8 @@ public partial class DeveloperView : UserControl
 
         public string InputUnits
         {
-            get => _inputUnits;
-            set => Set(ref _inputUnits, value, nameof(InputUnits));
+            get => PropertyColumns.EffectiveUnit(_inputUnits, _scaleFormula);
+            set => Set(ref _inputUnits, PropertyColumns.StoreUnit(_inputUnits, value, _scaleFormula), nameof(InputUnits));
         }
 
         public string Result
@@ -753,8 +822,8 @@ public partial class DeveloperView : UserControl
 
         public string OutputUnits
         {
-            get => _outputUnits;
-            set => Set(ref _outputUnits, value, nameof(OutputUnits));
+            get => PropertyColumns.EffectiveUnit(_outputUnits, _scaleFormula);
+            set => Set(ref _outputUnits, PropertyColumns.StoreUnit(_outputUnits, value, _scaleFormula), nameof(OutputUnits));
         }
 
         public string Lock
@@ -782,6 +851,12 @@ public partial class DeveloperView : UserControl
         public int DecimalPlaces { get; set; }
 
         public int Hidden { get; set; }
+
+        internal void KeepUnits(string? input, string? output)
+        {
+            Set(ref _inputUnits, input ?? "", nameof(InputUnits));
+            Set(ref _outputUnits, output ?? "", nameof(OutputUnits));
+        }
 
         private void Set(ref string field, string value, string name)
         {
