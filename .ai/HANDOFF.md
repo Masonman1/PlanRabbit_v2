@@ -1,7 +1,7 @@
-Success: Lists button on the Templates ribbon opens the list manager. Left panel lists, right panel workspace, horizontal splitter. Advanced Groups is the default list and cannot be deleted. Its items follow the locked rules. No New List button in this plan.
-Files: .ai/HANDOFF.md, .ai/STATUS.md, SCHEMA.md, files.json, src/Workbench.Data/AppCatalog.AdvancedGroups.cs, src/Workbench.Editor/Lists/ListManager.xaml, src/Workbench.Editor/Lists/ListManager.xaml.cs, src/Workbench.Editor/MainWindow.Lists.cs, src/Workbench.Editor/MainWindow.xaml, src/Workbench.Editor/Properties/AdvancedTree.xaml.cs
+Success: On the Advanced tab, the definitions dialog Group dropdown is populated from the Advanced group list, in SortOrder. The selected name is written to AdvancedGroup. Free text is not accepted. Structural groups are unchanged.
+Files: .ai/HANDOFF.md, .ai/STATUS.md, files.json, src/Workbench.Editor/Properties/AdvancedTree.xaml.cs, src/Workbench.Editor/Properties/EditPropertyDialog.cs, src/Workbench.Editor/Properties/PropertyRowCommands.cs
 Deviation: none
 Notes for next session:
-- AdvancedGroupList in the app catalog is the only group order. AdvancedTree.Show is the only apply point.
-- Locked names are Item, Fill, Other, Work Breakdown Structure, Estimating, Takeoff Data, Size, and Symbol Properties. Delete sends a custom group to Other.
-- GeometryBag is not rewritten. There is no New List control.
+- Advanced edit reads ReadAdvancedGroups in SortOrder. The combo is not editable. The selected name is stored on AdvancedGroup before the grid refreshes.
+- Developer Group stays KnownGroups. New Property on Advanced still chooses a structural group.
+- AdvancedTree.Show remains the only group-order apply point.

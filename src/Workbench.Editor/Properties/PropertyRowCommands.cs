@@ -73,12 +73,14 @@ internal static class PropertyRowCommands
         string units,
         int decimalPlaces,
         int hidden,
-        out PropertyEdit edited)
+        out PropertyEdit edited,
+        string advancedGroup = "")
     {
         edited = default;
         if (!AllowEdit(surface, row))
             return false;
 
+        var advancedGroups = surface is PropertySurface.DefaultTool or PropertySurface.CustomTool;
         return EditPropertyDialog.TryShow(
             owner,
             false,
@@ -90,7 +92,9 @@ internal static class PropertyRowCommands
             hidden,
             row.Locked,
             null,
-            out edited);
+            out edited,
+            advancedGroups,
+            advancedGroups ? (advancedGroup ?? "") : "");
     }
 
     private static bool Allowed(PropertySurface surface, PropertyCommandRow row)

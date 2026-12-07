@@ -1,4 +1,6 @@
+using System.Data.Common;
 using System.Globalization;
+using System.IO;
 using System.Windows;
 using System.Windows.Controls;
 using Workbench.Data;
@@ -21,6 +23,8 @@ public readonly struct PropertyEdit
     public int Hidden { get; init; }
 
     public bool Locked { get; init; }
+
+    public string AdvancedGroup { get; init; }
 }
 
 public sealed class EditPropertyDialog : Window
@@ -30,6 +34,10 @@ public sealed class EditPropertyDialog : Window
     private readonly string _group;
 
     private readonly string _label;
+
+    private readonly bool _advancedGroups;
+
+    private readonly string _advancedGroup;
 
     private readonly IReadOnlyList<string> _groups;
 
@@ -58,11 +66,15 @@ public sealed class EditPropertyDialog : Window
         int decimalPlaces,
         int hidden,
         bool locked,
-        IReadOnlyList<string> groups)
+        IReadOnlyList<string> groups,
+        bool advancedGroups,
+        string advancedGroup)
     {
         _creating = creating;
         _group = group;
         _label = label;
+        _advancedGroups = advancedGroups;
+        _advancedGroup = advancedGroup ?? "";
         _groups = groups;
         Title = "Edit Property";
         Width = 360;
@@ -72,6 +84,8 @@ public sealed class EditPropertyDialog : Window
         ShowInTaskbar = false;
         _name.Text = "";
         _groupList.ItemsSource = groups;
+        if (advancedGroups)
+            SelectListed(_advancedGroup);
         _type.ItemsSource = AppCatalog.PropertyTypes;
         _type.SelectedItem = AppCatalog.AcceptsType(type) ? type : null;
         _units.Text = units ?? "";
@@ -99,7 +113,9 @@ public sealed class EditPropertyDialog : Window
         int hidden,
         bool locked,
         IReadOnlyList<string>? groups,
-        out PropertyEdit edited)
+        out PropertyEdit edited,
+        bool advancedGroups = false,
+        string advancedGroup = "")
     {
         edited = default;
         var targetGroup = group ?? "";
@@ -108,6 +124,18 @@ public sealed class EditPropertyDialog : Window
             return false;
 
         var allowed = groups ?? Array.Empty<string>();
+        if (advancedGroups)
+        {
+            try
+            {
+                allowed = GroupNames();
+            }
+            catch (Exception error) when (CatalogFault(error))
+            {
+                return false;
+            }
+        }
+
         var dialog = new EditPropertyDialog(
             creating,
             targetGroup,
@@ -117,7 +145,9 @@ public sealed class EditPropertyDialog : Window
             creating ? 0 : decimalPlaces,
             creating ? 0 : hidden,
             creating ? false : locked,
-            allowed);
+            allowed,
+            advancedGroups,
+            advancedGroup ?? "");
         if (owner is not null)
             dialog.Owner = owner;
 
@@ -143,13 +173,12 @@ public sealed class EditPropertyDialog : Window
             panel.Children.Add(Caption("Name"));
             _name.Margin = new Thickness(12, 0, 12, 4);
             panel.Children.Add(_name);
-            if (_groups.Count > 0)
-            {
-                panel.Children.Add(Caption("Group"));
-                _groupList.Margin = new Thickness(12, 0, 12, 4);
-                panel.Children.Add(_groupList);
-            }
+            if (!_advancedGroups && _groups.Count > 0)
+                AddGroup(panel);
         }
+
+        if (_advancedGroups)
+            AddGroup(panel);
 
         panel.Children.Add(Caption("Type"));
         _type.Margin = new Thickness(12, 0, 12, 4);
@@ -193,6 +222,13 @@ public sealed class EditPropertyDialog : Window
         return panel;
     }
 
+    private void AddGroup(StackPanel panel)
+    {
+        panel.Children.Add(Caption("Group"));
+        _groupList.Margin = new Thickness(12, 0, 12, 4);
+        panel.Children.Add(_groupList);
+    }
+
     private static TextBlock Caption(string text)
     {
         return new TextBlock
@@ -207,6 +243,7 @@ public sealed class EditPropertyDialog : Window
         var type = _type.SelectedItem as string;
         var name = _creating ? (_name.Text ?? "").Trim() : _label;
         var group = _group;
+        var advancedGroup = _advancedGroup;
         if (_creating)
         {
             if (name.Length == 0 || GeometryPrimitive.Is(name))
@@ -215,7 +252,7 @@ public sealed class EditPropertyDialog : Window
                 return;
             }
 
-            if (_groups.Count > 0)
+            if (!_advancedGroups && _groups.Count > 0)
             {
                 group = _groupList.SelectedItem as string ?? "";
                 if (!Listed(group))
@@ -223,6 +260,16 @@ public sealed class EditPropertyDialog : Window
                     _refusal.Text = "The value was not saved.";
                     return;
                 }
+            }
+        }
+
+        if (_advancedGroups)
+        {
+            advancedGroup = _groupList.SelectedItem as string ?? "";
+            if (!Listed(advancedGroup))
+            {
+                _refusal.Text = "The value was not saved.";
+                return;
             }
         }
 
@@ -245,7 +292,8 @@ public sealed class EditPropertyDialog : Window
             Units = _units.Text ?? "",
             DecimalPlaces = places,
             Hidden = _hidden.IsChecked == true ? 1 : 0,
-            Locked = _locked.IsChecked == true
+            Locked = _locked.IsChecked == true,
+            AdvancedGroup = advancedGroup ?? ""
         };
         DialogResult = true;
     }
@@ -259,5 +307,35 @@ public sealed class EditPropertyDialog : Window
         }
 
         return false;
+    }
+
+    private void SelectListed(string name)
+    {
+        foreach (var group in _groups)
+        {
+            if (!string.Equals(group, name, StringComparison.Ordinal))
+                continue;
+
+            _groupList.SelectedItem = group;
+            return;
+        }
+    }
+
+    private static List<string> GroupNames()
+    {
+        var records = new AppCatalog().ReadAdvancedGroups();
+        var names = new List<string>();
+        foreach (var record in records)
+            names.Add(record.Name ?? "");
+
+        return names;
+    }
+
+    private static bool CatalogFault(Exception error)
+    {
+        return error is InvalidOperationException
+            or IOException
+            or ArgumentException
+            or DbException;
     }
 }

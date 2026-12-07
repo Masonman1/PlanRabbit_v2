@@ -118,7 +118,8 @@ public partial class AdvancedTree : UserControl
                 row.OutputUnits ?? "",
                 row.DecimalPlaces,
                 row.Hidden,
-                out var edited))
+                out var edited,
+                row.AdvancedGroup ?? ""))
             return;
 
         if (!string.Equals(row.Group ?? "", group, StringComparison.Ordinal)
@@ -130,6 +131,7 @@ public partial class AdvancedTree : UserControl
         row.DecimalPlaces = edited.DecimalPlaces;
         row.Hidden = edited.Hidden;
         row.Lock = edited.Locked ? "True" : "False";
+        row.AdvancedGroup = edited.AdvancedGroup ?? "";
         AdvancedGrid.Compute(_target, _folder);
         var rowIndex = AdvancedGrid.ResolveToRowIndex(row);
         if (rowIndex >= 0)

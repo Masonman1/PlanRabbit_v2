@@ -1,4 +1,4 @@
-Last completed: Lists button on the Templates ribbon opens the list manager. Left panel lists, right panel workspace, horizontal splitter. Advanced Groups is the default list and cannot be deleted. Its items follow the locked rules. No New List button in this plan.
+Last completed: On the Advanced tab, the definitions dialog Group dropdown is populated from the Advanced group list, in SortOrder. The selected name is written to AdvancedGroup. Free text is not accepted. Structural groups are unchanged.
 Next allowed: Wait for the next approved plan.
-Files: .ai/HANDOFF.md, .ai/STATUS.md, SCHEMA.md, files.json, src/Workbench.Data/AppCatalog.AdvancedGroups.cs, src/Workbench.Editor/Lists/ListManager.xaml, src/Workbench.Editor/Lists/ListManager.xaml.cs, src/Workbench.Editor/MainWindow.Lists.cs, src/Workbench.Editor/MainWindow.xaml, src/Workbench.Editor/Properties/AdvancedTree.xaml.cs
+Files: .ai/HANDOFF.md, .ai/STATUS.md, files.json, src/Workbench.Editor/Properties/AdvancedTree.xaml.cs, src/Workbench.Editor/Properties/EditPropertyDialog.cs, src/Workbench.Editor/Properties/PropertyRowCommands.cs
 Deviation: none
