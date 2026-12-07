@@ -118,10 +118,16 @@ public partial class AdvancedTree : UserControl
                 row.OutputUnits ?? "",
                 row.DecimalPlaces,
                 row.Hidden,
-                out var edited,
-                row.AdvancedGroup ?? ""))
+                out _,
+                row.AdvancedGroup ?? "",
+                edited => ShowEdited(row, group, label, edited)))
             return;
 
+        RefreshCommands();
+    }
+
+    private void ShowEdited(AdvancedRow row, string group, string label, PropertyEdit edited)
+    {
         if (!string.Equals(row.Group ?? "", group, StringComparison.Ordinal)
             || !string.Equals(row.Name ?? "", label, StringComparison.Ordinal))
             return;
@@ -132,13 +138,11 @@ public partial class AdvancedTree : UserControl
         row.Hidden = edited.Hidden;
         row.Lock = edited.Locked ? "True" : "False";
         row.AdvancedGroup = edited.AdvancedGroup ?? "";
-        AdvancedGrid.Compute(_target, _folder);
-        var rowIndex = AdvancedGrid.ResolveToRowIndex(row);
-        if (rowIndex >= 0)
-            AdvancedGrid.UpdateDataRow(rowIndex);
-
+        var items = AdvancedGrid.ItemsSource as IEnumerable<AdvancedRow>;
+        AdvancedGrid.Compute(_target, _folder, items is null ? Array.Empty<AdvancedRow>() : items.ToList());
         PaintLock();
-        RefreshCommands();
+        AdvancedGrid.UpdateLayout();
+        AdvancedGrid.Dispatcher.Invoke(static () => { }, DispatcherPriority.Render);
     }
 
     private void DeletePropertyClick(object sender, RoutedEventArgs e)

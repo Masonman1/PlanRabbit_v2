@@ -57,6 +57,8 @@ public sealed class EditPropertyDialog : Window
 
     private readonly TextBlock _refusal = new();
 
+    private readonly Action<PropertyEdit>? _saved;
+
     private EditPropertyDialog(
         bool creating,
         string group,
@@ -68,7 +70,8 @@ public sealed class EditPropertyDialog : Window
         bool locked,
         IReadOnlyList<string> groups,
         bool advancedGroups,
-        string advancedGroup)
+        string advancedGroup,
+        Action<PropertyEdit>? saved)
     {
         _creating = creating;
         _group = group;
@@ -76,6 +79,7 @@ public sealed class EditPropertyDialog : Window
         _advancedGroups = advancedGroups;
         _advancedGroup = advancedGroup ?? "";
         _groups = groups;
+        _saved = saved;
         Title = "Edit Property";
         Width = 360;
         SizeToContent = SizeToContent.Height;
@@ -115,7 +119,8 @@ public sealed class EditPropertyDialog : Window
         IReadOnlyList<string>? groups,
         out PropertyEdit edited,
         bool advancedGroups = false,
-        string advancedGroup = "")
+        string advancedGroup = "",
+        Action<PropertyEdit>? saved = null)
     {
         edited = default;
         var targetGroup = group ?? "";
@@ -147,7 +152,8 @@ public sealed class EditPropertyDialog : Window
             creating ? false : locked,
             allowed,
             advancedGroups,
-            advancedGroup ?? "");
+            advancedGroup ?? "",
+            saved);
         if (owner is not null)
             dialog.Owner = owner;
 
@@ -295,6 +301,7 @@ public sealed class EditPropertyDialog : Window
             Locked = _locked.IsChecked == true,
             AdvancedGroup = advancedGroup ?? ""
         };
+        _saved?.Invoke(Edited);
         DialogResult = true;
     }
 

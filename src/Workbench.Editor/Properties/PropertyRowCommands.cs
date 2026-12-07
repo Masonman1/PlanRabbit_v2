@@ -74,7 +74,8 @@ internal static class PropertyRowCommands
         int decimalPlaces,
         int hidden,
         out PropertyEdit edited,
-        string advancedGroup = "")
+        string advancedGroup = "",
+        Action<PropertyEdit>? saved = null)
     {
         edited = default;
         if (!AllowEdit(surface, row))
@@ -94,7 +95,8 @@ internal static class PropertyRowCommands
             null,
             out edited,
             advancedGroups,
-            advancedGroups ? (advancedGroup ?? "") : "");
+            advancedGroups ? (advancedGroup ?? "") : "",
+            saved);
     }
 
     private static bool Allowed(PropertySurface surface, PropertyCommandRow row)
