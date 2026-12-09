@@ -1,7 +1,7 @@
-Success: Clean rewrite of the parallel ingest path on a new branch.
-Files: .ai/HANDOFF.md, .ai/STATUS.md, files.json, src/Workbench.Data/Ingest.CopyPdf.cs, src/Workbench.Data/Ingest.OpenPdf.cs, src/Workbench.Data/Ingest.PageImage.cs, src/Workbench.Data/Ingest.RasterChild.cs, src/Workbench.Data/Ingest.SplitBookmarks.cs, src/Workbench.Data/Ingest.WriteTiff.Raster.cs, src/Workbench.Data/Ingest.WriteTiff.Walk.cs
+Success: Swap the page quantizer from Wu to Octree.
+Files: .ai/HANDOFF.md, .ai/STATUS.md, files.json, src/Workbench.Data/Ingest.WriteTiff.Palette.cs
 Deviation: none
 Notes for next session:
-- OpenPdfDocument is the only PdfDocument.Open. OpenPdfStream is the only raster PDF FileStream, and it reuses the stream for the same path.
-- RequestPageImage is the only Conversion.ToImage. The working canvas stays 200 DPI, and tiling still starts at a 4000-pixel edge.
-- LookAheadBound stays 8. The pool cap stays ProcessorCount / 2. The child process and the request line are unchanged. WritePageTiff calls SaveTiff.
+- ChoosePhotometric is the only quantizer construction. It is an OctreeQuantizer with MaxColors 256 and Dither null.
+- SavePaletteTiff still passes a new QuantizerOptions that sets MaxColors only. That call does not copy Dither from ChoosePhotometric.
+- E1.01 at 8400x6000 logged ingest-timing quantize 3234 ms page=0. Linework, stipple, and red title text still read as a sheet.

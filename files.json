@@ -1,6 +1,6 @@
 {
   "summary": {
-    "generated": "2026-12-09T19:55:46Z",
+    "generated": "2026-12-09T20:32:05Z",
     "totalFiles": 345,
     "totalLines": 47014,
     "concernsOver1": [],
@@ -505,7 +505,7 @@
     {
       "path": "src/Workbench.Data/Ingest.WriteTiff.Palette.cs",
       "lines": 84,
-      "size": 2730,
+      "size": 2734,
       "owns": "Flatten and palette",
       "job": "",
       "concerns": 1,

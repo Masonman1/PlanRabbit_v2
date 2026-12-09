@@ -74,7 +74,7 @@ public static partial class Ingest
 
     private static string ChoosePhotometric(out IQuantizer? quantizer)
     {
-        quantizer = new WuQuantizer(new QuantizerOptions
+        quantizer = new OctreeQuantizer(new QuantizerOptions
         {
             MaxColors = PaletteColors,
             Dither = null
