@@ -77,10 +77,15 @@ public static partial class Ingest
                     if (executable.Length == 0)
                         executable = RasterExecutable();
 
+                    // An idle child is reused only at the cap. Below the cap the next
+                    // queued page starts another child so live count keeps climbing.
                     RunningRaster? reuse = null;
-                    var idle = IdleSlot(live);
-                    if (idle >= 0)
-                        reuse = live[idle];
+                    if (live.Count >= cap)
+                    {
+                        var idle = IdleSlot(live);
+                        if (idle >= 0)
+                            reuse = live[idle];
+                    }
 
                     try
                     {

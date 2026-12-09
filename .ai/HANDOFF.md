@@ -1,7 +1,7 @@
-Success: Set the parallel cap to a fixed value of 12 (instead of ProcessorCount / 2). Tiling stays off. All other raster and TIFF behavior stays unchanged.
+Success: Ingest must keep live workers equal to the parallel cap (currently 12) while pages remain queued. Find and remove the reason the pool stops at ~5 workers. Parallel cap stays 12. UseTiling stays false.
 Files: .ai/HANDOFF.md, .ai/STATUS.md, files.json, src/Workbench.Data/Ingest.WriteParallel.cs
 Deviation: none
 Notes for next session:
- - ParallelCap returns 12 and takes no processor count.
- - ApplyCap still sizes once, does not raise the cap while a child is running, and still logs the cap line.
- - UseTiling is still false. The TIFF walk and encoder still use ProcessorCount - 1.
+ - An idle child is reused only when live count is already at the cap. Below the cap the next page starts a new child.
+ - ParallelCap still returns 12. UseTiling is still false.
+ - Smoke of the Novel University Hill PDF peaked at live=12 (freshStarts=12, reuses=13) with wall 58559 ms.
