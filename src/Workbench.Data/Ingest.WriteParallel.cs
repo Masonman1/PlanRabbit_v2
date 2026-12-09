@@ -8,8 +8,6 @@ namespace Workbench.Data;
 
 public static partial class Ingest
 {
-    private const long MemoryReserveBytes = 3L * 1024 * 1024 * 1024;
-    private const int RasterMemoryMultiplier = 2;
     private const int RasterBytesPerPixel = 4;
 
     public readonly record struct RasterPage(string Title, bool Ended, int? ExitCode);
@@ -369,29 +367,23 @@ public static partial class Ingest
         live.Clear();
     }
 
-    // AvailablePhys is the Memory "Available Bytes" counter. Reserve 3 GiB. The multiplier is 2 on the largest page RGBA size.
-    // The cap is that figure for the largest page seen. It is not raised while a child is running, and a larger page does not raise it.
+    // The cap is ProcessorCount - 1. Free RAM and the largest page do not change it.
+    // It is not raised while a child is running, and a larger page does not raise it.
     // A drop stops at the live count so a running child is never above the cap.
-    private static int ParallelCap(long largest, long availablePhysical, int processorCount)
+    private static int ParallelCap(int processorCount)
     {
-        var byMemory = largest > 0
-            ? (availablePhysical - MemoryReserveBytes) / (largest * RasterMemoryMultiplier)
-            : 1L;
-        var byProcessor = (long)processorCount - 1;
-        var cap = byProcessor;
-        if (byMemory < cap)
-            cap = byMemory;
+        var cap = processorCount - 1;
         if (cap < 1)
             cap = 1;
 
-        return (int)cap;
+        return cap;
     }
 
     private static void ApplyCap(ref int cap, ref bool sized, long largest, bool largerPage, int liveCount, Action<string>? log)
     {
         var freeRam = AvailablePhysicalBytes();
         var processors = Environment.ProcessorCount;
-        var formula = ParallelCap(largest, freeRam, processors);
+        var formula = ParallelCap(processors);
         var previous = cap;
         var first = !sized;
         if (!sized)

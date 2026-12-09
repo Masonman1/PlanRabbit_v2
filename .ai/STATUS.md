@@ -1,4 +1,4 @@
-Last completed: Add raster-pool instrumentation so a baseline run records wall time, worker lifecycle, and memory at every point that can explain the pool dip.
+Last completed: Keep the new raster-pool instrumentation and change the cap so it is always ProcessorCount - 1. Skip the free-RAM formula for this test.
 Next allowed: Wait for the next approved plan.
-Files: .ai/HANDOFF.md, .ai/STATUS.md, files.json, src/Workbench.Data/Ingest.BlankPage.cs, src/Workbench.Data/Ingest.TimingLog.cs, src/Workbench.Data/Ingest.WriteParallel.cs, src/Workbench.Data/Ingest.WriteTiff.Insert.cs, src/Workbench.Data/Ingest.WriteTiff.Walk.cs
+Files: .ai/HANDOFF.md, .ai/STATUS.md, files.json, src/Workbench.Data/Ingest.WriteParallel.cs
 Deviation: none
