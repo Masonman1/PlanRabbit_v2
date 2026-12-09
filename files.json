@@ -1,8 +1,8 @@
 {
   "summary": {
-    "generated": "2026-12-09T20:32:05Z",
+    "generated": "2026-12-09T21:06:43Z",
     "totalFiles": 345,
-    "totalLines": 47014,
+    "totalLines": 47067,
     "concernsOver1": [],
     "largeFiles": [
       "src/Workbench.Data.Tests/PropertyInvariantChecker.cs (967)",
@@ -468,8 +468,8 @@
     },
     {
       "path": "src/Workbench.Data/Ingest.TiffEncode.cs",
-      "lines": 379,
-      "size": 12284,
+      "lines": 376,
+      "size": 12211,
       "owns": "PackBits TIFF encode",
       "job": "",
       "concerns": 1,
@@ -504,8 +504,8 @@
     },
     {
       "path": "src/Workbench.Data/Ingest.WriteTiff.Palette.cs",
-      "lines": 84,
-      "size": 2734,
+      "lines": 140,
+      "size": 4322,
       "owns": "Flatten and palette",
       "job": "",
       "concerns": 1,

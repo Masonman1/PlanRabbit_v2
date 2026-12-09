@@ -74,11 +74,67 @@ public static partial class Ingest
 
     private static string ChoosePhotometric(out IQuantizer? quantizer)
     {
-        quantizer = new OctreeQuantizer(new QuantizerOptions
+        quantizer = new PaletteQuantizer(VgaPalette(), new QuantizerOptions
         {
             MaxColors = PaletteColors,
-            Dither = null
+            Dither = null,
+            ColorMatchingMode = ColorMatchingMode.Coarse
         });
         return "Palette";
+    }
+
+    private static Color[] VgaPalette()
+    {
+        var palette = new Color[PaletteColors];
+        byte[] standard =
+        {
+            0, 0, 0,
+            0, 0, 170,
+            0, 170, 0,
+            0, 170, 170,
+            170, 0, 0,
+            170, 0, 170,
+            170, 85, 0,
+            170, 170, 170,
+            85, 85, 85,
+            85, 85, 255,
+            85, 255, 85,
+            85, 255, 255,
+            255, 85, 85,
+            255, 85, 255,
+            255, 255, 85,
+            255, 255, 255
+        };
+        for (var index = 0; index < 16; index++)
+        {
+            var at = index * 3;
+            palette[index] = Color.FromRgb(standard[at], standard[at + 1], standard[at + 2]);
+        }
+
+        for (var index = 0; index < 16; index++)
+        {
+            var gray = (byte)(index * 255 / 15);
+            palette[16 + index] = Color.FromRgb(gray, gray, gray);
+        }
+
+        var next = 32;
+        for (var red = 0; red < 6; red++)
+        {
+            var redByte = (byte)(red * 51);
+            for (var green = 0; green < 6; green++)
+            {
+                var greenByte = (byte)(green * 51);
+                for (var blue = 0; blue < 6; blue++)
+                {
+                    palette[next] = Color.FromRgb(redByte, greenByte, (byte)(blue * 51));
+                    next++;
+                }
+            }
+        }
+
+        for (; next < PaletteColors; next++)
+            palette[next] = Color.FromRgb(0, 0, 0);
+
+        return palette;
     }
 }

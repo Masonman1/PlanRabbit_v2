@@ -35,10 +35,7 @@ public static partial class Ingest
         var frame = image.Frames.RootFrame;
         using var frameQuantizer = quantizer.CreatePixelSpecificQuantizer<Rgba32>(
             image.Configuration,
-            new QuantizerOptions
-            {
-                MaxColors = PaletteColors
-            });
+            quantizer.Options);
         frameQuantizer.BuildPalette(new DefaultPixelSamplingStrategy(), frame);
         using var quantized = frameQuantizer.QuantizeFrame(frame, frame.Bounds());
         var colors = quantized.Palette.Span;
