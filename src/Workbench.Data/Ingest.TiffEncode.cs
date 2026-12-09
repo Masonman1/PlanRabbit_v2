@@ -1,5 +1,6 @@
 using System.Buffers.Binary;
 using System.Diagnostics;
+using System.Globalization;
 using SixLabors.ImageSharp;
 using SixLabors.ImageSharp.PixelFormats;
 using SixLabors.ImageSharp.Processing.Processors.Quantization;
@@ -78,6 +79,22 @@ public static partial class Ingest
         }
 
         FinishPageTiff(stream, stripBytes, width, height, PaletteColorMap(palette));
+        var elapsed = Stopwatch.GetElapsedTime(ioStarted);
+        var seconds = elapsed.TotalSeconds;
+        var totalBytes = stream.Length;
+        var megabytesPerSecond = seconds > 0d
+            ? totalBytes / (1024d * 1024d) / seconds
+            : 0d;
+        LogIngestTiming(
+            "pure-write",
+            ((long)elapsed.TotalMilliseconds).ToString(CultureInfo.InvariantCulture)
+            + " ms bytes="
+            + totalBytes.ToString(CultureInfo.InvariantCulture)
+            + " MB/s="
+            + megabytesPerSecond.ToString("0.0", CultureInfo.InvariantCulture)
+            + " page="
+            + pageIndex.ToString(CultureInfo.InvariantCulture),
+            log);
         LogIngestTiming("tiff-io", IngestPageTime(ioStarted, pageIndex), log);
     }
 
