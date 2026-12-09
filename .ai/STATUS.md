@@ -1,4 +1,4 @@
-Last completed: Finish Units, Hidden, and Locked on the definitions dialog.
+Last completed: Retarget the solution to net10.0 / net10.0-windows and move Syncfusion to a 35.x version that includes the net10.0 target.
 Next allowed: Wait for the next approved plan.
-Files: .ai/HANDOFF.md, .ai/STATUS.md, SCHEMA.md, files.json, src/Workbench.Editor/Properties/AdvancedTree.xaml, src/Workbench.Editor/Properties/AdvancedTree.xaml.cs, src/Workbench.Editor/Properties/DeveloperView.xaml, src/Workbench.Editor/Properties/DeveloperView.xaml.cs, src/Workbench.Editor/Properties/EditPropertyDialog.cs, src/Workbench.Editor/Properties/PropertiesDialog.xaml.cs, src/Workbench.Editor/Properties/PropertyColumns.cs, src/Workbench.Editor/Properties/PropertyGrid.cs, src/Workbench.Editor/Properties/PropertyRowCommands.cs
+Files: .ai/HANDOFF.md, .ai/STATUS.md, .vscode/launch.json, files.json, src/Workbench.Data.Tests/Workbench.Data.Tests.csproj, src/Workbench.Data/Workbench.Data.csproj, src/Workbench.Domain/Workbench.Domain.csproj, src/Workbench.Editor/Workbench.Editor.csproj, src/Workbench.Raster/Workbench.Raster.csproj, tools/Metrics/Metrics.csproj
 Deviation: none

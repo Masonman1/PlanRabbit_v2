@@ -1,6 +1,6 @@
 {
   "summary": {
-    "generated": "2026-12-07T05:09:34Z",
+    "generated": "2026-12-09T15:26:50Z",
     "totalFiles": 342,
     "totalLines": 46358,
     "concernsOver1": [],
@@ -55,7 +55,7 @@
     {
       "path": "src/Workbench.Data.Tests/Workbench.Data.Tests.csproj",
       "lines": 27,
-      "size": 1027,
+      "size": 1028,
       "owns": "Property invariants",
       "job": "",
       "concerns": 1,
@@ -712,7 +712,7 @@
     {
       "path": "src/Workbench.Data/Workbench.Data.csproj",
       "lines": 21,
-      "size": 696,
+      "size": 697,
       "owns": "Data library",
       "job": "",
       "concerns": 1,
@@ -811,7 +811,7 @@
     {
       "path": "src/Workbench.Domain/Workbench.Domain.csproj",
       "lines": 13,
-      "size": 325,
+      "size": 326,
       "owns": "Domain library",
       "job": "",
       "concerns": 1,
@@ -3079,7 +3079,7 @@
     {
       "path": "src/Workbench.Editor/Workbench.Editor.csproj",
       "lines": 74,
-      "size": 3037,
+      "size": 3039,
       "owns": "Editor app",
       "job": "",
       "concerns": 1,
@@ -3097,7 +3097,7 @@
     {
       "path": "src/Workbench.Raster/Workbench.Raster.csproj",
       "lines": 14,
-      "size": 361,
+      "size": 362,
       "owns": "Raster console exe",
       "job": "",
       "concerns": 1,

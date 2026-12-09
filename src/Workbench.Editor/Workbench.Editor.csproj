@@ -14,12 +14,12 @@
 
   <ItemGroup>
     <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
-    <PackageReference Include="Syncfusion.SfGrid.WPF" Version="35.1.46" />
+    <PackageReference Include="Syncfusion.SfGrid.WPF" Version="35.2.15" />
   </ItemGroup>
 
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
-    <TargetFramework>net9.0-windows</TargetFramework>
+    <TargetFramework>net10.0-windows</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <UseWPF>true</UseWPF>
@@ -59,7 +59,7 @@
 
   <Target Name="CopyRasterHost" AfterTargets="Build">
     <PropertyGroup>
-      <RasterOutput>$(MSBuildThisFileDirectory)..\Workbench.Raster\bin\$(Configuration)\net9.0\</RasterOutput>
+      <RasterOutput>$(MSBuildThisFileDirectory)..\Workbench.Raster\bin\$(Configuration)\net10.0\</RasterOutput>
     </PropertyGroup>
     <ItemGroup>
       <RasterHost Include="$(RasterOutput)Workbench.Raster.exe" />

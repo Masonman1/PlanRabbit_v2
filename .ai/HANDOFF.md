@@ -1,7 +1,7 @@
-Success: Finish Units, Hidden, and Locked on the definitions dialog.
-Files: .ai/HANDOFF.md, .ai/STATUS.md, SCHEMA.md, files.json, src/Workbench.Editor/Properties/AdvancedTree.xaml, src/Workbench.Editor/Properties/AdvancedTree.xaml.cs, src/Workbench.Editor/Properties/DeveloperView.xaml, src/Workbench.Editor/Properties/DeveloperView.xaml.cs, src/Workbench.Editor/Properties/EditPropertyDialog.cs, src/Workbench.Editor/Properties/PropertiesDialog.xaml.cs, src/Workbench.Editor/Properties/PropertyColumns.cs, src/Workbench.Editor/Properties/PropertyGrid.cs, src/Workbench.Editor/Properties/PropertyRowCommands.cs
+Success: Retarget the solution to net10.0 / net10.0-windows and move Syncfusion to a 35.x version that includes the net10.0 target.
+Files: .ai/HANDOFF.md, .ai/STATUS.md, .vscode/launch.json, files.json, src/Workbench.Data.Tests/Workbench.Data.Tests.csproj, src/Workbench.Data/Workbench.Data.csproj, src/Workbench.Domain/Workbench.Domain.csproj, src/Workbench.Editor/Workbench.Editor.csproj, src/Workbench.Raster/Workbench.Raster.csproj, tools/Metrics/Metrics.csproj
 Deviation: none
 Notes for next session:
-- Dialog Units writes the Formula of the Scale Units row. Empty Input Units and Output Units show that Formula and are not stored back.
-- Show hidden reveals Hidden rows and does not write Hidden. Form Builder still uses On form.
-- Developer unlock warns once, then unlocks. A custom tool unlock does not. The dialog uses the existing lock color.
+- WPF projects target net10.0-windows. Data, Domain, and Raster target net10.0. The raster copy path and launch.json use those folders.
+- Syncfusion.SfGrid.WPF 35.2.15 restores lib/net10.0-windows7.0. App.xaml.cs still registers SYNCFUSION_LICENSE_KEY and does not store the key.
+- The Syncfusion trial dialog still appears with the existing environment key. It also appeared on 35.1.46.
