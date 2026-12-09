@@ -12,7 +12,7 @@ public static partial class Ingest
         string jobPath,
         CopiedPlan plan,
         List<string> createdPlans,
-        Action<CopiedPlan> feed)
+        Action<PlannedSheet> feed)
     {
         using var document = PdfDocument.Open(plan.FullPath);
         if (document.NumberOfPages <= 1)
@@ -24,6 +24,8 @@ public static partial class Ingest
 
         var sheetsDirectory = Path.Combine(jobPath, "plans", "sheets");
         Directory.CreateDirectory(sheetsDirectory);
+        var reserved = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        var sourcePath = plan.FullPath;
         for (var index = 0; index < kept.Count; index++)
         {
             var start = kept[index].Page;
@@ -31,10 +33,19 @@ public static partial class Ingest
                 ? kept[index + 1].Page - 1
                 : document.NumberOfPages - 1;
             var title = FileNameSanitizer.Sanitize(kept[index].Title);
-            var path = NextSheetPath(sheetsDirectory, title);
+            var path = NextSheetPath(sheetsDirectory, title, reserved);
             createdPlans.Add(path);
-            WriteSheetRange(document, start, end, path);
-            feed(new CopiedPlan(RelativeToJob(jobPath, path), Path.GetFullPath(path), title));
+            var pageCount = end - start + 1;
+            if (pageCount < 1)
+                throw new InvalidDataException("PDF has no pages.");
+
+            feed(new PlannedSheet(
+                () =>
+                {
+                    WriteSheetRange(sourcePath, start, end, path);
+                    return new CopiedPlan(RelativeToJob(jobPath, path), Path.GetFullPath(path), title);
+                },
+                pageCount));
         }
 
         return true;
@@ -314,8 +325,9 @@ public static partial class Ingest
         return TokenText(resolved) ?? "";
     }
 
-    private static void WriteSheetRange(PdfDocument document, int start, int end, string path)
+    private static void WriteSheetRange(string sourcePath, int start, int end, string path)
     {
+        using var document = PdfDocument.Open(sourcePath);
         using var builder = new PdfDocumentBuilder();
         for (var page = start; page <= end; page++)
             builder.AddPage(document, page + 1);
@@ -323,10 +335,10 @@ public static partial class Ingest
         File.WriteAllBytes(path, builder.Build());
     }
 
-    private static string NextSheetPath(string sheetsDirectory, string title)
+    private static string NextSheetPath(string sheetsDirectory, string title, HashSet<string> reserved)
     {
         var plain = Path.Combine(sheetsDirectory, title + ".pdf");
-        if (!File.Exists(plain))
+        if (ReserveSheetPath(plain, reserved))
             return plain;
 
         for (var suffix = 2; ; suffix++)
@@ -334,9 +346,17 @@ public static partial class Ingest
             var path = Path.Combine(
                 sheetsDirectory,
                 title + "_" + suffix.ToString(CultureInfo.InvariantCulture) + ".pdf");
-            if (!File.Exists(path))
+            if (ReserveSheetPath(path, reserved))
                 return path;
         }
+    }
+
+    private static bool ReserveSheetPath(string path, HashSet<string> reserved)
+    {
+        if (File.Exists(path))
+            return false;
+
+        return reserved.Add(path);
     }
 
     private readonly record struct SheetBookmark(int Page, string Title);

@@ -12,26 +12,24 @@ public static partial class Ingest
         string jobPath,
         List<string> createdTiffs,
         Action<string>? onPage,
-        Action<Action<CopiedPlan>> feedPlans,
+        Action<Action<PlannedSheet>> feedPlans,
         Action<string>? log)
     {
         var started = Stopwatch.GetTimestamp();
         var pagesDirectory = Path.Combine(jobPath, "pages");
-        using var inbox = new RasterInbox();
+        using var inbox = new RasterInbox(LookAheadBound);
         var producer = Task.Factory.StartNew(
             () =>
             {
                 var producerStarted = Stopwatch.GetTimestamp();
                 try
                 {
-                    var produced = 0;
-                    var prepareStarted = Stopwatch.GetTimestamp();
-                    feedPlans(plan =>
-                    {
-                        LogIngestTiming("producer-prepare", IngestPageTime(prepareStarted, produced), log);
-                        produced = FeedPlan(plan, inbox, log, produced);
-                        prepareStarted = Stopwatch.GetTimestamp();
-                    });
+                    var sheets = new List<PlannedSheet>();
+                    feedPlans(sheets.Add);
+                    ExtractAhead(
+                        LookAheadSheets(sheets, log),
+                        (plan, pageNumber, index) => ExtractOnePage(plan, pageNumber, index, log),
+                        inbox);
                     inbox.Complete();
                 }
                 catch (Exception error)
@@ -92,8 +90,9 @@ public static partial class Ingest
                     log);
             }
         }
-        catch
+        catch (Exception error)
         {
+            inbox.Fail(error);
             RemoveRawPalettes(createdTiffs);
             RemoveIngestedPages(jobPath, stored);
             throw;
@@ -111,32 +110,57 @@ public static partial class Ingest
         }
     }
 
-    private static int FeedPlan(CopiedPlan plan, RasterInbox inbox, Action<string>? log, int nextIndex)
+    private static List<LookAheadSheet> LookAheadSheets(IReadOnlyList<PlannedSheet> sheets, Action<string>? log)
     {
-        var openStarted = Stopwatch.GetTimestamp();
-        var stem = FileNameSanitizer.Sanitize(Path.GetFileNameWithoutExtension(plan.FullPath));
-        using var document = PdfDocument.Open(plan.FullPath);
-        LogIngestTiming("producer-open", IngestPageTime(openStarted, nextIndex), log);
-        if (document.NumberOfPages < 1)
-            throw new InvalidDataException("PDF has no pages.");
-
-        var pageCount = document.NumberOfPages;
-        for (var number = 1; number <= pageCount; number++)
+        var work = new List<LookAheadSheet>(sheets.Count);
+        var nextIndex = 0;
+        for (var sheet = 0; sheet < sheets.Count; sheet++)
         {
-            var pageStarted = Stopwatch.GetTimestamp();
-            var page = document.GetPage(number);
-            var index = nextIndex;
-            nextIndex++;
-            inbox.Add(new ParallelPage(
-                plan.RelativePath,
-                plan.Title,
-                stem,
-                pageCount,
-                new SourcePage(number, page.Width, page.Height)));
-            LogIngestTiming("producer-page", IngestPageTime(pageStarted, index), log);
+            var planned = sheets[sheet];
+            if (planned.PageCount < 1)
+                throw new InvalidDataException("PDF has no pages.");
+
+            var firstIndex = nextIndex;
+            var materialize = planned.Materialize;
+            work.Add(new LookAheadSheet(
+                () =>
+                {
+                    var started = Stopwatch.GetTimestamp();
+                    try
+                    {
+                        return materialize();
+                    }
+                    finally
+                    {
+                        LogIngestTiming("producer-prepare", IngestPageTime(started, firstIndex), log);
+                    }
+                },
+                planned.PageCount));
+            nextIndex += planned.PageCount;
         }
 
-        return nextIndex;
+        return work;
+    }
+
+    private static ParallelPage ExtractOnePage(CopiedPlan copied, int pageNumber, int index, Action<string>? log)
+    {
+        var openStarted = Stopwatch.GetTimestamp();
+        using var document = PdfDocument.Open(copied.FullPath);
+        LogIngestTiming("producer-open", IngestPageTime(openStarted, index), log);
+        if (document.NumberOfPages < pageNumber)
+            throw new InvalidDataException("PDF has no pages.");
+
+        var pageStarted = Stopwatch.GetTimestamp();
+        var extent = PageExtentFor(document, pageNumber);
+        var stem = FileNameSanitizer.Sanitize(Path.GetFileNameWithoutExtension(copied.FullPath));
+        var extracted = new ParallelPage(
+            copied.RelativePath,
+            copied.Title,
+            stem,
+            document.NumberOfPages,
+            new SourcePage(pageNumber, extent.Width, extent.Height));
+        LogIngestTiming("producer-page", IngestPageTime(pageStarted, index), log);
+        return extracted;
     }
 
     private static void RemoveIngestedPages(string jobPath, List<PageRow>? stored)

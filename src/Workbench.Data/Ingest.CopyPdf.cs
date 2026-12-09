@@ -1,4 +1,5 @@
 using System.Globalization;
+using UglyToad.PdfPig;
 
 namespace Workbench.Data;
 
@@ -6,23 +7,37 @@ public static partial class Ingest
 {
     internal readonly record struct CopiedPlan(string RelativePath, string FullPath, string? Title = null);
 
+    internal readonly record struct PlannedSheet(Func<CopiedPlan> Materialize, int PageCount);
+
     internal static void CopyPdf(
         string jobPath,
         IReadOnlyList<string> sources,
         List<string> createdPlans,
-        Action<CopiedPlan> feed)
+        Action<PlannedSheet> feed)
     {
         if (sources.Count == 1)
         {
             var plan = CopySource(jobPath, sources[0], createdPlans);
             if (!SplitBookmarks(jobPath, plan, createdPlans, feed))
-                feed(plan);
+                feed(new PlannedSheet(() => plan, CopiedPageCount(plan)));
 
             return;
         }
 
         for (var index = 0; index < sources.Count; index++)
-            feed(CopySource(jobPath, sources[index], createdPlans));
+        {
+            var plan = CopySource(jobPath, sources[index], createdPlans);
+            feed(new PlannedSheet(() => plan, CopiedPageCount(plan)));
+        }
+    }
+
+    private static int CopiedPageCount(CopiedPlan plan)
+    {
+        using var document = PdfDocument.Open(plan.FullPath);
+        if (document.NumberOfPages < 1)
+            throw new InvalidDataException("PDF has no pages.");
+
+        return document.NumberOfPages;
     }
 
     private static CopiedPlan CopySource(string jobPath, string source, List<string> createdPlans)

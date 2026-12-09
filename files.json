@@ -1,12 +1,12 @@
 {
   "summary": {
-    "generated": "2026-12-09T17:39:00Z",
-    "totalFiles": 342,
-    "totalLines": 46730,
+    "generated": "2026-12-09T19:19:40Z",
+    "totalFiles": 343,
+    "totalLines": 46976,
     "concernsOver1": [],
     "largeFiles": [
       "src/Workbench.Data.Tests/PropertyInvariantChecker.cs (967)",
-      "src/Workbench.Data/Ingest.WriteParallel.cs (886)",
+      "src/Workbench.Data/Ingest.WriteParallel.cs (881)",
       "src/Workbench.Editor/Properties/DeveloperView.xaml.cs (870)",
       "src/Workbench.Editor/Properties/AdvancedTree.xaml.cs (843)",
       "src/Workbench.Editor/Properties/PropertyGrid.cs (820)"
@@ -15,7 +15,7 @@
       "": 132,
       "AppCatalog": 17,
       "GeometryStore": 12,
-      "Ingest": 14,
+      "Ingest": 15,
       "JobStore": 10,
       "MainWindow": 48,
       "MainWindow;SheetView": 2,
@@ -387,8 +387,8 @@
     },
     {
       "path": "src/Workbench.Data/Ingest.CopyPdf.cs",
-      "lines": 136,
-      "size": 4471,
+      "lines": 151,
+      "size": 5026,
       "owns": "Copy source PDFs",
       "job": "Source PDFs are copied into plans; content duplicates skipped; name collisions get _2 _3",
       "concerns": 1,
@@ -399,6 +399,15 @@
       "lines": 35,
       "size": 1073,
       "owns": "Import",
+      "job": "",
+      "concerns": 1,
+      "partial": "Ingest"
+    },
+    {
+      "path": "src/Workbench.Data/Ingest.LookAhead.cs",
+      "lines": 192,
+      "size": 6030,
+      "owns": "Producer look-ahead",
       "job": "",
       "concerns": 1,
       "partial": "Ingest"
@@ -432,8 +441,8 @@
     },
     {
       "path": "src/Workbench.Data/Ingest.SplitBookmarks.cs",
-      "lines": 343,
-      "size": 11749,
+      "lines": 363,
+      "size": 12483,
       "owns": "Split bookmark PDFs",
       "job": "Exactly one multi-page PDF with usable bookmarks is split into sheet-range PDFs under plans/sheets; otherwise file-name paging",
       "concerns": 1,
@@ -459,8 +468,8 @@
     },
     {
       "path": "src/Workbench.Data/Ingest.WriteParallel.cs",
-      "lines": 886,
-      "size": 28647,
+      "lines": 881,
+      "size": 28078,
       "owns": "Parallel page raster",
       "job": "",
       "concerns": 1,
@@ -495,8 +504,8 @@
     },
     {
       "path": "src/Workbench.Data/Ingest.WriteTiff.Walk.cs",
-      "lines": 180,
-      "size": 5967,
+      "lines": 204,
+      "size": 6861,
       "owns": "Write TIFF pages",
       "job": "",
       "concerns": 1,

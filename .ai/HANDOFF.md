@@ -1,7 +1,7 @@
-Success: Add a pure-write disk-speed measurement that reports sustained MB/s, while leaving every existing ingest timer in place.
-Files: .ai/HANDOFF.md, .ai/STATUS.md, files.json, src/Workbench.Data/Ingest.TiffEncode.cs
+Success: producer look-ahead so the raster inbox stays non-empty
+Files: .ai/HANDOFF.md, .ai/STATUS.md, files.json, src/Workbench.Data/Ingest.CopyPdf.cs, src/Workbench.Data/Ingest.LookAhead.cs, src/Workbench.Data/Ingest.SplitBookmarks.cs, src/Workbench.Data/Ingest.WriteParallel.cs, src/Workbench.Data/Ingest.WriteTiff.Walk.cs
 Deviation: none
 Notes for next session:
-- pure-write is the finished-buffer TIFF write in SavePaletteTiff. quantize, pack-rows, and tiff-io still print.
-- The line is ingest-timing pure-write <ms> ms bytes=<file length> MB/s=<rate> page=<index>. MB/s is file length / 1024 / 1024 / elapsed seconds.
-- Child stdout still relays any ingest-timing line, including pure-write.
+- LookAheadBound is 8. ExtractAhead blocks in RasterInbox.Add once that many pages are already extracted.
+- Page width and height come from MediaBox, CropBox, and Rotate and match PdfPig Page.Width/Height. The content stream is not parsed.
+- The pool takes one inbox page only when a worker slot can run it. producer-delay and pool-wait start at that take.

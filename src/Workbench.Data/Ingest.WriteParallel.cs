@@ -45,10 +45,6 @@ public static partial class Ingest
         {
             while (true)
             {
-                long queuedAt;
-                while (inbox.TryTake(out var arrived, out queuedAt))
-                    AcceptPage(arrived, queuedAt, rows, waiting, live, ref largest, ref cap, ref sized, log);
-
                 if (inbox.Failure is not null)
                     failure ??= inbox.Failure;
 
@@ -58,6 +54,15 @@ public static partial class Ingest
                     Reap(slot);
                     continue;
                 }
+
+                if (failure is null
+                    && waiting.Count == 0
+                    && (IdleSlot(live) >= 0 || live.Count < cap)
+                    && inbox.TryTake(
+                        out var arrived,
+                        out var queuedAt,
+                        inbox.IsAddingCompleted ? 0 : 200))
+                    AcceptPage(arrived, queuedAt, rows, waiting, live, ref largest, ref cap, ref sized, log);
 
                 if (failure is null && waiting.Count > 0 && (IdleSlot(live) >= 0 || live.Count < cap))
                 {
@@ -124,44 +129,16 @@ public static partial class Ingest
                 if (failure is not null && !AnyBusy(live))
                     break;
 
-                if (AnyBusy(live)
-                    && (failure is not null
-                        || (IdleSlot(live) < 0 && live.Count >= cap)
-                        || (inbox.IsAddingCompleted && waiting.Count == 0)))
-                {
-                    while (inbox.TryTake(out var late, out queuedAt))
-                        AcceptPage(late, queuedAt, rows, waiting, live, ref largest, ref cap, ref sized, log);
+                if (inbox.IsAddingCompleted && waiting.Count == 0 && !AnyBusy(live))
+                    break;
 
-                    if (inbox.Failure is not null)
-                        failure ??= inbox.Failure;
-
-                    if (failure is null && waiting.Count > 0 && (IdleSlot(live) >= 0 || live.Count < cap))
-                        continue;
-
-                    var producerSettled = failure is not null || inbox.IsAddingCompleted;
-                    slot = WaitForAnyExit(live, producerSettled ? Timeout.Infinite : 200);
-                    if (slot >= 0)
-                        Reap(slot);
-
+                if (!AnyBusy(live))
                     continue;
-                }
 
-                if (inbox.IsAddingCompleted)
-                {
-                    while (inbox.TryTake(out var late, out queuedAt))
-                        AcceptPage(late, queuedAt, rows, waiting, live, ref largest, ref cap, ref sized, log);
-
-                    if (inbox.Failure is not null)
-                        failure ??= inbox.Failure;
-
-                    if (!AnyBusy(live) && waiting.Count == 0)
-                        break;
-
-                    continue;
-                }
-
-                if (inbox.TryTake(out var pending, out queuedAt, 200))
-                    AcceptPage(pending, queuedAt, rows, waiting, live, ref largest, ref cap, ref sized, log);
+                var producerSettled = failure is not null || inbox.IsAddingCompleted;
+                slot = WaitForAnyExit(live, producerSettled ? Timeout.Infinite : 200);
+                if (slot >= 0)
+                    Reap(slot);
             }
         }
         finally
@@ -489,17 +466,39 @@ public static partial class Ingest
 
     private sealed class RasterInbox : IDisposable
     {
-        private readonly record struct InboxPage(ParallelPage Page, long QueuedAt);
-
-        private readonly BlockingCollection<InboxPage> _pages = new();
+        private readonly BlockingCollection<ParallelPage> _pages;
 
         private Exception? _failure;
+
+        public RasterInbox(int bound)
+        {
+            if (bound < 1)
+                throw new ArgumentOutOfRangeException(nameof(bound));
+
+            _pages = new BlockingCollection<ParallelPage>(bound);
+        }
 
         public Exception? Failure => Volatile.Read(ref _failure);
 
         public bool IsAddingCompleted => _pages.IsAddingCompleted;
 
-        public void Add(ParallelPage page) => _pages.Add(new InboxPage(page, Stopwatch.GetTimestamp()));
+        public void Add(ParallelPage page)
+        {
+            while (true)
+            {
+                if (_pages.TryAdd(page))
+                    return;
+
+                if (_pages.IsAddingCompleted)
+                    throw new InvalidOperationException("Raster inbox is closed.");
+
+                if (_pages.TryAdd(page, 15))
+                    return;
+
+                if (_pages.IsAddingCompleted)
+                    throw new InvalidOperationException("Raster inbox is closed.");
+            }
+        }
 
         public void Complete() => _pages.CompleteAdding();
 
@@ -517,29 +516,25 @@ public static partial class Ingest
 
         public bool TryTake(out ParallelPage page, out long queuedAt)
         {
-            if (!_pages.TryTake(out var item))
+            if (!_pages.TryTake(out page))
             {
-                page = default;
                 queuedAt = 0;
                 return false;
             }
 
-            page = item.Page;
-            queuedAt = item.QueuedAt;
+            queuedAt = Stopwatch.GetTimestamp();
             return true;
         }
 
         public bool TryTake(out ParallelPage page, out long queuedAt, int milliseconds)
         {
-            if (!_pages.TryTake(out var item, milliseconds))
+            if (!_pages.TryTake(out page, milliseconds))
             {
-                page = default;
                 queuedAt = 0;
                 return false;
             }
 
-            page = item.Page;
-            queuedAt = item.QueuedAt;
+            queuedAt = Stopwatch.GetTimestamp();
             return true;
         }
 
