@@ -30,7 +30,7 @@ public static partial class Ingest
         try
         {
             row = WriteBlankTiff(jobPath, title, pixelWidth, pixelHeight, createdTiffs);
-            InsertPages(jobPath, new List<PageRow> { row.Value }, null);
+            InsertPages(jobPath, new List<PageRow> { row.Value });
             pageStored = true;
             if (scale is BlankScale preset)
                 new PageStore().ScaleFor(jobPath, row.Value.Id, preset.FeetPerPaperInch, preset.Caption);

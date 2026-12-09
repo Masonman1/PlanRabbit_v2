@@ -1,15 +1,15 @@
 {
   "summary": {
-    "generated": "2026-12-09T15:26:50Z",
+    "generated": "2026-12-09T15:57:49Z",
     "totalFiles": 342,
-    "totalLines": 46358,
+    "totalLines": 46514,
     "concernsOver1": [],
     "largeFiles": [
       "src/Workbench.Data.Tests/PropertyInvariantChecker.cs (967)",
+      "src/Workbench.Data/Ingest.WriteParallel.cs (887)",
       "src/Workbench.Editor/Properties/DeveloperView.xaml.cs (870)",
       "src/Workbench.Editor/Properties/AdvancedTree.xaml.cs (843)",
-      "src/Workbench.Editor/Properties/PropertyGrid.cs (820)",
-      "src/Workbench.Editor/Properties/FormFields.Chrome.cs (790)"
+      "src/Workbench.Editor/Properties/PropertyGrid.cs (820)"
     ],
     "partialGroups": {
       "": 132,
@@ -379,7 +379,7 @@
     {
       "path": "src/Workbench.Data/Ingest.BlankPage.cs",
       "lines": 113,
-      "size": 3948,
+      "size": 3942,
       "owns": "Blank page",
       "job": "",
       "concerns": 1,
@@ -450,8 +450,8 @@
     },
     {
       "path": "src/Workbench.Data/Ingest.TimingLog.cs",
-      "lines": 19,
-      "size": 600,
+      "lines": 20,
+      "size": 597,
       "owns": "Temporary ingest timing",
       "job": "",
       "concerns": 1,
@@ -459,8 +459,8 @@
     },
     {
       "path": "src/Workbench.Data/Ingest.WriteParallel.cs",
-      "lines": 729,
-      "size": 22594,
+      "lines": 887,
+      "size": 28793,
       "owns": "Parallel page raster",
       "job": "",
       "concerns": 1,
@@ -468,8 +468,8 @@
     },
     {
       "path": "src/Workbench.Data/Ingest.WriteTiff.Insert.cs",
-      "lines": 81,
-      "size": 2734,
+      "lines": 75,
+      "size": 2529,
       "owns": "InsertPages",
       "job": "",
       "concerns": 1,
@@ -495,8 +495,8 @@
     },
     {
       "path": "src/Workbench.Data/Ingest.WriteTiff.Walk.cs",
-      "lines": 129,
-      "size": 4061,
+      "lines": 132,
+      "size": 4062,
       "owns": "Write TIFF pages",
       "job": "",
       "concerns": 1,

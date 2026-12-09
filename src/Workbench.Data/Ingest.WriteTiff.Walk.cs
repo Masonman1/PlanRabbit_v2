@@ -14,6 +14,7 @@ public static partial class Ingest
         Action<Action<CopiedPlan>> feedPlans,
         Action<string>? log)
     {
+        var started = Stopwatch.GetTimestamp();
         var pagesDirectory = Path.Combine(jobPath, "pages");
         using var inbox = new RasterInbox();
         var producer = Task.Factory.StartNew(
@@ -43,17 +44,12 @@ public static partial class Ingest
                 createdTiffs,
                 RasterProgress,
                 log);
-            var untilSidecars = Stopwatch.StartNew();
             if (rows.Count == 0)
                 return;
 
-            InsertPages(jobPath, rows, log);
+            InsertPages(jobPath, rows);
             stored = rows;
             onPage?.Invoke("writing palette sidecars");
-            LogIngestTiming(
-                "WriteParallel return to palette sidecars",
-                untilSidecars.ElapsedMilliseconds,
-                log);
             WriteRawPalettes(createdTiffs);
         }
         catch
@@ -64,7 +60,14 @@ public static partial class Ingest
         }
         finally
         {
-            producer.GetAwaiter().GetResult();
+            try
+            {
+                producer.GetAwaiter().GetResult();
+            }
+            finally
+            {
+                LogIngestTiming("wall", IngestMilliseconds(started), log);
+            }
         }
     }
 

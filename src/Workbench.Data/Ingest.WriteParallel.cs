@@ -23,7 +23,7 @@ public static partial class Ingest
         int PlanPageCount,
         SourcePage Page);
 
-    private readonly record struct PendingPage(int Index, ParallelPage Page);
+    private readonly record struct PendingPage(int Index, ParallelPage Page, long QueuedAt);
 
     private static List<PageRow> WriteParallel(
         string jobPath,
@@ -41,12 +41,15 @@ public static partial class Ingest
         var sized = false;
         var executable = "";
         Exception? failure = null;
+        var reuses = 0;
+        var freshStarts = 0;
         try
         {
             while (true)
             {
-                while (inbox.TryTake(out var arrived))
-                    AcceptPage(arrived, rows, waiting, live, ref largest, ref cap, ref sized);
+                long queuedAt;
+                while (inbox.TryTake(out var arrived, out queuedAt))
+                    AcceptPage(arrived, queuedAt, rows, waiting, live, ref largest, ref cap, ref sized, log);
 
                 if (inbox.Failure is not null)
                     failure ??= inbox.Failure;
@@ -61,6 +64,12 @@ public static partial class Ingest
                 if (failure is null && waiting.Count > 0 && (IdleSlot(live) >= 0 || live.Count < cap))
                 {
                     var next = waiting.Dequeue();
+                    LogIngestTiming(
+                        "producer-delay",
+                        IngestMilliseconds(next.QueuedAt)
+                        + " page="
+                        + next.Index.ToString(CultureInfo.InvariantCulture),
+                        log);
                     if (executable.Length == 0)
                         executable = RasterExecutable();
 
@@ -73,6 +82,7 @@ public static partial class Ingest
                     {
                         if (reuse is not null)
                         {
+                            reuses++;
                             SendPage(
                                 reuse,
                                 jobPath,
@@ -80,10 +90,12 @@ public static partial class Ingest
                                 next.Page,
                                 next.Index,
                                 createdTiffs,
-                                progress);
+                                progress,
+                                log);
                         }
                         else
                         {
+                            freshStarts++;
                             live.Add(StartRaster(
                                 executable,
                                 jobPath,
@@ -91,8 +103,11 @@ public static partial class Ingest
                                 next.Page,
                                 next.Index,
                                 createdTiffs,
-                                progress));
+                                progress,
+                                log));
                         }
+
+                        LogPoolMoment("assign", next.Index, waiting.Count, live, log);
                     }
                     catch (Exception error)
                     {
@@ -100,7 +115,7 @@ public static partial class Ingest
                         if (reuse is not null)
                         {
                             live.Remove(reuse);
-                            KillWorker(reuse);
+                            KillWorker(reuse, log);
                         }
                     }
 
@@ -115,8 +130,8 @@ public static partial class Ingest
                         || (IdleSlot(live) < 0 && live.Count >= cap)
                         || (inbox.IsAddingCompleted && waiting.Count == 0)))
                 {
-                    while (inbox.TryTake(out var late))
-                        AcceptPage(late, rows, waiting, live, ref largest, ref cap, ref sized);
+                    while (inbox.TryTake(out var late, out queuedAt))
+                        AcceptPage(late, queuedAt, rows, waiting, live, ref largest, ref cap, ref sized, log);
 
                     if (inbox.Failure is not null)
                         failure ??= inbox.Failure;
@@ -134,8 +149,8 @@ public static partial class Ingest
 
                 if (inbox.IsAddingCompleted)
                 {
-                    while (inbox.TryTake(out var late))
-                        AcceptPage(late, rows, waiting, live, ref largest, ref cap, ref sized);
+                    while (inbox.TryTake(out var late, out queuedAt))
+                        AcceptPage(late, queuedAt, rows, waiting, live, ref largest, ref cap, ref sized, log);
 
                     if (inbox.Failure is not null)
                         failure ??= inbox.Failure;
@@ -146,20 +161,25 @@ public static partial class Ingest
                     continue;
                 }
 
-                if (inbox.TryTake(out var pending, 200))
-                    AcceptPage(pending, rows, waiting, live, ref largest, ref cap, ref sized);
+                if (inbox.TryTake(out var pending, out queuedAt, 200))
+                    AcceptPage(pending, queuedAt, rows, waiting, live, ref largest, ref cap, ref sized, log);
             }
         }
         finally
         {
-            var disposal = Stopwatch.StartNew();
             try
             {
-                StopRemaining(live, progress);
+                StopRemaining(live, progress, log);
             }
             finally
             {
-                LogIngestTiming("StopRemaining", disposal.ElapsedMilliseconds, log);
+                LogIngestTiming(
+                    "workers",
+                    "reuses="
+                    + reuses.ToString(CultureInfo.InvariantCulture)
+                    + " freshStarts="
+                    + freshStarts.ToString(CultureInfo.InvariantCulture),
+                    log);
             }
         }
 
@@ -173,9 +193,11 @@ public static partial class Ingest
 
         void Reap(int finishedSlot)
         {
+            var started = Stopwatch.GetTimestamp();
             var finished = live[finishedSlot];
             if (finished.Busy)
             {
+                var finishStarted = Stopwatch.GetTimestamp();
                 try
                 {
                     rows[finished.Index] = FinishRaster(finished, jobPath, progress);
@@ -184,36 +206,54 @@ public static partial class Ingest
                 {
                     failure ??= error;
                 }
+                finally
+                {
+                    LogIngestTiming(
+                        "finish-raster",
+                        IngestMilliseconds(finishStarted)
+                        + " page="
+                        + finished.Index.ToString(CultureInfo.InvariantCulture),
+                        log);
+                }
             }
 
             if (finished.Closed || finished.Process.HasExited)
             {
                 live.RemoveAt(finishedSlot);
-                KillWorker(finished);
+                KillWorker(finished, log);
             }
             else
                 finished.Release();
 
-            ApplyCap(ref cap, ref sized, largest, false, live.Count);
+            ApplyCap(ref cap, ref sized, largest, false, live.Count, log);
+            LogIngestTiming(
+                "reap",
+                IngestMilliseconds(started)
+                + " page="
+                + finished.Index.ToString(CultureInfo.InvariantCulture),
+                log);
+            LogPoolMoment("reap", finished.Index, waiting.Count, live, log);
         }
     }
 
     private static void AcceptPage(
         ParallelPage arrived,
+        long queuedAt,
         List<PageRow> rows,
         Queue<PendingPage> waiting,
         List<RunningRaster> live,
         ref long largest,
         ref int cap,
-        ref bool sized)
+        ref bool sized,
+        Action<string>? log)
     {
         var bytes = RgbaBytes(arrived);
         var larger = sized && bytes > largest;
         if (bytes > largest)
             largest = bytes;
 
-        ApplyCap(ref cap, ref sized, largest, larger, live.Count);
-        waiting.Enqueue(new PendingPage(rows.Count, arrived));
+        ApplyCap(ref cap, ref sized, largest, larger, live.Count, log);
+        waiting.Enqueue(new PendingPage(rows.Count, arrived, queuedAt));
         rows.Add(default);
     }
 
@@ -304,7 +344,7 @@ public static partial class Ingest
         }
     }
 
-    private static void StopRemaining(List<RunningRaster> live, Action<RasterPage>? progress)
+    private static void StopRemaining(List<RunningRaster> live, Action<RasterPage>? progress, Action<string>? log)
     {
         for (var index = live.Count - 1; index >= 0; index--)
         {
@@ -314,7 +354,7 @@ public static partial class Ingest
             var resultPath = busy ? running.Request.ResultPath : "";
             try
             {
-                KillWorker(running);
+                KillWorker(running, log);
             }
             finally
             {
@@ -332,12 +372,12 @@ public static partial class Ingest
     // AvailablePhys is the Memory "Available Bytes" counter. Reserve 3 GiB. The multiplier is 2 on the largest page RGBA size.
     // The cap is that figure for the largest page seen. It is not raised while a child is running, and a larger page does not raise it.
     // A drop stops at the live count so a running child is never above the cap.
-    private static int ParallelCap(long largest)
+    private static int ParallelCap(long largest, long availablePhysical, int processorCount)
     {
         var byMemory = largest > 0
-            ? (AvailablePhysicalBytes() - MemoryReserveBytes) / (largest * RasterMemoryMultiplier)
+            ? (availablePhysical - MemoryReserveBytes) / (largest * RasterMemoryMultiplier)
             : 1L;
-        var byProcessor = (long)Environment.ProcessorCount - 1;
+        var byProcessor = (long)processorCount - 1;
         var cap = byProcessor;
         if (byMemory < cap)
             cap = byMemory;
@@ -347,26 +387,85 @@ public static partial class Ingest
         return (int)cap;
     }
 
-    private static void ApplyCap(ref int cap, ref bool sized, long largest, bool largerPage, int liveCount)
+    private static void ApplyCap(ref int cap, ref bool sized, long largest, bool largerPage, int liveCount, Action<string>? log)
     {
-        var formula = ParallelCap(largest);
+        var freeRam = AvailablePhysicalBytes();
+        var processors = Environment.ProcessorCount;
+        var formula = ParallelCap(largest, freeRam, processors);
+        var previous = cap;
+        var first = !sized;
         if (!sized)
         {
             cap = formula;
             sized = true;
-            return;
         }
-
-        if (formula > cap)
+        else if (formula > cap)
         {
             if (liveCount == 0 && !largerPage)
                 cap = formula;
-
-            return;
+        }
+        else if (formula < cap)
+        {
+            cap = formula < liveCount ? liveCount : formula;
         }
 
-        if (formula < cap)
-            cap = formula < liveCount ? liveCount : formula;
+        if (first || cap != previous)
+        {
+            LogIngestTiming(
+                "cap",
+                "previous="
+                + previous.ToString(CultureInfo.InvariantCulture)
+                + " new="
+                + cap.ToString(CultureInfo.InvariantCulture)
+                + " largest="
+                + largest.ToString(CultureInfo.InvariantCulture)
+                + " freeRam="
+                + freeRam.ToString(CultureInfo.InvariantCulture)
+                + " processors="
+                + processors.ToString(CultureInfo.InvariantCulture),
+                log);
+        }
+    }
+
+    private static void LogPoolMoment(string point, int pageIndex, int queueDepth, List<RunningRaster> live, Action<string>? log)
+    {
+        LogIngestTiming(
+            "pool-" + point,
+            "queue="
+            + queueDepth.ToString(CultureInfo.InvariantCulture)
+            + " live="
+            + live.Count.ToString(CultureInfo.InvariantCulture)
+            + " peakWorkingSet="
+            + PeakChildWorkingSet(live).ToString(CultureInfo.InvariantCulture)
+            + " availablePhys="
+            + AvailablePhysicalBytes().ToString(CultureInfo.InvariantCulture)
+            + " page="
+            + pageIndex.ToString(CultureInfo.InvariantCulture),
+            log);
+    }
+
+    private static long PeakChildWorkingSet(List<RunningRaster> live)
+    {
+        long peak = 0;
+        for (var index = 0; index < live.Count; index++)
+        {
+            long working;
+            try
+            {
+                var process = live[index].Process;
+                process.Refresh();
+                working = process.PeakWorkingSet64;
+            }
+            catch (Exception error) when (error is InvalidOperationException or System.ComponentModel.Win32Exception or ObjectDisposedException)
+            {
+                continue;
+            }
+
+            if (working > peak)
+                peak = working;
+        }
+
+        return peak;
     }
 
     private static long AvailablePhysicalBytes()
@@ -397,7 +496,9 @@ public static partial class Ingest
 
     private sealed class RasterInbox : IDisposable
     {
-        private readonly BlockingCollection<ParallelPage> _pages = new();
+        private readonly record struct InboxPage(ParallelPage Page, long QueuedAt);
+
+        private readonly BlockingCollection<InboxPage> _pages = new();
 
         private Exception? _failure;
 
@@ -405,7 +506,7 @@ public static partial class Ingest
 
         public bool IsAddingCompleted => _pages.IsAddingCompleted;
 
-        public void Add(ParallelPage page) => _pages.Add(page);
+        public void Add(ParallelPage page) => _pages.Add(new InboxPage(page, Stopwatch.GetTimestamp()));
 
         public void Complete() => _pages.CompleteAdding();
 
@@ -421,9 +522,33 @@ public static partial class Ingest
             }
         }
 
-        public bool TryTake(out ParallelPage page) => _pages.TryTake(out page);
+        public bool TryTake(out ParallelPage page, out long queuedAt)
+        {
+            if (!_pages.TryTake(out var item))
+            {
+                page = default;
+                queuedAt = 0;
+                return false;
+            }
 
-        public bool TryTake(out ParallelPage page, int milliseconds) => _pages.TryTake(out page, milliseconds);
+            page = item.Page;
+            queuedAt = item.QueuedAt;
+            return true;
+        }
+
+        public bool TryTake(out ParallelPage page, out long queuedAt, int milliseconds)
+        {
+            if (!_pages.TryTake(out var item, milliseconds))
+            {
+                page = default;
+                queuedAt = 0;
+                return false;
+            }
+
+            page = item.Page;
+            queuedAt = item.QueuedAt;
+            return true;
+        }
 
         public void Dispose() => _pages.Dispose();
     }
@@ -455,11 +580,17 @@ public static partial class Ingest
 
         public bool Closed { get; private set; }
 
-        public void Assign(int index, string title, RasterRequest request)
+        public long SentAt { get; private set; }
+
+        public Action<string>? Log { get; private set; }
+
+        public void Assign(int index, string title, RasterRequest request, long sentAt, Action<string>? log)
         {
             Index = index;
             Title = title;
             Request = request;
+            Log = log;
+            SentAt = sentAt;
             SawDone = false;
             Busy = true;
             Done.Reset();
@@ -469,13 +600,26 @@ public static partial class Ingest
         {
             Busy = false;
             SawDone = false;
+            SentAt = 0;
+            Log = null;
             Done.Reset();
         }
 
         public void MarkDone()
         {
+            var sentAt = SentAt;
+            var page = Index;
+            var log = Log;
+            SentAt = 0;
             SawDone = true;
             Signal();
+            if (sentAt == 0)
+                return;
+
+            LogIngestTiming(
+                "page-done",
+                IngestMilliseconds(sentAt) + " page=" + page.ToString(CultureInfo.InvariantCulture),
+                log);
         }
 
         public void MarkClosed()
@@ -526,23 +670,25 @@ public static partial class Ingest
         ParallelPage page,
         int index,
         List<string> createdTiffs,
-        Action<RasterPage>? progress)
+        Action<RasterPage>? progress,
+        Action<string>? log)
     {
-        var running = StartProcess(executable);
+        var running = StartProcess(executable, log);
         try
         {
-            SendPage(running, jobPath, pagesDirectory, page, index, createdTiffs, progress);
+            SendPage(running, jobPath, pagesDirectory, page, index, createdTiffs, progress, log);
             return running;
         }
         catch
         {
-            KillWorker(running);
+            KillWorker(running, log);
             throw;
         }
     }
 
-    private static RunningRaster StartProcess(string executable)
+    private static RunningRaster StartProcess(string executable, Action<string>? log)
     {
+        var started = Stopwatch.GetTimestamp();
         var start = new ProcessStartInfo(executable)
         {
             UseShellExecute = false,
@@ -554,7 +700,9 @@ public static partial class Ingest
         };
         var process = Process.Start(start)
             ?? throw new InvalidOperationException("Raster process did not start.");
-        return new RunningRaster(process);
+        var running = new RunningRaster(process);
+        LogIngestTiming("worker-start", IngestMilliseconds(started), log);
+        return running;
     }
 
     private static void SendPage(
@@ -564,8 +712,10 @@ public static partial class Ingest
         ParallelPage page,
         int index,
         List<string> createdTiffs,
-        Action<RasterPage>? progress)
+        Action<RasterPage>? progress,
+        Action<string>? log)
     {
+        var sentAt = Stopwatch.GetTimestamp();
         var sourcePage = page.Page;
         var title = page.Title ?? (page.PlanPageCount == 1
             ? page.Stem
@@ -584,7 +734,7 @@ public static partial class Ingest
             }
 
             var request = new RasterRequest(jobPath, page.SourcePath, sourcePage, tiffPath, resultPath);
-            running.Assign(index, title, request);
+            running.Assign(index, title, request, sentAt, log);
             running.Process.StandardInput.WriteLine(RequestLine(request));
             running.Process.StandardInput.Flush();
         }
@@ -603,92 +753,100 @@ public static partial class Ingest
         }
     }
 
-    private static void KillWorker(RunningRaster running)
+    private static void KillWorker(RunningRaster running, Action<string>? log)
     {
+        var started = Stopwatch.GetTimestamp();
         try
         {
-            var alive = false;
             try
             {
-                alive = !running.Process.HasExited;
-            }
-            catch (Exception error) when (error is InvalidOperationException or System.ComponentModel.Win32Exception)
-            {
-            }
+                var alive = false;
+                try
+                {
+                    alive = !running.Process.HasExited;
+                }
+                catch (Exception error) when (error is InvalidOperationException or System.ComponentModel.Win32Exception)
+                {
+                }
 
-            if (!alive)
-                return;
+                if (!alive)
+                    return;
 
-            try
-            {
-                running.Process.StandardInput.WriteLine();
-            }
-            catch (Exception error) when (error is InvalidOperationException or IOException or ObjectDisposedException)
-            {
-            }
+                try
+                {
+                    running.Process.StandardInput.WriteLine();
+                }
+                catch (Exception error) when (error is InvalidOperationException or IOException or ObjectDisposedException)
+                {
+                }
 
-            try
-            {
-                running.Process.StandardInput.Close();
-            }
-            catch (Exception error) when (error is InvalidOperationException or IOException or ObjectDisposedException)
-            {
-            }
+                try
+                {
+                    running.Process.StandardInput.Close();
+                }
+                catch (Exception error) when (error is InvalidOperationException or IOException or ObjectDisposedException)
+                {
+                }
 
-            var exited = false;
-            try
-            {
-                exited = running.Process.WaitForExit(TimeSpan.FromSeconds(3));
-            }
-            catch (Exception error) when (error is InvalidOperationException or System.ComponentModel.Win32Exception)
-            {
-            }
+                var exited = false;
+                try
+                {
+                    exited = running.Process.WaitForExit(TimeSpan.FromSeconds(3));
+                }
+                catch (Exception error) when (error is InvalidOperationException or System.ComponentModel.Win32Exception)
+                {
+                }
 
-            if (exited)
-                return;
+                if (exited)
+                    return;
 
-            try
-            {
-                running.Process.Kill(entireProcessTree: true);
-            }
-            catch (Exception error) when (error is InvalidOperationException or System.ComponentModel.Win32Exception)
-            {
-            }
+                try
+                {
+                    running.Process.Kill(entireProcessTree: true);
+                }
+                catch (Exception error) when (error is InvalidOperationException or System.ComponentModel.Win32Exception)
+                {
+                }
 
-            try
-            {
-                running.Process.WaitForExit(TimeSpan.FromSeconds(2));
+                try
+                {
+                    running.Process.WaitForExit(TimeSpan.FromSeconds(2));
+                }
+                catch (Exception error) when (error is InvalidOperationException or System.ComponentModel.Win32Exception)
+                {
+                }
             }
-            catch (Exception error) when (error is InvalidOperationException or System.ComponentModel.Win32Exception)
+            finally
             {
+                try
+                {
+                    if (running.Reader.IsAlive)
+                        running.Reader.Join(TimeSpan.FromSeconds(2));
+                }
+                catch (Exception error) when (error is ObjectDisposedException or ThreadStateException)
+                {
+                }
+
+                try
+                {
+                    running.Process.Dispose();
+                }
+                catch (Exception error) when (error is InvalidOperationException or ObjectDisposedException)
+                {
+                }
+
+                try
+                {
+                    running.Done.Dispose();
+                }
+                catch (ObjectDisposedException)
+                {
+                }
             }
         }
         finally
         {
-            try
-            {
-                if (running.Reader.IsAlive)
-                    running.Reader.Join(TimeSpan.FromSeconds(2));
-            }
-            catch (Exception error) when (error is ObjectDisposedException or ThreadStateException)
-            {
-            }
-
-            try
-            {
-                running.Process.Dispose();
-            }
-            catch (Exception error) when (error is InvalidOperationException or ObjectDisposedException)
-            {
-            }
-
-            try
-            {
-                running.Done.Dispose();
-            }
-            catch (ObjectDisposedException)
-            {
-            }
+            LogIngestTiming("kill-worker", IngestMilliseconds(started), log);
         }
     }
 
