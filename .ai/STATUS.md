@@ -1,4 +1,4 @@
-Last completed: Keep the new raster-pool instrumentation and change the cap so it is always ProcessorCount - 1. Skip the free-RAM formula for this test.
+Last completed: Make the solution build again after the net10.0 change.
 Next allowed: Wait for the next approved plan.
-Files: .ai/HANDOFF.md, .ai/STATUS.md, files.json, src/Workbench.Data/Ingest.WriteParallel.cs
+Files: .ai/HANDOFF.md, .ai/STATUS.md, files.json
 Deviation: none
