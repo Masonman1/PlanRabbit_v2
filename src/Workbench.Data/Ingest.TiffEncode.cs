@@ -1,4 +1,5 @@
 using System.Buffers.Binary;
+using System.Diagnostics;
 using SixLabors.ImageSharp;
 using SixLabors.ImageSharp.PixelFormats;
 using SixLabors.ImageSharp.Processing.Processors.Quantization;
@@ -9,16 +10,27 @@ public static partial class Ingest
 {
     private const byte NearWhite = 250;
 
-    private static void SaveTiff(Image<Rgba32> image, string path, IQuantizer? quantizer)
+    private static void SaveTiff(
+        Image<Rgba32> image,
+        string path,
+        IQuantizer? quantizer,
+        int pageIndex,
+        Action<string>? log)
     {
-        SavePaletteTiff(image, path, quantizer);
+        SavePaletteTiff(image, path, quantizer, pageIndex, log);
     }
 
-    private static void SavePaletteTiff(Image<Rgba32> image, string path, IQuantizer? quantizer)
+    private static void SavePaletteTiff(
+        Image<Rgba32> image,
+        string path,
+        IQuantizer? quantizer,
+        int pageIndex,
+        Action<string>? log)
     {
         if (quantizer is null)
             throw new InvalidOperationException("Raster process returned no photometric.");
 
+        var quantizeStarted = Stopwatch.GetTimestamp();
         var frame = image.Frames.RootFrame;
         using var frameQuantizer = quantizer.CreatePixelSpecificQuantizer<Rgba32>(
             image.Configuration,
@@ -32,6 +44,8 @@ public static partial class Ingest
         var background = frameQuantizer.GetQuantizedColor(new Rgba32(255, 255, 255, 255), out _);
         var palette = WhiteBackground(colors, background);
         var nearWhite = NearWhiteIndices(colors, background);
+        LogIngestTiming("quantize", IngestPageTime(quantizeStarted, pageIndex), log);
+
         var width = frame.Width;
         var height = frame.Height;
         var packedRows = new byte[height][];
@@ -40,6 +54,7 @@ public static partial class Ingest
         if (cap < 1)
             cap = 1;
 
+        var packStarted = Stopwatch.GetTimestamp();
         Parallel.For(
             0,
             height,
@@ -50,7 +65,9 @@ public static partial class Ingest
                 packedRows[y] = packed.Bytes;
                 packedCounts[y] = packed.Count;
             });
+        LogIngestTiming("pack-rows", IngestPageTime(packStarted, pageIndex), log);
 
+        var ioStarted = Stopwatch.GetTimestamp();
         using var stream = OpenTiff(path);
         long stripBytes = 0;
         for (var y = 0; y < height; y++)
@@ -61,6 +78,7 @@ public static partial class Ingest
         }
 
         FinishPageTiff(stream, stripBytes, width, height, PaletteColorMap(palette));
+        LogIngestTiming("tiff-io", IngestPageTime(ioStarted, pageIndex), log);
     }
 
     private readonly record struct PackedRow(byte[] Bytes, int Count);

@@ -59,7 +59,7 @@ public static partial class Ingest
         using (var image = new Image<Rgba32>(pixelWidth, pixelHeight, new Rgba32(255, 255, 255, 255)))
         {
             photometric = ChoosePhotometric(out var quantizer);
-            SaveTiff(image, tiffPath, quantizer);
+            SaveTiff(image, tiffPath, quantizer, 0, null);
             WriteRawPalette(tiffPath);
         }
 

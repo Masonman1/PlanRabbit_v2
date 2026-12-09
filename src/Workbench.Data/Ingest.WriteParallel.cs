@@ -21,7 +21,7 @@ public static partial class Ingest
         int PlanPageCount,
         SourcePage Page);
 
-    private readonly record struct PendingPage(int Index, ParallelPage Page, long QueuedAt);
+    private readonly record struct PendingPage(int Index, ParallelPage Page, long QueuedAt, long AcceptedAt);
 
     private static List<PageRow> WriteParallel(
         string jobPath,
@@ -68,6 +68,7 @@ public static partial class Ingest
                         + " page="
                         + next.Index.ToString(CultureInfo.InvariantCulture),
                         log);
+                    LogIngestTiming("pool-wait", IngestPageTime(next.AcceptedAt, next.Index), log);
                     if (executable.Length == 0)
                         executable = RasterExecutable();
 
@@ -251,7 +252,7 @@ public static partial class Ingest
             largest = bytes;
 
         ApplyCap(ref cap, ref sized, largest, larger, live.Count, log);
-        waiting.Enqueue(new PendingPage(rows.Count, arrived, queuedAt));
+        waiting.Enqueue(new PendingPage(rows.Count, arrived, queuedAt, Stopwatch.GetTimestamp()));
         rows.Add(default);
     }
 
@@ -635,6 +636,8 @@ public static partial class Ingest
 
                     if (string.Equals(line, "done", StringComparison.Ordinal))
                         MarkDone();
+                    else if (IsIngestTimingLine(line))
+                        RelayIngestTiming(line, Log);
                 }
             }
             catch (Exception)
@@ -725,7 +728,7 @@ public static partial class Ingest
                 File.WriteAllBytes(tiffPath, Array.Empty<byte>());
             }
 
-            var request = new RasterRequest(jobPath, page.SourcePath, sourcePage, tiffPath, resultPath);
+            var request = new RasterRequest(jobPath, page.SourcePath, sourcePage, tiffPath, resultPath, index);
             running.Assign(index, title, request, sentAt, log);
             running.Process.StandardInput.WriteLine(RequestLine(request));
             running.Process.StandardInput.Flush();
@@ -742,6 +745,10 @@ public static partial class Ingest
             }
 
             throw;
+        }
+        finally
+        {
+            LogIngestTiming("send-page", IngestPageTime(sentAt, index), log);
         }
     }
 

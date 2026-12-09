@@ -1,12 +1,12 @@
 {
   "summary": {
-    "generated": "2026-12-09T16:47:57Z",
+    "generated": "2026-12-09T17:03:50Z",
     "totalFiles": 342,
-    "totalLines": 46506,
+    "totalLines": 46713,
     "concernsOver1": [],
     "largeFiles": [
       "src/Workbench.Data.Tests/PropertyInvariantChecker.cs (967)",
-      "src/Workbench.Data/Ingest.WriteParallel.cs (879)",
+      "src/Workbench.Data/Ingest.WriteParallel.cs (886)",
       "src/Workbench.Editor/Properties/DeveloperView.xaml.cs (870)",
       "src/Workbench.Editor/Properties/AdvancedTree.xaml.cs (843)",
       "src/Workbench.Editor/Properties/PropertyGrid.cs (820)"
@@ -379,7 +379,7 @@
     {
       "path": "src/Workbench.Data/Ingest.BlankPage.cs",
       "lines": 113,
-      "size": 3942,
+      "size": 3951,
       "owns": "Blank page",
       "job": "",
       "concerns": 1,
@@ -414,8 +414,8 @@
     },
     {
       "path": "src/Workbench.Data/Ingest.RasterChild.cs",
-      "lines": 124,
-      "size": 4327,
+      "lines": 164,
+      "size": 6455,
       "owns": "Raster child",
       "job": "",
       "concerns": 1,
@@ -441,8 +441,8 @@
     },
     {
       "path": "src/Workbench.Data/Ingest.TiffEncode.cs",
-      "lines": 344,
-      "size": 10959,
+      "lines": 362,
+      "size": 11562,
       "owns": "PackBits TIFF encode",
       "job": "",
       "concerns": 1,
@@ -450,8 +450,8 @@
     },
     {
       "path": "src/Workbench.Data/Ingest.TimingLog.cs",
-      "lines": 20,
-      "size": 597,
+      "lines": 47,
+      "size": 1445,
       "owns": "Temporary ingest timing",
       "job": "",
       "concerns": 1,
@@ -459,8 +459,8 @@
     },
     {
       "path": "src/Workbench.Data/Ingest.WriteParallel.cs",
-      "lines": 879,
-      "size": 28267,
+      "lines": 886,
+      "size": 28647,
       "owns": "Parallel page raster",
       "job": "",
       "concerns": 1,
@@ -486,8 +486,8 @@
     },
     {
       "path": "src/Workbench.Data/Ingest.WriteTiff.Raster.cs",
-      "lines": 92,
-      "size": 3168,
+      "lines": 159,
+      "size": 5255,
       "owns": "Page raster",
       "job": "",
       "concerns": 1,
@@ -495,8 +495,8 @@
     },
     {
       "path": "src/Workbench.Data/Ingest.WriteTiff.Walk.cs",
-      "lines": 132,
-      "size": 4062,
+      "lines": 180,
+      "size": 5967,
       "owns": "Write TIFF pages",
       "job": "",
       "concerns": 1,

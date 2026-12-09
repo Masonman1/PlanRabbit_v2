@@ -1,7 +1,7 @@
-Success: Keep the raster-pool instrumentation and change the cap so it is always ProcessorCount / 2. Skip the free-RAM formula for this test.
-Files: .ai/HANDOFF.md, .ai/STATUS.md, files.json, src/Workbench.Data/Ingest.WriteParallel.cs
+Success: Keep every existing ingest-timing log and add stage timers so we can see where time is spent inside the producer, the pool, and the raster worker.
+Files: .ai/HANDOFF.md, .ai/STATUS.md, files.json, src/Workbench.Data/Ingest.BlankPage.cs, src/Workbench.Data/Ingest.RasterChild.cs, src/Workbench.Data/Ingest.TiffEncode.cs, src/Workbench.Data/Ingest.TimingLog.cs, src/Workbench.Data/Ingest.WriteParallel.cs, src/Workbench.Data/Ingest.WriteTiff.Raster.cs, src/Workbench.Data/Ingest.WriteTiff.Walk.cs
 Deviation: none
 Notes for next session:
-- ParallelCap returns ProcessorCount / 2 and floors at 1. It does not read free RAM or the largest page. ApplyCap still logs previous, new, largest, freeRam, and processors. freeRam is logged and does not reduce the cap.
-- Ingest measurements still go through LogIngestTiming only. The view log still writes those lines into planrabbit-ingest-*.txt.
-- The net10.0 / net10.0-windows retarget stays.
+- ParallelCap is still ProcessorCount / 2. Existing ingest-timing names are unchanged.
+- Child stage lines are written on worker stdout and the parent relays them into the same log. page= is the pool page index.
+- quantize, pack-rows, and tiff-io sit inside tiff. page-stages is open-page + raster + bitmap + tiff + result. send-page is the parent slice at the start of page-done.

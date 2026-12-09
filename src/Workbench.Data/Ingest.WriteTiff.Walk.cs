@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Globalization;
 using Dapper;
 using Microsoft.Data.Sqlite;
 using UglyToad.PdfPig;
@@ -20,14 +21,26 @@ public static partial class Ingest
         var producer = Task.Factory.StartNew(
             () =>
             {
+                var producerStarted = Stopwatch.GetTimestamp();
                 try
                 {
-                    feedPlans(plan => FeedPlan(plan, inbox));
+                    var produced = 0;
+                    var prepareStarted = Stopwatch.GetTimestamp();
+                    feedPlans(plan =>
+                    {
+                        LogIngestTiming("producer-prepare", IngestPageTime(prepareStarted, produced), log);
+                        produced = FeedPlan(plan, inbox, log, produced);
+                        prepareStarted = Stopwatch.GetTimestamp();
+                    });
                     inbox.Complete();
                 }
                 catch (Exception error)
                 {
                     inbox.Fail(error);
+                }
+                finally
+                {
+                    LogIngestTiming("producer", IngestMilliseconds(producerStarted), log);
                 }
             },
             CancellationToken.None,
@@ -47,10 +60,37 @@ public static partial class Ingest
             if (rows.Count == 0)
                 return;
 
-            InsertPages(jobPath, rows);
-            stored = rows;
+            var insertStarted = Stopwatch.GetTimestamp();
+            try
+            {
+                InsertPages(jobPath, rows);
+                stored = rows;
+            }
+            finally
+            {
+                LogIngestTiming(
+                    "insert-pages",
+                    IngestMilliseconds(insertStarted)
+                    + " count="
+                    + rows.Count.ToString(CultureInfo.InvariantCulture),
+                    log);
+            }
+
             onPage?.Invoke("writing palette sidecars");
-            WriteRawPalettes(createdTiffs);
+            var paletteStarted = Stopwatch.GetTimestamp();
+            try
+            {
+                WriteRawPalettes(createdTiffs);
+            }
+            finally
+            {
+                LogIngestTiming(
+                    "palette-sidecars",
+                    IngestMilliseconds(paletteStarted)
+                    + " count="
+                    + createdTiffs.Count.ToString(CultureInfo.InvariantCulture),
+                    log);
+            }
         }
         catch
         {
@@ -71,24 +111,32 @@ public static partial class Ingest
         }
     }
 
-    private static void FeedPlan(CopiedPlan plan, RasterInbox inbox)
+    private static int FeedPlan(CopiedPlan plan, RasterInbox inbox, Action<string>? log, int nextIndex)
     {
+        var openStarted = Stopwatch.GetTimestamp();
         var stem = FileNameSanitizer.Sanitize(Path.GetFileNameWithoutExtension(plan.FullPath));
         using var document = PdfDocument.Open(plan.FullPath);
+        LogIngestTiming("producer-open", IngestPageTime(openStarted, nextIndex), log);
         if (document.NumberOfPages < 1)
             throw new InvalidDataException("PDF has no pages.");
 
         var pageCount = document.NumberOfPages;
         for (var number = 1; number <= pageCount; number++)
         {
+            var pageStarted = Stopwatch.GetTimestamp();
             var page = document.GetPage(number);
+            var index = nextIndex;
+            nextIndex++;
             inbox.Add(new ParallelPage(
                 plan.RelativePath,
                 plan.Title,
                 stem,
                 pageCount,
                 new SourcePage(number, page.Width, page.Height)));
+            LogIngestTiming("producer-page", IngestPageTime(pageStarted, index), log);
         }
+
+        return nextIndex;
     }
 
     private static void RemoveIngestedPages(string jobPath, List<PageRow>? stored)
