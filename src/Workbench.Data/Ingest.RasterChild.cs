@@ -44,18 +44,10 @@ public static partial class Ingest
                     openStarted = Stopwatch.GetTimestamp();
                     timingOpen = true;
                     var path = Path.Combine(request.JobPath, request.SourcePath);
-                    if (pdf == null || !string.Equals(openPath, path, StringComparison.Ordinal))
-                    {
-                        var previous = pdf;
-                        pdf = null;
-                        openPath = "";
-                        previous?.Dispose();
-                        pdf = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read);
-                        openPath = path;
-                    }
-
+                    var opened = OpenPdfStream(ref pdf, ref openPath, path);
                     entered = true;
-                    var written = WritePage(pdf, request.Page, request.TiffPath, pageIndex, openStarted, LogChild);
+                    var requested = RequestPageImage(opened, request.Page, pageIndex, openStarted, LogChild);
+                    var written = WritePageTiff(requested.Bitmap, request.TiffPath, pageIndex, LogChild);
                     var resultStarted = Stopwatch.GetTimestamp();
                     try
                     {
@@ -68,9 +60,9 @@ public static partial class Ingest
                         LogIngestTiming(
                             "page-stages",
                             "open-page="
-                            + written.OpenMilliseconds.ToString(CultureInfo.InvariantCulture)
+                            + requested.OpenMilliseconds.ToString(CultureInfo.InvariantCulture)
                             + " raster="
-                            + written.RasterMilliseconds.ToString(CultureInfo.InvariantCulture)
+                            + requested.RasterMilliseconds.ToString(CultureInfo.InvariantCulture)
                             + " bitmap="
                             + written.BitmapMilliseconds.ToString(CultureInfo.InvariantCulture)
                             + " tiff="

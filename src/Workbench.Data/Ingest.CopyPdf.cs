@@ -1,5 +1,4 @@
 using System.Globalization;
-using UglyToad.PdfPig;
 
 namespace Workbench.Data;
 
@@ -33,7 +32,7 @@ public static partial class Ingest
 
     private static int CopiedPageCount(CopiedPlan plan)
     {
-        using var document = PdfDocument.Open(plan.FullPath);
+        using var document = OpenPdfDocument(plan.FullPath);
         if (document.NumberOfPages < 1)
             throw new InvalidDataException("PDF has no pages.");
 

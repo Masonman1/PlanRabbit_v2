@@ -2,7 +2,6 @@ using System.Diagnostics;
 using System.Globalization;
 using Dapper;
 using Microsoft.Data.Sqlite;
-using UglyToad.PdfPig;
 
 namespace Workbench.Data;
 
@@ -145,7 +144,7 @@ public static partial class Ingest
     private static ParallelPage ExtractOnePage(CopiedPlan copied, int pageNumber, int index, Action<string>? log)
     {
         var openStarted = Stopwatch.GetTimestamp();
-        using var document = PdfDocument.Open(copied.FullPath);
+        using var document = OpenPdfDocument(copied.FullPath);
         LogIngestTiming("producer-open", IngestPageTime(openStarted, index), log);
         if (document.NumberOfPages < pageNumber)
             throw new InvalidDataException("PDF has no pages.");

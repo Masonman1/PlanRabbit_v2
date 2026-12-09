@@ -1,7 +1,7 @@
-Success: producer look-ahead so the raster inbox stays non-empty
-Files: .ai/HANDOFF.md, .ai/STATUS.md, files.json, src/Workbench.Data/Ingest.CopyPdf.cs, src/Workbench.Data/Ingest.LookAhead.cs, src/Workbench.Data/Ingest.SplitBookmarks.cs, src/Workbench.Data/Ingest.WriteParallel.cs, src/Workbench.Data/Ingest.WriteTiff.Walk.cs
+Success: Clean rewrite of the parallel ingest path on a new branch.
+Files: .ai/HANDOFF.md, .ai/STATUS.md, files.json, src/Workbench.Data/Ingest.CopyPdf.cs, src/Workbench.Data/Ingest.OpenPdf.cs, src/Workbench.Data/Ingest.PageImage.cs, src/Workbench.Data/Ingest.RasterChild.cs, src/Workbench.Data/Ingest.SplitBookmarks.cs, src/Workbench.Data/Ingest.WriteTiff.Raster.cs, src/Workbench.Data/Ingest.WriteTiff.Walk.cs
 Deviation: none
 Notes for next session:
-- LookAheadBound is 8. ExtractAhead blocks in RasterInbox.Add once that many pages are already extracted.
-- Page width and height come from MediaBox, CropBox, and Rotate and match PdfPig Page.Width/Height. The content stream is not parsed.
-- The pool takes one inbox page only when a worker slot can run it. producer-delay and pool-wait start at that take.
+- OpenPdfDocument is the only PdfDocument.Open. OpenPdfStream is the only raster PDF FileStream, and it reuses the stream for the same path.
+- RequestPageImage is the only Conversion.ToImage. The working canvas stays 200 DPI, and tiling still starts at a 4000-pixel edge.
+- LookAheadBound stays 8. The pool cap stays ProcessorCount / 2. The child process and the request line are unchanged. WritePageTiff calls SaveTiff.

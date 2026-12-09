@@ -14,7 +14,7 @@ public static partial class Ingest
         List<string> createdPlans,
         Action<PlannedSheet> feed)
     {
-        using var document = PdfDocument.Open(plan.FullPath);
+        using var document = OpenPdfDocument(plan.FullPath);
         if (document.NumberOfPages <= 1)
             return false;
 
@@ -327,7 +327,7 @@ public static partial class Ingest
 
     private static void WriteSheetRange(string sourcePath, int start, int end, string path)
     {
-        using var document = PdfDocument.Open(sourcePath);
+        using var document = OpenPdfDocument(sourcePath);
         using var builder = new PdfDocumentBuilder();
         for (var page = start; page <= end; page++)
             builder.AddPage(document, page + 1);
