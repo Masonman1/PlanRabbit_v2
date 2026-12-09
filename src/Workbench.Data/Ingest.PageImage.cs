@@ -7,7 +7,6 @@ namespace Workbench.Data;
 public static partial class Ingest
 {
     private const int Dpi = 200;
-    private const int TileEdge = 4000;
     private const double PointsPerInch = 72;
 
     private readonly record struct RequestedPage(
@@ -37,7 +36,7 @@ public static partial class Ingest
                 WithAnnotations: true,
                 Rotation: PdfRotation.Rotate0,
                 BackgroundColor: SKColors.White,
-                UseTiling: pixelWidth > TileEdge || pixelHeight > TileEdge);
+                UseTiling: false);
         }
         finally
         {

@@ -1,8 +1,8 @@
 {
   "summary": {
-    "generated": "2026-12-09T21:06:43Z",
+    "generated": "2026-12-09T23:01:03Z",
     "totalFiles": 345,
-    "totalLines": 47067,
+    "totalLines": 47066,
     "concernsOver1": [],
     "largeFiles": [
       "src/Workbench.Data.Tests/PropertyInvariantChecker.cs (967)",
@@ -423,8 +423,8 @@
     },
     {
       "path": "src/Workbench.Data/Ingest.PageImage.cs",
-      "lines": 80,
-      "size": 2473,
+      "lines": 79,
+      "size": 2392,
       "owns": "Page image",
       "job": "",
       "concerns": 1,
