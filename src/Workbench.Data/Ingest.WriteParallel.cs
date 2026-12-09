@@ -345,23 +345,19 @@ public static partial class Ingest
         live.Clear();
     }
 
-    // The cap is ProcessorCount / 2. Free RAM and the largest page do not change it.
+    // The cap is 12. Free RAM and the largest page do not change it.
     // It is not raised while a child is running, and a larger page does not raise it.
     // A drop stops at the live count so a running child is never above the cap.
-    private static int ParallelCap(int processorCount)
+    private static int ParallelCap()
     {
-        var cap = processorCount / 2;
-        if (cap < 1)
-            cap = 1;
-
-        return cap;
+        return 12;
     }
 
     private static void ApplyCap(ref int cap, ref bool sized, long largest, bool largerPage, int liveCount, Action<string>? log)
     {
         var freeRam = AvailablePhysicalBytes();
         var processors = Environment.ProcessorCount;
-        var formula = ParallelCap(processors);
+        var formula = ParallelCap();
         var previous = cap;
         var first = !sized;
         if (!sized)

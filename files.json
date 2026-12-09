@@ -1,12 +1,12 @@
 {
   "summary": {
-    "generated": "2026-12-09T23:01:03Z",
+    "generated": "2026-12-09T23:13:58Z",
     "totalFiles": 345,
-    "totalLines": 47066,
+    "totalLines": 47062,
     "concernsOver1": [],
     "largeFiles": [
       "src/Workbench.Data.Tests/PropertyInvariantChecker.cs (967)",
-      "src/Workbench.Data/Ingest.WriteParallel.cs (881)",
+      "src/Workbench.Data/Ingest.WriteParallel.cs (877)",
       "src/Workbench.Editor/Properties/DeveloperView.xaml.cs (870)",
       "src/Workbench.Editor/Properties/AdvancedTree.xaml.cs (843)",
       "src/Workbench.Editor/Properties/PropertyGrid.cs (820)"
@@ -486,8 +486,8 @@
     },
     {
       "path": "src/Workbench.Data/Ingest.WriteParallel.cs",
-      "lines": 881,
-      "size": 28078,
+      "lines": 877,
+      "size": 27948,
       "owns": "Parallel page raster",
       "job": "",
       "concerns": 1,

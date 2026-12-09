@@ -1,7 +1,7 @@
-Success: Set UseTiling to false so PDFtoImage no longer tiles pages over 4000 px. The rest of the raster path (200 DPI, 256-color TIFF save, separate-process pool) stays unchanged.
-Files: .ai/HANDOFF.md, .ai/STATUS.md, files.json, src/Workbench.Data/Ingest.PageImage.cs
+Success: Set the parallel cap to a fixed value of 12 (instead of ProcessorCount / 2). Tiling stays off. All other raster and TIFF behavior stays unchanged.
+Files: .ai/HANDOFF.md, .ai/STATUS.md, files.json, src/Workbench.Data/Ingest.WriteParallel.cs
 Deviation: none
 Notes for next session:
- - RequestPageImage sets RenderOptions.UseTiling to false on every page. Dpi stays 200.
- - The TileEdge constant is gone. No other file referenced the 4000 px cutoff.
- - Palette TIFF save and the separate-process raster pool were not changed.
+ - ParallelCap returns 12 and takes no processor count.
+ - ApplyCap still sizes once, does not raise the cap while a child is running, and still logs the cap line.
+ - UseTiling is still false. The TIFF walk and encoder still use ProcessorCount - 1.
