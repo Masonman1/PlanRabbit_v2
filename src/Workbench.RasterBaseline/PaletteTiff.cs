@@ -12,9 +12,6 @@ static class PaletteTiff
         if (colorMap.Length != 768)
             throw new InvalidOperationException("Palette color map is not 256 RGB entries.");
 
-        if (strip.Length > int.MaxValue)
-            throw new InvalidOperationException("Packed strip does not fit in one TIFF strip.");
-
         using var stream = new FileStream(path, FileMode.Create, FileAccess.ReadWrite, FileShare.None);
         Span<byte> header = stackalloc byte[8];
         header[0] = (byte)'I';
@@ -24,9 +21,6 @@ static class PaletteTiff
         stream.Write(strip);
         if ((stream.Position & 1) != 0)
             stream.WriteByte(0);
-
-        if (stream.Position > uint.MaxValue)
-            throw new InvalidOperationException("TIFF is larger than the IFD offset allows.");
 
         var ifdOffset = (uint)stream.Position;
         var entries = Entries(width, height, strip.Length, colorMap);
@@ -166,7 +160,15 @@ static class PaletteTiff
         stream.Position = stripOffset;
         var packed = new byte[stripLength];
         stream.ReadExactly(packed);
-        if (UnpackedCount(packed) != (long)width * height)
+        long unpacked = 0;
+        var expanded = PackBitsExpand.Unpack(packed, span => unpacked += span.Length);
+        if (expanded.Stop == PackBitsExpand.ExpandStop.LiteralPast)
+            throw new InvalidDataException("PackBits literal runs past the strip.");
+
+        if (expanded.Stop == PackBitsExpand.ExpandStop.ReplicatePast)
+            throw new InvalidDataException("PackBits replicate runs past the strip.");
+
+        if (unpacked != (long)width * height)
             throw new InvalidDataException("PackBits does not expand to the raster size.");
     }
 
@@ -227,35 +229,6 @@ static class PaletteTiff
         numerator = BinaryPrimitives.ReadUInt32LittleEndian(data);
         denominator = BinaryPrimitives.ReadUInt32LittleEndian(data[4..]);
         stream.Position = at;
-    }
-
-    private static long UnpackedCount(ReadOnlySpan<byte> packed)
-    {
-        long count = 0;
-        var source = 0;
-        while (source < packed.Length)
-        {
-            var header = (sbyte)packed[source++];
-            if (header >= 0)
-            {
-                var literal = header + 1;
-                if (source + literal > packed.Length)
-                    throw new InvalidDataException("PackBits literal runs past the strip.");
-
-                source += literal;
-                count += literal;
-            }
-            else if (header != -128)
-            {
-                if (source >= packed.Length)
-                    throw new InvalidDataException("PackBits replicate runs past the strip.");
-
-                source++;
-                count += 1 - header;
-            }
-        }
-
-        return count;
     }
 
     private static void WriteUInt16(Stream stream, ushort value, Span<byte> scratch)

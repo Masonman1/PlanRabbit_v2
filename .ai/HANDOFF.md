@@ -1,7 +1,7 @@
-Success: Apply a light .NET 10 / C# 14 pass to the baseline harness and remove the stage timers. Keep the multi-process workers, fixed-palette mapping, AntiAliasing = None, PackBits, and sidecar write. No behavior change. No other change.
-Files: .ai/baseline-timing.log, .ai/HANDOFF.md, .ai/STATUS.md, files.json, src/Workbench.RasterBaseline/Program.cs
-Deviation: none
+Success: Apply the full 9-scan cleanup to the baseline branch. Fix every finding the scans surface. Keep the multi-process workers, fixed-palette mapping, AntiAliasing = None, PackBits, and sidecar write. No behavior change. No other change.
+Files: .ai/baseline-timing.log, .ai/HANDOFF.md, .ai/STATUS.md, files.json, src/Workbench.RasterBaseline/PackBitsExpand.cs, src/Workbench.RasterBaseline/PaletteSidecar.cs, src/Workbench.RasterBaseline/PaletteTiff.cs
+Deviation: A short sidecar read throws the framework end-of-stream message.
 Notes for next session:
-- Stage timers (dispatch, raster, pack, write, page-work, join) and the worker-total line are gone. The log still records wall-ms, page bytes, width, height, and memory. A worker succeeds when it exits 0 and writes only page lines.
-- Worker count is ProcessorCount - 1. The fixed 6x6x6 map, AntiAliasing None, PackBits 32773, and PaletteSidecar after PaletteTiff.Write are unchanged. The app ingest path is unchanged.
-- Invariant number text is the file-local extension on int and long. Gates are System.Threading.Lock. The 25-page Novel run matched the previous TIFF and sidecar hashes. Wall was 10481 ms at 15 workers.
+- PackBits expand has one owner, PackBitsExpand.Unpack. PaletteSidecar.Write and PaletteTiff.Check both call it. SequentialPack still owns the fixed 6x6x6 map and the PackBits encode.
+- Stream.ReadExactly is the TIFF byte read. Worker count is ProcessorCount - 1. AntiAliasing None, PackBits 32773, and the sidecar write are unchanged. The app ingest path was not edited.
+- The 25-page Novel run matched the previous TIFF and sidecar hashes. Wall was 11489 ms at 15 workers.

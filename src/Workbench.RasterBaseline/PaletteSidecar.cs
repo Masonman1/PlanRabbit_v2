@@ -16,7 +16,13 @@ static class PaletteSidecar
             using var raw = new FileStream(sidecar, FileMode.Create, FileAccess.Write, FileShare.None);
             raw.Write(page.Palette);
             var pixels = (long)page.Width * page.Height;
-            UnpackPackBits(page.Strip, raw, pixels);
+            var expanded = PackBitsExpand.Unpack(page.Strip, raw.Write);
+            if (expanded.Stop != PackBitsExpand.ExpandStop.Done)
+                throw new InvalidDataException("Palette strip ended early.");
+
+            if (expanded.Count != pixels)
+                throw new InvalidDataException("Palette strip length does not match the page.");
+
             var expected = (PaletteColors * 3L) + pixels;
             if (raw.Length != expected)
                 throw new InvalidDataException("Palette sidecar length does not match the page.");
@@ -33,7 +39,7 @@ static class PaletteSidecar
     private static PalettePage ReadPalettePage(Stream stream)
     {
         Span<byte> header = stackalloc byte[8];
-        ReadExact(stream, header);
+        stream.ReadExactly(header);
         if (header[0] != (byte)'I'
             || header[1] != (byte)'I'
             || BinaryPrimitives.ReadUInt16LittleEndian(header.Slice(2, 2)) != 42)
@@ -41,10 +47,10 @@ static class PaletteSidecar
 
         stream.Position = BinaryPrimitives.ReadUInt32LittleEndian(header.Slice(4, 4));
         Span<byte> countBytes = stackalloc byte[2];
-        ReadExact(stream, countBytes);
+        stream.ReadExactly(countBytes);
         var count = BinaryPrimitives.ReadUInt16LittleEndian(countBytes);
         var entries = new byte[count * 12];
-        ReadExact(stream, entries);
+        stream.ReadExactly(entries);
 
         var width = 0;
         var height = 0;
@@ -127,7 +133,7 @@ static class PaletteSidecar
         var palette = ReadColorMap(stream, colorOffset);
         stream.Position = stripOffset;
         var strip = new byte[stripBytes];
-        ReadExact(stream, strip);
+        stream.ReadExactly(strip);
         return new PalettePage(width, height, palette, strip);
     }
 
@@ -135,7 +141,7 @@ static class PaletteSidecar
     {
         var bytes = new byte[PaletteColors * 3 * 2];
         stream.Position = offset;
-        ReadExact(stream, bytes);
+        stream.ReadExactly(bytes);
         var palette = new byte[PaletteColors * 3];
         for (var index = 0; index < PaletteColors; index++)
         {
@@ -151,58 +157,6 @@ static class PaletteSidecar
     {
         var value = BinaryPrimitives.ReadUInt16LittleEndian(data.AsSpan(index * 2, 2));
         return (byte)(value / 257);
-    }
-
-    private static void UnpackPackBits(ReadOnlySpan<byte> packed, Stream destination, long expected)
-    {
-        long written = 0;
-        var index = 0;
-        Span<byte> run = stackalloc byte[128];
-        while (index < packed.Length)
-        {
-            var control = (sbyte)packed[index];
-            index++;
-            if (control >= 0)
-            {
-                var count = control + 1;
-                if (index > packed.Length - count)
-                    throw new InvalidDataException("Palette strip ended early.");
-
-                destination.Write(packed.Slice(index, count));
-                index += count;
-                written += count;
-                continue;
-            }
-
-            if (control == -128)
-                continue;
-
-            var repeat = 1 - control;
-            if (index >= packed.Length)
-                throw new InvalidDataException("Palette strip ended early.");
-
-            var value = packed[index];
-            index++;
-            run[..repeat].Fill(value);
-            destination.Write(run[..repeat]);
-            written += repeat;
-        }
-
-        if (written != expected)
-            throw new InvalidDataException("Palette strip length does not match the page.");
-    }
-
-    private static void ReadExact(Stream stream, Span<byte> buffer)
-    {
-        var filled = 0;
-        while (filled < buffer.Length)
-        {
-            var count = stream.Read(buffer.Slice(filled));
-            if (count == 0)
-                throw new EndOfStreamException("Page TIFF ended early.");
-
-            filled += count;
-        }
     }
 
     private static void Remove(string path)
