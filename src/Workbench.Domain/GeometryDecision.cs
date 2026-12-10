@@ -55,7 +55,7 @@ public static class GeometryDecision
                     return GeometryOutcome.CommitDraft;
                 return GeometryOutcome.SnapHoverRubberBand;
             case GeometryGestureKind.Cancel:
-                if (facts.Draft.Open || facts.Tool.Armed)
+                if (facts.Draft.Open || facts.Tool.Armed || facts.Draft.InstanceId.Length > 0)
                     return GeometryOutcome.AbandonDraft;
                 return GeometryOutcome.ChangeSelection;
             case GeometryGestureKind.Stop:

@@ -1,8 +1,8 @@
 {
   "summary": {
-    "generated": "2026-12-10T15:22:41Z",
+    "generated": "2026-12-10T15:49:07Z",
     "totalFiles": 356,
-    "totalLines": 47254,
+    "totalLines": 47262,
     "concernsOver1": [],
     "largeFiles": [
       "src/Workbench.Data.Tests/PropertyInvariantChecker.cs (967)",
@@ -757,7 +757,7 @@
     {
       "path": "src/Workbench.Domain/GeometryDecision.cs",
       "lines": 67,
-      "size": 2030,
+      "size": 2067,
       "owns": "Geometry decision",
       "job": "",
       "concerns": 1,
@@ -1765,7 +1765,7 @@
     {
       "path": "src/Workbench.Editor/MainWindow.Tabs.cs",
       "lines": 443,
-      "size": 11754,
+      "size": 11750,
       "owns": "Sheet tabs",
       "job": "",
       "concerns": 1,
@@ -1926,8 +1926,8 @@
     },
     {
       "path": "src/Workbench.Editor/Page/SheetView.GeometryGesture.cs",
-      "lines": 675,
-      "size": 19334,
+      "lines": 674,
+      "size": 19283,
       "owns": "Geometry gesture dispatch",
       "job": "",
       "concerns": 1,
@@ -2655,8 +2655,8 @@
     },
     {
       "path": "src/Workbench.Editor/Record/SheetView.GeometryRecordCancel.cs",
-      "lines": 12,
-      "size": 250,
+      "lines": 21,
+      "size": 444,
       "owns": "GeometryDraft",
       "job": "Esc disarms the tool and drops the open draft with no write",
       "concerns": 1,

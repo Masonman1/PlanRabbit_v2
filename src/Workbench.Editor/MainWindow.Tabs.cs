@@ -306,7 +306,7 @@ public partial class MainWindow
 
     private static void DisarmSheet(SheetView view)
     {
-        view.GeometryRecordCancel();
+        view.AbandonHeldDraft();
         view.ClearGuidelines();
         view.EndCalibrate();
         view.CancelLevel();

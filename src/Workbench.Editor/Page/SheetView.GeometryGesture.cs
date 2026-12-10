@@ -206,7 +206,6 @@ public partial class SheetView
         ClearDraftKeepKind();
         ClearRubber();
         ResetArcScratch();
-        SetSelection(GeometrySelectionFact.Empty);
         if (_gestureSource != GestureSource.Escape)
             return;
 

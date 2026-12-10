@@ -9,4 +9,13 @@ public partial class SheetView
         _gestureSource = GestureSource.CancelCall;
         Dispatch(GeometryGestureKind.Cancel, ReadFacts());
     }
+
+    public void AbandonHeldDraft()
+    {
+        var draft = CurrentDraft();
+        if (!draft.Open && draft.InstanceId.Length == 0)
+            return;
+
+        GeometryRecordCancel();
+    }
 }
