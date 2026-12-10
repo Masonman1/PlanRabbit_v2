@@ -13,8 +13,6 @@ static class Program
 
     private const string PdfPath = @"C:\Users\jfcla\W Waterproofing LLC\Project Management - Documents\00 - Proposals\Novel University Hill Parking Deck\20908 - NOVEL University Hill Multifamily PD 2025.03.19.pdf";
 
-    private const string WorkerTotalPrefix = "baseline worker-total ";
-
     private const string PagePrefix = "baseline page=";
 
     private static readonly UTF8Encoding Utf8 = new(encoderShouldEmitUTF8Identifier: false);
@@ -38,7 +36,7 @@ static class Program
         Directory.CreateDirectory(Path.GetDirectoryName(logPath)!);
         File.WriteAllText(logPath, string.Empty, Utf8);
 
-        var logGate = new object();
+        var logGate = new Lock();
         var wall = Stopwatch.StartNew();
         int pageCount;
         int[] pixelWidths;
@@ -56,12 +54,9 @@ static class Program
             }
         }
 
-        Log(logPath, logGate, "baseline start " + MemoryText() + " pages=" + pageCount.ToString(CultureInfo.InvariantCulture) + " output=" + outputDirectory);
+        Log(logPath, logGate, $"baseline start {MemoryText()} pages={pageCount.Invariant} output={outputDirectory}");
 
-        var degree = Environment.ProcessorCount - 1;
-        if (degree < 1)
-            degree = 1;
-
+        var degree = Math.Max(1, Environment.ProcessorCount - 1);
         var executable = Environment.ProcessPath;
         if (string.IsNullOrEmpty(executable))
             throw new InvalidOperationException("Baseline executable was not found.");
@@ -69,30 +64,17 @@ static class Program
         var runs = new WorkerRun?[degree];
         try
         {
-            var dispatchStarted = Stopwatch.GetTimestamp();
             for (var worker = 0; worker < degree; worker++)
                 StartWorker(runs, worker, degree, pageCount, pixelWidths, pixelHeights, outputDirectory, executable);
 
-            var dispatchMs = ElapsedMilliseconds(dispatchStarted);
-            Log(
-                logPath,
-                logGate,
-                "baseline dispatch workers="
-                + degree.ToString(CultureInfo.InvariantCulture)
-                + " dispatch-ms="
-                + dispatchMs.ToString(CultureInfo.InvariantCulture)
-                + " "
-                + MemoryText());
+            Log(logPath, logGate, $"baseline dispatch workers={degree.Invariant} {MemoryText()}");
 
-            var joinStarted = Stopwatch.GetTimestamp();
-            var totals = new StageTotals[degree];
             for (var worker = 0; worker < degree; worker++)
             {
                 var run = runs[worker] ?? throw new InvalidOperationException("Baseline worker did not start.");
-                totals[worker] = FinishWorker(run, worker);
+                FinishWorker(run, worker);
             }
 
-            var joinMs = ElapsedMilliseconds(joinStarted);
             for (var worker = 0; worker < degree; worker++)
             {
                 var run = runs[worker] ?? throw new InvalidOperationException("Baseline worker did not start.");
@@ -100,50 +82,13 @@ static class Program
                     Log(logPath, logGate, line);
             }
 
-            Log(
-                logPath,
-                logGate,
-                "baseline join join-ms="
-                + joinMs.ToString(CultureInfo.InvariantCulture)
-                + " "
-                + MemoryText());
-
-            long rasterSum = 0;
-            long packSum = 0;
-            long writeSum = 0;
-            long pageWorkSum = 0;
-            for (var index = 0; index < totals.Length; index++)
-            {
-                rasterSum += totals[index].RasterMs;
-                packSum += totals[index].PackMs;
-                writeSum += totals[index].WriteMs;
-                pageWorkSum += totals[index].PageWorkMs;
-            }
+            Log(logPath, logGate, $"baseline join {MemoryText()}");
 
             wall.Stop();
             Log(
                 logPath,
                 logGate,
-                "baseline total wall-ms="
-                + wall.ElapsedMilliseconds.ToString(CultureInfo.InvariantCulture)
-                + " raster-ms="
-                + rasterSum.ToString(CultureInfo.InvariantCulture)
-                + " pack-ms="
-                + packSum.ToString(CultureInfo.InvariantCulture)
-                + " pure-write-ms="
-                + writeSum.ToString(CultureInfo.InvariantCulture)
-                + " page-work-ms="
-                + pageWorkSum.ToString(CultureInfo.InvariantCulture)
-                + " dispatch-ms="
-                + dispatchMs.ToString(CultureInfo.InvariantCulture)
-                + " join-ms="
-                + joinMs.ToString(CultureInfo.InvariantCulture)
-                + " workers="
-                + degree.ToString(CultureInfo.InvariantCulture)
-                + " pages="
-                + pageCount.ToString(CultureInfo.InvariantCulture)
-                + " "
-                + MemoryText());
+                $"baseline total wall-ms={wall.ElapsedMilliseconds.Invariant} workers={degree.Invariant} pages={pageCount.Invariant} {MemoryText()}");
             return 0;
         }
         finally
@@ -173,8 +118,7 @@ static class Program
                 throw new InvalidOperationException("Baseline worker arguments are not valid.");
         }
 
-        var totals = RunWorker(worker, degree, pageCount, pixelWidths, pixelHeights, SequentialPack.ColorMap(), outputDirectory, Console.Out);
-        Console.Out.WriteLine(WorkerTotalLine(totals));
+        RunWorker(worker, degree, pageCount, pixelWidths, pixelHeights, SequentialPack.ColorMap(), outputDirectory, Console.Out);
         Console.Out.Flush();
         return 0;
     }
@@ -202,14 +146,14 @@ static class Program
             WorkingDirectory = Environment.CurrentDirectory
         };
         start.ArgumentList.Add("worker");
-        start.ArgumentList.Add(worker.ToString(CultureInfo.InvariantCulture));
-        start.ArgumentList.Add(degree.ToString(CultureInfo.InvariantCulture));
-        start.ArgumentList.Add(pageCount.ToString(CultureInfo.InvariantCulture));
+        start.ArgumentList.Add(worker.Invariant);
+        start.ArgumentList.Add(degree.Invariant);
+        start.ArgumentList.Add(pageCount.Invariant);
         start.ArgumentList.Add(outputDirectory);
         for (var page = 0; page < pageCount; page++)
         {
-            start.ArgumentList.Add(pixelWidths[page].ToString(CultureInfo.InvariantCulture));
-            start.ArgumentList.Add(pixelHeights[page].ToString(CultureInfo.InvariantCulture));
+            start.ArgumentList.Add(pixelWidths[page].Invariant);
+            start.ArgumentList.Add(pixelHeights[page].Invariant);
         }
 
         var process = Process.Start(start)
@@ -223,25 +167,16 @@ static class Program
         process.StandardInput.Close();
     }
 
-    private static StageTotals FinishWorker(WorkerRun run, int worker)
+    private static void FinishWorker(WorkerRun run, int worker)
     {
         run.Process.WaitForExit();
         lock (run.Gate)
         {
-            if (run.Process.ExitCode != 0 || run.Failure.Length > 0 || !run.SawTotal)
+            if (run.Process.ExitCode != 0 || run.Failure.Length > 0)
             {
                 throw new InvalidOperationException(
-                    "Baseline worker "
-                    + worker.ToString(CultureInfo.InvariantCulture)
-                    + " failed. exit="
-                    + run.Process.ExitCode.ToString(CultureInfo.InvariantCulture)
-                    + " "
-                    + run.Failure
-                    + " "
-                    + run.Error);
+                    $"Baseline worker {worker.Invariant} failed. exit={run.Process.ExitCode.Invariant} {run.Failure} {run.Error}");
             }
-
-            return run.Totals;
         }
     }
 
@@ -292,29 +227,7 @@ static class Program
         }
 
         lock (run.Gate)
-        {
-            if (!line.StartsWith(WorkerTotalPrefix, StringComparison.Ordinal))
-            {
-                run.Failure = "Baseline worker wrote an unexpected line.";
-                return;
-            }
-
-            if (run.SawTotal)
-            {
-                run.Failure = "Baseline worker reported two totals.";
-                return;
-            }
-
-            try
-            {
-                run.Totals = ParseWorkerTotal(line);
-                run.SawTotal = true;
-            }
-            catch (Exception error) when (error is InvalidOperationException or FormatException or OverflowException)
-            {
-                run.Failure = error.Message;
-            }
-        }
+            run.Failure = "Baseline worker wrote an unexpected line.";
     }
 
     private static void AcceptError(WorkerRun run, string? line)
@@ -331,47 +244,7 @@ static class Program
         }
     }
 
-    private static string WorkerTotalLine(StageTotals totals)
-    {
-        return WorkerTotalPrefix
-            + "raster-ms="
-            + totals.RasterMs.ToString(CultureInfo.InvariantCulture)
-            + " pack-ms="
-            + totals.PackMs.ToString(CultureInfo.InvariantCulture)
-            + " pure-write-ms="
-            + totals.WriteMs.ToString(CultureInfo.InvariantCulture)
-            + " page-work-ms="
-            + totals.PageWorkMs.ToString(CultureInfo.InvariantCulture);
-    }
-
-    private static StageTotals ParseWorkerTotal(string line)
-    {
-        if (!line.StartsWith(WorkerTotalPrefix, StringComparison.Ordinal))
-            throw new InvalidOperationException("Baseline worker total is missing.");
-
-        var fields = line[WorkerTotalPrefix.Length..].Split(' ');
-        if (fields.Length != 4)
-            throw new InvalidOperationException("Baseline worker total is incomplete.");
-
-        return new StageTotals
-        {
-            RasterMs = Field(fields[0], "raster-ms"),
-            PackMs = Field(fields[1], "pack-ms"),
-            WriteMs = Field(fields[2], "pure-write-ms"),
-            PageWorkMs = Field(fields[3], "page-work-ms")
-        };
-    }
-
-    private static long Field(string text, string name)
-    {
-        var prefix = name + "=";
-        if (!text.StartsWith(prefix, StringComparison.Ordinal))
-            throw new InvalidOperationException("Baseline worker total field is not " + name + ".");
-
-        return long.Parse(text.AsSpan(prefix.Length), NumberStyles.Integer, CultureInfo.InvariantCulture);
-    }
-
-    private static StageTotals RunWorker(
+    private static void RunWorker(
         int worker,
         int degree,
         int pageCount,
@@ -381,11 +254,9 @@ static class Program
         string outputDirectory,
         TextWriter writer)
     {
-        var totals = new StageTotals();
         using var pdf = File.OpenRead(PdfPath);
         for (var page = worker; page < pageCount; page += degree)
         {
-            var workStarted = Stopwatch.GetTimestamp();
             var pixelWidth = pixelWidths[page];
             var pixelHeight = pixelHeights[page];
             var options = new RenderOptions(
@@ -397,51 +268,19 @@ static class Program
                 BackgroundColor: SKColors.White,
                 UseTiling: false);
 
-            var rasterStarted = Stopwatch.GetTimestamp();
             using var bitmap = Conversion.ToImage(pdf, page, leaveOpen: true, password: null, options: options);
-            var rasterMs = ElapsedMilliseconds(rasterStarted);
             if (bitmap.Width != pixelWidth || bitmap.Height != pixelHeight)
                 throw new InvalidOperationException("Raster size does not match the page size at 200 DPI.");
 
-            var packStarted = Stopwatch.GetTimestamp();
             var packed = SequentialPack.Pack(bitmap);
-            var packMs = ElapsedMilliseconds(packStarted);
-
             var tiffPath = Path.Combine(outputDirectory, "page-" + page.ToString("000", CultureInfo.InvariantCulture) + ".tif");
-            var writeStarted = Stopwatch.GetTimestamp();
             PaletteTiff.Write(tiffPath, bitmap.Width, bitmap.Height, packed, colorMap);
             PaletteSidecar.Write(tiffPath);
-            var writeMs = ElapsedMilliseconds(writeStarted);
             PaletteTiff.Check(tiffPath, bitmap.Width, bitmap.Height, packed.Length);
-            var pageWorkMs = ElapsedMilliseconds(workStarted);
-
-            totals.RasterMs += rasterMs;
-            totals.PackMs += packMs;
-            totals.WriteMs += writeMs;
-            totals.PageWorkMs += pageWorkMs;
             WriteLine(
                 writer,
-                "baseline page="
-                + page.ToString(CultureInfo.InvariantCulture)
-                + " raster-ms="
-                + rasterMs.ToString(CultureInfo.InvariantCulture)
-                + " pack-ms="
-                + packMs.ToString(CultureInfo.InvariantCulture)
-                + " pure-write-ms="
-                + writeMs.ToString(CultureInfo.InvariantCulture)
-                + " page-work-ms="
-                + pageWorkMs.ToString(CultureInfo.InvariantCulture)
-                + " bytes="
-                + packed.Length.ToString(CultureInfo.InvariantCulture)
-                + " width="
-                + bitmap.Width.ToString(CultureInfo.InvariantCulture)
-                + " height="
-                + bitmap.Height.ToString(CultureInfo.InvariantCulture)
-                + " "
-                + MemoryText());
+                $"baseline page={page.Invariant} bytes={packed.Length.Invariant} width={bitmap.Width.Invariant} height={bitmap.Height.Invariant} {MemoryText()}");
         }
-
-        return totals;
     }
 
     private static void WriteLine(TextWriter writer, string line)
@@ -459,12 +298,7 @@ static class Program
         return Math.Max(1, pixels);
     }
 
-    private static long ElapsedMilliseconds(long startedAt)
-    {
-        return (long)Stopwatch.GetElapsedTime(startedAt).TotalMilliseconds;
-    }
-
-    private static void Log(string path, object gate, string line)
+    private static void Log(string path, Lock gate, string line)
     {
         lock (gate)
         {
@@ -473,30 +307,13 @@ static class Program
         }
     }
 
-    private struct StageTotals
+    private sealed class WorkerRun(Process process)
     {
-        public long RasterMs;
-        public long PackMs;
-        public long WriteMs;
-        public long PageWorkMs;
-    }
+        private readonly List<string> _pages = [];
 
-    private sealed class WorkerRun
-    {
-        private readonly List<string> _pages = new();
+        public Process Process { get; } = process;
 
-        public WorkerRun(Process process)
-        {
-            Process = process;
-        }
-
-        public Process Process { get; }
-
-        public object Gate { get; } = new();
-
-        public StageTotals Totals { get; set; }
-
-        public bool SawTotal { get; set; }
+        public Lock Gate { get; } = new();
 
         public string Failure { get; set; } = "";
 
@@ -511,7 +328,7 @@ static class Program
         public string[] CopyPages()
         {
             lock (Gate)
-                return _pages.ToArray();
+                return [.. _pages];
         }
     }
 
@@ -533,12 +350,7 @@ static class Program
     {
         using var process = Process.GetCurrentProcess();
         process.Refresh();
-        return "peakWorkingSet="
-            + process.PeakWorkingSet64.ToString(CultureInfo.InvariantCulture)
-            + " availablePhys="
-            + AvailablePhysicalBytes().ToString(CultureInfo.InvariantCulture)
-            + " workingSet="
-            + process.WorkingSet64.ToString(CultureInfo.InvariantCulture);
+        return $"peakWorkingSet={process.PeakWorkingSet64.Invariant} availablePhys={AvailablePhysicalBytes().Invariant} workingSet={process.WorkingSet64.Invariant}";
     }
 
     private static long AvailablePhysicalBytes()
@@ -566,4 +378,17 @@ static class Program
 
     [DllImport("kernel32.dll", SetLastError = true)]
     private static extern bool GlobalMemoryStatusEx(ref MemoryStatusEx buffer);
+}
+
+file static class InvariantText
+{
+    extension(int value)
+    {
+        public string Invariant => value.ToString(CultureInfo.InvariantCulture);
+    }
+
+    extension(long value)
+    {
+        public string Invariant => value.ToString(CultureInfo.InvariantCulture);
+    }
 }
