@@ -25,8 +25,6 @@ public partial class PropertiesDialog : Window
 
     private GeometryInstance? _instance;
 
-    private string _quantity;
-
     private readonly FormView _form = new();
 
     private readonly AdvancedTree _advanced = new();
@@ -44,7 +42,6 @@ public partial class PropertiesDialog : Window
         InitializeComponent();
         _id = target.Id ?? "";
         _folder = target.JobFolder ?? "";
-        _quantity = "0";
         Rows = new ObservableCollection<AdvancedTree.AdvancedRow>();
         _sheet = new FormSheet(Rows, "", "");
         _kind = Classified(target);
@@ -178,12 +175,141 @@ public partial class PropertiesDialog : Window
         _form.Visibility = Visibility.Visible;
         _builder.Visibility = Visibility.Collapsed;
         _form.Show(
-            Rows,
-            _kind,
-            _quantity,
-            "",
+            FormKeys(),
             _sheet,
-            _toolId);
+            Target,
+            _folder,
+            Rows,
+            "");
+    }
+
+    private IReadOnlyList<FormView.FormKey> FormKeys()
+    {
+        var keys = new List<FormView.FormKey>();
+        if (Rows.Count == 0)
+            return keys;
+
+        var custom = false;
+        Dictionary<string, string>? groups = null;
+        if (_kind is FormBagKind.NewInstance or FormBagKind.ExistingInstance)
+        {
+            try
+            {
+                var catalog = new AppCatalog();
+                custom = catalog.CustomToolBag(_toolId);
+                groups = new Dictionary<string, string>(StringComparer.Ordinal);
+                foreach (var record in catalog.ReadToolProperties(_toolId))
+                {
+                    var name = record?.Name ?? "";
+                    if (name.Length == 0 || groups.ContainsKey(name))
+                        continue;
+
+                    groups[name] = record?.Group ?? "";
+                }
+            }
+            catch (Exception error) when (Fault(error))
+            {
+                return keys;
+            }
+        }
+
+        foreach (var row in Rows)
+        {
+            var name = row.Name ?? "";
+            if (name.Length == 0)
+                continue;
+
+            if (!TryFormTargets(name, row.Group ?? "", custom, groups, out var value, out var layout))
+                continue;
+
+            keys.Add(new FormView.FormKey(name, value, layout));
+        }
+
+        return keys;
+    }
+
+    private bool TryFormTargets(
+        string name,
+        string rowGroup,
+        bool custom,
+        Dictionary<string, string>? groups,
+        out PropertyTarget value,
+        out PropertyTarget layout)
+    {
+        if (_kind == FormBagKind.CustomTool)
+        {
+            value = TemplateTarget(_toolId);
+            layout = value;
+            return _toolId.Length > 0;
+        }
+
+        if (_kind == FormBagKind.DefaultTool)
+        {
+            if (rowGroup.Length == 0)
+            {
+                value = DefinitionTarget("");
+                layout = value;
+                return false;
+            }
+
+            value = DefinitionTarget(rowGroup);
+            layout = value;
+            return true;
+        }
+
+        if (custom)
+        {
+            layout = TemplateTarget(_toolId);
+        }
+        else
+        {
+            var group = "";
+            if (groups is not null && groups.TryGetValue(name, out var found))
+                group = found ?? "";
+
+            if (group.Length == 0)
+                group = rowGroup;
+
+            if (group.Length == 0)
+            {
+                value = DefinitionTarget("");
+                layout = value;
+                return false;
+            }
+
+            layout = DefinitionTarget(group);
+        }
+
+        value = _kind == FormBagKind.NewInstance ? layout : InstanceTarget();
+        return _kind is FormBagKind.NewInstance or FormBagKind.ExistingInstance;
+    }
+
+    private PropertyTarget TemplateTarget(string toolId)
+    {
+        return new PropertyTarget
+        {
+            Level = PropertyLevel.Template,
+            Id = toolId ?? ""
+        };
+    }
+
+    private PropertyTarget DefinitionTarget(string group)
+    {
+        return new PropertyTarget
+        {
+            Level = PropertyLevel.Definition,
+            Id = group ?? ""
+        };
+    }
+
+    private PropertyTarget InstanceTarget()
+    {
+        return new PropertyTarget
+        {
+            Level = PropertyLevel.Instance,
+            Id = _id,
+            JobFolder = _folder
+        };
     }
 
     private void LoadRows()
@@ -229,9 +355,6 @@ public partial class PropertiesDialog : Window
 
                 _instance = instance;
                 _toolId = instance.ToolId ?? "";
-                _quantity = ListRowFormat.FormatLength(GeometryPrimitive.Value(
-                    GeometryPrimitive.Target.Instance(instance),
-                    GeometryPrimitive.LinearTotal));
                 source = store.ReadInstanceProperties(_id);
             }
             else if (_kind == FormBagKind.CustomTool)
@@ -294,7 +417,7 @@ public partial class PropertiesDialog : Window
             if (_instance is null || _id.Length == 0 || _folder.Length == 0)
                 throw new InvalidOperationException("Job is not open.");
 
-            new GeometryStore(JobPath()).SaveInstanceRows(_id, Drafts());
+            _form.WriteInstance();
             return;
         }
 

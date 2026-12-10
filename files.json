@@ -1,8 +1,8 @@
 {
   "summary": {
-    "generated": "2026-12-10T19:01:48Z",
-    "totalFiles": 354,
-    "totalLines": 47592,
+    "generated": "2026-12-10T19:28:05Z",
+    "totalFiles": 355,
+    "totalLines": 47864,
     "concernsOver1": [],
     "largeFiles": [
       "src/Workbench.Data.Tests/PropertyInvariantChecker.cs (967)",
@@ -12,7 +12,7 @@
       "src/Workbench.Editor/Properties/FormFields.Chrome.cs (790)"
     ],
     "partialGroups": {
-      "": 145,
+      "": 146,
       "AppCatalog": 16,
       "GeometryStore": 12,
       "Ingest": 14,
@@ -729,8 +729,8 @@
     },
     {
       "path": "src/Workbench.Data/PropertyStore.cs",
-      "lines": 589,
-      "size": 18817,
+      "lines": 581,
+      "size": 18634,
       "owns": "Property store",
       "job": "",
       "concerns": 1,
@@ -2484,8 +2484,8 @@
     },
     {
       "path": "src/Workbench.Editor/Properties/FormView.xaml.cs",
-      "lines": 365,
-      "size": 10253,
+      "lines": 456,
+      "size": 13045,
       "owns": "Form view",
       "job": "",
       "concerns": 1,
@@ -2529,8 +2529,8 @@
     },
     {
       "path": "src/Workbench.Editor/Properties/PropertiesDialog.xaml.cs",
-      "lines": 573,
-      "size": 17450,
+      "lines": 696,
+      "size": 20739,
       "owns": "Properties dialog",
       "job": "",
       "concerns": 1,
@@ -2568,6 +2568,15 @@
       "lines": 118,
       "size": 3218,
       "owns": "Property row commands",
+      "job": "",
+      "concerns": 1,
+      "partial": ""
+    },
+    {
+      "path": "src/Workbench.Editor/Properties/PropertyStoreCompute.cs",
+      "lines": 66,
+      "size": 2218,
+      "owns": "Form compute",
       "job": "",
       "concerns": 1,
       "partial": ""

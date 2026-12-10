@@ -176,14 +176,6 @@ public sealed class PropertyStore
             });
     }
 
-    public static string Compute(PropertyValue row)
-    {
-        if (row is null)
-            throw new ArgumentNullException(nameof(row));
-
-        return row.Formula ?? "";
-    }
-
     private static PropertyValue? ReadDefinition(string group, string key)
     {
         using var connection = new AppCatalog().Open();

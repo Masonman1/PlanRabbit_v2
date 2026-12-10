@@ -1,4 +1,5 @@
-using System.Collections.ObjectModel;
+using System.Data.Common;
+using System.IO;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
@@ -13,44 +14,113 @@ public partial class FormView : UserControl
 
     private readonly Dictionary<string, Control> _editors = new(StringComparer.Ordinal);
 
-    private ObservableCollection<AdvancedTree.AdvancedRow>? _rows;
+    private readonly Dictionary<string, Field> _draft = new(StringComparer.Ordinal);
 
-    private FormBagKind _kind;
+    private IList<AdvancedTree.AdvancedRow> _shared = new List<AdvancedTree.AdvancedRow>();
 
-    private string _quantity = "0";
+    private FormSheet? _extent;
 
-    private FormSheet? _sheet;
+    private GeometryPrimitive.Target _geometry;
 
-    private string _toolId = "";
+    private string _folder = "";
 
-    private string _editing = "";
+    private bool _loaded;
 
     private bool _applying;
 
     public FormView()
     {
         InitializeComponent();
+        _geometry = GeometryPrimitive.Target.Empty;
+    }
+
+    internal readonly struct FormKey
+    {
+        internal FormKey(string key, PropertyTarget value, PropertyTarget layout)
+        {
+            Key = key ?? "";
+            Value = value ?? throw new ArgumentNullException(nameof(value));
+            Layout = layout ?? value;
+        }
+
+        internal string Key { get; }
+
+        internal PropertyTarget Value { get; }
+
+        internal PropertyTarget Layout { get; }
     }
 
     internal void Show(
-        ObservableCollection<AdvancedTree.AdvancedRow> rows,
-        FormBagKind kind,
-        string quantity,
-        string refusal,
-        FormSheet sheet,
-        string toolId)
+        IReadOnlyList<FormKey> keys,
+        FormSheet extent,
+        GeometryPrimitive.Target geometry,
+        string jobFolder,
+        IList<AdvancedTree.AdvancedRow> shared,
+        string refusal)
     {
-        _rows = rows;
-        _kind = kind;
-        _quantity = string.IsNullOrEmpty(quantity) ? "0" : quantity;
-        _sheet = sheet;
-        _toolId = toolId ?? "";
-        if (rows.Count == 0)
+        _extent = extent;
+        _geometry = geometry;
+        _folder = jobFolder ?? "";
+        _shared = shared ?? new List<AdvancedTree.AdvancedRow>();
+        if (!_loaded)
+        {
+            Load(keys);
+            _loaded = true;
+        }
+
+        if (_draft.Count == 0)
             Refusal.Text = refusal.Length == 0 ? "Property is missing." : refusal;
         else
             Refusal.Text = "";
 
         Arrange();
+    }
+
+    internal void WriteInstance()
+    {
+        var store = new PropertyStore();
+        foreach (var field in _draft.Values)
+        {
+            if (ReadOnly(field.Key))
+                continue;
+
+            if (store.WriteInstance(field.Target, field.Key, field.Value) != 1)
+                throw new InvalidOperationException("The value was not saved.");
+        }
+    }
+
+    private void Load(IReadOnlyList<FormKey> keys)
+    {
+        _draft.Clear();
+        if (keys is null || keys.Count == 0)
+            return;
+
+        var store = new PropertyStore();
+        foreach (var call in keys)
+        {
+            if (call.Key.Length == 0)
+                continue;
+
+            try
+            {
+                var value = store.Read(call.Value, call.Key);
+                if (value is null)
+                    continue;
+
+                var layout = value;
+                if (!SameTarget(call.Value, call.Layout))
+                {
+                    layout = store.Read(call.Layout, call.Key);
+                    if (layout is null)
+                        continue;
+                }
+
+                _draft[call.Key] = new Field(call.Key, call.Value, value, layout);
+            }
+            catch (Exception error) when (Fault(error))
+            {
+            }
+        }
     }
 
     private void Arrange()
@@ -61,72 +131,45 @@ public partial class FormView : UserControl
         foreach (var editor in _editors.Values)
             Detach(editor);
 
-        var sheet = Projection();
+        var sheet = LayoutSheet();
         var slots = new List<FormFields.FieldSlot>();
         foreach (var row in sheet.Checked())
         {
             var label = row.Name ?? "";
-            if (label.Length == 0)
+            if (label.Length == 0 || !_draft.ContainsKey(label))
                 continue;
 
-            var stored = Find(label);
-            slots.Add(new FormFields.FieldSlot(label, CaptionFor(label), EditorFor(label, stored?.Type ?? "")));
+            slots.Add(new FormFields.FieldSlot(label, CaptionFor(label), EditorFor(label)));
         }
 
         FormFields.Place(Fields, slots, sheet);
         FormFields.ApplyExtent(this, sheet);
     }
 
-    private FormSheet Projection()
+    private FormSheet LayoutSheet()
     {
-        if (_kind is FormBagKind.DefaultTool or FormBagKind.CustomTool)
-            return _sheet ?? new FormSheet(_rows ?? new ObservableCollection<AdvancedTree.AdvancedRow>(), "", "");
-
-        var layout = new List<AdvancedTree.AdvancedRow>();
-        var width = "";
-        var height = "";
-        try
+        var rows = new List<AdvancedTree.AdvancedRow>();
+        foreach (var field in _draft.Values)
         {
-            var catalog = new AppCatalog();
-            foreach (var record in catalog.ReadToolProperties(_toolId))
+            var layout = field.Layout;
+            rows.Add(new AdvancedTree.AdvancedRow
             {
-                var label = record.Name ?? "";
-                if (record.OnForm == 0 || label.Length == 0 || Find(label) is null)
-                    continue;
-
-                layout.Add(LayoutRow(record));
-            }
-
-            var grid = catalog.ReadFormGrid(_toolId);
-            width = grid.Width;
-            height = grid.Height;
-        }
-        catch (Exception error) when (error is InvalidOperationException
-            or System.IO.IOException
-            or ArgumentException
-            or System.Data.Common.DbException)
-        {
+                Name = field.Key,
+                OnForm = layout.OnForm != 0,
+                FormOrder = layout.FormOrder,
+                OrderIndex = layout.OrderIndex,
+                ValueType = layout.ValueType ?? "",
+                FormWidth = layout.FormWidth ?? "",
+                FormHeight = layout.FormHeight ?? "",
+                FormX = layout.FormX ?? "",
+                FormY = layout.FormY ?? "",
+                FormLabelGap = layout.FormLabelGap ?? "",
+                FormLeadingGap = layout.FormLeadingGap ?? ""
+            });
         }
 
-        return new FormSheet(layout, width, height);
-    }
-
-    private static AdvancedTree.AdvancedRow LayoutRow(PropertyRecord record)
-    {
-        return new AdvancedTree.AdvancedRow
-        {
-            Name = record.Name ?? "",
-            OnForm = true,
-            FormOrder = record.FormOrder,
-            OrderIndex = record.OrderIndex,
-            ValueType = record.ValueType ?? "",
-            FormWidth = record.FormWidth ?? "",
-            FormHeight = record.FormHeight ?? "",
-            FormX = record.FormX ?? "",
-            FormY = record.FormY ?? "",
-            FormLabelGap = record.FormLabelGap ?? "",
-            FormLeadingGap = record.FormLeadingGap ?? ""
-        };
+        var extent = _extent;
+        return new FormSheet(rows, extent?.GridWidth ?? "", extent?.GridHeight ?? "");
     }
 
     private static void Detach(FrameworkElement element)
@@ -155,8 +198,9 @@ public partial class FormView : UserControl
         return caption;
     }
 
-    private Control EditorFor(string label, string type)
+    private Control EditorFor(string label)
     {
+        var type = EditorType(label);
         if (_editors.TryGetValue(label, out var editor) && FormFields.Same(editor, type))
         {
             ShowValue(label, Display(label));
@@ -169,16 +213,13 @@ public partial class FormView : UserControl
             _editors.Remove(label);
         }
 
-        editor = FormFields.Create(type, label, Shown(label, Display(label)));
+        editor = FormFields.Create(type, label, Display(label));
         if (editor is TextBox box)
         {
             if (ReadOnly(label))
                 box.IsReadOnly = true;
             else
-            {
-                box.GotFocus += EditorFocus;
                 box.LostFocus += EditorChanged;
-            }
         }
         else if (editor is CheckBox check)
         {
@@ -200,20 +241,16 @@ public partial class FormView : UserControl
         return editor;
     }
 
-    private void EditorFocus(object sender, RoutedEventArgs e)
+    private string EditorType(string label)
     {
-        if (_applying || sender is not Control editor)
-            return;
+        if (!_draft.TryGetValue(label, out var field))
+            return "";
 
-        foreach (var pair in _editors)
-        {
-            if (!ReferenceEquals(pair.Value, editor))
-                continue;
+        var type = field.Value.Type ?? "";
+        if (type.Length > 0)
+            return type;
 
-            _editing = pair.Key;
-            ShowValue(pair.Key, Find(pair.Key)?.Formula ?? "");
-            return;
-        }
+        return field.Layout.Type ?? "";
     }
 
     private void PickColor(object sender, MouseButtonEventArgs e)
@@ -227,7 +264,7 @@ public partial class FormView : UserControl
             if (!ReferenceEquals(pair.Value, editor))
                 continue;
 
-            var current = Find(pair.Key)?.Formula ?? "";
+            var current = Display(pair.Key);
             if (!ColorField.TryPick(Window.GetWindow(this), current, out var hex))
                 return;
 
@@ -253,7 +290,6 @@ public partial class FormView : UserControl
 
     private void Store(string label, string text)
     {
-        _editing = "";
         if (ReadOnly(label))
         {
             ShowValue(label, Display(label));
@@ -264,67 +300,55 @@ public partial class FormView : UserControl
         if (NameRow(label))
             text = text.Trim();
 
+        if (!_draft.TryGetValue(label, out var field))
+            return;
+
         if (NameRow(label) && text.Length == 0)
         {
             ShowValue(label, Display(label));
             return;
         }
 
-        var row = Find(label);
-        if (row is null)
+        if (string.Equals(text, field.Shown, StringComparison.Ordinal))
+        {
+            ShowValue(label, field.Shown);
             return;
+        }
 
-        row.Formula = text;
-        if (Window.GetWindow(this) is PropertiesDialog dialog)
-            dialog.Recompute();
-
-        ShowValue(label, Find(label)?.Result ?? "");
-    }
-
-    private string Shown(string label, string? value)
-    {
-        var text = value ?? "";
-        if (string.Equals(_editing, label, StringComparison.Ordinal))
-            return text;
-
-        var row = Find(label);
-        if (!NumberRow(row))
-            return text;
-
-        return NumberField.Present(text, row?.Formula, row?.DecimalPlaces ?? 0);
-    }
-
-    private bool NumberRow(AdvancedTree.AdvancedRow? row)
-    {
-        if (row is null)
-            return false;
-
-        return NumberField.Matches(row.Type);
+        field.Value = WithFormula(field.Value, text);
+        CopyShared(label, text);
+        ShowValue(label, Display(label));
     }
 
     private string Display(string label)
     {
-        if (string.Equals(label, AppCatalog.ScaffoldTakeoff, StringComparison.Ordinal))
-            return _quantity;
+        if (!_draft.TryGetValue(label, out var field))
+            return "";
 
-        if (string.Equals(_editing, label, StringComparison.Ordinal))
-            return Find(label)?.Formula ?? "";
-
-        return Find(label)?.Result ?? "";
+        var text = PropertyStoreCompute.Compute(field.Value, DraftValues(), _geometry, _folder);
+        field.Shown = text;
+        return text;
     }
 
-    private AdvancedTree.AdvancedRow? Find(string label)
+    private List<PropertyValue> DraftValues()
     {
-        if (_rows is null)
-            return null;
+        var values = new List<PropertyValue>(_draft.Count);
+        foreach (var field in _draft.Values)
+            values.Add(field.Value);
 
-        foreach (var row in _rows)
+        return values;
+    }
+
+    private void CopyShared(string label, string formula)
+    {
+        foreach (var row in _shared)
         {
-            if (string.Equals(row.Name, label, StringComparison.Ordinal))
-                return row;
-        }
+            if (!string.Equals(row.Name, label, StringComparison.Ordinal))
+                continue;
 
-        return null;
+            row.Formula = formula;
+            return;
+        }
     }
 
     private void ShowValue(string label, string value)
@@ -341,15 +365,52 @@ public partial class FormView : UserControl
                 box.IsChecked = string.Equals(value, "1", StringComparison.Ordinal);
             else if (editor is TextBox text)
             {
-                var shown = Shown(label, value);
-                if (!string.Equals(text.Text, shown, StringComparison.Ordinal))
-                    text.Text = shown;
+                if (!string.Equals(text.Text, value, StringComparison.Ordinal))
+                    text.Text = value;
             }
         }
         finally
         {
             _applying = false;
         }
+    }
+
+    private static PropertyValue WithFormula(PropertyValue value, string formula)
+    {
+        return new PropertyValue
+        {
+            Name = value.Name,
+            Formula = formula,
+            InputUnits = value.InputUnits,
+            Units = value.Units,
+            ValueType = value.ValueType,
+            Input = value.Input,
+            Locked = value.Locked,
+            AdvancedGroup = value.AdvancedGroup,
+            OrderIndex = value.OrderIndex,
+            Type = value.Type,
+            DecimalPlaces = value.DecimalPlaces,
+            Hidden = value.Hidden,
+            OnForm = value.OnForm,
+            FormOrder = value.FormOrder,
+            FormWidth = value.FormWidth,
+            FormHeight = value.FormHeight,
+            FormX = value.FormX,
+            FormY = value.FormY,
+            FormLabelGap = value.FormLabelGap,
+            FormLeadingGap = value.FormLeadingGap,
+            InputCondition = value.InputCondition,
+            FormPlacement = value.FormPlacement,
+            Label = value.Label,
+            Unit = value.Unit
+        };
+    }
+
+    private static bool SameTarget(PropertyTarget left, PropertyTarget right)
+    {
+        return left.Level == right.Level
+            && string.Equals(left.Id, right.Id, StringComparison.Ordinal)
+            && string.Equals(left.JobFolder, right.JobFolder, StringComparison.Ordinal);
     }
 
     private static bool ReadOnly(string label)
@@ -361,5 +422,35 @@ public partial class FormView : UserControl
     private static bool NameRow(string label)
     {
         return string.Equals(label, AppCatalog.ScaffoldName, StringComparison.Ordinal);
+    }
+
+    private static bool Fault(Exception error)
+    {
+        return error is InvalidOperationException
+            or IOException
+            or ArgumentException
+            or DbException;
+    }
+
+    private sealed class Field
+    {
+        internal Field(string key, PropertyTarget target, PropertyValue value, PropertyValue layout)
+        {
+            Key = key;
+            Target = target;
+            Value = value;
+            Layout = layout;
+            Shown = "";
+        }
+
+        internal string Key { get; }
+
+        internal PropertyTarget Target { get; }
+
+        internal PropertyValue Value { get; set; }
+
+        internal PropertyValue Layout { get; }
+
+        internal string Shown { get; set; }
     }
 }
