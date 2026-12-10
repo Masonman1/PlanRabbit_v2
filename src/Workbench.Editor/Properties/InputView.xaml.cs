@@ -170,10 +170,7 @@ public partial class InputView : UserControl
             column,
             ValueOf(row, column),
             row.Name ?? "",
-            "",
-            "",
-            "",
-            CellEdit.Bag.None);
+            "");
         if (column == "Result")
             InputGrid.Dispatcher.BeginInvoke(() => ShowFormula(row), DispatcherPriority.Loaded);
     }

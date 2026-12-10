@@ -69,22 +69,24 @@ public static class PropertyInvariantChecker
         try
         {
             var catalogPath = Path.Combine(root, "catalog.sqlite");
-            var jobPath = Path.Combine(root, "job", "project.sqlite");
-            Directory.CreateDirectory(Path.GetDirectoryName(jobPath)!);
+            var jobFolder = Path.Combine(root, "job");
+            var jobPath = Path.Combine(jobFolder, "project.sqlite");
+            Directory.CreateDirectory(Path.Combine(jobFolder, "plans"));
+            Directory.CreateDirectory(Path.Combine(jobFolder, "pages"));
             CreateCatalog(catalogPath);
-            Assert.NotEmpty(new AppCatalog(catalogPath).ReadDefaultProperties());
-            var qty = new AppCatalog(catalogPath).ReadDefaultProperty("_Item", "Qty");
-            Assert.NotNull(qty);
-            qty.Type = AppCatalog.TypeColor;
-            qty.DecimalPlaces = 3;
-            Assert.Equal(1, new AppCatalog(catalogPath).WriteDefaultProperty(qty, "Type"));
-            Assert.Equal(1, new AppCatalog(catalogPath).WriteDefaultProperty(qty, "DecimalPlaces"));
+            Assert.NotEmpty(Definitions(catalogPath));
+            SaveStored(catalogPath, ToolTemplate.LinearDefaultId, "_Item", "Qty", row =>
+            {
+                row.Type = AppCatalog.TypeColor;
+                row.DecimalPlaces = 3;
+            });
             var tool = new AppCatalog(catalogPath).CopyLinear(new Dictionary<string, string>
             {
                 [AppCatalog.ScaffoldName] = "Places Tool"
             });
-            Assert.Equal(3, new AppCatalog(catalogPath).ReadToolBagRow(tool.Id, "Qty")!.DecimalPlaces);
-            Assert.Equal(AppCatalog.TypeColor, new AppCatalog(catalogPath).ReadToolBagRow(tool.Id, "Qty")!.Type);
+            var copied = RequireBag(catalogPath, tool.Id, "Qty");
+            Assert.Equal(3, copied.DecimalPlaces);
+            Assert.Equal(AppCatalog.TypeColor, copied.Type);
 
             var store = new GeometryStore(jobPath);
             var instance = new GeometryInstance
@@ -97,31 +99,40 @@ public static class PropertyInvariantChecker
             Assert.Equal(3, new GeometryStore(jobPath).ReadInstanceProperty("places-instance", "Qty")!.DecimalPlaces);
             Assert.Equal(AppCatalog.TypeColor, new GeometryStore(jobPath).ReadInstanceProperty("places-instance", "Qty")!.Type);
 
-            qty.Type = AppCatalog.TypeMemo;
-            qty.DecimalPlaces = 1;
-            Assert.Equal(1, new AppCatalog(catalogPath).WriteDefaultProperty(qty, "Type"));
-            Assert.Equal(1, new AppCatalog(catalogPath).WriteDefaultProperty(qty, "DecimalPlaces"));
-            Assert.Equal(AppCatalog.TypeMemo, new AppCatalog(catalogPath).ReadDefaultProperty("_Item", "Qty")!.Type);
-            Assert.Equal(AppCatalog.TypeColor, new AppCatalog(catalogPath).ReadToolBagRow(tool.Id, "Qty")!.Type);
-            Assert.Equal(1, new AppCatalog(catalogPath).ReadDefaultProperty("_Item", "Qty")!.DecimalPlaces);
-            Assert.Equal(3, new AppCatalog(catalogPath).ReadToolBagRow(tool.Id, "Qty")!.DecimalPlaces);
+            SaveStored(catalogPath, ToolTemplate.LinearDefaultId, "_Item", "Qty", row =>
+            {
+                row.Type = AppCatalog.TypeMemo;
+                row.DecimalPlaces = 1;
+            });
+            var editedDefault = RequireDefinition(catalogPath, "_Item", "Qty");
+            Assert.Equal(AppCatalog.TypeMemo, editedDefault.Type);
+            Assert.Equal(1, editedDefault.DecimalPlaces);
+            var keptTool = RequireBag(catalogPath, tool.Id, "Qty");
+            Assert.Equal(AppCatalog.TypeColor, keptTool.Type);
+            Assert.Equal(3, keptTool.DecimalPlaces);
 
-            new GeometryStore(jobPath).SaveInstanceRows(
-                "places-instance",
-                new[]
-                {
-                    new PropertyDraft
-                    {
-                        Origin = "Qty",
-                        Row = new PropertyRecord
-                        {
-                            Name = "Qty",
-                            Formula = "1.23456",
-                            DecimalPlaces = 9,
-                            Type = AppCatalog.TypeMemo
-                        }
-                    }
-                });
+            var places = new PropertyStore();
+            var placesTarget = new PropertyTarget
+            {
+                Level = PropertyLevel.Instance,
+                Id = "places-instance",
+                JobFolder = jobFolder
+            };
+            var storedQty = places.Read(placesTarget, "Qty");
+            Assert.NotNull(storedQty);
+            Assert.Equal(1, places.WriteInstance(placesTarget, "Qty", new PropertyValue
+            {
+                Formula = "1.23456",
+                InputUnits = storedQty.InputUnits,
+                Units = storedQty.Units,
+                ValueType = storedQty.ValueType,
+                Input = storedQty.Input,
+                Locked = storedQty.Locked,
+                AdvancedGroup = storedQty.AdvancedGroup,
+                OrderIndex = storedQty.OrderIndex,
+                Type = storedQty.Type,
+                DecimalPlaces = storedQty.DecimalPlaces
+            }));
             SqliteConnection.ClearAllPools();
             var kept = new GeometryStore(jobPath).ReadInstanceProperty("places-instance", "Qty");
             Assert.NotNull(kept);
@@ -225,7 +236,7 @@ public static class PropertyInvariantChecker
 
     private static void Run(string catalogPath, string jobPath)
     {
-        var seeded = Snapshot(new AppCatalog(catalogPath).ReadDefaultProperties());
+        var seeded = Snapshot(Definitions(catalogPath));
         Assert.NotEmpty(seeded);
         AssertLinearUntouched(catalogPath);
         Assert.False(new AppCatalog(catalogPath).CustomToolBag(ToolTemplate.LinearDefaultId));
@@ -245,7 +256,7 @@ public static class PropertyInvariantChecker
         {
             [AppCatalog.ScaffoldName] = CustomToolName
         });
-        Assert.Equal(Describe(seeded), Describe(new AppCatalog(catalogPath).ReadDefaultProperties()));
+        Assert.Equal(Describe(seeded), Describe(Definitions(catalogPath)));
         Assert.True(new AppCatalog(catalogPath).CustomToolBag(tool.Id));
         Assert.Equal(CustomToolName, new AppCatalog(catalogPath).ReadItemName(tool.Id));
         Assert.Equal(CustomToolName, RequireLabel(new AppCatalog(catalogPath).ReadToolBag(tool.Id), "", AppCatalog.ScaffoldName).Formula);
@@ -265,7 +276,7 @@ public static class PropertyInvariantChecker
             new GeometryStore(jobPath).ReadInstanceProperties(DefaultInstanceId),
             DefaultInstanceName,
             DefaultInstanceColor);
-        Assert.Equal(Describe(seeded), Describe(new AppCatalog(catalogPath).ReadDefaultProperties()));
+        Assert.Equal(Describe(seeded), Describe(Definitions(catalogPath)));
         Assert.Equal(Describe(toolBag), Describe(new AppCatalog(catalogPath).ReadToolBag(tool.Id)));
         AssertLinearUntouched(catalogPath);
 
@@ -281,7 +292,7 @@ public static class PropertyInvariantChecker
             new GeometryStore(jobPath).ReadInstanceProperties(CustomInstanceId),
             CustomInstanceName,
             CustomInstanceColor);
-        Assert.Equal(Describe(seeded), Describe(new AppCatalog(catalogPath).ReadDefaultProperties()));
+        Assert.Equal(Describe(seeded), Describe(Definitions(catalogPath)));
         Assert.Equal(Describe(toolBag), Describe(new AppCatalog(catalogPath).ReadToolBag(tool.Id)));
         AssertLinearUntouched(catalogPath);
 
@@ -327,27 +338,23 @@ public static class PropertyInvariantChecker
         Assert.Equal(Describe(WithFormula(customBag, "", BagLabel, InstanceFormula)), Describe(new GeometryStore(jobPath).ReadInstanceProperties(CustomInstanceId)));
         Assert.Equal(Describe(defaultBag), Describe(new GeometryStore(jobPath).ReadInstanceProperties(DefaultInstanceId)));
         Assert.Equal(Describe(toolBag), Describe(new AppCatalog(catalogPath).ReadToolBag(tool.Id)));
-        Assert.Equal(Describe(seeded), Describe(new AppCatalog(catalogPath).ReadDefaultProperties()));
+        Assert.Equal(Describe(seeded), Describe(Definitions(catalogPath)));
         AssertLinearUntouched(catalogPath);
         AssertIdentities(jobPath, tool.Id);
 
         var editedBag = Snapshot(new GeometryStore(jobPath).ReadInstanceProperties(CustomInstanceId));
-        var writtenDefault = new AppCatalog(catalogPath).WriteDefaultProperty(
-            new PropertyRecord { Group = DefaultGroup, Name = DefaultLabel, Formula = DefaultFormula },
-            "Formula");
-        Assert.Equal(1, writtenDefault);
+        SaveStored(catalogPath, ToolTemplate.LinearDefaultId, DefaultGroup, DefaultLabel, row => row.Formula = DefaultFormula);
         var editedDefaults = WithFormula(seeded, DefaultGroup, DefaultLabel, DefaultFormula);
-        Assert.Equal(Describe(editedDefaults), Describe(new AppCatalog(catalogPath).ReadDefaultProperties()));
+        Assert.Equal(Describe(editedDefaults), Describe(Definitions(catalogPath)));
         Assert.Equal(Describe(defaultBag), Describe(new GeometryStore(jobPath).ReadInstanceProperties(DefaultInstanceId)));
         Assert.Equal(Describe(editedBag), Describe(new GeometryStore(jobPath).ReadInstanceProperties(CustomInstanceId)));
         Assert.Equal(Describe(toolBag), Describe(new AppCatalog(catalogPath).ReadToolBag(tool.Id)));
         AssertLinearUntouched(catalogPath);
         AssertIdentities(jobPath, tool.Id);
 
-        var writtenTool = new AppCatalog(catalogPath).UpdateToolBagFormula(tool.Id, ToolLabel, ToolFormula);
-        Assert.Equal(1, writtenTool);
+        SaveStored(catalogPath, tool.Id, "", ToolLabel, row => row.Formula = ToolFormula);
         Assert.Equal(Describe(WithFormula(toolBag, "", ToolLabel, ToolFormula)), Describe(new AppCatalog(catalogPath).ReadToolBag(tool.Id)));
-        Assert.Equal(Describe(editedDefaults), Describe(new AppCatalog(catalogPath).ReadDefaultProperties()));
+        Assert.Equal(Describe(editedDefaults), Describe(Definitions(catalogPath)));
         Assert.Equal(Describe(defaultBag), Describe(new GeometryStore(jobPath).ReadInstanceProperties(DefaultInstanceId)));
         Assert.Equal(Describe(editedBag), Describe(new GeometryStore(jobPath).ReadInstanceProperties(CustomInstanceId)));
         AssertLinearUntouched(catalogPath);
@@ -383,7 +390,7 @@ public static class PropertyInvariantChecker
         Assert.Equal(section.Length, GeometryPrimitive.Value(storedTarget, GeometryPrimitive.LinearTotal));
 
         var typeRows = new AppCatalog(catalogPath).ReadTypeProperties(ToolTemplate.LinearKind);
-        var defaults = new AppCatalog(catalogPath).ReadDefaultProperties();
+        var defaults = Definitions(catalogPath);
         Assert.Equal(DefaultFormula, RequireLabel(defaults, DefaultGroup, DefaultLabel).Formula);
         Assert.Equal("", RequireLabel(defaults, DefaultGroup, ToolLabel).Formula);
         Assert.Equal("", RequireLabel(defaults, DefaultGroup, BagLabel).Formula);
@@ -902,6 +909,102 @@ public static class PropertyInvariantChecker
             };
         var results = FormulaMath.Results(rows, GeometryPrimitive.Target.Empty, "");
         return results[name];
+    }
+
+    private static List<PropertyRecord> Definitions(string catalogPath)
+    {
+        var catalog = new AppCatalog(catalogPath);
+        var rows = new List<PropertyRecord>();
+        var seen = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var type in new[] { "Item", "Linear", "Area", "Count", "Segment", "Assembly", "Part", "Job" })
+        {
+            foreach (var row in catalog.ReadTypeProperties(type))
+            {
+                var key = (row.Group ?? "") + "\n" + (row.Name ?? "");
+                if (!seen.Add(key))
+                    continue;
+
+                rows.Add(row);
+            }
+        }
+
+        return rows;
+    }
+
+    private static PropertyRecord RequireDefinition(string catalogPath, string group, string label)
+    {
+        foreach (var row in new AppCatalog(catalogPath).ReadTypeProperties(TypeFor(group)))
+        {
+            if (string.Equals(row.Group, group, StringComparison.Ordinal)
+                && string.Equals(row.Name, label, StringComparison.Ordinal))
+                return row;
+        }
+
+        throw new InvalidOperationException(label);
+    }
+
+    private static PropertyRecord RequireBag(string catalogPath, string toolId, string label)
+    {
+        foreach (var row in new AppCatalog(catalogPath).ReadToolBag(toolId))
+        {
+            if (string.Equals(row.Name, label, StringComparison.Ordinal))
+                return row;
+        }
+
+        throw new InvalidOperationException(label);
+    }
+
+    private static void SaveStored(string catalogPath, string toolId, string group, string label, Action<PropertyRecord> edit)
+    {
+        var catalog = new AppCatalog(catalogPath);
+        var stored = string.Equals(toolId, ToolTemplate.LinearDefaultId, StringComparison.Ordinal)
+            ? catalog.ReadTypeProperties(ToolTemplate.LinearKind)
+            : catalog.ReadToolBag(toolId);
+        var drafts = new List<PropertyDraft>();
+        var found = false;
+        foreach (var item in stored)
+        {
+            var row = Copy(item);
+            if (string.Equals(row.Name, label, StringComparison.Ordinal)
+                && (group.Length == 0 || string.Equals(row.Group ?? "", group, StringComparison.Ordinal)))
+            {
+                edit(row);
+                found = true;
+            }
+
+            drafts.Add(new PropertyDraft
+            {
+                Origin = item.Name ?? "",
+                Row = row
+            });
+        }
+
+        Assert.True(found, label);
+        var grid = catalog.ReadFormGrid(toolId);
+        catalog.SaveTool(new ToolTemplate { Id = toolId }, drafts, grid.Width, grid.Height);
+    }
+
+    private static string TypeFor(string group)
+    {
+        if (string.Equals(group, "_Job", StringComparison.Ordinal))
+            return "Job";
+
+        if (string.Equals(group, "_Assembly", StringComparison.Ordinal))
+            return "Assembly";
+
+        if (string.Equals(group, "_Part", StringComparison.Ordinal))
+            return "Part";
+
+        if (string.Equals(group, "_Area", StringComparison.Ordinal))
+            return "Area";
+
+        if (string.Equals(group, "_Count", StringComparison.Ordinal))
+            return "Count";
+
+        if (string.Equals(group, "_Segment", StringComparison.Ordinal))
+            return "Segment";
+
+        return ToolTemplate.LinearKind;
     }
 
     private static void CreateAgedBag(string jobPath)

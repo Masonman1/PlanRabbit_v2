@@ -1,13 +1,13 @@
 {
   "summary": {
-    "generated": "2026-12-10T21:45:12Z",
+    "generated": "2026-12-10T21:56:42Z",
     "totalFiles": 356,
-    "totalLines": 49053,
+    "totalLines": 48428,
     "concernsOver1": [],
     "largeFiles": [
-      "src/Workbench.Editor/Properties/DeveloperView.xaml.cs (1096)",
-      "src/Workbench.Editor/Properties/AdvancedTree.xaml.cs (1088)",
-      "src/Workbench.Data.Tests/PropertyInvariantChecker.cs (967)",
+      "src/Workbench.Editor/Properties/DeveloperView.xaml.cs (1093)",
+      "src/Workbench.Editor/Properties/AdvancedTree.xaml.cs (1085)",
+      "src/Workbench.Data.Tests/PropertyInvariantChecker.cs (1070)",
       "src/Workbench.Data/PropertyStore.cs (829)",
       "src/Workbench.Editor/Properties/PropertyGrid.cs (820)"
     ],
@@ -36,8 +36,8 @@
     },
     {
       "path": "src/Workbench.Data.Tests/CatalogPropertyColumns.cs",
-      "lines": 579,
-      "size": 28126,
+      "lines": 446,
+      "size": 20353,
       "owns": "Property type columns",
       "job": "",
       "concerns": 1,
@@ -45,8 +45,8 @@
     },
     {
       "path": "src/Workbench.Data.Tests/PropertyInvariantChecker.cs",
-      "lines": 967,
-      "size": 43765,
+      "lines": 1070,
+      "size": 46921,
       "owns": "Property invariants",
       "job": "",
       "concerns": 1,
@@ -144,8 +144,8 @@
     },
     {
       "path": "src/Workbench.Data/AppCatalog.Property.Crud.cs",
-      "lines": 655,
-      "size": 21522,
+      "lines": 363,
+      "size": 11497,
       "owns": "DefaultProperty",
       "job": "",
       "concerns": 1,
@@ -189,8 +189,8 @@
     },
     {
       "path": "src/Workbench.Data/AppCatalog.ToolBag.cs",
-      "lines": 407,
-      "size": 13121,
+      "lines": 197,
+      "size": 6417,
       "owns": "ToolBag",
       "job": "",
       "concerns": 1,
@@ -342,8 +342,8 @@
     },
     {
       "path": "src/Workbench.Data/GeometryStore.WriteInstance.Bag.cs",
-      "lines": 235,
-      "size": 7814,
+      "lines": 174,
+      "size": 5488,
       "owns": "Bag read, write, and order",
       "job": "",
       "concerns": 1,
@@ -2331,8 +2331,8 @@
     },
     {
       "path": "src/Workbench.Editor/Properties/AdvancedTree.xaml.cs",
-      "lines": 1088,
-      "size": 34403,
+      "lines": 1085,
+      "size": 34337,
       "owns": "Advanced tree",
       "job": "",
       "concerns": 1,
@@ -2340,8 +2340,8 @@
     },
     {
       "path": "src/Workbench.Editor/Properties/CellEdit.cs",
-      "lines": 78,
-      "size": 1674,
+      "lines": 55,
+      "size": 1165,
       "owns": "Cell edit",
       "job": "",
       "concerns": 1,
@@ -2367,8 +2367,8 @@
     },
     {
       "path": "src/Workbench.Editor/Properties/DeveloperView.xaml.cs",
-      "lines": 1096,
-      "size": 36271,
+      "lines": 1093,
+      "size": 36205,
       "owns": "Developer",
       "job": "Lists the eight property layers",
       "concerns": 1,
@@ -2511,8 +2511,8 @@
     },
     {
       "path": "src/Workbench.Editor/Properties/InputView.xaml.cs",
-      "lines": 366,
-      "size": 11081,
+      "lines": 363,
+      "size": 11015,
       "owns": "Input view",
       "job": "",
       "concerns": 1,

@@ -132,293 +132,10 @@ public partial class AppCatalog
         EnsureToolBag(connection);
     }
 
-    public IReadOnlyList<PropertyRecord> ReadDefaultProperties()
-    {
-        using var connection = Open();
-        return ReadStored(connection);
-    }
-
     public IReadOnlyList<PropertyRecord> ReadTypeProperties(string? type)
     {
         using var connection = Open();
         return QueryProperties(connection, GroupsForType(type));
-    }
-
-    public PropertyRecord? ReadDefaultProperty(string group, string label)
-    {
-        using var connection = Open();
-        var row = connection.QuerySingleOrDefault<PropertyStored>(
-            """
-            SELECT "Group",
-                   AdvancedGroup,
-                   Name,
-                   ValueType,
-                   Formula,
-                   Input,
-                   InputCondition,
-                   Units,
-                   OrderIndex,
-                   FormPlacement,
-                   Locked,
-                   InputUnits,
-                   OnForm,
-                   FormOrder,
-                   FormWidth,
-                   FormHeight,
-                   FormX,
-                   FormY,
-                   FormLabelGap,
-                   FormLeadingGap,
-                   Type,
-                   DecimalPlaces,
-                   Hidden
-            FROM DefaultProperty
-            WHERE "Group" = @Group AND Name = @Name
-            """,
-            new { Group = group ?? "", Name = label ?? "" });
-        return row is null ? null : MapProperty(row);
-    }
-
-    public int InsertDefaultProperty(PropertyRecord row)
-    {
-        if (row is null)
-            throw new ArgumentNullException(nameof(row));
-
-        using var connection = Open();
-        using var transaction = connection.BeginTransaction();
-        var written = InsertDefaultRow(connection, transaction, row);
-        if (written != 1)
-        {
-            transaction.Rollback();
-            return 0;
-        }
-
-        transaction.Commit();
-        return written;
-    }
-
-    public int DeleteDefaultProperty(string group, string label)
-    {
-        var stored = ReadDefaultProperty(group ?? "", label ?? "");
-        if (stored is null
-            || stored.Locked
-            || GeometryPrimitive.Is(stored.Name)
-            || GeometryPrimitive.Is(label))
-            return 0;
-
-        using var connection = Open();
-        return DeleteDefaultRow(connection, null, stored.Group, stored.Name);
-    }
-
-    public int WriteDefaultProperty(PropertyRecord row, string column, string? previous = null)
-    {
-        if (row is null)
-            throw new ArgumentNullException(nameof(row));
-
-        using var connection = Open();
-        switch (column)
-        {
-            case "Name":
-                var label = (row.Name ?? "").Trim();
-                var labelKey = previous ?? label;
-                if (label.Length == 0 || (row.Group ?? "").Length == 0 || labelKey.Length == 0)
-                    return 0;
-
-                return connection.Execute(
-                    """
-                    UPDATE DefaultProperty
-                    SET Name = @Name
-                    WHERE "Group" = @Group AND Name = @Key
-                    """,
-                    new
-                    {
-                        Name = label,
-                        Group = row.Group ?? "",
-                        Key = labelKey
-                    });
-            case "Group":
-                var group = row.Group ?? "";
-                var groupKey = previous ?? group;
-                if (!IsKnownGroup(group) || (row.Name ?? "").Length == 0 || groupKey.Length == 0)
-                    return 0;
-
-                return connection.Execute(
-                    """
-                    UPDATE DefaultProperty
-                    SET "Group" = @Group
-                    WHERE "Group" = @Key AND Name = @Name
-                    """,
-                    new
-                    {
-                        Group = group,
-                        Key = groupKey,
-                        Name = row.Name ?? ""
-                    });
-            case "InputUnits":
-                return connection.Execute(
-                    """
-                    UPDATE DefaultProperty
-                    SET InputUnits = @InputUnits, Units = @Units
-                    WHERE "Group" = @Group AND Name = @Name
-                    """,
-                    new
-                    {
-                        InputUnits = row.InputUnits ?? "",
-                        Units = row.Units ?? "",
-                        Group = row.Group ?? "",
-                        Name = row.Name ?? ""
-                    });
-            case "ValueType":
-                return connection.Execute(
-                    """
-                    UPDATE DefaultProperty
-                    SET ValueType = @ValueType
-                    WHERE "Group"=@Group AND Name=@Name
-                    """,
-                    row);
-            case "Formula":
-                return connection.Execute(
-                    """
-                    UPDATE DefaultProperty
-                    SET Formula = @Formula
-                    WHERE "Group"=@Group AND Name=@Name
-                    """,
-                    row);
-            case "Input":
-                return connection.Execute(
-                    """
-                    UPDATE DefaultProperty
-                    SET Input = @Input
-                    WHERE "Group"=@Group AND Name=@Name
-                    """,
-                    row);
-            case "Units":
-                return connection.Execute(
-                    """
-                    UPDATE DefaultProperty
-                    SET Units = @Units
-                    WHERE "Group"=@Group AND Name=@Name
-                    """,
-                    row);
-            case "OrderIndex":
-                return SetDefaultOrder(connection, null, row);
-            case "Locked":
-                return connection.Execute(
-                    """
-                    UPDATE DefaultProperty
-                    SET Locked = @Locked
-                    WHERE "Group"=@Group AND Name=@Name
-                    """,
-                    new
-                    {
-                        row.Group,
-                        row.Name,
-                        Locked = row.Locked ? 1 : 0
-                    });
-            case "AdvancedGroup":
-                return connection.Execute(
-                    """
-                    UPDATE DefaultProperty
-                    SET AdvancedGroup = @AdvancedGroup
-                    WHERE "Group"=@Group AND Name=@Name
-                    """,
-                    row);
-            case "Type":
-                if (!AcceptsType(row.Type) || (row.Group ?? "").Length == 0 || (row.Name ?? "").Length == 0)
-                    return 0;
-
-                return connection.Execute(
-                    """
-                    UPDATE DefaultProperty
-                    SET Type = @Type
-                    WHERE "Group"=@Group AND Name=@Name
-                    """,
-                    new
-                    {
-                        Type = row.Type ?? "",
-                        Group = row.Group ?? "",
-                        Name = row.Name ?? ""
-                    });
-            case "DecimalPlaces":
-                if ((row.Group ?? "").Length == 0 || (row.Name ?? "").Length == 0)
-                    return 0;
-
-                return connection.Execute(
-                    """
-                    UPDATE DefaultProperty
-                    SET DecimalPlaces = @DecimalPlaces
-                    WHERE "Group"=@Group AND Name=@Name
-                    """,
-                    new
-                    {
-                        row.DecimalPlaces,
-                        Group = row.Group ?? "",
-                        Name = row.Name ?? ""
-                    });
-            case "Hidden":
-                if ((row.Group ?? "").Length == 0 || (row.Name ?? "").Length == 0)
-                    return 0;
-
-                return connection.Execute(
-                    """
-                    UPDATE DefaultProperty
-                    SET Hidden = @Hidden
-                    WHERE "Group"=@Group AND Name=@Name
-                    """,
-                    new
-                    {
-                        row.Hidden,
-                        Group = row.Group ?? "",
-                        Name = row.Name ?? ""
-                    });
-            default:
-                return 0;
-        }
-    }
-
-    public int WriteDefaultOrder(IReadOnlyList<PropertyRecord> rows)
-    {
-        if (rows is null || rows.Count == 0)
-            return 0;
-
-        using var connection = Open();
-        using var transaction = connection.BeginTransaction();
-        var written = 0;
-        foreach (var row in rows)
-        {
-            if (row is null || string.IsNullOrEmpty(row.Group) || string.IsNullOrEmpty(row.Name))
-            {
-                transaction.Rollback();
-                return 0;
-            }
-
-            var count = SetDefaultOrder(connection, transaction, row);
-            if (count == 0)
-            {
-                transaction.Rollback();
-                return 0;
-            }
-
-            written += count;
-        }
-
-        transaction.Commit();
-        return written;
-    }
-
-    private static int SetDefaultOrder(
-        SqliteConnection connection,
-        SqliteTransaction? transaction,
-        PropertyRecord row)
-    {
-        return connection.Execute(
-            """
-            UPDATE DefaultProperty
-            SET OrderIndex = @OrderIndex
-            WHERE "Group"=@Group AND Name=@Name
-            """,
-            row,
-            transaction);
     }
 
     private static int InsertDefaultRow(
@@ -510,19 +227,13 @@ public partial class AppCatalog
         return string.Equals(type, TypeText, StringComparison.Ordinal) ? TypeText : TypeNumber;
     }
 
-    private static List<PropertyRecord> ReadStored(SqliteConnection connection)
-    {
-        return QueryProperties(connection, null);
-    }
-
     private static List<PropertyRecord> QueryProperties(
         SqliteConnection connection,
-        IReadOnlyList<string>? groups)
+        IReadOnlyList<string> groups)
     {
-        if (groups is not null && groups.Count == 0)
+        if (groups.Count == 0)
             return new List<PropertyRecord>();
 
-        var filter = groups is null ? "" : """ WHERE "Group" IN @Groups""";
         var sql = """
             SELECT "Group",
                    AdvancedGroup,
@@ -548,8 +259,7 @@ public partial class AppCatalog
                    DecimalPlaces,
                    Hidden
             FROM DefaultProperty
-            """ + filter + """
-            
+            WHERE "Group" IN @Groups
             ORDER BY CASE "Group"
                 WHEN '_Item' THEN 0
                 WHEN '_Takeoff Item' THEN 1
@@ -564,9 +274,7 @@ public partial class AppCatalog
                 OrderIndex,
                 Name
             """;
-        var rows = groups is null
-            ? connection.Query<PropertyStored>(sql)
-            : connection.Query<PropertyStored>(sql, new { Groups = groups });
+        var rows = connection.Query<PropertyStored>(sql, new { Groups = groups });
         var records = new List<PropertyRecord>();
         foreach (var row in rows)
             records.Add(MapProperty(row));

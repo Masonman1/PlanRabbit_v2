@@ -10,15 +10,9 @@ internal sealed class CellEdit
 
     internal string Origin { get; private set; } = "";
 
-    internal string InstanceId { get; private set; } = "";
-
-    internal string ToolId { get; private set; } = "";
-
     internal string Group { get; private set; } = "";
 
     internal string KeyName { get; private set; } = "";
-
-    internal Bag Target { get; private set; }
 
     internal bool Open { get; private set; }
 
@@ -27,20 +21,14 @@ internal sealed class CellEdit
         string column,
         string origin,
         string keyName,
-        string instanceId,
-        string toolId,
-        string group,
-        Bag target)
+        string group)
     {
         Row = row;
         Column = column ?? "";
         Typed = null;
         Origin = origin ?? "";
         KeyName = keyName ?? "";
-        InstanceId = instanceId ?? "";
-        ToolId = toolId ?? "";
         Group = group ?? "";
-        Target = target;
         Open = true;
     }
 
@@ -61,18 +49,7 @@ internal sealed class CellEdit
         Typed = null;
         Origin = "";
         KeyName = "";
-        InstanceId = "";
-        ToolId = "";
         Group = "";
-        Target = Bag.None;
         Open = false;
-    }
-
-    internal enum Bag
-    {
-        None,
-        Instance,
-        DefaultProperty,
-        ToolBag
     }
 }

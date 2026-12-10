@@ -94,10 +94,7 @@ public partial class DeveloperView : UserControl
             column,
             ValueOf(row, column),
             row.Name ?? "",
-            "",
-            "",
-            row.Group ?? "",
-            CellEdit.Bag.None);
+            row.Group ?? "");
         if (column == "Formula" && ColorField.Matches(row.Type))
             PickFormula(e);
     }

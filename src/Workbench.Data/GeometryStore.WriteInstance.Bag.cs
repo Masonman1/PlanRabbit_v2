@@ -49,67 +49,6 @@ public partial class GeometryStore
         return records;
     }
 
-    public void SaveInstanceRows(string instanceId, IReadOnlyList<PropertyDraft> rows)
-    {
-        if (string.IsNullOrEmpty(instanceId))
-            throw new InvalidOperationException("Job is not open.");
-
-        if (rows is null)
-            throw new ArgumentNullException(nameof(rows));
-
-        using var connection = Open();
-        RequireSchema(connection);
-        using var transaction = connection.BeginTransaction();
-        foreach (var draft in rows)
-        {
-            if (draft?.Row is null)
-            {
-                transaction.Rollback();
-                throw new InvalidOperationException("The value was not saved.");
-            }
-
-            var origin = string.IsNullOrEmpty(draft.Origin) ? (draft.Row.Name ?? "") : draft.Origin;
-            var label = (draft.Row.Name ?? "").Trim();
-            if (origin.Length == 0 || label.Length == 0 || GeometryPrimitive.Is(origin))
-                continue;
-
-            var count = connection.Execute(
-                """
-                UPDATE GeometryBag
-                SET Name = @Name,
-                    Formula = @Formula,
-                    InputUnits = @InputUnits,
-                    Units = @Units,
-                    Locked = @Locked,
-                    Input = @Input,
-                    AdvancedGroup = @AdvancedGroup,
-                    OrderIndex = @OrderIndex
-                WHERE InstanceId = @InstanceId AND Name = @Origin
-                """,
-                new
-                {
-                    Name = label,
-                    Formula = draft.Row.Formula ?? "",
-                    InputUnits = draft.Row.InputUnits ?? "",
-                    Units = draft.Row.Units ?? "",
-                    Locked = draft.Row.Locked ? 1 : 0,
-                    Input = draft.Row.Input,
-                    AdvancedGroup = draft.Row.AdvancedGroup ?? "",
-                    OrderIndex = draft.Row.OrderIndex,
-                    InstanceId = instanceId,
-                    Origin = origin
-                },
-                transaction);
-            if (count != 1)
-            {
-                transaction.Rollback();
-                throw new InvalidOperationException("The value was not saved.");
-            }
-        }
-
-        transaction.Commit();
-    }
-
     public PropertyRecord? ReadInstanceProperty(string instanceId, string label)
     {
         if (string.IsNullOrEmpty(instanceId) || string.IsNullOrEmpty(label))

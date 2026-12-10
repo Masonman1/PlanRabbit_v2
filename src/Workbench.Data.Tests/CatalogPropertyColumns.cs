@@ -79,161 +79,6 @@ public static class CatalogPropertyColumns
     }
 
     [Fact]
-    public static void WriteDefaultPropertySetsTypeOnThatRowOnly()
-    {
-        var root = Path.Combine(Path.GetTempPath(), "planrabbit-property-write-" + Guid.NewGuid().ToString("N"));
-        Directory.CreateDirectory(root);
-        var catalogPath = Path.Combine(root, "catalog.sqlite");
-        try
-        {
-            CreateOldCatalog(catalogPath);
-            using (var opened = new AppCatalog(catalogPath).Open())
-            {
-                AssertDefinition(opened, "DefaultProperty", "Qty", AppCatalog.TypeNumber, "Number");
-                AssertDefinition(opened, "ToolBag", "Qty", AppCatalog.TypeNumber, "Number");
-            }
-
-            var catalog = new AppCatalog(catalogPath);
-            var qty = Require(catalogPath, ToolTemplate.LinearDefaultId, "_Item", "Qty");
-            qty.Type = AppCatalog.TypeCheckBox;
-            qty.DecimalPlaces = 2;
-            qty.Hidden = 1;
-            Assert.Equal(1, catalog.WriteDefaultProperty(qty, "Type"));
-            Assert.Equal(1, catalog.WriteDefaultProperty(qty, "DecimalPlaces"));
-            Assert.Equal(1, catalog.WriteDefaultProperty(qty, "Hidden"));
-
-            var rejected = Require(catalogPath, ToolTemplate.LinearDefaultId, "_Item", "Qty");
-            rejected.Type = "bool";
-            Assert.Equal(0, catalog.WriteDefaultProperty(rejected, "Type"));
-
-            using (var saved = new AppCatalog(catalogPath).Open())
-            {
-                AssertStored(saved, "DefaultProperty", "Qty", AppCatalog.TypeCheckBox, 2, 1, "", 0);
-                AssertDefinition(saved, "DefaultProperty", "Name", AppCatalog.TypeText, "Text");
-                AssertStored(saved, "ToolBag", "Qty", AppCatalog.TypeNumber, 0, 0, "", 0);
-            }
-        }
-        finally
-        {
-            SqliteConnection.ClearAllPools();
-            if (Directory.Exists(root))
-                Directory.Delete(root, true);
-        }
-    }
-
-    [Fact]
-    public static void InsertDefaultPropertyWritesThatRowOnly()
-    {
-        var root = Path.Combine(Path.GetTempPath(), "planrabbit-property-insert-" + Guid.NewGuid().ToString("N"));
-        Directory.CreateDirectory(root);
-        var catalogPath = Path.Combine(root, "catalog.sqlite");
-        try
-        {
-            CreateOldCatalog(catalogPath);
-            var catalog = new AppCatalog(catalogPath);
-            Assert.Equal(1, catalog.InsertDefaultProperty(Added("_Item", "Added", AppCatalog.TypeText, "ea", 2, 1, true)));
-            Assert.Equal(1, catalog.InsertDefaultProperty(Added("_Linear", "Added", AppCatalog.TypeCheckBox, "", 0, 0, false)));
-            using var saved = catalog.Open();
-            Assert.Equal(AppCatalog.TypeText, Text(saved, "SELECT Type FROM DefaultProperty WHERE \"Group\" = '_Item' AND Name = $label", "Added"));
-            Assert.Equal(2L, Integer(saved, "SELECT DecimalPlaces FROM DefaultProperty WHERE \"Group\" = '_Item' AND Name = $label", "Added"));
-            Assert.Equal(1L, Integer(saved, "SELECT Hidden FROM DefaultProperty WHERE \"Group\" = '_Item' AND Name = $label", "Added"));
-            Assert.Equal("ea", Text(saved, "SELECT Units FROM DefaultProperty WHERE \"Group\" = '_Item' AND Name = $label", "Added"));
-            Assert.Equal(1L, Integer(saved, "SELECT Locked FROM DefaultProperty WHERE \"Group\" = '_Item' AND Name = $label", "Added"));
-            Assert.Equal(AppCatalog.TypeText, Text(saved, "SELECT ValueType FROM DefaultProperty WHERE \"Group\" = '_Item' AND Name = $label", "Added"));
-            Assert.Equal("added-formula", Text(saved, "SELECT Formula FROM DefaultProperty WHERE \"Group\" = '_Item' AND Name = $label", "Added"));
-            Assert.Equal(AppCatalog.TypeCheckBox, Text(saved, "SELECT Type FROM DefaultProperty WHERE \"Group\" = '_Linear' AND Name = $label", "Added"));
-            Assert.Equal(AppCatalog.TypeNumber, Text(saved, "SELECT ValueType FROM DefaultProperty WHERE \"Group\" = '_Linear' AND Name = $label", "Added"));
-            AssertDefinition(saved, "DefaultProperty", "Name", AppCatalog.TypeText, "Text");
-            Assert.Equal("keep-name", Text(saved, "SELECT Formula FROM DefaultProperty WHERE Name = $label", "Name"));
-            AssertStored(saved, "ToolBag", "Qty", AppCatalog.TypeNumber, 0, 0, "", 0);
-            Assert.Equal("custom-qty", Text(saved, "SELECT Formula FROM ToolBag WHERE ToolId = $custom AND Name = $label", "Qty"));
-        }
-        finally
-        {
-            SqliteConnection.ClearAllPools();
-            if (Directory.Exists(root))
-                Directory.Delete(root, true);
-        }
-    }
-
-    [Fact]
-    public static void InsertDefaultPropertyRefuses()
-    {
-        var root = Path.Combine(Path.GetTempPath(), "planrabbit-property-insert-refuse-" + Guid.NewGuid().ToString("N"));
-        Directory.CreateDirectory(root);
-        var catalogPath = Path.Combine(root, "catalog.sqlite");
-        try
-        {
-            CreateOldCatalog(catalogPath);
-            var catalog = new AppCatalog(catalogPath);
-            var empty = Added("_Item", "   ", AppCatalog.TypeText, "", 0, 0, false);
-            var unknown = Added("Nope", "Added", AppCatalog.TypeText, "", 0, 0, false);
-            var duplicate = Added("_Item", "Name", AppCatalog.TypeText, "", 0, 0, false);
-            var primitive = Added("_Takeoff Item", GeometryPrimitive.LinearTotal, AppCatalog.TypeNumber, "", 0, 0, false);
-            Assert.Equal(0, catalog.InsertDefaultProperty(empty));
-            Assert.Equal(0, catalog.InsertDefaultProperty(unknown));
-            Assert.Equal(0, catalog.InsertDefaultProperty(duplicate));
-            Assert.Equal(0, catalog.InsertDefaultProperty(primitive));
-            using var saved = catalog.Open();
-            Assert.Equal(2L, Integer(saved, "SELECT COUNT(*) FROM DefaultProperty"));
-            AssertDefinition(saved, "DefaultProperty", "Name", AppCatalog.TypeText, "Text");
-            AssertDefinition(saved, "DefaultProperty", "Qty", AppCatalog.TypeNumber, "Number");
-        }
-        finally
-        {
-            SqliteConnection.ClearAllPools();
-            if (Directory.Exists(root))
-                Directory.Delete(root, true);
-        }
-    }
-
-    [Fact]
-    public static void DeleteDefaultPropertyRemovesOneUnlockedRow()
-    {
-        var root = Path.Combine(Path.GetTempPath(), "planrabbit-property-delete-" + Guid.NewGuid().ToString("N"));
-        Directory.CreateDirectory(root);
-        var catalogPath = Path.Combine(root, "catalog.sqlite");
-        try
-        {
-            CreateOldCatalog(catalogPath);
-            var catalog = new AppCatalog(catalogPath);
-            using (var opened = catalog.Open())
-            {
-                using var command = opened.CreateCommand();
-                command.CommandText =
-                    """
-                    INSERT INTO DefaultProperty (
-                        "Group", Name, ValueType, Unit, Formula, Input,
-                        InputCondition, Units, OrderIndex, FormPlacement, Locked, AdvancedGroup, InputUnits)
-                    VALUES ('_Takeoff Item', '!LinearTotal', 'Number', '', '', 0, '', '', 0, '', 0, 'Takeoff Data', '')
-                    """;
-                command.ExecuteNonQuery();
-            }
-
-            Assert.Equal(1, catalog.DeleteDefaultProperty("_Item", "Qty"));
-            Assert.Null(catalog.ReadDefaultProperty("_Item", "Qty"));
-            Assert.NotNull(catalog.ReadDefaultProperty("_Item", "Name"));
-            var name = Require(catalogPath, ToolTemplate.LinearDefaultId, "_Item", "Name");
-            name.Locked = true;
-            Assert.Equal(1, catalog.WriteDefaultProperty(name, "Locked"));
-            Assert.Equal(0, catalog.DeleteDefaultProperty("_Item", "Name"));
-            Assert.NotNull(catalog.ReadDefaultProperty("_Item", "Name"));
-            Assert.Equal(0, catalog.DeleteDefaultProperty("_Takeoff Item", GeometryPrimitive.LinearTotal));
-            Assert.NotNull(catalog.ReadDefaultProperty("_Takeoff Item", GeometryPrimitive.LinearTotal));
-            Assert.Equal(0, catalog.DeleteDefaultProperty("_Item", "Missing"));
-            using var saved = catalog.Open();
-            AssertStored(saved, "ToolBag", "Qty", AppCatalog.TypeNumber, 0, 0, "", 0);
-            Assert.Equal("custom-qty", Text(saved, "SELECT Formula FROM ToolBag WHERE ToolId = $custom AND Name = $label", "Qty"));
-        }
-        finally
-        {
-            SqliteConnection.ClearAllPools();
-            if (Directory.Exists(root))
-                Directory.Delete(root, true);
-        }
-    }
-
-    [Fact]
     public static void SaveToolCustomInsertsAndDeletesThatToolOnly()
     {
         var root = Path.Combine(Path.GetTempPath(), "planrabbit-property-save-custom-" + Guid.NewGuid().ToString("N"));
@@ -282,7 +127,18 @@ public static class CatalogPropertyColumns
         {
             CreateOldCatalog(catalogPath);
             var catalog = new AppCatalog(catalogPath);
-            Assert.Equal(1, catalog.InsertDefaultProperty(Added("_Job", "Outside", AppCatalog.TypeText, "", 0, 0, false)));
+            using (var opened = catalog.Open())
+            {
+                using var command = opened.CreateCommand();
+                command.CommandText =
+                    """
+                    INSERT INTO DefaultProperty (
+                        "Group", Name, ValueType, Unit, Formula, Input,
+                        InputCondition, Units, OrderIndex, FormPlacement, Locked, AdvancedGroup, InputUnits)
+                    VALUES ('_Job', 'Outside', 'Text', '', 'added-formula', 0, '', '', 0, '', 0, '', '')
+                    """;
+                Assert.Equal(1, command.ExecuteNonQuery());
+            }
             var drafts = DraftsOf(catalogPath, ToolTemplate.LinearDefaultId);
             drafts.RemoveAll(draft => string.Equals(draft.Origin, "Qty", StringComparison.Ordinal));
             drafts.Add(new PropertyDraft
@@ -296,7 +152,18 @@ public static class CatalogPropertyColumns
             AssertStored(saved, "DefaultProperty", "Added", AppCatalog.TypeText, 3, 1, "ea", 1);
             Assert.Equal(0L, Integer(saved, "SELECT COUNT(*) FROM DefaultProperty WHERE Name = 'Qty'"));
             Assert.Equal("keep-name", Text(saved, "SELECT Formula FROM DefaultProperty WHERE Name = $label", "Name"));
-            Assert.NotNull(catalog.ReadDefaultProperty("_Job", "Outside"));
+            PropertyRecord? outside = null;
+            foreach (var row in catalog.ReadTypeProperties("Job"))
+            {
+                if (string.Equals(row.Group, "_Job", StringComparison.Ordinal)
+                    && string.Equals(row.Name, "Outside", StringComparison.Ordinal))
+                {
+                    outside = row;
+                    break;
+                }
+            }
+
+            Assert.NotNull(outside);
             Assert.Equal("bag-qty", Text(saved, "SELECT Formula FROM ToolBag WHERE ToolId = $id AND Name = $label", "Qty"));
             Assert.Equal("custom-qty", Text(saved, "SELECT Formula FROM ToolBag WHERE ToolId = $custom AND Name = $label", "Qty"));
         }
@@ -442,7 +309,7 @@ public static class CatalogPropertyColumns
     private static PropertyRecord Require(string catalogPath, string toolId, string group, string label)
     {
         var rows = toolId == ToolTemplate.LinearDefaultId
-            ? new AppCatalog(catalogPath).ReadDefaultProperties()
+            ? new AppCatalog(catalogPath).ReadTypeProperties(ToolTemplate.LinearKind)
             : new AppCatalog(catalogPath).ReadToolBag(toolId);
         foreach (var row in rows)
         {
