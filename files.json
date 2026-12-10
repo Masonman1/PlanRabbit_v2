@@ -1,8 +1,8 @@
 {
   "summary": {
-    "generated": "2026-12-10T01:56:34Z",
+    "generated": "2026-12-10T02:15:05Z",
     "totalFiles": 349,
-    "totalLines": 47684,
+    "totalLines": 47702,
     "concernsOver1": [],
     "largeFiles": [
       "src/Workbench.Data.Tests/PropertyInvariantChecker.cs (967)",
@@ -3141,8 +3141,8 @@
     },
     {
       "path": "src/Workbench.RasterBaseline/Program.cs",
-      "lines": 268,
-      "size": 9691,
+      "lines": 266,
+      "size": 9629,
       "owns": "Baseline run",
       "job": "",
       "concerns": 1,
@@ -3150,8 +3150,8 @@
     },
     {
       "path": "src/Workbench.RasterBaseline/SequentialPack.cs",
-      "lines": 102,
-      "size": 3069,
+      "lines": 121,
+      "size": 4273,
       "owns": "Sequential palette pack",
       "job": "",
       "concerns": 1,
@@ -3159,8 +3159,8 @@
     },
     {
       "path": "src/Workbench.RasterBaseline/Workbench.RasterBaseline.csproj",
-      "lines": 14,
-      "size": 340,
+      "lines": 15,
+      "size": 413,
       "owns": "Baseline console exe",
       "job": "",
       "concerns": 1,

@@ -31,7 +31,6 @@ static class Program
 
         Log(logPath, logGate, "baseline start " + MemoryText() + " pages=" + pageCount.ToString(CultureInfo.InvariantCulture) + " output=" + outputDirectory);
 
-        var colorMap = SequentialPack.ColorMap();
         var degree = Environment.ProcessorCount - 1;
         if (degree < 1)
             degree = 1;
@@ -45,7 +44,7 @@ static class Program
             tasks[worker] = Task.Run(() =>
             {
                 ready.SignalAndWait();
-                return RunWorker(workerIndex, degree, pageCount, colorMap, outputDirectory, logPath, logGate);
+                return RunWorker(workerIndex, degree, pageCount, outputDirectory, logPath, logGate);
             });
         }
 
@@ -115,7 +114,6 @@ static class Program
         int worker,
         int degree,
         int pageCount,
-        ushort[] colorMap,
         string outputDirectory,
         string logPath,
         object logGate)
@@ -148,9 +146,9 @@ static class Program
 
             var tiffPath = Path.Combine(outputDirectory, "page-" + page.ToString("000", CultureInfo.InvariantCulture) + ".tif");
             var writeStarted = Stopwatch.GetTimestamp();
-            PaletteTiff.Write(tiffPath, bitmap.Width, bitmap.Height, packed, colorMap);
+            PaletteTiff.Write(tiffPath, bitmap.Width, bitmap.Height, packed.Strip, packed.ColorMap);
             var writeMs = ElapsedMilliseconds(writeStarted);
-            PaletteTiff.Check(tiffPath, bitmap.Width, bitmap.Height, packed.Length);
+            PaletteTiff.Check(tiffPath, bitmap.Width, bitmap.Height, packed.Strip.Length);
             var pageWorkMs = ElapsedMilliseconds(workStarted);
 
             totals.RasterMs += rasterMs;
@@ -171,7 +169,7 @@ static class Program
                 + " page-work-ms="
                 + pageWorkMs.ToString(CultureInfo.InvariantCulture)
                 + " bytes="
-                + packed.Length.ToString(CultureInfo.InvariantCulture)
+                + packed.Strip.Length.ToString(CultureInfo.InvariantCulture)
                 + " width="
                 + bitmap.Width.ToString(CultureInfo.InvariantCulture)
                 + " height="
