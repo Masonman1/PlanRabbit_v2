@@ -24,7 +24,7 @@ public partial class SheetView
 
     private void ApplyRecordPointer(Point view)
     {
-        if (_gesture is not null)
+        if (_gestureDepth > 0)
         {
             var page = ToPage(view);
             GeometryRecordMove(page.X, page.Y, view.X, view.Y);

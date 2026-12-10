@@ -35,6 +35,8 @@ public partial class SheetView
 
     private Window? _modeKeyWindow;
 
+    private int _gestureDepth;
+
     private GestureSource _gestureSource;
 
     private Point _gestureView;
@@ -89,7 +91,8 @@ public partial class SheetView
     private GeometryOutcome Dispatch(GeometryGestureKind kind, GeometryFacts facts)
     {
         var outcome = GeometryDecision.Decide(new GeometryGesture(kind), facts);
-        _gesture = Carry(facts);
+        StoreFacts(facts.Draft, facts.Selection, facts.Pointer);
+        _gestureDepth++;
         try
         {
             if (_droppedFinishPoint is GeometryPoint dropped)
@@ -99,10 +102,7 @@ public partial class SheetView
         }
         finally
         {
-            var carry = _gesture;
-            _gesture = null;
-            if (carry is not null)
-                StoreFacts(carry.DraftFact(), carry.Selection, carry.Pointer);
+            _gestureDepth--;
         }
 
         InvalidateOverlay();
