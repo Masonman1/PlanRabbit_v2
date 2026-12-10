@@ -1,13 +1,13 @@
 {
   "summary": {
-    "generated": "2026-12-10T19:28:05Z",
+    "generated": "2026-12-10T19:53:00Z",
     "totalFiles": 355,
-    "totalLines": 47864,
+    "totalLines": 48186,
     "concernsOver1": [],
     "largeFiles": [
+      "src/Workbench.Editor/Properties/AdvancedTree.xaml.cs (1121)",
       "src/Workbench.Data.Tests/PropertyInvariantChecker.cs (967)",
       "src/Workbench.Editor/Properties/DeveloperView.xaml.cs (870)",
-      "src/Workbench.Editor/Properties/AdvancedTree.xaml.cs (843)",
       "src/Workbench.Editor/Properties/PropertyGrid.cs (820)",
       "src/Workbench.Editor/Properties/FormFields.Chrome.cs (790)"
     ],
@@ -2331,8 +2331,8 @@
     },
     {
       "path": "src/Workbench.Editor/Properties/AdvancedTree.xaml.cs",
-      "lines": 843,
-      "size": 26746,
+      "lines": 1121,
+      "size": 35731,
       "owns": "Advanced tree",
       "job": "",
       "concerns": 1,
@@ -2484,8 +2484,8 @@
     },
     {
       "path": "src/Workbench.Editor/Properties/FormView.xaml.cs",
-      "lines": 456,
-      "size": 13045,
+      "lines": 471,
+      "size": 13435,
       "owns": "Form view",
       "job": "",
       "concerns": 1,
@@ -2529,8 +2529,8 @@
     },
     {
       "path": "src/Workbench.Editor/Properties/PropertiesDialog.xaml.cs",
-      "lines": 696,
-      "size": 20739,
+      "lines": 725,
+      "size": 21551,
       "owns": "Properties dialog",
       "job": "",
       "concerns": 1,

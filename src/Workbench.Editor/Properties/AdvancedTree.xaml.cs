@@ -17,6 +17,10 @@ namespace Workbench.Editor;
 
 public partial class AdvancedTree : UserControl
 {
+    private readonly Dictionary<string, Draft> _draft = new(StringComparer.Ordinal);
+
+    private readonly HashSet<string> _unheld = new(StringComparer.Ordinal);
+
     private GeometryPrimitive.Target _target = GeometryPrimitive.Target.Empty;
 
     private string _folder = "";
@@ -24,6 +28,10 @@ public partial class AdvancedTree : UserControl
     private PropertySurface _surface = PropertySurface.Instance;
 
     private IReadOnlyList<string> _groups = Array.Empty<string>();
+
+    private Func<string, PropertyValue, bool>? _note;
+
+    private bool _loaded;
 
     public AdvancedTree()
     {
@@ -41,27 +49,158 @@ public partial class AdvancedTree : UserControl
         AdvancedGrid.SelectionController?.CurrentCellManager?.EndEdit(true);
     }
 
+    internal readonly struct AdvancedKey
+    {
+        internal AdvancedKey(string key, PropertyTarget target)
+        {
+            Key = key ?? "";
+            Target = target ?? throw new ArgumentNullException(nameof(target));
+        }
+
+        internal string Key { get; }
+
+        internal PropertyTarget Target { get; }
+    }
+
     internal void Show(
+        IReadOnlyList<AdvancedKey> keys,
         ObservableCollection<AdvancedRow> rows,
         GeometryPrimitive.Target target,
         string? jobFolder,
         PropertySurface surface,
         IReadOnlyList<string> groups,
-        bool customLock)
+        bool customLock,
+        Func<string, PropertyValue, bool>? note)
     {
         if (surface == PropertySurface.Instance)
             DropColumn("OnForm");
 
+        _note = note;
         _surface = surface;
         _groups = groups ?? Array.Empty<string>();
         _target = target;
         _folder = jobFolder ?? "";
         AdvancedGrid.CustomLock = customLock;
+        if (!_loaded)
+        {
+            Load(keys, rows);
+            _loaded = true;
+        }
+
         AdvancedGrid.ItemsSource = rows;
         ApplyGroupOrder();
         AdvancedGrid.Compute(target, _folder, rows);
         ShowRows();
         RefreshCommands();
+    }
+
+    internal void WriteInstance()
+    {
+        if (_unheld.Count == 0)
+            return;
+
+        var store = new PropertyStore();
+        foreach (var key in _unheld)
+        {
+            if (HeldBack(key) || !_draft.TryGetValue(key, out var draft))
+                continue;
+
+            if (draft.Target.Level != PropertyLevel.Instance)
+                continue;
+
+            if (store.WriteInstance(draft.Target, key, draft.Value) != 1)
+                throw new InvalidOperationException("The value was not saved.");
+        }
+    }
+
+    private void Load(IReadOnlyList<AdvancedKey>? keys, ObservableCollection<AdvancedRow> rows)
+    {
+        if (keys is null)
+            return;
+
+        var store = new PropertyStore();
+        foreach (var call in keys)
+        {
+            if (call.Key.Length == 0)
+                continue;
+
+            var row = Find(rows, call.Key);
+            if (row is null)
+                continue;
+
+            try
+            {
+                var stored = store.Read(call.Target, call.Key);
+                if (stored is null)
+                    continue;
+
+                Apply(row, call.Target, stored);
+                _draft[call.Key] = new Draft(call.Target, FromRow(stored, row));
+            }
+            catch (Exception error) when (Fault(error))
+            {
+            }
+        }
+    }
+
+    private static void Apply(AdvancedRow row, PropertyTarget target, PropertyValue stored)
+    {
+        var keepFormula = !string.Equals(row.Formula ?? "", stored.Formula ?? "", StringComparison.Ordinal);
+        var keepLayout = target.Level == PropertyLevel.Instance || LayoutDiffers(row, stored);
+        if (!keepFormula)
+            row.Formula = stored.Formula ?? "";
+
+        row.KeepUnits(stored.InputUnits, stored.Units);
+        row.Lock = stored.Locked ? "True" : "False";
+        row.Lightbulb = stored.Input.ToString(CultureInfo.InvariantCulture);
+        row.AdvancedGroup = stored.AdvancedGroup ?? "";
+        row.OrderIndex = stored.OrderIndex;
+        row.Type = stored.Type ?? "";
+        row.DecimalPlaces = stored.DecimalPlaces;
+        row.Hidden = stored.Hidden;
+        if ((stored.ValueType ?? "").Length > 0)
+            row.ValueType = stored.ValueType ?? "";
+
+        if (keepLayout)
+            return;
+
+        row.OnForm = stored.OnForm != 0;
+        row.FormOrder = stored.FormOrder;
+        row.FormWidth = stored.FormWidth ?? "";
+        row.FormHeight = stored.FormHeight ?? "";
+        row.FormX = stored.FormX ?? "";
+        row.FormY = stored.FormY ?? "";
+        row.FormLabelGap = stored.FormLabelGap ?? "";
+        row.FormLeadingGap = stored.FormLeadingGap ?? "";
+    }
+
+    private void NoteRow(AdvancedRow row)
+    {
+        var key = KeyOf(row);
+        if (key.Length == 0 || HeldBack(key) || !_draft.TryGetValue(key, out var draft))
+            return;
+
+        draft.Value = FromRow(draft.Value, row);
+        if (draft.Target.Level != PropertyLevel.Instance)
+            return;
+
+        if (_note is null || !_note(key, draft.Value))
+            _unheld.Add(key);
+    }
+
+    private void NoteScale(System.Collections.IEnumerable? rows)
+    {
+        if (rows is null)
+            return;
+
+        foreach (var entry in rows)
+        {
+            if (entry is not AdvancedRow row || !PropertyColumns.IsScale(row.Name))
+                continue;
+
+            NoteRow(row);
+            return;
+        }
     }
 
     private void NewPropertyClick(object sender, RoutedEventArgs e)
@@ -103,6 +242,7 @@ public partial class AdvancedTree : UserControl
             OrderIndex = rows.Count
         });
         PropertyColumns.WriteScaleFormula(rows, edited.Units);
+        NoteScale(rows);
         AdvancedGrid.Compute(_target, _folder, rows);
         RefreshCommands();
     }
@@ -144,6 +284,8 @@ public partial class AdvancedTree : UserControl
         row.Lock = edited.Locked ? "True" : "False";
         row.AdvancedGroup = edited.AdvancedGroup ?? "";
         PropertyColumns.WriteScaleFormula(AdvancedGrid.ItemsSource as System.Collections.IEnumerable, edited.Units);
+        NoteRow(row);
+        NoteScale(AdvancedGrid.ItemsSource as System.Collections.IEnumerable);
         var items = AdvancedGrid.ItemsSource as IEnumerable<AdvancedRow>;
         AdvancedGrid.Compute(_target, _folder, items is null ? Array.Empty<AdvancedRow>() : items.ToList());
         PaintLock();
@@ -163,8 +305,15 @@ public partial class AdvancedTree : UserControl
         if (AdvancedGrid.ItemsSource is not ObservableCollection<AdvancedRow> rows)
             return;
 
+        var key = KeyOf(row);
         if (!rows.Remove(row))
             return;
+
+        if (key.Length > 0)
+        {
+            _draft.Remove(key);
+            _unheld.Remove(key);
+        }
 
         AdvancedGrid.Compute(_target, _folder, rows);
         RefreshCommands();
@@ -398,6 +547,12 @@ public partial class AdvancedTree : UserControl
             return;
         }
 
+        if (Refused(row, column))
+        {
+            Restore(row, column, origin, rowIndex, "The value was not saved.");
+            return;
+        }
+
         if (column is "InputUnits" or "OutputUnits")
         {
             if (!PropertyColumns.TryEditUnit(column, text, out var edit))
@@ -414,6 +569,7 @@ public partial class AdvancedTree : UserControl
 
             AdvancedGrid.Compute(_target, _folder);
             AdvancedGrid.UpdateDataRow(rowIndex);
+            NoteRow(row);
             return;
         }
 
@@ -426,6 +582,7 @@ public partial class AdvancedTree : UserControl
         Assign(row, column, filled);
         AdvancedGrid.Compute(_target, _folder);
         AdvancedGrid.UpdateDataRow(rowIndex);
+        NoteRow(row);
         if (column == "Lock")
             PaintLock();
         }
@@ -439,6 +596,10 @@ public partial class AdvancedTree : UserControl
     {
         if (AdvancedGrid.ItemsSource is not ObservableCollection<AdvancedRow> rows)
             return false;
+
+        var prior = new Dictionary<AdvancedRow, int>();
+        foreach (var row in rows)
+            prior[row] = row.OrderIndex;
 
         var next = new List<AdvancedRow>();
         var index = 0;
@@ -468,6 +629,12 @@ public partial class AdvancedTree : UserControl
         }
 
         AdvancedGrid.Compute(_target, _folder, rows);
+        foreach (var row in rows)
+        {
+            if (!prior.TryGetValue(row, out var orderIndex) || orderIndex != row.OrderIndex)
+                NoteRow(row);
+        }
+
         return true;
     }
 
@@ -630,6 +797,104 @@ public partial class AdvancedTree : UserControl
             view.Refresh();
     }
 
+    private static AdvancedRow? Find(ObservableCollection<AdvancedRow> rows, string key)
+    {
+        foreach (var row in rows)
+        {
+            if (string.Equals(KeyOf(row), key, StringComparison.Ordinal))
+                return row;
+        }
+
+        return null;
+    }
+
+    private static string KeyOf(AdvancedRow row)
+    {
+        var origin = row.OriginName ?? "";
+        if (origin.Length > 0)
+            return origin;
+
+        return row.Name ?? "";
+    }
+
+    private static PropertyValue FromRow(PropertyValue value, AdvancedRow row)
+    {
+        var locked = string.Equals(row.Lock, "True", StringComparison.OrdinalIgnoreCase);
+        int.TryParse(row.Lightbulb, NumberStyles.Integer, CultureInfo.InvariantCulture, out var input);
+        return new PropertyValue
+        {
+            Name = value.Name,
+            Formula = row.Formula ?? "",
+            InputUnits = row.StoredInputUnits,
+            Units = row.StoredOutputUnits,
+            ValueType = value.ValueType,
+            Input = input,
+            Locked = locked,
+            AdvancedGroup = row.AdvancedGroup ?? "",
+            OrderIndex = row.OrderIndex,
+            Type = row.Type ?? "",
+            DecimalPlaces = row.DecimalPlaces,
+            Hidden = row.Hidden,
+            OnForm = row.OnForm ? 1 : 0,
+            FormOrder = row.FormOrder,
+            FormWidth = row.FormWidth ?? "",
+            FormHeight = row.FormHeight ?? "",
+            FormX = row.FormX ?? "",
+            FormY = row.FormY ?? "",
+            FormLabelGap = row.FormLabelGap ?? "",
+            FormLeadingGap = row.FormLeadingGap ?? "",
+            InputCondition = value.InputCondition,
+            FormPlacement = value.FormPlacement,
+            Label = value.Label,
+            Unit = value.Unit
+        };
+    }
+
+    private static bool LayoutDiffers(AdvancedRow row, PropertyValue stored)
+    {
+        return row.OnForm != (stored.OnForm != 0)
+            || row.FormOrder != stored.FormOrder
+            || !string.Equals(row.FormWidth ?? "", stored.FormWidth ?? "", StringComparison.Ordinal)
+            || !string.Equals(row.FormHeight ?? "", stored.FormHeight ?? "", StringComparison.Ordinal)
+            || !string.Equals(row.FormX ?? "", stored.FormX ?? "", StringComparison.Ordinal)
+            || !string.Equals(row.FormY ?? "", stored.FormY ?? "", StringComparison.Ordinal)
+            || !string.Equals(row.FormLabelGap ?? "", stored.FormLabelGap ?? "", StringComparison.Ordinal)
+            || !string.Equals(row.FormLeadingGap ?? "", stored.FormLeadingGap ?? "", StringComparison.Ordinal);
+    }
+
+    private bool Refused(AdvancedRow row, string column)
+    {
+        if (!IsInstance(row))
+            return false;
+
+        if (column == "Name")
+            return true;
+
+        return HeldBack(KeyOf(row));
+    }
+
+    private bool IsInstance(AdvancedRow row)
+    {
+        var key = KeyOf(row);
+        return key.Length > 0
+            && _draft.TryGetValue(key, out var draft)
+            && draft.Target.Level == PropertyLevel.Instance;
+    }
+
+    private static bool HeldBack(string key)
+    {
+        return string.Equals(key, AppCatalog.ScaffoldTakeoff, StringComparison.Ordinal)
+            || GeometryPrimitive.Is(key);
+    }
+
+    private static bool Fault(Exception error)
+    {
+        return error is InvalidOperationException
+            or IOException
+            or ArgumentException
+            or DbException;
+    }
+
     private static bool GroupOrderFault(Exception error)
     {
         return error is InvalidOperationException
@@ -672,6 +937,19 @@ public partial class AdvancedTree : UserControl
 
             return value?.ToString() ?? "";
         }
+    }
+
+    private sealed class Draft
+    {
+        internal Draft(PropertyTarget target, PropertyValue value)
+        {
+            Target = target;
+            Value = value;
+        }
+
+        internal PropertyTarget Target { get; }
+
+        internal PropertyValue Value { get; set; }
     }
 
     internal sealed class AdvancedRow : IComputedRow, IPropertyFlag, IScaleRow, INotifyPropertyChanged

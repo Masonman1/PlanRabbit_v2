@@ -110,12 +110,14 @@ public partial class PropertiesDialog : Window
         _advanced.Visibility = Visibility.Visible;
         _builder.Visibility = Visibility.Collapsed;
         _advanced.Show(
+            AdvancedKeys(),
             Rows,
             Target,
             _folder,
             Surface(),
             AllowedGroups(),
-            new AppCatalog().CustomToolBag(_toolId));
+            new AppCatalog().CustomToolBag(_toolId),
+            _form.NoteInstance);
     }
 
     private void InputClick(object sender, RoutedEventArgs e)
@@ -186,32 +188,8 @@ public partial class PropertiesDialog : Window
     private IReadOnlyList<FormView.FormKey> FormKeys()
     {
         var keys = new List<FormView.FormKey>();
-        if (Rows.Count == 0)
+        if (Rows.Count == 0 || !TryContext(out var custom, out var groups))
             return keys;
-
-        var custom = false;
-        Dictionary<string, string>? groups = null;
-        if (_kind is FormBagKind.NewInstance or FormBagKind.ExistingInstance)
-        {
-            try
-            {
-                var catalog = new AppCatalog();
-                custom = catalog.CustomToolBag(_toolId);
-                groups = new Dictionary<string, string>(StringComparer.Ordinal);
-                foreach (var record in catalog.ReadToolProperties(_toolId))
-                {
-                    var name = record?.Name ?? "";
-                    if (name.Length == 0 || groups.ContainsKey(name))
-                        continue;
-
-                    groups[name] = record?.Group ?? "";
-                }
-            }
-            catch (Exception error) when (Fault(error))
-            {
-                return keys;
-            }
-        }
 
         foreach (var row in Rows)
         {
@@ -226,6 +204,56 @@ public partial class PropertiesDialog : Window
         }
 
         return keys;
+    }
+
+    private IReadOnlyList<AdvancedTree.AdvancedKey> AdvancedKeys()
+    {
+        var keys = new List<AdvancedTree.AdvancedKey>();
+        if (Rows.Count == 0 || !TryContext(out var custom, out var groups))
+            return keys;
+
+        foreach (var row in Rows)
+        {
+            var name = row.Name ?? "";
+            if (name.Length == 0)
+                continue;
+
+            if (!TryFormTargets(name, row.Group ?? "", custom, groups, out var value, out _))
+                continue;
+
+            keys.Add(new AdvancedTree.AdvancedKey(name, value));
+        }
+
+        return keys;
+    }
+
+    private bool TryContext(out bool custom, out Dictionary<string, string>? groups)
+    {
+        custom = false;
+        groups = null;
+        if (_kind is not (FormBagKind.NewInstance or FormBagKind.ExistingInstance))
+            return true;
+
+        try
+        {
+            var catalog = new AppCatalog();
+            custom = catalog.CustomToolBag(_toolId);
+            groups = new Dictionary<string, string>(StringComparer.Ordinal);
+            foreach (var record in catalog.ReadToolProperties(_toolId))
+            {
+                var name = record?.Name ?? "";
+                if (name.Length == 0 || groups.ContainsKey(name))
+                    continue;
+
+                groups[name] = record?.Group ?? "";
+            }
+
+            return true;
+        }
+        catch (Exception error) when (Fault(error))
+        {
+            return false;
+        }
     }
 
     private bool TryFormTargets(
@@ -418,6 +446,7 @@ public partial class PropertiesDialog : Window
                 throw new InvalidOperationException("Job is not open.");
 
             _form.WriteInstance();
+            _advanced.WriteInstance();
             return;
         }
 

@@ -89,6 +89,21 @@ public partial class FormView : UserControl
         }
     }
 
+    internal bool NoteInstance(string key, PropertyValue value)
+    {
+        if (string.IsNullOrEmpty(key) || value is null)
+            return false;
+
+        if (!_draft.TryGetValue(key, out var field))
+            return false;
+
+        if (field.Target.Level != PropertyLevel.Instance)
+            return false;
+
+        field.Value = value;
+        return true;
+    }
+
     private void Load(IReadOnlyList<FormKey> keys)
     {
         _draft.Clear();
