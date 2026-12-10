@@ -4,31 +4,12 @@ public partial class SheetView
 {
     private bool _circleClosed;
 
-    public bool GeometryRecordCircle(double x, double y)
-    {
-        BindRecordDraft();
-        if (_circleClosed || _arcPhase != ArcEndPhase)
-            return false;
-
-        if (_arcStartIndex < 0 || _arcStartIndex >= Draft.Points.Count)
-            return false;
-
-        if (!ArcEndHitsStart(x, y))
-            return false;
-
-        _arcPhase = 0;
-        _circleClosed = true;
-        Draft.RubberBandEnd = null;
-        Stop(_recordInstanceId);
-        return true;
-    }
-
     private bool ArcEndHitsStart(double x, double y)
     {
-        if (_arcStartIndex < 0 || _arcStartIndex >= Draft.Points.Count)
+        if (_arcStartIndex < 0 || _arcStartIndex >= DraftPoints.Count)
             return false;
 
-        var start = Draft.Points[_arcStartIndex];
+        var start = DraftPoints[_arcStartIndex];
         return ViewPixels(x, y, start.X, start.Y) <= VertexSnapViewPixels;
     }
 }

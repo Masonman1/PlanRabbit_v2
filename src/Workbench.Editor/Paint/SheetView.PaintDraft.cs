@@ -9,7 +9,7 @@ public partial class SheetView
 {
     public void PaintDraft(DrawingContext drawingContext)
     {
-        if (ArmedToolId != LinearToolId)
+        if (!LinearToolOn())
         {
             NotePaintedDraft();
             return;
@@ -32,7 +32,7 @@ public partial class SheetView
             }
         }
 
-        if (Draft.Points.Count == 0)
+        if (DraftPoints.Count == 0)
         {
             NotePaintedDraft();
             PaintCrossingMark(drawingContext);
@@ -48,9 +48,9 @@ public partial class SheetView
         markPen.Freeze();
         var size = VertexSquareViewPixels / scale;
         var half = size / 2;
-        for (var i = 0; i < Draft.Points.Count; i++)
+        for (var i = 0; i < DraftPoints.Count; i++)
         {
-            var point = Draft.Points[i];
+            var point = DraftPoints[i];
             var mark = new Rect(point.X - half, point.Y - half, size, size);
             drawingContext.DrawRectangle(Brushes.White, markPen, mark);
         }
@@ -66,7 +66,7 @@ public partial class SheetView
 
         var page = ToPage(Mouse.GetPosition(this));
         var snapped = CrossingMark(page.X, page.Y);
-        if (snapped is null && Draft.Points.Count == 0)
+        if (snapped is null && DraftPoints.Count == 0)
         {
             var winner = SnapWinner(page.X, page.Y);
             if (winner.X != page.X || winner.Y != page.Y)
@@ -119,10 +119,10 @@ public partial class SheetView
         }
 
         var section = new GeometrySection();
-        foreach (var point in Draft.Points)
+        foreach (var point in DraftPoints)
             section.Points.Add(point);
 
-        if (section.Points.Count == 0 || Draft.RubberBandEnd is not GeometryPoint rubber)
+        if (section.Points.Count == 0 || !TryRubber(out var rubber))
         {
             AddArcEdgeFlags(section);
             return section;
@@ -160,12 +160,12 @@ public partial class SheetView
     private bool TryOpenBox(out GeometrySection section)
     {
         section = new GeometrySection();
-        if (Draft.Points.Count < 1)
+        if (DraftPoints.Count < 1)
             return false;
 
         GeometryPoint opposite;
-        if (Draft.Points.Count >= 2)
-            opposite = Draft.Points[1];
+        if (DraftPoints.Count >= 2)
+            opposite = DraftPoints[1];
         else if (!IsMouseOver)
             return false;
         else
@@ -174,7 +174,7 @@ public partial class SheetView
             opposite = BoxCorner(page.X, page.Y);
         }
 
-        return WriteBox(section, Draft.Points[0], opposite);
+        return WriteBox(section, DraftPoints[0], opposite);
     }
 
     public double OpenDraftLength(GeometryInstance instance, string pageId)
@@ -182,11 +182,11 @@ public partial class SheetView
         if (instance is null || string.IsNullOrEmpty(instance.Id) || string.IsNullOrEmpty(pageId))
             return 0;
 
-        if (ArmedToolId != LinearToolId || Draft.Points.Count == 0)
+        if (!LinearToolOn() || DraftPoints.Count == 0)
             return 0;
 
-        if (!string.Equals(_recordInstanceId, instance.Id, StringComparison.Ordinal)
-            || !string.Equals(_recordPageId, pageId, StringComparison.Ordinal))
+        if (!string.Equals(RecordInstanceId, instance.Id, StringComparison.Ordinal)
+            || !string.Equals(CurrentDraft().PageId, pageId, StringComparison.Ordinal))
             return 0;
 
         return GeometryLength.Feet(DraftStroke(), SessionPageScale(pageId));

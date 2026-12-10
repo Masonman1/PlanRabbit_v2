@@ -5,8 +5,6 @@ namespace Workbench.Editor;
 
 public partial class SheetView
 {
-    private bool _sectionMoveHooked;
-
     private bool _sectionMoveActive;
 
     private bool _sectionMoveCaptured;
@@ -28,7 +26,7 @@ public partial class SheetView
 
         var moved = false;
         var seen = new HashSet<GeometrySection>();
-        foreach (var section in Selection.ToList())
+        foreach (var section in SelectedSections())
         {
             if (!seen.Add(section))
                 continue;
@@ -50,17 +48,6 @@ public partial class SheetView
         }
 
         return moved;
-    }
-
-    private void ArmSectionMove()
-    {
-        if (_sectionMoveHooked)
-            return;
-
-        _sectionMoveHooked = true;
-        PreviewMouseLeftButtonDown += OnSectionMoveDown;
-        PreviewMouseLeftButtonUp += OnSectionMoveUp;
-        LostMouseCapture += OnSectionMoveLost;
     }
 
     private void OnSectionMoveDown(object sender, MouseButtonEventArgs e)
@@ -110,7 +97,7 @@ public partial class SheetView
     {
         return TryNearestSection(x, y, out var nearest)
             && nearest is not null
-            && Selection.Contains(nearest);
+            && SelectionOwns(nearest);
     }
 
     private static GeometrySection CopyMoveSection(GeometrySection section)

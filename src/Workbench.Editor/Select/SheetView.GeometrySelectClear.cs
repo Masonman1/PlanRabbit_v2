@@ -1,3 +1,5 @@
+using Workbench.Domain;
+
 namespace Workbench.Editor;
 
 public partial class SheetView
@@ -7,7 +9,7 @@ public partial class SheetView
         if (control || shift)
             return;
 
-        Selection.Clear();
+        SetSelection(GeometrySelectionFact.Empty);
         InvalidateOverlay();
     }
 }

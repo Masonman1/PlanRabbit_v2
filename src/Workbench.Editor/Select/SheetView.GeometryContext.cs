@@ -7,13 +7,8 @@ namespace Workbench.Editor;
 
 public partial class SheetView
 {
-    private bool _contextHooked;
-
     public bool GeometryBreak(double x, double y)
     {
-        if (ArmedToolId.Length > 0)
-            return false;
-
         if (!HitContextVertex(x, y, out var section, out var point) || section is null)
             return false;
 
@@ -40,8 +35,8 @@ public partial class SheetView
         }
 
         Sections = next;
-        if (!Selection.Contains(section))
-            Selection.Add(section);
+        if (!SelectionOwns(section))
+            SetSelection(SelectionPlus(section));
 
         InvalidateOverlay();
         if (Window.GetWindow(this) is MainWindow host)
@@ -49,21 +44,9 @@ public partial class SheetView
         return true;
     }
 
-    private void ArmVertexContext()
-    {
-        if (_contextHooked)
-            return;
-
-        _contextHooked = true;
-        PreviewMouseRightButtonUp += OnVertexContextUp;
-    }
-
     private void OnVertexContextUp(object sender, MouseButtonEventArgs e)
     {
         if (e.Handled || e.ChangedButton != MouseButton.Right)
-            return;
-
-        if (ArmedToolId.Length > 0)
             return;
 
         var page = ToPage(e.GetPosition(this));

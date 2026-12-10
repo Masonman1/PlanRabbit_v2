@@ -8,19 +8,13 @@ public partial class SheetView
 
     public const string BoxKind = "Box";
 
-    public string DraftKind { get; private set; } = "";
-
     public void SetDraftKind(string kind)
     {
-        DraftKind = kind ?? "";
-        Draft = new GeometryDraft();
-        BindRecordDraft();
-    }
-
-    public void ArmLinearDraft()
-    {
-        ArmedToolId = LinearToolId;
-        Draft = new GeometryDraft();
-        BindRecordDraft();
+        var current = CurrentDraft();
+        StoreFacts(
+            new GeometryDraftFact(false, Array.Empty<GeometryPoint>(), kind ?? "", current.InstanceId, current.PageId),
+            CurrentSelection(),
+            CurrentPointer());
+        ResetArcScratch();
     }
 }

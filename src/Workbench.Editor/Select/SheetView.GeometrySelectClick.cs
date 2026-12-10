@@ -13,8 +13,6 @@ public partial class SheetView
 
     private double _selectClickY;
 
-    public List<GeometrySection> Selection { get; } = new();
-
     private void OnSelectClick(object sender, MouseButtonEventArgs e)
     {
         if (e.ChangedButton != MouseButton.Left)
@@ -34,12 +32,6 @@ public partial class SheetView
         }
 
         var page = ToPage(view);
-        if (ArmedToolId.Length > 0)
-        {
-            _selectClickOpen = false;
-            return;
-        }
-
         if (TryNearestSection(page.X, page.Y, out _))
         {
             _selectClickOpen = false;
@@ -78,9 +70,6 @@ public partial class SheetView
 
     public void GeometrySelectClick(double x, double y)
     {
-        if (ArmedToolId.Length > 0)
-            return;
-
         var modifiers = Keyboard.Modifiers;
         var control = (modifiers & ModifierKeys.Control) != 0;
         var shift = (modifiers & ModifierKeys.Shift) != 0;
@@ -93,7 +82,6 @@ public partial class SheetView
         if (control || shift)
             return;
 
-        Selection.Clear();
-        Selection.Add(nearest);
+        SetSelection(SelectionOnly(nearest));
     }
 }

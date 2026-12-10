@@ -32,7 +32,7 @@ public partial class SheetView
 
     private void PaintLiveSection(DrawingContext drawingContext)
     {
-        if (!_vertexDragActive || _vertexDragSection is not GeometrySection section)
+        if (!VertexDragLive || _vertexDragSection is not GeometrySection section)
             return;
 
         var color = ReadSectionColor();
@@ -42,7 +42,7 @@ public partial class SheetView
 
     private void PaintMarchingAnts(DrawingContext drawingContext)
     {
-        if (Selection.Count == 0)
+        if (SelectionCount == 0)
             return;
 
         var scale = ViewScale();
@@ -55,7 +55,7 @@ public partial class SheetView
         var color = ReadSectionColor();
         foreach (var section in Sections)
         {
-            if (section.Points.Count < 2 || !Selection.Contains(section) || color.Hidden(section))
+            if (section.Points.Count < 2 || !SelectionOwns(section) || color.Hidden(section))
                 continue;
 
             DrawSection(drawingContext, section, ants);
@@ -69,7 +69,7 @@ public partial class SheetView
         plain = new Pen(Brushes.Black, width);
         plain.Freeze();
         band = null;
-        if (Selection.Count == 0)
+        if (SelectionCount == 0)
             return;
 
         var red = new SolidColorBrush(Color.FromRgb(0xFF, 0x00, 0x00));
@@ -90,7 +90,7 @@ public partial class SheetView
 
         var ink = color.Color(section);
         DrawSection(drawingContext, section, ink is null ? plain : InkPen(ink, plain.Thickness));
-        if (band is not null && Selection.Contains(section))
+        if (band is not null && SelectionOwns(section))
             DrawSection(drawingContext, section, band);
     }
 
@@ -158,7 +158,7 @@ public partial class SheetView
             };
             _march.Tick += (_, _) =>
             {
-                if (Selection.Count == 0)
+                if (SelectionCount == 0)
                 {
                     _march.Stop();
                     InvalidateOverlay();

@@ -1,19 +1,23 @@
+using Workbench.Domain;
+
 namespace Workbench.Editor;
 
 public partial class SheetView
 {
     // The first half of a double-click already stored this point.
-    private void DropDuplicateFinishPoint()
+    private bool DropDuplicate(List<GeometryPoint> points, out GeometryPoint dropped)
     {
-        if (Draft.Points.Count < 2 || DraftPointEndsArc(Draft.Points.Count - 1))
-            return;
+        dropped = default;
+        if (points.Count < 2 || DraftPointEndsArc(points.Count - 1))
+            return false;
 
-        var before = Draft.Points[Draft.Points.Count - 2];
-        var last = Draft.Points[Draft.Points.Count - 1];
+        var before = points[points.Count - 2];
+        var last = points[points.Count - 1];
         if (ViewPixels(before.X, before.Y, last.X, last.Y) > VertexDragSlop)
-            return;
+            return false;
 
-        Draft.Points.RemoveAt(Draft.Points.Count - 1);
-        UnplugRecordingPoint(last);
+        points.RemoveAt(points.Count - 1);
+        dropped = last;
+        return true;
     }
 }

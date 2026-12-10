@@ -81,7 +81,7 @@ public partial class SheetView
 {
     public bool GeometryCopy()
     {
-        if (CopyIsRecording() || Selection.Count == 0)
+        if (CopyIsRecording() || SelectionCount == 0)
             return false;
 
         var store = JobGeometryStore(_folder);
@@ -129,7 +129,7 @@ public partial class SheetView
             return;
 
         _pasteCtrlChord = true;
-        if (CopyIsRecording() || Selection.Count == 0)
+        if (CopyIsRecording() || SelectionCount == 0)
             return;
 
         if (!GeometryCopy())
@@ -140,10 +140,7 @@ public partial class SheetView
 
     private bool CopyIsRecording()
     {
-        if (!string.IsNullOrEmpty(ArmedToolId) || Draft.Points.Count > 0 || _arcPhase != 0 || _circleClosed)
-            return true;
-
-        return Window.GetWindow(this) is MainWindow window && !string.IsNullOrEmpty(window.ArmedToolId);
+        return LinearToolOn() || DraftPoints.Count > 0 || _arcPhase != 0 || _circleClosed;
     }
 
     private bool CopyStoredSelection(
@@ -153,7 +150,7 @@ public partial class SheetView
     {
         source = null;
         selected = new List<GeometrySection>();
-        foreach (var section in Selection)
+        foreach (var section in SelectedSections())
         {
             if (section.InstanceId.Length == 0)
                 return false;

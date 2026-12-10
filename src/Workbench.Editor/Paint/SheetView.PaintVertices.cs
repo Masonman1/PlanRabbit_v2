@@ -25,7 +25,7 @@ public partial class SheetView
             if (color.Hidden(section))
                 continue;
 
-            var selected = Selection.Contains(section);
+            var selected = SelectionOwns(section);
             var liveSection = DraggingSectionPoint(section);
             for (var i = 0; i < section.Points.Count; i++)
             {

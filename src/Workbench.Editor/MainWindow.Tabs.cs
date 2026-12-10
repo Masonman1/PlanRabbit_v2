@@ -297,8 +297,6 @@ public partial class MainWindow
 
     private void DisarmSheets()
     {
-        ArmedToolId = "";
-        ClearNextFinish(Sheet.RecordInstanceId);
         foreach (var tab in _sheetTabsOpen)
             DisarmSheet(tab.View);
 

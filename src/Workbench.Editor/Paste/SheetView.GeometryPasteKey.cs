@@ -30,7 +30,6 @@ public partial class SheetView
 
         OnPasteCornerDown(this, e);
         OnPasteCopyKey(this, e);
-        OnPasteCancelKey(this, e);
     }
 
     public void DispatchPasteKeyUp(KeyEventArgs e)

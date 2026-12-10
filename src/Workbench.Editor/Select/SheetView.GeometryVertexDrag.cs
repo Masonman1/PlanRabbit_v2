@@ -10,6 +10,8 @@ public partial class SheetView
 
     private const double VertexDragHit = 10;
 
+    private bool VertexDragLive => _vertexDragSection is not null;
+
     private bool _vertexDragCaptured;
 
     private GeometryPoint _vertexDragStart;
@@ -34,9 +36,6 @@ public partial class SheetView
 
     public bool GeometryVertexDrag(double startX, double startY, double endX, double endY)
     {
-        if (ArmedToolId.Length > 0)
-            return false;
-
         if (!Finite(startX, startY) || !Finite(endX, endY))
             return false;
 
@@ -86,7 +85,7 @@ public partial class SheetView
             return false;
         }
 
-        if (ArmedToolId.Length > 0 || (Keyboard.Modifiers & ModifierKeys.Alt) == ModifierKeys.Alt)
+        if ((Keyboard.Modifiers & ModifierKeys.Alt) == ModifierKeys.Alt)
             return false;
 
         var view = e.GetPosition(this);
@@ -117,7 +116,7 @@ public partial class SheetView
 
     private void OnVertexDragUp(object sender, MouseButtonEventArgs e)
     {
-        if (!_vertexDragActive || e.ChangedButton != MouseButton.Left)
+        if (!VertexDragLive || e.ChangedButton != MouseButton.Left)
             return;
 
         var start = _vertexDragStart;
@@ -135,7 +134,7 @@ public partial class SheetView
 
     private void OnVertexDragLost(object sender, MouseEventArgs e)
     {
-        if (!_vertexDragActive)
+        if (!VertexDragLive)
             return;
 
         EndVertexDrag();
@@ -145,7 +144,7 @@ public partial class SheetView
     public void CancelVertexDrag()
     {
         var captured = _vertexDragCaptured;
-        var active = _vertexDragActive;
+        var active = VertexDragLive;
         EndVertexDrag();
         if (captured && IsMouseCaptured)
             ReleaseMouseCapture();
@@ -163,12 +162,11 @@ public partial class SheetView
         _vertexDragCorner = -1;
         _liveDragReleased = false;
         _liveDragCorners = null;
-        LeaveVertexDrag();
     }
 
     private void OnVertexDragMove(object sender, MouseEventArgs e)
     {
-        if (!_vertexDragActive || _vertexDragSection is not GeometrySection section)
+        if (!VertexDragLive || _vertexDragSection is not GeometrySection section)
             return;
 
         if (!DraggingSectionPoint(section))
@@ -198,7 +196,7 @@ public partial class SheetView
 
     private bool DraggingSectionPoint(GeometrySection section)
     {
-        if (!_vertexDragActive || ArmedToolId.Length > 0 || !ReferenceEquals(section, _vertexDragSection))
+        if (!VertexDragLive || !ReferenceEquals(section, _vertexDragSection))
             return false;
 
         if (!_vertexDragHeld || section.PointIndex(_vertexDragPoint) < 0)
@@ -276,7 +274,7 @@ public partial class SheetView
 
     private bool HitSelectedVertex(double x, double y, out GeometrySection? section, out GeometryPoint point)
     {
-        if (!HitDragVertex(x, y, out section, out point) || section is null || !Selection.Contains(section))
+        if (!HitDragVertex(x, y, out section, out point) || section is null || !SelectionOwns(section))
         {
             section = null;
             point = default;

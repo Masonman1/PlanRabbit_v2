@@ -8,24 +8,16 @@ namespace Workbench.Editor;
 
 public partial class SheetView
 {
-    private string _recordInstanceId = "";
-
-    private string _recordPageId = "";
-
-    internal string RecordInstanceId => _recordInstanceId;
-
     public void Arm(string instanceId, string pageId)
     {
-        ArmLinearDraft();
-        if (_mode != SheetMode.VertexDrag && _mode != SheetMode.SelectWindow)
-            _mode = SheetMode.Armed;
-
-        _recordInstanceId = instanceId ?? "";
-        _recordPageId = pageId ?? "";
-        if (Window.GetWindow(this) is not MainWindow host)
-            return;
-
-        host.ArmedToolId = LinearToolId;
+        var current = CurrentDraft();
+        StoreFacts(
+            new GeometryDraftFact(false, Array.Empty<GeometryPoint>(), current.Kind, instanceId ?? "", pageId ?? ""),
+            CurrentSelection(),
+            CurrentPointer());
+        ResetArcScratch();
+        if (Window.GetWindow(this) is MainWindow host)
+            host.ArmedToolId = LinearToolId;
     }
 
     public bool StopCircle(string instanceId)
@@ -33,37 +25,35 @@ public partial class SheetView
         if (string.IsNullOrEmpty(instanceId))
             return false;
 
-        if (_mode != SheetMode.Armed && _mode != SheetMode.Recording)
+        if (ReadPhase() == GeometryPhase.Idle)
             return false;
 
-        return string.Equals(_recordInstanceId, instanceId, StringComparison.Ordinal);
+        return string.Equals(RecordInstanceId, instanceId, StringComparison.Ordinal);
     }
 
     public void Stop(string instanceId)
     {
-        NoteDraftMode();
-        if (_mode == SheetMode.Recording
-            && string.Equals(_recordInstanceId, instanceId, StringComparison.Ordinal)
-            && _recordInstanceId.Length > 0
-            && !CommitRecording(instanceId, _recordPageId))
-            return;
-
-        Draft.RubberBandEnd = null;
-        EnterIdle();
+        _stopInstanceId = instanceId ?? "";
+        _gestureSource = GestureSource.StopButton;
+        Dispatch(GeometryGestureKind.Stop, ReadFacts());
     }
 
     internal void ReleaseRecord(string instanceId)
     {
-        if (!string.Equals(_recordInstanceId, instanceId, StringComparison.Ordinal))
+        var draft = CurrentDraft();
+        if (!string.Equals(draft.InstanceId, instanceId, StringComparison.Ordinal))
             return;
 
-        _recordInstanceId = "";
-        _recordPageId = "";
+        StoreFacts(
+            draft with { InstanceId = "", PageId = "" },
+            CurrentSelection(),
+            CurrentPointer());
     }
 
-    private bool CommitRecording(string instanceId, string pageId)
+    private bool CommitDraftEffect()
     {
-        if (string.IsNullOrEmpty(instanceId) || Draft.Points.Count < 2)
+        var draft = CurrentDraft();
+        if (string.IsNullOrEmpty(draft.InstanceId) || draft.Points.Count < 2)
             return false;
 
         var store = JobGeometryStore(_folder);
@@ -73,7 +63,7 @@ public partial class SheetView
         GeometryInstance? instance = null;
         foreach (var row in store.LoadJob())
         {
-            if (!string.Equals(row.Id, instanceId, StringComparison.Ordinal))
+            if (!string.Equals(row.Id, draft.InstanceId, StringComparison.Ordinal))
                 continue;
 
             instance = row;
@@ -83,18 +73,18 @@ public partial class SheetView
         if (instance is null)
             return false;
 
-        var rate = string.IsNullOrEmpty(pageId) ? 0 : FeetPerPaperInch(pageId);
+        var rate = string.IsNullOrEmpty(draft.PageId) ? 0 : FeetPerPaperInch(draft.PageId);
         double? pageScale = rate == 0 ? null : rate;
         var section = new GeometrySection
         {
-            PageId = pageId,
+            PageId = draft.PageId,
             Closed = _circleClosed
         };
-        if (DraftKind == BoxKind && Draft.Points.Count == 2)
+        if (draft.Kind == BoxKind && draft.Points.Count == 2)
             AddBoxCorners(section);
         else
         {
-            foreach (var point in Draft.Points)
+            foreach (var point in draft.Points)
                 section.Points.Add(point);
 
             AddArcEdgeFlags(section);
@@ -113,39 +103,15 @@ public partial class SheetView
             return false;
         }
 
-        LoadStoredPage(pageId);
-
-        Draft.Points.Clear();
-        Draft.RubberBandEnd = null;
-        _arcPhase = 0;
-        _arcStartIndex = -1;
-        _arcEnds.Clear();
-        _circleClosed = false;
+        LoadStoredPage(draft.PageId);
+        ClearDraftPoints();
+        ClearRubber();
+        ResetArcScratch();
         _liveMove = false;
         InvalidateOverlay();
         if (Window.GetWindow(this) is MainWindow host)
             host.RefreshInstanceLists();
 
         return true;
-    }
-
-    private void EnterIdle()
-    {
-        _recordInstanceId = "";
-        _recordPageId = "";
-        ArmedToolId = "";
-        if (Window.GetWindow(this) is MainWindow host && ReferenceEquals(host.Sheet, this))
-        {
-            host.ArmedToolId = "";
-            host.ToolDisarm();
-        }
-
-        Draft = new GeometryDraft();
-        BindRecordDraft();
-        GeometrySelectClear(false, false);
-        if (_mode != SheetMode.VertexDrag && _mode != SheetMode.SelectWindow)
-            _mode = SheetMode.Idle;
-
-        InvalidateOverlay();
     }
 }

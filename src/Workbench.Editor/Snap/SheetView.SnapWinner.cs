@@ -125,15 +125,15 @@ public partial class SheetView
         out GeometryPoint meeting)
     {
         meeting = default;
-        if (Draft.Points.Count < 1)
+        if (DraftPoints.Count < 1)
         {
-            if (ArmedToolId != LinearToolId)
+            if (!LinearToolOn())
                 return false;
 
             return TryWinnerNearestEdge(x, y, candidates, out meeting);
         }
 
-        var origin = Draft.Points[^1];
+        var origin = DraftPoints[^1];
         var dx = x - origin.X;
         var dy = y - origin.Y;
         if (dx == 0 && dy == 0)
@@ -145,7 +145,7 @@ public partial class SheetView
         {
             if (candidate.Kind == SnapCandidateKind.Edge)
             {
-                if (Draft.RubberBandEnd is GeometryPoint band
+                if (TryRubber(out var band)
                     && candidate.Start == origin
                     && candidate.End == band)
                     continue;
@@ -227,15 +227,15 @@ public partial class SheetView
 
     private bool LiveRubberArc(SnapCandidate candidate)
     {
-        if (_arcPhase != ArcEndPhase || Draft.RubberBandEnd is not GeometryPoint band)
+        if (_arcPhase != ArcEndPhase || !TryRubber(out var band))
             return false;
 
-        var liveThrough = Draft.Points.Count - 1;
+        var liveThrough = DraftPoints.Count - 1;
         if (_arcStartIndex < 0 || _arcStartIndex >= liveThrough)
             return false;
 
-        var arcStart = Draft.Points[_arcStartIndex];
-        var through = Draft.Points[liveThrough];
+        var arcStart = DraftPoints[_arcStartIndex];
+        var through = DraftPoints[liveThrough];
         var arcEnd = ArcEndHitsStart(band.X, band.Y) ? arcStart : band;
         return candidate.Start == arcStart
             && candidate.Through == through
@@ -321,10 +321,10 @@ public partial class SheetView
         out GeometryPoint meeting)
     {
         meeting = default;
-        if (_circleClosed || _arcPhase != 0 || DraftKind == BoxKind || Draft.Points.Count < 1)
+        if (_circleClosed || _arcPhase != 0 || DraftKind == BoxKind || DraftPoints.Count < 1)
             return false;
 
-        var origin = Draft.Points[^1];
+        var origin = DraftPoints[^1];
         var aim = Ortho(x, y);
         var dx = aim.X - origin.X;
         var dy = aim.Y - origin.Y;
@@ -356,7 +356,7 @@ public partial class SheetView
         out GeometryPoint locked)
     {
         locked = default;
-        if (ArmedToolId != LinearToolId)
+        if (!LinearToolOn())
             return false;
 
         var scale = ViewScale();

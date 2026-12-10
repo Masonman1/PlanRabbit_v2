@@ -9,13 +9,8 @@ namespace Workbench.Editor;
 
 public partial class SheetView
 {
-    private bool _pointEditHooked;
-
     public bool GeometryPointEdit(double x, double y)
     {
-        if (ArmedToolId.Length > 0)
-            return false;
-
         if (!HitDragVertex(x, y, out var section, out var point) || section is null)
             return false;
 
@@ -43,34 +38,6 @@ public partial class SheetView
         if (Window.GetWindow(this) is MainWindow host)
             host.RefreshInstanceLists();
         return true;
-    }
-
-    private void ArmPointEdit()
-    {
-        if (_pointEditHooked)
-            return;
-
-        _pointEditHooked = true;
-        PreviewMouseLeftButtonDown += OnPointEditMouse;
-    }
-
-    private void OnPointEditMouse(object sender, MouseButtonEventArgs e)
-    {
-        if (e.Handled || e.ChangedButton != MouseButton.Left || e.ClickCount < 2)
-            return;
-
-        if (ArmedToolId.Length > 0)
-            return;
-
-        var view = e.GetPosition(this);
-        if (_calibrating || OnLegendOverlay(view))
-            return;
-
-        var page = ToPage(view);
-        if (!GeometryPointEdit(page.X, page.Y))
-            return;
-
-        e.Handled = true;
     }
 
     private bool HitEditVertex(double x, double y, out GeometrySection? section, out GeometryPoint point)
@@ -130,7 +97,7 @@ public partial class SheetView
         }
 
         Sections = next;
-        Selection.Remove(section);
+        SetSelection(SelectionMinus(section));
         return true;
     }
 

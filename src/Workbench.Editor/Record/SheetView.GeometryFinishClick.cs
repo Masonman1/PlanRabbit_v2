@@ -4,18 +4,9 @@ namespace Workbench.Editor;
 
 public partial class SheetView
 {
-    private bool FreehandFinishOpen()
-    {
-        BindRecordDraft();
-        if (_calibrating || _arcPhase != 0)
-            return false;
-
-        return ArmedToolId == LinearToolId && DraftKind != BoxKind;
-    }
-
     private void AddBoxCorners(GeometrySection section)
     {
-        WriteBox(section, Draft.Points[0], Draft.Points[1]);
+        WriteBox(section, DraftPoints[0], DraftPoints[1]);
     }
 
     private void AddArcEdgeFlags(GeometrySection section)

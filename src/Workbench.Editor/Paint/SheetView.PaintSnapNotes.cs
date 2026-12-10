@@ -36,7 +36,7 @@ public partial class SheetView
 
     private void NotePaintedDraft()
     {
-        if (ArmedToolId != LinearToolId || Draft.Points.Count == 0)
+        if (!LinearToolOn() || DraftPoints.Count == 0)
         {
             NoteArmedGuidelines();
             return;
@@ -44,10 +44,10 @@ public partial class SheetView
 
         NoteStroke(DraftStroke());
 
-        for (var i = 0; i < Draft.Points.Count; i++)
+        for (var i = 0; i < DraftPoints.Count; i++)
         {
             if (!DraftGuideThrough(i))
-                NoteSnapVertex(Draft.Points[i]);
+                NoteSnapVertex(DraftPoints[i]);
         }
 
         NoteArmedGuidelines();

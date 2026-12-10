@@ -13,7 +13,7 @@ public partial class SheetView
             return;
 
         var view = e.GetPosition(this);
-        if (_calibrating || OnLegendOverlay(view) || ArmedToolId.Length > 0)
+        if (_calibrating || OnLegendOverlay(view))
             return;
 
         var page = ToPage(view);
@@ -23,12 +23,9 @@ public partial class SheetView
 
     public void GeometrySelectShiftClick(double x, double y)
     {
-        if (ArmedToolId.Length > 0)
-            return;
-
         if (!TryNearestSection(x, y, out var nearest) || nearest is null)
             return;
 
-        Selection.Remove(nearest);
+        SetSelection(SelectionMinus(nearest));
     }
 }

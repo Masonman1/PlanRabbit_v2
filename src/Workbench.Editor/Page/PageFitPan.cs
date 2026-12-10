@@ -157,7 +157,7 @@ public partial class SheetView
         if (e.ChangedButton != MouseButton.Left
             || _shown is null
             || _framingBand
-            || ArmedToolId == LinearToolId
+            || LinearToolOn()
             || !PageFitPan.FitsOnDoubleClick(Session))
         {
             base.OnPreviewMouseDoubleClick(e);
@@ -176,7 +176,7 @@ public partial class SheetView
 
     private bool DoubleClickEditsGeometry(MouseButtonEventArgs e)
     {
-        if (ArmedToolId.Length > 0)
+        if (LinearToolOn())
             return false;
 
         var view = e.GetPosition(this);

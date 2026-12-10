@@ -53,7 +53,7 @@ public partial class SheetView
         PaintDraft(drawingContext);
         PaintToolGhost(drawingContext);
         PaintCrosshair(drawingContext);
-        DriveMarch(Selection.Count > 0);
+        DriveMarch(SelectionCount > 0);
     }
 
     private void QueueStoredPicture()
@@ -109,7 +109,7 @@ public partial class SheetView
         var text = new StringBuilder();
         text.Append(_lineWidth.ToString("R", CultureInfo.InvariantCulture));
         text.Append('\n');
-        if (_mode == SheetMode.VertexDrag && _vertexDragSection is GeometrySection owned)
+        if (VertexDragLive && _vertexDragSection is GeometrySection owned)
         {
             text.Append('d');
             text.Append(RuntimeHelpers.GetHashCode(owned));
@@ -121,7 +121,7 @@ public partial class SheetView
         {
             text.Append(RuntimeHelpers.GetHashCode(section));
             text.Append(section.Closed ? '1' : '0');
-            text.Append(Selection.Contains(section) ? 's' : 'u');
+            text.Append(SelectionOwns(section) ? 's' : 'u');
             text.Append(color.Hidden(section) ? 'h' : 'v');
             var ink = color.Color(section);
             text.Append(ink is null ? 0 : RuntimeHelpers.GetHashCode(ink));
@@ -145,7 +145,7 @@ public partial class SheetView
 
     private bool LiveOwns(GeometrySection section)
     {
-        return _mode == SheetMode.VertexDrag && ReferenceEquals(section, _vertexDragSection);
+        return VertexDragLive && ReferenceEquals(section, _vertexDragSection);
     }
 
     private void EnsureStoredGeometry()

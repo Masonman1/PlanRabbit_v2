@@ -40,7 +40,6 @@ public partial class MainWindow
         tab.View.GeometryRecordCancel();
         tab.View.ClearGuidelines();
         tab.View.EndCalibrate();
-        ClearNextFinish(Sheet.RecordInstanceId);
 
         if (tab.Frame is not null || tab.PageId.Length > 0)
             ReleaseSheetFrame(tab);

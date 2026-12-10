@@ -106,7 +106,7 @@ public partial class SheetView
             if (_measureCard is null || _measureText is null || _measureShift is null)
                 return;
 
-            if (!_measureOver || ArmedToolId != LinearToolId)
+            if (!_measureOver || !LinearToolOn())
             {
                 if (_measureCard.Visibility != Visibility.Collapsed)
                     _measureCard.Visibility = Visibility.Collapsed;
@@ -164,7 +164,7 @@ public partial class SheetView
 
     private string MeasureCardText()
     {
-        var count = Draft.Points.Count.ToString(CultureInfo.InvariantCulture);
+        var count = DraftPoints.Count.ToString(CultureInfo.InvariantCulture);
         var length = FormatFeetInches(MeasureFeet(_measureView));
         return MeasureTitle() + "\n" + count + "\n" + length;
     }
@@ -188,12 +188,12 @@ public partial class SheetView
 
     private bool MeasureArcOpen()
     {
-        return ReferenceEquals(_recordDraft, Draft) && _arcPhase != 0;
+        return _arcPhase != 0;
     }
 
     private bool MeasureArcEnded()
     {
-        return ReferenceEquals(_recordDraft, Draft) && _arcPhase == 0 && _arcEnds.Count > 0;
+        return _arcPhase == 0 && _arcEnds.Count > 0;
     }
 
     private static string FormatFeetInches(double feet)
@@ -220,14 +220,14 @@ public partial class SheetView
             return GeometryLength.Feet(DraftStroke(), MeasureRate());
 
         var section = new GeometrySection();
-        foreach (var point in Draft.Points)
+        foreach (var point in DraftPoints)
             section.Points.Add(point);
 
-        if (Draft.Points.Count >= 1)
+        if (DraftPoints.Count >= 1)
         {
             var page = ToPage(view);
             var end = MeasureEnd(page.X, page.Y);
-            var last = Draft.Points[^1];
+            var last = DraftPoints[^1];
             if (double.IsFinite(end.X)
                 && double.IsFinite(end.Y)
                 && (end.X != last.X || end.Y != last.Y))

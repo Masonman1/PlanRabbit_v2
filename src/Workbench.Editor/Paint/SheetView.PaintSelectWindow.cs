@@ -8,7 +8,7 @@ public partial class SheetView
 {
     private void PaintSelectWindow(DrawingContext drawingContext)
     {
-        if (!_selectWindowDown || ArmedToolId.Length > 0)
+        if (!_selectWindowDown)
             return;
 
         var page = ToPage(Mouse.GetPosition(this));

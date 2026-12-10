@@ -6,7 +6,7 @@ public partial class SheetView
 {
     private GeometryPoint? CrossingMark(double x, double y)
     {
-        if (Draft.RubberBandEnd is not GeometryPoint end)
+        if (!TryRubber(out var end))
             return null;
 
         if (end.X == x && end.Y == y)

@@ -101,7 +101,7 @@ public partial class SheetView
 
     private void RefreshDraggedSection()
     {
-        if (!_vertexDragActive || _vertexDragSection is not GeometrySection section)
+        if (!VertexDragLive || _vertexDragSection is not GeometrySection section)
         {
             _snapDragPrev.Clear();
             return;
@@ -147,7 +147,7 @@ public partial class SheetView
     private void RememberDraggedSection()
     {
         _snapDragPrev.Clear();
-        if (!_vertexDragActive || _vertexDragSection is not GeometrySection section)
+        if (!VertexDragLive || _vertexDragSection is not GeometrySection section)
             return;
 
         _snapCandidatesOpen = true;
@@ -308,7 +308,7 @@ public partial class SheetView
 
     private void UnplugRecordingPoint(GeometryPoint point)
     {
-        if (Draft.Points.Contains(point))
+        if (DraftHolds(point))
             return;
 
         _snapCandidates.RemoveAll(candidate =>

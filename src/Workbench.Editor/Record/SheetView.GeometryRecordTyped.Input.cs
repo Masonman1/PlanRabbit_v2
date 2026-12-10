@@ -12,7 +12,6 @@ public partial class SheetView
 
         _recordInputHooked = true;
         AttachArcInput();
-        AttachBoxInput();
         AttachTypedInput();
         AttachRecordMove();
     }

@@ -6,13 +6,8 @@ namespace Workbench.Editor;
 
 public partial class SheetView
 {
-    private bool _pointInsertHooked;
-
     public bool GeometryPointInsert(double x, double y)
     {
-        if (ArmedToolId.Length > 0)
-            return false;
-
         if (!HitInsertEdge(x, y, out var section, out var edgePoint, out var point) || section is null)
             return false;
 
@@ -33,34 +28,6 @@ public partial class SheetView
         if (Window.GetWindow(this) is MainWindow host)
             host.RefreshInstanceLists();
         return true;
-    }
-
-    private void ArmPointInsert()
-    {
-        if (_pointInsertHooked)
-            return;
-
-        _pointInsertHooked = true;
-        PreviewMouseLeftButtonDown += OnPointInsertMouse;
-    }
-
-    private void OnPointInsertMouse(object sender, MouseButtonEventArgs e)
-    {
-        if (e.Handled || e.ChangedButton != MouseButton.Left || e.ClickCount < 2)
-            return;
-
-        if (ArmedToolId.Length > 0)
-            return;
-
-        var view = e.GetPosition(this);
-        if (_calibrating || OnLegendOverlay(view))
-            return;
-
-        var page = ToPage(view);
-        if (!GeometryPointInsert(page.X, page.Y))
-            return;
-
-        e.Handled = true;
     }
 
     private bool HitInsertEdge(double x, double y, out GeometrySection? section, out GeometryPoint edgePoint, out GeometryPoint point)

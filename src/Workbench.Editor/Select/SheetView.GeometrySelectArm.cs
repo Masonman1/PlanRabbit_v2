@@ -17,11 +17,6 @@ public partial class SheetView
         if (sender is not SheetView view)
             return;
 
-        view.ArmSectionMove();
-        view.ArmPointEdit();
-        view.ArmPointInsert();
-        view.ArmVertexContext();
-        view.ArmEdgeContext();
         view.ArmDeleteKey();
     }
 }

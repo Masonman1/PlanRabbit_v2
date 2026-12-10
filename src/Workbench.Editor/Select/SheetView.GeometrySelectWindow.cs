@@ -10,6 +10,8 @@ public partial class SheetView
 
     private double _selectWindowY;
 
+    private bool _selectWindowDown;
+
     private void OnSelectWindowDown(object sender, MouseButtonEventArgs e)
     {
         _selectWindowDown = false;
@@ -17,7 +19,7 @@ public partial class SheetView
         if (e.Handled || e.ChangedButton != MouseButton.Left || e.ClickCount != 1)
             return;
 
-        if (Keyboard.Modifiers != ModifierKeys.None || ArmedToolId.Length > 0)
+        if (Keyboard.Modifiers != ModifierKeys.None)
             return;
 
         var view = e.GetPosition(this);
@@ -45,7 +47,7 @@ public partial class SheetView
         var page = ToPage(e.GetPosition(this));
         GeometrySelectWindowClear();
 
-        if (ArmedToolId.Length == 0 && ViewPixels(x, y, page.X, page.Y) > VertexDragSlop)
+        if (ViewPixels(x, y, page.X, page.Y) > VertexDragSlop)
             GeometrySelectWindow(x, y, page.X, page.Y);
     }
 
@@ -70,14 +72,11 @@ public partial class SheetView
 
     public void GeometrySelectWindow(double x1, double y1, double x2, double y2)
     {
-        if (ArmedToolId.Length > 0)
-            return;
-
         var window = RectFromCorners(x1, y1, x2, y2);
-
+        var chosen = SelectedSections();
         foreach (var section in Sections)
         {
-            if (Selection.Contains(section))
+            if (SelectionOwns(section))
                 continue;
 
             foreach (var point in section.Points)
@@ -85,9 +84,11 @@ public partial class SheetView
                 if (point.X < window.Left || point.X > window.Right || point.Y < window.Top || point.Y > window.Bottom)
                     continue;
 
-                Selection.Add(section);
+                chosen.Add(section);
                 break;
             }
         }
+
+        SetSelection(SelectionFactFrom(chosen));
     }
 }

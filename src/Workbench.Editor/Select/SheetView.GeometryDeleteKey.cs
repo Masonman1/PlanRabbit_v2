@@ -16,14 +16,14 @@ public partial class SheetView
 
     public bool GeometryDeleteKey()
     {
-        if (ArmedToolId.Length > 0 || Selection.Count == 0)
+        if (SelectionCount == 0)
             return false;
 
         var store = JobGeometryStore(_folder);
         if (store is null)
             return false;
 
-        var selected = Selection.ToList();
+        var selected = SelectedSections();
         foreach (var section in selected)
         {
             if (section.Id <= 0 || section.InstanceId.Length == 0)
@@ -53,7 +53,7 @@ public partial class SheetView
         }
 
         Sections = next;
-        Selection.RemoveAll(section => selected.Contains(section));
+        SetSelection(GeometrySelectionFact.Empty);
         InvalidateOverlay();
         if (Window.GetWindow(this) is MainWindow host)
             host.RefreshInstanceLists();
@@ -95,12 +95,15 @@ public partial class SheetView
         if (Keyboard.FocusedElement is TextBoxBase)
             return;
 
-        if (Window.GetWindow(this) is MainWindow host && !ReferenceEquals(host.Sheet, this))
+        if (!IsActiveSheet())
             return;
 
-        if (!GeometryDeleteKey())
+        var facts = ReadFacts();
+        if (facts.Tool.Armed || facts.Draft.Open || SelectionCount == 0)
             return;
 
+        _gestureSource = GestureSource.Delete;
+        Dispatch(GeometryGestureKind.Select, facts);
         e.Handled = true;
     }
 }

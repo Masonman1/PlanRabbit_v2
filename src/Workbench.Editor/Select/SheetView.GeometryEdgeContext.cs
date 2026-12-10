@@ -7,13 +7,8 @@ namespace Workbench.Editor;
 
 public partial class SheetView
 {
-    private bool _edgeContextHooked;
-
     public bool GeometryEdgeArc(double x, double y)
     {
-        if (ArmedToolId.Length > 0)
-            return false;
-
         if (!HitContextEdge(x, y, out var section, out var edgePoint, out var point) || section is null)
             return false;
 
@@ -36,21 +31,9 @@ public partial class SheetView
         return true;
     }
 
-    private void ArmEdgeContext()
-    {
-        if (_edgeContextHooked)
-            return;
-
-        _edgeContextHooked = true;
-        PreviewMouseRightButtonUp += OnEdgeContextUp;
-    }
-
     private void OnEdgeContextUp(object sender, MouseButtonEventArgs e)
     {
         if (e.Handled || e.ChangedButton != MouseButton.Right)
-            return;
-
-        if (ArmedToolId.Length > 0)
             return;
 
         var view = e.GetPosition(this);

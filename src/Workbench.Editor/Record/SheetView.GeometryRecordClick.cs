@@ -8,23 +8,16 @@ public partial class SheetView
 
     private const double VertexSnapViewPixels = 8;
 
-    public string ArmedToolId { get; set; } = "";
-
-    public GeometryDraft Draft { get; private set; } = new();
-
     public void GeometryRecordClick(double x, double y)
     {
-        if (ArmedToolId != LinearToolId)
-            return;
-
         var snapped = SnapWinner(x, y);
-        Draft.Append(snapped);
+        AppendDraftPoint(snapped);
         if (Guidelines.Count > 0)
             ClearGuidelines();
 
         PlugRecordingPoint(snapped);
-        if (Draft.Points.Count >= 2)
-            PlugRecordingEdge(Draft.Points[Draft.Points.Count - 2], snapped);
+        if (DraftPoints.Count >= 2)
+            PlugRecordingEdge(DraftPoints[DraftPoints.Count - 2], snapped);
     }
 
     private void NoteSnapVertex(

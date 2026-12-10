@@ -12,7 +12,7 @@ public partial class SheetView
         if (_paste is { Armed: true })
             return;
 
-        if (ArmedToolId.Length > 0 && (ArmedToolId != LinearToolId || Draft.Points.Count > 0))
+        if (ReadPhase() != GeometryPhase.Idle && DraftPoints.Count > 0)
             return;
 
         if (!IsMouseOver)

@@ -1,5 +1,6 @@
 using System.Windows;
 using System.Windows.Input;
+using Workbench.Domain;
 
 namespace Workbench.Editor;
 
@@ -10,15 +11,14 @@ public partial class SheetView
     // Distance is feet on the page scale. Angle is degrees from +X in page space.
     public bool GeometryRecordTyped(string instanceId, string pageId, double distance, double angleDegrees)
     {
-        BindRecordDraft();
-        if (_circleClosed || ArmedToolId != LinearToolId || Draft.Points.Count < 1)
+        if (_circleClosed || DraftPoints.Count < 1)
             return false;
 
         if (string.IsNullOrEmpty(instanceId) || string.IsNullOrEmpty(pageId))
             return false;
 
-        if (!string.Equals(instanceId, _recordInstanceId, StringComparison.Ordinal)
-            || !string.Equals(pageId, _recordPageId, StringComparison.Ordinal))
+        if (!string.Equals(instanceId, RecordInstanceId, StringComparison.Ordinal)
+            || !string.Equals(pageId, CurrentDraft().PageId, StringComparison.Ordinal))
             return false;
 
         if (!double.IsFinite(distance) || !double.IsFinite(angleDegrees))
@@ -32,24 +32,13 @@ public partial class SheetView
         if (!double.IsFinite(pixels))
             return false;
 
-        var last = Draft.Points[^1];
+        var last = DraftPoints[^1];
         var radians = angleDegrees * Math.PI / 180d;
-        Draft.Append(SnapWinner(
+        AppendDraftPoint(SnapWinner(
             last.X + (pixels * Math.Cos(radians)),
             last.Y + (pixels * Math.Sin(radians))));
         InvalidateOverlay();
         return true;
-    }
-
-    public void OpenAddLine()
-    {
-        if (ArmedToolId != LinearToolId)
-            return;
-
-        if (!AddLineDialog.TryShow(Window.GetWindow(this), out var distance, out var angle))
-            return;
-
-        GeometryRecordTyped(_recordInstanceId, _recordPageId, distance, angle);
     }
 
     private void AttachTypedInput()
@@ -74,16 +63,16 @@ public partial class SheetView
 
     private void OnTypedKey(object sender, KeyEventArgs e)
     {
-        if (e.Handled || e.IsRepeat || Keyboard.Modifiers != ModifierKeys.None)
+        if (e.Handled || !IsActiveSheet() || e.IsRepeat || Keyboard.Modifiers != ModifierKeys.None)
             return;
 
         if (e.Key != Key.Left && e.Key != Key.Up && e.Key != Key.Right && e.Key != Key.Down)
             return;
 
-        if (ArmedToolId != LinearToolId)
+        if (!LinearToolOn())
             return;
 
-        e.Handled = true;
-        OpenAddLine();
+        if (OpenAddLine() == GeometryOutcome.ExtendDraft)
+            e.Handled = true;
     }
 }

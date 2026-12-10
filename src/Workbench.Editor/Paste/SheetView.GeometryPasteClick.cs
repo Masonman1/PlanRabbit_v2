@@ -5,26 +5,6 @@ namespace Workbench.Editor;
 
 public partial class SheetView
 {
-    private static readonly int PasteClickHook = HookPasteClick();
-
-    private static int HookPasteClick()
-    {
-        EventManager.RegisterClassHandler(
-            typeof(SheetView),
-            UIElement.PreviewMouseLeftButtonDownEvent,
-            new MouseButtonEventHandler(OnPasteClick));
-        return 0;
-    }
-
-    private static void OnPasteClick(object sender, MouseButtonEventArgs e)
-    {
-        if (sender is not SheetView sheet)
-            return;
-
-        _ = PasteClickHook;
-        sheet.GeometryPasteClick(e, sheet._pastePageId);
-    }
-
     private void GeometryPasteClick(MouseButtonEventArgs e, string pageId)
     {
         if (e.Handled || e.ChangedButton != MouseButton.Left || e.ClickCount != 1)
