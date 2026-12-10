@@ -48,21 +48,15 @@ public static partial class Ingest
         var height = frame.Height;
         var packedRows = new byte[height][];
         var packedCounts = new int[height];
-        var cap = Environment.ProcessorCount - 1;
-        if (cap < 1)
-            cap = 1;
 
         var packStarted = Stopwatch.GetTimestamp();
-        Parallel.For(
-            0,
-            height,
-            new ParallelOptions { MaxDegreeOfParallelism = cap },
-            y =>
-            {
-                var packed = RemapAndPackRow(frame, quantized, nearWhite, background, y);
-                packedRows[y] = packed.Bytes;
-                packedCounts[y] = packed.Count;
-            });
+        for (var y = 0; y < height; y++)
+        {
+            var packed = RemapAndPackRow(frame, quantized, nearWhite, background, y);
+            packedRows[y] = packed.Bytes;
+            packedCounts[y] = packed.Count;
+        }
+
         LogIngestTiming("pack-rows", IngestPageTime(packStarted, pageIndex), log);
 
         var ioStarted = Stopwatch.GetTimestamp();

@@ -1,4 +1,4 @@
-Last completed: Ingest must keep live workers equal to the parallel cap (currently 12) while pages remain queued. Find and remove the reason the pool stops at ~5 workers. Parallel cap stays 12. UseTiling stays false.
+Last completed: Remove nested parallelism from the raster child. Replace the Parallel.For that packs rows in the palette TIFF path with a sequential for loop so each Workbench.Raster.exe packs on a single thread. The parent pool owns concurrency. No other change.
 Next allowed: Wait for the next approved plan.
-Files: .ai/HANDOFF.md, .ai/STATUS.md, files.json, src/Workbench.Data/Ingest.WriteParallel.cs
+Files: .ai/HANDOFF.md, .ai/STATUS.md, files.json, src/Workbench.Data/Ingest.TiffEncode.cs
 Deviation: none
