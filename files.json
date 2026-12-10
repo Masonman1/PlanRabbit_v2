@@ -1,8 +1,8 @@
 {
   "summary": {
-    "generated": "2026-12-10T17:31:46Z",
-    "totalFiles": 353,
-    "totalLines": 47003,
+    "generated": "2026-12-10T19:01:48Z",
+    "totalFiles": 354,
+    "totalLines": 47592,
     "concernsOver1": [],
     "largeFiles": [
       "src/Workbench.Data.Tests/PropertyInvariantChecker.cs (967)",
@@ -12,7 +12,7 @@
       "src/Workbench.Editor/Properties/FormFields.Chrome.cs (790)"
     ],
     "partialGroups": {
-      "": 144,
+      "": 145,
       "AppCatalog": 16,
       "GeometryStore": 12,
       "Ingest": 14,
@@ -723,6 +723,15 @@
       "lines": 38,
       "size": 1223,
       "owns": "Property name column",
+      "job": "",
+      "concerns": 1,
+      "partial": ""
+    },
+    {
+      "path": "src/Workbench.Data/PropertyStore.cs",
+      "lines": 589,
+      "size": 18817,
+      "owns": "Property store",
       "job": "",
       "concerns": 1,
       "partial": ""

@@ -212,9 +212,11 @@ Future. No code creates, reads, or writes this table. Live values. A template ch
 
 The app catalog sqlite is catalog.sqlite under %LocalAppData%\PlanRabbit. It is not the job sqlite. Catalog, tool, and instance property methods receive their target as a parameter. PropertyKey, Definition, Preference, Store, ToolTemplate, ProjectTemplate, and ProjectTemplatePrice have no CREATE in code. Open checks their columns. When ToolTemplate exists and FormGridWidth or FormGridHeight is missing, Open adds that column. Existing rows receive empty text. Any other missing column on those tables fails. ToolTemplate does not require Name or SourceId. The app does not read them and does not write them. No ALTER drops them. A table that still has them is an old catalog and is not converted.
 
+PropertyStore is the only place that decides bag or table. Definition is DefaultProperty and PropertyKey. Template is ToolBag. Instance is GeometryBag. Callers pass a target and a key. No caller uses PropertyStore yet. Existing writers are unchanged. The unused Definition table stays unused.
+
 ## PropertyKey
 
-No code creates this table. Open checks the columns.
+No code creates this table. Open checks the columns. PropertyStore updates the row for Key when it exists and inserts it when it does not.
 
 - Key TEXT NOT NULL PRIMARY KEY
 - Label TEXT NOT NULL
