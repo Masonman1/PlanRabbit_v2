@@ -9,30 +9,7 @@ namespace Workbench.Data;
 
 public static partial class Ingest
 {
-    private const int LookAheadBound = 8;
-
-    private readonly record struct LookAheadSheet(Func<CopiedPlan> Prepare, int PageCount);
-
     private readonly record struct PageExtent(double Width, double Height);
-
-    // Extract the next page while LookAheadBound pages are already waiting for a worker.
-    private static void ExtractAhead(
-        IReadOnlyList<LookAheadSheet> sheets,
-        Func<CopiedPlan, int, int, ParallelPage> read,
-        RasterInbox inbox)
-    {
-        var index = 0;
-        for (var sheet = 0; sheet < sheets.Count; sheet++)
-        {
-            var planned = sheets[sheet];
-            var plan = planned.Prepare();
-            for (var number = 1; number <= planned.PageCount; number++)
-            {
-                inbox.Add(read(plan, number, index));
-                index++;
-            }
-        }
-    }
 
     private static PageExtent PageExtentFor(PdfDocument document, int pageNumber)
     {

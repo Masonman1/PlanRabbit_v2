@@ -15,47 +15,32 @@ public static partial class Ingest
     {
         var started = Stopwatch.GetTimestamp();
         var pagesDirectory = Path.Combine(jobPath, "pages");
-        using var inbox = new RasterInbox(LookAheadBound);
-        var producer = Task.Factory.StartNew(
-            () =>
-            {
-                var producerStarted = Stopwatch.GetTimestamp();
-                try
-                {
-                    var sheets = new List<PlannedSheet>();
-                    feedPlans(sheets.Add);
-                    ExtractAhead(
-                        LookAheadSheets(sheets, log),
-                        (plan, pageNumber, index) => ExtractOnePage(plan, pageNumber, index, log),
-                        inbox);
-                    inbox.Complete();
-                }
-                catch (Exception error)
-                {
-                    inbox.Fail(error);
-                }
-                finally
-                {
-                    LogIngestTiming("producer", IngestMilliseconds(producerStarted), log);
-                }
-            },
-            CancellationToken.None,
-            TaskCreationOptions.LongRunning,
-            TaskScheduler.Default);
-
         List<PageRow>? stored = null;
         try
         {
-            var rows = WriteParallel(
+            List<ParallelPage> pages;
+            var producerStarted = Stopwatch.GetTimestamp();
+            try
+            {
+                var sheets = new List<PlannedSheet>();
+                feedPlans(sheets.Add);
+                pages = CollectPages(sheets, log);
+            }
+            finally
+            {
+                LogIngestTiming("producer", IngestMilliseconds(producerStarted), log);
+            }
+
+            if (pages.Count == 0)
+                return;
+
+            var rows = WriteStride(
                 jobPath,
                 pagesDirectory,
-                inbox,
+                pages,
                 createdTiffs,
                 RasterProgress,
                 log);
-            if (rows.Count == 0)
-                return;
-
             var insertStarted = Stopwatch.GetTimestamp();
             try
             {
@@ -71,31 +56,22 @@ public static partial class Ingest
                     + rows.Count.ToString(CultureInfo.InvariantCulture),
                     log);
             }
-
         }
-        catch (Exception error)
+        catch
         {
-            inbox.Fail(error);
             RemoveRawPalettes(createdTiffs);
             RemoveIngestedPages(jobPath, stored);
             throw;
         }
         finally
         {
-            try
-            {
-                producer.GetAwaiter().GetResult();
-            }
-            finally
-            {
-                LogIngestTiming("wall", IngestMilliseconds(started), log);
-            }
+            LogIngestTiming("wall", IngestMilliseconds(started), log);
         }
     }
 
-    private static List<LookAheadSheet> LookAheadSheets(IReadOnlyList<PlannedSheet> sheets, Action<string>? log)
+    private static List<ParallelPage> CollectPages(IReadOnlyList<PlannedSheet> sheets, Action<string>? log)
     {
-        var work = new List<LookAheadSheet>(sheets.Count);
+        var pages = new List<ParallelPage>();
         var nextIndex = 0;
         for (var sheet = 0; sheet < sheets.Count; sheet++)
         {
@@ -105,24 +81,25 @@ public static partial class Ingest
 
             var firstIndex = nextIndex;
             var materialize = planned.Materialize;
-            work.Add(new LookAheadSheet(
-                () =>
-                {
-                    var started = Stopwatch.GetTimestamp();
-                    try
-                    {
-                        return materialize();
-                    }
-                    finally
-                    {
-                        LogIngestTiming("producer-prepare", IngestPageTime(started, firstIndex), log);
-                    }
-                },
-                planned.PageCount));
-            nextIndex += planned.PageCount;
+            CopiedPlan copied;
+            var prepareStarted = Stopwatch.GetTimestamp();
+            try
+            {
+                copied = materialize();
+            }
+            finally
+            {
+                LogIngestTiming("producer-prepare", IngestPageTime(prepareStarted, firstIndex), log);
+            }
+
+            for (var number = 1; number <= planned.PageCount; number++)
+            {
+                pages.Add(ExtractOnePage(copied, number, nextIndex, log));
+                nextIndex++;
+            }
         }
 
-        return work;
+        return pages;
     }
 
     private static ParallelPage ExtractOnePage(CopiedPlan copied, int pageNumber, int index, Action<string>? log)

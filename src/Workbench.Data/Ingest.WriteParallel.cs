@@ -1,15 +1,11 @@
-using System.Collections.Concurrent;
 using System.Diagnostics;
 using System.Globalization;
-using System.Runtime.InteropServices;
 using System.Text;
 
 namespace Workbench.Data;
 
 public static partial class Ingest
 {
-    private const int RasterBytesPerPixel = 4;
-
     public readonly record struct RasterPage(string Title, bool Ended, int? ExitCode);
 
     public static Action<RasterPage>? RasterProgress { get; set; }
@@ -21,218 +17,121 @@ public static partial class Ingest
         int PlanPageCount,
         SourcePage Page);
 
-    private readonly record struct PendingPage(int Index, ParallelPage Page, long QueuedAt, long AcceptedAt);
-
-    private static List<PageRow> WriteParallel(
+    private static List<PageRow> WriteStride(
         string jobPath,
         string pagesDirectory,
-        RasterInbox inbox,
+        IReadOnlyList<ParallelPage> pages,
         List<string> createdTiffs,
         Action<RasterPage>? progress,
         Action<string>? log)
     {
-        var rows = new List<PageRow>();
-        var waiting = new Queue<PendingPage>();
-        var live = new List<RunningRaster>();
-        long largest = 0;
-        var cap = 1;
-        var sized = false;
-        var executable = "";
-        Exception? failure = null;
-        var reuses = 0;
-        var freshStarts = 0;
+        if (pages.Count == 0)
+            return new List<PageRow>();
+
+        var degree = Environment.ProcessorCount - 1;
+        if (degree < 1)
+            degree = 1;
+
+        var executable = RasterExecutable();
+        var workers = new StrideRaster?[degree];
         try
         {
-            while (true)
+            for (var worker = 0; worker < degree; worker++)
+                workers[worker] = StartProcess(executable, progress, log);
+
+            LogIngestTiming(
+                "dispatch",
+                "workers="
+                + degree.ToString(CultureInfo.InvariantCulture)
+                + " pages="
+                + pages.Count.ToString(CultureInfo.InvariantCulture)
+                + " stride="
+                + degree.ToString(CultureInfo.InvariantCulture),
+                log);
+
+            for (var index = 0; index < pages.Count; index++)
             {
-                if (inbox.Failure is not null)
-                    failure ??= inbox.Failure;
-
-                var slot = FinishedSlot(live);
-                if (slot >= 0)
-                {
-                    Reap(slot);
-                    continue;
-                }
-
-                if (failure is null
-                    && waiting.Count == 0
-                    && (IdleSlot(live) >= 0 || live.Count < cap)
-                    && inbox.TryTake(
-                        out var arrived,
-                        out var queuedAt,
-                        inbox.IsAddingCompleted ? 0 : 200))
-                    AcceptPage(arrived, queuedAt, rows, waiting, live, ref largest, ref cap, ref sized, log);
-
-                if (failure is null && waiting.Count > 0 && (IdleSlot(live) >= 0 || live.Count < cap))
-                {
-                    var next = waiting.Dequeue();
-                    LogIngestTiming(
-                        "producer-delay",
-                        IngestMilliseconds(next.QueuedAt)
-                        + " page="
-                        + next.Index.ToString(CultureInfo.InvariantCulture),
-                        log);
-                    LogIngestTiming("pool-wait", IngestPageTime(next.AcceptedAt, next.Index), log);
-                    if (executable.Length == 0)
-                        executable = RasterExecutable();
-
-                    // An idle child is reused only at the cap. Below the cap the next
-                    // queued page starts another child so live count keeps climbing.
-                    RunningRaster? reuse = null;
-                    if (live.Count >= cap)
-                    {
-                        var idle = IdleSlot(live);
-                        if (idle >= 0)
-                            reuse = live[idle];
-                    }
-
-                    try
-                    {
-                        if (reuse is not null)
-                        {
-                            reuses++;
-                            SendPage(
-                                reuse,
-                                jobPath,
-                                pagesDirectory,
-                                next.Page,
-                                next.Index,
-                                createdTiffs,
-                                progress,
-                                log);
-                        }
-                        else
-                        {
-                            freshStarts++;
-                            live.Add(StartRaster(
-                                executable,
-                                jobPath,
-                                pagesDirectory,
-                                next.Page,
-                                next.Index,
-                                createdTiffs,
-                                progress,
-                                log));
-                        }
-
-                        LogPoolMoment("assign", next.Index, waiting.Count, live, log);
-                    }
-                    catch (Exception error)
-                    {
-                        failure = error;
-                        if (reuse is not null)
-                        {
-                            live.Remove(reuse);
-                            KillWorker(reuse, log);
-                        }
-                    }
-
-                    continue;
-                }
-
-                if (failure is not null && !AnyBusy(live))
-                    break;
-
-                if (inbox.IsAddingCompleted && waiting.Count == 0 && !AnyBusy(live))
-                    break;
-
-                if (!AnyBusy(live))
-                    continue;
-
-                var producerSettled = failure is not null || inbox.IsAddingCompleted;
-                slot = WaitForAnyExit(live, producerSettled ? Timeout.Infinite : 200);
-                if (slot >= 0)
-                    Reap(slot);
+                var running = workers[index % degree]
+                    ?? throw new InvalidOperationException("Raster process did not start.");
+                SendPage(running, jobPath, pagesDirectory, pages[index], index, createdTiffs, progress);
             }
+
+            for (var worker = 0; worker < degree; worker++)
+            {
+                var running = workers[worker]
+                    ?? throw new InvalidOperationException("Raster process did not start.");
+                CloseInput(running);
+            }
+
+            for (var worker = 0; worker < degree; worker++)
+            {
+                var running = workers[worker]
+                    ?? throw new InvalidOperationException("Raster process did not start.");
+                JoinWorker(running);
+            }
+
+            return RowsFrom(workers, jobPath, pages.Count);
         }
         finally
         {
-            try
-            {
-                StopRemaining(live, progress, log);
-            }
-            finally
-            {
-                LogIngestTiming(
-                    "workers",
-                    "reuses="
-                    + reuses.ToString(CultureInfo.InvariantCulture)
-                    + " freshStarts="
-                    + freshStarts.ToString(CultureInfo.InvariantCulture),
-                    log);
-            }
+            ReleaseWorkers(workers, log);
         }
+    }
 
-        if (inbox.Failure is not null)
-            failure ??= inbox.Failure;
-
-        if (failure is not null)
-            throw failure;
-
-        return rows;
-
-        void Reap(int finishedSlot)
+    private static List<PageRow> RowsFrom(StrideRaster?[] workers, string jobPath, int pageCount)
+    {
+        var rows = new PageRow[pageCount];
+        var filled = new bool[pageCount];
+        for (var worker = 0; worker < workers.Length; worker++)
         {
-            var started = Stopwatch.GetTimestamp();
-            var finished = live[finishedSlot];
-            if (finished.Busy)
+            var running = workers[worker]
+                ?? throw new InvalidOperationException("Raster process did not start.");
+            if (running.Failure.Length > 0)
+                throw new InvalidOperationException(running.Failure);
+
+            var sent = running.CopySent();
+            if (running.Process.ExitCode != 0 || running.Completed != sent.Length)
             {
-                try
-                {
-                    rows[finished.Index] = FinishRaster(finished, jobPath, progress);
-                }
-                catch (Exception error)
-                {
-                    failure ??= error;
-                }
+                throw new InvalidOperationException(
+                    "Raster process failed. exit="
+                    + running.Process.ExitCode.ToString(CultureInfo.InvariantCulture));
             }
 
-            if (finished.Closed || finished.Process.HasExited)
+            for (var index = 0; index < sent.Length; index++)
             {
-                live.RemoveAt(finishedSlot);
-                KillWorker(finished, log);
-            }
-            else
-                finished.Release();
+                var page = sent[index];
+                if (!string.Equals(page.Detail, "Palette", StringComparison.Ordinal))
+                {
+                    var message = page.Detail.Length == 0
+                        ? "Raster process failed."
+                        : page.Detail;
+                    throw new InvalidOperationException(message);
+                }
 
-            ApplyCap(ref cap, ref sized, largest, false, live.Count, log);
-            LogIngestTiming(
-                "reap",
-                IngestMilliseconds(started)
-                + " page="
-                + finished.Index.ToString(CultureInfo.InvariantCulture),
-                log);
-            LogPoolMoment("reap", finished.Index, waiting.Count, live, log);
+                if (page.Index < 0 || page.Index >= pageCount || filled[page.Index])
+                    throw new InvalidOperationException("Raster process failed.");
+
+                rows[page.Index] = PageRowFor(
+                    jobPath,
+                    page.Request.SourcePath,
+                    page.Request.Page,
+                    page.Title,
+                    page.Request.TiffPath,
+                    page.Detail);
+                filled[page.Index] = true;
+            }
         }
-    }
 
-    private static void AcceptPage(
-        ParallelPage arrived,
-        long queuedAt,
-        List<PageRow> rows,
-        Queue<PendingPage> waiting,
-        List<RunningRaster> live,
-        ref long largest,
-        ref int cap,
-        ref bool sized,
-        Action<string>? log)
-    {
-        var bytes = RgbaBytes(arrived);
-        var larger = sized && bytes > largest;
-        if (bytes > largest)
-            largest = bytes;
+        var ordered = new List<PageRow>(pageCount);
+        for (var index = 0; index < pageCount; index++)
+        {
+            if (!filled[index])
+                throw new InvalidOperationException("Raster process failed.");
 
-        ApplyCap(ref cap, ref sized, largest, larger, live.Count, log);
-        waiting.Enqueue(new PendingPage(rows.Count, arrived, queuedAt, Stopwatch.GetTimestamp()));
-        rows.Add(default);
-    }
+            ordered.Add(rows[index]);
+        }
 
-    private static long RgbaBytes(ParallelPage page)
-    {
-        var width = (long)DevicePixels(page.Page.WidthPoints);
-        var height = (long)DevicePixels(page.Page.HeightPoints);
-        return width * height * RasterBytesPerPixel;
+        return ordered;
     }
 
     private static void ReportRasterPage(Action<RasterPage>? progress, string title, bool ended, int? exitCode)
@@ -240,448 +139,7 @@ public static partial class Ingest
         progress?.Invoke(new RasterPage(title, ended, exitCode));
     }
 
-    private static int FinishedSlot(List<RunningRaster> live)
-    {
-        for (var index = 0; index < live.Count; index++)
-        {
-            var worker = live[index];
-            if (worker.Busy && (worker.Done.IsSet || worker.Closed || worker.Process.HasExited))
-                return index;
-
-            if (!worker.Busy && (worker.Process.HasExited || worker.Closed))
-                return index;
-        }
-
-        return -1;
-    }
-
-    private static int IdleSlot(List<RunningRaster> live)
-    {
-        for (var index = 0; index < live.Count; index++)
-        {
-            var worker = live[index];
-            if (!worker.Busy && !worker.Closed && !worker.Process.HasExited)
-                return index;
-        }
-
-        return -1;
-    }
-
-    private static bool AnyBusy(List<RunningRaster> live)
-    {
-        for (var index = 0; index < live.Count; index++)
-        {
-            if (live[index].Busy)
-                return true;
-        }
-
-        return false;
-    }
-
-    private static int WaitForAnyExit(List<RunningRaster> live, int timeoutMilliseconds)
-    {
-        var handles = new WaitHandle[live.Count];
-        for (var index = 0; index < live.Count; index++)
-            handles[index] = live[index].Done.WaitHandle;
-
-        var waited = 0;
-        while (true)
-        {
-            var slice = 200;
-            if (timeoutMilliseconds >= 0 && waited + slice > timeoutMilliseconds)
-                slice = timeoutMilliseconds - waited;
-
-            var slot = slice == 0
-                ? WaitHandle.WaitTimeout
-                : WaitHandle.WaitAny(handles, slice);
-            if (slot != WaitHandle.WaitTimeout)
-                return slot;
-
-            for (var index = 0; index < live.Count; index++)
-            {
-                if (!live[index].Process.HasExited)
-                    continue;
-
-                live[index].Done.Set();
-                return index;
-            }
-
-            if (timeoutMilliseconds < 0)
-                continue;
-
-            waited += slice;
-            if (waited >= timeoutMilliseconds)
-                return -1;
-        }
-    }
-
-    private static void StopRemaining(List<RunningRaster> live, Action<RasterPage>? progress, Action<string>? log)
-    {
-        for (var index = live.Count - 1; index >= 0; index--)
-        {
-            var running = live[index];
-            var busy = running.Busy;
-            var title = running.Title;
-            var resultPath = busy ? running.Request.ResultPath : "";
-            try
-            {
-                KillWorker(running, log);
-            }
-            finally
-            {
-                if (busy)
-                {
-                    DeleteCreated(new List<string> { resultPath });
-                    ReportRasterPage(progress, title, true, 1);
-                }
-            }
-        }
-
-        live.Clear();
-    }
-
-    // The cap is ProcessorCount - 1. Free RAM and the largest page do not change it.
-    // It is not raised while a child is running, and a larger page does not raise it.
-    // A drop stops at the live count so a running child is never above the cap.
-    private static int ParallelCap()
-    {
-        var cap = Environment.ProcessorCount - 1;
-        return cap < 1 ? 1 : cap;
-    }
-
-    private static void ApplyCap(ref int cap, ref bool sized, long largest, bool largerPage, int liveCount, Action<string>? log)
-    {
-        var freeRam = AvailablePhysicalBytes();
-        var processors = Environment.ProcessorCount;
-        var formula = ParallelCap();
-        var previous = cap;
-        var first = !sized;
-        if (!sized)
-        {
-            cap = formula;
-            sized = true;
-        }
-        else if (formula > cap)
-        {
-            if (liveCount == 0 && !largerPage)
-                cap = formula;
-        }
-        else if (formula < cap)
-        {
-            cap = formula < liveCount ? liveCount : formula;
-        }
-
-        if (first || cap != previous)
-        {
-            LogIngestTiming(
-                "cap",
-                "previous="
-                + previous.ToString(CultureInfo.InvariantCulture)
-                + " new="
-                + cap.ToString(CultureInfo.InvariantCulture)
-                + " largest="
-                + largest.ToString(CultureInfo.InvariantCulture)
-                + " freeRam="
-                + freeRam.ToString(CultureInfo.InvariantCulture)
-                + " processors="
-                + processors.ToString(CultureInfo.InvariantCulture),
-                log);
-        }
-    }
-
-    private static void LogPoolMoment(string point, int pageIndex, int queueDepth, List<RunningRaster> live, Action<string>? log)
-    {
-        LogIngestTiming(
-            "pool-" + point,
-            "queue="
-            + queueDepth.ToString(CultureInfo.InvariantCulture)
-            + " live="
-            + live.Count.ToString(CultureInfo.InvariantCulture)
-            + " "
-            + MemoryTiming(PeakChildWorkingSet(live))
-            + " page="
-            + pageIndex.ToString(CultureInfo.InvariantCulture),
-            log);
-    }
-
-    private static string MemoryTiming(long peakWorkingSet)
-    {
-        return "peakWorkingSet="
-            + peakWorkingSet.ToString(CultureInfo.InvariantCulture)
-            + " availablePhys="
-            + AvailablePhysicalBytes().ToString(CultureInfo.InvariantCulture);
-    }
-
-    private static long PeakWorkingSet(Process process)
-    {
-        try
-        {
-            process.Refresh();
-            return process.PeakWorkingSet64;
-        }
-        catch (Exception error) when (error is InvalidOperationException or System.ComponentModel.Win32Exception or ObjectDisposedException)
-        {
-            return 0;
-        }
-    }
-
-    private static long PeakChildWorkingSet(List<RunningRaster> live)
-    {
-        long peak = 0;
-        for (var index = 0; index < live.Count; index++)
-        {
-            var working = PeakWorkingSet(live[index].Process);
-            if (working > peak)
-                peak = working;
-        }
-
-        return peak;
-    }
-
-    private static long AvailablePhysicalBytes()
-    {
-        var status = new MemoryStatusEx { Length = (uint)Marshal.SizeOf<MemoryStatusEx>() };
-        if (!GlobalMemoryStatusEx(ref status))
-            return 0;
-
-        return (long)status.AvailablePhys;
-    }
-
-    [StructLayout(LayoutKind.Sequential)]
-    private struct MemoryStatusEx
-    {
-        public uint Length;
-        public uint MemoryLoad;
-        public ulong TotalPhys;
-        public ulong AvailablePhys;
-        public ulong TotalPageFile;
-        public ulong AvailablePageFile;
-        public ulong TotalVirtual;
-        public ulong AvailableVirtual;
-        public ulong AvailableExtendedVirtual;
-    }
-
-    [DllImport("kernel32.dll", SetLastError = true)]
-    private static extern bool GlobalMemoryStatusEx(ref MemoryStatusEx buffer);
-
-    private sealed class RasterInbox : IDisposable
-    {
-        private readonly BlockingCollection<ParallelPage> _pages;
-
-        private Exception? _failure;
-
-        public RasterInbox(int bound)
-        {
-            if (bound < 1)
-                throw new ArgumentOutOfRangeException(nameof(bound));
-
-            _pages = new BlockingCollection<ParallelPage>(bound);
-        }
-
-        public Exception? Failure => Volatile.Read(ref _failure);
-
-        public bool IsAddingCompleted => _pages.IsAddingCompleted;
-
-        public void Add(ParallelPage page)
-        {
-            while (true)
-            {
-                if (_pages.TryAdd(page))
-                    return;
-
-                if (_pages.IsAddingCompleted)
-                    throw new InvalidOperationException("Raster inbox is closed.");
-
-                if (_pages.TryAdd(page, 15))
-                    return;
-
-                if (_pages.IsAddingCompleted)
-                    throw new InvalidOperationException("Raster inbox is closed.");
-            }
-        }
-
-        public void Complete() => _pages.CompleteAdding();
-
-        public void Fail(Exception error)
-        {
-            Interlocked.CompareExchange(ref _failure, error, null);
-            try
-            {
-                _pages.CompleteAdding();
-            }
-            catch (InvalidOperationException)
-            {
-            }
-        }
-
-        public bool TryTake(out ParallelPage page, out long queuedAt)
-        {
-            if (!_pages.TryTake(out page))
-            {
-                queuedAt = 0;
-                return false;
-            }
-
-            queuedAt = Stopwatch.GetTimestamp();
-            return true;
-        }
-
-        public bool TryTake(out ParallelPage page, out long queuedAt, int milliseconds)
-        {
-            if (!_pages.TryTake(out page, milliseconds))
-            {
-                queuedAt = 0;
-                return false;
-            }
-
-            queuedAt = Stopwatch.GetTimestamp();
-            return true;
-        }
-
-        public void Dispose() => _pages.Dispose();
-    }
-
-    private sealed class RunningRaster
-    {
-        public RunningRaster(Process process)
-        {
-            Process = process;
-            Reader = new Thread(ReadOutput) { IsBackground = true };
-            Reader.Start();
-        }
-
-        public int Index { get; private set; }
-
-        public string Title { get; private set; } = "";
-
-        public RasterRequest Request { get; private set; }
-
-        public Process Process { get; }
-
-        public Thread Reader { get; }
-
-        public ManualResetEventSlim Done { get; } = new ManualResetEventSlim(false);
-
-        public bool Busy { get; private set; }
-
-        public bool SawDone { get; private set; }
-
-        public bool Closed { get; private set; }
-
-        public long SentAt { get; private set; }
-
-        public Action<string>? Log { get; private set; }
-
-        public void Assign(int index, string title, RasterRequest request, long sentAt, Action<string>? log)
-        {
-            Index = index;
-            Title = title;
-            Request = request;
-            Log = log;
-            SentAt = sentAt;
-            SawDone = false;
-            Busy = true;
-            Done.Reset();
-        }
-
-        public void Release()
-        {
-            Busy = false;
-            SawDone = false;
-            SentAt = 0;
-            Log = null;
-            Done.Reset();
-        }
-
-        public void MarkDone()
-        {
-            var sentAt = SentAt;
-            var page = Index;
-            var log = Log;
-            var peak = sentAt == 0 ? 0 : PeakWorkingSet(Process);
-            SentAt = 0;
-            SawDone = true;
-            Signal();
-            if (sentAt == 0)
-                return;
-
-            LogIngestTiming(
-                "page-done",
-                IngestMilliseconds(sentAt)
-                + " "
-                + MemoryTiming(peak)
-                + " page="
-                + page.ToString(CultureInfo.InvariantCulture),
-                log);
-        }
-
-        public void MarkClosed()
-        {
-            Closed = true;
-            Signal();
-        }
-
-        private void ReadOutput()
-        {
-            try
-            {
-                while (true)
-                {
-                    var line = Process.StandardOutput.ReadLine();
-                    if (line is null)
-                    {
-                        MarkClosed();
-                        return;
-                    }
-
-                    if (string.Equals(line, "done", StringComparison.Ordinal))
-                        MarkDone();
-                    else if (IsIngestTimingLine(line))
-                        RelayIngestTiming(line, Log);
-                }
-            }
-            catch (Exception)
-            {
-                MarkClosed();
-            }
-        }
-
-        private void Signal()
-        {
-            try
-            {
-                Done.Set();
-            }
-            catch (ObjectDisposedException)
-            {
-            }
-        }
-    }
-
-    private static RunningRaster StartRaster(
-        string executable,
-        string jobPath,
-        string pagesDirectory,
-        ParallelPage page,
-        int index,
-        List<string> createdTiffs,
-        Action<RasterPage>? progress,
-        Action<string>? log)
-    {
-        var running = StartProcess(executable, log);
-        try
-        {
-            SendPage(running, jobPath, pagesDirectory, page, index, createdTiffs, progress, log);
-            return running;
-        }
-        catch
-        {
-            KillWorker(running, log);
-            throw;
-        }
-    }
-
-    private static RunningRaster StartProcess(string executable, Action<string>? log)
+    private static StrideRaster StartProcess(string executable, Action<RasterPage>? progress, Action<string>? log)
     {
         var started = Stopwatch.GetTimestamp();
         var start = new ProcessStartInfo(executable)
@@ -695,22 +153,20 @@ public static partial class Ingest
         };
         var process = Process.Start(start)
             ?? throw new InvalidOperationException("Raster process did not start.");
-        var running = new RunningRaster(process);
+        var running = new StrideRaster(process, progress, log);
         LogIngestTiming("worker-start", IngestMilliseconds(started), log);
         return running;
     }
 
     private static void SendPage(
-        RunningRaster running,
+        StrideRaster running,
         string jobPath,
         string pagesDirectory,
         ParallelPage page,
         int index,
         List<string> createdTiffs,
-        Action<RasterPage>? progress,
-        Action<string>? log)
+        Action<RasterPage>? progress)
     {
-        var sentAt = Stopwatch.GetTimestamp();
         var sourcePage = page.Page;
         var title = page.Title ?? (page.PlanPageCount == 1
             ? page.Stem
@@ -724,12 +180,11 @@ public static partial class Ingest
             {
                 tiffPath = TiffPath(pagesDirectory, FileNameSanitizer.Sanitize(title));
                 createdTiffs.Add(tiffPath);
-                // The file exists before the lock drops so the next page cannot take this name.
                 File.WriteAllBytes(tiffPath, Array.Empty<byte>());
             }
 
             var request = new RasterRequest(jobPath, page.SourcePath, sourcePage, tiffPath, resultPath, index);
-            running.Assign(index, title, request, sentAt, log);
+            running.Add(new SentPage(index, title, request));
             running.Process.StandardInput.WriteLine(RequestLine(request));
             running.Process.StandardInput.Flush();
         }
@@ -748,41 +203,71 @@ public static partial class Ingest
         }
     }
 
-    private static void KillWorker(RunningRaster running, Action<string>? log)
+    private static void CloseInput(StrideRaster running)
+    {
+        try
+        {
+            running.Process.StandardInput.Close();
+        }
+        catch (Exception error) when (error is InvalidOperationException or IOException or ObjectDisposedException)
+        {
+        }
+    }
+
+    private static void JoinWorker(StrideRaster running)
+    {
+        running.Process.WaitForExit();
+        if (running.Reader.IsAlive)
+            running.Reader.Join();
+    }
+
+    private static void ReleaseWorkers(StrideRaster?[] workers, Action<string>? log)
+    {
+        for (var index = 0; index < workers.Length; index++)
+        {
+            var running = workers[index];
+            if (running is null || running.Released)
+                continue;
+
+            running.Released = true;
+            DeleteSentResults(running);
+            if (StillAlive(running))
+                KillWorker(running, log);
+            else
+                DisposeWorker(running);
+        }
+    }
+
+    private static void DeleteSentResults(StrideRaster running)
+    {
+        var sent = running.CopySent();
+        var paths = new List<string>(sent.Length);
+        for (var index = 0; index < sent.Length; index++)
+            paths.Add(sent[index].Request.ResultPath);
+
+        DeleteCreated(paths);
+    }
+
+    private static bool StillAlive(StrideRaster running)
+    {
+        try
+        {
+            return !running.Process.HasExited;
+        }
+        catch (Exception error) when (error is InvalidOperationException or System.ComponentModel.Win32Exception)
+        {
+            return false;
+        }
+    }
+
+    private static void KillWorker(StrideRaster running, Action<string>? log)
     {
         var started = Stopwatch.GetTimestamp();
         try
         {
             try
             {
-                var alive = false;
-                try
-                {
-                    alive = !running.Process.HasExited;
-                }
-                catch (Exception error) when (error is InvalidOperationException or System.ComponentModel.Win32Exception)
-                {
-                }
-
-                if (!alive)
-                    return;
-
-                try
-                {
-                    running.Process.StandardInput.WriteLine();
-                }
-                catch (Exception error) when (error is InvalidOperationException or IOException or ObjectDisposedException)
-                {
-                }
-
-                try
-                {
-                    running.Process.StandardInput.Close();
-                }
-                catch (Exception error) when (error is InvalidOperationException or IOException or ObjectDisposedException)
-                {
-                }
-
+                CloseInput(running);
                 var exited = false;
                 try
                 {
@@ -792,51 +277,28 @@ public static partial class Ingest
                 {
                 }
 
-                if (exited)
-                    return;
+                if (!exited)
+                {
+                    try
+                    {
+                        running.Process.Kill(entireProcessTree: true);
+                    }
+                    catch (Exception error) when (error is InvalidOperationException or System.ComponentModel.Win32Exception)
+                    {
+                    }
 
-                try
-                {
-                    running.Process.Kill(entireProcessTree: true);
-                }
-                catch (Exception error) when (error is InvalidOperationException or System.ComponentModel.Win32Exception)
-                {
-                }
-
-                try
-                {
-                    running.Process.WaitForExit(TimeSpan.FromSeconds(2));
-                }
-                catch (Exception error) when (error is InvalidOperationException or System.ComponentModel.Win32Exception)
-                {
+                    try
+                    {
+                        running.Process.WaitForExit(TimeSpan.FromSeconds(2));
+                    }
+                    catch (Exception error) when (error is InvalidOperationException or System.ComponentModel.Win32Exception)
+                    {
+                    }
                 }
             }
             finally
             {
-                try
-                {
-                    if (running.Reader.IsAlive)
-                        running.Reader.Join(TimeSpan.FromSeconds(2));
-                }
-                catch (Exception error) when (error is ObjectDisposedException or ThreadStateException)
-                {
-                }
-
-                try
-                {
-                    running.Process.Dispose();
-                }
-                catch (Exception error) when (error is InvalidOperationException or ObjectDisposedException)
-                {
-                }
-
-                try
-                {
-                    running.Done.Dispose();
-                }
-                catch (ObjectDisposedException)
-                {
-                }
+                DisposeWorker(running);
             }
         }
         finally
@@ -845,38 +307,166 @@ public static partial class Ingest
         }
     }
 
-    private static PageRow FinishRaster(
-        RunningRaster running,
-        string jobPath,
-        Action<RasterPage>? progress)
+    private static void DisposeWorker(StrideRaster running)
     {
-        var code = 1;
+        if (running.Disposed)
+            return;
+
+        running.Disposed = true;
         try
         {
-            var resultPath = running.Request.ResultPath;
-            var detail = File.Exists(resultPath) ? File.ReadAllText(resultPath).Trim() : "";
-            if (!running.SawDone || !string.Equals(detail, "Palette", StringComparison.Ordinal))
+            if (running.Reader.IsAlive)
+                running.Reader.Join(TimeSpan.FromSeconds(2));
+        }
+        catch (Exception error) when (error is ObjectDisposedException or ThreadStateException)
+        {
+        }
+
+        try
+        {
+            running.Process.Dispose();
+        }
+        catch (Exception error) when (error is InvalidOperationException or ObjectDisposedException)
+        {
+        }
+    }
+
+    private sealed class SentPage
+    {
+        public SentPage(int index, string title, RasterRequest request)
+        {
+            Index = index;
+            Title = title;
+            Request = request;
+        }
+
+        public int Index { get; }
+
+        public string Title { get; }
+
+        public RasterRequest Request { get; }
+
+        public string Detail { get; set; } = "";
+    }
+
+    private sealed class StrideRaster
+    {
+        private readonly object _gate = new();
+
+        private readonly List<SentPage> _sent = new();
+
+        private int _completed;
+
+        private string _failure = "";
+
+        public StrideRaster(Process process, Action<RasterPage>? progress, Action<string>? log)
+        {
+            Process = process;
+            Progress = progress;
+            Log = log;
+            Reader = new Thread(ReadOutput) { IsBackground = true };
+            Reader.Start();
+        }
+
+        public Process Process { get; }
+
+        public Thread Reader { get; }
+
+        public Action<RasterPage>? Progress { get; }
+
+        public Action<string>? Log { get; }
+
+        public bool Released { get; set; }
+
+        public bool Disposed { get; set; }
+
+        public int Completed
+        {
+            get
             {
-                var message = detail.Length == 0 || string.Equals(detail, "Palette", StringComparison.Ordinal)
-                    ? "Raster process failed."
-                    : detail;
-                throw new InvalidOperationException(message);
+                lock (_gate)
+                    return _completed;
+            }
+        }
+
+        public string Failure
+        {
+            get
+            {
+                lock (_gate)
+                    return _failure;
+            }
+        }
+
+        public void Add(SentPage page)
+        {
+            lock (_gate)
+                _sent.Add(page);
+        }
+
+        public SentPage[] CopySent()
+        {
+            lock (_gate)
+                return _sent.ToArray();
+        }
+
+        private void ReadOutput()
+        {
+            try
+            {
+                while (true)
+                {
+                    var line = Process.StandardOutput.ReadLine();
+                    if (line is null)
+                        return;
+
+                    if (string.Equals(line, "done", StringComparison.Ordinal))
+                        MarkDone();
+                    else if (IsIngestTimingLine(line))
+                        RelayIngestTiming(line, Log);
+                }
+            }
+            catch (Exception)
+            {
+                lock (_gate)
+                {
+                    if (_failure.Length == 0)
+                        _failure = "Raster process output closed.";
+                }
+            }
+        }
+
+        private void MarkDone()
+        {
+            SentPage page;
+            lock (_gate)
+            {
+                if (_completed >= _sent.Count)
+                {
+                    if (_failure.Length == 0)
+                        _failure = "Raster process completed an extra page.";
+
+                    return;
+                }
+
+                page = _sent[_completed];
+                _completed++;
             }
 
-            var row = PageRowFor(
-                jobPath,
-                running.Request.SourcePath,
-                running.Request.Page,
-                running.Title,
-                running.Request.TiffPath,
-                detail);
-            code = 0;
-            return row;
-        }
-        finally
-        {
-            DeleteCreated(new List<string> { running.Request.ResultPath });
-            ReportRasterPage(progress, running.Title, true, code);
+            var detail = "";
+            try
+            {
+                if (File.Exists(page.Request.ResultPath))
+                    detail = File.ReadAllText(page.Request.ResultPath).Trim();
+            }
+            catch (Exception error) when (error is IOException or UnauthorizedAccessException)
+            {
+                detail = error.Message;
+            }
+
+            page.Detail = detail;
+            var code = string.Equals(detail, "Palette", StringComparison.Ordinal) ? 0 : 1;
+            ReportRasterPage(Progress, page.Title, true, code);
         }
     }
 }
