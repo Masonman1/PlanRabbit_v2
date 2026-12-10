@@ -6,10 +6,6 @@ namespace Workbench.Editor;
 
 public partial class MainWindow
 {
-    private const string LinearToolId = "Linear";
-
-    public string ArmedToolId { get; set; } = "";
-
     private bool PageHasScale()
     {
         var pageId = Sheet.ScalePageId();

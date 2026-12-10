@@ -1,7 +1,7 @@
-Success: Review the geometry tree against the locked four-facts shape. No source change: no residual dual path, stored phase or mode, second writer of the open draft, or second disarmer remains to fix.
-Files: .ai/STATUS.md, .ai/HANDOFF.md
+Success: Fix only the architecture-scan findings in the geometry and draw-layer files: delete unused disarm code, move second concerns onto their owners, and make commit read one instance through the existing store method. No feature work and no behavior change.
+Files: .ai/HANDOFF.md, .ai/STATUS.md, files.json, src/Workbench.Editor/Record/SheetView.DraftSection.cs, src/Workbench.Editor/Record/SheetView.GeometryFinishClick.cs, src/Workbench.Editor/Record/SheetView.GeometryRecordClick.cs, src/Workbench.Editor/Record/SheetView.RecordingState.cs, src/Workbench.Editor/Snap/SheetView.Snap.cs, src/Workbench.Editor/Tool/MainWindow.ArmedTool.cs, src/Workbench.Editor/Tool/MainWindow.PageHasScale.cs, src/Workbench.Editor/Tool/MainWindow.ToolArm.cs, src/Workbench.Editor/Tool/MainWindow.ToolDisarm.cs
 Deviation: none
 Notes for next session:
-- Decide is the only interpreter. CommitDraftEffect is the only writer of the open draft.
-- Abandon and End recording are the only callers of DisarmWindowTool. Phase comes from GeometryPhaseRead.
-- Arm, SetDraftKind, and ReleaseRecord update the draft fact. They do not write the open draft and they do not disarm.
+- CommitDraftEffect is the only writer of the open draft. It reads the instance with LoadInstance.
+- Abandon and End recording are the only callers of DisarmWindowTool. The window holds ArmedToolId.
+- Vertex snap hit-testing lives on SheetView.Snap. AddBoxCorners and AddArcEdgeFlags live on SheetView.DraftSection.

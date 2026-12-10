@@ -8,6 +8,8 @@ namespace Workbench.Editor;
 
 public partial class SheetView
 {
+    private const string LinearToolId = "Linear";
+
     public void Arm(string instanceId, string pageId)
     {
         var current = CurrentDraft();
@@ -60,16 +62,7 @@ public partial class SheetView
         if (store is null)
             return false;
 
-        GeometryInstance? instance = null;
-        foreach (var row in store.LoadJob())
-        {
-            if (!string.Equals(row.Id, draft.InstanceId, StringComparison.Ordinal))
-                continue;
-
-            instance = row;
-            break;
-        }
-
+        var instance = store.LoadInstance(draft.InstanceId);
         if (instance is null)
             return false;
 

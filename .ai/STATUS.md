@@ -1,4 +1,4 @@
-Last completed: Review the geometry tree against the locked four-facts shape. No source change: no residual dual path, stored phase or mode, second writer of the open draft, or second disarmer remains to fix.
+Last completed: Fix only the architecture-scan findings in the geometry and draw-layer files: delete unused disarm code, move second concerns onto their owners, and make commit read one instance through the existing store method. No feature work and no behavior change.
 Next allowed: Wait for the next approved plan.
-Files: .ai/STATUS.md, .ai/HANDOFF.md
+Files: .ai/HANDOFF.md, .ai/STATUS.md, files.json, src/Workbench.Editor/Record/SheetView.DraftSection.cs, src/Workbench.Editor/Record/SheetView.GeometryFinishClick.cs, src/Workbench.Editor/Record/SheetView.GeometryRecordClick.cs, src/Workbench.Editor/Record/SheetView.RecordingState.cs, src/Workbench.Editor/Snap/SheetView.Snap.cs, src/Workbench.Editor/Tool/MainWindow.ArmedTool.cs, src/Workbench.Editor/Tool/MainWindow.PageHasScale.cs, src/Workbench.Editor/Tool/MainWindow.ToolArm.cs, src/Workbench.Editor/Tool/MainWindow.ToolDisarm.cs
 Deviation: none
