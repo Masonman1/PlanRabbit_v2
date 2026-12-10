@@ -1,13 +1,18 @@
+using System.Data.Common;
+using System.IO;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Media;
+using Workbench.Data;
 
 namespace Workbench.Editor;
 
 public partial class FormBuilderView : UserControl
 {
+    private readonly List<Field> _fields = new();
+
     private FormSheet? _sheet;
 
     private bool _sizing;
@@ -37,11 +42,124 @@ public partial class FormBuilderView : UserControl
         Extent.Children.Add(ExtentGrip(false));
     }
 
-    internal void Show(FormSheet sheet)
+    internal readonly struct BuilderKey
+    {
+        internal BuilderKey(string key, PropertyTarget target)
+        {
+            Key = key ?? "";
+            Target = target ?? throw new ArgumentNullException(nameof(target));
+        }
+
+        internal string Key { get; }
+
+        internal PropertyTarget Target { get; }
+    }
+
+    internal void Show(FormSheet sheet, IList<AdvancedTree.AdvancedRow> rows, IReadOnlyList<BuilderKey> keys)
     {
         _sheet = sheet;
+        Load(rows, keys);
         var selected = (PropertyList.SelectedItem as AdvancedTree.AdvancedRow)?.Name;
         Bind(selected);
+    }
+
+    internal void WriteLayout()
+    {
+        var store = new PropertyStore();
+        foreach (var field in _fields)
+        {
+            var value = PropertyRowValue.From(field.Stored, field.Row);
+            var written = field.Target.Level switch
+            {
+                PropertyLevel.Template => store.WriteTemplate(field.Target, field.Key, value),
+                PropertyLevel.Definition => store.WriteDefinition(field.Target, field.Key, value),
+                _ => 0
+            };
+            if (written != 1)
+                throw new InvalidOperationException("The value was not saved.");
+        }
+    }
+
+    private void Load(IList<AdvancedTree.AdvancedRow> rows, IReadOnlyList<BuilderKey> keys)
+    {
+        _fields.Clear();
+        if (rows is null || keys is null)
+            return;
+
+        var store = new PropertyStore();
+        foreach (var call in keys)
+        {
+            if (call.Key.Length == 0)
+                continue;
+
+            var row = Find(rows, call);
+            if (row is null)
+                continue;
+
+            try
+            {
+                var stored = store.Read(call.Target, call.Key);
+                if (stored is null)
+                    continue;
+
+                if (!LayoutDiffers(row, stored))
+                    ApplyLayout(row, stored);
+
+                _fields.Add(new Field(call.Key, call.Target, stored, row));
+            }
+            catch (Exception error) when (Fault(error))
+            {
+            }
+        }
+    }
+
+    private static AdvancedTree.AdvancedRow? Find(IList<AdvancedTree.AdvancedRow> rows, BuilderKey call)
+    {
+        foreach (var row in rows)
+        {
+            if (!string.Equals(row.Name, call.Key, StringComparison.Ordinal))
+                continue;
+
+            if (call.Target.Level == PropertyLevel.Definition
+                && !string.Equals(row.Group ?? "", call.Target.Id, StringComparison.Ordinal))
+                continue;
+
+            return row;
+        }
+
+        return null;
+    }
+
+    private static void ApplyLayout(AdvancedTree.AdvancedRow row, PropertyValue stored)
+    {
+        row.OnForm = stored.OnForm != 0;
+        row.FormOrder = stored.FormOrder;
+        row.FormWidth = stored.FormWidth ?? "";
+        row.FormHeight = stored.FormHeight ?? "";
+        row.FormX = stored.FormX ?? "";
+        row.FormY = stored.FormY ?? "";
+        row.FormLabelGap = stored.FormLabelGap ?? "";
+        row.FormLeadingGap = stored.FormLeadingGap ?? "";
+    }
+
+    private static bool LayoutDiffers(AdvancedTree.AdvancedRow row, PropertyValue stored)
+    {
+        return row.OnForm != (stored.OnForm != 0)
+            || row.FormOrder != stored.FormOrder
+            || !string.Equals(row.FormWidth ?? "", stored.FormWidth ?? "", StringComparison.Ordinal)
+            || !string.Equals(row.FormHeight ?? "", stored.FormHeight ?? "", StringComparison.Ordinal)
+            || !string.Equals(row.FormX ?? "", stored.FormX ?? "", StringComparison.Ordinal)
+            || !string.Equals(row.FormY ?? "", stored.FormY ?? "", StringComparison.Ordinal)
+            || !string.Equals(row.FormLabelGap ?? "", stored.FormLabelGap ?? "", StringComparison.Ordinal)
+            || !string.Equals(row.FormLeadingGap ?? "", stored.FormLeadingGap ?? "", StringComparison.Ordinal);
+    }
+
+    private static bool Fault(Exception error)
+    {
+        return error is InvalidOperationException
+            or IOException
+            or ArgumentException
+            or DbException;
     }
 
     private void DragDown(object sender, MouseButtonEventArgs e)
@@ -286,5 +404,24 @@ public partial class FormBuilderView : UserControl
 
         thumb.DragCompleted += SizeCompleted;
         return thumb;
+    }
+
+    private sealed class Field
+    {
+        internal Field(string key, PropertyTarget target, PropertyValue stored, AdvancedTree.AdvancedRow row)
+        {
+            Key = key;
+            Target = target;
+            Stored = stored;
+            Row = row;
+        }
+
+        internal string Key { get; }
+
+        internal PropertyTarget Target { get; }
+
+        internal PropertyValue Stored { get; }
+
+        internal AdvancedTree.AdvancedRow Row { get; }
     }
 }

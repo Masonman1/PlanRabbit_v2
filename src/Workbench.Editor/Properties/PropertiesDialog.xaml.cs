@@ -145,7 +145,7 @@ public partial class PropertiesDialog : Window
         _advanced.Visibility = Visibility.Collapsed;
         _input.Visibility = Visibility.Collapsed;
         _builder.Visibility = Visibility.Visible;
-        _builder.Show(_sheet);
+        _builder.Show(_sheet, Rows, BuilderKeys());
     }
 
     private void SaveClick(object sender, RoutedEventArgs e)
@@ -477,6 +477,7 @@ public partial class PropertiesDialog : Window
             return;
         }
 
+        _builder.WriteLayout();
         new AppCatalog().SaveTool(
             new ToolTemplate
             {
@@ -486,6 +487,27 @@ public partial class PropertiesDialog : Window
             Drafts(),
             _sheet.GridWidth,
             _sheet.GridHeight);
+    }
+
+    private IReadOnlyList<FormBuilderView.BuilderKey> BuilderKeys()
+    {
+        var keys = new List<FormBuilderView.BuilderKey>();
+        if (!ItemForm() || Rows.Count == 0 || !TryContext(out var custom, out var groups))
+            return keys;
+
+        foreach (var row in Rows)
+        {
+            var name = row.Name ?? "";
+            if (name.Length == 0)
+                continue;
+
+            if (!TryFormTargets(name, row.Group ?? "", custom, groups, out _, out var layout))
+                continue;
+
+            keys.Add(new FormBuilderView.BuilderKey(name, layout));
+        }
+
+        return keys;
     }
 
     private GeometryInstance DraftInstance()

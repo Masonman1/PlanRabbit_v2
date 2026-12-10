@@ -1,8 +1,8 @@
 {
   "summary": {
-    "generated": "2026-12-10T20:21:50Z",
+    "generated": "2026-12-10T21:33:50Z",
     "totalFiles": 356,
-    "totalLines": 48663,
+    "totalLines": 48822,
     "concernsOver1": [],
     "largeFiles": [
       "src/Workbench.Editor/Properties/AdvancedTree.xaml.cs (1088)",
@@ -2394,8 +2394,8 @@
     },
     {
       "path": "src/Workbench.Editor/Properties/FormBuilderView.xaml.cs",
-      "lines": 290,
-      "size": 8160,
+      "lines": 427,
+      "size": 12806,
       "owns": "Form builder",
       "job": "Orders the five scaffolding properties",
       "concerns": 1,
@@ -2529,8 +2529,8 @@
     },
     {
       "path": "src/Workbench.Editor/Properties/PropertiesDialog.xaml.cs",
-      "lines": 752,
-      "size": 22288,
+      "lines": 774,
+      "size": 22986,
       "owns": "Properties dialog",
       "job": "",
       "concerns": 1,

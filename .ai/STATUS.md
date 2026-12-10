@@ -1,4 +1,4 @@
-Last completed: Move the Developer tab to call only PropertyStore for reads and Definition writes.
+Last completed: Move the Form Builder to call only PropertyStore for reads and layout writes.
 Next allowed: Wait for the next approved plan.
-Files: .ai/HANDOFF.md, .ai/STATUS.md, SCHEMA.md, files.json, src/Workbench.Data/PropertyStore.cs, src/Workbench.Editor/Properties/DeveloperView.xaml.cs
+Files: .ai/HANDOFF.md, .ai/STATUS.md, SCHEMA.md, files.json, src/Workbench.Editor/Properties/FormBuilderView.xaml.cs, src/Workbench.Editor/Properties/PropertiesDialog.xaml.cs
 Deviation: none
