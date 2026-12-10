@@ -1,8 +1,8 @@
 {
   "summary": {
-    "generated": "2026-12-10T00:29:53Z",
-    "totalFiles": 345,
-    "totalLines": 47055,
+    "generated": "2026-12-10T00:51:12Z",
+    "totalFiles": 349,
+    "totalLines": 47662,
     "concernsOver1": [],
     "largeFiles": [
       "src/Workbench.Data.Tests/PropertyInvariantChecker.cs (967)",
@@ -12,7 +12,7 @@
       "src/Workbench.Editor/Properties/PropertyGrid.cs (820)"
     ],
     "partialGroups": {
-      "": 132,
+      "": 136,
       "AppCatalog": 17,
       "GeometryStore": 12,
       "Ingest": 17,
@@ -3126,6 +3126,42 @@
       "lines": 14,
       "size": 362,
       "owns": "Raster console exe",
+      "job": "",
+      "concerns": 1,
+      "partial": ""
+    },
+    {
+      "path": "src/Workbench.RasterBaseline/PaletteTiff.cs",
+      "lines": 274,
+      "size": 9884,
+      "owns": "Palette TIFF write",
+      "job": "",
+      "concerns": 1,
+      "partial": ""
+    },
+    {
+      "path": "src/Workbench.RasterBaseline/Program.cs",
+      "lines": 176,
+      "size": 6686,
+      "owns": "Baseline run",
+      "job": "",
+      "concerns": 1,
+      "partial": ""
+    },
+    {
+      "path": "src/Workbench.RasterBaseline/SequentialPack.cs",
+      "lines": 143,
+      "size": 4231,
+      "owns": "Sequential palette pack",
+      "job": "",
+      "concerns": 1,
+      "partial": ""
+    },
+    {
+      "path": "src/Workbench.RasterBaseline/Workbench.RasterBaseline.csproj",
+      "lines": 14,
+      "size": 340,
+      "owns": "Baseline console exe",
       "job": "",
       "concerns": 1,
       "partial": ""

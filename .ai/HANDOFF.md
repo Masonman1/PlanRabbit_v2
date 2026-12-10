@@ -1,7 +1,7 @@
-Success: Add memory usage logging at key pool points so free RAM and process growth are visible while the pool is filling and running. Remove stage timers that are no longer useful for diagnosis. No other change.
-Files: .ai/HANDOFF.md, .ai/STATUS.md, files.json, src/Workbench.Data/Ingest.RasterChild.cs, src/Workbench.Data/Ingest.TiffEncode.cs, src/Workbench.Data/Ingest.WriteParallel.cs, src/Workbench.Data/Ingest.WriteTiff.Walk.cs
+Success: Create a clean, independent harness on a new branch that rasters the exact PDF single-threaded to 200 DPI palette TIFFs using a minimal first-principles sequential pack. The PDF is at C:\Users\jfcla\W Waterproofing LLC\Project Management - Documents\00 - Proposals\Novel University Hill Parking Deck\20908 - NOVEL University Hill Multifamily PD 2025.03.19.pdf. No ImageSharp quantizer extras, no existing RemapAndPackRow, no worker pool, no look-ahead, no inbox, and no WriteParallel logic. The harness produces a pure baseline and pushes its timing log to GitHub.
+Files: .ai/baseline-timing.log, .ai/HANDOFF.md, .ai/STATUS.md, files.json, src/Workbench.RasterBaseline/PaletteTiff.cs, src/Workbench.RasterBaseline/Program.cs, src/Workbench.RasterBaseline/SequentialPack.cs, src/Workbench.RasterBaseline/Workbench.RasterBaseline.csproj
 Deviation: none
 Notes for next session:
-- page-done, pool-assign, and pool-reap log peakWorkingSet and availablePhys through MemoryTiming. Peak is the child PeakWorkingSet64. availablePhys is GlobalMemoryStatusEx AvailablePhys.
-- Removed finish-raster, send-page, tiff-io, producer-page, and the standalone result line. Result milliseconds stay inside page-stages.
-- The 25-page twentyfive.pdf ingest wrote 25 pages and 25 TIFFs. Remaining stage timers include pack-rows, page-stages, and wall.
+- src/Workbench.RasterBaseline owns the baseline. The project target is net10.0-windows and its only package is PDFtoImage 4.1.1.
+- Each page is one PDFtoImage render at 200 DPI (UseTiling false, white background, annotations on), a uniform 6×6×6 palette index, one forward PackBits pass per row, then one strip write. The TIFF is little-endian, 8-bit, photometric palette, compression 32773, resolution 200/1 inch.
+- .ai/baseline-timing.log records the 25-page run. Wall is 62924 ms, raster 17365 ms, pack 41682 ms, pure-write 43 ms. peakWorkingSet is this process PeakWorkingSet64 and availablePhys is GlobalMemoryStatusEx AvailablePhys. The TIFFs are page-000.tif through page-024.tif under %TEMP%\planrabbit-raster-baseline.
