@@ -167,6 +167,136 @@ public sealed class PropertyStore
         return 1;
     }
 
+    public IReadOnlyList<PropertyTarget> MatchingTemplates(PropertyTarget source)
+    {
+        if (source is null)
+            throw new ArgumentNullException(nameof(source));
+
+        if (source.Level != PropertyLevel.Definition || string.IsNullOrEmpty(source.Id) || !KnownGroup(source.Id))
+            return Array.Empty<PropertyTarget>();
+
+        using var connection = new AppCatalog().Open();
+        var rows = connection.Query<TemplateRow>(
+            """
+            SELECT Id, Kind
+            FROM ToolTemplate
+            WHERE IsDefault = 0
+            ORDER BY Id
+            """);
+        var targets = new List<PropertyTarget>();
+        foreach (var row in rows)
+        {
+            var id = row.Id ?? "";
+            if (id.Length == 0 || !GroupMatches(row.Kind, source.Id))
+                continue;
+
+            targets.Add(new PropertyTarget
+            {
+                Level = PropertyLevel.Template,
+                Id = id
+            });
+        }
+
+        return targets;
+    }
+
+    public int Push(PropertyTarget source, string key, PropertyTarget destination)
+    {
+        if (source is null)
+            throw new ArgumentNullException(nameof(source));
+
+        if (destination is null)
+            throw new ArgumentNullException(nameof(destination));
+
+        key ??= "";
+        if (source.Level != PropertyLevel.Definition
+            || destination.Level != PropertyLevel.Template
+            || string.IsNullOrEmpty(source.Id)
+            || string.IsNullOrEmpty(destination.Id)
+            || !KnownGroup(source.Id))
+            return 0;
+
+        var allowed = false;
+        foreach (var match in MatchingTemplates(source))
+        {
+            if (string.Equals(match.Id, destination.Id, StringComparison.Ordinal))
+            {
+                allowed = true;
+                break;
+            }
+        }
+
+        if (!allowed)
+            return 0;
+
+        using var connection = new AppCatalog().Open();
+        using var transaction = connection.BeginTransaction();
+        var expected = connection.ExecuteScalar<long>(
+            """
+            SELECT COUNT(*)
+            FROM DefaultProperty
+            WHERE "Group" = @Group AND (@Key = '' OR Name = @Key)
+            """,
+            new
+            {
+                Group = source.Id,
+                Key = key
+            },
+            transaction);
+        if (expected == 0)
+        {
+            transaction.Rollback();
+            return 0;
+        }
+
+        connection.Execute(
+            """
+            INSERT INTO ToolBag (
+                ToolId, Name, ValueType, Unit, Formula, Input,
+                InputCondition, Units, OrderIndex, FormPlacement, Locked, AdvancedGroup, InputUnits,
+                OnForm, FormOrder, FormWidth, FormHeight, FormX, FormY, FormLabelGap, FormLeadingGap,
+                Type, DecimalPlaces, Hidden)
+            SELECT @ToolId, Name, ValueType, Unit, Formula, Input,
+                InputCondition, Units, OrderIndex, FormPlacement, Locked, AdvancedGroup, InputUnits,
+                OnForm, FormOrder, FormWidth, FormHeight, FormX, FormY, FormLabelGap, FormLeadingGap,
+                Type, DecimalPlaces, Hidden
+            FROM DefaultProperty
+            WHERE "Group" = @Group AND (@Key = '' OR Name = @Key)
+            ON CONFLICT(ToolId, Name) DO UPDATE SET
+                ValueType = excluded.ValueType,
+                Unit = excluded.Unit,
+                Formula = excluded.Formula,
+                Input = excluded.Input,
+                InputCondition = excluded.InputCondition,
+                Units = excluded.Units,
+                OrderIndex = excluded.OrderIndex,
+                FormPlacement = excluded.FormPlacement,
+                Locked = excluded.Locked,
+                AdvancedGroup = excluded.AdvancedGroup,
+                InputUnits = excluded.InputUnits,
+                OnForm = excluded.OnForm,
+                FormOrder = excluded.FormOrder,
+                FormWidth = excluded.FormWidth,
+                FormHeight = excluded.FormHeight,
+                FormX = excluded.FormX,
+                FormY = excluded.FormY,
+                FormLabelGap = excluded.FormLabelGap,
+                FormLeadingGap = excluded.FormLeadingGap,
+                Type = excluded.Type,
+                DecimalPlaces = excluded.DecimalPlaces,
+                Hidden = excluded.Hidden
+            """,
+            new
+            {
+                ToolId = destination.Id,
+                Group = source.Id,
+                Key = key
+            },
+            transaction);
+        transaction.Commit();
+        return (int)expected;
+    }
+
     public int DeleteDefinition(PropertyTarget target, string key)
     {
         if (target is null)
@@ -598,6 +728,28 @@ public sealed class PropertyStore
         };
     }
 
+    private static bool KnownGroup(string group)
+    {
+        foreach (var name in AppCatalog.KnownGroups)
+        {
+            if (string.Equals(name, group, StringComparison.Ordinal))
+                return true;
+        }
+
+        return false;
+    }
+
+    private static bool GroupMatches(string? kind, string group)
+    {
+        foreach (var name in AppCatalog.GroupsForType(kind))
+        {
+            if (string.Equals(name, group, StringComparison.Ordinal))
+                return true;
+        }
+
+        return false;
+    }
+
     private static void RequireLevel(PropertyTarget target, PropertyLevel level, string message)
     {
         if (target is null)
@@ -605,6 +757,13 @@ public sealed class PropertyStore
 
         if (target.Level != level)
             throw new InvalidOperationException(message);
+    }
+
+    private sealed class TemplateRow
+    {
+        public string? Id { get; set; }
+
+        public string? Kind { get; set; }
     }
 
     private sealed class DefinitionKeyRow

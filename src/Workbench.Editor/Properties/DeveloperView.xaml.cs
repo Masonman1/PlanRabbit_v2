@@ -509,12 +509,76 @@ public partial class DeveloperView : UserControl
             ShowMessage("The value was not saved.");
     }
 
+    private void PushPropertyClick(object sender, RoutedEventArgs e)
+    {
+        PushSelected(false);
+    }
+
+    private void PushGroupClick(object sender, RoutedEventArgs e)
+    {
+        PushSelected(true);
+    }
+
+    private void PushSelected(bool group)
+    {
+        DeveloperGrid.SelectionController?.CurrentCellManager?.EndEdit(true);
+        if (SelectedRow() is not DeveloperRow row || !CanPush(row))
+            return;
+
+        var source = Definition(row.Group ?? "");
+        var key = group ? "" : StoredName(row);
+        var store = new PropertyStore();
+        try
+        {
+            var destinations = store.MatchingTemplates(source);
+            if (destinations.Count == 0)
+            {
+                ShowMessage("The value was not saved.");
+                return;
+            }
+
+            foreach (var destination in destinations)
+            {
+                if (store.Push(source, key, destination) == 0)
+                {
+                    ShowMessage("The value was not saved.");
+                    return;
+                }
+            }
+        }
+        catch (Exception error)
+        {
+            ShowMessage(SavedMessage(error));
+        }
+    }
+
     private void RefreshCommands()
     {
-        var command = CommandRow(SelectedRow());
+        var row = SelectedRow();
+        var command = CommandRow(row);
         NewPropertyButton.IsEnabled = PropertyRowCommands.AllowNew(PropertySurface.Developer);
         EditPropertyButton.IsEnabled = PropertyRowCommands.AllowEdit(PropertySurface.Developer, command);
         DeletePropertyButton.IsEnabled = PropertyRowCommands.AllowDelete(PropertySurface.Developer, command);
+        var canPush = CanPush(row);
+        PushPropertyButton.IsEnabled = canPush;
+        PushGroupButton.IsEnabled = canPush;
+    }
+
+    private static bool CanPush(DeveloperRow? row)
+    {
+        if (row is null)
+            return false;
+
+        return (row.Group ?? "").Length > 0 && StoredName(row).Length > 0;
+    }
+
+    private static string StoredName(DeveloperRow row)
+    {
+        var label = row.OriginName ?? "";
+        if (label.Length == 0)
+            label = row.Name ?? "";
+
+        return label;
     }
 
     private DeveloperRow? SelectedRow()

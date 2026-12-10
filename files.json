@@ -1,15 +1,15 @@
 {
   "summary": {
-    "generated": "2026-12-10T21:33:50Z",
+    "generated": "2026-12-10T21:45:12Z",
     "totalFiles": 356,
-    "totalLines": 48822,
+    "totalLines": 49053,
     "concernsOver1": [],
     "largeFiles": [
+      "src/Workbench.Editor/Properties/DeveloperView.xaml.cs (1096)",
       "src/Workbench.Editor/Properties/AdvancedTree.xaml.cs (1088)",
-      "src/Workbench.Editor/Properties/DeveloperView.xaml.cs (1032)",
       "src/Workbench.Data.Tests/PropertyInvariantChecker.cs (967)",
-      "src/Workbench.Editor/Properties/PropertyGrid.cs (820)",
-      "src/Workbench.Editor/Properties/FormFields.Chrome.cs (790)"
+      "src/Workbench.Data/PropertyStore.cs (829)",
+      "src/Workbench.Editor/Properties/PropertyGrid.cs (820)"
     ],
     "partialGroups": {
       "": 147,
@@ -729,8 +729,8 @@
     },
     {
       "path": "src/Workbench.Data/PropertyStore.cs",
-      "lines": 670,
-      "size": 21116,
+      "lines": 829,
+      "size": 26408,
       "owns": "Property store",
       "job": "",
       "concerns": 1,
@@ -2358,8 +2358,8 @@
     },
     {
       "path": "src/Workbench.Editor/Properties/DeveloperView.xaml",
-      "lines": 89,
-      "size": 4943,
+      "lines": 97,
+      "size": 5286,
       "owns": "Developer",
       "job": "",
       "concerns": 1,
@@ -2367,8 +2367,8 @@
     },
     {
       "path": "src/Workbench.Editor/Properties/DeveloperView.xaml.cs",
-      "lines": 1032,
-      "size": 34470,
+      "lines": 1096,
+      "size": 36271,
       "owns": "Developer",
       "job": "Lists the eight property layers",
       "concerns": 1,
