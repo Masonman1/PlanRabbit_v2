@@ -1,7 +1,7 @@
-Success: Smoke the core geometry gestures and stop a tab or page switch from clearing another sheet’s selection.
-Files: src/Workbench.Domain/GeometryDecision.cs, src/Workbench.Editor/Page/SheetView.GeometryGesture.cs, src/Workbench.Editor/Record/SheetView.GeometryRecordCancel.cs, src/Workbench.Editor/MainWindow.Tabs.cs, files.json, .ai/HANDOFF.md, .ai/STATUS.md
+Success: Review the geometry tree against the locked four-facts shape. No source change: no residual dual path, stored phase or mode, second writer of the open draft, or second disarmer remains to fix.
+Files: .ai/STATUS.md, .ai/HANDOFF.md
 Deviation: none
 Notes for next session:
-- Cancel abandons when the draft is open, the tool is armed, or the draft names an instance.
-- Abandon clears the draft and disarms. It does not clear the selection.
-- Tab disarm calls AbandonHeldDraft. An idle sheet keeps its selection. LoadStoredPage still clears the sheet whose page was reloaded.
+- Decide is the only interpreter. CommitDraftEffect is the only writer of the open draft.
+- Abandon and End recording are the only callers of DisarmWindowTool. Phase comes from GeometryPhaseRead.
+- Arm, SetDraftKind, and ReleaseRecord update the draft fact. They do not write the open draft and they do not disarm.
