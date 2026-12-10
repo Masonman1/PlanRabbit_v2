@@ -1,17 +1,30 @@
-using SixLabors.ImageSharp;
-using SixLabors.ImageSharp.PixelFormats;
-using SixLabors.ImageSharp.Processing.Processors.Quantization;
 using SkiaSharp;
 
 namespace Workbench.RasterBaseline;
 
 static class SequentialPack
 {
-    private const int PaletteColors = 256;
+    internal static ushort[] ColorMap()
+    {
+        var map = new ushort[768];
+        for (var red = 0; red < 6; red++)
+        {
+            for (var green = 0; green < 6; green++)
+            {
+                for (var blue = 0; blue < 6; blue++)
+                {
+                    var index = (red * 36) + (green * 6) + blue;
+                    map[index] = Scale(red);
+                    map[256 + index] = Scale(green);
+                    map[512 + index] = Scale(blue);
+                }
+            }
+        }
 
-    internal readonly record struct PackedPage(byte[] Strip, ushort[] ColorMap);
+        return map;
+    }
 
-    internal static PackedPage Pack(SKBitmap bitmap)
+    internal static byte[] Pack(SKBitmap bitmap)
     {
         using var pixmap = bitmap.PeekPixels();
         if (pixmap.ColorType != SKColorType.Bgra8888)
@@ -25,26 +38,15 @@ static class SequentialPack
         if ((long)width * height > int.MaxValue)
             throw new InvalidOperationException("Uncompressed strip does not fit in one TIFF strip.");
 
-        using var image = CopyFlattened(pixmap, width, height);
-        var quantizer = new WuQuantizer(new QuantizerOptions { Dither = null });
-        var frame = image.Frames.RootFrame;
-        using var frameQuantizer = quantizer.CreatePixelSpecificQuantizer<Rgba32>(image.Configuration, quantizer.Options);
-        using var quantized = frameQuantizer.BuildPaletteAndQuantizeFrame(frame, frame.Bounds());
-        return new PackedPage(CopyStrip(quantized, width, height), ColorMap(quantized.Palette.Span));
-    }
-
-    private static Image<Rgba32> CopyFlattened(SKPixmap pixmap, int width, int height)
-    {
         var opaque = pixmap.AlphaType == SKAlphaType.Opaque;
         var premul = pixmap.AlphaType != SKAlphaType.Unpremul;
         var source = pixmap.GetPixelSpan();
         var rowBytes = pixmap.RowBytes;
-        var image = new Image<Rgba32>(width, height);
-        var frame = image.Frames.RootFrame;
+        var strip = new byte[width * height];
         for (var y = 0; y < height; y++)
         {
-            var row = frame.PixelBuffer.DangerousGetRowSpan(y);
             var offset = y * rowBytes;
+            var dest = y * width;
             for (var x = 0; x < width; x++)
             {
                 var pixel = offset + (x * 4);
@@ -65,47 +67,26 @@ static class SequentialPack
                     blue = Flatten(source[pixel], alpha, premul);
                 }
 
-                row[x] = new Rgba32(red, green, blue, 255);
+                strip[dest + x] = (byte)Index(red, green, blue);
             }
-        }
-
-        return image;
-    }
-
-    private static byte[] CopyStrip(IndexedImageFrame<Rgba32> quantized, int width, int height)
-    {
-        var strip = new byte[width * height];
-        for (var y = 0; y < height; y++)
-        {
-            var row = quantized.DangerousGetRowSpan(y);
-            if (row.Length != width)
-                throw new InvalidOperationException("Wu row does not match the raster width.");
-
-            row.CopyTo(strip.AsSpan(y * width, width));
         }
 
         return strip;
     }
 
-    private static ushort[] ColorMap(ReadOnlySpan<Rgba32> colors)
+    private static int Index(byte red, byte green, byte blue)
     {
-        if (colors.Length < 1 || colors.Length > PaletteColors)
-            throw new InvalidOperationException("Wu palette does not fit an 8-bit TIFF map.");
-
-        var map = new ushort[PaletteColors * 3];
-        for (var index = 0; index < colors.Length; index++)
-        {
-            map[index] = Scale(colors[index].R);
-            map[PaletteColors + index] = Scale(colors[index].G);
-            map[(PaletteColors * 2) + index] = Scale(colors[index].B);
-        }
-
-        return map;
+        return (Level(red) * 36) + (Level(green) * 6) + Level(blue);
     }
 
-    private static ushort Scale(byte channel)
+    private static int Level(byte channel)
     {
-        return (ushort)(channel * 257);
+        return ((channel * 5) + 127) / 255;
+    }
+
+    private static ushort Scale(int level)
+    {
+        return (ushort)((level * 255 / 5) * 257);
     }
 
     private static byte Flatten(byte channel, byte alpha, bool premul)
