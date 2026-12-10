@@ -1,8 +1,8 @@
 {
   "summary": {
-    "generated": "2026-12-10T07:38:46Z",
-    "totalFiles": 353,
-    "totalLines": 46964,
+    "generated": "2026-12-10T14:44:17Z",
+    "totalFiles": 357,
+    "totalLines": 47004,
     "concernsOver1": [],
     "largeFiles": [
       "src/Workbench.Data.Tests/PropertyInvariantChecker.cs (967)",
@@ -12,7 +12,7 @@
       "src/Workbench.Editor/Properties/FormFields.Chrome.cs (790)"
     ],
     "partialGroups": {
-      "": 143,
+      "": 147,
       "AppCatalog": 17,
       "GeometryStore": 12,
       "Ingest": 14,
@@ -782,6 +782,15 @@
       "partial": ""
     },
     {
+      "path": "src/Workbench.Domain/GeometryDraftOwner.cs",
+      "lines": 6,
+      "size": 151,
+      "owns": "Draft owner",
+      "job": "",
+      "concerns": 1,
+      "partial": ""
+    },
+    {
       "path": "src/Workbench.Domain/GeometryInstance.cs",
       "lines": 12,
       "size": 255,
@@ -800,10 +809,28 @@
       "partial": ""
     },
     {
+      "path": "src/Workbench.Domain/GeometryPhase.cs",
+      "lines": 22,
+      "size": 421,
+      "owns": "Geometry phase",
+      "job": "",
+      "concerns": 1,
+      "partial": ""
+    },
+    {
       "path": "src/Workbench.Domain/GeometryPointerFact.cs",
       "lines": 5,
       "size": 222,
       "owns": "Pointer fact",
+      "job": "",
+      "concerns": 1,
+      "partial": ""
+    },
+    {
+      "path": "src/Workbench.Domain/GeometryPointerOwner.cs",
+      "lines": 6,
+      "size": 158,
+      "owns": "Pointer owner",
       "job": "",
       "concerns": 1,
       "partial": ""
@@ -831,6 +858,15 @@
       "lines": 6,
       "size": 223,
       "owns": "Selection fact",
+      "job": "",
+      "concerns": 1,
+      "partial": ""
+    },
+    {
+      "path": "src/Workbench.Domain/GeometrySelectionOwner.cs",
+      "lines": 6,
+      "size": 162,
+      "owns": "Selection owner",
       "job": "",
       "concerns": 1,
       "partial": ""
