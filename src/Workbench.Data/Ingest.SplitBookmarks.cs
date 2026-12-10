@@ -1,54 +1,48 @@
-using System.Globalization;
 using UglyToad.PdfPig;
 using UglyToad.PdfPig.Core;
 using UglyToad.PdfPig.Tokens;
-using UglyToad.PdfPig.Writer;
 
 namespace Workbench.Data;
 
 public static partial class Ingest
 {
-    internal static bool SplitBookmarks(
-        string jobPath,
-        CopiedPlan plan,
-        List<string> createdPlans,
-        Action<PlannedSheet> feed)
+    internal readonly record struct NamedPage(int PageNumber, string? Title);
+
+    internal static List<NamedPage> NameSourcePages(PdfDocument document, bool useBookmarks)
     {
-        using var document = OpenPdfDocument(plan.FullPath);
-        if (document.NumberOfPages <= 1)
-            return false;
+        var count = document.NumberOfPages;
+        if (count < 1)
+            throw new InvalidDataException("PDF has no pages.");
 
-        var kept = ReadKeptBookmarks(document);
-        if (kept.Count == 0)
-            return false;
-
-        var sheetsDirectory = Path.Combine(jobPath, "plans", "sheets");
-        Directory.CreateDirectory(sheetsDirectory);
-        var reserved = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-        var sourcePath = plan.FullPath;
-        for (var index = 0; index < kept.Count; index++)
+        if (useBookmarks && count > 1)
         {
-            var start = kept[index].Page;
-            var end = index + 1 < kept.Count
-                ? kept[index + 1].Page - 1
-                : document.NumberOfPages - 1;
-            var title = FileNameSanitizer.Sanitize(kept[index].Title);
-            var path = NextSheetPath(sheetsDirectory, title, reserved);
-            createdPlans.Add(path);
-            var pageCount = end - start + 1;
-            if (pageCount < 1)
-                throw new InvalidDataException("PDF has no pages.");
-
-            feed(new PlannedSheet(
-                () =>
+            var kept = ReadKeptBookmarks(document);
+            if (kept.Count > 0)
+            {
+                var pages = new List<NamedPage>();
+                for (var index = 0; index < kept.Count; index++)
                 {
-                    WriteSheetRange(sourcePath, start, end, path);
-                    return new CopiedPlan(RelativeToJob(jobPath, path), Path.GetFullPath(path), title);
-                },
-                pageCount));
+                    var start = kept[index].Page;
+                    var end = index + 1 < kept.Count
+                        ? kept[index + 1].Page - 1
+                        : count - 1;
+                    if (end < start)
+                        throw new InvalidDataException("PDF has no pages.");
+
+                    var title = FileNameSanitizer.Sanitize(kept[index].Title);
+                    for (var page = start; page <= end; page++)
+                        pages.Add(new NamedPage(page + 1, title));
+                }
+
+                return pages;
+            }
         }
 
-        return true;
+        var named = new List<NamedPage>(count);
+        for (var number = 1; number <= count; number++)
+            named.Add(new NamedPage(number, null));
+
+        return named;
     }
 
     private static List<SheetBookmark> ReadKeptBookmarks(PdfDocument document)
@@ -323,40 +317,6 @@ public static partial class Ingest
             return "";
 
         return TokenText(resolved) ?? "";
-    }
-
-    private static void WriteSheetRange(string sourcePath, int start, int end, string path)
-    {
-        using var document = OpenPdfDocument(sourcePath);
-        using var builder = new PdfDocumentBuilder();
-        for (var page = start; page <= end; page++)
-            builder.AddPage(document, page + 1);
-
-        File.WriteAllBytes(path, builder.Build());
-    }
-
-    private static string NextSheetPath(string sheetsDirectory, string title, HashSet<string> reserved)
-    {
-        var plain = Path.Combine(sheetsDirectory, title + ".pdf");
-        if (ReserveSheetPath(plain, reserved))
-            return plain;
-
-        for (var suffix = 2; ; suffix++)
-        {
-            var path = Path.Combine(
-                sheetsDirectory,
-                title + "_" + suffix.ToString(CultureInfo.InvariantCulture) + ".pdf");
-            if (ReserveSheetPath(path, reserved))
-                return path;
-        }
-    }
-
-    private static bool ReserveSheetPath(string path, HashSet<string> reserved)
-    {
-        if (File.Exists(path))
-            return false;
-
-        return reserved.Add(path);
     }
 
     private readonly record struct SheetBookmark(int Page, string Title);

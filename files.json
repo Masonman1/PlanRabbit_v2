@@ -1,8 +1,8 @@
 {
   "summary": {
-    "generated": "2026-12-10T04:42:13Z",
-    "totalFiles": 349,
-    "totalLines": 46845,
+    "generated": "2026-12-10T05:11:01Z",
+    "totalFiles": 348,
+    "totalLines": 46867,
     "concernsOver1": [],
     "largeFiles": [
       "src/Workbench.Data.Tests/PropertyInvariantChecker.cs (967)",
@@ -15,7 +15,7 @@
       "": 138,
       "AppCatalog": 17,
       "GeometryStore": 12,
-      "Ingest": 15,
+      "Ingest": 14,
       "JobStore": 10,
       "MainWindow": 48,
       "MainWindow;SheetView": 2,
@@ -386,18 +386,9 @@
       "partial": "Ingest"
     },
     {
-      "path": "src/Workbench.Data/Ingest.CopyPdf.cs",
-      "lines": 150,
-      "size": 5001,
-      "owns": "Copy source PDFs",
-      "job": "Source PDFs are copied into plans; content duplicates skipped; name collisions get _2 _3",
-      "concerns": 1,
-      "partial": "Ingest"
-    },
-    {
       "path": "src/Workbench.Data/Ingest.Import.cs",
-      "lines": 34,
-      "size": 1017,
+      "lines": 48,
+      "size": 1407,
       "owns": "Import",
       "job": "",
       "concerns": 1,
@@ -441,8 +432,8 @@
     },
     {
       "path": "src/Workbench.Data/Ingest.RasterChild.cs",
-      "lines": 155,
-      "size": 6080,
+      "lines": 206,
+      "size": 8276,
       "owns": "Raster child",
       "job": "",
       "concerns": 1,
@@ -459,8 +450,8 @@
     },
     {
       "path": "src/Workbench.Data/Ingest.SplitBookmarks.cs",
-      "lines": 363,
-      "size": 12481,
+      "lines": 323,
+      "size": 11098,
       "owns": "Split bookmark PDFs",
       "job": "Exactly one multi-page PDF with usable bookmarks is split into sheet-range PDFs under plans/sheets; otherwise file-name paging",
       "concerns": 1,
@@ -477,8 +468,8 @@
     },
     {
       "path": "src/Workbench.Data/Ingest.WriteParallel.cs",
-      "lines": 472,
-      "size": 14874,
+      "lines": 655,
+      "size": 20580,
       "owns": "Parallel page raster",
       "job": "",
       "concerns": 1,
@@ -495,8 +486,8 @@
     },
     {
       "path": "src/Workbench.Data/Ingest.WriteTiff.Raster.cs",
-      "lines": 98,
-      "size": 3090,
+      "lines": 135,
+      "size": 4075,
       "owns": "Page raster",
       "job": "",
       "concerns": 1,
@@ -504,8 +495,8 @@
     },
     {
       "path": "src/Workbench.Data/Ingest.WriteTiff.Walk.cs",
-      "lines": 144,
-      "size": 4699,
+      "lines": 71,
+      "size": 2045,
       "owns": "Write TIFF pages",
       "job": "",
       "concerns": 1,
@@ -3133,7 +3124,7 @@
     {
       "path": "src/Workbench.Raster/Program.cs",
       "lines": 11,
-      "size": 188,
+      "size": 192,
       "owns": "Raster process",
       "job": "",
       "concerns": 1,

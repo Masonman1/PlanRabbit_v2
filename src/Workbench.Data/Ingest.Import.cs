@@ -14,21 +14,35 @@ public static partial class Ingest
         if (!JobStore.CanOpen(jobPath))
             throw new ArgumentException("Incomplete job folder is refused.");
 
-        var createdPlans = new List<string>();
         var createdTiffs = new List<string>();
         try
         {
-            WriteTiff(
-                jobPath,
-                createdTiffs,
-                feed => CopyPdf(jobPath, sources, createdPlans, feed),
-                log);
+            WriteTiff(jobPath, sources, createdTiffs, log);
         }
         catch
         {
             DeleteCreated(createdTiffs);
-            DeleteCreated(createdPlans);
             throw;
+        }
+    }
+
+    private static string RelativeToJob(string jobPath, string fullPath)
+    {
+        return Path.GetRelativePath(jobPath, Path.GetFullPath(fullPath));
+    }
+
+    private static void DeleteCreated(List<string> paths)
+    {
+        for (var index = paths.Count - 1; index >= 0; index--)
+        {
+            try
+            {
+                if (File.Exists(paths[index]))
+                    File.Delete(paths[index]);
+            }
+            catch (Exception error) when (error is IOException or UnauthorizedAccessException)
+            {
+            }
         }
     }
 }

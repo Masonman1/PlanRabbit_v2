@@ -10,58 +10,44 @@ public static partial class Ingest
 
     public static Action<RasterPage>? RasterProgress { get; set; }
 
-    private readonly record struct ParallelPage(
-        string SourcePath,
-        string? Title,
-        string Stem,
-        int PlanPageCount,
-        SourcePage Page);
-
     private static List<PageRow> WriteStride(
         string jobPath,
-        string pagesDirectory,
-        IReadOnlyList<ParallelPage> pages,
+        IReadOnlyList<string> sources,
         List<string> createdTiffs,
         Action<RasterPage>? progress,
         Action<string>? log)
     {
-        if (pages.Count == 0)
-            return new List<PageRow>();
-
+        var paths = CheckedSources(sources);
+        var stems = SourceStems(paths);
         var degree = Environment.ProcessorCount - 1;
         if (degree < 1)
             degree = 1;
 
         var executable = RasterExecutable();
+        var pagesDirectory = Path.Combine(jobPath, "pages");
         var workers = new StrideRaster?[degree];
         try
         {
             for (var worker = 0; worker < degree; worker++)
-                workers[worker] = StartProcess(executable, progress, log);
+                workers[worker] = StartProcess(
+                    executable,
+                    worker,
+                    degree,
+                    jobPath,
+                    paths,
+                    stems,
+                    pagesDirectory,
+                    createdTiffs,
+                    progress,
+                    log);
 
             LogIngestTiming(
                 "dispatch",
                 "workers="
                 + degree.ToString(CultureInfo.InvariantCulture)
-                + " pages="
-                + pages.Count.ToString(CultureInfo.InvariantCulture)
                 + " stride="
                 + degree.ToString(CultureInfo.InvariantCulture),
                 log);
-
-            for (var index = 0; index < pages.Count; index++)
-            {
-                var running = workers[index % degree]
-                    ?? throw new InvalidOperationException("Raster process did not start.");
-                SendPage(running, jobPath, pagesDirectory, pages[index], index, createdTiffs, progress);
-            }
-
-            for (var worker = 0; worker < degree; worker++)
-            {
-                var running = workers[worker]
-                    ?? throw new InvalidOperationException("Raster process did not start.");
-                CloseInput(running);
-            }
 
             for (var worker = 0; worker < degree; worker++)
             {
@@ -70,7 +56,7 @@ public static partial class Ingest
                 JoinWorker(running);
             }
 
-            return RowsFrom(workers, jobPath, pages.Count);
+            return RowsFrom(workers, jobPath, paths, degree);
         }
         finally
         {
@@ -78,10 +64,55 @@ public static partial class Ingest
         }
     }
 
-    private static List<PageRow> RowsFrom(StrideRaster?[] workers, string jobPath, int pageCount)
+    private static string[] CheckedSources(IReadOnlyList<string> sources)
     {
-        var rows = new PageRow[pageCount];
-        var filled = new bool[pageCount];
+        if (sources.Count == 0)
+            throw new ArgumentException("Source path is blank.");
+
+        var paths = new string[sources.Count];
+        for (var index = 0; index < sources.Count; index++)
+        {
+            if (string.IsNullOrWhiteSpace(sources[index]))
+                throw new ArgumentException("Source path is blank.");
+
+            var full = Path.GetFullPath(sources[index]);
+            if (full.IndexOf('\t') >= 0 || full.IndexOf('\n') >= 0 || full.IndexOf('\r') >= 0)
+                throw new ArgumentException("Source path is not valid.");
+
+            if (!File.Exists(full))
+                throw new FileNotFoundException("Source PDF was not found.", full);
+
+            paths[index] = full;
+        }
+
+        return paths;
+    }
+
+    private static string[] SourceStems(string[] paths)
+    {
+        var stems = new string[paths.Length];
+        var used = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        for (var index = 0; index < paths.Length; index++)
+        {
+            var stem = FileNameSanitizer.Sanitize(Path.GetFileNameWithoutExtension(paths[index]));
+            var unique = stem;
+            var suffix = 2;
+            while (!used.Add(unique))
+            {
+                unique = stem + "_" + suffix.ToString(CultureInfo.InvariantCulture);
+                suffix++;
+            }
+
+            stems[index] = unique;
+        }
+
+        return stems;
+    }
+
+    private static List<PageRow> RowsFrom(StrideRaster?[] workers, string jobPath, string[] sources, int degree)
+    {
+        int? count = null;
+        var finished = new List<FinishedPage>();
         for (var worker = 0; worker < workers.Length; worker++)
         {
             var running = workers[worker]
@@ -89,41 +120,59 @@ public static partial class Ingest
             if (running.Failure.Length > 0)
                 throw new InvalidOperationException(running.Failure);
 
-            var sent = running.CopySent();
-            if (running.Process.ExitCode != 0 || running.Completed != sent.Length)
+            if (running.Process.ExitCode != 0 || !running.HasCount)
             {
                 throw new InvalidOperationException(
                     "Raster process failed. exit="
                     + running.Process.ExitCode.ToString(CultureInfo.InvariantCulture));
             }
 
+            if (count is null)
+                count = running.Count;
+            else if (running.Count != count.Value)
+                throw new InvalidOperationException("Raster process failed.");
+
+            var sent = running.CopyFinished();
             for (var index = 0; index < sent.Length; index++)
             {
                 var page = sent[index];
-                if (!string.Equals(page.Detail, "Palette", StringComparison.Ordinal))
-                {
-                    var message = page.Detail.Length == 0
-                        ? "Raster process failed."
-                        : page.Detail;
-                    throw new InvalidOperationException(message);
-                }
-
-                if (page.Index < 0 || page.Index >= pageCount || filled[page.Index])
+                if (page.Index < 0 || page.Index % degree != worker)
                     throw new InvalidOperationException("Raster process failed.");
 
-                rows[page.Index] = PageRowFor(
-                    jobPath,
-                    page.Request.SourcePath,
-                    page.Request.Page,
-                    page.Title,
-                    page.Request.TiffPath,
-                    page.Detail);
-                filled[page.Index] = true;
+                if (!KnownSource(sources, page.SourcePath) || !File.Exists(page.TiffPath))
+                    throw new InvalidOperationException("Raster process failed.");
+
+                finished.Add(page);
             }
         }
 
-        var ordered = new List<PageRow>(pageCount);
-        for (var index = 0; index < pageCount; index++)
+        if (count is null || count.Value < 1 || finished.Count != count.Value)
+            throw new InvalidOperationException(count is null || count.Value < 1
+                ? "PDF has no pages."
+                : "Raster process failed.");
+
+        var rows = new PageRow[count.Value];
+        var filled = new bool[count.Value];
+        for (var index = 0; index < finished.Count; index++)
+        {
+            var page = finished[index];
+            if (page.Index >= count.Value || filled[page.Index])
+                throw new InvalidOperationException("Raster process failed.");
+
+            rows[page.Index] = PageRowFor(
+                jobPath,
+                page.SourcePath,
+                page.SourcePageIndex,
+                page.Title,
+                page.TiffPath,
+                page.PixelWidth,
+                page.PixelHeight,
+                page.Photometric);
+            filled[page.Index] = true;
+        }
+
+        var ordered = new List<PageRow>(count.Value);
+        for (var index = 0; index < count.Value; index++)
         {
             if (!filled[index])
                 throw new InvalidOperationException("Raster process failed.");
@@ -134,12 +183,33 @@ public static partial class Ingest
         return ordered;
     }
 
+    private static bool KnownSource(string[] sources, string sourcePath)
+    {
+        for (var index = 0; index < sources.Length; index++)
+        {
+            if (string.Equals(sources[index], sourcePath, StringComparison.OrdinalIgnoreCase))
+                return true;
+        }
+
+        return false;
+    }
+
     private static void ReportRasterPage(Action<RasterPage>? progress, string title, bool ended, int? exitCode)
     {
         progress?.Invoke(new RasterPage(title, ended, exitCode));
     }
 
-    private static StrideRaster StartProcess(string executable, Action<RasterPage>? progress, Action<string>? log)
+    private static StrideRaster StartProcess(
+        string executable,
+        int worker,
+        int degree,
+        string jobPath,
+        string[] sources,
+        string[] stems,
+        string pagesDirectory,
+        List<string> createdTiffs,
+        Action<RasterPage>? progress,
+        Action<string>? log)
     {
         var started = Stopwatch.GetTimestamp();
         var start = new ProcessStartInfo(executable)
@@ -148,59 +218,23 @@ public static partial class Ingest
             CreateNoWindow = true,
             RedirectStandardInput = true,
             RedirectStandardOutput = true,
-            StandardInputEncoding = new UTF8Encoding(encoderShouldEmitUTF8Identifier: false),
             StandardOutputEncoding = new UTF8Encoding(encoderShouldEmitUTF8Identifier: false)
         };
+        start.ArgumentList.Add(worker.ToString(CultureInfo.InvariantCulture));
+        start.ArgumentList.Add(degree.ToString(CultureInfo.InvariantCulture));
+        start.ArgumentList.Add(jobPath);
+        for (var index = 0; index < sources.Length; index++)
+        {
+            start.ArgumentList.Add(sources[index]);
+            start.ArgumentList.Add(stems[index]);
+        }
+
         var process = Process.Start(start)
             ?? throw new InvalidOperationException("Raster process did not start.");
-        var running = new StrideRaster(process, progress, log);
+        var running = new StrideRaster(process, pagesDirectory, createdTiffs, progress, log);
+        CloseInput(running);
         LogIngestTiming("worker-start", IngestMilliseconds(started), log);
         return running;
-    }
-
-    private static void SendPage(
-        StrideRaster running,
-        string jobPath,
-        string pagesDirectory,
-        ParallelPage page,
-        int index,
-        List<string> createdTiffs,
-        Action<RasterPage>? progress)
-    {
-        var sourcePage = page.Page;
-        var title = page.Title ?? (page.PlanPageCount == 1
-            ? page.Stem
-            : page.Stem + "_p" + sourcePage.Number.ToString("000", CultureInfo.InvariantCulture));
-        ReportRasterPage(progress, title, false, null);
-        var resultPath = Path.GetTempFileName();
-        try
-        {
-            string tiffPath;
-            lock (TiffNames)
-            {
-                tiffPath = TiffPath(pagesDirectory, FileNameSanitizer.Sanitize(title));
-                createdTiffs.Add(tiffPath);
-                File.WriteAllBytes(tiffPath, Array.Empty<byte>());
-            }
-
-            var request = new RasterRequest(jobPath, page.SourcePath, sourcePage, tiffPath, resultPath, index);
-            running.Add(new SentPage(index, title, request));
-            running.Process.StandardInput.WriteLine(RequestLine(request));
-            running.Process.StandardInput.Flush();
-        }
-        catch
-        {
-            try
-            {
-                ReportRasterPage(progress, title, true, 1);
-            }
-            finally
-            {
-                DeleteCreated(new List<string> { resultPath });
-            }
-
-            throw;
-        }
     }
 
     private static void CloseInput(StrideRaster running)
@@ -230,22 +264,11 @@ public static partial class Ingest
                 continue;
 
             running.Released = true;
-            DeleteSentResults(running);
             if (StillAlive(running))
                 KillWorker(running, log);
             else
                 DisposeWorker(running);
         }
-    }
-
-    private static void DeleteSentResults(StrideRaster running)
-    {
-        var sent = running.CopySent();
-        var paths = new List<string>(sent.Length);
-        for (var index = 0; index < sent.Length; index++)
-            paths.Add(sent[index].Request.ResultPath);
-
-        DeleteCreated(paths);
     }
 
     private static bool StillAlive(StrideRaster running)
@@ -331,37 +354,71 @@ public static partial class Ingest
         }
     }
 
-    private sealed class SentPage
+    private sealed class FinishedPage
     {
-        public SentPage(int index, string title, RasterRequest request)
+        public FinishedPage(
+            int index,
+            string title,
+            string sourcePath,
+            int sourcePageIndex,
+            string tiffPath,
+            int pixelWidth,
+            int pixelHeight,
+            string photometric)
         {
             Index = index;
             Title = title;
-            Request = request;
+            SourcePath = sourcePath;
+            SourcePageIndex = sourcePageIndex;
+            TiffPath = tiffPath;
+            PixelWidth = pixelWidth;
+            PixelHeight = pixelHeight;
+            Photometric = photometric;
         }
 
         public int Index { get; }
 
         public string Title { get; }
 
-        public RasterRequest Request { get; }
+        public string SourcePath { get; }
 
-        public string Detail { get; set; } = "";
+        public int SourcePageIndex { get; }
+
+        public string TiffPath { get; }
+
+        public int PixelWidth { get; }
+
+        public int PixelHeight { get; }
+
+        public string Photometric { get; }
     }
 
     private sealed class StrideRaster
     {
         private readonly object _gate = new();
 
-        private readonly List<SentPage> _sent = new();
+        private readonly List<FinishedPage> _finished = new();
 
-        private int _completed;
+        private readonly string _pagesDirectory;
+
+        private readonly List<string> _createdTiffs;
+
+        private int _count;
+
+        private bool _hasCount;
 
         private string _failure = "";
 
-        public StrideRaster(Process process, Action<RasterPage>? progress, Action<string>? log)
+        public StrideRaster(
+            Process process,
+            string pagesDirectory,
+            List<string> createdTiffs,
+            Action<RasterPage>? progress,
+            Action<string>? log)
         {
             Process = process;
+            _pagesDirectory = pagesDirectory;
+            _createdTiffs = createdTiffs;
             Progress = progress;
             Log = log;
             Reader = new Thread(ReadOutput) { IsBackground = true };
@@ -380,12 +437,21 @@ public static partial class Ingest
 
         public bool Disposed { get; set; }
 
-        public int Completed
+        public bool HasCount
         {
             get
             {
                 lock (_gate)
-                    return _completed;
+                    return _hasCount;
+            }
+        }
+
+        public int Count
+        {
+            get
+            {
+                lock (_gate)
+                    return _count;
             }
         }
 
@@ -398,16 +464,10 @@ public static partial class Ingest
             }
         }
 
-        public void Add(SentPage page)
+        public FinishedPage[] CopyFinished()
         {
             lock (_gate)
-                _sent.Add(page);
-        }
-
-        public SentPage[] CopySent()
-        {
-            lock (_gate)
-                return _sent.ToArray();
+                return _finished.ToArray();
         }
 
         private void ReadOutput()
@@ -420,53 +480,176 @@ public static partial class Ingest
                     if (line is null)
                         return;
 
-                    if (string.Equals(line, "done", StringComparison.Ordinal))
-                        MarkDone();
-                    else if (IsIngestTimingLine(line))
+                    if (IsIngestTimingLine(line))
+                    {
                         RelayIngestTiming(line, Log);
+                        continue;
+                    }
+
+                    if (!AcceptLine(line))
+                        NoteFailure("Raster process wrote an unexpected line.");
                 }
             }
             catch (Exception)
             {
-                lock (_gate)
-                {
-                    if (_failure.Length == 0)
-                        _failure = "Raster process output closed.";
-                }
+                NoteFailure("Raster process output closed.");
             }
         }
 
-        private void MarkDone()
+        private bool AcceptLine(string line)
         {
-            SentPage page;
+            if (TryHead(line, "raster-count", out var countText))
+                return NoteCount(countText);
+
+            if (TryHead(line, "raster-file", out var filePath))
+                return NoteFile(filePath);
+
+            if (TryHead(line, "raster-start", out var startText))
+                return NoteStart(startText);
+
+            if (TryHead(line, "raster-done", out var doneText))
+                return NoteDone(doneText);
+
+            if (TryHead(line, "raster-fail", out var failText))
+            {
+                NoteFailure(failText.Length == 0 ? "Raster process failed." : failText);
+                return true;
+            }
+
+            return false;
+        }
+
+        private bool NoteCount(string text)
+        {
+            if (!int.TryParse(text, NumberStyles.Integer, CultureInfo.InvariantCulture, out var count) || count < 0)
+                return false;
+
             lock (_gate)
             {
-                if (_completed >= _sent.Count)
+                if (_hasCount && _count != count)
                 {
+                    if (_failure.Length == 0)
+                        _failure = "Raster process failed.";
+
+                    return true;
+                }
+
+                _count = count;
+                _hasCount = true;
+            }
+
+            return true;
+        }
+
+        private bool NoteFile(string path)
+        {
+            if (!IsPageFile(_pagesDirectory, path))
+                return false;
+
+            var full = Path.GetFullPath(path);
+            lock (_createdTiffs)
+                _createdTiffs.Add(full);
+
+            return true;
+        }
+
+        private bool NoteStart(string text)
+        {
+            var fields = text.Split('\t', 2);
+            if (fields.Length != 2)
+                return false;
+
+            if (!int.TryParse(fields[0], NumberStyles.Integer, CultureInfo.InvariantCulture, out _))
+                return false;
+
+            ReportRasterPage(Progress, fields[1], false, null);
+            return true;
+        }
+
+        private bool NoteDone(string text)
+        {
+            var fields = text.Split('\t');
+            if (fields.Length != 8)
+                return false;
+
+            if (!int.TryParse(fields[0], NumberStyles.Integer, CultureInfo.InvariantCulture, out var index)
+                || !int.TryParse(fields[1], NumberStyles.Integer, CultureInfo.InvariantCulture, out var pageNumber)
+                || !int.TryParse(fields[2], NumberStyles.Integer, CultureInfo.InvariantCulture, out var pixelWidth)
+                || !int.TryParse(fields[3], NumberStyles.Integer, CultureInfo.InvariantCulture, out var pixelHeight))
+                return false;
+
+            var page = new FinishedPage(
+                index,
+                fields[5],
+                fields[6],
+                pageNumber,
+                fields[7],
+                pixelWidth,
+                pixelHeight,
+                fields[4]);
+            lock (_gate)
+            {
+                for (var slot = 0; slot < _finished.Count; slot++)
+                {
+                    if (_finished[slot].Index != page.Index)
+                        continue;
+
                     if (_failure.Length == 0)
                         _failure = "Raster process completed an extra page.";
 
-                    return;
+                    return true;
                 }
 
-                page = _sent[_completed];
-                _completed++;
+                _finished.Add(page);
             }
 
-            var detail = "";
+            var code = string.Equals(page.Photometric, "Palette", StringComparison.Ordinal) ? 0 : 1;
+            ReportRasterPage(Progress, page.Title, true, code);
+            return true;
+        }
+
+        private void NoteFailure(string message)
+        {
+            lock (_gate)
+            {
+                if (_failure.Length == 0)
+                    _failure = message;
+            }
+        }
+
+        private static bool TryHead(string line, string head, out string rest)
+        {
+            var prefix = head + "\t";
+            if (!line.StartsWith(prefix, StringComparison.Ordinal))
+            {
+                rest = "";
+                return false;
+            }
+
+            rest = line.Substring(prefix.Length);
+            return true;
+        }
+
+        private static bool IsPageFile(string pagesDirectory, string path)
+        {
+            if (string.IsNullOrWhiteSpace(path))
+                return false;
+
+            string full;
             try
             {
-                if (File.Exists(page.Request.ResultPath))
-                    detail = File.ReadAllText(page.Request.ResultPath).Trim();
+                full = Path.GetFullPath(path);
             }
-            catch (Exception error) when (error is IOException or UnauthorizedAccessException)
+            catch (Exception error) when (error is ArgumentException or NotSupportedException or PathTooLongException)
             {
-                detail = error.Message;
+                return false;
             }
 
-            page.Detail = detail;
-            var code = string.Equals(detail, "Palette", StringComparison.Ordinal) ? 0 : 1;
-            ReportRasterPage(Progress, page.Title, true, code);
+            var directory = Path.GetDirectoryName(full);
+            var pages = Path.GetFullPath(pagesDirectory);
+            return directory is not null
+                && string.Equals(directory, pages, StringComparison.OrdinalIgnoreCase)
+                && full.EndsWith(".tif", StringComparison.OrdinalIgnoreCase);
         }
     }
 }

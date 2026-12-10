@@ -1,12 +1,13 @@
 using System.Diagnostics;
 using System.Globalization;
+using System.Security.Cryptography;
+using System.Text;
 using SkiaSharp;
 
 namespace Workbench.Data;
 
 public static partial class Ingest
 {
-    private static readonly object TiffNames = new();
 
     private readonly record struct WrittenTiff(
         string Photometric,
@@ -54,25 +55,61 @@ public static partial class Ingest
         }
     }
 
+    private static string ReserveTiffPath(string pagesDirectory, string stem)
+    {
+        using var mutex = new Mutex(false, TiffMutexName(pagesDirectory));
+        var held = false;
+        try
+        {
+            try
+            {
+                mutex.WaitOne();
+                held = true;
+            }
+            catch (AbandonedMutexException)
+            {
+                held = true;
+            }
+
+            var path = TiffPath(pagesDirectory, stem);
+            File.WriteAllBytes(path, Array.Empty<byte>());
+            return path;
+        }
+        finally
+        {
+            if (held)
+                mutex.ReleaseMutex();
+        }
+    }
+
+    private static string TiffMutexName(string pagesDirectory)
+    {
+        var hash = SHA256.HashData(Encoding.UTF8.GetBytes(Path.GetFullPath(pagesDirectory)));
+        return @"Local\PlanRabbit.Tiff." + Convert.ToHexString(hash);
+    }
+
     private static PageRow PageRowFor(
         string jobPath,
         string sourcePath,
-        SourcePage sourcePage,
+        int sourcePageIndex,
         string title,
         string tiffPath,
+        int pixelWidth,
+        int pixelHeight,
         string photometric)
     {
         if (!string.Equals(photometric, "Palette", StringComparison.Ordinal))
             throw new InvalidOperationException("Raster process returned no photometric.");
 
-        var pixelWidth = DevicePixels(sourcePage.WidthPoints);
-        var pixelHeight = DevicePixels(sourcePage.HeightPoints);
+        if (pixelWidth < 1 || pixelHeight < 1)
+            throw new InvalidOperationException("Raster process failed.");
+
         return new PageRow(
             Guid.NewGuid().ToString("D"),
             title,
             RelativeToJob(jobPath, tiffPath),
             sourcePath,
-            sourcePage.Number,
+            sourcePageIndex,
             pixelWidth,
             pixelHeight,
             photometric,
