@@ -24,23 +24,11 @@ public partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
-        EditorRibbon.SelectionChanged += PlaygroundRibbonChanged;
         var message = Session.ReopenLast(this);
         if (!string.IsNullOrEmpty(message))
             MessageBox.Show(this, message, "Open Job", MessageBoxButton.OK, MessageBoxImage.Warning);
 
         RefreshCommands();
-    }
-
-    private void PlaygroundRibbonChanged(object sender, SelectionChangedEventArgs e)
-    {
-        if (!ReferenceEquals(e.OriginalSource, EditorRibbon))
-            return;
-
-        var playground = ReferenceEquals(EditorRibbon.SelectedItem, PlaygroundRibbonTab);
-        PlaygroundHost.Visibility = playground ? Visibility.Visible : Visibility.Collapsed;
-        if (playground)
-            WorkbenchBody.Visibility = Visibility.Collapsed;
     }
 
     protected override void OnActivated(EventArgs e)

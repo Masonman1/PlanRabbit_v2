@@ -1,8 +1,8 @@
 {
   "summary": {
-    "generated": "2026-12-10T17:21:04Z",
-    "totalFiles": 356,
-    "totalLines": 47241,
+    "generated": "2026-12-10T17:31:46Z",
+    "totalFiles": 353,
+    "totalLines": 47003,
     "concernsOver1": [],
     "largeFiles": [
       "src/Workbench.Data.Tests/PropertyInvariantChecker.cs (967)",
@@ -12,8 +12,8 @@
       "src/Workbench.Editor/Properties/FormFields.Chrome.cs (790)"
     ],
     "partialGroups": {
-      "": 146,
-      "AppCatalog": 17,
+      "": 144,
+      "AppCatalog": 16,
       "GeometryStore": 12,
       "Ingest": 14,
       "JobStore": 10,
@@ -130,15 +130,6 @@
       "size": 3612,
       "owns": "Store",
       "job": "Default store is %LocalAppData%\\PlanRabbit\\Jobs; created on catalog open; cannot be removed",
-      "concerns": 1,
-      "partial": "AppCatalog"
-    },
-    {
-      "path": "src/Workbench.Data/AppCatalog.Playground.cs",
-      "lines": 91,
-      "size": 2565,
-      "owns": "Playground",
-      "job": "",
       "concerns": 1,
       "partial": "AppCatalog"
     },
@@ -1809,8 +1800,8 @@
     },
     {
       "path": "src/Workbench.Editor/MainWindow.xaml",
-      "lines": 482,
-      "size": 25964,
+      "lines": 477,
+      "size": 25636,
       "owns": "Editor window shell",
       "job": "Remove the Page Groups dialog and its menu item. The tree is the only tool.",
       "concerns": 1,
@@ -1818,8 +1809,8 @@
     },
     {
       "path": "src/Workbench.Editor/MainWindow.xaml.cs",
-      "lines": 234,
-      "size": 6857,
+      "lines": 222,
+      "size": 6331,
       "owns": "Editor window commands",
       "job": "",
       "concerns": 1,
@@ -2319,24 +2310,6 @@
       "job": "",
       "concerns": 1,
       "partial": "SheetView"
-    },
-    {
-      "path": "src/Workbench.Editor/PlaygroundView.xaml",
-      "lines": 24,
-      "size": 1273,
-      "owns": "Playground",
-      "job": "",
-      "concerns": 1,
-      "partial": ""
-    },
-    {
-      "path": "src/Workbench.Editor/PlaygroundView.xaml.cs",
-      "lines": 106,
-      "size": 2980,
-      "owns": "Playground",
-      "job": "",
-      "concerns": 1,
-      "partial": ""
     },
     {
       "path": "src/Workbench.Editor/Properties/AdvancedTree.xaml",

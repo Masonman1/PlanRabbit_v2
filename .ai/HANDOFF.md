@@ -1,7 +1,7 @@
-Success: Fix only the architecture-scan findings in the geometry and draw-layer files: delete unused disarm code, move second concerns onto their owners, and make commit read one instance through the existing store method. No feature work and no behavior change.
-Files: .ai/HANDOFF.md, .ai/STATUS.md, files.json, src/Workbench.Editor/Record/SheetView.DraftSection.cs, src/Workbench.Editor/Record/SheetView.GeometryFinishClick.cs, src/Workbench.Editor/Record/SheetView.GeometryRecordClick.cs, src/Workbench.Editor/Record/SheetView.RecordingState.cs, src/Workbench.Editor/Snap/SheetView.Snap.cs, src/Workbench.Editor/Tool/MainWindow.ArmedTool.cs, src/Workbench.Editor/Tool/MainWindow.PageHasScale.cs, src/Workbench.Editor/Tool/MainWindow.ToolArm.cs, src/Workbench.Editor/Tool/MainWindow.ToolDisarm.cs
+Success: Delete the Playground tab and every file, type, and call that exists only for it.
+Files: .ai/HANDOFF.md, .ai/STATUS.md, SCHEMA.md, files.json, src/Workbench.Data/AppCatalog.Playground.cs, src/Workbench.Editor/MainWindow.xaml, src/Workbench.Editor/MainWindow.xaml.cs, src/Workbench.Editor/PlaygroundView.xaml, src/Workbench.Editor/PlaygroundView.xaml.cs
 Deviation: none
 Notes for next session:
-- CommitDraftEffect is the only writer of the open draft. It reads the instance with LoadInstance.
-- Abandon and End recording are the only callers of DisarmWindowTool. The window holds ArmedToolId.
-- Vertex snap hit-testing lives on SheetView.Snap. AddBoxCorners and AddArcEdgeFlags live on SheetView.DraftSection.
+- The Playground ribbon tab, PlaygroundView, and PlaygroundRow are gone.
+- Catalog open does not create, read, or write a Playground table. A catalog file that already has one is left untouched.
+- Templates and Developer still set WorkbenchBody visibility when the ribbon selection changes.

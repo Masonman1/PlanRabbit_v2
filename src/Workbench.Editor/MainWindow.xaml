@@ -124,7 +124,6 @@
                                   Click="PropertiesReturnClick" />
                 </RibbonGroup>
             </RibbonTab>
-            <RibbonTab x:Name="PlaygroundRibbonTab" Header="Playground" />
         </Ribbon>
         <StackPanel x:Name="PageBanner"
                     DockPanel.Dock="Top"
@@ -473,10 +472,6 @@
                         PreviewMouseRightButtonUp="TemplateTabMenuClick"
                         PreviewMouseDoubleClick="TemplateTabMenuClick"
                         PreviewKeyDown="TemplateTabKey" />
-            <editor:PlaygroundView x:Name="PlaygroundHost"
-                                   Visibility="Collapsed"
-                                   HorizontalAlignment="Stretch"
-                                   VerticalAlignment="Stretch" />
         </Grid>
     </DockPanel>
 </Window>
