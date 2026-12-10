@@ -410,6 +410,7 @@ static class Program
             var tiffPath = Path.Combine(outputDirectory, "page-" + page.ToString("000", CultureInfo.InvariantCulture) + ".tif");
             var writeStarted = Stopwatch.GetTimestamp();
             PaletteTiff.Write(tiffPath, bitmap.Width, bitmap.Height, packed, colorMap);
+            PaletteSidecar.Write(tiffPath);
             var writeMs = ElapsedMilliseconds(writeStarted);
             PaletteTiff.Check(tiffPath, bitmap.Width, bitmap.Height, packed.Length);
             var pageWorkMs = ElapsedMilliseconds(workStarted);

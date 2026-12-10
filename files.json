@@ -1,8 +1,8 @@
 {
   "summary": {
-    "generated": "2026-12-10T03:07:30Z",
-    "totalFiles": 349,
-    "totalLines": 48054,
+    "generated": "2026-12-10T03:30:17Z",
+    "totalFiles": 350,
+    "totalLines": 48274,
     "concernsOver1": [],
     "largeFiles": [
       "src/Workbench.Data.Tests/PropertyInvariantChecker.cs (967)",
@@ -12,7 +12,7 @@
       "src/Workbench.Editor/Properties/PropertyGrid.cs (820)"
     ],
     "partialGroups": {
-      "": 136,
+      "": 137,
       "AppCatalog": 17,
       "GeometryStore": 12,
       "Ingest": 17,
@@ -3131,6 +3131,15 @@
       "partial": ""
     },
     {
+      "path": "src/Workbench.RasterBaseline/PaletteSidecar.cs",
+      "lines": 219,
+      "size": 7245,
+      "owns": "Palette sidecar",
+      "job": "",
+      "concerns": 1,
+      "partial": ""
+    },
+    {
       "path": "src/Workbench.RasterBaseline/PaletteTiff.cs",
       "lines": 274,
       "size": 9884,
@@ -3141,8 +3150,8 @@
     },
     {
       "path": "src/Workbench.RasterBaseline/Program.cs",
-      "lines": 568,
-      "size": 20091,
+      "lines": 569,
+      "size": 20135,
       "owns": "Baseline run",
       "job": "",
       "concerns": 1,
