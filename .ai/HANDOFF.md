@@ -1,7 +1,7 @@
-Success: Eliminate the producer walk. Point the raster workers directly at the source PDF path selected in the New Job dialog and give each a fixed page stride. Do not copy the source PDF into the job folder. Do not open the document in the parent just to read sizes. Start ProcessorCount - 1 Workbench.Raster.exe children immediately. Keep the New Job dialog, Add Pages, and normal ingest UI. Delete the old producer and WriteParallel complex pool. No other change.
-Files: src/Workbench.Data/Ingest.CopyPdf.cs, src/Workbench.Data/Ingest.Import.cs, src/Workbench.Data/Ingest.RasterChild.cs, src/Workbench.Data/Ingest.SplitBookmarks.cs, src/Workbench.Data/Ingest.WriteParallel.cs, src/Workbench.Data/Ingest.WriteTiff.Raster.cs, src/Workbench.Data/Ingest.WriteTiff.Walk.cs, src/Workbench.Raster/Program.cs, SCHEMA.md, files.json, .ai/HANDOFF.md, .ai/STATUS.md
+Success: Add the four geometry fact types and the decision-function skeleton. No behavior change.
+Files: src/Workbench.Domain/GeometryDecision.cs, src/Workbench.Domain/GeometryDraftFact.cs, src/Workbench.Domain/GeometryPointerFact.cs, src/Workbench.Domain/GeometrySelectionFact.cs, src/Workbench.Domain/GeometryToolFact.cs, files.json, .ai/HANDOFF.md, .ai/STATUS.md
 Deviation: none
 Notes for next session:
-- New Job and Add Pages still open IngestProgress, which calls Ingest.Import. Import starts ProcessorCount - 1 Workbench.Raster.exe children on the dialog PDF path, assigns index % degree, closes stdin, and waits for those processes to exit. The parent does not open the PDF.
-- The source PDF is not copied. SourcePath stores that absolute path. One multi-page PDF still uses bookmark sheet ranges and titles, read in the worker. No sheet PDF is written under plans/sheets.
-- Stage lines that still log are page-stages, insert-pages, wall, worker-start, and dispatch. Blank pages still use Ingest.BlankPage and start no raster process. files.json still says Split bookmark PDFs and the sheet-PDF job sentence because the files script keeps owns and job.
+- Decide has no caller. SheetMode, GeometryDraft, and the sheet Selection list are still the live path.
+- The armed flag stays on MainWindow.ArmedToolId. GeometryToolFact is the value Decide reads, not a second stored flag.
+- CommitDraft is the only draft-write outcome. AbandonDraft and EndRecording are the only disarm outcomes. Decide does not perform those effects.

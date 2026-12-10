@@ -1,8 +1,8 @@
 {
   "summary": {
-    "generated": "2026-12-10T05:11:01Z",
-    "totalFiles": 348,
-    "totalLines": 46867,
+    "generated": "2026-12-10T07:38:46Z",
+    "totalFiles": 353,
+    "totalLines": 46964,
     "concernsOver1": [],
     "largeFiles": [
       "src/Workbench.Data.Tests/PropertyInvariantChecker.cs (967)",
@@ -12,7 +12,7 @@
       "src/Workbench.Editor/Properties/FormFields.Chrome.cs (790)"
     ],
     "partialGroups": {
-      "": 138,
+      "": 143,
       "AppCatalog": 17,
       "GeometryStore": 12,
       "Ingest": 14,
@@ -755,10 +755,28 @@
       "partial": ""
     },
     {
+      "path": "src/Workbench.Domain/GeometryDecision.cs",
+      "lines": 67,
+      "size": 2030,
+      "owns": "Geometry decision",
+      "job": "",
+      "concerns": 1,
+      "partial": ""
+    },
+    {
       "path": "src/Workbench.Domain/GeometryDraft.cs",
       "lines": 13,
       "size": 302,
       "owns": "GeometryDraft",
+      "job": "",
+      "concerns": 1,
+      "partial": ""
+    },
+    {
+      "path": "src/Workbench.Domain/GeometryDraftFact.cs",
+      "lines": 16,
+      "size": 346,
+      "owns": "Draft fact",
       "job": "",
       "concerns": 1,
       "partial": ""
@@ -782,6 +800,15 @@
       "partial": ""
     },
     {
+      "path": "src/Workbench.Domain/GeometryPointerFact.cs",
+      "lines": 5,
+      "size": 222,
+      "owns": "Pointer fact",
+      "job": "",
+      "concerns": 1,
+      "partial": ""
+    },
+    {
       "path": "src/Workbench.Domain/GeometryPrimitive.cs",
       "lines": 81,
       "size": 2426,
@@ -795,6 +822,24 @@
       "lines": 58,
       "size": 1379,
       "owns": "GeometrySection",
+      "job": "",
+      "concerns": 1,
+      "partial": ""
+    },
+    {
+      "path": "src/Workbench.Domain/GeometrySelectionFact.cs",
+      "lines": 6,
+      "size": 223,
+      "owns": "Selection fact",
+      "job": "",
+      "concerns": 1,
+      "partial": ""
+    },
+    {
+      "path": "src/Workbench.Domain/GeometryToolFact.cs",
+      "lines": 3,
+      "size": 89,
+      "owns": "Tool armed flag",
       "job": "",
       "concerns": 1,
       "partial": ""
