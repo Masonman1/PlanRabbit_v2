@@ -21,7 +21,7 @@ static class Program
 
     public static int Main(string[] args)
     {
-        if (args.Length == 5 && string.Equals(args[0], "worker", StringComparison.Ordinal))
+        if (args.Length >= 5 && string.Equals(args[0], "worker", StringComparison.Ordinal))
             return Worker(args);
 
         if (args.Length != 0)
@@ -41,8 +41,20 @@ static class Program
         var logGate = new object();
         var wall = Stopwatch.StartNew();
         int pageCount;
+        int[] pixelWidths;
+        int[] pixelHeights;
         using (var pdf = File.OpenRead(PdfPath))
+        {
             pageCount = Conversion.GetPageCount(pdf, leaveOpen: true, password: null);
+            pixelWidths = new int[pageCount];
+            pixelHeights = new int[pageCount];
+            for (var page = 0; page < pageCount; page++)
+            {
+                var size = Conversion.GetPageSize(pdf, page, leaveOpen: true, password: null);
+                pixelWidths[page] = DevicePixels(size.Width);
+                pixelHeights[page] = DevicePixels(size.Height);
+            }
+        }
 
         Log(logPath, logGate, "baseline start " + MemoryText() + " pages=" + pageCount.ToString(CultureInfo.InvariantCulture) + " output=" + outputDirectory);
 
@@ -59,7 +71,7 @@ static class Program
         {
             var dispatchStarted = Stopwatch.GetTimestamp();
             for (var worker = 0; worker < degree; worker++)
-                StartWorker(runs, worker, degree, pageCount, outputDirectory, executable);
+                StartWorker(runs, worker, degree, pageCount, pixelWidths, pixelHeights, outputDirectory, executable);
 
             var dispatchMs = ElapsedMilliseconds(dispatchStarted);
             Log(
@@ -146,10 +158,22 @@ static class Program
         var degree = int.Parse(args[2], NumberStyles.Integer, CultureInfo.InvariantCulture);
         var pageCount = int.Parse(args[3], NumberStyles.Integer, CultureInfo.InvariantCulture);
         var outputDirectory = args[4];
-        if (worker < 0 || degree < 1 || worker >= degree || pageCount < 0 || outputDirectory.Length == 0)
+        var dimensionCount = args.Length - 5;
+        if (worker < 0 || degree < 1 || worker >= degree || pageCount < 0 || outputDirectory.Length == 0
+            || (dimensionCount & 1) != 0 || dimensionCount / 2 != pageCount)
             throw new InvalidOperationException("Baseline worker arguments are not valid.");
 
-        var totals = RunWorker(worker, degree, pageCount, SequentialPack.ColorMap(), outputDirectory, Console.Out);
+        var pixelWidths = new int[pageCount];
+        var pixelHeights = new int[pageCount];
+        for (var page = 0; page < pageCount; page++)
+        {
+            pixelWidths[page] = int.Parse(args[5 + (page * 2)], NumberStyles.Integer, CultureInfo.InvariantCulture);
+            pixelHeights[page] = int.Parse(args[6 + (page * 2)], NumberStyles.Integer, CultureInfo.InvariantCulture);
+            if (pixelWidths[page] < 1 || pixelHeights[page] < 1)
+                throw new InvalidOperationException("Baseline worker arguments are not valid.");
+        }
+
+        var totals = RunWorker(worker, degree, pageCount, pixelWidths, pixelHeights, SequentialPack.ColorMap(), outputDirectory, Console.Out);
         Console.Out.WriteLine(WorkerTotalLine(totals));
         Console.Out.Flush();
         return 0;
@@ -160,6 +184,8 @@ static class Program
         int worker,
         int degree,
         int pageCount,
+        int[] pixelWidths,
+        int[] pixelHeights,
         string outputDirectory,
         string executable)
     {
@@ -180,6 +206,11 @@ static class Program
         start.ArgumentList.Add(degree.ToString(CultureInfo.InvariantCulture));
         start.ArgumentList.Add(pageCount.ToString(CultureInfo.InvariantCulture));
         start.ArgumentList.Add(outputDirectory);
+        for (var page = 0; page < pageCount; page++)
+        {
+            start.ArgumentList.Add(pixelWidths[page].ToString(CultureInfo.InvariantCulture));
+            start.ArgumentList.Add(pixelHeights[page].ToString(CultureInfo.InvariantCulture));
+        }
 
         var process = Process.Start(start)
             ?? throw new InvalidOperationException("Baseline worker did not start.");
@@ -344,6 +375,8 @@ static class Program
         int worker,
         int degree,
         int pageCount,
+        int[] pixelWidths,
+        int[] pixelHeights,
         ushort[] colorMap,
         string outputDirectory,
         TextWriter writer)
@@ -353,9 +386,8 @@ static class Program
         for (var page = worker; page < pageCount; page += degree)
         {
             var workStarted = Stopwatch.GetTimestamp();
-            var size = Conversion.GetPageSize(pdf, page, leaveOpen: true, password: null);
-            var pixelWidth = DevicePixels(size.Width);
-            var pixelHeight = DevicePixels(size.Height);
+            var pixelWidth = pixelWidths[page];
+            var pixelHeight = pixelHeights[page];
             var options = new RenderOptions(
                 Dpi: Dpi,
                 Width: pixelWidth,
