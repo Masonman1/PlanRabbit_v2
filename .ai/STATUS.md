@@ -1,4 +1,4 @@
-Last completed: In the baseline harness, set AntiAliasing = None on the PDFtoImage RenderOptions and restore the fixed-palette mapping. Keep the parallel (ProcessorCount - 1) uncompressed path. Re-run the Novel PDF and push the new timing log. No other change.
+Last completed: Change the baseline harness so each worker runs in its own process (one process per worker, matching the app’s child-process model). This avoids the PDFtoImage process-wide PDFium lock. Keep the fixed-palette mapping, AntiAliasing = None, uncompressed path, and ProcessorCount - 1 workers. Re-run the Novel PDF and push the new timing log. No other change.
 Next allowed: Wait for the next approved plan.
-Files: .ai/baseline-timing.log, .ai/HANDOFF.md, .ai/STATUS.md, files.json, src/Workbench.RasterBaseline/Program.cs, src/Workbench.RasterBaseline/SequentialPack.cs, src/Workbench.RasterBaseline/Workbench.RasterBaseline.csproj
+Files: .ai/baseline-timing.log, .ai/HANDOFF.md, .ai/STATUS.md, files.json, src/Workbench.RasterBaseline/Program.cs
 Deviation: none

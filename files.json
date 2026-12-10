@@ -1,8 +1,8 @@
 {
   "summary": {
-    "generated": "2026-12-10T02:29:36Z",
+    "generated": "2026-12-10T02:46:20Z",
     "totalFiles": 349,
-    "totalLines": 47685,
+    "totalLines": 47952,
     "concernsOver1": [],
     "largeFiles": [
       "src/Workbench.Data.Tests/PropertyInvariantChecker.cs (967)",
@@ -3141,8 +3141,8 @@
     },
     {
       "path": "src/Workbench.RasterBaseline/Program.cs",
-      "lines": 269,
-      "size": 9743,
+      "lines": 536,
+      "size": 18610,
       "owns": "Baseline run",
       "job": "",
       "concerns": 1,
