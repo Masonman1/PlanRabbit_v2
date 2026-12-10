@@ -4,6 +4,7 @@ using System.Runtime.InteropServices;
 using System.Text;
 using PDFtoImage;
 using SkiaSharp;
+using Workbench.Data;
 
 namespace Workbench.RasterBaseline;
 

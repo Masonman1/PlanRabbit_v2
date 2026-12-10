@@ -1,10 +1,10 @@
 using System.Buffers.Binary;
 
-namespace Workbench.RasterBaseline;
+namespace Workbench.Data;
 
-static class PaletteTiff
+public static class PaletteTiff
 {
-    internal static void Write(string path, int width, int height, ReadOnlySpan<byte> strip, ReadOnlySpan<ushort> colorMap)
+    public static void Write(string path, int width, int height, ReadOnlySpan<byte> strip, ReadOnlySpan<ushort> colorMap)
     {
         if (width < 1 || height < 1)
             throw new InvalidOperationException("TIFF size is not positive.");
@@ -53,7 +53,7 @@ static class PaletteTiff
         WriteUInt32(stream, ifdOffset, scratch);
     }
 
-    internal static void Check(string path, int width, int height, int stripLength)
+    public static void Check(string path, int width, int height, int stripLength)
     {
         using var stream = File.OpenRead(path);
         Span<byte> header = stackalloc byte[8];

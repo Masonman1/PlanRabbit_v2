@@ -84,7 +84,7 @@ public partial class IngestProgress : Window
         {
             try
             {
-                Ingest.Import(_folder, _pdfs, ShowPhase, NoteTiming);
+                Ingest.Import(_folder, _pdfs, NoteTiming);
             }
             catch (Exception ex)
             {
@@ -110,23 +110,6 @@ public partial class IngestProgress : Window
     {
         lock (_timings)
             _timings.Add(line);
-    }
-
-    private void ShowPhase(string text)
-    {
-        try
-        {
-            Dispatcher.Invoke(() =>
-            {
-                if (_outcome is not null)
-                    return;
-
-                CompleteLine.Text = text;
-            });
-        }
-        catch (InvalidOperationException)
-        {
-        }
     }
 
     private void ReceiveRaster(Ingest.RasterPage page)

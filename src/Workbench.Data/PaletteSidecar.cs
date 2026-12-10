@@ -1,14 +1,12 @@
 using System.Buffers.Binary;
 
-namespace Workbench.RasterBaseline;
+namespace Workbench.Data;
 
-static class PaletteSidecar
+public static class PaletteSidecar
 {
-    private const int PaletteColors = 256;
-
-    internal static void Write(string tiffPath)
+    public static void Write(string tiffPath)
     {
-        var sidecar = tiffPath + ".raw";
+        var sidecar = Ingest.RawPalettePath(tiffPath);
         try
         {
             using var tiff = new FileStream(tiffPath, FileMode.Open, FileAccess.Read, FileShare.Read);
@@ -23,13 +21,13 @@ static class PaletteSidecar
             if (expanded.Count != pixels)
                 throw new InvalidDataException("Palette strip length does not match the page.");
 
-            var expected = (PaletteColors * 3L) + pixels;
+            var expected = (Ingest.PaletteColors * 3L) + pixels;
             if (raw.Length != expected)
                 throw new InvalidDataException("Palette sidecar length does not match the page.");
         }
         catch
         {
-            Remove(sidecar);
+            Ingest.RemoveRawPalette(sidecar);
             throw;
         }
     }
@@ -127,7 +125,7 @@ static class PaletteSidecar
             || stripOffset == 0
             || stripBytes == 0
             || colorOffset == 0
-            || colorCount != (uint)(PaletteColors * 3))
+            || colorCount != (uint)(Ingest.PaletteColors * 3))
             throw new InvalidDataException("Page TIFF is not an 8-bit palette image.");
 
         var palette = ReadColorMap(stream, colorOffset);
@@ -139,15 +137,15 @@ static class PaletteSidecar
 
     private static byte[] ReadColorMap(Stream stream, uint offset)
     {
-        var bytes = new byte[PaletteColors * 3 * 2];
+        var bytes = new byte[Ingest.PaletteColors * 3 * 2];
         stream.Position = offset;
         stream.ReadExactly(bytes);
-        var palette = new byte[PaletteColors * 3];
-        for (var index = 0; index < PaletteColors; index++)
+        var palette = new byte[Ingest.PaletteColors * 3];
+        for (var index = 0; index < Ingest.PaletteColors; index++)
         {
             palette[index * 3] = ColorByte(bytes, index);
-            palette[(index * 3) + 1] = ColorByte(bytes, PaletteColors + index);
-            palette[(index * 3) + 2] = ColorByte(bytes, (PaletteColors * 2) + index);
+            palette[(index * 3) + 1] = ColorByte(bytes, Ingest.PaletteColors + index);
+            palette[(index * 3) + 2] = ColorByte(bytes, (Ingest.PaletteColors * 2) + index);
         }
 
         return palette;
@@ -159,15 +157,4 @@ static class PaletteSidecar
         return (byte)(value / 257);
     }
 
-    private static void Remove(string path)
-    {
-        try
-        {
-            if (File.Exists(path))
-                File.Delete(path);
-        }
-        catch (Exception error) when (error is IOException or UnauthorizedAccessException)
-        {
-        }
-    }
 }

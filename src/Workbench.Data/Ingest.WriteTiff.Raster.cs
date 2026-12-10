@@ -1,7 +1,5 @@
 using System.Diagnostics;
 using System.Globalization;
-using SixLabors.ImageSharp;
-using SixLabors.ImageSharp.PixelFormats;
 using SkiaSharp;
 
 namespace Workbench.Data;
@@ -25,10 +23,10 @@ public static partial class Ingest
         {
             long bitmapMs = 0;
             var bitmapStarted = Stopwatch.GetTimestamp();
-            Image<Rgba32> image;
+            byte[] packed;
             try
             {
-                image = FlattenOnWhite(bitmap);
+                packed = SequentialPack.Pack(bitmap);
             }
             finally
             {
@@ -36,24 +34,23 @@ public static partial class Ingest
                 LogIngestTiming("bitmap", FormatIngestPage(bitmapMs, pageIndex), log);
             }
 
-            using (image)
+            long tiffMs = 0;
+            var tiffStarted = Stopwatch.GetTimestamp();
+            try
             {
-                long tiffMs = 0;
-                var tiffStarted = Stopwatch.GetTimestamp();
-                string photometric;
-                try
-                {
-                    photometric = ChoosePhotometric(out var quantizer);
-                    SaveTiff(image, tiffPath, quantizer, pageIndex, log);
-                }
-                finally
-                {
-                    tiffMs = IngestElapsedMilliseconds(tiffStarted);
-                    LogIngestTiming("tiff", FormatIngestPage(tiffMs, pageIndex), log);
-                }
-
-                return new WrittenTiff(photometric, bitmapMs, tiffMs);
+                var width = bitmap.Width;
+                var height = bitmap.Height;
+                PaletteTiff.Write(tiffPath, width, height, packed, SequentialPack.ColorMap());
+                PaletteSidecar.Write(tiffPath);
+                PaletteTiff.Check(tiffPath, width, height, packed.Length);
             }
+            finally
+            {
+                tiffMs = IngestElapsedMilliseconds(tiffStarted);
+                LogIngestTiming("tiff", FormatIngestPage(tiffMs, pageIndex), log);
+            }
+
+            return new WrittenTiff("Palette", bitmapMs, tiffMs);
         }
     }
 

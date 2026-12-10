@@ -1,10 +1,10 @@
 using SkiaSharp;
 
-namespace Workbench.RasterBaseline;
+namespace Workbench.Data;
 
-static class SequentialPack
+public static class SequentialPack
 {
-    internal static ushort[] ColorMap()
+    public static ushort[] ColorMap()
     {
         var map = new ushort[768];
         for (var red = 0; red < 6; red++)
@@ -24,7 +24,7 @@ static class SequentialPack
         return map;
     }
 
-    internal static byte[] Pack(SKBitmap bitmap)
+    public static byte[] Pack(SKBitmap bitmap)
     {
         using var pixmap = bitmap.PeekPixels();
         if (pixmap.ColorType != SKColorType.Bgra8888)

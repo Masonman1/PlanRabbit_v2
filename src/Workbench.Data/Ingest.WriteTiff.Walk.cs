@@ -10,7 +10,6 @@ public static partial class Ingest
     internal static void WriteTiff(
         string jobPath,
         List<string> createdTiffs,
-        Action<string>? onPage,
         Action<Action<PlannedSheet>> feedPlans,
         Action<string>? log)
     {
@@ -73,21 +72,6 @@ public static partial class Ingest
                     log);
             }
 
-            onPage?.Invoke("writing palette sidecars");
-            var paletteStarted = Stopwatch.GetTimestamp();
-            try
-            {
-                WriteRawPalettes(createdTiffs);
-            }
-            finally
-            {
-                LogIngestTiming(
-                    "palette-sidecars",
-                    IngestMilliseconds(paletteStarted)
-                    + " count="
-                    + createdTiffs.Count.ToString(CultureInfo.InvariantCulture),
-                    log);
-            }
         }
         catch (Exception error)
         {
@@ -176,23 +160,6 @@ public static partial class Ingest
         }
         catch (Exception error) when (error is SqliteException or IOException or UnauthorizedAccessException)
         {
-        }
-    }
-
-    private static void WriteRawPalettes(IReadOnlyList<string> tiffPaths)
-    {
-        var cap = Environment.ProcessorCount - 1;
-        if (cap < 1)
-            cap = 1;
-
-        Parallel.ForEach(
-            tiffPaths,
-            new ParallelOptions { MaxDegreeOfParallelism = cap },
-            WriteRawPalette);
-        for (var index = 0; index < tiffPaths.Count; index++)
-        {
-            if (!File.Exists(RawPalettePath(tiffPaths[index])))
-                throw new IOException("Palette sidecar was not written.");
         }
     }
 

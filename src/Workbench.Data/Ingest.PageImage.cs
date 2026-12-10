@@ -34,6 +34,7 @@ public static partial class Ingest
                 Width: pixelWidth,
                 Height: pixelHeight,
                 WithAnnotations: true,
+                AntiAliasing: PdfAntiAliasing.None,
                 Rotation: PdfRotation.Rotate0,
                 BackgroundColor: SKColors.White,
                 UseTiling: false);

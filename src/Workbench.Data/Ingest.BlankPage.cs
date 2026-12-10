@@ -1,7 +1,6 @@
 using Dapper;
 using Microsoft.Data.Sqlite;
-using SixLabors.ImageSharp;
-using SixLabors.ImageSharp.PixelFormats;
+using SkiaSharp;
 
 namespace Workbench.Data;
 
@@ -55,13 +54,12 @@ public static partial class Ingest
     {
         var tiffPath = TiffPath(Path.Combine(jobPath, "pages"), FileNameSanitizer.Sanitize(title));
         createdTiffs.Add(tiffPath);
-        string photometric;
-        using (var image = new Image<Rgba32>(pixelWidth, pixelHeight, new Rgba32(255, 255, 255, 255)))
-        {
-            photometric = ChoosePhotometric(out var quantizer);
-            SaveTiff(image, tiffPath, quantizer, 0, null);
-            WriteRawPalette(tiffPath);
-        }
+        using var bitmap = new SKBitmap(pixelWidth, pixelHeight, SKColorType.Bgra8888, SKAlphaType.Opaque);
+        bitmap.Erase(SKColors.White);
+        var packed = SequentialPack.Pack(bitmap);
+        PaletteTiff.Write(tiffPath, pixelWidth, pixelHeight, packed, SequentialPack.ColorMap());
+        PaletteSidecar.Write(tiffPath);
+        PaletteTiff.Check(tiffPath, pixelWidth, pixelHeight, packed.Length);
 
         return new PageRow(
             Guid.NewGuid().ToString("D"),
@@ -71,7 +69,7 @@ public static partial class Ingest
             0,
             pixelWidth,
             pixelHeight,
-            photometric,
+            "Palette",
             pixelWidth / (double)Dpi,
             pixelHeight / (double)Dpi);
     }

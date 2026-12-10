@@ -1,4 +1,4 @@
-namespace Workbench.RasterBaseline;
+namespace Workbench.Data;
 
 static class PackBitsExpand
 {
