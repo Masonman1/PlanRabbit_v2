@@ -56,7 +56,6 @@ public static partial class Ingest
                     finally
                     {
                         var resultMs = IngestElapsedMilliseconds(resultStarted);
-                        LogIngestTiming("result", FormatIngestPage(resultMs, pageIndex), LogChild);
                         LogIngestTiming(
                             "page-stages",
                             "open-page="

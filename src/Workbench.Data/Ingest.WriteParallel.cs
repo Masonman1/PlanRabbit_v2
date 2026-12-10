@@ -178,7 +178,6 @@ public static partial class Ingest
             var finished = live[finishedSlot];
             if (finished.Busy)
             {
-                var finishStarted = Stopwatch.GetTimestamp();
                 try
                 {
                     rows[finished.Index] = FinishRaster(finished, jobPath, progress);
@@ -186,15 +185,6 @@ public static partial class Ingest
                 catch (Exception error)
                 {
                     failure ??= error;
-                }
-                finally
-                {
-                    LogIngestTiming(
-                        "finish-raster",
-                        IngestMilliseconds(finishStarted)
-                        + " page="
-                        + finished.Index.ToString(CultureInfo.InvariantCulture),
-                        log);
                 }
             }
 
@@ -406,13 +396,32 @@ public static partial class Ingest
             + queueDepth.ToString(CultureInfo.InvariantCulture)
             + " live="
             + live.Count.ToString(CultureInfo.InvariantCulture)
-            + " peakWorkingSet="
-            + PeakChildWorkingSet(live).ToString(CultureInfo.InvariantCulture)
-            + " availablePhys="
-            + AvailablePhysicalBytes().ToString(CultureInfo.InvariantCulture)
+            + " "
+            + MemoryTiming(PeakChildWorkingSet(live))
             + " page="
             + pageIndex.ToString(CultureInfo.InvariantCulture),
             log);
+    }
+
+    private static string MemoryTiming(long peakWorkingSet)
+    {
+        return "peakWorkingSet="
+            + peakWorkingSet.ToString(CultureInfo.InvariantCulture)
+            + " availablePhys="
+            + AvailablePhysicalBytes().ToString(CultureInfo.InvariantCulture);
+    }
+
+    private static long PeakWorkingSet(Process process)
+    {
+        try
+        {
+            process.Refresh();
+            return process.PeakWorkingSet64;
+        }
+        catch (Exception error) when (error is InvalidOperationException or System.ComponentModel.Win32Exception or ObjectDisposedException)
+        {
+            return 0;
+        }
     }
 
     private static long PeakChildWorkingSet(List<RunningRaster> live)
@@ -420,18 +429,7 @@ public static partial class Ingest
         long peak = 0;
         for (var index = 0; index < live.Count; index++)
         {
-            long working;
-            try
-            {
-                var process = live[index].Process;
-                process.Refresh();
-                working = process.PeakWorkingSet64;
-            }
-            catch (Exception error) when (error is InvalidOperationException or System.ComponentModel.Win32Exception or ObjectDisposedException)
-            {
-                continue;
-            }
-
+            var working = PeakWorkingSet(live[index].Process);
             if (working > peak)
                 peak = working;
         }
@@ -599,6 +597,7 @@ public static partial class Ingest
             var sentAt = SentAt;
             var page = Index;
             var log = Log;
+            var peak = sentAt == 0 ? 0 : PeakWorkingSet(Process);
             SentAt = 0;
             SawDone = true;
             Signal();
@@ -607,7 +606,11 @@ public static partial class Ingest
 
             LogIngestTiming(
                 "page-done",
-                IngestMilliseconds(sentAt) + " page=" + page.ToString(CultureInfo.InvariantCulture),
+                IngestMilliseconds(sentAt)
+                + " "
+                + MemoryTiming(peak)
+                + " page="
+                + page.ToString(CultureInfo.InvariantCulture),
                 log);
         }
 
@@ -741,10 +744,6 @@ public static partial class Ingest
             }
 
             throw;
-        }
-        finally
-        {
-            LogIngestTiming("send-page", IngestPageTime(sentAt, index), log);
         }
     }
 

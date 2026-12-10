@@ -1,12 +1,12 @@
 {
   "summary": {
-    "generated": "2026-12-10T00:02:53Z",
+    "generated": "2026-12-10T00:29:53Z",
     "totalFiles": 345,
-    "totalLines": 47061,
+    "totalLines": 47055,
     "concernsOver1": [],
     "largeFiles": [
       "src/Workbench.Data.Tests/PropertyInvariantChecker.cs (967)",
-      "src/Workbench.Data/Ingest.WriteParallel.cs (882)",
+      "src/Workbench.Data/Ingest.WriteParallel.cs (881)",
       "src/Workbench.Editor/Properties/DeveloperView.xaml.cs (870)",
       "src/Workbench.Editor/Properties/AdvancedTree.xaml.cs (843)",
       "src/Workbench.Editor/Properties/PropertyGrid.cs (820)"
@@ -441,8 +441,8 @@
     },
     {
       "path": "src/Workbench.Data/Ingest.RasterChild.cs",
-      "lines": 156,
-      "size": 6181,
+      "lines": 155,
+      "size": 6080,
       "owns": "Raster child",
       "job": "",
       "concerns": 1,
@@ -468,8 +468,8 @@
     },
     {
       "path": "src/Workbench.Data/Ingest.TiffEncode.cs",
-      "lines": 370,
-      "size": 11999,
+      "lines": 369,
+      "size": 11920,
       "owns": "PackBits TIFF encode",
       "job": "",
       "concerns": 1,
@@ -486,8 +486,8 @@
     },
     {
       "path": "src/Workbench.Data/Ingest.WriteParallel.cs",
-      "lines": 882,
-      "size": 28225,
+      "lines": 881,
+      "size": 28013,
       "owns": "Parallel page raster",
       "job": "",
       "concerns": 1,
@@ -522,8 +522,8 @@
     },
     {
       "path": "src/Workbench.Data/Ingest.WriteTiff.Walk.cs",
-      "lines": 203,
-      "size": 6836,
+      "lines": 200,
+      "size": 6663,
       "owns": "Write TIFF pages",
       "job": "",
       "concerns": 1,

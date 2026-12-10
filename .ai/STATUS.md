@@ -1,4 +1,4 @@
-Last completed: Remove nested parallelism from the raster child. Replace the Parallel.For that packs rows in the palette TIFF path with a sequential for loop so each Workbench.Raster.exe packs on a single thread. The parent pool owns concurrency. No other change.
+Last completed: Add memory usage logging at key pool points so free RAM and process growth are visible while the pool is filling and running. Remove stage timers that are no longer useful for diagnosis. No other change.
 Next allowed: Wait for the next approved plan.
-Files: .ai/HANDOFF.md, .ai/STATUS.md, files.json, src/Workbench.Data/Ingest.TiffEncode.cs
+Files: .ai/HANDOFF.md, .ai/STATUS.md, files.json, src/Workbench.Data/Ingest.RasterChild.cs, src/Workbench.Data/Ingest.TiffEncode.cs, src/Workbench.Data/Ingest.WriteParallel.cs, src/Workbench.Data/Ingest.WriteTiff.Walk.cs
 Deviation: none

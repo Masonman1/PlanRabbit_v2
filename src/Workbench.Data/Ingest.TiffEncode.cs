@@ -86,7 +86,6 @@ public static partial class Ingest
             + " page="
             + pageIndex.ToString(CultureInfo.InvariantCulture),
             log);
-        LogIngestTiming("tiff-io", IngestPageTime(ioStarted, pageIndex), log);
     }
 
     private readonly record struct PackedRow(byte[] Bytes, int Count);

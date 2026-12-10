@@ -149,17 +149,14 @@ public static partial class Ingest
         if (document.NumberOfPages < pageNumber)
             throw new InvalidDataException("PDF has no pages.");
 
-        var pageStarted = Stopwatch.GetTimestamp();
         var extent = PageExtentFor(document, pageNumber);
         var stem = FileNameSanitizer.Sanitize(Path.GetFileNameWithoutExtension(copied.FullPath));
-        var extracted = new ParallelPage(
+        return new ParallelPage(
             copied.RelativePath,
             copied.Title,
             stem,
             document.NumberOfPages,
             new SourcePage(pageNumber, extent.Width, extent.Height));
-        LogIngestTiming("producer-page", IngestPageTime(pageStarted, index), log);
-        return extracted;
     }
 
     private static void RemoveIngestedPages(string jobPath, List<PageRow>? stored)
