@@ -1,7 +1,7 @@
-Success: Move the Input tab to call only PropertyStore for reads and existing-instance writes.
-Files: .ai/HANDOFF.md, .ai/STATUS.md, SCHEMA.md, files.json, src/Workbench.Editor/Properties/AdvancedTree.xaml.cs, src/Workbench.Editor/Properties/InputView.xaml.cs, src/Workbench.Editor/Properties/PropertiesDialog.xaml.cs, src/Workbench.Editor/Properties/PropertyRowValue.cs
+Success: Move the Developer tab to call only PropertyStore for reads and Definition writes.
+Files: .ai/HANDOFF.md, .ai/STATUS.md, SCHEMA.md, files.json, src/Workbench.Data/PropertyStore.cs, src/Workbench.Editor/Properties/DeveloperView.xaml.cs
 Deviation: none
 Notes for next session:
-- Input reads each key with PropertyStore.Read on first show and does not reload.
-- Existing-instance edits stay in the dialog until accept. Keys the form holds are noted onto that draft. Accept writes those through the form, then Advanced, then Input WriteInstance for keys the form does not hold.
-- New-instance insert and template SaveTool still use the existing writers. Cancel writes nothing. Grid Result stays on PropertyGrid.Compute.
+- Developer asks DefinitionKeys, then Read for each definition target and key.
+- A definition write goes through WriteDefinition. Delete, and the old row after a rename or group move, goes through DeleteDefinition. Those writes do not update ToolBag or GeometryBag.
+- WriteDefaultProperty stays for the other callers. An explicit push into existing ToolBags is a later packet.

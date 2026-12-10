@@ -37,10 +37,15 @@ public partial class DeveloperView : UserControl
     private void LoadRows()
     {
         var rows = new ObservableCollection<DeveloperRow>();
-        foreach (var record in new AppCatalog().ReadDefaultProperties())
+        var store = new PropertyStore();
+        foreach (var call in store.DefinitionKeys())
         {
+            var stored = store.Read(call.Target, call.Key);
+            if (stored is null)
+                continue;
+
             var row = new DeveloperRow();
-            ApplyStored(row, record);
+            Apply(row, call.Target, stored);
             rows.Add(row);
         }
 
@@ -92,7 +97,7 @@ public partial class DeveloperView : UserControl
             "",
             "",
             row.Group ?? "",
-            CellEdit.Bag.DefaultProperty);
+            CellEdit.Bag.None);
         if (column == "Formula" && ColorField.Matches(row.Type))
             PickFormula(e);
     }
@@ -172,7 +177,6 @@ public partial class DeveloperView : UserControl
         var origin = session.Origin;
         var keyGroup = session.Group;
         var keyName = session.KeyName;
-        var write = session.Target;
         var open = session.Open;
         var rowIndex = e.RowColumnIndex.RowIndex;
         if (row is not null && !ReferenceEquals(DeveloperGrid.GetRecordAtRowIndex(rowIndex), row))
@@ -183,7 +187,7 @@ public partial class DeveloperView : UserControl
         }
 
         session.Clear();
-        if (!open || write != CellEdit.Bag.DefaultProperty || row is null || text is null || StoredColumn(column).Length == 0)
+        if (!open || row is null || text is null || StoredColumn(column).Length == 0)
             return;
 
         if (column == "Name" || column == "Lock" || column == "Lightbulb")
@@ -213,46 +217,94 @@ public partial class DeveloperView : UserControl
             return;
         }
 
-        if (!TryFill(column, text, keyGroup, keyName, out var record))
-        {
-            Restore(row, column, origin, rowIndex, "The value was not saved.");
-            return;
-        }
-
-        var catalog = new AppCatalog();
-        int written;
+        var target = Definition(keyGroup);
+        var store = new PropertyStore();
+        PropertyValue? stored;
         try
         {
-            var previous = column == "Name" ? keyName : column == "Group" ? keyGroup : null;
-            written = catalog.WriteDefaultProperty(record, StoredColumn(column), previous);
+            stored = store.Read(target, keyName);
         }
         catch (Exception error)
         {
-            var message = string.IsNullOrEmpty(error.Message) ? "The value was not saved." : error.Message;
-            Restore(row, column, origin, rowIndex, message);
+            Restore(row, column, origin, rowIndex, SavedMessage(error));
             return;
         }
 
-        if (written == 0)
+        if (stored is null
+            || !TryApply(column, text, keyGroup, keyName, stored, out var value, out var nextTarget, out var nextKey))
         {
             Restore(row, column, origin, rowIndex, "The value was not saved.");
             return;
         }
 
-        var stored = catalog.ReadDefaultProperty(record.Group, record.Name);
-        if (stored is null)
+        var moved = !string.Equals(nextTarget.Id ?? "", target.Id ?? "", StringComparison.Ordinal)
+            || !string.Equals(nextKey, keyName, StringComparison.Ordinal);
+        try
         {
-            DeveloperGrid.Compute(GeometryPrimitive.Target.Catalog, "");
+            if (moved)
+            {
+                if (store.Read(nextTarget, nextKey) is not null
+                    || store.WriteDefinition(nextTarget, nextKey, value) != 1)
+                {
+                    Restore(row, column, origin, rowIndex, "The value was not saved.");
+                    return;
+                }
+            }
+            else if (store.WriteDefinition(target, keyName, value) != 1)
+            {
+                Restore(row, column, origin, rowIndex, "The value was not saved.");
+                return;
+            }
+        }
+        catch (Exception error)
+        {
+            Restore(row, column, origin, rowIndex, SavedMessage(error));
             return;
         }
 
-        if (column == "Group")
+        if (moved)
+        {
+            try
+            {
+                if (store.DeleteDefinition(target, keyName) != 1)
+                {
+                    LoadRows();
+                    ShowMessage("The value was not saved.");
+                    return;
+                }
+            }
+            catch (Exception error)
+            {
+                LoadRows();
+                ShowMessage(SavedMessage(error));
+                return;
+            }
+        }
+
+        if (!string.Equals(nextTarget.Id ?? "", target.Id ?? "", StringComparison.Ordinal))
         {
             LoadRows();
             return;
         }
 
-        ApplyStored(row, stored);
+        PropertyValue? shown;
+        try
+        {
+            shown = store.Read(nextTarget, nextKey);
+        }
+        catch (Exception error)
+        {
+            Restore(row, column, origin, rowIndex, SavedMessage(error));
+            return;
+        }
+
+        if (shown is null)
+        {
+            DeveloperGrid.Compute(GeometryPrimitive.Target.Catalog, "");
+            return;
+        }
+
+        Apply(row, nextTarget, shown);
         DeveloperGrid.Compute(GeometryPrimitive.Target.Catalog, "");
         DeveloperGrid.UpdateDataRow(rowIndex);
         if (column == "Lock")
@@ -266,38 +318,59 @@ public partial class DeveloperView : UserControl
 
     private bool StoreOrder(IReadOnlyList<object> order)
     {
-        var records = new List<PropertyRecord>();
+        var store = new PropertyStore();
+        var pending = new List<(PropertyTarget Target, string Key, PropertyValue Value)>();
         for (var i = 0; i < order.Count; i++)
         {
             if (order[i] is not DeveloperRow row)
                 continue;
 
-            var label = row.Name ?? "";
+            var label = row.OriginName ?? "";
+            if (label.Length == 0)
+                label = row.Name ?? "";
+
             var group = row.Group ?? "";
             if (label.Length == 0 || group.Length == 0 || GeometryPrimitive.Is(label))
                 continue;
 
-            records.Add(new PropertyRecord
+            try
             {
-                Group = group,
-                Name = label,
-                OrderIndex = i
-            });
+                var target = Definition(group);
+                var stored = store.Read(target, label);
+                if (stored is null)
+                    return false;
+
+                pending.Add((target, label, Copy(stored, orderIndex: i)));
+            }
+            catch (Exception error) when (error is InvalidOperationException
+                or IOException
+                or ArgumentException
+                or DbException)
+            {
+                return false;
+            }
         }
 
-        if (records.Count == 0)
+        if (pending.Count == 0)
             return false;
 
         try
         {
-            if (new AppCatalog().WriteDefaultOrder(records) != records.Count)
-                return false;
+            foreach (var row in pending)
+            {
+                if (store.WriteDefinition(row.Target, row.Key, row.Value) != 1)
+                {
+                    LoadRows();
+                    return false;
+                }
+            }
         }
         catch (Exception error) when (error is InvalidOperationException
             or IOException
             or ArgumentException
             or DbException)
         {
+            LoadRows();
             return false;
         }
 
@@ -317,9 +390,9 @@ public partial class DeveloperView : UserControl
             MessageBox.Show(owner, message, "Developer", MessageBoxButton.OK, MessageBoxImage.Warning);
     }
 
-    private static void ApplyStored(DeveloperRow row, PropertyRecord stored)
+    private static void Apply(DeveloperRow row, PropertyTarget target, PropertyValue stored)
     {
-        row.Group = stored.Group ?? "";
+        row.Group = target.Id ?? "";
         row.Name = stored.Name ?? "";
         row.OriginName = stored.Name ?? "";
         row.Formula = stored.Formula ?? "";
@@ -343,37 +416,31 @@ public partial class DeveloperView : UserControl
                 PropertyColumns.ScaleFormula(DeveloperGrid.ItemsSource as System.Collections.IEnumerable)))
             return;
 
-        var record = new PropertyRecord
-        {
-            Group = edited.Group ?? "",
-            Name = edited.Name ?? "",
-            Type = edited.Type ?? "",
-            Units = "",
-            DecimalPlaces = edited.DecimalPlaces,
-            Hidden = edited.Hidden,
-            Locked = edited.Locked,
-            Formula = "",
-            Input = 0,
-            InputUnits = "",
-            AdvancedGroup = "",
-            OnForm = 0,
-            OrderIndex = NextOrder()
-        };
-        var catalog = new AppCatalog();
+        var group = edited.Group ?? "";
+        var label = (edited.Name ?? "").Trim();
+        var type = edited.Type ?? "";
+        var target = Definition(group);
+        var store = new PropertyStore();
         int written;
         try
         {
-            written = catalog.InsertDefaultProperty(record);
+            if (label.Length == 0
+                || !Known(group)
+                || GeometryPrimitive.Is(label)
+                || !AppCatalog.AcceptsType(type)
+                || store.Read(target, label) is not null)
+                written = 0;
+            else
+                written = store.WriteDefinition(target, label, NewValue(edited, label, type, NextOrder()));
         }
         catch (Exception error)
         {
-            var message = string.IsNullOrEmpty(error.Message) ? "The value was not saved." : error.Message;
             LoadRows();
-            ShowMessage(message);
+            ShowMessage(SavedMessage(error));
             return;
         }
 
-        if (written == 1 && !WriteScale(catalog, edited.Units))
+        if (written == 1 && !WriteScale(store, edited.Units))
         {
             LoadRows();
             ShowMessage("The value was not saved.");
@@ -424,17 +491,16 @@ public partial class DeveloperView : UserControl
 
         var group = row.Group ?? "";
         var label = row.OriginName ?? "";
-        var catalog = new AppCatalog();
+        var store = new PropertyStore();
         int written;
         try
         {
-            written = catalog.DeleteDefaultProperty(group, label);
+            written = store.DeleteDefinition(Definition(group), label);
         }
         catch (Exception error)
         {
-            var message = string.IsNullOrEmpty(error.Message) ? "The value was not saved." : error.Message;
             LoadRows();
-            ShowMessage(message);
+            ShowMessage(SavedMessage(error));
             return;
         }
 
@@ -498,86 +564,89 @@ public partial class DeveloperView : UserControl
 
     private void SaveEdit(DeveloperRow row, string group, string label, PropertyEdit edited)
     {
-        var record = new PropertyRecord
-        {
-            Group = group,
-            Name = label,
-            Type = edited.Type,
-            DecimalPlaces = edited.DecimalPlaces,
-            Hidden = edited.Hidden,
-            Locked = edited.Locked
-        };
-        var catalog = new AppCatalog();
+        var store = new PropertyStore();
+        var target = Definition(group);
         try
         {
-            if (!WriteScale(catalog, edited.Units))
+            if (!WriteScale(store, edited.Units))
             {
                 LoadRows();
                 ShowMessage("The value was not saved.");
                 return;
             }
 
-            if (!WriteChanged(catalog, row, record))
+            if (!WriteChanged(store, row, target, label, edited))
             {
                 PropertyColumns.WriteScaleFormula(DeveloperGrid.ItemsSource as System.Collections.IEnumerable, edited.Units);
-                ShowStored(catalog, row, group, label, "The value was not saved.");
+                ShowStored(store, row, target, label, "The value was not saved.");
                 return;
             }
         }
         catch (Exception error)
         {
-            var message = string.IsNullOrEmpty(error.Message) ? "The value was not saved." : error.Message;
             PropertyColumns.WriteScaleFormula(DeveloperGrid.ItemsSource as System.Collections.IEnumerable, edited.Units);
-            ShowStored(catalog, row, group, label, message);
+            ShowStored(store, row, target, label, SavedMessage(error));
             return;
         }
 
         PropertyColumns.WriteScaleFormula(DeveloperGrid.ItemsSource as System.Collections.IEnumerable, edited.Units);
-        ShowStored(catalog, row, group, label, null);
+        ShowStored(store, row, target, label, null);
     }
 
-    private static bool WriteScale(AppCatalog catalog, string? formula)
+    private static bool WriteScale(PropertyStore store, string? formula)
     {
         var text = formula ?? "";
-        var stored = catalog.ReadDefaultProperty(PropertyColumns.ScaleGroup, PropertyColumns.ScaleName);
+        var target = Definition(PropertyColumns.ScaleGroup);
+        var stored = store.Read(target, PropertyColumns.ScaleName);
         if (stored is null)
             return false;
 
         if (string.Equals(stored.Formula ?? "", text, StringComparison.Ordinal))
             return true;
 
-        stored.Formula = text;
-        return catalog.WriteDefaultProperty(stored, "Formula") == 1;
+        return store.WriteDefinition(target, PropertyColumns.ScaleName, Copy(stored, formula: text)) == 1;
     }
 
-    private static bool WriteChanged(AppCatalog catalog, DeveloperRow row, PropertyRecord record)
+    private static bool WriteChanged(
+        PropertyStore store,
+        DeveloperRow row,
+        PropertyTarget target,
+        string label,
+        PropertyEdit edited)
     {
-        if (!string.Equals(row.Type ?? "", record.Type ?? "", StringComparison.Ordinal)
-            && catalog.WriteDefaultProperty(record, "Type") != 1)
-            return false;
-
-        if (row.DecimalPlaces != record.DecimalPlaces
-            && catalog.WriteDefaultProperty(record, "DecimalPlaces") != 1)
-            return false;
-
-        if (row.Hidden != record.Hidden
-            && catalog.WriteDefaultProperty(record, "Hidden") != 1)
-            return false;
-
+        var type = edited.Type ?? "";
+        var typeChanged = !string.Equals(row.Type ?? "", type, StringComparison.Ordinal);
+        var placesChanged = row.DecimalPlaces != edited.DecimalPlaces;
+        var hiddenChanged = row.Hidden != edited.Hidden;
         var locked = string.Equals(row.Lock, "True", StringComparison.OrdinalIgnoreCase);
-        if (locked != record.Locked
-            && catalog.WriteDefaultProperty(record, "Locked") != 1)
+        var lockChanged = locked != edited.Locked;
+        if (!typeChanged && !placesChanged && !hiddenChanged && !lockChanged)
+            return true;
+
+        if (typeChanged && !AppCatalog.AcceptsType(type))
             return false;
 
-        return true;
+        var stored = store.Read(target, label);
+        if (stored is null)
+            return false;
+
+        return store.WriteDefinition(
+            target,
+            label,
+            Copy(
+                stored,
+                locked: lockChanged ? edited.Locked : null,
+                type: typeChanged ? type : null,
+                decimalPlaces: placesChanged ? edited.DecimalPlaces : null,
+                hidden: hiddenChanged ? edited.Hidden : null)) == 1;
     }
 
-    private void ShowStored(AppCatalog catalog, DeveloperRow row, string group, string label, string? message)
+    private void ShowStored(PropertyStore store, DeveloperRow row, PropertyTarget target, string label, string? message)
     {
-        var stored = catalog.ReadDefaultProperty(group, label);
+        var stored = store.Read(target, label);
         if (stored is not null)
         {
-            ApplyStored(row, stored);
+            Apply(row, target, stored);
             var rowIndex = DeveloperGrid.ResolveToRowIndex(row);
             if (rowIndex >= 0)
                 DeveloperGrid.UpdateDataRow(rowIndex);
@@ -595,56 +664,59 @@ public partial class DeveloperView : UserControl
             MessageBox.Show(owner, message, "Developer", MessageBoxButton.OK, MessageBoxImage.Warning);
     }
 
-    private static bool TryFill(
+    private static bool TryApply(
         string column,
         string text,
         string keyGroup,
         string keyName,
-        out PropertyRecord record)
+        PropertyValue stored,
+        out PropertyValue value,
+        out PropertyTarget nextTarget,
+        out string nextKey)
     {
-        record = new PropertyRecord
-        {
-            Group = keyGroup,
-            Name = keyName
-        };
+        value = Copy(stored);
+        nextTarget = Definition(keyGroup);
+        nextKey = keyName;
         switch (column)
         {
             case "Name":
                 var label = text.Trim();
-                if (label.Length == 0)
+                if (label.Length == 0 || GeometryPrimitive.Is(label))
                     return false;
 
-                record.Name = label;
+                nextKey = label;
                 return true;
             case "Group":
-                record.Group = text;
+                if (!Known(text))
+                    return false;
+
+                nextTarget = Definition(text);
                 return true;
             case "Formula":
-                record.Formula = text;
+                value = Copy(stored, formula: text);
                 return true;
             case "InputUnits":
                 if (!PropertyColumns.TryEditUnit("InputUnits", text, out var inputEdit))
                     return false;
 
-                record.InputUnits = inputEdit.Input;
-                record.Units = inputEdit.Output;
+                value = Copy(stored, inputUnits: inputEdit.Input, units: inputEdit.Output);
                 return true;
             case "OutputUnits":
                 if (!PropertyColumns.TryEditUnit("OutputUnits", text, out var outputEdit))
                     return false;
 
-                record.Units = outputEdit.Output;
+                value = Copy(stored, units: outputEdit.Output);
                 return true;
             case "Lock":
                 if (string.Equals(text, "True", StringComparison.OrdinalIgnoreCase))
                 {
-                    record.Locked = true;
+                    value = Copy(stored, locked: true);
                     return true;
                 }
 
                 if (string.Equals(text, "False", StringComparison.OrdinalIgnoreCase))
                 {
-                    record.Locked = false;
+                    value = Copy(stored, locked: false);
                     return true;
                 }
 
@@ -653,14 +725,104 @@ public partial class DeveloperView : UserControl
                 if (!int.TryParse(text, NumberStyles.Integer, CultureInfo.InvariantCulture, out var input))
                     return false;
 
-                record.Input = input;
+                value = Copy(stored, input: input);
                 return true;
             case "AdvancedGroup":
-                record.AdvancedGroup = text;
+                value = Copy(stored, advancedGroup: text);
                 return true;
             default:
                 return false;
         }
+    }
+
+    private static PropertyValue Copy(
+        PropertyValue stored,
+        string? formula = null,
+        string? inputUnits = null,
+        string? units = null,
+        int? input = null,
+        bool? locked = null,
+        string? advancedGroup = null,
+        int? orderIndex = null,
+        string? type = null,
+        int? decimalPlaces = null,
+        int? hidden = null)
+    {
+        return new PropertyValue
+        {
+            Name = stored.Name ?? "",
+            Formula = formula ?? stored.Formula ?? "",
+            InputUnits = inputUnits ?? stored.InputUnits ?? "",
+            Units = units ?? stored.Units ?? "",
+            ValueType = stored.ValueType ?? "",
+            Input = input ?? stored.Input,
+            Locked = locked ?? stored.Locked,
+            AdvancedGroup = advancedGroup ?? stored.AdvancedGroup ?? "",
+            OrderIndex = orderIndex ?? stored.OrderIndex,
+            Type = type ?? stored.Type ?? "",
+            DecimalPlaces = decimalPlaces ?? stored.DecimalPlaces,
+            Hidden = hidden ?? stored.Hidden,
+            OnForm = stored.OnForm,
+            FormOrder = stored.FormOrder,
+            FormWidth = stored.FormWidth ?? "",
+            FormHeight = stored.FormHeight ?? "",
+            FormX = stored.FormX ?? "",
+            FormY = stored.FormY ?? "",
+            FormLabelGap = stored.FormLabelGap ?? "",
+            FormLeadingGap = stored.FormLeadingGap ?? "",
+            InputCondition = stored.InputCondition ?? "",
+            FormPlacement = stored.FormPlacement ?? "",
+            Label = stored.Label ?? "",
+            Unit = stored.Unit ?? ""
+        };
+    }
+
+    private static PropertyValue NewValue(PropertyEdit edited, string label, string type, int orderIndex)
+    {
+        return new PropertyValue
+        {
+            Name = label,
+            Formula = "",
+            InputUnits = "",
+            Units = "",
+            ValueType = string.Equals(type, AppCatalog.TypeText, StringComparison.Ordinal)
+                ? AppCatalog.TypeText
+                : AppCatalog.TypeNumber,
+            Input = 0,
+            Locked = edited.Locked,
+            AdvancedGroup = "",
+            OrderIndex = orderIndex,
+            Type = type,
+            DecimalPlaces = edited.DecimalPlaces,
+            Hidden = edited.Hidden,
+            Label = "",
+            Unit = ""
+        };
+    }
+
+    private static PropertyTarget Definition(string group)
+    {
+        return new PropertyTarget
+        {
+            Level = PropertyLevel.Definition,
+            Id = group ?? ""
+        };
+    }
+
+    private static bool Known(string group)
+    {
+        foreach (var name in AppCatalog.KnownGroups)
+        {
+            if (string.Equals(name, group, StringComparison.Ordinal))
+                return true;
+        }
+
+        return false;
+    }
+
+    private static string SavedMessage(Exception error)
+    {
+        return string.IsNullOrEmpty(error.Message) ? "The value was not saved." : error.Message;
     }
 
     private static string StoredColumn(string column)

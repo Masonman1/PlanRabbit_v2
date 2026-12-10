@@ -1,13 +1,13 @@
 {
   "summary": {
-    "generated": "2026-12-10T20:02:34Z",
+    "generated": "2026-12-10T20:21:50Z",
     "totalFiles": 356,
-    "totalLines": 48412,
+    "totalLines": 48663,
     "concernsOver1": [],
     "largeFiles": [
       "src/Workbench.Editor/Properties/AdvancedTree.xaml.cs (1088)",
+      "src/Workbench.Editor/Properties/DeveloperView.xaml.cs (1032)",
       "src/Workbench.Data.Tests/PropertyInvariantChecker.cs (967)",
-      "src/Workbench.Editor/Properties/DeveloperView.xaml.cs (870)",
       "src/Workbench.Editor/Properties/PropertyGrid.cs (820)",
       "src/Workbench.Editor/Properties/FormFields.Chrome.cs (790)"
     ],
@@ -729,8 +729,8 @@
     },
     {
       "path": "src/Workbench.Data/PropertyStore.cs",
-      "lines": 581,
-      "size": 18634,
+      "lines": 670,
+      "size": 21116,
       "owns": "Property store",
       "job": "",
       "concerns": 1,
@@ -2367,8 +2367,8 @@
     },
     {
       "path": "src/Workbench.Editor/Properties/DeveloperView.xaml.cs",
-      "lines": 870,
-      "size": 28964,
+      "lines": 1032,
+      "size": 34470,
       "owns": "Developer",
       "job": "Lists the eight property layers",
       "concerns": 1,

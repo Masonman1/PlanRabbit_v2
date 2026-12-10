@@ -1,5 +1,6 @@
 using Dapper;
 using Microsoft.Data.Sqlite;
+using Workbench.Domain;
 
 namespace Workbench.Data;
 
@@ -17,6 +18,13 @@ public sealed class PropertyTarget
     public string Id { get; init; } = "";
 
     public string JobFolder { get; init; } = "";
+}
+
+public sealed class DefinitionKey
+{
+    public PropertyTarget Target { get; init; } = new();
+
+    public string Key { get; init; } = "";
 }
 
 public sealed class PropertyValue
@@ -93,6 +101,50 @@ public sealed class PropertyStore
         }
     }
 
+    public IReadOnlyList<DefinitionKey> DefinitionKeys()
+    {
+        using var connection = new AppCatalog().Open();
+        var rows = connection.Query<DefinitionKeyRow>(
+            """
+            SELECT "Group",
+                   Name
+            FROM DefaultProperty
+            ORDER BY CASE "Group"
+                WHEN '_Item' THEN 0
+                WHEN '_Takeoff Item' THEN 1
+                WHEN '_Line' THEN 2
+                WHEN '_Linear' THEN 3
+                WHEN '_Area' THEN 4
+                WHEN '_Count' THEN 5
+                WHEN '_Assembly' THEN 6
+                WHEN '_Part' THEN 7
+                WHEN '_Job' THEN 8
+                ELSE 9 END,
+                OrderIndex,
+                Name
+            """);
+        var keys = new List<DefinitionKey>();
+        foreach (var row in rows)
+        {
+            var group = row.Group ?? "";
+            var name = row.Name ?? "";
+            if (group.Length == 0 || name.Length == 0)
+                continue;
+
+            keys.Add(new DefinitionKey
+            {
+                Target = new PropertyTarget
+                {
+                    Level = PropertyLevel.Definition,
+                    Id = group
+                },
+                Key = name
+            });
+        }
+
+        return keys;
+    }
+
     public int WriteDefinition(PropertyTarget target, string key, PropertyValue value)
     {
         RequireLevel(target, PropertyLevel.Definition, "The target is not a definition.");
@@ -113,6 +165,36 @@ public sealed class PropertyStore
 
         transaction.Commit();
         return 1;
+    }
+
+    public int DeleteDefinition(PropertyTarget target, string key)
+    {
+        if (target is null)
+            throw new ArgumentNullException(nameof(target));
+
+        if (target.Level != PropertyLevel.Definition
+            || string.IsNullOrEmpty(target.Id)
+            || string.IsNullOrEmpty(key))
+            return 0;
+
+        var stored = ReadDefinition(target.Id, key);
+        if (stored is null
+            || stored.Locked
+            || GeometryPrimitive.Is(key)
+            || GeometryPrimitive.Is(stored.Name))
+            return 0;
+
+        using var connection = new AppCatalog().Open();
+        return connection.Execute(
+            """
+            DELETE FROM DefaultProperty
+            WHERE "Group" = @Group AND Name = @Name
+            """,
+            new
+            {
+                Group = target.Id,
+                Name = key
+            });
     }
 
     public int WriteTemplate(PropertyTarget target, string key, PropertyValue value)
@@ -523,6 +605,13 @@ public sealed class PropertyStore
 
         if (target.Level != level)
             throw new InvalidOperationException(message);
+    }
+
+    private sealed class DefinitionKeyRow
+    {
+        public string? Group { get; set; }
+
+        public string? Name { get; set; }
     }
 
     private sealed class BagRow
