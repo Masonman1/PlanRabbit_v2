@@ -1,27 +1,29 @@
-baseline start peakWorkingSet=28303360 availablePhys=14966734848 workingSet=28303360 pages=25 output=C:\Users\jfcla\AppData\Local\Temp\planrabbit-raster-baseline
-baseline page=0 raster-ms=325 pack-ms=1545 pure-write-ms=38 bytes=50400000 width=8400 height=6000 peakWorkingSet=337940480 availablePhys=14869262336 workingSet=337940480
-baseline page=1 raster-ms=94 pack-ms=1517 pure-write-ms=33 bytes=50400000 width=8400 height=6000 peakWorkingSet=439062528 availablePhys=14804475904 workingSet=439062528
-baseline page=2 raster-ms=108 pack-ms=1526 pure-write-ms=34 bytes=50400000 width=8400 height=6000 peakWorkingSet=541515776 availablePhys=14481981440 workingSet=541515776
-baseline page=3 raster-ms=436 pack-ms=1533 pure-write-ms=34 bytes=50400000 width=8400 height=6000 peakWorkingSet=642318336 availablePhys=14592266240 workingSet=642318336
-baseline page=4 raster-ms=249 pack-ms=1505 pure-write-ms=34 bytes=50400000 width=8400 height=6000 peakWorkingSet=743985152 availablePhys=14571679744 workingSet=743985152
-baseline page=5 raster-ms=257 pack-ms=1512 pure-write-ms=32 bytes=50400000 width=8400 height=6000 peakWorkingSet=795426816 availablePhys=14479351808 workingSet=795426816
-baseline page=6 raster-ms=132 pack-ms=1516 pure-write-ms=36 bytes=50400000 width=8400 height=6000 peakWorkingSet=799559680 availablePhys=14460346368 workingSet=795795456
-baseline page=7 raster-ms=343 pack-ms=1502 pure-write-ms=35 bytes=50400000 width=8400 height=6000 peakWorkingSet=814022656 availablePhys=14637113344 workingSet=594366464
-baseline page=8 raster-ms=1461 pack-ms=1543 pure-write-ms=44 bytes=50400000 width=8400 height=6000 peakWorkingSet=814022656 availablePhys=14647685120 workingSet=596434944
-baseline page=9 raster-ms=1555 pack-ms=1499 pure-write-ms=36 bytes=50400000 width=8400 height=6000 peakWorkingSet=814022656 availablePhys=14688567296 workingSet=595058688
-baseline page=10 raster-ms=1554 pack-ms=1512 pure-write-ms=34 bytes=50400000 width=8400 height=6000 peakWorkingSet=814022656 availablePhys=14476861440 workingSet=596742144
-baseline page=11 raster-ms=1603 pack-ms=1510 pure-write-ms=37 bytes=50400000 width=8400 height=6000 peakWorkingSet=814022656 availablePhys=14630301696 workingSet=598757376
-baseline page=12 raster-ms=1290 pack-ms=1509 pure-write-ms=34 bytes=50400000 width=8400 height=6000 peakWorkingSet=814022656 availablePhys=14426173440 workingSet=597594112
-baseline page=13 raster-ms=1226 pack-ms=1521 pure-write-ms=39 bytes=50400000 width=8400 height=6000 peakWorkingSet=814022656 availablePhys=14415151104 workingSet=598335488
-baseline page=14 raster-ms=1153 pack-ms=1507 pure-write-ms=36 bytes=50400000 width=8400 height=6000 peakWorkingSet=814022656 availablePhys=14538072064 workingSet=597680128
-baseline page=15 raster-ms=3473 pack-ms=1501 pure-write-ms=35 bytes=50400000 width=8400 height=6000 peakWorkingSet=848904192 availablePhys=14550282240 workingSet=598634496
-baseline page=16 raster-ms=267 pack-ms=1511 pure-write-ms=36 bytes=50400000 width=8400 height=6000 peakWorkingSet=848904192 availablePhys=14474276864 workingSet=598822912
-baseline page=17 raster-ms=443 pack-ms=1509 pure-write-ms=33 bytes=50400000 width=8400 height=6000 peakWorkingSet=848904192 availablePhys=14705172480 workingSet=599068672
-baseline page=18 raster-ms=564 pack-ms=1519 pure-write-ms=34 bytes=50400000 width=8400 height=6000 peakWorkingSet=848904192 availablePhys=14623866880 workingSet=599216128
-baseline page=19 raster-ms=142 pack-ms=1506 pure-write-ms=34 bytes=50400000 width=8400 height=6000 peakWorkingSet=848904192 availablePhys=14509735936 workingSet=599011328
-baseline page=20 raster-ms=161 pack-ms=1531 pure-write-ms=34 bytes=50400000 width=8400 height=6000 peakWorkingSet=848904192 availablePhys=14480080896 workingSet=599457792
-baseline page=21 raster-ms=165 pack-ms=1519 pure-write-ms=35 bytes=50400000 width=8400 height=6000 peakWorkingSet=848904192 availablePhys=14518042624 workingSet=598937600
-baseline page=22 raster-ms=158 pack-ms=1516 pure-write-ms=39 bytes=50400000 width=8400 height=6000 peakWorkingSet=848904192 availablePhys=14615339008 workingSet=598884352
-baseline page=23 raster-ms=155 pack-ms=1505 pure-write-ms=36 bytes=50400000 width=8400 height=6000 peakWorkingSet=848904192 availablePhys=14515802112 workingSet=598818816
-baseline page=24 raster-ms=123 pack-ms=1510 pure-write-ms=34 bytes=50400000 width=8400 height=6000 peakWorkingSet=848904192 availablePhys=14517248000 workingSet=599515136
-baseline total wall-ms=60307 raster-ms=17437 pack-ms=37884 pure-write-ms=886 pages=25 peakWorkingSet=848904192 availablePhys=14709043200 workingSet=397914112
+baseline start peakWorkingSet=28049408 availablePhys=15596748800 workingSet=28049408 pages=25 output=C:\Users\jfcla\AppData\Local\Temp\planrabbit-raster-baseline
+baseline dispatch workers=15 dispatch-ms=6 peakWorkingSet=475455488 availablePhys=15152787456 workingSet=462057472
+baseline page=1 raster-ms=7510 pack-ms=1578 pure-write-ms=51 page-work-ms=9179 bytes=50400000 width=8400 height=6000 peakWorkingSet=3505553408 availablePhys=12163182592 workingSet=3505553408
+baseline page=9 raster-ms=7444 pack-ms=1610 pure-write-ms=47 page-work-ms=9151 bytes=50400000 width=8400 height=6000 peakWorkingSet=3505623040 availablePhys=12203442176 workingSet=3466309632
+baseline page=0 raster-ms=8178 pack-ms=1599 pure-write-ms=42 page-work-ms=9862 bytes=50400000 width=8400 height=6000 peakWorkingSet=3505623040 availablePhys=12699447296 workingSet=3232538624
+baseline page=4 raster-ms=8184 pack-ms=1612 pure-write-ms=48 page-work-ms=9888 bytes=50400000 width=8400 height=6000 peakWorkingSet=3505623040 availablePhys=12886298624 workingSet=3030937600
+baseline page=7 raster-ms=10369 pack-ms=2250 pure-write-ms=46 page-work-ms=12722 bytes=50400000 width=8400 height=6000 peakWorkingSet=4263591936 availablePhys=11556134912 workingSet=4263591936
+baseline page=12 raster-ms=10265 pack-ms=2395 pure-write-ms=50 page-work-ms=12771 bytes=50400000 width=8400 height=6000 peakWorkingSet=4269555712 availablePhys=11627003904 workingSet=4177039360
+baseline page=3 raster-ms=10378 pack-ms=2445 pure-write-ms=50 page-work-ms=12915 bytes=50400000 width=8400 height=6000 peakWorkingSet=4269555712 availablePhys=11748630528 workingSet=4033208320
+baseline page=5 raster-ms=10502 pack-ms=2388 pure-write-ms=50 page-work-ms=12984 bytes=50400000 width=8400 height=6000 peakWorkingSet=4269555712 availablePhys=11950469120 workingSet=3833384960
+baseline page=8 raster-ms=10661 pack-ms=2243 pure-write-ms=52 page-work-ms=13016 bytes=50400000 width=8400 height=6000 peakWorkingSet=4269555712 availablePhys=12152741888 workingSet=3632963584
+baseline page=2 raster-ms=10479 pack-ms=2429 pure-write-ms=65 page-work-ms=13052 bytes=50400000 width=8400 height=6000 peakWorkingSet=4269555712 availablePhys=12303708160 workingSet=3486326784
+baseline page=6 raster-ms=10489 pack-ms=2434 pure-write-ms=67 page-work-ms=13057 bytes=50400000 width=8400 height=6000 peakWorkingSet=4269555712 availablePhys=12554199040 workingSet=3231137792
+baseline page=14 raster-ms=10644 pack-ms=2358 pure-write-ms=60 page-work-ms=13119 bytes=50400000 width=8400 height=6000 peakWorkingSet=4269555712 availablePhys=12689498112 workingSet=3098148864
+baseline page=13 raster-ms=10590 pack-ms=2342 pure-write-ms=62 page-work-ms=13064 bytes=50400000 width=8400 height=6000 peakWorkingSet=4269555712 availablePhys=12689498112 workingSet=3098148864
+baseline page=11 raster-ms=10601 pack-ms=2495 pure-write-ms=50 page-work-ms=13184 bytes=50400000 width=8400 height=6000 peakWorkingSet=4269555712 availablePhys=12689498112 workingSet=3098148864
+baseline page=19 raster-ms=1060 pack-ms=2198 pure-write-ms=49 page-work-ms=3822 bytes=50400000 width=8400 height=6000 peakWorkingSet=4269555712 availablePhys=13339328512 workingSet=2476474368
+baseline page=16 raster-ms=2416 pack-ms=1607 pure-write-ms=40 page-work-ms=6080 bytes=50400000 width=8400 height=6000 peakWorkingSet=4269555712 availablePhys=13073997824 workingSet=2754318336
+baseline page=24 raster-ms=3615 pack-ms=1567 pure-write-ms=46 page-work-ms=7043 bytes=50400000 width=8400 height=6000 peakWorkingSet=4269555712 availablePhys=12936085504 workingSet=2705375232
+baseline page=10 raster-ms=14736 pack-ms=1595 pure-write-ms=49 page-work-ms=16434 bytes=50400000 width=8400 height=6000 peakWorkingSet=4269555712 availablePhys=12936085504 workingSet=2705375232
+baseline page=20 raster-ms=5138 pack-ms=1527 pure-write-ms=43 page-work-ms=7096 bytes=50400000 width=8400 height=6000 peakWorkingSet=4269555712 availablePhys=12441997312 workingSet=3232063488
+baseline page=22 raster-ms=5429 pack-ms=1704 pure-write-ms=43 page-work-ms=8917 bytes=50400000 width=8400 height=6000 peakWorkingSet=4269555712 availablePhys=12284035072 workingSet=3430187008
+baseline page=15 raster-ms=9043 pack-ms=1711 pure-write-ms=45 page-work-ms=11912 bytes=50400000 width=8400 height=6000 peakWorkingSet=4269555712 availablePhys=12284035072 workingSet=3430187008
+baseline page=18 raster-ms=6363 pack-ms=1734 pure-write-ms=46 page-work-ms=8674 bytes=50400000 width=8400 height=6000 peakWorkingSet=4269555712 availablePhys=12284035072 workingSet=3430187008
+baseline page=17 raster-ms=6709 pack-ms=1692 pure-write-ms=56 page-work-ms=8886 bytes=50400000 width=8400 height=6000 peakWorkingSet=4269555712 availablePhys=12629159936 workingSet=2984550400
+baseline page=23 raster-ms=5513 pack-ms=1685 pure-write-ms=50 page-work-ms=8898 bytes=50400000 width=8400 height=6000 peakWorkingSet=4269555712 availablePhys=12629159936 workingSet=2984550400
+baseline page=21 raster-ms=647 pack-ms=1676 pure-write-ms=49 page-work-ms=8820 bytes=50400000 width=8400 height=6000 peakWorkingSet=4269555712 availablePhys=12629159936 workingSet=2984550400
+baseline join join-ms=22357 peakWorkingSet=4269555712 availablePhys=13200510976 workingSet=2379788288
+baseline total wall-ms=22794 raster-ms=196963 pack-ms=48874 pure-write-ms=1256 page-work-ms=264546 dispatch-ms=6 join-ms=22357 workers=15 pages=25 peakWorkingSet=4269555712 availablePhys=13191942144 workingSet=2379788288

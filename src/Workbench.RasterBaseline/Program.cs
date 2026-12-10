@@ -23,17 +23,108 @@ static class Program
         Directory.CreateDirectory(Path.GetDirectoryName(logPath)!);
         File.WriteAllText(logPath, string.Empty, Utf8);
 
+        var logGate = new object();
         var wall = Stopwatch.StartNew();
-        using var pdf = File.OpenRead(PdfPath);
-        var pageCount = Conversion.GetPageCount(pdf, leaveOpen: true, password: null);
-        Log(logPath, "baseline start " + MemoryText() + " pages=" + pageCount.ToString(CultureInfo.InvariantCulture) + " output=" + outputDirectory);
+        int pageCount;
+        using (var pdf = File.OpenRead(PdfPath))
+            pageCount = Conversion.GetPageCount(pdf, leaveOpen: true, password: null);
+
+        Log(logPath, logGate, "baseline start " + MemoryText() + " pages=" + pageCount.ToString(CultureInfo.InvariantCulture) + " output=" + outputDirectory);
 
         var colorMap = SequentialPack.ColorMap();
+        var degree = Environment.ProcessorCount - 1;
+        if (degree < 1)
+            degree = 1;
+
+        using var ready = new Barrier(degree + 1);
+        var dispatchStarted = Stopwatch.GetTimestamp();
+        var tasks = new Task<StageTotals>[degree];
+        for (var worker = 0; worker < degree; worker++)
+        {
+            var workerIndex = worker;
+            tasks[worker] = Task.Run(() =>
+            {
+                ready.SignalAndWait();
+                return RunWorker(workerIndex, degree, pageCount, colorMap, outputDirectory, logPath, logGate);
+            });
+        }
+
+        ready.SignalAndWait();
+        var dispatchMs = ElapsedMilliseconds(dispatchStarted);
+        Log(
+            logPath,
+            logGate,
+            "baseline dispatch workers="
+            + degree.ToString(CultureInfo.InvariantCulture)
+            + " dispatch-ms="
+            + dispatchMs.ToString(CultureInfo.InvariantCulture)
+            + " "
+            + MemoryText());
+
+        var joinStarted = Stopwatch.GetTimestamp();
+        var totals = Task.WhenAll(tasks).GetAwaiter().GetResult();
+        var joinMs = ElapsedMilliseconds(joinStarted);
+        Log(
+            logPath,
+            logGate,
+            "baseline join join-ms="
+            + joinMs.ToString(CultureInfo.InvariantCulture)
+            + " "
+            + MemoryText());
+
         long rasterSum = 0;
         long packSum = 0;
         long writeSum = 0;
-        for (var page = 0; page < pageCount; page++)
+        long pageWorkSum = 0;
+        for (var index = 0; index < totals.Length; index++)
         {
+            rasterSum += totals[index].RasterMs;
+            packSum += totals[index].PackMs;
+            writeSum += totals[index].WriteMs;
+            pageWorkSum += totals[index].PageWorkMs;
+        }
+
+        wall.Stop();
+        Log(
+            logPath,
+            logGate,
+            "baseline total wall-ms="
+            + wall.ElapsedMilliseconds.ToString(CultureInfo.InvariantCulture)
+            + " raster-ms="
+            + rasterSum.ToString(CultureInfo.InvariantCulture)
+            + " pack-ms="
+            + packSum.ToString(CultureInfo.InvariantCulture)
+            + " pure-write-ms="
+            + writeSum.ToString(CultureInfo.InvariantCulture)
+            + " page-work-ms="
+            + pageWorkSum.ToString(CultureInfo.InvariantCulture)
+            + " dispatch-ms="
+            + dispatchMs.ToString(CultureInfo.InvariantCulture)
+            + " join-ms="
+            + joinMs.ToString(CultureInfo.InvariantCulture)
+            + " workers="
+            + degree.ToString(CultureInfo.InvariantCulture)
+            + " pages="
+            + pageCount.ToString(CultureInfo.InvariantCulture)
+            + " "
+            + MemoryText());
+        return 0;
+    }
+
+    private static StageTotals RunWorker(
+        int worker,
+        int degree,
+        int pageCount,
+        ushort[] colorMap,
+        string outputDirectory,
+        string logPath,
+        object logGate)
+    {
+        var totals = new StageTotals();
+        using var pdf = File.OpenRead(PdfPath);
+        for (var page = worker; page < pageCount; page += degree)
+        {
+            var workStarted = Stopwatch.GetTimestamp();
             var size = Conversion.GetPageSize(pdf, page, leaveOpen: true, password: null);
             var pixelWidth = DevicePixels(size.Width);
             var pixelHeight = DevicePixels(size.Height);
@@ -60,12 +151,15 @@ static class Program
             PaletteTiff.Write(tiffPath, bitmap.Width, bitmap.Height, packed, colorMap);
             var writeMs = ElapsedMilliseconds(writeStarted);
             PaletteTiff.Check(tiffPath, bitmap.Width, bitmap.Height, packed.Length);
+            var pageWorkMs = ElapsedMilliseconds(workStarted);
 
-            rasterSum += rasterMs;
-            packSum += packMs;
-            writeSum += writeMs;
+            totals.RasterMs += rasterMs;
+            totals.PackMs += packMs;
+            totals.WriteMs += writeMs;
+            totals.PageWorkMs += pageWorkMs;
             Log(
                 logPath,
+                logGate,
                 "baseline page="
                 + page.ToString(CultureInfo.InvariantCulture)
                 + " raster-ms="
@@ -74,6 +168,8 @@ static class Program
                 + packMs.ToString(CultureInfo.InvariantCulture)
                 + " pure-write-ms="
                 + writeMs.ToString(CultureInfo.InvariantCulture)
+                + " page-work-ms="
+                + pageWorkMs.ToString(CultureInfo.InvariantCulture)
                 + " bytes="
                 + packed.Length.ToString(CultureInfo.InvariantCulture)
                 + " width="
@@ -84,22 +180,7 @@ static class Program
                 + MemoryText());
         }
 
-        wall.Stop();
-        Log(
-            logPath,
-            "baseline total wall-ms="
-            + wall.ElapsedMilliseconds.ToString(CultureInfo.InvariantCulture)
-            + " raster-ms="
-            + rasterSum.ToString(CultureInfo.InvariantCulture)
-            + " pack-ms="
-            + packSum.ToString(CultureInfo.InvariantCulture)
-            + " pure-write-ms="
-            + writeSum.ToString(CultureInfo.InvariantCulture)
-            + " pages="
-            + pageCount.ToString(CultureInfo.InvariantCulture)
-            + " "
-            + MemoryText());
-        return 0;
+        return totals;
     }
 
     private static int DevicePixels(double points)
@@ -116,10 +197,21 @@ static class Program
         return (long)Stopwatch.GetElapsedTime(startedAt).TotalMilliseconds;
     }
 
-    private static void Log(string path, string line)
+    private static void Log(string path, object gate, string line)
     {
-        Console.WriteLine(line);
-        File.AppendAllText(path, line + "\n", Utf8);
+        lock (gate)
+        {
+            Console.WriteLine(line);
+            File.AppendAllText(path, line + "\n", Utf8);
+        }
+    }
+
+    private struct StageTotals
+    {
+        public long RasterMs;
+        public long PackMs;
+        public long WriteMs;
+        public long PageWorkMs;
     }
 
     private static string RepoRoot()
