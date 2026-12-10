@@ -127,7 +127,12 @@ public partial class PropertiesDialog : Window
         _advanced.Visibility = Visibility.Collapsed;
         _builder.Visibility = Visibility.Collapsed;
         _input.Visibility = Visibility.Visible;
-        _input.Show(Rows, Target, _folder);
+        _input.Show(
+            InputKeys(),
+            Rows,
+            Target,
+            _folder,
+            _form.NoteInstance);
     }
 
     private void FormBuilderClick(object sender, RoutedEventArgs e)
@@ -222,6 +227,27 @@ public partial class PropertiesDialog : Window
                 continue;
 
             keys.Add(new AdvancedTree.AdvancedKey(name, value));
+        }
+
+        return keys;
+    }
+
+    private IReadOnlyList<InputView.InputKey> InputKeys()
+    {
+        var keys = new List<InputView.InputKey>();
+        if (Rows.Count == 0 || !TryContext(out var custom, out var groups))
+            return keys;
+
+        foreach (var row in Rows)
+        {
+            var name = row.Name ?? "";
+            if (name.Length == 0)
+                continue;
+
+            if (!TryFormTargets(name, row.Group ?? "", custom, groups, out var value, out _))
+                continue;
+
+            keys.Add(new InputView.InputKey(name, value));
         }
 
         return keys;
@@ -447,6 +473,7 @@ public partial class PropertiesDialog : Window
 
             _form.WriteInstance();
             _advanced.WriteInstance();
+            _input.WriteInstance();
             return;
         }
 

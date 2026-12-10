@@ -135,7 +135,7 @@ public partial class AdvancedTree : UserControl
                     continue;
 
                 Apply(row, call.Target, stored);
-                _draft[call.Key] = new Draft(call.Target, FromRow(stored, row));
+                _draft[call.Key] = new Draft(call.Target, PropertyRowValue.From(stored, row));
             }
             catch (Exception error) when (Fault(error))
             {
@@ -180,7 +180,7 @@ public partial class AdvancedTree : UserControl
         if (key.Length == 0 || HeldBack(key) || !_draft.TryGetValue(key, out var draft))
             return;
 
-        draft.Value = FromRow(draft.Value, row);
+        draft.Value = PropertyRowValue.From(draft.Value, row);
         if (draft.Target.Level != PropertyLevel.Instance)
             return;
 
@@ -815,39 +815,6 @@ public partial class AdvancedTree : UserControl
             return origin;
 
         return row.Name ?? "";
-    }
-
-    private static PropertyValue FromRow(PropertyValue value, AdvancedRow row)
-    {
-        var locked = string.Equals(row.Lock, "True", StringComparison.OrdinalIgnoreCase);
-        int.TryParse(row.Lightbulb, NumberStyles.Integer, CultureInfo.InvariantCulture, out var input);
-        return new PropertyValue
-        {
-            Name = value.Name,
-            Formula = row.Formula ?? "",
-            InputUnits = row.StoredInputUnits,
-            Units = row.StoredOutputUnits,
-            ValueType = value.ValueType,
-            Input = input,
-            Locked = locked,
-            AdvancedGroup = row.AdvancedGroup ?? "",
-            OrderIndex = row.OrderIndex,
-            Type = row.Type ?? "",
-            DecimalPlaces = row.DecimalPlaces,
-            Hidden = row.Hidden,
-            OnForm = row.OnForm ? 1 : 0,
-            FormOrder = row.FormOrder,
-            FormWidth = row.FormWidth ?? "",
-            FormHeight = row.FormHeight ?? "",
-            FormX = row.FormX ?? "",
-            FormY = row.FormY ?? "",
-            FormLabelGap = row.FormLabelGap ?? "",
-            FormLeadingGap = row.FormLeadingGap ?? "",
-            InputCondition = value.InputCondition,
-            FormPlacement = value.FormPlacement,
-            Label = value.Label,
-            Unit = value.Unit
-        };
     }
 
     private static bool LayoutDiffers(AdvancedRow row, PropertyValue stored)

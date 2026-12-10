@@ -1,18 +1,18 @@
 {
   "summary": {
-    "generated": "2026-12-10T19:53:00Z",
-    "totalFiles": 355,
-    "totalLines": 48186,
+    "generated": "2026-12-10T20:02:34Z",
+    "totalFiles": 356,
+    "totalLines": 48412,
     "concernsOver1": [],
     "largeFiles": [
-      "src/Workbench.Editor/Properties/AdvancedTree.xaml.cs (1121)",
+      "src/Workbench.Editor/Properties/AdvancedTree.xaml.cs (1088)",
       "src/Workbench.Data.Tests/PropertyInvariantChecker.cs (967)",
       "src/Workbench.Editor/Properties/DeveloperView.xaml.cs (870)",
       "src/Workbench.Editor/Properties/PropertyGrid.cs (820)",
       "src/Workbench.Editor/Properties/FormFields.Chrome.cs (790)"
     ],
     "partialGroups": {
-      "": 146,
+      "": 147,
       "AppCatalog": 16,
       "GeometryStore": 12,
       "Ingest": 14,
@@ -2331,8 +2331,8 @@
     },
     {
       "path": "src/Workbench.Editor/Properties/AdvancedTree.xaml.cs",
-      "lines": 1121,
-      "size": 35731,
+      "lines": 1088,
+      "size": 34403,
       "owns": "Advanced tree",
       "job": "",
       "concerns": 1,
@@ -2511,8 +2511,8 @@
     },
     {
       "path": "src/Workbench.Editor/Properties/InputView.xaml.cs",
-      "lines": 174,
-      "size": 5482,
+      "lines": 366,
+      "size": 11081,
       "owns": "Input view",
       "job": "",
       "concerns": 1,
@@ -2529,8 +2529,8 @@
     },
     {
       "path": "src/Workbench.Editor/Properties/PropertiesDialog.xaml.cs",
-      "lines": 725,
-      "size": 21551,
+      "lines": 752,
+      "size": 22288,
       "owns": "Properties dialog",
       "job": "",
       "concerns": 1,
@@ -2568,6 +2568,15 @@
       "lines": 118,
       "size": 3218,
       "owns": "Property row commands",
+      "job": "",
+      "concerns": 1,
+      "partial": ""
+    },
+    {
+      "path": "src/Workbench.Editor/Properties/PropertyRowValue.cs",
+      "lines": 40,
+      "size": 1456,
+      "owns": "Property row value",
       "job": "",
       "concerns": 1,
       "partial": ""
