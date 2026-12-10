@@ -13,7 +13,7 @@ static class PaletteTiff
             throw new InvalidOperationException("Palette color map is not 256 RGB entries.");
 
         if (strip.Length > int.MaxValue)
-            throw new InvalidOperationException("Uncompressed strip does not fit in one TIFF strip.");
+            throw new InvalidOperationException("Packed strip does not fit in one TIFF strip.");
 
         using var stream = new FileStream(path, FileMode.Create, FileAccess.ReadWrite, FileShare.None);
         Span<byte> header = stackalloc byte[8];
@@ -151,23 +151,23 @@ static class PaletteTiff
         if (bits != 8 || samples != 1 || planar != 1)
             throw new InvalidDataException("TIFF is not an 8-bit single-channel image.");
 
-        if (compression != 1)
-            throw new InvalidDataException("TIFF compression is not uncompressed.");
+        if (compression != 32773)
+            throw new InvalidDataException("TIFF compression is not PackBits.");
 
         if (photometric != 3 || !sawMap)
             throw new InvalidDataException("TIFF is not a palette image.");
 
         if (stripOffset != 8 || stripBytes != (uint)stripLength || rows != (uint)height)
-            throw new InvalidDataException("TIFF strip does not match the written bytes.");
+            throw new InvalidDataException("TIFF strip does not match the packed bytes.");
 
         if (xNumerator != 200 || xDenominator != 1 || yNumerator != 200 || yDenominator != 1 || resolutionUnit != 2)
             throw new InvalidDataException("TIFF resolution is not 200 DPI.");
 
-        if ((long)width * height != stripLength)
-            throw new InvalidDataException("Uncompressed strip does not match the raster size.");
-
         stream.Position = stripOffset;
-        stream.ReadExactly(new byte[stripLength]);
+        var packed = new byte[stripLength];
+        stream.ReadExactly(packed);
+        if (UnpackedCount(packed) != (long)width * height)
+            throw new InvalidDataException("PackBits does not expand to the raster size.");
     }
 
     private static List<IfdEntry> Entries(int width, int height, int stripLength, ReadOnlySpan<ushort> colorMap)
@@ -177,7 +177,7 @@ static class PaletteTiff
             Long(256, (uint)width),
             Long(257, (uint)height),
             Short(258, 8),
-            Short(259, 1),
+            Short(259, 32773),
             Short(262, 3),
             Long(273, 8),
             Short(277, 1),
@@ -227,6 +227,35 @@ static class PaletteTiff
         numerator = BinaryPrimitives.ReadUInt32LittleEndian(data);
         denominator = BinaryPrimitives.ReadUInt32LittleEndian(data[4..]);
         stream.Position = at;
+    }
+
+    private static long UnpackedCount(ReadOnlySpan<byte> packed)
+    {
+        long count = 0;
+        var source = 0;
+        while (source < packed.Length)
+        {
+            var header = (sbyte)packed[source++];
+            if (header >= 0)
+            {
+                var literal = header + 1;
+                if (source + literal > packed.Length)
+                    throw new InvalidDataException("PackBits literal runs past the strip.");
+
+                source += literal;
+                count += literal;
+            }
+            else if (header != -128)
+            {
+                if (source >= packed.Length)
+                    throw new InvalidDataException("PackBits replicate runs past the strip.");
+
+                source++;
+                count += 1 - header;
+            }
+        }
+
+        return count;
     }
 
     private static void WriteUInt16(Stream stream, ushort value, Span<byte> scratch)

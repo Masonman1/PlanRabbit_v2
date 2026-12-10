@@ -1,8 +1,8 @@
 {
   "summary": {
-    "generated": "2026-12-10T02:46:20Z",
+    "generated": "2026-12-10T02:56:55Z",
     "totalFiles": 349,
-    "totalLines": 47952,
+    "totalLines": 48022,
     "concernsOver1": [],
     "largeFiles": [
       "src/Workbench.Data.Tests/PropertyInvariantChecker.cs (967)",
@@ -3132,8 +3132,8 @@
     },
     {
       "path": "src/Workbench.RasterBaseline/PaletteTiff.cs",
-      "lines": 245,
-      "size": 9012,
+      "lines": 274,
+      "size": 9884,
       "owns": "Palette TIFF write",
       "job": "",
       "concerns": 1,
@@ -3150,8 +3150,8 @@
     },
     {
       "path": "src/Workbench.RasterBaseline/SequentialPack.cs",
-      "lines": 102,
-      "size": 3069,
+      "lines": 143,
+      "size": 4231,
       "owns": "Sequential palette pack",
       "job": "",
       "concerns": 1,
