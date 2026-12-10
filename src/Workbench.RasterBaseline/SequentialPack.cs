@@ -35,16 +35,18 @@ static class SequentialPack
         if (width < 1 || height < 1)
             throw new InvalidOperationException("Renderer bitmap is empty.");
 
+        if ((long)width * height > int.MaxValue)
+            throw new InvalidOperationException("Uncompressed strip does not fit in one TIFF strip.");
+
         var opaque = pixmap.AlphaType == SKAlphaType.Opaque;
         var premul = pixmap.AlphaType != SKAlphaType.Unpremul;
         var source = pixmap.GetPixelSpan();
         var rowBytes = pixmap.RowBytes;
-        var row = new byte[width];
-        var packedRow = new byte[width * 2];
-        using var strip = new MemoryStream();
+        var strip = new byte[width * height];
         for (var y = 0; y < height; y++)
         {
             var offset = y * rowBytes;
+            var dest = y * width;
             for (var x = 0; x < width; x++)
             {
                 var pixel = offset + (x * 4);
@@ -65,14 +67,11 @@ static class SequentialPack
                     blue = Flatten(source[pixel], alpha, premul);
                 }
 
-                row[x] = (byte)Index(red, green, blue);
+                strip[dest + x] = (byte)Index(red, green, blue);
             }
-
-            var count = PackRow(row, packedRow);
-            strip.Write(packedRow, 0, count);
         }
 
-        return strip.ToArray();
+        return strip;
     }
 
     private static int Index(byte red, byte green, byte blue)
@@ -99,45 +98,5 @@ static class SequentialPack
             return (byte)Math.Min(255, channel + (255 - alpha));
 
         return (byte)((channel * alpha + 255 * (255 - alpha) + 127) / 255);
-    }
-
-    private static int PackRow(ReadOnlySpan<byte> row, Span<byte> packed)
-    {
-        var source = 0;
-        var written = 0;
-        while (source < row.Length)
-        {
-            var value = row[source];
-            var run = 1;
-            var runLimit = Math.Min(row.Length, source + 128);
-            for (var index = source + 1; index < runLimit && row[index] == value; index++)
-                run++;
-
-            if (run >= 2)
-            {
-                packed[written] = unchecked((byte)(1 - run));
-                packed[written + 1] = value;
-                written += 2;
-                source += run;
-                continue;
-            }
-
-            var literal = 1;
-            source++;
-            while (literal < 128 && source < row.Length)
-            {
-                if (source + 1 < row.Length && row[source] == row[source + 1])
-                    break;
-
-                source++;
-                literal++;
-            }
-
-            packed[written] = (byte)(literal - 1);
-            row.Slice(source - literal, literal).CopyTo(packed[(written + 1)..]);
-            written += literal + 1;
-        }
-
-        return written;
     }
 }

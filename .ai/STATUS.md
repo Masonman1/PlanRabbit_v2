@@ -1,4 +1,4 @@
-Last completed: Create a clean, independent harness on a new branch that rasters the exact PDF single-threaded to 200 DPI palette TIFFs using a minimal first-principles sequential pack. The PDF is at C:\Users\jfcla\W Waterproofing LLC\Project Management - Documents\00 - Proposals\Novel University Hill Parking Deck\20908 - NOVEL University Hill Multifamily PD 2025.03.19.pdf. No ImageSharp quantizer extras, no existing RemapAndPackRow, no worker pool, no look-ahead, no inbox, and no WriteParallel logic. The harness produces a pure baseline and pushes its timing log to GitHub.
+Last completed: Turn PackBits off in the baseline harness. Keep the same fixed-palette sequential mapping, but write an uncompressed strip. Re-run the Novel PDF single-threaded and push the new timing log. No other change.
 Next allowed: Wait for the next approved plan.
-Files: .ai/baseline-timing.log, .ai/HANDOFF.md, .ai/STATUS.md, files.json, src/Workbench.RasterBaseline/PaletteTiff.cs, src/Workbench.RasterBaseline/Program.cs, src/Workbench.RasterBaseline/SequentialPack.cs, src/Workbench.RasterBaseline/Workbench.RasterBaseline.csproj
+Files: .ai/baseline-timing.log, .ai/HANDOFF.md, .ai/STATUS.md, files.json, src/Workbench.RasterBaseline/PaletteTiff.cs, src/Workbench.RasterBaseline/SequentialPack.cs
 Deviation: none
