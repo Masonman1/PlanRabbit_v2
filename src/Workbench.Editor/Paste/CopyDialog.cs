@@ -92,13 +92,24 @@ public partial class SheetView
             return false;
 
         IReadOnlyList<GeometryInstance> instances;
-        try
+        while (true)
         {
-            instances = store.LoadJob();
-        }
-        catch (Exception error) when (error is IOException or DbException)
-        {
-            return false;
+            try
+            {
+                instances = store.LoadJob();
+                break;
+            }
+            catch (Exception error) when ((error is IOException or DbException) && ExternalFault.Is(error))
+            {
+                if (ExternalFault.Show(Window.GetWindow(this), error.Message, ExternalFault.Escape.Cancel) == ExternalFault.Choice.Retry)
+                    continue;
+
+                return false;
+            }
+            catch (Exception error) when (error is IOException or DbException)
+            {
+                return false;
+            }
         }
 
         if (!CopyStoredSelection(instances, out var source, out var selected) || source is null)

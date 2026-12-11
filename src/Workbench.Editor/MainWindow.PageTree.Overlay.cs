@@ -306,16 +306,29 @@ public partial class MainWindow
             return;
 
         string? missing;
-        try
+        while (true)
         {
-            missing = new PageOverlay().SetColorFor(_openFolder, info.Id, color);
-        }
-        catch (Exception error) when (error is IOException
-            or UnauthorizedAccessException
-            or System.Data.Common.DbException)
-        {
-            MessageBox.Show(this, error.Message, "Overlay", MessageBoxButton.OK, MessageBoxImage.Warning);
-            return;
+            try
+            {
+                missing = new PageOverlay().SetColorFor(_openFolder, info.Id, color);
+                break;
+            }
+            catch (Exception error) when ((error is IOException
+                or UnauthorizedAccessException
+                or System.Data.Common.DbException) && ExternalFault.Is(error))
+            {
+                if (ExternalFault.Show(this, error.Message, ExternalFault.Escape.Cancel) == ExternalFault.Choice.Retry)
+                    continue;
+
+                return;
+            }
+            catch (Exception error) when (error is IOException
+                or UnauthorizedAccessException
+                or System.Data.Common.DbException)
+            {
+                MessageBox.Show(this, error.Message, "Overlay", MessageBoxButton.OK, MessageBoxImage.Warning);
+                return;
+            }
         }
 
         if (missing is not null)
@@ -342,15 +355,27 @@ public partial class MainWindow
         ShowParentPage(node);
         var visible = toggle.IsChecked == true;
         string? missing;
-        try
+        while (true)
         {
-            missing = new PageOverlay().SetVisibleFor(_openFolder, info.Id, visible);
-        }
-        catch (Exception error)
-        {
-            toggle.IsChecked = info.Visible;
-            MessageBox.Show(this, error.Message, "Overlay", MessageBoxButton.OK, MessageBoxImage.Warning);
-            return;
+            try
+            {
+                missing = new PageOverlay().SetVisibleFor(_openFolder, info.Id, visible);
+                break;
+            }
+            catch (Exception error) when (ExternalFault.Is(error))
+            {
+                if (ExternalFault.Show(this, error.Message, ExternalFault.Escape.Cancel) == ExternalFault.Choice.Retry)
+                    continue;
+
+                toggle.IsChecked = info.Visible;
+                return;
+            }
+            catch (Exception error)
+            {
+                toggle.IsChecked = info.Visible;
+                MessageBox.Show(this, error.Message, "Overlay", MessageBoxButton.OK, MessageBoxImage.Warning);
+                return;
+            }
         }
 
         if (missing is not null)
@@ -438,20 +463,43 @@ public partial class MainWindow
         var folder = _openFolder;
         foreach (var id in ids)
         {
-            try
+            var stop = false;
+            while (true)
             {
-                var missing = new PageOverlay().DeleteFor(folder, id);
-                if (missing is not null)
+                try
                 {
-                    failed = missing;
+                    var missing = new PageOverlay().DeleteFor(folder, id);
+                    if (missing is not null)
+                        failed = missing;
+
+                    break;
+                }
+                catch (Exception error) when (ExternalFault.Is(error))
+                {
+                    if (ExternalFault.Show(this, error.Message, ExternalFault.Escape.Cancel) == ExternalFault.Choice.Retry)
+                        continue;
+
+                    stop = true;
+                    break;
+                }
+                catch (Exception error)
+                {
+                    failed = error.Message;
                     break;
                 }
             }
-            catch (Exception error)
+
+            if (stop)
             {
-                failed = error.Message;
-                break;
+                FillOverlayChildren();
+                foreach (var host in hosts)
+                    ShowStoredOverlays(host);
+
+                return false;
             }
+
+            if (failed is not null)
+                break;
         }
 
         FillOverlayChildren();

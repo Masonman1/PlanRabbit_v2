@@ -34,7 +34,7 @@ public partial class MainWindow
 
         _sheetTabHooked = true;
         Activated += (_, _) => StampSheetPlaces();
-        Closing += (_, _) => SaveOpenTabs();
+        Closing += CloseFault;
     }
 
     private void SyncSheetJob()

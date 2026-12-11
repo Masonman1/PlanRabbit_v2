@@ -155,15 +155,26 @@ public partial class PropertiesDialog : Window
         if (!_ready)
             return;
 
-        try
+        while (true)
         {
-            Write();
-        }
-        catch (Exception error) when (PropertyFault.Is(error))
-        {
-            var message = string.IsNullOrEmpty(error.Message) ? "The value was not saved." : error.Message;
-            MessageBox.Show(this, message, "Properties", MessageBoxButton.OK, MessageBoxImage.Warning);
-            return;
+            try
+            {
+                Write();
+                break;
+            }
+            catch (Exception error) when (PropertyFault.Is(error) && ExternalFault.Is(error))
+            {
+                if (ExternalFault.Show(this, error.Message, ExternalFault.Escape.Cancel) == ExternalFault.Choice.Retry)
+                    continue;
+
+                return;
+            }
+            catch (Exception error) when (PropertyFault.Is(error))
+            {
+                var message = string.IsNullOrEmpty(error.Message) ? "The value was not saved." : error.Message;
+                MessageBox.Show(this, message, "Properties", MessageBoxButton.OK, MessageBoxImage.Warning);
+                return;
+            }
         }
 
         DialogResult = true;
@@ -260,25 +271,35 @@ public partial class PropertiesDialog : Window
         if (_kind is not (FormBagKind.NewInstance or FormBagKind.ExistingInstance))
             return true;
 
-        try
+        while (true)
         {
-            var catalog = new AppCatalog();
-            custom = catalog.CustomToolBag(_toolId);
-            groups = new Dictionary<string, string>(StringComparer.Ordinal);
-            foreach (var record in catalog.ReadToolProperties(_toolId))
+            try
             {
-                var name = record?.Name ?? "";
-                if (name.Length == 0 || groups.ContainsKey(name))
+                var catalog = new AppCatalog();
+                custom = catalog.CustomToolBag(_toolId);
+                groups = new Dictionary<string, string>(StringComparer.Ordinal);
+                foreach (var record in catalog.ReadToolProperties(_toolId))
+                {
+                    var name = record?.Name ?? "";
+                    if (name.Length == 0 || groups.ContainsKey(name))
+                        continue;
+
+                    groups[name] = record?.Group ?? "";
+                }
+
+                return true;
+            }
+            catch (Exception error) when (PropertyFault.Is(error) && ExternalFault.Is(error))
+            {
+                if (ExternalFault.Show(this, error.Message, ExternalFault.Escape.Cancel) == ExternalFault.Choice.Retry)
                     continue;
 
-                groups[name] = record?.Group ?? "";
+                return false;
             }
-
-            return true;
-        }
-        catch (Exception error) when (PropertyFault.Is(error))
-        {
-            return false;
+            catch (Exception error) when (PropertyFault.Is(error))
+            {
+                return false;
+            }
         }
     }
 

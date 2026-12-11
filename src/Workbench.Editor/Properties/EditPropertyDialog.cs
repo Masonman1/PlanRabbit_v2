@@ -149,13 +149,24 @@ public sealed class EditPropertyDialog : Window
         var allowed = groups ?? Array.Empty<string>();
         if (advancedGroups)
         {
-            try
+            while (true)
             {
-                allowed = GroupNames();
-            }
-            catch (Exception error) when (PropertyFault.Is(error))
-            {
-                return false;
+                try
+                {
+                    allowed = GroupNames();
+                    break;
+                }
+                catch (Exception error) when (PropertyFault.Is(error) && ExternalFault.Is(error))
+                {
+                    if (ExternalFault.Show(owner, error.Message, ExternalFault.Escape.Cancel) == ExternalFault.Choice.Retry)
+                        continue;
+
+                    return false;
+                }
+                catch (Exception error) when (PropertyFault.Is(error))
+                {
+                    return false;
+                }
             }
         }
 

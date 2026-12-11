@@ -21,17 +21,29 @@ public partial class OpenJob : Window
     public OpenJob()
     {
         InitializeComponent();
-        try
+        while (true)
         {
-            var stores = new List<string> { "" };
-            stores.AddRange(new JobStore().VisibleStorePaths());
-            StoreBox.ItemsSource = stores;
-            StoreBox.SelectedIndex = 0;
-            LoadLists();
-        }
-        catch (Exception error)
-        {
-            Refusal.Text = error.Message;
+            try
+            {
+                var stores = new List<string> { "" };
+                stores.AddRange(new JobStore().VisibleStorePaths());
+                StoreBox.ItemsSource = stores;
+                StoreBox.SelectedIndex = 0;
+                LoadLists();
+                break;
+            }
+            catch (Exception error) when (ExternalFault.Is(error))
+            {
+                if (ExternalFault.Show(this, error.Message, ExternalFault.Escape.Cancel) == ExternalFault.Choice.Retry)
+                    continue;
+
+                break;
+            }
+            catch (Exception error)
+            {
+                Refusal.Text = error.Message;
+                break;
+            }
         }
 
         _ready = true;
@@ -65,12 +77,27 @@ public partial class OpenJob : Window
             _ready = false;
             try
             {
-                var result = MissingStore.Show(this, store);
-                ReloadStores(result);
-            }
-            catch (Exception error)
+            while (true)
             {
-                Refusal.Text = error.Message;
+                try
+                {
+                    var result = MissingStore.Show(this, store);
+                    ReloadStores(result);
+                    break;
+                }
+                catch (Exception error) when (ExternalFault.Is(error))
+                {
+                    if (ExternalFault.Show(this, error.Message, ExternalFault.Escape.Cancel) == ExternalFault.Choice.Retry)
+                        continue;
+
+                    break;
+                }
+                catch (Exception error)
+                {
+                    Refusal.Text = error.Message;
+                    break;
+                }
+            }
             }
             finally
             {
@@ -171,47 +198,74 @@ public partial class OpenJob : Window
         }
 
         var message = main.Session.Open(main, folder);
+        if (ExternalFault.WasShown(message))
+            return;
+
         if (message is not null)
         {
             Refusal.Text = message;
             return;
         }
 
-        try
+        while (true)
         {
-            new AppPreference().Write(new Preference
+            try
             {
-                Key = AppPreference.LastJobKey,
-                Value = folder
-            });
-        }
-        catch (Exception error) when (error is IOException or UnauthorizedAccessException or SqliteException)
-        {
-            MessageBox.Show(
-                this,
-                "The job was opened. The last-job write failed. " + error.Message,
-                "Open Job",
-                MessageBoxButton.OK,
-                MessageBoxImage.Warning);
-            DialogResult = true;
-            return;
+                new AppPreference().Write(new Preference
+                {
+                    Key = AppPreference.LastJobKey,
+                    Value = folder
+                });
+                break;
+            }
+            catch (Exception error) when ((error is IOException or UnauthorizedAccessException or SqliteException) && ExternalFault.Is(error))
+            {
+                if (ExternalFault.Show(this, error.Message, ExternalFault.Escape.Cancel) == ExternalFault.Choice.Retry)
+                    continue;
+
+                DialogResult = true;
+                return;
+            }
+            catch (Exception error) when (error is IOException or UnauthorizedAccessException or SqliteException)
+            {
+                MessageBox.Show(
+                    this,
+                    "The job was opened. The last-job write failed. " + error.Message,
+                    "Open Job",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Warning);
+                DialogResult = true;
+                return;
+            }
         }
 
         string? storeMessage;
-        try
+        while (true)
         {
-            storeMessage = new AppStore().WriteLastStore(row.StorePath);
-        }
-        catch (Exception error) when (error is IOException or UnauthorizedAccessException or SqliteException)
-        {
-            MessageBox.Show(
-                this,
-                "The job was opened. The last-store write failed. " + error.Message,
-                "Open Job",
-                MessageBoxButton.OK,
-                MessageBoxImage.Warning);
-            DialogResult = true;
-            return;
+            try
+            {
+                storeMessage = new AppStore().WriteLastStore(row.StorePath);
+                break;
+            }
+            catch (Exception error) when ((error is IOException or UnauthorizedAccessException or SqliteException) && ExternalFault.Is(error))
+            {
+                if (ExternalFault.Show(this, error.Message, ExternalFault.Escape.Cancel) == ExternalFault.Choice.Retry)
+                    continue;
+
+                DialogResult = true;
+                return;
+            }
+            catch (Exception error) when (error is IOException or UnauthorizedAccessException or SqliteException)
+            {
+                MessageBox.Show(
+                    this,
+                    "The job was opened. The last-store write failed. " + error.Message,
+                    "Open Job",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Warning);
+                DialogResult = true;
+                return;
+            }
         }
 
         if (storeMessage is not null)
@@ -257,6 +311,9 @@ public partial class OpenJob : Window
         var wasOpen = main.Session.Phase == JobSession.State.Open
             && JobStore.PathsEqual(folder, main.Session.Folder);
         var message = main.Session.SoftDelete(main, folder);
+        if (ExternalFault.WasShown(message))
+            return;
+
         if (message is not null)
         {
             Refusal.Text = message;
@@ -264,29 +321,67 @@ public partial class OpenJob : Window
         }
 
         var note = "";
+        var noted = false;
         if (wasOpen)
         {
-            try
+            while (true)
             {
-                ClearLastJob(folder);
-            }
-            catch (Exception error)
-            {
-                note = error.Message;
+                try
+                {
+                    ClearLastJob(folder);
+                    break;
+                }
+                catch (Exception error) when (ExternalFault.Is(error))
+                {
+                    if (ExternalFault.Show(this, error.Message, ExternalFault.Escape.Cancel) == ExternalFault.Choice.Retry)
+                        continue;
+
+                    note = error.Message ?? "";
+                    noted = true;
+                    break;
+                }
+                catch (Exception error)
+                {
+                    note = error.Message;
+                    break;
+                }
             }
         }
 
         _jobs.RemoveAll(job => JobStore.PathsEqual(job.FolderPath, folder));
-        try
+        while (true)
         {
-            var deleted = new JobStore().ListDeleted();
-            _deleted.Clear();
-            _deleted.AddRange(deleted);
+            try
+            {
+                var deleted = new JobStore().ListDeleted();
+                _deleted.Clear();
+                _deleted.AddRange(deleted);
+                break;
+            }
+            catch (Exception error) when (ExternalFault.Is(error))
+            {
+                if (noted || note.Length > 0)
+                {
+                    ExternalFault.Show(this, note, ExternalFault.Escape.Cancel, false);
+                    noted = true;
+                    break;
+                }
+
+                if (ExternalFault.Show(this, error.Message, ExternalFault.Escape.Cancel) == ExternalFault.Choice.Retry)
+                    continue;
+
+                noted = true;
+                break;
+            }
+            catch (Exception error)
+            {
+                note = note.Length == 0 ? error.Message : note + " " + error.Message;
+                break;
+            }
         }
-        catch (Exception error)
-        {
-            note = note.Length == 0 ? error.Message : note + " " + error.Message;
-        }
+
+        if (noted)
+            note = "";
 
         ApplyFilter();
         Refusal.Text = note;
@@ -320,6 +415,9 @@ public partial class OpenJob : Window
         var wasOpen = main.Session.Phase == JobSession.State.Open
             && JobStore.PathsEqual(folder, main.Session.Folder);
         var message = main.Session.Restore(main, folder);
+        if (ExternalFault.WasShown(message))
+            return;
+
         if (message is not null)
         {
             Refusal.Text = message;
@@ -327,27 +425,62 @@ public partial class OpenJob : Window
         }
 
         var note = "";
+        var noted = false;
         if (wasOpen)
         {
-            try
+            while (true)
             {
-                ClearLastJob(folder);
-            }
-            catch (Exception error)
-            {
-                note = error.Message;
+                try
+                {
+                    ClearLastJob(folder);
+                    break;
+                }
+                catch (Exception error) when (ExternalFault.Is(error))
+                {
+                    if (ExternalFault.Show(this, error.Message, ExternalFault.Escape.Cancel) == ExternalFault.Choice.Retry)
+                        continue;
+
+                    note = error.Message ?? "";
+                    noted = true;
+                    break;
+                }
+                catch (Exception error)
+                {
+                    note = error.Message;
+                    break;
+                }
             }
         }
 
-        try
+        while (true)
         {
-            LoadLists();
+            try
+            {
+                LoadLists();
+                break;
+            }
+            catch (Exception error) when (ExternalFault.Is(error))
+            {
+                if (noted || note.Length > 0)
+                {
+                    ExternalFault.Show(this, note, ExternalFault.Escape.Cancel, false);
+                    return;
+                }
+
+                if (ExternalFault.Show(this, error.Message, ExternalFault.Escape.Cancel) == ExternalFault.Choice.Retry)
+                    continue;
+
+                return;
+            }
+            catch (Exception error)
+            {
+                Refusal.Text = error.Message;
+                return;
+            }
         }
-        catch (Exception error)
-        {
-            Refusal.Text = error.Message;
-            return;
-        }
+
+        if (noted)
+            note = "";
 
         if (ShowDeleted.IsChecked == true)
             ShowDeleted.IsChecked = false;

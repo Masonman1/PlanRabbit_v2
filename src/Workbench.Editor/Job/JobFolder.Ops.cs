@@ -11,45 +11,70 @@ public partial class MainWindow
     private void OpenNewJob(string folder, string storePath)
     {
         var message = Session.CreateAndOpen(this, folder);
+        if (ExternalFault.WasShown(message))
+            return;
+
         if (!string.IsNullOrEmpty(message))
         {
             MessageBox.Show(this, message, "New Job", MessageBoxButton.OK, MessageBoxImage.Warning);
             return;
         }
 
-        try
+        while (true)
         {
-            new AppPreference().Write(new Preference
+            try
             {
-                Key = AppPreference.LastJobKey,
-                Value = folder
-            });
-        }
-        catch (Exception error) when (error is IOException or UnauthorizedAccessException or SqliteException)
-        {
-            MessageBox.Show(
-                this,
-                "The job was created. The last-job write failed. " + error.Message,
-                "New Job",
-                MessageBoxButton.OK,
-                MessageBoxImage.Warning);
-            return;
+                new AppPreference().Write(new Preference
+                {
+                    Key = AppPreference.LastJobKey,
+                    Value = folder
+                });
+                break;
+            }
+            catch (Exception error) when ((error is IOException or UnauthorizedAccessException or SqliteException) && ExternalFault.Is(error))
+            {
+                if (ExternalFault.Show(this, error.Message, ExternalFault.Escape.Cancel) == ExternalFault.Choice.Retry)
+                    continue;
+
+                return;
+            }
+            catch (Exception error) when (error is IOException or UnauthorizedAccessException or SqliteException)
+            {
+                MessageBox.Show(
+                    this,
+                    "The job was created. The last-job write failed. " + error.Message,
+                    "New Job",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Warning);
+                return;
+            }
         }
 
         string? storeMessage;
-        try
+        while (true)
         {
-            storeMessage = new AppStore().WriteLastStore(storePath);
-        }
-        catch (Exception error) when (error is IOException or UnauthorizedAccessException or SqliteException)
-        {
-            MessageBox.Show(
-                this,
-                "The job was created. The last-store write failed. " + error.Message,
-                "New Job",
-                MessageBoxButton.OK,
-                MessageBoxImage.Warning);
-            return;
+            try
+            {
+                storeMessage = new AppStore().WriteLastStore(storePath);
+                break;
+            }
+            catch (Exception error) when ((error is IOException or UnauthorizedAccessException or SqliteException) && ExternalFault.Is(error))
+            {
+                if (ExternalFault.Show(this, error.Message, ExternalFault.Escape.Cancel) == ExternalFault.Choice.Retry)
+                    continue;
+
+                return;
+            }
+            catch (Exception error) when (error is IOException or UnauthorizedAccessException or SqliteException)
+            {
+                MessageBox.Show(
+                    this,
+                    "The job was created. The last-store write failed. " + error.Message,
+                    "New Job",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Warning);
+                return;
+            }
         }
 
         if (storeMessage is not null)

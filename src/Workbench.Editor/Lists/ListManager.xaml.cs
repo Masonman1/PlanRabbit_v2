@@ -23,14 +23,25 @@ public partial class ListManager : Window
     private void NewGroupClick(object sender, RoutedEventArgs e)
     {
         string? refused;
-        try
+        while (true)
         {
-            refused = new AppCatalog().AddAdvancedGroup(NameBox.Text);
-        }
-        catch (Exception error) when (PropertyFault.Is(error))
-        {
-            ShowMessage("The value was not saved.");
-            return;
+            try
+            {
+                refused = new AppCatalog().AddAdvancedGroup(NameBox.Text);
+                break;
+            }
+            catch (Exception error) when (PropertyFault.Is(error) && ExternalFault.Is(error))
+            {
+                if (ExternalFault.Show(this, error.Message, ExternalFault.Escape.Cancel) == ExternalFault.Choice.Retry)
+                    continue;
+
+                return;
+            }
+            catch (Exception error) when (PropertyFault.Is(error))
+            {
+                ShowMessage("The value was not saved.");
+                return;
+            }
         }
 
         if (refused is not null)
@@ -49,14 +60,25 @@ public partial class ListManager : Window
             return;
 
         string? refused;
-        try
+        while (true)
         {
-            refused = new AppCatalog().DeleteAdvancedGroup(row.Name);
-        }
-        catch (Exception error) when (PropertyFault.Is(error))
-        {
-            ShowMessage("The value was not saved.");
-            return;
+            try
+            {
+                refused = new AppCatalog().DeleteAdvancedGroup(row.Name);
+                break;
+            }
+            catch (Exception error) when (PropertyFault.Is(error) && ExternalFault.Is(error))
+            {
+                if (ExternalFault.Show(this, error.Message, ExternalFault.Escape.Cancel) == ExternalFault.Choice.Retry)
+                    continue;
+
+                return;
+            }
+            catch (Exception error) when (PropertyFault.Is(error))
+            {
+                ShowMessage("The value was not saved.");
+                return;
+            }
         }
 
         if (refused is not null)
@@ -71,14 +93,25 @@ public partial class ListManager : Window
     private void ShowGroups()
     {
         IReadOnlyList<AdvancedGroupRecord> rows;
-        try
+        while (true)
         {
-            rows = new AppCatalog().ReadAdvancedGroups();
-        }
-        catch (Exception error) when (PropertyFault.Is(error))
-        {
-            ShowMessage(string.IsNullOrEmpty(error.Message) ? "The list was not read." : error.Message);
-            return;
+            try
+            {
+                rows = new AppCatalog().ReadAdvancedGroups();
+                break;
+            }
+            catch (Exception error) when (PropertyFault.Is(error) && ExternalFault.Is(error))
+            {
+                if (ExternalFault.Show(this, error.Message, ExternalFault.Escape.Cancel) == ExternalFault.Choice.Retry)
+                    continue;
+
+                return;
+            }
+            catch (Exception error) when (PropertyFault.Is(error))
+            {
+                ShowMessage(string.IsNullOrEmpty(error.Message) ? "The list was not read." : error.Message);
+                return;
+            }
         }
 
         GroupGrid.ItemsSource = rows;
@@ -133,14 +166,25 @@ public partial class ListManager : Window
         foreach (var row in planned)
             names.Add(row.Name ?? "");
 
-        try
+        while (true)
         {
-            new AppCatalog().WriteAdvancedGroupOrder(names);
-        }
-        catch (Exception error) when (PropertyFault.Is(error))
-        {
-            ShowMessage("The value was not saved.");
-            return false;
+            try
+            {
+                new AppCatalog().WriteAdvancedGroupOrder(names);
+                break;
+            }
+            catch (Exception error) when (PropertyFault.Is(error) && ExternalFault.Is(error))
+            {
+                if (ExternalFault.Show(this, error.Message, ExternalFault.Escape.Cancel) == ExternalFault.Choice.Retry)
+                    continue;
+
+                return false;
+            }
+            catch (Exception error) when (PropertyFault.Is(error))
+            {
+                ShowMessage("The value was not saved.");
+                return false;
+            }
         }
 
         ShowGroups();

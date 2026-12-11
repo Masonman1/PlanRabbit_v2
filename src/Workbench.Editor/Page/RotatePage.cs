@@ -101,14 +101,25 @@ public partial class MainWindow
         var folder = _openFolder;
         int rotation;
         string? missing;
-        try
+        while (true)
         {
-            missing = new PageStore().RotateFor(folder, tab.PageId, deltaDegrees, out rotation);
-        }
-        catch (Exception error)
-        {
-            MessageBox.Show(this, error.Message, "Rotate", MessageBoxButton.OK, MessageBoxImage.Warning);
-            return;
+            try
+            {
+                missing = new PageStore().RotateFor(folder, tab.PageId, deltaDegrees, out rotation);
+                break;
+            }
+            catch (Exception error) when (ExternalFault.Is(error))
+            {
+                if (ExternalFault.Show(this, error.Message, ExternalFault.Escape.Cancel) == ExternalFault.Choice.Retry)
+                    continue;
+
+                return;
+            }
+            catch (Exception error)
+            {
+                MessageBox.Show(this, error.Message, "Rotate", MessageBoxButton.OK, MessageBoxImage.Warning);
+                return;
+            }
         }
 
         if (missing is not null)
@@ -138,16 +149,28 @@ public partial class MainWindow
                 if (page.Kind == PageTreeKind.Folder || page.Id.Length == 0)
                     continue;
 
-                int rotation;
-                string? missing;
-                try
+                int rotation = 0;
+                string? missing = null;
+                var turned = false;
+                while (!turned)
                 {
-                    missing = new PageStore().RotateFor(folder, page.Id, deltaDegrees, out rotation);
-                }
-                catch (Exception error)
-                {
-                    MessageBox.Show(this, FailedRotate(page, error), "Rotate", MessageBoxButton.OK, MessageBoxImage.Warning);
-                    return;
+                    try
+                    {
+                        missing = new PageStore().RotateFor(folder, page.Id, deltaDegrees, out rotation);
+                        turned = true;
+                    }
+                    catch (Exception error) when (ExternalFault.Is(error))
+                    {
+                        if (ExternalFault.Show(this, error.Message, ExternalFault.Escape.Cancel) == ExternalFault.Choice.Retry)
+                            continue;
+
+                        return;
+                    }
+                    catch (Exception error)
+                    {
+                        MessageBox.Show(this, FailedRotate(page, error), "Rotate", MessageBoxButton.OK, MessageBoxImage.Warning);
+                        return;
+                    }
                 }
 
                 if (missing is not null)

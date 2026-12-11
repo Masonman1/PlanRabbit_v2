@@ -45,18 +45,29 @@ public partial class AddPages : Window
         if (session is null || session.Phase != JobSession.State.Open)
             return false;
 
-        try
+        while (true)
         {
-            var path = session.Folder;
-            if (string.IsNullOrWhiteSpace(path))
-                return false;
+            try
+            {
+                var path = session.Folder;
+                if (string.IsNullOrWhiteSpace(path))
+                    return false;
 
-            JobFolder.Open(path);
-            return true;
-        }
-        catch (Exception)
-        {
-            return false;
+                JobFolder.Open(path);
+                return true;
+            }
+            catch (Exception error) when (ExternalFault.Is(error))
+            {
+                var owner = Application.Current?.MainWindow;
+                if (ExternalFault.Show(owner, error.Message, ExternalFault.Escape.Cancel) == ExternalFault.Choice.Retry)
+                    continue;
+
+                return false;
+            }
+            catch (Exception)
+            {
+                return false;
+            }
         }
     }
 
@@ -170,14 +181,27 @@ public partial class AddPages : Window
         var blankHeight = _blankHeight;
         var blankScale = _blankScale;
         var jobPath = _jobPath;
-        try
+        while (true)
         {
-            Task.Run(() => Write(jobPath, blankName, blankWidth, blankHeight, blankScale));
-        }
-        catch (Exception error)
-        {
-            _running = false;
-            Refusal.Text = error.Message;
+            try
+            {
+                Task.Run(() => Write(jobPath, blankName, blankWidth, blankHeight, blankScale));
+                break;
+            }
+            catch (Exception error) when (ExternalFault.Is(error))
+            {
+                if (ExternalFault.Show(this, error.Message, ExternalFault.Escape.Cancel) == ExternalFault.Choice.Retry)
+                    continue;
+
+                _running = false;
+                break;
+            }
+            catch (Exception error)
+            {
+                _running = false;
+                Refusal.Text = error.Message;
+                break;
+            }
         }
     }
 
@@ -188,14 +212,39 @@ public partial class AddPages : Window
         double blankHeight,
         Ingest.BlankScale? blankScale)
     {
-        try
+        while (true)
         {
-            Ingest.BlankPage(jobPath, blankName, blankWidth, blankHeight, blankScale);
-        }
-        catch (Exception error)
-        {
-            Report(error.Message);
-            return;
+            try
+            {
+                Ingest.BlankPage(jobPath, blankName, blankWidth, blankHeight, blankScale);
+                break;
+            }
+            catch (Exception error) when (ExternalFault.Is(error))
+            {
+                var again = false;
+                if (!Dispatcher.HasShutdownStarted && !Dispatcher.HasShutdownFinished)
+                {
+                    var cause = error.Message;
+                    Dispatcher.Invoke(() =>
+                    {
+                        again = ExternalFault.Show(this, cause, ExternalFault.Escape.Cancel) == ExternalFault.Choice.Retry;
+                        if (!again)
+                            _running = false;
+                    });
+                }
+                else
+                    _running = false;
+
+                if (again)
+                    continue;
+
+                return;
+            }
+            catch (Exception error)
+            {
+                Report(error.Message);
+                return;
+            }
         }
 
         CloseOk();

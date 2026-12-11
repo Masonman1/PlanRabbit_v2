@@ -65,13 +65,28 @@ public partial class IngestProgress : Window
     private void BeginImport(object sender, RoutedEventArgs e)
     {
         Loaded -= BeginImport;
-        try
+        while (true)
         {
-            Task.Run(Import);
-        }
-        catch (Exception error)
-        {
-            Finish(error.Message);
+            try
+            {
+                Task.Run(Import);
+                break;
+            }
+            catch (Exception error) when (ExternalFault.Is(error))
+            {
+                if (ExternalFault.Show(this, error.Message, ExternalFault.Escape.Cancel) == ExternalFault.Choice.Retry)
+                    continue;
+
+                _elapsed.Stop();
+                _outcome = IngestOutcome.Cancelled;
+                OkButton.IsEnabled = true;
+                break;
+            }
+            catch (Exception error)
+            {
+                Finish(error.Message);
+                break;
+            }
         }
     }
 
@@ -82,13 +97,48 @@ public partial class IngestProgress : Window
         Ingest.RasterProgress = ReceiveRaster;
         try
         {
-            try
+            while (true)
             {
-                error = Ingest.Import(_folder, _pdfs, NoteTiming);
-            }
-            catch (Exception ex)
-            {
-                error = ex.Message;
+                try
+                {
+                    error = Ingest.Import(_folder, _pdfs, NoteTiming);
+                    break;
+                }
+                catch (Exception ex) when (ExternalFault.Is(ex))
+                {
+                    var again = false;
+                    if (!Dispatcher.HasShutdownStarted && !Dispatcher.HasShutdownFinished)
+                    {
+                        var cause = ex.Message;
+                        Dispatcher.Invoke(() =>
+                        {
+                            again = ExternalFault.Show(this, cause, ExternalFault.Escape.Cancel) == ExternalFault.Choice.Retry;
+                        });
+                    }
+
+                    if (again)
+                    {
+                        error = null;
+                        continue;
+                    }
+
+                    if (!Dispatcher.HasShutdownStarted && !Dispatcher.HasShutdownFinished)
+                    {
+                        Dispatcher.Invoke(() =>
+                        {
+                            _elapsed.Stop();
+                            _outcome = IngestOutcome.Cancelled;
+                            OkButton.IsEnabled = true;
+                        });
+                    }
+
+                    return;
+                }
+                catch (Exception ex)
+                {
+                    error = ex.Message;
+                    break;
+                }
             }
 
             if (!Dispatcher.HasShutdownStarted && !Dispatcher.HasShutdownFinished)
@@ -207,18 +257,30 @@ public partial class IngestProgress : Window
 
     private void ViewLogClick(object sender, RoutedEventArgs e)
     {
-        try
+        while (true)
         {
-            var path = Path.Combine(
-                Path.GetTempPath(),
-                "planrabbit-ingest-"
-                + DateTime.Now.ToString("yyyyMMdd-HHmmss-fff", CultureInfo.InvariantCulture)
-                + ".txt");
-            File.WriteAllText(path, LogText());
-            Process.Start(new ProcessStartInfo(path) { UseShellExecute = true });
-        }
-        catch (Exception error) when (error is IOException or InvalidOperationException or Win32Exception)
-        {
+            try
+            {
+                var path = Path.Combine(
+                    Path.GetTempPath(),
+                    "planrabbit-ingest-"
+                    + DateTime.Now.ToString("yyyyMMdd-HHmmss-fff", CultureInfo.InvariantCulture)
+                    + ".txt");
+                File.WriteAllText(path, LogText());
+                Process.Start(new ProcessStartInfo(path) { UseShellExecute = true });
+                break;
+            }
+            catch (Exception error) when ((error is IOException or InvalidOperationException or Win32Exception) && ExternalFault.Is(error))
+            {
+                if (ExternalFault.Show(this, error.Message, ExternalFault.Escape.Cancel) == ExternalFault.Choice.Retry)
+                    continue;
+
+                break;
+            }
+            catch (Exception error) when (error is IOException or InvalidOperationException or Win32Exception)
+            {
+                break;
+            }
         }
     }
 

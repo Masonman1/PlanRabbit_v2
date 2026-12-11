@@ -13,23 +13,35 @@ public partial class MoveJob
         if (dialog.ShowDialog(this) != true)
             return;
 
-        try
+        while (true)
         {
-            var message = new AppStore().Add(dialog.FolderName);
-            if (message is not null)
+            try
             {
-                Refusal.Text = message;
-                return;
-            }
+                var message = new AppStore().Add(dialog.FolderName);
+                if (message is not null)
+                {
+                    Refusal.Text = message;
+                    return;
+                }
 
-            LoadStores();
-            SelectAddedStore(dialog.FolderName);
-            if (DestinationBox.SelectedItem is Store)
-                Refusal.Text = "";
-        }
-        catch (Exception error)
-        {
-            Refusal.Text = error.Message;
+                LoadStores();
+                SelectAddedStore(dialog.FolderName);
+                if (DestinationBox.SelectedItem is Store)
+                    Refusal.Text = "";
+                break;
+            }
+            catch (Exception error) when (ExternalFault.Is(error))
+            {
+                if (ExternalFault.Show(this, error.Message, ExternalFault.Escape.Cancel) == ExternalFault.Choice.Retry)
+                    continue;
+
+                break;
+            }
+            catch (Exception error)
+            {
+                Refusal.Text = error.Message;
+                break;
+            }
         }
     }
 

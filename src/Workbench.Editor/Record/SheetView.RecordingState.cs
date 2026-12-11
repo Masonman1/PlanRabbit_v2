@@ -94,13 +94,24 @@ public partial class SheetView
         }
 
         section.Renumber();
-        try
+        while (true)
         {
-            store.WriteSection(instance, section, pageScale);
-        }
-        catch (Exception error) when (error is IOException or DbException)
-        {
-            return false;
+            try
+            {
+                store.WriteSection(instance, section, pageScale);
+                break;
+            }
+            catch (Exception error) when ((error is IOException or DbException) && ExternalFault.Is(error))
+            {
+                if (ExternalFault.Show(HostWindow(), error.Message, ExternalFault.Escape.Cancel) == ExternalFault.Choice.Retry)
+                    continue;
+
+                return false;
+            }
+            catch (Exception error) when (error is IOException or DbException)
+            {
+                return false;
+            }
         }
 
         LoadStoredPage(draft.PageId);

@@ -35,18 +35,31 @@ public partial class JobProperties : Window
             return;
         }
 
-        try
+        while (true)
         {
-            using var held = JobSqlite.Open(folder, SqliteOpenMode.ReadOnly);
-            var header = new JobStore().ReadHeader(folder, held);
-            NumberBox.Text = header.Number.ToString(CultureInfo.InvariantCulture);
-            NameBox.Text = header.Name;
-            DescriptionBox.Text = header.Description;
-        }
-        catch (Exception error)
-        {
-            Refusal.Text = error.Message;
-            OkButton.IsEnabled = false;
+            try
+            {
+                using var held = JobSqlite.Open(folder, SqliteOpenMode.ReadOnly);
+                var header = new JobStore().ReadHeader(folder, held);
+                NumberBox.Text = header.Number.ToString(CultureInfo.InvariantCulture);
+                NameBox.Text = header.Name;
+                DescriptionBox.Text = header.Description;
+                break;
+            }
+            catch (Exception error) when (ExternalFault.Is(error))
+            {
+                if (ExternalFault.Show(this, error.Message, ExternalFault.Escape.Cancel) == ExternalFault.Choice.Retry)
+                    continue;
+
+                OkButton.IsEnabled = false;
+                break;
+            }
+            catch (Exception error)
+            {
+                Refusal.Text = error.Message;
+                OkButton.IsEnabled = false;
+                break;
+            }
         }
     }
 
@@ -78,24 +91,38 @@ public partial class JobProperties : Window
         }
 
         var message = main.Session.SaveProperties(main, number, name, DescriptionBox.Text ?? "");
+        if (ExternalFault.WasShown(message))
+            return;
+
         if (message is not null)
         {
             Refusal.Text = message;
             return;
         }
 
-        try
+        while (true)
         {
-            new AppPreference().Write(new Preference
+            try
             {
-                Key = AppPreference.LastJobKey,
-                Value = main.Session.Folder
-            });
-        }
-        catch (Exception error)
-        {
-            Refusal.Text = error.Message;
-            return;
+                new AppPreference().Write(new Preference
+                {
+                    Key = AppPreference.LastJobKey,
+                    Value = main.Session.Folder
+                });
+                break;
+            }
+            catch (Exception error) when (ExternalFault.Is(error))
+            {
+                if (ExternalFault.Show(this, error.Message, ExternalFault.Escape.Cancel) == ExternalFault.Choice.Retry)
+                    continue;
+
+                return;
+            }
+            catch (Exception error)
+            {
+                Refusal.Text = error.Message;
+                return;
+            }
         }
 
         DialogResult = true;

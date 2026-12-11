@@ -105,16 +105,29 @@ public partial class MainWindow
             return;
 
         string? missing;
-        try
+        while (true)
         {
-            var path = Path.Combine(folder, "project.sqlite");
-            missing = new GeometryStore(path).DeleteInstance(instance.Id);
-        }
-        catch (Exception error) when (error is IOException
-            or ArgumentException
-            or DbException)
-        {
-            return;
+            try
+            {
+                var path = Path.Combine(folder, "project.sqlite");
+                missing = new GeometryStore(path).DeleteInstance(instance.Id);
+                break;
+            }
+            catch (Exception error) when ((error is IOException
+                or ArgumentException
+                or DbException) && ExternalFault.Is(error))
+            {
+                if (ExternalFault.Show(this, error.Message, ExternalFault.Escape.Cancel) == ExternalFault.Choice.Retry)
+                    continue;
+
+                return;
+            }
+            catch (Exception error) when (error is IOException
+                or ArgumentException
+                or DbException)
+            {
+                return;
+            }
         }
 
         if (missing is not null)
@@ -177,15 +190,27 @@ public partial class MainWindow
         var visible = toggle.IsChecked != true;
         toggle.IsChecked = visible;
         string? missing;
-        try
+        while (true)
         {
-            missing = SaveInstanceVisible(instance.Id, visible);
-        }
-        catch (Exception error)
-        {
-            toggle.IsChecked = !visible;
-            MessageBox.Show(this, error.Message, "Instance", MessageBoxButton.OK, MessageBoxImage.Warning);
-            return;
+            try
+            {
+                missing = SaveInstanceVisible(instance.Id, visible);
+                break;
+            }
+            catch (Exception error) when (ExternalFault.Is(error))
+            {
+                if (ExternalFault.Show(this, error.Message, ExternalFault.Escape.Cancel) == ExternalFault.Choice.Retry)
+                    continue;
+
+                toggle.IsChecked = !visible;
+                return;
+            }
+            catch (Exception error)
+            {
+                toggle.IsChecked = !visible;
+                MessageBox.Show(this, error.Message, "Instance", MessageBoxButton.OK, MessageBoxImage.Warning);
+                return;
+            }
         }
 
         if (missing is not null)

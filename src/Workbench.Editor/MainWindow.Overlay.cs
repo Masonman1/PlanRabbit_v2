@@ -50,16 +50,29 @@ public partial class MainWindow
             return;
 
         string? missing;
-        try
+        while (true)
         {
-            missing = new PageOverlay().PlaceFor(folder, host, sourcePageId, color);
-        }
-        catch (Exception error) when (error is IOException
-            or UnauthorizedAccessException
-            or System.Data.Common.DbException)
-        {
-            MessageBox.Show(this, error.Message, "Overlay", MessageBoxButton.OK, MessageBoxImage.Warning);
-            return;
+            try
+            {
+                missing = new PageOverlay().PlaceFor(folder, host, sourcePageId, color);
+                break;
+            }
+            catch (Exception error) when ((error is IOException
+                or UnauthorizedAccessException
+                or System.Data.Common.DbException) && ExternalFault.Is(error))
+            {
+                if (ExternalFault.Show(this, error.Message, ExternalFault.Escape.Cancel) == ExternalFault.Choice.Retry)
+                    continue;
+
+                return;
+            }
+            catch (Exception error) when (error is IOException
+                or UnauthorizedAccessException
+                or System.Data.Common.DbException)
+            {
+                MessageBox.Show(this, error.Message, "Overlay", MessageBoxButton.OK, MessageBoxImage.Warning);
+                return;
+            }
         }
 
         if (missing is not null)

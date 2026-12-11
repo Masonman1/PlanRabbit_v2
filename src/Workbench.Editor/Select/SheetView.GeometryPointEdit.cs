@@ -77,13 +77,24 @@ public partial class SheetView
         if (store is null)
             return false;
 
-        try
+        while (true)
         {
-            store.DeleteSection(section);
-        }
-        catch (Exception error) when (error is IOException or DbException)
-        {
-            return false;
+            try
+            {
+                store.DeleteSection(section);
+                break;
+            }
+            catch (Exception error) when ((error is IOException or DbException) && ExternalFault.Is(error))
+            {
+                if (ExternalFault.Show(Window.GetWindow(this), error.Message, ExternalFault.Escape.Cancel) == ExternalFault.Choice.Retry)
+                    continue;
+
+                return false;
+            }
+            catch (Exception error) when (error is IOException or DbException)
+            {
+                return false;
+            }
         }
 
         var next = new List<GeometrySection>();

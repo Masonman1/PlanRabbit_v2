@@ -37,7 +37,7 @@ public static class DeletePage
 
         var kept = CurrentPage(window, open);
         main.ClearSheetHolds();
-        var failed = DeleteEach(pages, deleteTiff.Value, open);
+        var failed = DeleteEach(window, pages, deleteTiff.Value, open);
         if (failed is not null)
         {
             MessageBox.Show(
@@ -101,21 +101,35 @@ public static class DeletePage
         return pages;
     }
 
-    private static string? DeleteEach(List<ChosenPage> pages, bool deleteTiff, string folder)
+    private static string? DeleteEach(Window window, List<ChosenPage> pages, bool deleteTiff, string folder)
     {
         foreach (var page in pages)
         {
-            try
+            while (true)
             {
-                var missing = new PageStore().DeleteFor(folder, page.Id, deleteTiff);
-                if (missing is not null)
-                    return missing;
-            }
-            catch (Exception error) when (error is IOException
-                or UnauthorizedAccessException
-                or System.Data.Common.DbException)
-            {
-                return Failed(page, error);
+                try
+                {
+                    var missing = new PageStore().DeleteFor(folder, page.Id, deleteTiff);
+                    if (missing is not null)
+                        return missing;
+
+                    break;
+                }
+                catch (Exception error) when ((error is IOException
+                    or UnauthorizedAccessException
+                    or System.Data.Common.DbException) && ExternalFault.Is(error))
+                {
+                    if (ExternalFault.Show(window, error.Message, ExternalFault.Escape.Cancel) == ExternalFault.Choice.Retry)
+                        continue;
+
+                    return null;
+                }
+                catch (Exception error) when (error is IOException
+                    or UnauthorizedAccessException
+                    or System.Data.Common.DbException)
+                {
+                    return Failed(page, error);
+                }
             }
         }
 
@@ -154,7 +168,7 @@ public static class DeletePage
             return;
 
         var message = main.Session.ShowPage(main, keptPageId);
-        if (message is null)
+        if (message is null || ExternalFault.WasShown(message))
             return;
 
         MessageBox.Show(

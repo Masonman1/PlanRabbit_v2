@@ -148,29 +148,45 @@ public class PropertyGrid : SfDataGrid
     {
         try
         {
-            if (!File.Exists(AppCatalog.DefaultPath()))
-                return;
-
-            var row = new AppPreference().Read(StorageKey());
-            if (row is null)
-                return;
-
-            var stored = row.Value ?? "";
-            _applying = true;
+        while (true)
+        {
             try
             {
-                foreach (var line in stored.Split('\n'))
-                    ApplyLine(line.Trim());
+                if (!File.Exists(AppCatalog.DefaultPath()))
+                    return;
 
-                _saved = stored;
+                var row = new AppPreference().Read(StorageKey());
+                if (row is null)
+                    return;
+
+                var stored = row.Value ?? "";
+                _applying = true;
+                try
+                {
+                    foreach (var line in stored.Split('\n'))
+                        ApplyLine(line.Trim());
+
+                    _saved = stored;
+                }
+                finally
+                {
+                    _applying = false;
+                }
+
+                break;
             }
-            finally
+            catch (Exception error) when (PropertyFault.Is(error) && ExternalFault.Is(error))
             {
-                _applying = false;
+                if (ExternalFault.Show(Window.GetWindow(this), error.Message, ExternalFault.Escape.Cancel) == ExternalFault.Choice.Retry)
+                    continue;
+
+                break;
+            }
+            catch (Exception error) when (PropertyFault.Is(error))
+            {
+                break;
             }
         }
-        catch (Exception error) when (PropertyFault.Is(error))
-        {
         }
         finally
         {
@@ -228,17 +244,29 @@ public class PropertyGrid : SfDataGrid
         if (!File.Exists(AppCatalog.DefaultPath()))
             return;
 
-        try
+        while (true)
         {
-            new AppPreference().Write(new Preference
+            try
             {
-                Key = StorageKey(),
-                Value = text
-            });
-            _saved = text;
-        }
-        catch (Exception error) when (PropertyFault.Is(error))
-        {
+                new AppPreference().Write(new Preference
+                {
+                    Key = StorageKey(),
+                    Value = text
+                });
+                _saved = text;
+                break;
+            }
+            catch (Exception error) when (PropertyFault.Is(error) && ExternalFault.Is(error))
+            {
+                if (ExternalFault.Show(Window.GetWindow(this), error.Message, ExternalFault.Escape.Cancel) == ExternalFault.Choice.Retry)
+                    continue;
+
+                break;
+            }
+            catch (Exception error) when (PropertyFault.Is(error))
+            {
+                break;
+            }
         }
     }
 
@@ -454,13 +482,23 @@ public class PropertyGrid : SfDataGrid
         if (CommitOrder is null)
             return false;
 
-        try
+        while (true)
         {
-            return CommitOrder(order);
-        }
-        catch (Exception error) when (PropertyFault.Is(error))
-        {
-            return false;
+            try
+            {
+                return CommitOrder(order);
+            }
+            catch (Exception error) when (PropertyFault.Is(error) && ExternalFault.Is(error))
+            {
+                if (ExternalFault.Show(Window.GetWindow(this), error.Message, ExternalFault.Escape.Cancel) == ExternalFault.Choice.Retry)
+                    continue;
+
+                return false;
+            }
+            catch (Exception error) when (PropertyFault.Is(error))
+            {
+                return false;
+            }
         }
     }
 

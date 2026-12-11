@@ -433,29 +433,43 @@ public partial class SheetView
             return;
 
         string? missing;
-        try
+        while (true)
         {
-            missing = new PageOverlay().LockFor(
-                _folder,
-                _overlayTarget.Row.Id,
-                overlayX1,
-                overlayY1,
-                sheetX1,
-                sheetY1,
-                overlayX2,
-                overlayY2,
-                sheetX2,
-                sheetY2,
-                mode,
-                angle);
-        }
-        catch (Exception error) when (error is IOException
-            or UnauthorizedAccessException
-            or System.Data.Common.DbException)
-        {
-            MessageBox.Show(Window.GetWindow(this), error.Message, "Overlay", MessageBoxButton.OK, MessageBoxImage.Warning);
-            CancelOverlayScale();
-            return;
+            try
+            {
+                missing = new PageOverlay().LockFor(
+                    _folder,
+                    _overlayTarget.Row.Id,
+                    overlayX1,
+                    overlayY1,
+                    sheetX1,
+                    sheetY1,
+                    overlayX2,
+                    overlayY2,
+                    sheetX2,
+                    sheetY2,
+                    mode,
+                    angle);
+                break;
+            }
+            catch (Exception error) when ((error is IOException
+                or UnauthorizedAccessException
+                or System.Data.Common.DbException) && ExternalFault.Is(error))
+            {
+                if (ExternalFault.Show(Window.GetWindow(this), error.Message, ExternalFault.Escape.Cancel) == ExternalFault.Choice.Retry)
+                    continue;
+
+                CancelOverlayScale();
+                return;
+            }
+            catch (Exception error) when (error is IOException
+                or UnauthorizedAccessException
+                or System.Data.Common.DbException)
+            {
+                MessageBox.Show(Window.GetWindow(this), error.Message, "Overlay", MessageBoxButton.OK, MessageBoxImage.Warning);
+                CancelOverlayScale();
+                return;
+            }
         }
 
         if (missing is not null)

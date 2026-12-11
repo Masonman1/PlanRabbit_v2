@@ -39,19 +39,32 @@ public partial class SheetView
         var sourceName = store.ReadBagValue(paste.Source.Id, AppCatalog.ScaffoldName);
         var sourceColor = store.ReadBagValue(paste.Source.Id, AppCatalog.ScaffoldColor);
 
-        try
+        while (true)
         {
-            var catalog = new AppCatalog();
-            store.WriteInstance(
-                created,
-                (sourceName ?? "") + " copy",
-                sourceColor ?? "",
-                store.ReadInstanceSeed(created, catalog));
-        }
-        catch (Exception error) when (error is IOException or DbException)
-        {
-            LoadStoredPage(pageId);
-            return false;
+            try
+            {
+                var catalog = new AppCatalog();
+                store.WriteInstance(
+                    created,
+                    (sourceName ?? "") + " copy",
+                    sourceColor ?? "",
+                    store.ReadInstanceSeed(created, catalog));
+                break;
+            }
+            catch (Exception error) when ((error is IOException or DbException) && ExternalFault.Is(error))
+            {
+                var choice = ExternalFault.Show(HostWindow(), error.Message, ExternalFault.Escape.Cancel);
+                LoadStoredPage(pageId);
+                if (choice == ExternalFault.Choice.Retry)
+                    continue;
+
+                return false;
+            }
+            catch (Exception error) when (error is IOException or DbException)
+            {
+                LoadStoredPage(pageId);
+                return false;
+            }
         }
 
         return PasteLoop(store, created, paste, pageId, pointer);

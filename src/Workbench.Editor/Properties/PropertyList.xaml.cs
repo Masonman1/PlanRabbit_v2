@@ -177,17 +177,29 @@ public partial class PropertyList : UserControl
             if (row is null)
                 continue;
 
-            try
+            while (true)
             {
-                var stored = store.Read(call.Target, call.Key);
-                if (stored is null)
-                    continue;
+                try
+                {
+                    var stored = store.Read(call.Target, call.Key);
+                    if (stored is null)
+                        break;
 
-                ApplyDraft(row, call.Target, stored);
-                _draft[call.Key] = new PropertyHold(call.Target, PropertyRowValue.From(stored, row));
-            }
-            catch (Exception error) when (PropertyFault.Is(error))
-            {
+                    ApplyDraft(row, call.Target, stored);
+                    _draft[call.Key] = new PropertyHold(call.Target, PropertyRowValue.From(stored, row));
+                    break;
+                }
+                catch (Exception error) when (PropertyFault.Is(error) && ExternalFault.Is(error))
+                {
+                    if (ExternalFault.Show(Window.GetWindow(this), error.Message, ExternalFault.Escape.Cancel) == ExternalFault.Choice.Retry)
+                        continue;
+
+                    break;
+                }
+                catch (Exception error) when (PropertyFault.Is(error))
+                {
+                    break;
+                }
             }
         }
     }
@@ -440,22 +452,36 @@ public partial class PropertyList : UserControl
         var target = Definition(group);
         var store = new PropertyStore();
         int written;
-        try
+        while (true)
         {
-            if (label.Length == 0
-                || !AppCatalog.IsKnownGroup(group)
-                || GeometryPrimitive.Is(label)
-                || !AppCatalog.AcceptsType(type)
-                || store.Read(target, label) is not null)
-                written = 0;
-            else
-                written = store.WriteDefinition(target, label, NewValue(edited, label, type, NextOrder()));
-        }
-        catch (Exception error)
-        {
-            LoadDefinition();
-            ShowMessage(SavedMessage(error));
-            return;
+            try
+            {
+                if (label.Length == 0
+                    || !AppCatalog.IsKnownGroup(group)
+                    || GeometryPrimitive.Is(label)
+                    || !AppCatalog.AcceptsType(type)
+                    || store.Read(target, label) is not null)
+                    written = 0;
+                else
+                    written = store.WriteDefinition(target, label, NewValue(edited, label, type, NextOrder()));
+
+                break;
+            }
+            catch (Exception error) when (ExternalFault.Is(error))
+            {
+                var choice = ExternalFault.Show(Window.GetWindow(this), error.Message, ExternalFault.Escape.Cancel);
+                LoadDefinition();
+                if (choice == ExternalFault.Choice.Retry)
+                    continue;
+
+                return;
+            }
+            catch (Exception error)
+            {
+                LoadDefinition();
+                ShowMessage(SavedMessage(error));
+                return;
+            }
         }
 
         if (written == 1 && !WriteScale(store, edited.Units))
@@ -503,15 +529,28 @@ public partial class PropertyList : UserControl
         var label = row.OriginName ?? "";
         var store = new PropertyStore();
         int written;
-        try
+        while (true)
         {
-            written = store.DeleteDefinition(Definition(group), label);
-        }
-        catch (Exception error)
-        {
-            LoadDefinition();
-            ShowMessage(SavedMessage(error));
-            return;
+            try
+            {
+                written = store.DeleteDefinition(Definition(group), label);
+                break;
+            }
+            catch (Exception error) when (ExternalFault.Is(error))
+            {
+                var choice = ExternalFault.Show(Window.GetWindow(this), error.Message, ExternalFault.Escape.Cancel);
+                LoadDefinition();
+                if (choice == ExternalFault.Choice.Retry)
+                    continue;
+
+                return;
+            }
+            catch (Exception error)
+            {
+                LoadDefinition();
+                ShowMessage(SavedMessage(error));
+                return;
+            }
         }
 
         LoadDefinition();
@@ -538,27 +577,40 @@ public partial class PropertyList : UserControl
         var source = Definition(row.Group ?? "");
         var key = group ? "" : StoredName(row);
         var store = new PropertyStore();
-        try
+        while (true)
         {
-            var destinations = store.MatchingTemplates(source);
-            if (destinations.Count == 0)
+            try
             {
-                ShowMessage("The value was not saved.");
-                return;
-            }
-
-            foreach (var destination in destinations)
-            {
-                if (store.Push(source, key, destination) == 0)
+                var destinations = store.MatchingTemplates(source);
+                if (destinations.Count == 0)
                 {
                     ShowMessage("The value was not saved.");
                     return;
                 }
+
+                foreach (var destination in destinations)
+                {
+                    if (store.Push(source, key, destination) == 0)
+                    {
+                        ShowMessage("The value was not saved.");
+                        return;
+                    }
+                }
+
+                break;
             }
-        }
-        catch (Exception error)
-        {
-            ShowMessage(SavedMessage(error));
+            catch (Exception error) when (ExternalFault.Is(error))
+            {
+                if (ExternalFault.Show(Window.GetWindow(this), error.Message, ExternalFault.Escape.Cancel) == ExternalFault.Choice.Retry)
+                    continue;
+
+                return;
+            }
+            catch (Exception error)
+            {
+                ShowMessage(SavedMessage(error));
+                break;
+            }
         }
     }
 
@@ -916,14 +968,28 @@ public partial class PropertyList : UserControl
         var target = Definition(keyGroup);
         var store = new PropertyStore();
         PropertyValue? stored;
-        try
+        while (true)
         {
-            stored = store.Read(target, keyName);
-        }
-        catch (Exception error)
-        {
-            Restore(row, column, origin, rowIndex, ReadMessage(error));
-            return;
+            try
+            {
+                stored = store.Read(target, keyName);
+                break;
+            }
+            catch (Exception error) when (ExternalFault.Is(error))
+            {
+                if (ExternalFault.Show(Window.GetWindow(this), error.Message, ExternalFault.Escape.Cancel) == ExternalFault.Choice.Retry)
+                    continue;
+
+                Assign(row, column, origin);
+                Grid.UpdateDataRow(rowIndex);
+                Grid.Compute(_target, _folder);
+                return;
+            }
+            catch (Exception error)
+            {
+                Restore(row, column, origin, rowIndex, ReadMessage(error));
+                return;
+            }
         }
 
         if (stored is null
@@ -935,45 +1001,74 @@ public partial class PropertyList : UserControl
 
         var moved = !string.Equals(nextTarget.Id ?? "", target.Id ?? "", StringComparison.Ordinal)
             || !string.Equals(nextKey, keyName, StringComparison.Ordinal);
-        try
+        while (true)
         {
-            if (moved)
+            try
             {
-                if (store.Read(nextTarget, nextKey) is not null
-                    || store.WriteDefinition(nextTarget, nextKey, value) != 1)
+                if (moved)
+                {
+                    if (store.Read(nextTarget, nextKey) is not null
+                        || store.WriteDefinition(nextTarget, nextKey, value) != 1)
+                    {
+                        Restore(row, column, origin, rowIndex, "The value was not saved.");
+                        return;
+                    }
+                }
+                else if (store.WriteDefinition(target, keyName, value) != 1)
                 {
                     Restore(row, column, origin, rowIndex, "The value was not saved.");
                     return;
                 }
+
+                break;
             }
-            else if (store.WriteDefinition(target, keyName, value) != 1)
+            catch (Exception error) when (ExternalFault.Is(error))
             {
-                Restore(row, column, origin, rowIndex, "The value was not saved.");
+                if (ExternalFault.Show(Window.GetWindow(this), error.Message, ExternalFault.Escape.Cancel) == ExternalFault.Choice.Retry)
+                    continue;
+
+                Assign(row, column, origin);
+                Grid.UpdateDataRow(rowIndex);
+                Grid.Compute(_target, _folder);
                 return;
             }
-        }
-        catch (Exception error)
-        {
-            Restore(row, column, origin, rowIndex, SavedMessage(error));
-            return;
+            catch (Exception error)
+            {
+                Restore(row, column, origin, rowIndex, SavedMessage(error));
+                return;
+            }
         }
 
         if (moved)
         {
-            try
+            while (true)
             {
-                if (store.DeleteDefinition(target, keyName) != 1)
+                try
                 {
+                    if (store.DeleteDefinition(target, keyName) != 1)
+                    {
+                        LoadDefinition();
+                        ShowMessage("The value was not saved.");
+                        return;
+                    }
+
+                    break;
+                }
+                catch (Exception error) when (ExternalFault.Is(error))
+                {
+                    var choice = ExternalFault.Show(Window.GetWindow(this), error.Message, ExternalFault.Escape.Cancel);
                     LoadDefinition();
-                    ShowMessage("The value was not saved.");
+                    if (choice == ExternalFault.Choice.Retry)
+                        continue;
+
                     return;
                 }
-            }
-            catch (Exception error)
-            {
-                LoadDefinition();
-                ShowMessage(SavedMessage(error));
-                return;
+                catch (Exception error)
+                {
+                    LoadDefinition();
+                    ShowMessage(SavedMessage(error));
+                    return;
+                }
             }
         }
 
@@ -984,14 +1079,28 @@ public partial class PropertyList : UserControl
         }
 
         PropertyValue? shown;
-        try
+        while (true)
         {
-            shown = store.Read(nextTarget, nextKey);
-        }
-        catch (Exception error)
-        {
-            Restore(row, column, origin, rowIndex, ReadMessage(error));
-            return;
+            try
+            {
+                shown = store.Read(nextTarget, nextKey);
+                break;
+            }
+            catch (Exception error) when (ExternalFault.Is(error))
+            {
+                if (ExternalFault.Show(Window.GetWindow(this), error.Message, ExternalFault.Escape.Cancel) == ExternalFault.Choice.Retry)
+                    continue;
+
+                Assign(row, column, origin);
+                Grid.UpdateDataRow(rowIndex);
+                Grid.Compute(_target, _folder);
+                return;
+            }
+            catch (Exception error)
+            {
+                Restore(row, column, origin, rowIndex, ReadMessage(error));
+                return;
+            }
         }
 
         if (shown is null)
@@ -1078,39 +1187,64 @@ public partial class PropertyList : UserControl
             if (label.Length == 0 || group.Length == 0 || GeometryPrimitive.Is(label))
                 continue;
 
-            try
+            while (true)
             {
-                var target = Definition(group);
-                var stored = store.Read(target, label);
-                if (stored is null)
-                    return false;
+                try
+                {
+                    var target = Definition(group);
+                    var stored = store.Read(target, label);
+                    if (stored is null)
+                        return false;
 
-                pending.Add((target, label, Copy(stored, orderIndex: i)));
-            }
-            catch (Exception error) when (PropertyFault.Is(error))
-            {
-                return false;
+                    pending.Add((target, label, Copy(stored, orderIndex: i)));
+                    break;
+                }
+                catch (Exception error) when (PropertyFault.Is(error) && ExternalFault.Is(error))
+                {
+                    if (ExternalFault.Show(Window.GetWindow(this), error.Message, ExternalFault.Escape.Cancel) == ExternalFault.Choice.Retry)
+                        continue;
+
+                    return false;
+                }
+                catch (Exception error) when (PropertyFault.Is(error))
+                {
+                    return false;
+                }
             }
         }
 
         if (pending.Count == 0)
             return false;
 
-        try
+        while (true)
         {
-            foreach (var row in pending)
+            try
             {
-                if (store.WriteDefinition(row.Target, row.Key, row.Value) != 1)
+                foreach (var row in pending)
                 {
-                    LoadDefinition();
-                    return false;
+                    if (store.WriteDefinition(row.Target, row.Key, row.Value) != 1)
+                    {
+                        LoadDefinition();
+                        return false;
+                    }
                 }
+
+                break;
             }
-        }
-        catch (Exception error) when (PropertyFault.Is(error))
-        {
-            LoadDefinition();
-            return false;
+            catch (Exception error) when (PropertyFault.Is(error) && ExternalFault.Is(error))
+            {
+                var choice = ExternalFault.Show(Window.GetWindow(this), error.Message, ExternalFault.Escape.Cancel);
+                LoadDefinition();
+                if (choice == ExternalFault.Choice.Retry)
+                    continue;
+
+                return false;
+            }
+            catch (Exception error) when (PropertyFault.Is(error))
+            {
+                LoadDefinition();
+                return false;
+            }
         }
 
         LoadDefinition();
@@ -1139,27 +1273,41 @@ public partial class PropertyList : UserControl
     {
         var store = new PropertyStore();
         var target = Definition(group);
-        try
+        while (true)
         {
-            if (!WriteScale(store, edited.Units))
+            try
             {
-                LoadDefinition();
-                ShowMessage("The value was not saved.");
+                if (!WriteScale(store, edited.Units))
+                {
+                    LoadDefinition();
+                    ShowMessage("The value was not saved.");
+                    return;
+                }
+
+                if (!WriteChanged(store, row, target, label, edited))
+                {
+                    PropertyColumns.WriteScaleFormula(Grid.ItemsSource as IEnumerable, edited.Units);
+                    ShowStored(store, row, target, label, "The value was not saved.");
+                    return;
+                }
+
+                break;
+            }
+            catch (Exception error) when (ExternalFault.Is(error))
+            {
+                if (ExternalFault.Show(Window.GetWindow(this), error.Message, ExternalFault.Escape.Cancel) == ExternalFault.Choice.Retry)
+                    continue;
+
+                PropertyColumns.WriteScaleFormula(Grid.ItemsSource as IEnumerable, edited.Units);
+                ShowStored(store, row, target, label, null);
                 return;
             }
-
-            if (!WriteChanged(store, row, target, label, edited))
+            catch (Exception error)
             {
                 PropertyColumns.WriteScaleFormula(Grid.ItemsSource as IEnumerable, edited.Units);
-                ShowStored(store, row, target, label, "The value was not saved.");
+                ShowStored(store, row, target, label, SavedMessage(error));
                 return;
             }
-        }
-        catch (Exception error)
-        {
-            PropertyColumns.WriteScaleFormula(Grid.ItemsSource as IEnumerable, edited.Units);
-            ShowStored(store, row, target, label, SavedMessage(error));
-            return;
         }
 
         PropertyColumns.WriteScaleFormula(Grid.ItemsSource as IEnumerable, edited.Units);
@@ -1621,14 +1769,25 @@ public partial class PropertyList : UserControl
     private void ApplyGroupOrder()
     {
         IReadOnlyList<AdvancedGroupRecord> order;
-        try
+        while (true)
         {
-            order = new AppCatalog().ReadAdvancedGroups();
-        }
-        catch (Exception error) when (PropertyFault.Is(error))
-        {
-            ShowMessage(ReadMessage(error));
-            return;
+            try
+            {
+                order = new AppCatalog().ReadAdvancedGroups();
+                break;
+            }
+            catch (Exception error) when (PropertyFault.Is(error) && ExternalFault.Is(error))
+            {
+                if (ExternalFault.Show(Window.GetWindow(this), error.Message, ExternalFault.Escape.Cancel) == ExternalFault.Choice.Retry)
+                    continue;
+
+                return;
+            }
+            catch (Exception error) when (PropertyFault.Is(error))
+            {
+                ShowMessage(ReadMessage(error));
+                return;
+            }
         }
 
         GroupColumnDescription? description = null;

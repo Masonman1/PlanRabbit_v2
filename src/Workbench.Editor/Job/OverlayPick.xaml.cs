@@ -50,20 +50,34 @@ public partial class OverlayPick : Window
         ColorList.Items.Add(new ColorChoice("Cyan", "#007A8A"));
         ColorList.SelectedIndex = 0;
 
-        try
+        while (true)
         {
-            foreach (var page in new PageStore().ListFor(folder))
+            try
             {
-                if (page.Id.Length == 0 || string.Equals(page.Id, _hostPageId, StringComparison.Ordinal))
+                foreach (var page in new PageStore().ListFor(folder))
+                {
+                    if (page.Id.Length == 0 || string.Equals(page.Id, _hostPageId, StringComparison.Ordinal))
+                        continue;
+
+                    var title = page.Title.Trim();
+                    PageList.Items.Add(new PageChoice(page.Id, title.Length == 0 ? page.Id : title));
+                }
+
+                break;
+            }
+            catch (Exception error) when (ExternalFault.Is(error))
+            {
+                PageList.Items.Clear();
+                if (ExternalFault.Show(this, error.Message, ExternalFault.Escape.Cancel) == ExternalFault.Choice.Retry)
                     continue;
 
-                var title = page.Title.Trim();
-                PageList.Items.Add(new PageChoice(page.Id, title.Length == 0 ? page.Id : title));
+                break;
             }
-        }
-        catch (Exception error)
-        {
-            Refusal.Text = error.Message;
+            catch (Exception error)
+            {
+                Refusal.Text = error.Message;
+                break;
+            }
         }
 
         if (PageList.Items.Count == 0 && Refusal.Text.Length == 0)

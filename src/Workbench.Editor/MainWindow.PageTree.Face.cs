@@ -172,24 +172,48 @@ public partial class MainWindow
 
         var visible = !AnyPageChildVisible(page);
         string? failed = null;
-        try
-        {
-            failed = SavePageInstances(page.Id, visible);
-        }
-        catch (Exception error)
-        {
-            failed = error.Message;
-        }
-
-        if (failed is null)
+        while (true)
         {
             try
             {
-                failed = SavePageOverlays(page.Id, visible);
+                failed = SavePageInstances(page.Id, visible);
+                break;
+            }
+            catch (Exception error) when (ExternalFault.Is(error))
+            {
+                if (ExternalFault.Show(this, error.Message, ExternalFault.Escape.Cancel) == ExternalFault.Choice.Retry)
+                    continue;
+
+                return;
             }
             catch (Exception error)
             {
                 failed = error.Message;
+                break;
+            }
+        }
+
+        if (failed is null)
+        {
+            while (true)
+            {
+                try
+                {
+                    failed = SavePageOverlays(page.Id, visible);
+                    break;
+                }
+                catch (Exception error) when (ExternalFault.Is(error))
+                {
+                    if (ExternalFault.Show(this, error.Message, ExternalFault.Escape.Cancel) == ExternalFault.Choice.Retry)
+                        continue;
+
+                    return;
+                }
+                catch (Exception error)
+                {
+                    failed = error.Message;
+                    break;
+                }
             }
         }
 
@@ -271,16 +295,29 @@ public partial class MainWindow
 
     private bool PageRowScaled(string pageId)
     {
-        try
+        while (true)
         {
-            return new PageStore().TryScaleFor(_openFolder, pageId, out _, out _);
-        }
-        catch (Exception error) when (error is InvalidOperationException
-            or IOException
-            or ArgumentException
-            or DbException)
-        {
-            return false;
+            try
+            {
+                return new PageStore().TryScaleFor(_openFolder, pageId, out _, out _);
+            }
+            catch (Exception error) when ((error is InvalidOperationException
+                or IOException
+                or ArgumentException
+                or DbException) && ExternalFault.Is(error))
+            {
+                if (ExternalFault.Show(this, error.Message, ExternalFault.Escape.Cancel) == ExternalFault.Choice.Retry)
+                    continue;
+
+                return false;
+            }
+            catch (Exception error) when (error is InvalidOperationException
+                or IOException
+                or ArgumentException
+                or DbException)
+            {
+                return false;
+            }
         }
     }
 

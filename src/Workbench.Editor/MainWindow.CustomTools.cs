@@ -56,18 +56,32 @@ public partial class MainWindow
     private void ReloadCustomTools()
     {
         var tabs = new List<TemplateTabRecord>();
-        try
+        while (true)
         {
-            foreach (var tab in new AppCatalog().ReadTemplateTabs().Tabs)
+            try
             {
-                if (tab.IsDefaults || tab.Exclude)
+                tabs.Clear();
+                foreach (var tab in new AppCatalog().ReadTemplateTabs().Tabs)
+                {
+                    if (tab.IsDefaults || tab.Exclude)
+                        continue;
+
+                    tabs.Add(tab);
+                }
+
+                break;
+            }
+            catch (Exception error) when (PropertyFault.Is(error) && ExternalFault.Is(error))
+            {
+                if (ExternalFault.Show(this, error.Message, ExternalFault.Escape.Cancel) == ExternalFault.Choice.Retry)
                     continue;
 
-                tabs.Add(tab);
+                break;
             }
-        }
-        catch (Exception error) when (PropertyFault.Is(error))
-        {
+            catch (Exception error) when (PropertyFault.Is(error))
+            {
+                break;
+            }
         }
 
         var prefer = "";
@@ -114,28 +128,50 @@ public partial class MainWindow
 
     private static string ReadCustomToolTabId()
     {
-        try
+        while (true)
         {
-            return (new AppPreference().Read(CustomToolTabKey)?.Value ?? "").Trim();
-        }
-        catch (Exception error) when (PropertyFault.Is(error))
-        {
-            return "";
+            try
+            {
+                return (new AppPreference().Read(CustomToolTabKey)?.Value ?? "").Trim();
+            }
+            catch (Exception error) when (PropertyFault.Is(error) && ExternalFault.Is(error))
+            {
+                if (ExternalFault.Show(null, error.Message, ExternalFault.Escape.Cancel) == ExternalFault.Choice.Retry)
+                    continue;
+
+                return "";
+            }
+            catch (Exception error) when (PropertyFault.Is(error))
+            {
+                return "";
+            }
         }
     }
 
     private static void WriteCustomToolTab(string id)
     {
-        try
+        while (true)
         {
-            new AppPreference().Write(new Preference
+            try
             {
-                Key = CustomToolTabKey,
-                Value = id
-            });
-        }
-        catch (Exception error) when (PropertyFault.Is(error))
-        {
+                new AppPreference().Write(new Preference
+                {
+                    Key = CustomToolTabKey,
+                    Value = id
+                });
+                return;
+            }
+            catch (Exception error) when (PropertyFault.Is(error) && ExternalFault.Is(error))
+            {
+                if (ExternalFault.Show(null, error.Message, ExternalFault.Escape.Cancel) == ExternalFault.Choice.Retry)
+                    continue;
+
+                return;
+            }
+            catch (Exception error) when (PropertyFault.Is(error))
+            {
+                return;
+            }
         }
     }
 

@@ -58,17 +58,31 @@ public partial class MainWindow
         if (folder.Length == 0)
             return;
 
-        try
+        while (true)
         {
-            var path = Path.Combine(folder, "project.sqlite");
-            new GeometryStore(path).DeletePageSections(info.InstanceId, info.PageId);
-        }
-        catch (Exception error) when (error is InvalidOperationException
-            or IOException
-            or ArgumentException
-            or DbException)
-        {
-            return;
+            try
+            {
+                var path = Path.Combine(folder, "project.sqlite");
+                new GeometryStore(path).DeletePageSections(info.InstanceId, info.PageId);
+                break;
+            }
+            catch (Exception error) when ((error is InvalidOperationException
+                or IOException
+                or ArgumentException
+                or DbException) && ExternalFault.Is(error))
+            {
+                if (ExternalFault.Show(this, error.Message, ExternalFault.Escape.Cancel) == ExternalFault.Choice.Retry)
+                    continue;
+
+                return;
+            }
+            catch (Exception error) when (error is InvalidOperationException
+                or IOException
+                or ArgumentException
+                or DbException)
+            {
+                return;
+            }
         }
 
         if (string.Equals(info.PageId, ActiveInstancePage(), StringComparison.Ordinal))

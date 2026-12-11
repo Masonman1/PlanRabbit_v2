@@ -89,14 +89,29 @@ public partial class NewJob : Window
         _ready = false;
         try
         {
-            var result = MissingStore.Show(this, selected.Path);
-            LoadStores();
-            if (!result.Removed && !string.IsNullOrWhiteSpace(result.Path))
-                SelectAddedStore(result.Path);
-        }
-        catch (Exception error)
+        while (true)
         {
-            Refusal.Text = error.Message;
+            try
+            {
+                var result = MissingStore.Show(this, selected.Path);
+                LoadStores();
+                if (!result.Removed && !string.IsNullOrWhiteSpace(result.Path))
+                    SelectAddedStore(result.Path);
+                break;
+            }
+            catch (Exception error) when (ExternalFault.Is(error))
+            {
+                if (ExternalFault.Show(this, error.Message, ExternalFault.Escape.Cancel) == ExternalFault.Choice.Retry)
+                    continue;
+
+                break;
+            }
+            catch (Exception error)
+            {
+                Refusal.Text = error.Message;
+                break;
+            }
+        }
         }
         finally
         {
@@ -110,15 +125,27 @@ public partial class NewJob : Window
         if (!AppStore.FolderMissing(store.Path))
             return store;
 
-        try
+        while (true)
         {
-            if (new AppStore().IsDefaultStore(store.Path))
-                return store;
-        }
-        catch (Exception error)
-        {
-            Refusal.Text = error.Message;
-            return null;
+            try
+            {
+                if (new AppStore().IsDefaultStore(store.Path))
+                    return store;
+
+                break;
+            }
+            catch (Exception error) when (ExternalFault.Is(error))
+            {
+                if (ExternalFault.Show(this, error.Message, ExternalFault.Escape.Cancel) == ExternalFault.Choice.Retry)
+                    continue;
+
+                return null;
+            }
+            catch (Exception error)
+            {
+                Refusal.Text = error.Message;
+                return null;
+            }
         }
 
         _warning = true;
@@ -126,28 +153,41 @@ public partial class NewJob : Window
         _ready = false;
         try
         {
-            var result = MissingStore.Show(this, store.Path);
-            LoadStores();
-            if (result.Removed || string.IsNullOrWhiteSpace(result.Path) || AppStore.FolderMissing(result.Path))
+        while (true)
+        {
+            try
             {
-                if (!result.Removed && !string.IsNullOrWhiteSpace(result.Path))
-                    SelectAddedStore(result.Path);
+                var result = MissingStore.Show(this, store.Path);
+                LoadStores();
+                if (result.Removed || string.IsNullOrWhiteSpace(result.Path) || AppStore.FolderMissing(result.Path))
+                {
+                    if (!result.Removed && !string.IsNullOrWhiteSpace(result.Path))
+                        SelectAddedStore(result.Path);
+                    return null;
+                }
+
+                SelectAddedStore(result.Path);
+                if (StoreBox.SelectedItem is not Store chosen || !SamePath(chosen.Path, result.Path))
+                    return null;
+
+                if (AppStore.FolderMissing(chosen.Path))
+                    return null;
+
+                return chosen;
+            }
+            catch (Exception error) when (ExternalFault.Is(error))
+            {
+                if (ExternalFault.Show(this, error.Message, ExternalFault.Escape.Cancel) == ExternalFault.Choice.Retry)
+                    continue;
+
                 return null;
             }
-
-            SelectAddedStore(result.Path);
-            if (StoreBox.SelectedItem is not Store chosen || !SamePath(chosen.Path, result.Path))
+            catch (Exception error)
+            {
+                Refusal.Text = error.Message;
                 return null;
-
-            if (AppStore.FolderMissing(chosen.Path))
-                return null;
-
-            return chosen;
+            }
         }
-        catch (Exception error)
-        {
-            Refusal.Text = error.Message;
-            return null;
         }
         finally
         {
@@ -258,25 +298,40 @@ public partial class NewJob : Window
         }
 
         string? created = null;
-        try
+        while (true)
         {
-            var folder = JobFolder.Create(store.Path, number, name);
-            created = folder;
-            new JobStore().CopyOnce(folder);
-            if (blank)
-                Ingest.BlankPage(folder, blankName, blankWidth, blankHeight, blankScale);
+            try
+            {
+                var folder = JobFolder.Create(store.Path, number, name);
+                created = folder;
+                new JobStore().CopyOnce(folder);
+                if (blank)
+                    Ingest.BlankPage(folder, blankName, blankWidth, blankHeight, blankScale);
 
-            Folder = folder;
-            StorePath = store.Path;
-            Pdfs = _pdfs.ToList();
-            DialogResult = true;
-        }
-        catch (Exception)
-        {
-            if (created is not null)
-                MainWindow.FailNewJob(created);
+                Folder = folder;
+                StorePath = store.Path;
+                Pdfs = _pdfs.ToList();
+                DialogResult = true;
+                return;
+            }
+            catch (Exception error) when (ExternalFault.Is(error))
+            {
+                if (created is not null)
+                    MainWindow.FailNewJob(created);
 
-            throw;
+                created = null;
+                if (ExternalFault.Show(this, error.Message, ExternalFault.Escape.Cancel) == ExternalFault.Choice.Retry)
+                    continue;
+
+                return;
+            }
+            catch (Exception)
+            {
+                if (created is not null)
+                    MainWindow.FailNewJob(created);
+
+                throw;
+            }
         }
     }
 

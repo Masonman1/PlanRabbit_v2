@@ -52,13 +52,23 @@ public partial class SheetView
         if (store is null)
             return null;
 
-        try
+        while (true)
         {
-            return store.LoadJob();
-        }
-        catch (Exception error) when (error is IOException or System.Data.Common.DbException)
-        {
-            return null;
+            try
+            {
+                return store.LoadJob();
+            }
+            catch (Exception error) when ((error is IOException or System.Data.Common.DbException) && ExternalFault.Is(error))
+            {
+                if (ExternalFault.Show(HostWindow(), error.Message, ExternalFault.Escape.Cancel) == ExternalFault.Choice.Retry)
+                    continue;
+
+                return null;
+            }
+            catch (Exception error) when (error is IOException or System.Data.Common.DbException)
+            {
+                return null;
+            }
         }
     }
 

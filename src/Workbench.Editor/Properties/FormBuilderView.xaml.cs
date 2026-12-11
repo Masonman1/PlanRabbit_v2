@@ -96,19 +96,31 @@ public partial class FormBuilderView : UserControl
             if (row is null)
                 continue;
 
-            try
+            while (true)
             {
-                var stored = store.Read(call.Target, call.Key);
-                if (stored is null)
-                    continue;
+                try
+                {
+                    var stored = store.Read(call.Target, call.Key);
+                    if (stored is null)
+                        break;
 
-                if (!row.LayoutDiffers(stored))
-                    ApplyLayout(row, stored);
+                    if (!row.LayoutDiffers(stored))
+                        ApplyLayout(row, stored);
 
-                _fields.Add(new Field(call.Key, call.Target, stored, row));
-            }
-            catch (Exception error) when (PropertyFault.Is(error))
-            {
+                    _fields.Add(new Field(call.Key, call.Target, stored, row));
+                    break;
+                }
+                catch (Exception error) when (PropertyFault.Is(error) && ExternalFault.Is(error))
+                {
+                    if (ExternalFault.Show(Window.GetWindow(this), error.Message, ExternalFault.Escape.Cancel) == ExternalFault.Choice.Retry)
+                        continue;
+
+                    break;
+                }
+                catch (Exception error) when (PropertyFault.Is(error))
+                {
+                    break;
+                }
             }
         }
     }

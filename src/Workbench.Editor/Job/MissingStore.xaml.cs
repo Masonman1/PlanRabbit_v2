@@ -37,13 +37,24 @@ public partial class MissingStore : Window
     public static MissingStoreResult Show(Window? owner, string? path)
     {
         List<Store> missing;
-        try
+        while (true)
         {
-            missing = Collect(path);
-        }
-        catch (Exception)
-        {
-            return Passed(path);
+            try
+            {
+                missing = Collect(path);
+                break;
+            }
+            catch (Exception error) when (ExternalFault.Is(error))
+            {
+                if (ExternalFault.Show(owner, error.Message, ExternalFault.Escape.Cancel) == ExternalFault.Choice.Retry)
+                    continue;
+
+                return Passed(path);
+            }
+            catch (Exception)
+            {
+                return Passed(path);
+            }
         }
 
         if (missing.Count == 0)
@@ -90,19 +101,31 @@ public partial class MissingStore : Window
 
     private void RecycleClick(object sender, RoutedEventArgs e)
     {
-        try
+        while (true)
         {
-            Process.Start(new ProcessStartInfo
+            try
             {
-                FileName = "explorer.exe",
-                Arguments = "shell:RecycleBinFolder",
-                UseShellExecute = true
-            });
-            Refusal.Text = "";
-        }
-        catch (Exception error)
-        {
-            Refusal.Text = error.Message;
+                Process.Start(new ProcessStartInfo
+                {
+                    FileName = "explorer.exe",
+                    Arguments = "shell:RecycleBinFolder",
+                    UseShellExecute = true
+                });
+                Refusal.Text = "";
+                break;
+            }
+            catch (Exception error) when (ExternalFault.Is(error))
+            {
+                if (ExternalFault.Show(this, error.Message, ExternalFault.Escape.Cancel) == ExternalFault.Choice.Retry)
+                    continue;
+
+                break;
+            }
+            catch (Exception error)
+            {
+                Refusal.Text = error.Message;
+                break;
+            }
         }
     }
 
@@ -111,28 +134,39 @@ public partial class MissingStore : Window
         if (StoreList.SelectedItem is not Store selected || string.IsNullOrWhiteSpace(selected.Path))
             return;
 
-        _acting = true;
-        try
+        while (true)
         {
-            var message = new AppStore().RecreateDefault();
-            if (message is not null)
+            _acting = true;
+            try
             {
-                Refusal.Text = message;
+                var message = new AppStore().RecreateDefault();
+                if (message is not null)
+                {
+                    Refusal.Text = message;
+                    return;
+                }
+
+                _removed = false;
+                _resultPath = Stored(selected.Path);
+                Refusal.Text = "";
+                break;
+            }
+            catch (Exception error) when (ExternalFault.Is(error))
+            {
+                if (ExternalFault.Show(this, error.Message, ExternalFault.Escape.Cancel) == ExternalFault.Choice.Retry)
+                    continue;
+
                 return;
             }
-
-            _removed = false;
-            _resultPath = Stored(selected.Path);
-            Refusal.Text = "";
-        }
-        catch (Exception error)
-        {
-            Refusal.Text = error.Message;
-            return;
-        }
-        finally
-        {
-            _acting = false;
+            catch (Exception error)
+            {
+                Refusal.Text = error.Message;
+                return;
+            }
+            finally
+            {
+                _acting = false;
+            }
         }
 
         Reload(closeWhenEmpty: true);
@@ -144,31 +178,42 @@ public partial class MissingStore : Window
             return;
 
         var dialog = new OpenFolderDialog();
-        _acting = true;
-        try
+        while (true)
         {
-            if (dialog.ShowDialog(this) != true || string.IsNullOrWhiteSpace(dialog.FolderName))
-                return;
-
-            var message = new AppStore().Relocate(selected.Path, dialog.FolderName);
-            if (message is not null)
+            _acting = true;
+            try
             {
-                Refusal.Text = message;
+                if (dialog.ShowDialog(this) != true || string.IsNullOrWhiteSpace(dialog.FolderName))
+                    return;
+
+                var message = new AppStore().Relocate(selected.Path, dialog.FolderName);
+                if (message is not null)
+                {
+                    Refusal.Text = message;
+                    return;
+                }
+
+                _removed = false;
+                _resultPath = Stored(dialog.FolderName);
+                Refusal.Text = "";
+                break;
+            }
+            catch (Exception error) when (ExternalFault.Is(error))
+            {
+                if (ExternalFault.Show(this, error.Message, ExternalFault.Escape.Cancel) == ExternalFault.Choice.Retry)
+                    continue;
+
                 return;
             }
-
-            _removed = false;
-            _resultPath = Stored(dialog.FolderName);
-            Refusal.Text = "";
-        }
-        catch (Exception error)
-        {
-            Refusal.Text = error.Message;
-            return;
-        }
-        finally
-        {
-            _acting = false;
+            catch (Exception error)
+            {
+                Refusal.Text = error.Message;
+                return;
+            }
+            finally
+            {
+                _acting = false;
+            }
         }
 
         Reload(closeWhenEmpty: true);
@@ -179,28 +224,39 @@ public partial class MissingStore : Window
         if (StoreList.SelectedItem is not Store selected || string.IsNullOrWhiteSpace(selected.Path))
             return;
 
-        _acting = true;
-        try
+        while (true)
         {
-            var message = new AppStore().Remove(selected.Path);
-            if (message is not null)
+            _acting = true;
+            try
             {
-                Refusal.Text = message;
+                var message = new AppStore().Remove(selected.Path);
+                if (message is not null)
+                {
+                    Refusal.Text = message;
+                    return;
+                }
+
+                _removed = true;
+                _resultPath = "";
+                Refusal.Text = "";
+                break;
+            }
+            catch (Exception error) when (ExternalFault.Is(error))
+            {
+                if (ExternalFault.Show(this, error.Message, ExternalFault.Escape.Cancel) == ExternalFault.Choice.Retry)
+                    continue;
+
                 return;
             }
-
-            _removed = true;
-            _resultPath = "";
-            Refusal.Text = "";
-        }
-        catch (Exception error)
-        {
-            Refusal.Text = error.Message;
-            return;
-        }
-        finally
-        {
-            _acting = false;
+            catch (Exception error)
+            {
+                Refusal.Text = error.Message;
+                return;
+            }
+            finally
+            {
+                _acting = false;
+            }
         }
 
         Reload(closeWhenEmpty: true);
@@ -218,14 +274,25 @@ public partial class MissingStore : Window
             return;
 
         IReadOnlyList<Store> rows;
-        try
+        while (true)
         {
-            rows = Collect(_onlyPath);
-        }
-        catch (Exception error)
-        {
-            Refusal.Text = error.Message;
-            return;
+            try
+            {
+                rows = Collect(_onlyPath);
+                break;
+            }
+            catch (Exception error) when (ExternalFault.Is(error))
+            {
+                if (ExternalFault.Show(this, error.Message, ExternalFault.Escape.Cancel) == ExternalFault.Choice.Retry)
+                    continue;
+
+                return;
+            }
+            catch (Exception error)
+            {
+                Refusal.Text = error.Message;
+                return;
+            }
         }
 
         if (rows.Count == 0)
@@ -262,13 +329,25 @@ public partial class MissingStore : Window
         var isDefault = false;
         if (selected is not null && !string.IsNullOrWhiteSpace(selected.Path))
         {
-            try
+            while (true)
             {
-                isDefault = new AppStore().IsDefaultStore(selected.Path);
-            }
-            catch (Exception error)
-            {
-                Refusal.Text = error.Message;
+                try
+                {
+                    isDefault = new AppStore().IsDefaultStore(selected.Path);
+                    break;
+                }
+                catch (Exception error) when (ExternalFault.Is(error))
+                {
+                    if (ExternalFault.Show(this, error.Message, ExternalFault.Escape.Cancel) == ExternalFault.Choice.Retry)
+                        continue;
+
+                    break;
+                }
+                catch (Exception error)
+                {
+                    Refusal.Text = error.Message;
+                    break;
+                }
             }
         }
 
@@ -307,13 +386,26 @@ public partial class MissingStore : Window
 
         _removed = false;
         _resultPath = path;
-        try
+        while (true)
         {
-            _jobWrite = path.Length > 0 && (!AppStore.FolderMissing(path) || new AppStore().IsDefaultStore(path));
-        }
-        catch (Exception)
-        {
-            _jobWrite = path.Length > 0 && !AppStore.FolderMissing(path);
+            try
+            {
+                _jobWrite = path.Length > 0 && (!AppStore.FolderMissing(path) || new AppStore().IsDefaultStore(path));
+                break;
+            }
+            catch (Exception error) when (ExternalFault.Is(error))
+            {
+                if (ExternalFault.Show(this, error.Message, ExternalFault.Escape.Cancel) == ExternalFault.Choice.Retry)
+                    continue;
+
+                _jobWrite = path.Length > 0 && !AppStore.FolderMissing(path);
+                break;
+            }
+            catch (Exception)
+            {
+                _jobWrite = path.Length > 0 && !AppStore.FolderMissing(path);
+                break;
+            }
         }
     }
 
@@ -357,13 +449,26 @@ public partial class MissingStore : Window
         var write = true;
         if (value.Length > 0)
         {
-            try
+            while (true)
             {
-                write = !AppStore.FolderMissing(value) || new AppStore().IsDefaultStore(value);
-            }
-            catch (Exception)
-            {
-                write = !AppStore.FolderMissing(value);
+                try
+                {
+                    write = !AppStore.FolderMissing(value) || new AppStore().IsDefaultStore(value);
+                    break;
+                }
+                catch (Exception error) when (ExternalFault.Is(error))
+                {
+                    if (ExternalFault.Show(null, error.Message, ExternalFault.Escape.Cancel) == ExternalFault.Choice.Retry)
+                        continue;
+
+                    write = !AppStore.FolderMissing(value);
+                    break;
+                }
+                catch (Exception)
+                {
+                    write = !AppStore.FolderMissing(value);
+                    break;
+                }
             }
         }
 

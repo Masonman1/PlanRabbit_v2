@@ -20,22 +20,34 @@ public partial class SheetView
         ApplyStoredScale(pageId);
         var rate = FeetPerPaperInch(pageId);
         double? scale = rate == 0 ? null : rate;
-        try
+        while (true)
         {
-            var wrote = false;
-            foreach (var section in paste.Place(pointer, pageId))
+            try
             {
-                store.WriteSection(instance, section, scale);
-                wrote = true;
-            }
+                var wrote = false;
+                foreach (var section in paste.Place(pointer, pageId))
+                {
+                    store.WriteSection(instance, section, scale);
+                    wrote = true;
+                }
 
-            LoadStoredPage(pageId);
-            return wrote;
-        }
-        catch (Exception error) when (error is IOException or DbException)
-        {
-            LoadStoredPage(pageId);
-            return false;
+                LoadStoredPage(pageId);
+                return wrote;
+            }
+            catch (Exception error) when ((error is IOException or DbException) && ExternalFault.Is(error))
+            {
+                var choice = ExternalFault.Show(HostWindow(), error.Message, ExternalFault.Escape.Cancel);
+                LoadStoredPage(pageId);
+                if (choice == ExternalFault.Choice.Retry)
+                    continue;
+
+                return false;
+            }
+            catch (Exception error) when (error is IOException or DbException)
+            {
+                LoadStoredPage(pageId);
+                return false;
+            }
         }
     }
 }

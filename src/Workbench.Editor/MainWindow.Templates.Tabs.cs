@@ -92,12 +92,24 @@ public partial class MainWindow
 
         _showDefaultsReady = true;
         var on = false;
-        try
+        while (true)
         {
-            on = new AppPreference().ReadShowDefaultsTab();
-        }
-        catch (Exception error) when (PropertyFault.Is(error))
-        {
+            try
+            {
+                on = new AppPreference().ReadShowDefaultsTab();
+                break;
+            }
+            catch (Exception error) when (PropertyFault.Is(error) && ExternalFault.Is(error))
+            {
+                if (ExternalFault.Show(this, error.Message, ExternalFault.Escape.Cancel) == ExternalFault.Choice.Retry)
+                    continue;
+
+                break;
+            }
+            catch (Exception error) when (PropertyFault.Is(error))
+            {
+                break;
+            }
         }
 
         if (ShowDefaultsTabItem.IsChecked != on)
@@ -305,12 +317,24 @@ public partial class MainWindow
             order++;
         }
 
-        try
+        while (true)
         {
-            new AppCatalog().SaveCustomTemplateTabs(tabs);
-        }
-        catch (Exception error) when (PropertyFault.Is(error))
-        {
+            try
+            {
+                new AppCatalog().SaveCustomTemplateTabs(tabs);
+                return;
+            }
+            catch (Exception error) when (PropertyFault.Is(error) && ExternalFault.Is(error))
+            {
+                if (ExternalFault.Show(this, error.Message, ExternalFault.Escape.Cancel) == ExternalFault.Choice.Retry)
+                    continue;
+
+                return;
+            }
+            catch (Exception error) when (PropertyFault.Is(error))
+            {
+                return;
+            }
         }
     }
 

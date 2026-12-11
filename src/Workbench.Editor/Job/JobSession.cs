@@ -31,19 +31,34 @@ public sealed class JobSession
             return "Open Job needs its owner window.";
 
         string path;
-        try
+        while (true)
         {
-            path = new AppPreference().Read(AppPreference.LastJobKey)?.Value ?? "";
-        }
-        catch (Exception error)
-        {
-            return error.Message;
+            try
+            {
+                path = new AppPreference().Read(AppPreference.LastJobKey)?.Value ?? "";
+                break;
+            }
+            catch (Exception error) when (ExternalFault.Is(error))
+            {
+                if (ExternalFault.Show(window, error.Message, ExternalFault.Escape.Cancel) == ExternalFault.Choice.Retry)
+                    continue;
+
+                return null;
+            }
+            catch (Exception error)
+            {
+                return error.Message;
+            }
         }
 
         if (string.IsNullOrWhiteSpace(path) || !JobStore.IsComplete(path))
             return null;
 
-        return Open(window, path);
+        var opened = Open(window, path);
+        if (ExternalFault.WasShown(opened))
+            return null;
+
+        return opened;
     }
 
     public string? CreateAndOpen(MainWindow window, string folder)
@@ -89,35 +104,64 @@ public sealed class JobSession
         }
 
         var store = new JobStore();
-        var switched = false;
-        try
+        while (true)
         {
-            store.Open(_handle, full);
-            switched = true;
-            var same = priorPhase == State.Open && JobStore.PathsEqual(full, priorFolder);
-            _folder = full;
-            if (!same)
-                SheetView.ClearOverlayCaches();
-
-            SheetView.PopulateOverlayCaches(full);
-            Show(window, store, full);
-            _phase = State.Open;
-            return null;
-        }
-        catch (Exception error)
-        {
-            if (!switched)
+            var switched = false;
+            _phase = State.Opening;
+            try
             {
-                _phase = priorPhase;
-                return error.Message;
-            }
+                store.Open(_handle, full);
+                switched = true;
+                var same = priorPhase == State.Open && JobStore.PathsEqual(full, priorFolder);
+                _folder = full;
+                if (!same)
+                    SheetView.ClearOverlayCaches();
 
-            return Restore(window, store, priorPhase, priorFolder, error.Message);
+                SheetView.PopulateOverlayCaches(full);
+                Show(window, store, full);
+                _phase = State.Open;
+                return null;
+            }
+            catch (Exception error) when (ExternalFault.Is(error))
+            {
+                var cause = error.Message ?? "";
+                var choice = ExternalFault.Show(window, cause, ExternalFault.Escape.Cancel);
+                if (!switched)
+                {
+                    _phase = priorPhase;
+                    if (choice == ExternalFault.Choice.Retry)
+                        continue;
+
+                    return ExternalFault.Shown;
+                }
+
+                var recovered = Restore(window, store, priorPhase, priorFolder, cause);
+                if (!string.Equals(recovered, cause, StringComparison.Ordinal))
+                    ExternalFault.Show(window, cause, ExternalFault.Escape.Cancel, false);
+
+                if (choice == ExternalFault.Choice.Retry && string.Equals(recovered, cause, StringComparison.Ordinal))
+                    continue;
+
+                return ExternalFault.Shown;
+            }
+            catch (Exception error)
+            {
+                if (!switched)
+                {
+                    _phase = priorPhase;
+                    return error.Message;
+                }
+
+                return Restore(window, store, priorPhase, priorFolder, error.Message);
+            }
         }
     }
 
     public string? Close(MainWindow window)
     {
+        if (ExternalFault.Leaving)
+            return null;
+
         if (window is null)
             return "Open Job needs its owner window.";
 
@@ -127,22 +171,34 @@ public sealed class JobSession
         if (_phase == State.Closing)
             return "A job is already changing.";
 
-        _phase = State.Closing;
-        try
+        while (true)
         {
-            window.ClearSheetHolds();
-            new JobStore().Release(_handle);
-            _folder = "";
-            LastPage.ClearShown(window);
-            SheetView.ClearOverlayCaches();
-            _phase = State.Closed;
-            return null;
-        }
-        catch (Exception error)
-        {
-            _folder = "";
-            _phase = State.Closed;
-            return error.Message;
+            _phase = State.Closing;
+            try
+            {
+                window.ClearSheetHolds();
+                new JobStore().Release(_handle);
+                _folder = "";
+                LastPage.ClearShown(window);
+                SheetView.ClearOverlayCaches();
+                _phase = State.Closed;
+                return null;
+            }
+            catch (Exception error) when (ExternalFault.Is(error))
+            {
+                if (ExternalFault.Show(window, error.Message, ExternalFault.Escape.Exit) == ExternalFault.Choice.Retry)
+                    continue;
+
+                _folder = "";
+                _phase = State.Closed;
+                return null;
+            }
+            catch (Exception error)
+            {
+                _folder = "";
+                _phase = State.Closed;
+                return error.Message;
+            }
         }
     }
 
@@ -171,41 +227,68 @@ public sealed class JobSession
         var priorPhase = _phase;
         var priorFolder = _folder;
         var deletingOpen = priorPhase == State.Open && JobStore.PathsEqual(source, priorFolder);
-        if (deletingOpen)
-            _phase = State.Closing;
-
-        string? refused;
-        try
+        while (true)
         {
             if (deletingOpen)
-                CloseConnection(window);
+                _phase = State.Closing;
 
-            refused = new JobStore().SoftDelete(priorFolder, source);
-        }
-        catch (Exception error) when (error is IOException
-            or UnauthorizedAccessException
-            or SqliteException
-            or InvalidOperationException)
-        {
+            string? refused;
+            try
+            {
+                if (deletingOpen)
+                    CloseConnection(window);
+
+                refused = new JobStore().SoftDelete(priorFolder, source);
+            }
+            catch (Exception error) when ((error is IOException
+                or UnauthorizedAccessException
+                or SqliteException
+                or InvalidOperationException) && ExternalFault.Is(error))
+            {
+                var cause = error.Message ?? "";
+                var choice = ExternalFault.Show(window, cause, ExternalFault.Escape.Cancel);
+                if (!deletingOpen)
+                {
+                    if (choice == ExternalFault.Choice.Retry)
+                        continue;
+
+                    return ExternalFault.Shown;
+                }
+
+                var recovered = Restore(window, new JobStore(), priorPhase, priorFolder, cause);
+                if (!string.Equals(recovered, cause, StringComparison.Ordinal))
+                    ExternalFault.Show(window, cause, ExternalFault.Escape.Cancel, false);
+
+                if (choice == ExternalFault.Choice.Retry && string.Equals(recovered, cause, StringComparison.Ordinal))
+                    continue;
+
+                return ExternalFault.Shown;
+            }
+            catch (Exception error) when (error is IOException
+                or UnauthorizedAccessException
+                or SqliteException
+                or InvalidOperationException)
+            {
+                if (!deletingOpen)
+                    return error.Message;
+
+                return Restore(window, new JobStore(), priorPhase, priorFolder, error.Message);
+            }
+
+            if (refused is not null)
+            {
+                if (!deletingOpen)
+                    return refused;
+
+                return Restore(window, new JobStore(), priorPhase, priorFolder, refused);
+            }
+
             if (!deletingOpen)
-                return error.Message;
+                return null;
 
-            return Restore(window, new JobStore(), priorPhase, priorFolder, error.Message);
-        }
-
-        if (refused is not null)
-        {
-            if (!deletingOpen)
-                return refused;
-
-            return Restore(window, new JobStore(), priorPhase, priorFolder, refused);
-        }
-
-        if (!deletingOpen)
+            LeaveClosed(window);
             return null;
-
-        LeaveClosed(window);
-        return null;
+        }
     }
 
     public string? Restore(MainWindow window, string jobFolder)
@@ -241,13 +324,24 @@ public sealed class JobSession
             return "Cloud-sync path is refused.";
 
         IReadOnlyList<Store> stores;
-        try
+        while (true)
         {
-            stores = new AppStore().List();
-        }
-        catch (Exception error) when (error is IOException or UnauthorizedAccessException or SqliteException)
-        {
-            return error.Message;
+            try
+            {
+                stores = new AppStore().List();
+                break;
+            }
+            catch (Exception error) when ((error is IOException or UnauthorizedAccessException or SqliteException) && ExternalFault.Is(error))
+            {
+                if (ExternalFault.Show(window, error.Message, ExternalFault.Escape.Cancel) == ExternalFault.Choice.Retry)
+                    continue;
+
+                return ExternalFault.Shown;
+            }
+            catch (Exception error) when (error is IOException or UnauthorizedAccessException or SqliteException)
+            {
+                return error.Message;
+            }
         }
 
         var listed = false;
@@ -266,41 +360,68 @@ public sealed class JobSession
         var priorPhase = _phase;
         var priorFolder = _folder;
         var restoringOpen = priorPhase == State.Open && JobStore.PathsEqual(source, priorFolder);
-        if (restoringOpen)
-            _phase = State.Closing;
-
-        string? refused;
-        try
+        while (true)
         {
             if (restoringOpen)
-                CloseConnection(window);
+                _phase = State.Closing;
 
-            refused = new JobStore().Restore(priorFolder, null, source);
-        }
-        catch (Exception error) when (error is IOException
-            or UnauthorizedAccessException
-            or SqliteException
-            or InvalidOperationException)
-        {
+            string? refused;
+            try
+            {
+                if (restoringOpen)
+                    CloseConnection(window);
+
+                refused = new JobStore().Restore(priorFolder, null, source);
+            }
+            catch (Exception error) when ((error is IOException
+                or UnauthorizedAccessException
+                or SqliteException
+                or InvalidOperationException) && ExternalFault.Is(error))
+            {
+                var cause = error.Message ?? "";
+                var choice = ExternalFault.Show(window, cause, ExternalFault.Escape.Cancel);
+                if (!restoringOpen)
+                {
+                    if (choice == ExternalFault.Choice.Retry)
+                        continue;
+
+                    return ExternalFault.Shown;
+                }
+
+                var recovered = Restore(window, new JobStore(), priorPhase, priorFolder, cause);
+                if (!string.Equals(recovered, cause, StringComparison.Ordinal))
+                    ExternalFault.Show(window, cause, ExternalFault.Escape.Cancel, false);
+
+                if (choice == ExternalFault.Choice.Retry && string.Equals(recovered, cause, StringComparison.Ordinal))
+                    continue;
+
+                return ExternalFault.Shown;
+            }
+            catch (Exception error) when (error is IOException
+                or UnauthorizedAccessException
+                or SqliteException
+                or InvalidOperationException)
+            {
+                if (!restoringOpen)
+                    return error.Message;
+
+                return Restore(window, new JobStore(), priorPhase, priorFolder, error.Message);
+            }
+
+            if (refused is not null)
+            {
+                if (!restoringOpen)
+                    return refused;
+
+                return Restore(window, new JobStore(), priorPhase, priorFolder, refused);
+            }
+
             if (!restoringOpen)
-                return error.Message;
+                return null;
 
-            return Restore(window, new JobStore(), priorPhase, priorFolder, error.Message);
-        }
-
-        if (refused is not null)
-        {
-            if (!restoringOpen)
-                return refused;
-
-            return Restore(window, new JobStore(), priorPhase, priorFolder, refused);
-        }
-
-        if (!restoringOpen)
+            LeaveClosed(window);
             return null;
-
-        LeaveClosed(window);
-        return null;
+        }
     }
 
     public string? Move(MainWindow window, string jobFolder, string destinationStore)
@@ -330,13 +451,24 @@ public sealed class JobSession
             return "Cloud-sync path is refused.";
 
         IReadOnlyList<Store> stores;
-        try
+        while (true)
         {
-            stores = new AppStore().List();
-        }
-        catch (Exception error) when (error is IOException or UnauthorizedAccessException or SqliteException)
-        {
-            return error.Message;
+            try
+            {
+                stores = new AppStore().List();
+                break;
+            }
+            catch (Exception error) when ((error is IOException or UnauthorizedAccessException or SqliteException) && ExternalFault.Is(error))
+            {
+                if (ExternalFault.Show(window, error.Message, ExternalFault.Escape.Cancel) == ExternalFault.Choice.Retry)
+                    continue;
+
+                return ExternalFault.Shown;
+            }
+            catch (Exception error) when (error is IOException or UnauthorizedAccessException or SqliteException)
+            {
+                return error.Message;
+            }
         }
 
         var listed = false;
@@ -359,43 +491,70 @@ public sealed class JobSession
         var priorPhase = _phase;
         var priorFolder = _folder;
         var movingOpen = priorPhase == State.Open && JobStore.PathsEqual(source, priorFolder);
-        if (movingOpen)
-            _phase = State.Closing;
-
-        string? refused;
-        string target;
-        try
+        while (true)
         {
             if (movingOpen)
-                CloseConnection(window);
+                _phase = State.Closing;
 
-            refused = new JobStore().MoveTo(priorFolder, source, destination, out target);
-        }
-        catch (Exception error) when (error is IOException
-            or UnauthorizedAccessException
-            or SqliteException
-            or InvalidOperationException)
-        {
+            string? refused;
+            string target;
+            try
+            {
+                if (movingOpen)
+                    CloseConnection(window);
+
+                refused = new JobStore().MoveTo(priorFolder, source, destination, out target);
+            }
+            catch (Exception error) when ((error is IOException
+                or UnauthorizedAccessException
+                or SqliteException
+                or InvalidOperationException) && ExternalFault.Is(error))
+            {
+                var cause = error.Message ?? "";
+                var choice = ExternalFault.Show(window, cause, ExternalFault.Escape.Cancel);
+                if (!movingOpen)
+                {
+                    if (choice == ExternalFault.Choice.Retry)
+                        continue;
+
+                    return ExternalFault.Shown;
+                }
+
+                var recovered = Restore(window, new JobStore(), priorPhase, priorFolder, cause);
+                if (!string.Equals(recovered, cause, StringComparison.Ordinal))
+                    ExternalFault.Show(window, cause, ExternalFault.Escape.Cancel, false);
+
+                if (choice == ExternalFault.Choice.Retry && string.Equals(recovered, cause, StringComparison.Ordinal))
+                    continue;
+
+                return ExternalFault.Shown;
+            }
+            catch (Exception error) when (error is IOException
+                or UnauthorizedAccessException
+                or SqliteException
+                or InvalidOperationException)
+            {
+                if (!movingOpen)
+                    return error.Message;
+
+                return Restore(window, new JobStore(), priorPhase, priorFolder, error.Message);
+            }
+
+            if (refused is not null)
+            {
+                if (!movingOpen)
+                    return refused;
+
+                return Restore(window, new JobStore(), priorPhase, priorFolder, refused);
+            }
+
             if (!movingOpen)
-                return error.Message;
+                return null;
 
-            return Restore(window, new JobStore(), priorPhase, priorFolder, error.Message);
+            _phase = State.Closed;
+            _folder = "";
+            return Open(window, target);
         }
-
-        if (refused is not null)
-        {
-            if (!movingOpen)
-                return refused;
-
-            return Restore(window, new JobStore(), priorPhase, priorFolder, refused);
-        }
-
-        if (!movingOpen)
-            return null;
-
-        _phase = State.Closed;
-        _folder = "";
-        return Open(window, target);
     }
 
     public string? SaveProperties(MainWindow window, long number, string name, string description)
@@ -417,29 +576,48 @@ public sealed class JobSession
 
         var priorPhase = _phase;
         var priorFolder = _folder;
-        _phase = State.Closing;
-        string? refused;
-        string folder;
-        try
+        while (true)
         {
-            CloseConnection(window);
-            using var held = JobSqlite.Open(priorFolder, SqliteOpenMode.ReadWrite);
-            refused = new JobStore().SaveProperties(priorFolder, held, number, name, description, out folder);
-        }
-        catch (Exception error) when (error is IOException
-            or UnauthorizedAccessException
-            or SqliteException
-            or InvalidOperationException)
-        {
-            return Restore(window, new JobStore(), priorPhase, priorFolder, error.Message);
-        }
+            _phase = State.Closing;
+            string? refused;
+            string folder;
+            try
+            {
+                CloseConnection(window);
+                using var held = JobSqlite.Open(priorFolder, SqliteOpenMode.ReadWrite);
+                refused = new JobStore().SaveProperties(priorFolder, held, number, name, description, out folder);
+            }
+            catch (Exception error) when ((error is IOException
+                or UnauthorizedAccessException
+                or SqliteException
+                or InvalidOperationException) && ExternalFault.Is(error))
+            {
+                var cause = error.Message ?? "";
+                var choice = ExternalFault.Show(window, cause, ExternalFault.Escape.Cancel);
+                var recovered = Restore(window, new JobStore(), priorPhase, priorFolder, cause);
+                if (!string.Equals(recovered, cause, StringComparison.Ordinal))
+                    ExternalFault.Show(window, cause, ExternalFault.Escape.Cancel, false);
 
-        if (refused is not null)
-            return Restore(window, new JobStore(), priorPhase, priorFolder, refused);
+                if (choice == ExternalFault.Choice.Retry && string.Equals(recovered, cause, StringComparison.Ordinal))
+                    continue;
 
-        _phase = State.Closed;
-        _folder = "";
-        return Open(window, folder);
+                return ExternalFault.Shown;
+            }
+            catch (Exception error) when (error is IOException
+                or UnauthorizedAccessException
+                or SqliteException
+                or InvalidOperationException)
+            {
+                return Restore(window, new JobStore(), priorPhase, priorFolder, error.Message);
+            }
+
+            if (refused is not null)
+                return Restore(window, new JobStore(), priorPhase, priorFolder, refused);
+
+            _phase = State.Closed;
+            _folder = "";
+            return Open(window, folder);
+        }
     }
 
     public void ShowPage(MainWindow window)
@@ -461,32 +639,42 @@ public sealed class JobSession
             return null;
         }
 
-        try
+        while (true)
         {
-            JobRecord header;
-            var remains = false;
-            using (var held = JobSqlite.Open(_folder, SqliteOpenMode.ReadOnly))
+            try
             {
-                header = new JobStore().ReadHeader(_folder, held);
-                remains = PageRemains(keptPageId, held);
-            }
+                JobRecord header;
+                var remains = false;
+                using (var held = JobSqlite.Open(_folder, SqliteOpenMode.ReadOnly))
+                {
+                    header = new JobStore().ReadHeader(_folder, held);
+                    remains = PageRemains(keptPageId, held);
+                }
 
-            if (remains)
-            {
-                window.Title = LastPage.Title(header.Number, header.Name);
-                window.LoadPagePane(keptPageId);
+                if (remains)
+                {
+                    window.Title = LastPage.Title(header.Number, header.Name);
+                    window.LoadPagePane(keptPageId);
+                    return null;
+                }
+
+                var pageId = Show(window, new JobStore(), _folder);
+                if (string.IsNullOrEmpty(pageId))
+                    window.ClearShownPage();
+
                 return null;
             }
+            catch (Exception error) when (ExternalFault.Is(error))
+            {
+                if (ExternalFault.Show(window, error.Message, ExternalFault.Escape.Cancel) == ExternalFault.Choice.Retry)
+                    continue;
 
-            var pageId = Show(window, new JobStore(), _folder);
-            if (string.IsNullOrEmpty(pageId))
-                window.ClearShownPage();
-
-            return null;
-        }
-        catch (Exception error)
-        {
-            return error.Message;
+                return ExternalFault.Shown;
+            }
+            catch (Exception error)
+            {
+                return error.Message;
+            }
         }
     }
 

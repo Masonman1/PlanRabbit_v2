@@ -109,14 +109,25 @@ public partial class MainWindow
             return;
 
         var stored = color.ToUpperInvariant();
-        try
+        while (true)
         {
-            SaveInstanceColor(instance.Id, stored);
-        }
-        catch (Exception error)
-        {
-            MessageBox.Show(this, error.Message, "Instance", MessageBoxButton.OK, MessageBoxImage.Warning);
-            return;
+            try
+            {
+                SaveInstanceColor(instance.Id, stored);
+                break;
+            }
+            catch (Exception error) when (ExternalFault.Is(error))
+            {
+                if (ExternalFault.Show(this, error.Message, ExternalFault.Escape.Cancel) == ExternalFault.Choice.Retry)
+                    continue;
+
+                return;
+            }
+            catch (Exception error)
+            {
+                MessageBox.Show(this, error.Message, "Instance", MessageBoxButton.OK, MessageBoxImage.Warning);
+                return;
+            }
         }
 
         PaintInstanceFaces();
@@ -139,16 +150,29 @@ public partial class MainWindow
         var previous = info.Visible;
         info.Visible = visible;
         string? missing;
-        try
+        while (true)
         {
-            missing = SaveInstancePage(instance.Id, info.PageId, visible);
-        }
-        catch (Exception error)
-        {
-            info.Visible = previous;
-            toggle.IsChecked = previous;
-            MessageBox.Show(this, error.Message, "Instance", MessageBoxButton.OK, MessageBoxImage.Warning);
-            return;
+            try
+            {
+                missing = SaveInstancePage(instance.Id, info.PageId, visible);
+                break;
+            }
+            catch (Exception error) when (ExternalFault.Is(error))
+            {
+                if (ExternalFault.Show(this, error.Message, ExternalFault.Escape.Cancel) == ExternalFault.Choice.Retry)
+                    continue;
+
+                info.Visible = previous;
+                toggle.IsChecked = previous;
+                return;
+            }
+            catch (Exception error)
+            {
+                info.Visible = previous;
+                toggle.IsChecked = previous;
+                MessageBox.Show(this, error.Message, "Instance", MessageBoxButton.OK, MessageBoxImage.Warning);
+                return;
+            }
         }
 
         if (missing is not null)
@@ -169,26 +193,39 @@ public partial class MainWindow
         if (folder.Length == 0)
             return null;
 
-        try
+        while (true)
         {
-            var path = System.IO.Path.Combine(folder, "project.sqlite");
-            var shown = new Dictionary<string, bool>(StringComparer.Ordinal);
-            foreach (var row in new GeometryStore(path).ReadPageVisible())
+            try
             {
-                if (row.InstanceId.Length == 0 || row.PageId.Length == 0)
+                var path = System.IO.Path.Combine(folder, "project.sqlite");
+                var shown = new Dictionary<string, bool>(StringComparer.Ordinal);
+                foreach (var row in new GeometryStore(path).ReadPageVisible())
+                {
+                    if (row.InstanceId.Length == 0 || row.PageId.Length == 0)
+                        continue;
+
+                    shown[row.InstanceId + "\n" + row.PageId] = row.Visible;
+                }
+
+                return shown;
+            }
+            catch (Exception error) when ((error is IOException
+                or ArgumentException
+                or InvalidOperationException
+                or DbException) && ExternalFault.Is(error))
+            {
+                if (ExternalFault.Show(this, error.Message, ExternalFault.Escape.Cancel) == ExternalFault.Choice.Retry)
                     continue;
 
-                shown[row.InstanceId + "\n" + row.PageId] = row.Visible;
+                return null;
             }
-
-            return shown;
-        }
-        catch (Exception error) when (error is IOException
-            or ArgumentException
-            or InvalidOperationException
-            or DbException)
-        {
-            return null;
+            catch (Exception error) when (error is IOException
+                or ArgumentException
+                or InvalidOperationException
+                or DbException)
+            {
+                return null;
+            }
         }
     }
 

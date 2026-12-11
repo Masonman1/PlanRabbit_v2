@@ -88,13 +88,24 @@ public partial class MainWindow
 
         if (!node.IsPending && node.Id.Length > 0)
         {
-            try
+            while (true)
             {
-                new PageGroup().DeleteFor(_openFolder, node.Id);
-            }
-            catch (Exception)
-            {
-                return;
+                try
+                {
+                    new PageGroup().DeleteFor(_openFolder, node.Id);
+                    break;
+                }
+                catch (Exception error) when (ExternalFault.Is(error))
+                {
+                    if (ExternalFault.Show(this, error.Message, ExternalFault.Escape.Cancel) == ExternalFault.Choice.Retry)
+                        continue;
+
+                    return;
+                }
+                catch (Exception)
+                {
+                    return;
+                }
             }
         }
 

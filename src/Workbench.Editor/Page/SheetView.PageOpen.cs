@@ -48,15 +48,25 @@ public partial class SheetView
         if (store is null)
             return false;
 
-        try
+        while (true)
         {
-            Sections = store.LoadPage(pageId);
-            GeometrySelectClear(false, false);
-            return true;
-        }
-        catch (Exception error) when (error is IOException or DbException)
-        {
-            return false;
+            try
+            {
+                Sections = store.LoadPage(pageId);
+                GeometrySelectClear(false, false);
+                return true;
+            }
+            catch (Exception error) when ((error is IOException or DbException) && ExternalFault.Is(error))
+            {
+                if (ExternalFault.Show(HostWindow(), error.Message, ExternalFault.Escape.Cancel) == ExternalFault.Choice.Retry)
+                    continue;
+
+                return false;
+            }
+            catch (Exception error) when (error is IOException or DbException)
+            {
+                return false;
+            }
         }
     }
 

@@ -15,14 +15,25 @@ public static class RenamePages
         if (owner is not MainWindow main || main.Session.Phase != JobSession.State.Open || sheet is null || IsOpen)
             return;
         IReadOnlyList<PageRenameRow> pages;
-        try
+        while (true)
         {
-            pages = new PageStore().ListFor(folder);
-        }
-        catch (Exception error)
-        {
-            MessageBox.Show(owner, error.Message, "Rename Pages", MessageBoxButton.OK, MessageBoxImage.Warning);
-            return;
+            try
+            {
+                pages = new PageStore().ListFor(folder);
+                break;
+            }
+            catch (Exception error) when (ExternalFault.Is(error))
+            {
+                if (ExternalFault.Show(owner, error.Message, ExternalFault.Escape.Cancel) == ExternalFault.Choice.Retry)
+                    continue;
+
+                return;
+            }
+            catch (Exception error)
+            {
+                MessageBox.Show(owner, error.Message, "Rename Pages", MessageBoxButton.OK, MessageBoxImage.Warning);
+                return;
+            }
         }
 
         if (pages.Count == 0)
@@ -162,14 +173,25 @@ public static class RenamePages
 
             PageRenameRow stored;
             string? missing;
-            try
+            while (true)
             {
-                missing = new PageStore().RenameFor(_folder, _pages[_index].Id, text, out stored);
-            }
-            catch (Exception error)
-            {
-                _refusal.Text = error.Message;
-                return false;
+                try
+                {
+                    missing = new PageStore().RenameFor(_folder, _pages[_index].Id, text, out stored);
+                    break;
+                }
+                catch (Exception error) when (ExternalFault.Is(error))
+                {
+                    if (ExternalFault.Show(Window.GetWindow(_title), error.Message, ExternalFault.Escape.Cancel) == ExternalFault.Choice.Retry)
+                        continue;
+
+                    return false;
+                }
+                catch (Exception error)
+                {
+                    _refusal.Text = error.Message;
+                    return false;
+                }
             }
 
             if (missing is not null)

@@ -22,13 +22,25 @@ public partial class MoveJob : Window
     {
         _openFolder = openFolder ?? "";
         InitializeComponent();
-        try
+        while (true)
         {
-            LoadStores();
-        }
-        catch (Exception error)
-        {
-            Refusal.Text = error.Message;
+            try
+            {
+                LoadStores();
+                break;
+            }
+            catch (Exception error) when (ExternalFault.Is(error))
+            {
+                if (ExternalFault.Show(this, error.Message, ExternalFault.Escape.Cancel) == ExternalFault.Choice.Retry)
+                    continue;
+
+                break;
+            }
+            catch (Exception error)
+            {
+                Refusal.Text = error.Message;
+                break;
+            }
         }
     }
 
@@ -79,28 +91,41 @@ public partial class MoveJob : Window
         if (DestinationBox.SelectedItem is Store chosen && !string.IsNullOrWhiteSpace(chosen.Path))
             destination = chosen.Path;
 
-        try
+        while (true)
         {
-            if (StoreRefusal(source.Path) is string sourceRefusal)
+            try
+            {
+                if (StoreRefusal(source.Path) is string sourceRefusal)
+                {
+                    ShowJobs(Array.Empty<JobRecord>());
+                    Refusal.Text = sourceRefusal;
+                    return;
+                }
+
+                if (destination.Length > 0 && StoreRefusal(destination) is string destinationRefusal)
+                {
+                    ShowJobs(Array.Empty<JobRecord>());
+                    Refusal.Text = destinationRefusal;
+                    return;
+                }
+
+                ShowJobs(new JobStore().MoveJobs(source.Path, destination));
+                break;
+            }
+            catch (Exception error) when (ExternalFault.Is(error))
+            {
+                if (ExternalFault.Show(this, error.Message, ExternalFault.Escape.Cancel) == ExternalFault.Choice.Retry)
+                    continue;
+
+                ShowJobs(Array.Empty<JobRecord>());
+                break;
+            }
+            catch (Exception error)
             {
                 ShowJobs(Array.Empty<JobRecord>());
-                Refusal.Text = sourceRefusal;
-                return;
+                Refusal.Text = error.Message;
+                break;
             }
-
-            if (destination.Length > 0 && StoreRefusal(destination) is string destinationRefusal)
-            {
-                ShowJobs(Array.Empty<JobRecord>());
-                Refusal.Text = destinationRefusal;
-                return;
-            }
-
-            ShowJobs(new JobStore().MoveJobs(source.Path, destination));
-        }
-        catch (Exception error)
-        {
-            ShowJobs(Array.Empty<JobRecord>());
-            Refusal.Text = error.Message;
         }
     }
 
@@ -181,24 +206,36 @@ public partial class MoveJob : Window
             return;
         }
 
-        try
+        while (true)
         {
-            if (StoreRefusal(source.Path) is string sourceRefusal)
+            try
             {
-                Refusal.Text = sourceRefusal;
-                return;
-            }
+                if (StoreRefusal(source.Path) is string sourceRefusal)
+                {
+                    Refusal.Text = sourceRefusal;
+                    return;
+                }
 
-            if (StoreRefusal(destination.Path) is string destinationRefusal)
+                if (StoreRefusal(destination.Path) is string destinationRefusal)
+                {
+                    Refusal.Text = destinationRefusal;
+                    return;
+                }
+
+                break;
+            }
+            catch (Exception error) when ((error is IOException or UnauthorizedAccessException or SqliteException) && ExternalFault.Is(error))
             {
-                Refusal.Text = destinationRefusal;
+                if (ExternalFault.Show(this, error.Message, ExternalFault.Escape.Cancel) == ExternalFault.Choice.Retry)
+                    continue;
+
                 return;
             }
-        }
-        catch (Exception error) when (error is IOException or UnauthorizedAccessException or SqliteException)
-        {
-            Refusal.Text = error.Message;
-            return;
+            catch (Exception error) when (error is IOException or UnauthorizedAccessException or SqliteException)
+            {
+                Refusal.Text = error.Message;
+                return;
+            }
         }
 
         var chosen = CheckedJobs();
@@ -219,6 +256,12 @@ public partial class MoveJob : Window
             var wasOpen = openFolder.Length > 0 && JobStore.PathsEqual(job.FolderPath, openFolder);
             var message = main.Session.Move(main, job.FolderPath, destination.Path);
             openFolder = main.Session.Folder;
+            if (ExternalFault.WasShown(message))
+            {
+                LoadJobs();
+                return;
+            }
+
             if (message is not null)
             {
                 LoadJobs();
@@ -230,18 +273,31 @@ public partial class MoveJob : Window
             if (!wasOpen)
                 continue;
 
-            try
+            while (true)
             {
-                new AppPreference().Write(new Preference
+                try
                 {
-                    Key = AppPreference.LastJobKey,
-                    Value = main.Session.Folder
-                });
-            }
-            catch (Exception error) when (error is IOException or UnauthorizedAccessException or SqliteException)
-            {
-                if (preferenceFailure is null)
-                    preferenceFailure = "The job was moved. The last-job write failed. " + error.Message;
+                    new AppPreference().Write(new Preference
+                    {
+                        Key = AppPreference.LastJobKey,
+                        Value = main.Session.Folder
+                    });
+                    break;
+                }
+                catch (Exception error) when ((error is IOException or UnauthorizedAccessException or SqliteException) && ExternalFault.Is(error))
+                {
+                    if (ExternalFault.Show(this, error.Message, ExternalFault.Escape.Cancel) == ExternalFault.Choice.Retry)
+                        continue;
+
+                    break;
+                }
+                catch (Exception error) when (error is IOException or UnauthorizedAccessException or SqliteException)
+                {
+                    if (preferenceFailure is null)
+                        preferenceFailure = "The job was moved. The last-job write failed. " + error.Message;
+
+                    break;
+                }
             }
         }
 

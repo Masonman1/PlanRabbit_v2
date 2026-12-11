@@ -17,14 +17,25 @@ public partial class SheetView
             return;
 
         string? missing;
-        try
+        while (true)
         {
-            missing = new PageStore().LevelFor(_folder, pageId, degrees);
-        }
-        catch (Exception error) when (error is IOException or System.Data.Common.DbException)
-        {
-            MessageBox.Show(HostWindow(), error.Message, "Level", MessageBoxButton.OK, MessageBoxImage.Warning);
-            return;
+            try
+            {
+                missing = new PageStore().LevelFor(_folder, pageId, degrees);
+                break;
+            }
+            catch (Exception error) when ((error is IOException or System.Data.Common.DbException) && ExternalFault.Is(error))
+            {
+                if (ExternalFault.Show(HostWindow(), error.Message, ExternalFault.Escape.Cancel) == ExternalFault.Choice.Retry)
+                    continue;
+
+                return;
+            }
+            catch (Exception error) when (error is IOException or System.Data.Common.DbException)
+            {
+                MessageBox.Show(HostWindow(), error.Message, "Level", MessageBoxButton.OK, MessageBoxImage.Warning);
+                return;
+            }
         }
 
         if (missing is not null)
