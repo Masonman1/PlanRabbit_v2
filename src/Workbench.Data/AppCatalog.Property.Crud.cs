@@ -234,7 +234,7 @@ public partial class AppCatalog
         if (groups.Count == 0)
             return new List<PropertyRecord>();
 
-        var sql = """
+        var sql = $"""
             SELECT "Group",
                    AdvancedGroup,
                    Name,
@@ -260,19 +260,7 @@ public partial class AppCatalog
                    Hidden
             FROM DefaultProperty
             WHERE "Group" IN @Groups
-            ORDER BY CASE "Group"
-                WHEN '_Item' THEN 0
-                WHEN '_Takeoff Item' THEN 1
-                WHEN '_Line' THEN 2
-                WHEN '_Linear' THEN 3
-                WHEN '_Area' THEN 4
-                WHEN '_Count' THEN 5
-                WHEN '_Assembly' THEN 6
-                WHEN '_Part' THEN 7
-                WHEN '_Job' THEN 8
-                ELSE 9 END,
-                OrderIndex,
-                Name
+            ORDER BY {GroupOrder}
             """;
         var rows = connection.Query<PropertyStored>(sql, new { Groups = groups });
         var records = new List<PropertyRecord>();

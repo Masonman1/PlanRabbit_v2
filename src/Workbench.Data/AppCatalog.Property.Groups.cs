@@ -20,6 +20,23 @@ public partial class AppCatalog
 
     public static IReadOnlyList<string> KnownGroups { get; } = CollectKnownGroups();
 
+    internal const string GroupOrder =
+        """
+        CASE "Group"
+            WHEN '_Item' THEN 0
+            WHEN '_Takeoff Item' THEN 1
+            WHEN '_Line' THEN 2
+            WHEN '_Linear' THEN 3
+            WHEN '_Area' THEN 4
+            WHEN '_Count' THEN 5
+            WHEN '_Assembly' THEN 6
+            WHEN '_Part' THEN 7
+            WHEN '_Job' THEN 8
+            ELSE 9 END,
+            OrderIndex,
+            Name
+        """;
+
     public static string CanonicalType(string? type)
     {
         if (string.IsNullOrWhiteSpace(type))
@@ -113,7 +130,7 @@ public partial class AppCatalog
         return groups.ToArray();
     }
 
-    private static bool IsKnownGroup(string group)
+    public static bool IsKnownGroup(string group)
     {
         foreach (var name in KnownGroups)
         {

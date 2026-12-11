@@ -200,6 +200,33 @@ public partial class AdvancedTree : UserControl
             set => Set(ref _group, value, nameof(Group));
         }
 
+        internal string Key()
+        {
+            var origin = OriginName ?? "";
+            if (origin.Length > 0)
+                return origin;
+
+            return Name ?? "";
+        }
+
+        internal bool LayoutDiffers(PropertyValue stored)
+        {
+            return OnForm != (stored.OnForm != 0)
+                || FormOrder != stored.FormOrder
+                || !string.Equals(FormWidth ?? "", stored.FormWidth ?? "", StringComparison.Ordinal)
+                || !string.Equals(FormHeight ?? "", stored.FormHeight ?? "", StringComparison.Ordinal)
+                || !string.Equals(FormX ?? "", stored.FormX ?? "", StringComparison.Ordinal)
+                || !string.Equals(FormY ?? "", stored.FormY ?? "", StringComparison.Ordinal)
+                || !string.Equals(FormLabelGap ?? "", stored.FormLabelGap ?? "", StringComparison.Ordinal)
+                || !string.Equals(FormLeadingGap ?? "", stored.FormLeadingGap ?? "", StringComparison.Ordinal);
+        }
+
+        internal static bool Held(string? key)
+        {
+            return string.Equals(key, AppCatalog.ScaffoldTakeoff, StringComparison.Ordinal)
+                || GeometryPrimitive.Is(key);
+        }
+
         public string Type
         {
             get => _type;

@@ -96,7 +96,7 @@ public partial class MainWindow
         {
             on = new AppPreference().ReadShowDefaultsTab();
         }
-        catch (Exception error) when (TemplateCatalogFault(error))
+        catch (Exception error) when (PropertyFault.Is(error))
         {
         }
 
@@ -111,7 +111,7 @@ public partial class MainWindow
         {
             new AppPreference().WriteShowDefaultsTab(on);
         }
-        catch (Exception error) when (TemplateCatalogFault(error))
+        catch (Exception error) when (PropertyFault.Is(error))
         {
             ShowDefaultsTabItem.IsChecked = !on;
             return;
@@ -129,7 +129,7 @@ public partial class MainWindow
             state = new AppCatalog().ReadTemplateTabs();
             showDefaults = new AppPreference().ReadShowDefaultsTab();
         }
-        catch (Exception error) when (TemplateCatalogFault(error))
+        catch (Exception error) when (PropertyFault.Is(error))
         {
             return false;
         }
@@ -263,7 +263,7 @@ public partial class MainWindow
     {
         var defaults = tab.IsDefaults;
         var tree = new SlotTreeView();
-        tree.RowReady += TemplateToolRowReady;
+        tree.RowReady += CustomToolRowReady;
         FillTemplateTree(tree, tab.Items);
         tree.PreviewMouseRightButtonUp += TemplateTreeRightClick;
         if (!defaults)
@@ -317,7 +317,7 @@ public partial class MainWindow
         {
             new AppCatalog().SaveCustomTemplateTabs(tabs);
         }
-        catch (Exception error) when (TemplateCatalogFault(error))
+        catch (Exception error) when (PropertyFault.Is(error))
         {
         }
     }
@@ -325,14 +325,6 @@ public partial class MainWindow
     private static bool IsDefaultsTab(TabItem item)
     {
         return item.Tag is TemplateTabMark mark && mark.IsDefaults;
-    }
-
-    private static bool TemplateCatalogFault(Exception error)
-    {
-        return error is InvalidOperationException
-            or IOException
-            or ArgumentException
-            or DbException;
     }
 
     private static string TemplateHeaderText(TabItem item)

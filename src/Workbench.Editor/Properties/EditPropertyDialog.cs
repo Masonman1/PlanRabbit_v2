@@ -153,7 +153,7 @@ public sealed class EditPropertyDialog : Window
             {
                 allowed = GroupNames();
             }
-            catch (Exception error) when (CatalogFault(error))
+            catch (Exception error) when (PropertyFault.Is(error))
             {
                 return false;
             }
@@ -385,13 +385,5 @@ public sealed class EditPropertyDialog : Window
             names.Add(record.Name ?? "");
 
         return names;
-    }
-
-    private static bool CatalogFault(Exception error)
-    {
-        return error is InvalidOperationException
-            or IOException
-            or ArgumentException
-            or DbException;
     }
 }

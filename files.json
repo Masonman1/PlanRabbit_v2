@@ -1,19 +1,19 @@
 {
   "summary": {
-    "generated": "2026-12-11T01:58:40Z",
+    "generated": "2026-12-11T02:31:18Z",
     "totalFiles": 358,
-    "totalLines": 48163,
+    "totalLines": 47734,
     "concernsOver1": [],
     "largeFiles": [
-      "src/Workbench.Editor/Properties/PropertyList.xaml.cs (1788)",
+      "src/Workbench.Editor/Properties/PropertyList.xaml.cs (1719)",
       "src/Workbench.Data.Tests/PropertyInvariantChecker.cs (1070)",
-      "src/Workbench.Data/PropertyStore.cs (829)",
-      "src/Workbench.Editor/Properties/PropertyGrid.cs (820)",
+      "src/Workbench.Editor/Properties/PropertyGrid.cs (812)",
+      "src/Workbench.Data/PropertyStore.cs (806)",
       "src/Workbench.Editor/Properties/FormFields.Chrome.cs (790)"
     ],
     "partialGroups": {
-      "": 149,
-      "AppCatalog": 16,
+      "": 151,
+      "AppCatalog": 14,
       "GeometryStore": 12,
       "Ingest": 14,
       "JobStore": 10,
@@ -81,18 +81,9 @@
     },
     {
       "path": "src/Workbench.Data/AppCatalog.FormColumns.cs",
-      "lines": 44,
-      "size": 1822,
+      "lines": 42,
+      "size": 1704,
       "owns": "Catalog form columns",
-      "job": "",
-      "concerns": 1,
-      "partial": "AppCatalog"
-    },
-    {
-      "path": "src/Workbench.Data/AppCatalog.FormulaSmoke.cs",
-      "lines": 150,
-      "size": 5382,
-      "owns": "Formula smoke tool",
       "job": "",
       "concerns": 1,
       "partial": "AppCatalog"
@@ -116,18 +107,9 @@
       "partial": "AppCatalog"
     },
     {
-      "path": "src/Workbench.Data/AppCatalog.Keys.cs",
-      "lines": 15,
-      "size": 371,
-      "owns": "PropertyKey",
-      "job": "PropertyKey and Definition tables live in the app catalog; definitions are looked up not copied",
-      "concerns": 1,
-      "partial": "AppCatalog"
-    },
-    {
       "path": "src/Workbench.Data/AppCatalog.Open.cs",
-      "lines": 107,
-      "size": 3612,
+      "lines": 106,
+      "size": 3571,
       "owns": "Store",
       "job": "Default store is %LocalAppData%\\PlanRabbit\\Jobs; created on catalog open; cannot be removed",
       "concerns": 1,
@@ -144,8 +126,8 @@
     },
     {
       "path": "src/Workbench.Data/AppCatalog.Property.Crud.cs",
-      "lines": 363,
-      "size": 11497,
+      "lines": 351,
+      "size": 11071,
       "owns": "DefaultProperty",
       "job": "",
       "concerns": 1,
@@ -153,8 +135,8 @@
     },
     {
       "path": "src/Workbench.Data/AppCatalog.Property.Groups.cs",
-      "lines": 126,
-      "size": 3664,
+      "lines": 143,
+      "size": 4116,
       "owns": "DefaultProperty groups",
       "job": "",
       "concerns": 1,
@@ -171,8 +153,8 @@
     },
     {
       "path": "src/Workbench.Data/AppCatalog.PropertyColumns.cs",
-      "lines": 67,
-      "size": 2098,
+      "lines": 60,
+      "size": 1817,
       "owns": "Property type columns",
       "job": "",
       "concerns": 1,
@@ -180,8 +162,8 @@
     },
     {
       "path": "src/Workbench.Data/AppCatalog.Scaffold.cs",
-      "lines": 507,
-      "size": 17776,
+      "lines": 468,
+      "size": 16713,
       "owns": "PropertyKey",
       "job": "Seeds the five scaffolding property keys when missing",
       "concerns": 1,
@@ -288,8 +270,8 @@
     },
     {
       "path": "src/Workbench.Data/GeometryStore.EnsureSchema.cs",
-      "lines": 136,
-      "size": 5194,
+      "lines": 128,
+      "size": 4922,
       "owns": "Geometry schema",
       "job": "",
       "concerns": 1,
@@ -495,8 +477,8 @@
     },
     {
       "path": "src/Workbench.Data/JobFolder.Ensure.cs",
-      "lines": 243,
-      "size": 8230,
+      "lines": 240,
+      "size": 7963,
       "owns": "Pre-geometry schema",
       "job": "A job is one folder with project.sqlite plus plans and pages; stamps and exports are created but not required to open",
       "concerns": 1,
@@ -504,8 +486,8 @@
     },
     {
       "path": "src/Workbench.Data/JobNumber.Next.cs",
-      "lines": 97,
-      "size": 2683,
+      "lines": 91,
+      "size": 2274,
       "owns": "Job",
       "job": "Job numbers are global across stores; first is 1000; next is one past the highest positive; gaps stay unused",
       "concerns": 1,
@@ -513,8 +495,8 @@
     },
     {
       "path": "src/Workbench.Data/JobSqlite.cs",
-      "lines": 107,
-      "size": 3484,
+      "lines": 119,
+      "size": 3876,
       "owns": "Job sqlite connection",
       "job": "",
       "concerns": 1,
@@ -720,8 +702,8 @@
     },
     {
       "path": "src/Workbench.Data/PropertyNameColumn.cs",
-      "lines": 38,
-      "size": 1223,
+      "lines": 17,
+      "size": 563,
       "owns": "Property name column",
       "job": "",
       "concerns": 1,
@@ -729,8 +711,8 @@
     },
     {
       "path": "src/Workbench.Data/PropertyStore.cs",
-      "lines": 829,
-      "size": 26408,
+      "lines": 806,
+      "size": 25774,
       "owns": "Property store",
       "job": "",
       "concerns": 1,
@@ -1458,8 +1440,8 @@
     },
     {
       "path": "src/Workbench.Editor/Lists/ListManager.xaml.cs",
-      "lines": 184,
-      "size": 5426,
+      "lines": 176,
+      "size": 5229,
       "owns": "List manager",
       "job": "",
       "concerns": 1,
@@ -1468,7 +1450,7 @@
     {
       "path": "src/Workbench.Editor/MainWindow.CustomTools.cs",
       "lines": 193,
-      "size": 5321,
+      "size": 5310,
       "owns": "Custom tools",
       "job": "",
       "concerns": 1,
@@ -1774,7 +1756,7 @@
     {
       "path": "src/Workbench.Editor/MainWindow.Templates.Form.cs",
       "lines": 137,
-      "size": 3837,
+      "size": 3833,
       "owns": "Tool form edit",
       "job": "",
       "concerns": 1,
@@ -1782,8 +1764,8 @@
     },
     {
       "path": "src/Workbench.Editor/MainWindow.Templates.Menu.cs",
-      "lines": 313,
-      "size": 8783,
+      "lines": 299,
+      "size": 8350,
       "owns": "Context menu and slot delete",
       "job": "",
       "concerns": 1,
@@ -1791,8 +1773,8 @@
     },
     {
       "path": "src/Workbench.Editor/MainWindow.Templates.Tabs.cs",
-      "lines": 363,
-      "size": 9894,
+      "lines": 355,
+      "size": 9655,
       "owns": "Tab chrome and saving it",
       "job": "",
       "concerns": 1,
@@ -2331,8 +2313,8 @@
     },
     {
       "path": "src/Workbench.Editor/Properties/AdvancedTree.xaml.cs",
-      "lines": 218,
-      "size": 6014,
+      "lines": 245,
+      "size": 7226,
       "owns": "Advanced tree",
       "job": "",
       "concerns": 1,
@@ -2376,8 +2358,8 @@
     },
     {
       "path": "src/Workbench.Editor/Properties/EditPropertyDialog.cs",
-      "lines": 397,
-      "size": 11581,
+      "lines": 389,
+      "size": 11372,
       "owns": "Edit property dialog",
       "job": "",
       "concerns": 1,
@@ -2394,8 +2376,8 @@
     },
     {
       "path": "src/Workbench.Editor/Properties/FormBuilderView.xaml.cs",
-      "lines": 427,
-      "size": 12806,
+      "lines": 407,
+      "size": 11787,
       "owns": "Form builder",
       "job": "Orders the five scaffolding properties",
       "concerns": 1,
@@ -2413,7 +2395,7 @@
     {
       "path": "src/Workbench.Editor/Properties/FormFields.Chrome.cs",
       "lines": 790,
-      "size": 24715,
+      "size": 24697,
       "owns": "Chrome, snap, and place",
       "job": "",
       "concerns": 1,
@@ -2431,7 +2413,7 @@
     {
       "path": "src/Workbench.Editor/Properties/FormFields.Factory.cs",
       "lines": 39,
-      "size": 1177,
+      "size": 1173,
       "owns": "Field factory",
       "job": "",
       "concerns": 1,
@@ -2457,8 +2439,8 @@
     },
     {
       "path": "src/Workbench.Editor/Properties/FormFields.Memo.cs",
-      "lines": 27,
-      "size": 762,
+      "lines": 26,
+      "size": 708,
       "owns": "Memo field",
       "job": "",
       "concerns": 1,
@@ -2484,8 +2466,8 @@
     },
     {
       "path": "src/Workbench.Editor/Properties/FormView.xaml.cs",
-      "lines": 471,
-      "size": 13435,
+      "lines": 457,
+      "size": 13145,
       "owns": "Form view",
       "job": "",
       "concerns": 1,
@@ -2511,8 +2493,8 @@
     },
     {
       "path": "src/Workbench.Editor/Properties/InputView.xaml.cs",
-      "lines": 363,
-      "size": 11015,
+      "lines": 310,
+      "size": 9380,
       "owns": "Input view",
       "job": "",
       "concerns": 1,
@@ -2529,8 +2511,8 @@
     },
     {
       "path": "src/Workbench.Editor/Properties/PropertiesDialog.xaml.cs",
-      "lines": 774,
-      "size": 22986,
+      "lines": 766,
+      "size": 22813,
       "owns": "Properties dialog",
       "job": "",
       "concerns": 1,
@@ -2539,17 +2521,35 @@
     {
       "path": "src/Workbench.Editor/Properties/PropertyColumns.cs",
       "lines": 254,
-      "size": 6017,
+      "size": 6018,
       "owns": "Property column rules",
       "job": "",
       "concerns": 1,
       "partial": ""
     },
     {
+      "path": "src/Workbench.Editor/Properties/PropertyFault.cs",
+      "lines": 15,
+      "size": 308,
+      "owns": "Catalog fault filter",
+      "job": "",
+      "concerns": 1,
+      "partial": ""
+    },
+    {
       "path": "src/Workbench.Editor/Properties/PropertyGrid.cs",
-      "lines": 820,
-      "size": 23563,
+      "lines": 812,
+      "size": 23370,
       "owns": "Property grid",
+      "job": "",
+      "concerns": 1,
+      "partial": ""
+    },
+    {
+      "path": "src/Workbench.Editor/Properties/PropertyHold.cs",
+      "lines": 16,
+      "size": 314,
+      "owns": "Open property draft",
       "job": "",
       "concerns": 1,
       "partial": ""
@@ -2565,8 +2565,8 @@
     },
     {
       "path": "src/Workbench.Editor/Properties/PropertyList.xaml.cs",
-      "lines": 1788,
-      "size": 55852,
+      "lines": 1719,
+      "size": 53644,
       "owns": "Property list",
       "job": "",
       "concerns": 1,
@@ -2574,8 +2574,8 @@
     },
     {
       "path": "src/Workbench.Editor/Properties/PropertyResult.cs",
-      "lines": 67,
-      "size": 2050,
+      "lines": 59,
+      "size": 1866,
       "owns": "Displayed Name Result",
       "job": "",
       "concerns": 1,
@@ -2619,8 +2619,8 @@
     },
     {
       "path": "src/Workbench.Editor/Properties/UnitConvert.cs",
-      "lines": 119,
-      "size": 3272,
+      "lines": 109,
+      "size": 3057,
       "owns": "Result unit conversion",
       "job": "",
       "concerns": 1,

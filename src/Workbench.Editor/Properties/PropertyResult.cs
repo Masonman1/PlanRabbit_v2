@@ -16,7 +16,7 @@ internal static class PropertyResult
         {
             return NameOf(new AppCatalog().ReadToolProperties(toolId), GeometryPrimitive.Target.Item, "");
         }
-        catch (Exception error) when (Fault(error))
+        catch (Exception error) when (PropertyFault.Is(error))
         {
             return "";
         }
@@ -33,7 +33,7 @@ internal static class PropertyResult
             var rows = new GeometryStore(path).ReadInstanceProperties(instance.Id);
             return NameOf(rows, GeometryPrimitive.Target.Instance(instance), folder);
         }
-        catch (Exception error) when (Fault(error))
+        catch (Exception error) when (PropertyFault.Is(error))
         {
             return "";
         }
@@ -55,13 +55,5 @@ internal static class PropertyResult
 
         var results = FormulaMath.Results(items, target, jobFolder);
         return results.TryGetValue(AppCatalog.ScaffoldName, out var text) ? text : "";
-    }
-
-    private static bool Fault(Exception error)
-    {
-        return error is InvalidOperationException
-            or IOException
-            or ArgumentException
-            or DbException;
     }
 }

@@ -159,7 +159,7 @@ public partial class PropertiesDialog : Window
         {
             Write();
         }
-        catch (Exception error) when (Fault(error))
+        catch (Exception error) when (PropertyFault.Is(error))
         {
             var message = string.IsNullOrEmpty(error.Message) ? "The value was not saved." : error.Message;
             MessageBox.Show(this, message, "Properties", MessageBoxButton.OK, MessageBoxImage.Warning);
@@ -276,7 +276,7 @@ public partial class PropertiesDialog : Window
 
             return true;
         }
-        catch (Exception error) when (Fault(error))
+        catch (Exception error) when (PropertyFault.Is(error))
         {
             return false;
         }
@@ -443,7 +443,7 @@ public partial class PropertiesDialog : Window
             Recompute();
             _ready = true;
         }
-        catch (Exception error) when (Fault(error))
+        catch (Exception error) when (PropertyFault.Is(error))
         {
             Rows.Clear();
             _ready = false;
@@ -715,14 +715,6 @@ public partial class PropertiesDialog : Window
             DecimalPlaces = row.DecimalPlaces,
             Hidden = row.Hidden
         };
-    }
-
-    private static bool Fault(Exception error)
-    {
-        return error is InvalidOperationException
-            or IOException
-            or ArgumentException
-            or DbException;
     }
 }
 

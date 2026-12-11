@@ -39,7 +39,7 @@ public partial class MainWindow
                 [AppCatalog.ScaffoldName] = name
             });
         }
-        catch (Exception error) when (TemplateCatalogFault(error))
+        catch (Exception error) when (PropertyFault.Is(error))
         {
             return;
         }

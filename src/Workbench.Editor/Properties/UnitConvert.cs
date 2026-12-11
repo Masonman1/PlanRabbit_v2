@@ -42,7 +42,7 @@ internal static class UnitConvert
         if (input.Length == 0 || output.Length == 0)
             return value;
 
-        if (!Listed(input) || !Listed(output))
+        if (!PropertyColumns.Listed(input) || !PropertyColumns.Listed(output))
             return value;
 
         if (input == "$" || output == "$")
@@ -72,7 +72,7 @@ internal static class UnitConvert
     private static bool TryInches(string unit, out double inches)
     {
         inches = 0;
-        if (!Listed(unit))
+        if (!PropertyColumns.Listed(unit))
             return false;
 
         switch (unit)
@@ -106,14 +106,4 @@ internal static class UnitConvert
         }
     }
 
-    private static bool Listed(string unit)
-    {
-        foreach (var listed in PropertyColumns.Units)
-        {
-            if (string.Equals(listed, unit, StringComparison.Ordinal))
-                return true;
-        }
-
-        return false;
-    }
 }

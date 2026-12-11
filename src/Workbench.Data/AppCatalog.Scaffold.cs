@@ -32,45 +32,6 @@ public partial class AppCatalog
         }
     }
 
-    public IReadOnlyList<PropertyKey> LoadScaffoldingProperties()
-    {
-        var stored = LoadPropertyKeys();
-        var rows = new List<PropertyKey>();
-        var seen = new HashSet<string>(StringComparer.Ordinal);
-        foreach (var seed in Seeds())
-        {
-            foreach (var row in stored)
-            {
-                if (!string.Equals(row.Key, seed.Key, StringComparison.Ordinal))
-                    continue;
-
-                rows.Add(row);
-                seen.Add(row.Key);
-                break;
-            }
-        }
-
-        foreach (var row in stored)
-        {
-            if (string.IsNullOrEmpty(row.Key) || !seen.Add(row.Key))
-                continue;
-
-            rows.Add(row);
-        }
-
-        return rows;
-    }
-
-    public Dictionary<string, string> ReadFormText(string toolId)
-    {
-        _ = toolId;
-        var text = new Dictionary<string, string>(StringComparer.Ordinal);
-        foreach (var seed in Seeds())
-            text[seed.Key] = "";
-
-        return text;
-    }
-
     public FormGrid ReadFormGrid(string toolId)
     {
         using var connection = Open();

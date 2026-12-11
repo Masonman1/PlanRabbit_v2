@@ -81,20 +81,6 @@ public partial class MainWindow
         menu.IsOpen = true;
     }
 
-    private void TemplateToolRowReady(object? sender, SlotRowArgs e)
-    {
-        if (e.Row.DataContext is not SlotItem node
-            || node.Folder
-            || node.Tag is not ToolTemplate tool
-            || string.IsNullOrEmpty(tool.Id))
-        {
-            ToolRow.Apply(e.Row, null, null);
-            return;
-        }
-
-        ToolRow.Apply(e.Row, () => StartCustomTool(tool), () => OpenToolEditor(node));
-    }
-
     private void TemplateTreeRightClick(object sender, MouseButtonEventArgs e)
     {
         if (sender is not SlotTreeView tree)
@@ -138,7 +124,7 @@ public partial class MainWindow
         {
             new AppCatalog().DeleteTool(tool.Id);
         }
-        catch (Exception error) when (TemplateCatalogFault(error))
+        catch (Exception error) when (PropertyFault.Is(error))
         {
             return;
         }

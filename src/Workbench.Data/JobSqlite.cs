@@ -38,6 +38,18 @@ public static class JobSqlite
         }
     }
 
+    public static bool HasColumn(
+        SqliteConnection connection,
+        SqliteTransaction? transaction,
+        string table,
+        string column)
+    {
+        var present = connection.ExecuteScalar<long>(
+            "SELECT COUNT(*) FROM pragma_table_info('" + table + "') WHERE name = '" + column + "'",
+            transaction: transaction);
+        return present != 0;
+    }
+
     public static void RequireForeignKeys(
         SqliteConnection connection,
         SqliteTransaction? transaction,

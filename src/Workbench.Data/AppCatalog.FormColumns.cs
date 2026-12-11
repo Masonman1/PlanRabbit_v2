@@ -34,9 +34,7 @@ public partial class AppCatalog
         if (!JobSqlite.TableExists(connection, table))
             return;
 
-        var present = connection.ExecuteScalar<long>(
-            "SELECT COUNT(*) FROM pragma_table_info('" + table + "') WHERE name = '" + column + "'");
-        if (present != 0)
+        if (JobSqlite.HasColumn(connection, null, table, column))
             return;
 
         connection.Execute("ALTER TABLE " + table + " ADD COLUMN " + column + " " + definition);

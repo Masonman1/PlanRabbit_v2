@@ -66,7 +66,7 @@ public partial class MainWindow
                 tabs.Add(tab);
             }
         }
-        catch (Exception error) when (TemplateCatalogFault(error))
+        catch (Exception error) when (PropertyFault.Is(error))
         {
         }
 
@@ -118,7 +118,7 @@ public partial class MainWindow
         {
             return (new AppPreference().Read(CustomToolTabKey).Value ?? "").Trim();
         }
-        catch (Exception error) when (TemplateCatalogFault(error))
+        catch (Exception error) when (PropertyFault.Is(error))
         {
             return "";
         }
@@ -134,12 +134,12 @@ public partial class MainWindow
                 Value = id
             });
         }
-        catch (Exception error) when (TemplateCatalogFault(error))
+        catch (Exception error) when (PropertyFault.Is(error))
         {
         }
     }
 
-    private void CustomToolRowReady(object sender, SlotRowArgs e)
+    private void CustomToolRowReady(object? sender, SlotRowArgs e)
     {
         if (e.Row.DataContext is not SlotItem node
             || node.Folder

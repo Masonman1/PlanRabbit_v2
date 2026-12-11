@@ -14,7 +14,7 @@ namespace Workbench.Editor;
 
 public partial class InputView : UserControl
 {
-    private readonly Dictionary<string, Draft> _draft = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, PropertyHold> _draft = new(StringComparer.Ordinal);
 
     private readonly HashSet<string> _unheld = new(StringComparer.Ordinal);
 
@@ -81,7 +81,7 @@ public partial class InputView : UserControl
         var store = new PropertyStore();
         foreach (var key in _unheld)
         {
-            if (HeldBack(key) || !_draft.TryGetValue(key, out var draft))
+            if (AdvancedTree.AdvancedRow.Held(key) || !_draft.TryGetValue(key, out var draft))
                 continue;
 
             if (draft.Target.Level != PropertyLevel.Instance)
@@ -115,35 +115,18 @@ public partial class InputView : UserControl
                 if (stored is null)
                     continue;
 
-                Apply(row, stored);
-                _draft[call.Key] = new Draft(call.Target, PropertyRowValue.From(stored, row));
+                _draft[call.Key] = new PropertyHold(call.Target, PropertyRowValue.From(stored, row));
             }
-            catch (Exception error) when (Fault(error))
+            catch (Exception error) when (PropertyFault.Is(error))
             {
             }
         }
     }
 
-    private static void Apply(AdvancedTree.AdvancedRow row, PropertyValue stored)
-    {
-        if (string.Equals(row.Formula ?? "", stored.Formula ?? "", StringComparison.Ordinal))
-            row.Formula = stored.Formula ?? "";
-
-        if (string.Equals(row.StoredInputUnits ?? "", stored.InputUnits ?? "", StringComparison.Ordinal)
-            && string.Equals(row.StoredOutputUnits ?? "", stored.Units ?? "", StringComparison.Ordinal))
-            row.KeepUnits(stored.InputUnits, stored.Units);
-
-        if (string.Equals(row.Type ?? "", stored.Type ?? "", StringComparison.Ordinal))
-            row.Type = stored.Type ?? "";
-
-        if (row.DecimalPlaces == stored.DecimalPlaces)
-            row.DecimalPlaces = stored.DecimalPlaces;
-    }
-
     private void NoteRow(AdvancedTree.AdvancedRow row)
     {
-        var key = KeyOf(row);
-        if (key.Length == 0 || HeldBack(key) || !_draft.TryGetValue(key, out var draft))
+        var key = row.Key();
+        if (key.Length == 0 || AdvancedTree.AdvancedRow.Held(key) || !_draft.TryGetValue(key, out var draft))
             return;
 
         draft.Value = PropertyRowValue.From(draft.Value, row);
@@ -237,7 +220,7 @@ public partial class InputView : UserControl
 
     private bool Refused(AdvancedTree.AdvancedRow row, string column)
     {
-        var key = KeyOf(row);
+        var key = row.Key();
         if (key.Length == 0 || !_draft.TryGetValue(key, out var draft))
             return false;
 
@@ -247,7 +230,7 @@ public partial class InputView : UserControl
         if (column == "Name")
             return true;
 
-        return HeldBack(key);
+        return AdvancedTree.AdvancedRow.Held(key);
     }
 
     private static string ColumnOf(string column)
@@ -318,46 +301,10 @@ public partial class InputView : UserControl
 
         foreach (var row in rows)
         {
-            if (string.Equals(KeyOf(row), key, StringComparison.Ordinal))
+            if (string.Equals(row.Key(), key, StringComparison.Ordinal))
                 return row;
         }
 
         return null;
-    }
-
-    private static string KeyOf(AdvancedTree.AdvancedRow row)
-    {
-        var origin = row.OriginName ?? "";
-        if (origin.Length > 0)
-            return origin;
-
-        return row.Name ?? "";
-    }
-
-    private static bool HeldBack(string key)
-    {
-        return string.Equals(key, AppCatalog.ScaffoldTakeoff, StringComparison.Ordinal)
-            || GeometryPrimitive.Is(key);
-    }
-
-    private static bool Fault(Exception error)
-    {
-        return error is InvalidOperationException
-            or IOException
-            or ArgumentException
-            or DbException;
-    }
-
-    private sealed class Draft
-    {
-        internal Draft(PropertyTarget target, PropertyValue value)
-        {
-            Target = target;
-            Value = value;
-        }
-
-        internal PropertyTarget Target { get; }
-
-        internal PropertyValue Value { get; set; }
     }
 }

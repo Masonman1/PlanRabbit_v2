@@ -81,7 +81,7 @@ public partial class FormView : UserControl
         var store = new PropertyStore();
         foreach (var field in _draft.Values)
         {
-            if (ReadOnly(field.Key))
+            if (AdvancedTree.AdvancedRow.Held(field.Key))
                 continue;
 
             if (store.WriteInstance(field.Target, field.Key, field.Value) != 1)
@@ -132,7 +132,7 @@ public partial class FormView : UserControl
 
                 _draft[call.Key] = new Field(call.Key, call.Value, value, layout);
             }
-            catch (Exception error) when (Fault(error))
+            catch (Exception error) when (PropertyFault.Is(error))
             {
             }
         }
@@ -231,21 +231,21 @@ public partial class FormView : UserControl
         editor = FormFields.Create(type, label, Display(label));
         if (editor is TextBox box)
         {
-            if (ReadOnly(label))
+            if (AdvancedTree.AdvancedRow.Held(label))
                 box.IsReadOnly = true;
             else
                 box.LostFocus += EditorChanged;
         }
         else if (editor is CheckBox check)
         {
-            if (ReadOnly(label))
+            if (AdvancedTree.AdvancedRow.Held(label))
                 check.IsEnabled = false;
             else
                 check.Click += EditorChanged;
         }
         else if (ColorField.Owns(editor))
         {
-            if (ReadOnly(label))
+            if (AdvancedTree.AdvancedRow.Held(label))
                 editor.IsHitTestVisible = false;
             else
                 editor.PreviewMouseLeftButtonDown += PickColor;
@@ -305,7 +305,7 @@ public partial class FormView : UserControl
 
     private void Store(string label, string text)
     {
-        if (ReadOnly(label))
+        if (AdvancedTree.AdvancedRow.Held(label))
         {
             ShowValue(label, Display(label));
             return;
@@ -428,23 +428,9 @@ public partial class FormView : UserControl
             && string.Equals(left.JobFolder, right.JobFolder, StringComparison.Ordinal);
     }
 
-    private static bool ReadOnly(string label)
-    {
-        return string.Equals(label, AppCatalog.ScaffoldTakeoff, StringComparison.Ordinal)
-            || GeometryPrimitive.Is(label);
-    }
-
     private static bool NameRow(string label)
     {
         return string.Equals(label, AppCatalog.ScaffoldName, StringComparison.Ordinal);
-    }
-
-    private static bool Fault(Exception error)
-    {
-        return error is InvalidOperationException
-            or IOException
-            or ArgumentException
-            or DbException;
     }
 
     private sealed class Field

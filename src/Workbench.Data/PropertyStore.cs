@@ -105,23 +105,11 @@ public sealed class PropertyStore
     {
         using var connection = new AppCatalog().Open();
         var rows = connection.Query<DefinitionKeyRow>(
-            """
+            $"""
             SELECT "Group",
                    Name
             FROM DefaultProperty
-            ORDER BY CASE "Group"
-                WHEN '_Item' THEN 0
-                WHEN '_Takeoff Item' THEN 1
-                WHEN '_Line' THEN 2
-                WHEN '_Linear' THEN 3
-                WHEN '_Area' THEN 4
-                WHEN '_Count' THEN 5
-                WHEN '_Assembly' THEN 6
-                WHEN '_Part' THEN 7
-                WHEN '_Job' THEN 8
-                ELSE 9 END,
-                OrderIndex,
-                Name
+            ORDER BY {AppCatalog.GroupOrder}
             """);
         var keys = new List<DefinitionKey>();
         foreach (var row in rows)
@@ -172,7 +160,7 @@ public sealed class PropertyStore
         if (source is null)
             throw new ArgumentNullException(nameof(source));
 
-        if (source.Level != PropertyLevel.Definition || string.IsNullOrEmpty(source.Id) || !KnownGroup(source.Id))
+        if (source.Level != PropertyLevel.Definition || string.IsNullOrEmpty(source.Id) || !AppCatalog.IsKnownGroup(source.Id))
             return Array.Empty<PropertyTarget>();
 
         using var connection = new AppCatalog().Open();
@@ -213,7 +201,7 @@ public sealed class PropertyStore
             || destination.Level != PropertyLevel.Template
             || string.IsNullOrEmpty(source.Id)
             || string.IsNullOrEmpty(destination.Id)
-            || !KnownGroup(source.Id))
+            || !AppCatalog.IsKnownGroup(source.Id))
             return 0;
 
         var allowed = false;
@@ -726,17 +714,6 @@ public sealed class PropertyStore
             Label = label ?? "",
             Unit = unit ?? ""
         };
-    }
-
-    private static bool KnownGroup(string group)
-    {
-        foreach (var name in AppCatalog.KnownGroups)
-        {
-            if (string.Equals(name, group, StringComparison.Ordinal))
-                return true;
-        }
-
-        return false;
     }
 
     private static bool GroupMatches(string? kind, string group)

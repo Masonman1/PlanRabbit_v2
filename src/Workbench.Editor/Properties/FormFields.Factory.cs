@@ -13,7 +13,7 @@ internal static partial class FormFields
         else if (ColorField.Matches(kind))
             control = ColorField.Create(value);
         else if (MemoField.Matches(kind))
-            control = MemoField.Create(id, value);
+            control = MemoField.Create(value);
         else if (NumberField.Matches(kind))
             control = NumberField.Create(id, value);
         else

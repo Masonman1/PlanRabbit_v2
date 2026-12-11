@@ -26,7 +26,7 @@ public partial class ListManager : Window
         {
             new AppCatalog().AddAdvancedGroup(NameBox.Text);
         }
-        catch (Exception error) when (CatalogFault(error))
+        catch (Exception error) when (PropertyFault.Is(error))
         {
             ShowMessage("The value was not saved.");
             return;
@@ -45,7 +45,7 @@ public partial class ListManager : Window
         {
             new AppCatalog().DeleteAdvancedGroup(row.Name);
         }
-        catch (Exception error) when (CatalogFault(error))
+        catch (Exception error) when (PropertyFault.Is(error))
         {
             ShowMessage("The value was not saved.");
             return;
@@ -61,7 +61,7 @@ public partial class ListManager : Window
         {
             rows = new AppCatalog().ReadAdvancedGroups();
         }
-        catch (Exception error) when (CatalogFault(error))
+        catch (Exception error) when (PropertyFault.Is(error))
         {
             ShowMessage("The value was not saved.");
             return;
@@ -123,7 +123,7 @@ public partial class ListManager : Window
         {
             new AppCatalog().WriteAdvancedGroupOrder(names);
         }
-        catch (Exception error) when (CatalogFault(error))
+        catch (Exception error) when (PropertyFault.Is(error))
         {
             ShowMessage("The value was not saved.");
             return false;
@@ -136,14 +136,6 @@ public partial class ListManager : Window
     private void ShowMessage(string message)
     {
         MessageBox.Show(this, message, "Lists", MessageBoxButton.OK, MessageBoxImage.Warning);
-    }
-
-    private static bool CatalogFault(Exception error)
-    {
-        return error is InvalidOperationException
-            or IOException
-            or ArgumentException
-            or DbException;
     }
 
     private sealed class GroupDrag : GridRowDragDropController

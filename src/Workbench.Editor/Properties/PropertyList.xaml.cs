@@ -24,7 +24,7 @@ public enum PropertyListCommit
 
 public partial class PropertyList : UserControl
 {
-    private readonly Dictionary<string, Draft> _draft = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, PropertyHold> _draft = new(StringComparer.Ordinal);
 
     private readonly HashSet<string> _unheld = new(StringComparer.Ordinal);
 
@@ -151,7 +151,7 @@ public partial class PropertyList : UserControl
         var store = new PropertyStore();
         foreach (var key in _unheld)
         {
-            if (HeldBack(key) || !_draft.TryGetValue(key, out var draft))
+            if (AdvancedTree.AdvancedRow.Held(key) || !_draft.TryGetValue(key, out var draft))
                 continue;
 
             if (draft.Target.Level != PropertyLevel.Instance)
@@ -184,9 +184,9 @@ public partial class PropertyList : UserControl
                     continue;
 
                 ApplyDraft(row, call.Target, stored);
-                _draft[call.Key] = new Draft(call.Target, PropertyRowValue.From(stored, row));
+                _draft[call.Key] = new PropertyHold(call.Target, PropertyRowValue.From(stored, row));
             }
-            catch (Exception error) when (Fault(error))
+            catch (Exception error) when (PropertyFault.Is(error))
             {
             }
         }
@@ -215,11 +215,7 @@ public partial class PropertyList : UserControl
 
     private static void ApplyDraft(AdvancedTree.AdvancedRow row, PropertyTarget target, PropertyValue stored)
     {
-        var keepFormula = !string.Equals(row.Formula ?? "", stored.Formula ?? "", StringComparison.Ordinal);
-        var keepLayout = target.Level == PropertyLevel.Instance || LayoutDiffers(row, stored);
-        if (!keepFormula)
-            row.Formula = stored.Formula ?? "";
-
+        var keepLayout = target.Level == PropertyLevel.Instance || row.LayoutDiffers(stored);
         row.KeepUnits(stored.InputUnits, stored.Units);
         row.Lock = stored.Locked ? "True" : "False";
         row.Lightbulb = stored.Input.ToString(CultureInfo.InvariantCulture);
@@ -261,8 +257,8 @@ public partial class PropertyList : UserControl
 
     private void NoteRow(AdvancedTree.AdvancedRow row)
     {
-        var key = KeyOf(row);
-        if (key.Length == 0 || HeldBack(key) || !_draft.TryGetValue(key, out var draft))
+        var key = row.Key();
+        if (key.Length == 0 || AdvancedTree.AdvancedRow.Held(key) || !_draft.TryGetValue(key, out var draft))
             return;
 
         draft.Value = PropertyRowValue.From(draft.Value, row);
@@ -414,7 +410,7 @@ public partial class PropertyList : UserControl
         if (Grid.ItemsSource is not ObservableCollection<AdvancedTree.AdvancedRow> rows)
             return;
 
-        var key = KeyOf(row);
+        var key = row.Key();
         if (!rows.Remove(row))
             return;
 
@@ -447,7 +443,7 @@ public partial class PropertyList : UserControl
         try
         {
             if (label.Length == 0
-                || !Known(group)
+                || !AppCatalog.IsKnownGroup(group)
                 || GeometryPrimitive.Is(label)
                 || !AppCatalog.AcceptsType(type)
                 || store.Read(target, label) is not null)
@@ -1091,10 +1087,7 @@ public partial class PropertyList : UserControl
 
                 pending.Add((target, label, Copy(stored, orderIndex: i)));
             }
-            catch (Exception error) when (error is InvalidOperationException
-                or IOException
-                or ArgumentException
-                or DbException)
+            catch (Exception error) when (PropertyFault.Is(error))
             {
                 return false;
             }
@@ -1114,10 +1107,7 @@ public partial class PropertyList : UserControl
                 }
             }
         }
-        catch (Exception error) when (error is InvalidOperationException
-            or IOException
-            or ArgumentException
-            or DbException)
+        catch (Exception error) when (PropertyFault.Is(error))
         {
             LoadDefinition();
             return false;
@@ -1266,7 +1256,7 @@ public partial class PropertyList : UserControl
                 nextKey = label;
                 return true;
             case "Group":
-                if (!Known(text))
+                if (!AppCatalog.IsKnownGroup(text))
                     return false;
 
                 nextTarget = Definition(text);
@@ -1386,17 +1376,6 @@ public partial class PropertyList : UserControl
             Level = PropertyLevel.Definition,
             Id = group ?? ""
         };
-    }
-
-    private static bool Known(string group)
-    {
-        foreach (var name in AppCatalog.KnownGroups)
-        {
-            if (string.Equals(name, group, StringComparison.Ordinal))
-                return true;
-        }
-
-        return false;
     }
 
     private int NextOrder()
@@ -1641,7 +1620,7 @@ public partial class PropertyList : UserControl
         {
             order = new AppCatalog().ReadAdvancedGroups();
         }
-        catch (Exception error) when (Fault(error))
+        catch (Exception error) when (PropertyFault.Is(error))
         {
             ShowMessage("The value was not saved.");
             return;
@@ -1676,32 +1655,11 @@ public partial class PropertyList : UserControl
     {
         foreach (var row in rows)
         {
-            if (string.Equals(KeyOf(row), key, StringComparison.Ordinal))
+            if (string.Equals(row.Key(), key, StringComparison.Ordinal))
                 return row;
         }
 
         return null;
-    }
-
-    private static string KeyOf(AdvancedTree.AdvancedRow row)
-    {
-        var origin = row.OriginName ?? "";
-        if (origin.Length > 0)
-            return origin;
-
-        return row.Name ?? "";
-    }
-
-    private static bool LayoutDiffers(AdvancedTree.AdvancedRow row, PropertyValue stored)
-    {
-        return row.OnForm != (stored.OnForm != 0)
-            || row.FormOrder != stored.FormOrder
-            || !string.Equals(row.FormWidth ?? "", stored.FormWidth ?? "", StringComparison.Ordinal)
-            || !string.Equals(row.FormHeight ?? "", stored.FormHeight ?? "", StringComparison.Ordinal)
-            || !string.Equals(row.FormX ?? "", stored.FormX ?? "", StringComparison.Ordinal)
-            || !string.Equals(row.FormY ?? "", stored.FormY ?? "", StringComparison.Ordinal)
-            || !string.Equals(row.FormLabelGap ?? "", stored.FormLabelGap ?? "", StringComparison.Ordinal)
-            || !string.Equals(row.FormLeadingGap ?? "", stored.FormLeadingGap ?? "", StringComparison.Ordinal);
     }
 
     private bool Refused(AdvancedTree.AdvancedRow row, string column)
@@ -1712,29 +1670,15 @@ public partial class PropertyList : UserControl
         if (column == "Name")
             return true;
 
-        return HeldBack(KeyOf(row));
+        return AdvancedTree.AdvancedRow.Held(row.Key());
     }
 
     private bool IsInstance(AdvancedTree.AdvancedRow row)
     {
-        var key = KeyOf(row);
+        var key = row.Key();
         return key.Length > 0
             && _draft.TryGetValue(key, out var draft)
             && draft.Target.Level == PropertyLevel.Instance;
-    }
-
-    private static bool HeldBack(string key)
-    {
-        return string.Equals(key, AppCatalog.ScaffoldTakeoff, StringComparison.Ordinal)
-            || GeometryPrimitive.Is(key);
-    }
-
-    private static bool Fault(Exception error)
-    {
-        return error is InvalidOperationException
-            or IOException
-            or ArgumentException
-            or DbException;
     }
 
     private sealed class GroupOrder : IComparer<object>
@@ -1771,18 +1715,5 @@ public partial class PropertyList : UserControl
 
             return value?.ToString() ?? "";
         }
-    }
-
-    private sealed class Draft
-    {
-        internal Draft(PropertyTarget target, PropertyValue value)
-        {
-            Target = target;
-            Value = value;
-        }
-
-        internal PropertyTarget Target { get; }
-
-        internal PropertyValue Value { get; set; }
     }
 }

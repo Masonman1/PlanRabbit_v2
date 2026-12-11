@@ -102,12 +102,12 @@ public partial class FormBuilderView : UserControl
                 if (stored is null)
                     continue;
 
-                if (!LayoutDiffers(row, stored))
+                if (!row.LayoutDiffers(stored))
                     ApplyLayout(row, stored);
 
                 _fields.Add(new Field(call.Key, call.Target, stored, row));
             }
-            catch (Exception error) when (Fault(error))
+            catch (Exception error) when (PropertyFault.Is(error))
             {
             }
         }
@@ -140,26 +140,6 @@ public partial class FormBuilderView : UserControl
         row.FormY = stored.FormY ?? "";
         row.FormLabelGap = stored.FormLabelGap ?? "";
         row.FormLeadingGap = stored.FormLeadingGap ?? "";
-    }
-
-    private static bool LayoutDiffers(AdvancedTree.AdvancedRow row, PropertyValue stored)
-    {
-        return row.OnForm != (stored.OnForm != 0)
-            || row.FormOrder != stored.FormOrder
-            || !string.Equals(row.FormWidth ?? "", stored.FormWidth ?? "", StringComparison.Ordinal)
-            || !string.Equals(row.FormHeight ?? "", stored.FormHeight ?? "", StringComparison.Ordinal)
-            || !string.Equals(row.FormX ?? "", stored.FormX ?? "", StringComparison.Ordinal)
-            || !string.Equals(row.FormY ?? "", stored.FormY ?? "", StringComparison.Ordinal)
-            || !string.Equals(row.FormLabelGap ?? "", stored.FormLabelGap ?? "", StringComparison.Ordinal)
-            || !string.Equals(row.FormLeadingGap ?? "", stored.FormLeadingGap ?? "", StringComparison.Ordinal);
-    }
-
-    private static bool Fault(Exception error)
-    {
-        return error is InvalidOperationException
-            or IOException
-            or ArgumentException
-            or DbException;
     }
 
     private void DragDown(object sender, MouseButtonEventArgs e)

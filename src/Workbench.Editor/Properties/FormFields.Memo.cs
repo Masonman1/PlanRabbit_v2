@@ -11,9 +11,8 @@ internal static class MemoField
         return string.Equals(type, AppCatalog.TypeMemo, StringComparison.Ordinal);
     }
 
-    internal static Control Create(string? key, string? value)
+    internal static Control Create(string? value)
     {
-        FormFields.MarkMemo(key ?? "");
         return new TextBox
         {
             Text = value ?? "",

@@ -225,7 +225,7 @@ public static class PropertyColumns
             && input != 0;
     }
 
-    private static bool Listed(string text)
+    internal static bool Listed(string text)
     {
         foreach (var unit in Units)
         {

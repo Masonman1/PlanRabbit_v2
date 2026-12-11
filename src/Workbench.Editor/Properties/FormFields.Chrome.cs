@@ -24,17 +24,9 @@ internal static partial class FormFields
 
     private static bool _insetReady;
 
-    private static readonly HashSet<string> Memos = new(StringComparer.Ordinal);
-
     private static readonly Dictionary<FrameworkElement, ChromeRequest> Chrome = new();
 
     private static ControlTemplate? _handle;
-
-    internal static void MarkMemo(string key)
-    {
-        if (!string.IsNullOrEmpty(key))
-            Memos.Add(key);
-    }
 
     internal static void ApplyExtent(FrameworkElement element, FormSheet sheet)
     {
@@ -163,6 +155,11 @@ internal static partial class FormFields
         ApplySize(control, key, new FormSheet(new List<AdvancedTree.AdvancedRow>(), "", ""));
     }
 
+    private static bool MemoEditor(FrameworkElement control)
+    {
+        return control is TextBox box && box.AcceptsReturn;
+    }
+
     internal static void ApplySize(FrameworkElement control, string key, FormSheet sheet)
     {
         if (string.IsNullOrEmpty(key))
@@ -170,7 +167,7 @@ internal static partial class FormFields
 
         control.Width = WidthOf(key, sheet);
         control.HorizontalAlignment = HorizontalAlignment.Left;
-        if (!Memos.Contains(key))
+        if (!MemoEditor(control))
             return;
 
         control.MinHeight = 0;
@@ -422,6 +419,7 @@ internal static partial class FormFields
         request.Caption = caption;
         request.Editor = editor;
         request.Field = field;
+        request.Memo = MemoEditor(editor);
         request.Sheet = sheet;
         adorned.Loaded -= ChromeLoaded;
         adorned.Loaded += ChromeLoaded;
@@ -532,6 +530,8 @@ internal static partial class FormFields
 
         internal bool Field;
 
+        internal bool Memo;
+
         internal FormSheet Sheet = null!;
     }
 
@@ -568,7 +568,7 @@ internal static partial class FormFields
                 width.DragCompleted += DragFinished;
                 AddThumb(gap);
                 AddThumb(width);
-                if (Memos.Contains(request.Key))
+                if (request.Memo)
                 {
                     _down = Handle(Cursors.SizeNS);
                     _down.DragStarted += HeightStarted;

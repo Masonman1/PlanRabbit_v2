@@ -99,11 +99,7 @@ public partial class GeometryStore
         if (!JobSqlite.TableExists(connection, transaction, "GeometryBag"))
             return;
 
-        var present = connection.ExecuteScalar<long>(
-            "SELECT COUNT(*) FROM pragma_table_info('GeometryBag') WHERE name = 'DecimalPlaces'",
-            null,
-            transaction);
-        if (present != 0)
+        if (JobSqlite.HasColumn(connection, transaction, "GeometryBag", "DecimalPlaces"))
             return;
 
         connection.Execute(
@@ -117,11 +113,7 @@ public partial class GeometryStore
         if (!JobSqlite.TableExists(connection, transaction, "GeometryBag"))
             return;
 
-        var present = connection.ExecuteScalar<long>(
-            "SELECT COUNT(*) FROM pragma_table_info('GeometryBag') WHERE name = 'Type'",
-            null,
-            transaction);
-        if (present != 0)
+        if (JobSqlite.HasColumn(connection, transaction, "GeometryBag", "Type"))
             return;
 
         connection.Execute(

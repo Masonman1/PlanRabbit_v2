@@ -46,7 +46,15 @@ public static class JobFolder
         }
         else
         {
-            RequireJobColumns(connection);
+            JobSqlite.RequireColumns(
+                connection,
+                null,
+                "Job",
+                "Number",
+                "Name",
+                "Description",
+                "CreatedUtc",
+                "FolderPath");
         }
 
         connection.Execute(
@@ -228,16 +236,5 @@ public static class JobFolder
         JobSqlite.RequireColumns(connection, null, "UiState", "Key", "Value");
         JobSqlite.RequireColumns(connection, null, "OpenTab", "Ordinal", "PageId", "Active");
         JobSqlite.RequireColumns(connection, null, "OpenTabExpand", "Ordinal", "FolderId");
-    }
-
-    private static void RequireJobColumns(SqliteConnection connection)
-    {
-        foreach (var column in new[] { "Number", "Name", "Description", "CreatedUtc", "FolderPath" })
-        {
-            var present = connection.ExecuteScalar<long>(
-                "SELECT COUNT(*) FROM pragma_table_info('Job') WHERE name = '" + column + "'");
-            if (present == 0)
-                throw new InvalidOperationException("Job is missing " + column + ".");
-        }
     }
 }

@@ -45,7 +45,7 @@ public partial class AppCatalog
         if (!JobSqlite.TableExists(connection, table))
             return;
 
-        var addType = !HasColumn(connection, table, "Type");
+        var addType = !JobSqlite.HasColumn(connection, null, table, "Type");
         EnsureColumn(connection, table, "Type", "TEXT NOT NULL DEFAULT 'Number'");
         EnsureColumn(connection, table, "DecimalPlaces", "INTEGER NOT NULL DEFAULT 0");
         EnsureColumn(connection, table, "Hidden", "INTEGER NOT NULL DEFAULT 0");
@@ -56,12 +56,5 @@ public partial class AppCatalog
 
         connection.Execute(
             "UPDATE " + table + " SET Type = '" + TypeText + "' WHERE Name = 'Name'");
-    }
-
-    private static bool HasColumn(SqliteConnection connection, string table, string column)
-    {
-        var present = connection.ExecuteScalar<long>(
-            "SELECT COUNT(*) FROM pragma_table_info('" + table + "') WHERE name = '" + column + "'");
-        return present != 0;
     }
 }

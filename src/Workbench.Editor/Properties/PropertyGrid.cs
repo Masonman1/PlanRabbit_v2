@@ -157,7 +157,7 @@ public class PropertyGrid : SfDataGrid
             {
                 return;
             }
-            catch (Exception error) when (StoreFault(error))
+            catch (Exception error) when (PropertyFault.Is(error))
             {
                 return;
             }
@@ -237,7 +237,7 @@ public class PropertyGrid : SfDataGrid
             });
             _saved = text;
         }
-        catch (Exception error) when (StoreFault(error))
+        catch (Exception error) when (PropertyFault.Is(error))
         {
         }
     }
@@ -306,14 +306,6 @@ public class PropertyGrid : SfDataGrid
             return false;
 
         return true;
-    }
-
-    private static bool StoreFault(Exception error)
-    {
-        return error is InvalidOperationException
-            or IOException
-            or ArgumentException
-            or DbException;
     }
 
     private bool CanDrop(
@@ -466,7 +458,7 @@ public class PropertyGrid : SfDataGrid
         {
             return CommitOrder(order);
         }
-        catch (Exception error) when (StoreFault(error))
+        catch (Exception error) when (PropertyFault.Is(error))
         {
             return false;
         }
