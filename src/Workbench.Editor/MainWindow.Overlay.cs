@@ -1,3 +1,4 @@
+using System.IO;
 using System.Windows;
 using System.Windows.Input;
 using Workbench.Data;
@@ -53,7 +54,9 @@ public partial class MainWindow
         {
             missing = new PageOverlay().PlaceFor(folder, host, sourcePageId, color);
         }
-        catch (Exception error)
+        catch (Exception error) when (error is IOException
+            or UnauthorizedAccessException
+            or System.Data.Common.DbException)
         {
             MessageBox.Show(this, error.Message, "Overlay", MessageBoxButton.OK, MessageBoxImage.Warning);
             return;

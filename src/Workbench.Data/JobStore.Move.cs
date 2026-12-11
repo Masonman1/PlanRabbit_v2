@@ -57,35 +57,37 @@ public partial class JobStore
         return listed;
     }
 
-    public string MoveTo(string openFolder, string jobFolder, string destinationStore)
+    public string? MoveTo(string openFolder, string jobFolder, string destinationStore, out string target)
     {
+        target = "";
         if (!TryCanonical(jobFolder, out var source) || !TryCanonical(destinationStore, out var destination))
             throw new IOException("Job folder was not moved.");
 
         var parent = Path.GetDirectoryName(source) ?? "";
         if (parent.Length > 0 && PathsEqual(destination, parent))
-            throw new ArgumentException("The destination cannot be the source.");
+            return "The destination cannot be the source.";
 
         var leaf = Leaf(source);
-        var target = Path.GetFullPath(Path.Combine(destination, leaf));
-        if (Directory.Exists(target) || File.Exists(target))
-            throw new ArgumentException("Destination already has that folder.");
+        var stored = Path.GetFullPath(Path.Combine(destination, leaf));
+        if (Directory.Exists(stored) || File.Exists(stored))
+            return "Destination already has that folder.";
 
         if (openFolder.Length > 0 && PathsEqual(source, openFolder))
             SqliteConnection.ClearAllPools();
 
-        MoveFolder(source, target);
+        MoveFolder(source, stored);
         try
         {
-            WriteFolderPath(target);
+            WriteFolderPath(stored);
         }
         catch
         {
-            TryMoveBack(target, source);
+            TryMoveBack(stored, source);
             throw;
         }
 
-        return target;
+        target = stored;
+        return null;
     }
 
     private Store? VisibleStore(string path)
@@ -187,21 +189,21 @@ public partial class JobStore
         throw last ?? new IOException("FolderPath was not stored.");
     }
 
-    private static void Relocate(string source, string target)
+    private static string? Relocate(string source, string target)
     {
         if (string.Equals(source, target, StringComparison.Ordinal))
-            return;
+            return null;
 
         if (!PathsEqual(source, target))
         {
             MoveFolder(source, target);
-            return;
+            return null;
         }
 
         var parent = Path.GetDirectoryName(target) ?? "";
         var temp = Path.Combine(parent, Leaf(target) + ".__rename");
         if (Directory.Exists(temp) || File.Exists(temp))
-            throw new IOException("Destination already has that folder.");
+            return "Destination already has that folder.";
 
         MoveFolder(source, temp);
         try
@@ -213,6 +215,8 @@ public partial class JobStore
             TryMoveBack(temp, source);
             throw;
         }
+
+        return null;
     }
 
     private static void TryRelocateBack(string from, string to)

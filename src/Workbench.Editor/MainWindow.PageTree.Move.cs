@@ -28,7 +28,7 @@ public partial class MainWindow
             }
 
             var parentId = e.Parent is PageTreeNode parent ? parent.Id : "";
-            new PageGroup().SaveFor(folder, node.Id, node.Name, parentId);
+            missing = new PageGroup().SaveFor(folder, node.Id, node.Name, parentId);
         }
         else if (e.Parent is null)
         {

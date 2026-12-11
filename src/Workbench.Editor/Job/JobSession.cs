@@ -174,19 +174,31 @@ public sealed class JobSession
         if (deletingOpen)
             _phase = State.Closing;
 
+        string? refused;
         try
         {
             if (deletingOpen)
                 CloseConnection(window);
 
-            new JobStore().SoftDelete(priorFolder, source);
+            refused = new JobStore().SoftDelete(priorFolder, source);
         }
-        catch (Exception error)
+        catch (Exception error) when (error is IOException
+            or UnauthorizedAccessException
+            or SqliteException
+            or InvalidOperationException)
         {
             if (!deletingOpen)
                 return error.Message;
 
             return Restore(window, new JobStore(), priorPhase, priorFolder, error.Message);
+        }
+
+        if (refused is not null)
+        {
+            if (!deletingOpen)
+                return refused;
+
+            return Restore(window, new JobStore(), priorPhase, priorFolder, refused);
         }
 
         if (!deletingOpen)
@@ -257,19 +269,31 @@ public sealed class JobSession
         if (restoringOpen)
             _phase = State.Closing;
 
+        string? refused;
         try
         {
             if (restoringOpen)
                 CloseConnection(window);
 
-            new JobStore().Restore(priorFolder, null, source);
+            refused = new JobStore().Restore(priorFolder, null, source);
         }
-        catch (Exception error)
+        catch (Exception error) when (error is IOException
+            or UnauthorizedAccessException
+            or SqliteException
+            or InvalidOperationException)
         {
             if (!restoringOpen)
                 return error.Message;
 
             return Restore(window, new JobStore(), priorPhase, priorFolder, error.Message);
+        }
+
+        if (refused is not null)
+        {
+            if (!restoringOpen)
+                return refused;
+
+            return Restore(window, new JobStore(), priorPhase, priorFolder, refused);
         }
 
         if (!restoringOpen)
@@ -338,20 +362,32 @@ public sealed class JobSession
         if (movingOpen)
             _phase = State.Closing;
 
+        string? refused;
         string target;
         try
         {
             if (movingOpen)
                 CloseConnection(window);
 
-            target = new JobStore().MoveTo(priorFolder, source, destination);
+            refused = new JobStore().MoveTo(priorFolder, source, destination, out target);
         }
-        catch (Exception error)
+        catch (Exception error) when (error is IOException
+            or UnauthorizedAccessException
+            or SqliteException
+            or InvalidOperationException)
         {
             if (!movingOpen)
                 return error.Message;
 
             return Restore(window, new JobStore(), priorPhase, priorFolder, error.Message);
+        }
+
+        if (refused is not null)
+        {
+            if (!movingOpen)
+                return refused;
+
+            return Restore(window, new JobStore(), priorPhase, priorFolder, refused);
         }
 
         if (!movingOpen)
@@ -382,17 +418,24 @@ public sealed class JobSession
         var priorPhase = _phase;
         var priorFolder = _folder;
         _phase = State.Closing;
+        string? refused;
         string folder;
         try
         {
             CloseConnection(window);
             using var held = JobSqlite.Open(priorFolder, SqliteOpenMode.ReadWrite);
-            folder = new JobStore().SaveProperties(priorFolder, held, number, name, description);
+            refused = new JobStore().SaveProperties(priorFolder, held, number, name, description, out folder);
         }
-        catch (Exception error)
+        catch (Exception error) when (error is IOException
+            or UnauthorizedAccessException
+            or SqliteException
+            or InvalidOperationException)
         {
             return Restore(window, new JobStore(), priorPhase, priorFolder, error.Message);
         }
+
+        if (refused is not null)
+            return Restore(window, new JobStore(), priorPhase, priorFolder, refused);
 
         _phase = State.Closed;
         _folder = "";

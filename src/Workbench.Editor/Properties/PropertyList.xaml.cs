@@ -922,7 +922,7 @@ public partial class PropertyList : UserControl
         }
         catch (Exception error)
         {
-            Restore(row, column, origin, rowIndex, SavedMessage(error));
+            Restore(row, column, origin, rowIndex, ReadMessage(error));
             return;
         }
 
@@ -990,7 +990,7 @@ public partial class PropertyList : UserControl
         }
         catch (Exception error)
         {
-            Restore(row, column, origin, rowIndex, SavedMessage(error));
+            Restore(row, column, origin, rowIndex, ReadMessage(error));
             return;
         }
 
@@ -1391,6 +1391,11 @@ public partial class PropertyList : UserControl
         return string.IsNullOrEmpty(error.Message) ? "The value was not saved." : error.Message;
     }
 
+    private static string ReadMessage(Exception error)
+    {
+        return string.IsNullOrEmpty(error.Message) ? "The list was not read." : error.Message;
+    }
+
     private static bool TryFill(string column, string text, out string filled)
     {
         filled = text ?? "";
@@ -1622,7 +1627,7 @@ public partial class PropertyList : UserControl
         }
         catch (Exception error) when (PropertyFault.Is(error))
         {
-            ShowMessage("The value was not saved.");
+            ShowMessage(ReadMessage(error));
             return;
         }
 

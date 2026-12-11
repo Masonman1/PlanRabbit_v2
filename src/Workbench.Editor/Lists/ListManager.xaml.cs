@@ -22,13 +22,20 @@ public partial class ListManager : Window
 
     private void NewGroupClick(object sender, RoutedEventArgs e)
     {
+        string? refused;
         try
         {
-            new AppCatalog().AddAdvancedGroup(NameBox.Text);
+            refused = new AppCatalog().AddAdvancedGroup(NameBox.Text);
         }
         catch (Exception error) when (PropertyFault.Is(error))
         {
             ShowMessage("The value was not saved.");
+            return;
+        }
+
+        if (refused is not null)
+        {
+            ShowMessage(refused);
             return;
         }
 
@@ -41,13 +48,20 @@ public partial class ListManager : Window
         if (GroupGrid.SelectedItem is not AdvancedGroupRecord row || row.Locked != 0)
             return;
 
+        string? refused;
         try
         {
-            new AppCatalog().DeleteAdvancedGroup(row.Name);
+            refused = new AppCatalog().DeleteAdvancedGroup(row.Name);
         }
         catch (Exception error) when (PropertyFault.Is(error))
         {
             ShowMessage("The value was not saved.");
+            return;
+        }
+
+        if (refused is not null)
+        {
+            ShowMessage(refused);
             return;
         }
 
@@ -63,7 +77,7 @@ public partial class ListManager : Window
         }
         catch (Exception error) when (PropertyFault.Is(error))
         {
-            ShowMessage("The value was not saved.");
+            ShowMessage(string.IsNullOrEmpty(error.Message) ? "The list was not read." : error.Message);
             return;
         }
 

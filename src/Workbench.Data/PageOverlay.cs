@@ -112,9 +112,11 @@ public sealed class PageOverlay
         var host = RequiredPage(hostPageId);
         var source = RequiredPage(sourcePageId);
         if (string.Equals(host, source, StringComparison.Ordinal))
-            throw new ArgumentException("The overlay page is the sheet being overlaid.");
+            return "The overlay page is the sheet being overlaid.";
 
-        var storedColor = RequiredColor(color);
+        var refusedColor = RequiredColor(color, out var storedColor);
+        if (refusedColor is not null)
+            return refusedColor;
         using var connection = JobSqlite.OpenJob(folder);
         using var transaction = connection.BeginTransaction();
         RequireOverlay(connection, transaction);
@@ -166,7 +168,9 @@ public sealed class PageOverlay
         var overlayId = RequiredPage(id);
         var storedMode = RequiredMode(mode);
         var storedAngle = RequiredAngle(angle);
-        RequireFinite(overlayX1, overlayY1, sheetX1, sheetY1, overlayX2, overlayY2, sheetX2, sheetY2);
+        var refusedPoint = RequireFinite(overlayX1, overlayY1, sheetX1, sheetY1, overlayX2, overlayY2, sheetX2, sheetY2);
+        if (refusedPoint is not null)
+            return refusedPoint;
         using var connection = JobSqlite.OpenJob(folder);
         using var transaction = connection.BeginTransaction();
         RequireOverlay(connection, transaction);
@@ -210,7 +214,9 @@ public sealed class PageOverlay
     public string? SetColorFor(string? folder, string? id, string? color)
     {
         var overlayId = RequiredPage(id);
-        var storedColor = RequiredColor(color);
+        var refusedColor = RequiredColor(color, out var storedColor);
+        if (refusedColor is not null)
+            return refusedColor;
         using var connection = JobSqlite.OpenJob(folder);
         using var transaction = connection.BeginTransaction();
         RequireOverlay(connection, transaction);
@@ -389,12 +395,16 @@ public sealed class PageOverlay
         return pageId;
     }
 
-    private static string RequiredColor(string? color)
+    private static string? RequiredColor(string? color, out string stored)
     {
         if (string.IsNullOrWhiteSpace(color) || !ColorText.IsMatch(color))
-            throw new ArgumentException("Color is not stored.");
+        {
+            stored = "";
+            return "Color is not stored.";
+        }
 
-        return color.ToUpperInvariant();
+        stored = color.ToUpperInvariant();
+        return null;
     }
 
     private static string RequiredMode(string? mode)
@@ -410,13 +420,15 @@ public sealed class PageOverlay
         return NormalizeAngle(angle);
     }
 
-    private static void RequireFinite(params double[] values)
+    private static string? RequireFinite(params double[] values)
     {
         foreach (var value in values)
         {
             if (!double.IsFinite(value))
-                throw new ArgumentException("Overlay point is not finite.");
+                return "Overlay point is not finite.";
         }
+
+        return null;
     }
 
     private sealed class OverlayRecord

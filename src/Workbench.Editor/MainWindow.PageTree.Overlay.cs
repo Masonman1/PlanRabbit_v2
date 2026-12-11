@@ -1,4 +1,5 @@
 using System.ComponentModel;
+using System.IO;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
@@ -309,7 +310,9 @@ public partial class MainWindow
         {
             missing = new PageOverlay().SetColorFor(_openFolder, info.Id, color);
         }
-        catch (Exception error)
+        catch (Exception error) when (error is IOException
+            or UnauthorizedAccessException
+            or System.Data.Common.DbException)
         {
             MessageBox.Show(this, error.Message, "Overlay", MessageBoxButton.OK, MessageBoxImage.Warning);
             return;

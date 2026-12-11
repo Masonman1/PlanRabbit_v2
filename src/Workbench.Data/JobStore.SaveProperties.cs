@@ -4,21 +4,28 @@ namespace Workbench.Data;
 
 public partial class JobStore
 {
-    public string SaveProperties(string folder, SqliteConnection held, long number, string name, string description)
+    public string? SaveProperties(
+        string folder,
+        SqliteConnection held,
+        long number,
+        string name,
+        string description,
+        out string storedFolder)
     {
+        storedFolder = folder;
         name = name?.Trim() ?? "";
         description ??= "";
         if (name.Length == 0)
-            throw new ArgumentException("A name is required.");
+            return "A name is required.";
 
         if (number <= 0)
-            throw new ArgumentException("Number must be greater than zero.");
+            return "Number must be greater than zero.";
 
         if (number > int.MaxValue)
-            throw new ArgumentException("Number is too large.");
+            return "Number is too large.";
 
         if (NumberTaken(number, folder))
-            throw new ArgumentException("Number is already used.");
+            return "Number is already used.";
 
         var header = ReadHeader(folder, held);
         var source = folder;
@@ -29,16 +36,20 @@ public partial class JobStore
         if (!rename)
         {
             WriteHeader(held, number, name, description, source);
-            return source;
+            storedFolder = source;
+            return null;
         }
 
         var parent = Path.GetDirectoryName(source) ?? "";
         var target = Path.GetFullPath(Path.Combine(parent, leaf));
         if (!PathsEqual(target, source) && (Directory.Exists(target) || File.Exists(target)))
-            throw new ArgumentException("Destination already has that folder.");
+            return "Destination already has that folder.";
 
         held.Dispose();
-        Relocate(source, target);
+        var refused = Relocate(source, target);
+        if (refused is not null)
+            return refused;
+
         try
         {
             WriteHeaderFile(target, number, name, description, target);
@@ -49,6 +60,7 @@ public partial class JobStore
             throw;
         }
 
-        return target;
+        storedFolder = target;
+        return null;
     }
 }

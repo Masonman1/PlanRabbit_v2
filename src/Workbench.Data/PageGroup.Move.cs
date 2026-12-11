@@ -25,18 +25,24 @@ public sealed class PageGroupPageRow
 
 public partial class PageGroup
 {
-    public string AddFor(string? folder, string? name, string? parentId)
+    public string? AddFor(string? folder, string? name, string? parentId, out string id)
     {
-        var id = Guid.NewGuid().ToString("D");
+        id = Guid.NewGuid().ToString("D");
         using var connection = JobSqlite.OpenJob(folder);
         using var transaction = connection.BeginTransaction();
         RequireGroups(connection, transaction);
-        Insert(connection, transaction, id, name, parentId);
+        var refused = Insert(connection, transaction, id, name, parentId);
+        if (refused is not null)
+        {
+            id = "";
+            return refused;
+        }
+
         transaction.Commit();
-        return id;
+        return null;
     }
 
-    public void SaveFor(string? folder, string? id, string? name, string? parentId)
+    public string? SaveFor(string? folder, string? id, string? name, string? parentId)
     {
         var groupId = RequiredId(id, "A group is required.");
         using var connection = JobSqlite.OpenJob(folder);
@@ -45,7 +51,10 @@ public partial class PageGroup
         if (!GroupExists(connection, transaction, groupId))
             throw new InvalidOperationException("Group is not stored.");
 
-        var storedName = RequiredName(name);
+        var refused = RequiredName(name, out var storedName);
+        if (refused is not null)
+            return refused;
+
         var parent = NormalizeParent(parentId);
         RefuseParent(connection, transaction, groupId, parent);
         var updated = connection.Execute(
@@ -61,6 +70,7 @@ public partial class PageGroup
             throw new InvalidOperationException("Group was not stored.");
 
         transaction.Commit();
+        return null;
     }
 
     // Writes the membership row only. Page.FilePath and the TIFF under pages/ stay.
@@ -184,14 +194,17 @@ public partial class PageGroup
         return rows;
     }
 
-    private static void Insert(
+    private static string? Insert(
         SqliteConnection connection,
         SqliteTransaction transaction,
         string id,
         string? name,
         string? parentId)
     {
-        var storedName = RequiredName(name);
+        var refused = RequiredName(name, out var storedName);
+        if (refused is not null)
+            return refused;
+
         var parent = NormalizeParent(parentId);
         RefuseParent(connection, transaction, id, parent);
         connection.Execute(
@@ -201,6 +214,7 @@ public partial class PageGroup
             """,
             new { id, storedName, parent = ParentValue(parent) },
             transaction);
+        return null;
     }
 
     private static void RefuseParent(
@@ -276,13 +290,13 @@ public partial class PageGroup
         JobSqlite.RequireColumns(connection, transaction, "PageGroupPage", "PageId", "GroupId");
     }
 
-    private static string RequiredName(string? name)
+    private static string? RequiredName(string? name, out string stored)
     {
-        var trimmed = name?.Trim() ?? "";
-        if (trimmed.Length == 0)
-            throw new ArgumentException("A name is required.");
+        stored = name?.Trim() ?? "";
+        if (stored.Length == 0)
+            return "A name is required.";
 
-        return trimmed;
+        return null;
     }
 
     private static string RequiredId(string? id, string message)

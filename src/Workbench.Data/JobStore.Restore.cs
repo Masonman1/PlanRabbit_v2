@@ -15,7 +15,7 @@ public partial class JobStore
         return found;
     }
 
-    public string Restore(string openFolder, SqliteConnection? held, string jobFolder)
+    public string? Restore(string openFolder, SqliteConnection? held, string jobFolder)
     {
         if (!TryCanonical(jobFolder, out var source))
             throw new IOException("Job folder was not moved.");
@@ -26,18 +26,21 @@ public partial class JobStore
         if (registered is null)
             throw new IOException("Job folder was not moved.");
 
-        var headers = Headers(held, openFolder, source);
+        var missing = Headers(held, openFolder, source, out var headers);
+        if (missing is not null)
+            return missing;
+
         var current = Leaf(source);
         var stored = Leaf(headers[0].FolderPath ?? "");
         var leaf = OriginalLeaf(current, stored);
         var target = Path.GetFullPath(Path.Combine(registered.Path, leaf));
         if (Taken(target))
-            throw new ArgumentException("Destination already has that folder.");
+            return "Destination already has that folder.";
 
         foreach (var header in headers)
         {
             if (NumberTaken(header.Number, source))
-                throw new ArgumentException("Number is already used.");
+                return "Number is already used.";
         }
 
         if (openFolder.Length > 0 && PathsEqual(source, openFolder))
@@ -54,7 +57,7 @@ public partial class JobStore
             throw;
         }
 
-        return target;
+        return null;
     }
 
     private static List<JobRecord> ReadDeleted(string storePath)
@@ -97,23 +100,27 @@ public partial class JobStore
         return found;
     }
 
-    private static List<JobRecord> Headers(SqliteConnection? held, string openFolder, string folder)
+    private static string? Headers(
+        SqliteConnection? held,
+        string openFolder,
+        string folder,
+        out List<JobRecord> rows)
     {
         if (held is not null && openFolder.Length > 0 && PathsEqual(folder, openFolder))
         {
-            var openRows = held.Query<JobRecord>(
+            rows = held.Query<JobRecord>(
                 "SELECT Number, Name, Description, CreatedUtc, FolderPath FROM Job").ToList();
-            if (openRows.Count == 0)
-                throw new ArgumentException("Job header is missing.");
+            if (rows.Count == 0)
+                return "Job header is missing.";
 
-            return openRows;
+            return null;
         }
 
-        var rows = ReadJobs(folder);
+        rows = ReadJobs(folder);
         if (rows.Count == 0)
-            throw new ArgumentException("Job header is missing.");
+            return "Job header is missing.";
 
-        return rows;
+        return null;
     }
 
     private static string OriginalLeaf(string current, string stored)

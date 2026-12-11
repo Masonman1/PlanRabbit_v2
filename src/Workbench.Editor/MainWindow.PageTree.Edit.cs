@@ -47,9 +47,22 @@ public partial class MainWindow
         }
 
         var folder = _openFolder;
+        string? refused;
         if (node.IsPending)
-            e.Id = new PageGroup().AddFor(folder, e.Name, node.ParentId);
+        {
+            refused = new PageGroup().AddFor(folder, e.Name, node.ParentId, out var id);
+            if (refused is null)
+                e.Id = id;
+        }
         else
-            new PageGroup().SaveFor(folder, node.Id, e.Name, node.ParentId);
+        {
+            refused = new PageGroup().SaveFor(folder, node.Id, e.Name, node.ParentId);
+        }
+
+        if (refused is null)
+            return;
+
+        e.Cancel = true;
+        MessageBox.Show(this, refused, "Page", MessageBoxButton.OK, MessageBoxImage.Warning);
     }
 }

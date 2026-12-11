@@ -1,3 +1,4 @@
+using System.IO;
 using System.Windows;
 using System.Windows.Input;
 using System.Windows.Threading;
@@ -448,7 +449,9 @@ public partial class SheetView
                 mode,
                 angle);
         }
-        catch (Exception error)
+        catch (Exception error) when (error is IOException
+            or UnauthorizedAccessException
+            or System.Data.Common.DbException)
         {
             MessageBox.Show(Window.GetWindow(this), error.Message, "Overlay", MessageBoxButton.OK, MessageBoxImage.Warning);
             CancelOverlayScale();

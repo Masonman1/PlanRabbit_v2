@@ -40,17 +40,17 @@ public partial class AppCatalog
             """).ToList();
     }
 
-    public void AddAdvancedGroup(string? name)
+    public string? AddAdvancedGroup(string? name)
     {
         var text = (name ?? "").Trim();
         if (text.Length == 0)
-            throw new ArgumentException("A name is required.");
+            return "A name is required.";
 
         using var connection = Open();
         EnsureAdvancedGroups(connection);
         using var transaction = connection.BeginTransaction();
         if (HasName(connection, transaction, text))
-            throw new InvalidOperationException("The value was not saved.");
+            return "Name is already used.";
 
         var sort = connection.ExecuteScalar<long>(
             "SELECT COUNT(*) FROM AdvancedGroupList",
@@ -66,13 +66,14 @@ public partial class AppCatalog
             throw new InvalidOperationException("The value was not saved.");
 
         transaction.Commit();
+        return null;
     }
 
-    public void DeleteAdvancedGroup(string? name)
+    public string? DeleteAdvancedGroup(string? name)
     {
         var text = name ?? "";
         if (text.Length == 0)
-            throw new ArgumentException("A name is required.");
+            return "A name is required.";
 
         using var connection = Open();
         EnsureAdvancedGroups(connection);
@@ -123,6 +124,7 @@ public partial class AppCatalog
             transaction: transaction).ToList();
         WriteOrder(connection, transaction, names);
         transaction.Commit();
+        return null;
     }
 
     public void WriteAdvancedGroupOrder(IReadOnlyList<string>? names)
