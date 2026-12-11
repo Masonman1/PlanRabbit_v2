@@ -1,18 +1,18 @@
 {
   "summary": {
-    "generated": "2026-12-11T19:44:03Z",
-    "totalFiles": 360,
-    "totalLines": 49778,
+    "generated": "2026-12-11T20:02:56Z",
+    "totalFiles": 363,
+    "totalLines": 50173,
     "concernsOver1": [],
     "largeFiles": [
       "src/Workbench.Editor/Properties/PropertyList.xaml.cs (1883)",
       "src/Workbench.Data.Tests/PropertyInvariantChecker.cs (1070)",
+      "src/Workbench.Editor/Job/JobSession.cs (860)",
       "src/Workbench.Editor/Properties/PropertyGrid.cs (853)",
-      "src/Workbench.Data/PropertyStore.cs (806)",
-      "src/Workbench.Editor/Job/JobSession.cs (794)"
+      "src/Workbench.Data/PropertyStore.cs (806)"
     ],
     "partialGroups": {
-      "": 152,
+      "": 155,
       "AppCatalog": 14,
       "GeometryStore": 12,
       "Ingest": 14,
@@ -108,8 +108,8 @@
     },
     {
       "path": "src/Workbench.Data/AppCatalog.Open.cs",
-      "lines": 106,
-      "size": 3571,
+      "lines": 116,
+      "size": 3742,
       "owns": "Store",
       "job": "Default store is %LocalAppData%\\PlanRabbit\\Jobs; created on catalog open; cannot be removed",
       "concerns": 1,
@@ -485,6 +485,15 @@
       "partial": ""
     },
     {
+      "path": "src/Workbench.Data/JobLastGood.cs",
+      "lines": 172,
+      "size": 4488,
+      "owns": "Last-known-good copy",
+      "job": "",
+      "concerns": 1,
+      "partial": ""
+    },
+    {
       "path": "src/Workbench.Data/JobNumber.Next.cs",
       "lines": 91,
       "size": 2365,
@@ -495,8 +504,8 @@
     },
     {
       "path": "src/Workbench.Data/JobSqlite.cs",
-      "lines": 119,
-      "size": 3995,
+      "lines": 122,
+      "size": 4093,
       "owns": "Job sqlite connection",
       "job": "",
       "concerns": 1,
@@ -522,8 +531,8 @@
     },
     {
       "path": "src/Workbench.Data/JobStore.Open.Core.cs",
-      "lines": 351,
-      "size": 10232,
+      "lines": 353,
+      "size": 10293,
       "owns": "Open and list",
       "job": "",
       "concerns": 1,
@@ -728,6 +737,15 @@
       "partial": ""
     },
     {
+      "path": "src/Workbench.Data/SqliteWal.cs",
+      "lines": 15,
+      "size": 483,
+      "owns": "WAL mode",
+      "job": "",
+      "concerns": 1,
+      "partial": ""
+    },
+    {
       "path": "src/Workbench.Data/Workbench.Data.csproj",
       "lines": 20,
       "size": 623,
@@ -926,9 +944,18 @@
       "partial": ""
     },
     {
+      "path": "src/Workbench.Editor/CorruptOpen.cs",
+      "lines": 122,
+      "size": 3499,
+      "owns": "Corrupt open dialog",
+      "job": "",
+      "concerns": 1,
+      "partial": ""
+    },
+    {
       "path": "src/Workbench.Editor/ExternalFault.cs",
-      "lines": 168,
-      "size": 4388,
+      "lines": 173,
+      "size": 4450,
       "owns": "External fault dialog",
       "job": "",
       "concerns": 1,
@@ -1242,8 +1269,8 @@
     },
     {
       "path": "src/Workbench.Editor/Job/JobSession.cs",
-      "lines": 794,
-      "size": 25085,
+      "lines": 860,
+      "size": 27772,
       "owns": "Job session",
       "job": "",
       "concerns": 1,

@@ -104,6 +104,7 @@ public sealed class JobSession
         }
 
         var store = new JobStore();
+        var replaced = false;
         while (true)
         {
             var switched = false;
@@ -146,6 +147,71 @@ public sealed class JobSession
             }
             catch (Exception error)
             {
+                if (!switched && CorruptOpen.Is(error))
+                {
+                    _phase = priorPhase;
+                    var choice = CorruptOpen.Show(
+                        window,
+                        error.Message,
+                        !replaced && JobLastGood.Exists(full));
+                    if (choice == CorruptOpen.Choice.Restore)
+                    {
+                        while (true)
+                        {
+                            try
+                            {
+                                JobLastGood.Replace(full);
+                                replaced = true;
+                                break;
+                            }
+                            catch (Exception replaceError) when (ExternalFault.Is(replaceError))
+                            {
+                                if (ExternalFault.Show(window, replaceError.Message, ExternalFault.Escape.Cancel) == ExternalFault.Choice.Retry)
+                                    continue;
+
+                                return ExternalFault.Shown;
+                            }
+                            catch (Exception replaceError)
+                            {
+                                return replaceError.Message;
+                            }
+                        }
+
+                        continue;
+                    }
+
+                    if (choice == CorruptOpen.Choice.Delete)
+                    {
+                        while (true)
+                        {
+                            try
+                            {
+                                var refused = new JobStore().SoftDelete("", full);
+                                if (refused is not null)
+                                    return refused;
+
+                                return ExternalFault.Shown;
+                            }
+                            catch (Exception deleteError) when (ExternalFault.Is(deleteError))
+                            {
+                                if (ExternalFault.Show(window, deleteError.Message, ExternalFault.Escape.Cancel) == ExternalFault.Choice.Retry)
+                                    continue;
+
+                                return ExternalFault.Shown;
+                            }
+                            catch (Exception deleteError)
+                            {
+                                return deleteError.Message;
+                            }
+                        }
+                    }
+
+                    if (choice == CorruptOpen.Choice.Exit)
+                        return ExternalFault.Shown;
+
+                    return error.Message;
+                }
+
                 if (!switched)
                 {
                     _phase = priorPhase;

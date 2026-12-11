@@ -97,6 +97,11 @@ internal static class ExternalFault
         return Choice.Escape;
     }
 
+    internal static void Exit()
+    {
+        Leave();
+    }
+
     private static void Leave()
     {
         if (_leaving)

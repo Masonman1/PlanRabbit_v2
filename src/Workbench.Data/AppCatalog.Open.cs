@@ -38,6 +38,16 @@ public partial class AppCatalog
         };
         var connection = new SqliteConnection(builder.ConnectionString);
         connection.Open();
+        try
+        {
+            SqliteWal.Apply(connection);
+        }
+        catch
+        {
+            connection.Dispose();
+            throw;
+        }
+
         EnsureFormColumns(connection);
         RequireCatalog(connection);
         RequireDefaultStore(connection);

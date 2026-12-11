@@ -62,6 +62,7 @@ public partial class JobStore
 
         Release(handle);
         handle.Connection = connection;
+        JobLastGood.Watch(full);
     }
 
     public void Release(OpenJobHolder handle)
@@ -69,6 +70,7 @@ public partial class JobStore
         if (handle is null)
             throw new ArgumentNullException(nameof(handle));
 
+        JobLastGood.Stop();
         var held = handle.Connection;
         handle.Connection = null;
         held?.Dispose();

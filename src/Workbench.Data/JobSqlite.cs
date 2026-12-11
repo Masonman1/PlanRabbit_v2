@@ -94,6 +94,9 @@ public static class JobSqlite
         try
         {
             connection.Open();
+            if (mode != SqliteOpenMode.ReadOnly)
+                SqliteWal.Apply(connection);
+
             return connection;
         }
         catch
