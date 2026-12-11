@@ -14,9 +14,10 @@ public static partial class Ingest
             return "Incomplete job folder is refused.";
 
         var createdTiffs = new List<string>();
+        string? missing;
         try
         {
-            WriteTiff(jobPath, sources, createdTiffs, log);
+            missing = WriteTiff(jobPath, sources, createdTiffs, log);
         }
         catch
         {
@@ -24,7 +25,7 @@ public static partial class Ingest
             throw;
         }
 
-        return null;
+        return missing;
     }
 
     private static string RelativeToJob(string jobPath, string fullPath)

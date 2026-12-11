@@ -24,8 +24,9 @@ public partial class PageStore
     }
 
     // Writes Page.Rotation only. The TIFF file and geometry points stay as stored.
-    public int RotateFor(string? folder, string pageId, int deltaDegrees)
+    public string? RotateFor(string? folder, string pageId, int deltaDegrees, out int rotation)
     {
+        rotation = 0;
         var path = JobStore.FolderOf(folder);
         if (string.IsNullOrEmpty(path))
             throw new InvalidOperationException("A job is not open.");
@@ -42,9 +43,9 @@ public partial class PageStore
 
         var current = FindRotation(connection, transaction, pageId);
         if (current is null)
-            throw new InvalidOperationException("Page is not stored.");
+            return "Page is not stored.";
 
-        var rotation = Quarter(current.Value + deltaDegrees);
+        rotation = Quarter(current.Value + deltaDegrees);
         var updated = connection.Execute(
             """
             UPDATE Page
@@ -57,7 +58,7 @@ public partial class PageStore
             throw new InvalidOperationException("Page was not stored.");
 
         transaction.Commit();
-        return rotation;
+        return null;
     }
 
     private static int? FindRotation(SqliteConnection connection, SqliteTransaction transaction, string pageId)

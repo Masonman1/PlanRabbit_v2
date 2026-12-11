@@ -4,14 +4,14 @@ namespace Workbench.Data;
 
 public partial class GeometryStore
 {
-    public void DeleteInstance(string instanceId)
+    public string? DeleteInstance(string instanceId)
     {
         if (string.IsNullOrEmpty(instanceId))
             throw new ArgumentException("An instance is required.");
 
         using var connection = Open();
         if (!JobSqlite.TableExists(connection, "GeometryInstance"))
-            return;
+            return null;
 
         using var transaction = connection.BeginTransaction();
         var stored = connection.ExecuteScalar<long>(
@@ -19,7 +19,7 @@ public partial class GeometryStore
             new { instanceId },
             transaction);
         if (stored == 0)
-            throw new InvalidOperationException("Instance is not stored.");
+            return "Instance is not stored.";
 
         EnsureInstancePage(connection, transaction);
         if (JobSqlite.TableExists(connection, transaction, "GeometrySection"))
@@ -46,5 +46,6 @@ public partial class GeometryStore
             new { instanceId },
             transaction);
         transaction.Commit();
+        return null;
     }
 }

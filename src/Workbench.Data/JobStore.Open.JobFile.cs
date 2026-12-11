@@ -2,23 +2,10 @@ namespace Workbench.Data;
 
 public partial class JobStore
 {
-    public static string JobFileFor(string? folder, string? filePath, bool required = false)
+    public static string JobFileFor(string? folder, string? filePath)
     {
-        if (string.IsNullOrWhiteSpace(filePath))
-        {
-            if (required)
-                throw new InvalidOperationException("Page file is missing.");
-
+        if (string.IsNullOrWhiteSpace(filePath) || string.IsNullOrWhiteSpace(folder))
             return "";
-        }
-
-        if (string.IsNullOrWhiteSpace(folder))
-        {
-            if (required)
-                throw new InvalidOperationException("A job is not open.");
-
-            return "";
-        }
 
         try
         {
@@ -26,11 +13,10 @@ public partial class JobStore
                 ? Path.GetFullPath(filePath)
                 : Path.GetFullPath(Path.Combine(folder, filePath));
         }
-        catch (Exception error) when (!required
-            && error is ArgumentException
-                or NotSupportedException
-                or PathTooLongException
-                or IOException)
+        catch (Exception error) when (error is ArgumentException
+            or NotSupportedException
+            or PathTooLongException
+            or IOException)
         {
             return "";
         }

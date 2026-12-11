@@ -431,9 +431,10 @@ public partial class SheetView
         if (_overlayTarget is null)
             return;
 
+        string? missing;
         try
         {
-            new PageOverlay().LockFor(
+            missing = new PageOverlay().LockFor(
                 _folder,
                 _overlayTarget.Row.Id,
                 overlayX1,
@@ -450,6 +451,13 @@ public partial class SheetView
         catch (Exception error)
         {
             MessageBox.Show(Window.GetWindow(this), error.Message, "Overlay", MessageBoxButton.OK, MessageBoxImage.Warning);
+            CancelOverlayScale();
+            return;
+        }
+
+        if (missing is not null)
+        {
+            MessageBox.Show(Window.GetWindow(this), missing, "Overlay", MessageBoxButton.OK, MessageBoxImage.Warning);
             CancelOverlayScale();
             return;
         }

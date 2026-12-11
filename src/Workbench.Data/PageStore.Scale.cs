@@ -39,7 +39,7 @@ public partial class PageStore
     }
 
     // Writes PageScale only. Rotation, level, and the TIFF stay as stored.
-    public void ScaleFor(string? folder, string pageId, double feetPerPaperInch, string caption)
+    public string? ScaleFor(string? folder, string pageId, double feetPerPaperInch, string caption)
     {
         var path = JobStore.FolderOf(folder);
         if (string.IsNullOrEmpty(path))
@@ -63,7 +63,7 @@ public partial class PageStore
             new { pageId },
             transaction);
         if (count != 1)
-            throw new InvalidOperationException("Page is not stored.");
+            return "Page is not stored.";
 
         RequirePageScale(connection, transaction);
         connection.Execute(
@@ -77,6 +77,7 @@ public partial class PageStore
             new { pageId, feetPerPaperInch, caption = caption ?? "" },
             transaction);
         transaction.Commit();
+        return null;
     }
 
     private static void RequirePageScale(SqliteConnection connection, SqliteTransaction transaction)

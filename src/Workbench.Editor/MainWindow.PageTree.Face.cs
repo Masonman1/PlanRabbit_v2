@@ -174,7 +174,7 @@ public partial class MainWindow
         string? failed = null;
         try
         {
-            SavePageInstances(page.Id, visible);
+            failed = SavePageInstances(page.Id, visible);
         }
         catch (Exception error)
         {
@@ -185,7 +185,7 @@ public partial class MainWindow
         {
             try
             {
-                SavePageOverlays(page.Id, visible);
+                failed = SavePageOverlays(page.Id, visible);
             }
             catch (Exception error)
             {

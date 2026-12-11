@@ -138,15 +138,24 @@ public partial class MainWindow
         var visible = toggle.IsChecked == true;
         var previous = info.Visible;
         info.Visible = visible;
+        string? missing;
         try
         {
-            SaveInstancePage(instance.Id, info.PageId, visible);
+            missing = SaveInstancePage(instance.Id, info.PageId, visible);
         }
         catch (Exception error)
         {
             info.Visible = previous;
             toggle.IsChecked = previous;
             MessageBox.Show(this, error.Message, "Instance", MessageBoxButton.OK, MessageBoxImage.Warning);
+            return;
+        }
+
+        if (missing is not null)
+        {
+            info.Visible = previous;
+            toggle.IsChecked = previous;
+            MessageBox.Show(this, missing, "Instance", MessageBoxButton.OK, MessageBoxImage.Warning);
             return;
         }
 
@@ -203,24 +212,24 @@ public partial class MainWindow
             new Dictionary<string, string> { [AppCatalog.ScaffoldColor] = color ?? "" });
     }
 
-    private void SaveInstancePage(string instanceId, string pageId, bool visible)
+    private string? SaveInstancePage(string instanceId, string pageId, bool visible)
     {
         var folder = _openFolder;
         if (folder.Length == 0)
             throw new InvalidOperationException("Job is not open.");
 
         var path = System.IO.Path.Combine(folder, "project.sqlite");
-        new GeometryStore(path).WritePageVisible(instanceId, pageId, visible);
+        return new GeometryStore(path).WritePageVisible(instanceId, pageId, visible);
     }
 
-    private void SaveInstanceVisible(string instanceId, bool visible)
+    private string? SaveInstanceVisible(string instanceId, bool visible)
     {
         var folder = _openFolder;
         if (folder.Length == 0)
             throw new InvalidOperationException("Job is not open.");
 
         var path = System.IO.Path.Combine(folder, "project.sqlite");
-        new GeometryStore(path).WriteInstanceVisible(instanceId, visible);
+        return new GeometryStore(path).WriteInstanceVisible(instanceId, visible);
     }
 
     private void ApplyStoredVisibility(string instanceId)
@@ -247,14 +256,14 @@ public partial class MainWindow
         ShowPageVisibleButtons();
     }
 
-    private void SavePageInstances(string pageId, bool visible)
+    private string? SavePageInstances(string pageId, bool visible)
     {
         var folder = _openFolder;
         if (folder.Length == 0)
             throw new InvalidOperationException("Job is not open.");
 
         var path = System.IO.Path.Combine(folder, "project.sqlite");
-        new GeometryStore(path).WritePageSectionsVisible(pageId, visible);
+        return new GeometryStore(path).WritePageSectionsVisible(pageId, visible);
     }
 
     private void ApplyPageInstances(string pageId)

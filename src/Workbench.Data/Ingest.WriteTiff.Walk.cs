@@ -7,7 +7,7 @@ namespace Workbench.Data;
 
 public static partial class Ingest
 {
-    internal static void WriteTiff(
+    internal static string? WriteTiff(
         string jobPath,
         IReadOnlyList<string> sources,
         List<string> createdTiffs,
@@ -18,9 +18,11 @@ public static partial class Ingest
         try
         {
             if (sources.Count == 0)
-                return;
+                return null;
 
-            var rows = WriteStride(jobPath, sources, createdTiffs, RasterProgress, log);
+            var missing = WriteStride(jobPath, sources, createdTiffs, RasterProgress, log, out var rows);
+            if (missing is not null)
+                return missing;
             var insertStarted = Stopwatch.GetTimestamp();
             try
             {
@@ -47,6 +49,8 @@ public static partial class Ingest
         {
             LogIngestTiming("wall", IngestMilliseconds(started), log);
         }
+
+        return null;
     }
 
     private static void RemoveIngestedPages(string jobPath, List<PageRow>? stored)

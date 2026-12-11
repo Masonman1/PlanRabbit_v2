@@ -1,3 +1,4 @@
+using System.Windows;
 using Workbench.Data;
 
 namespace Workbench.Editor;
@@ -17,6 +18,7 @@ public partial class MainWindow
         }
 
         var folder = _openFolder;
+        string? missing = null;
         if (node.IsFolder)
         {
             if (node.Name.Trim().Length == 0)
@@ -30,16 +32,22 @@ public partial class MainWindow
         }
         else if (e.Parent is null)
         {
-            new PageGroup().ClearPageFor(folder, node.Id);
+            missing = new PageGroup().ClearPageFor(folder, node.Id);
         }
         else if (e.Parent is PageTreeNode pageParent)
         {
-            new PageGroup().MovePageFor(folder, node.Id, pageParent.Id);
+            missing = new PageGroup().MovePageFor(folder, node.Id, pageParent.Id);
         }
         else
         {
             e.Cancel = true;
         }
+
+        if (missing is null)
+            return;
+
+        e.Cancel = true;
+        MessageBox.Show(this, missing, "Page", MessageBoxButton.OK, MessageBoxImage.Warning);
     }
 
     private void PageTreeMoved(object sender, SlotMoveArgs e)

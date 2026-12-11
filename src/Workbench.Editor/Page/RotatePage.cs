@@ -100,13 +100,20 @@ public partial class MainWindow
 
         var folder = _openFolder;
         int rotation;
+        string? missing;
         try
         {
-            rotation = new PageStore().RotateFor(folder, tab.PageId, deltaDegrees);
+            missing = new PageStore().RotateFor(folder, tab.PageId, deltaDegrees, out rotation);
         }
         catch (Exception error)
         {
             MessageBox.Show(this, error.Message, "Rotate", MessageBoxButton.OK, MessageBoxImage.Warning);
+            return;
+        }
+
+        if (missing is not null)
+        {
+            MessageBox.Show(this, missing, "Rotate", MessageBoxButton.OK, MessageBoxImage.Warning);
             return;
         }
 
@@ -132,13 +139,20 @@ public partial class MainWindow
                     continue;
 
                 int rotation;
+                string? missing;
                 try
                 {
-                    rotation = new PageStore().RotateFor(folder, page.Id, deltaDegrees);
+                    missing = new PageStore().RotateFor(folder, page.Id, deltaDegrees, out rotation);
                 }
                 catch (Exception error)
                 {
                     MessageBox.Show(this, FailedRotate(page, error), "Rotate", MessageBoxButton.OK, MessageBoxImage.Warning);
+                    return;
+                }
+
+                if (missing is not null)
+                {
+                    MessageBox.Show(this, missing, "Rotate", MessageBoxButton.OK, MessageBoxImage.Warning);
                     return;
                 }
 

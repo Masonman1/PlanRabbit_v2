@@ -107,7 +107,7 @@ public sealed class PageOverlay
         return rows;
     }
 
-    public void PlaceFor(string? folder, string? hostPageId, string? sourcePageId, string? color)
+    public string? PlaceFor(string? folder, string? hostPageId, string? sourcePageId, string? color)
     {
         var host = RequiredPage(hostPageId);
         var source = RequiredPage(sourcePageId);
@@ -119,7 +119,7 @@ public sealed class PageOverlay
         using var transaction = connection.BeginTransaction();
         RequireOverlay(connection, transaction);
         if (!PagesStored(connection, transaction, host, source))
-            throw new InvalidOperationException("Page is not stored.");
+            return "Page is not stored.";
 
         connection.Execute(
             """
@@ -146,9 +146,10 @@ public sealed class PageOverlay
             },
             transaction);
         transaction.Commit();
+        return null;
     }
 
-    public void LockFor(
+    public string? LockFor(
         string? folder,
         string? id,
         double overlayX1,
@@ -200,12 +201,13 @@ public sealed class PageOverlay
             },
             transaction);
         if (updated != 1)
-            throw new InvalidOperationException("Overlay is not stored.");
+            return "Overlay is not stored.";
 
         transaction.Commit();
+        return null;
     }
 
-    public void SetColorFor(string? folder, string? id, string? color)
+    public string? SetColorFor(string? folder, string? id, string? color)
     {
         var overlayId = RequiredPage(id);
         var storedColor = RequiredColor(color);
@@ -221,12 +223,13 @@ public sealed class PageOverlay
             new { overlayId, storedColor },
             transaction);
         if (updated != 1)
-            throw new InvalidOperationException("Overlay is not stored.");
+            return "Overlay is not stored.";
 
         transaction.Commit();
+        return null;
     }
 
-    public void SetVisibleFor(string? folder, string? id, bool visible)
+    public string? SetVisibleFor(string? folder, string? id, bool visible)
     {
         var overlayId = RequiredPage(id);
         using var connection = JobSqlite.OpenJob(folder);
@@ -241,12 +244,13 @@ public sealed class PageOverlay
             new { overlayId, storedVisible = visible ? 1 : 0 },
             transaction);
         if (updated != 1)
-            throw new InvalidOperationException("Overlay is not stored.");
+            return "Overlay is not stored.";
 
         transaction.Commit();
+        return null;
     }
 
-    public void DeleteFor(string? folder, string id)
+    public string? DeleteFor(string? folder, string id)
     {
         var overlayId = RequiredPage(id);
         using var connection = JobSqlite.OpenJob(folder);
@@ -260,9 +264,10 @@ public sealed class PageOverlay
             new { overlayId },
             transaction);
         if (deleted != 1)
-            throw new InvalidOperationException("Overlay is not stored.");
+            return "Overlay is not stored.";
 
         transaction.Commit();
+        return null;
     }
 
     private static bool PagesStored(SqliteConnection connection, SqliteTransaction transaction, string host, string source)

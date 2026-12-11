@@ -304,13 +304,20 @@ public partial class MainWindow
         if (!_overlayNodes.TryGetValue(node, out var info))
             return;
 
+        string? missing;
         try
         {
-            new PageOverlay().SetColorFor(_openFolder, info.Id, color);
+            missing = new PageOverlay().SetColorFor(_openFolder, info.Id, color);
         }
         catch (Exception error)
         {
             MessageBox.Show(this, error.Message, "Overlay", MessageBoxButton.OK, MessageBoxImage.Warning);
+            return;
+        }
+
+        if (missing is not null)
+        {
+            MessageBox.Show(this, missing, "Overlay", MessageBoxButton.OK, MessageBoxImage.Warning);
             return;
         }
 
@@ -331,9 +338,10 @@ public partial class MainWindow
 
         ShowParentPage(node);
         var visible = toggle.IsChecked == true;
+        string? missing;
         try
         {
-            new PageOverlay().SetVisibleFor(_openFolder, info.Id, visible);
+            missing = new PageOverlay().SetVisibleFor(_openFolder, info.Id, visible);
         }
         catch (Exception error)
         {
@@ -342,15 +350,22 @@ public partial class MainWindow
             return;
         }
 
+        if (missing is not null)
+        {
+            toggle.IsChecked = info.Visible;
+            MessageBox.Show(this, missing, "Overlay", MessageBoxButton.OK, MessageBoxImage.Warning);
+            return;
+        }
+
         info.Visible = visible;
         ShowStoredOverlays(node.Parent?.Id ?? "");
         ShowPageVisibleButtons();
     }
 
-    private void SavePageOverlays(string pageId, bool visible)
+    private string? SavePageOverlays(string pageId, bool visible)
     {
         if (pageId.Length == 0)
-            return;
+            return null;
 
         var folder = _openFolder;
         foreach (var row in new PageOverlay().ListedFor(folder))
@@ -358,8 +373,12 @@ public partial class MainWindow
             if (!string.Equals(row.HostPageId, pageId, StringComparison.Ordinal) || row.Id.Length == 0)
                 continue;
 
-            new PageOverlay().SetVisibleFor(folder, row.Id, visible);
+            var missing = new PageOverlay().SetVisibleFor(folder, row.Id, visible);
+            if (missing is not null)
+                return missing;
         }
+
+        return null;
     }
 
     private void ApplyPageOverlays(string pageId)
@@ -418,7 +437,12 @@ public partial class MainWindow
         {
             try
             {
-                new PageOverlay().DeleteFor(folder, id);
+                var missing = new PageOverlay().DeleteFor(folder, id);
+                if (missing is not null)
+                {
+                    failed = missing;
+                    break;
+                }
             }
             catch (Exception error)
             {

@@ -107,11 +107,13 @@ public static class DeletePage
         {
             try
             {
-                var filePath = new PageStore().DeleteFor(folder, page.Id);
-                if (deleteTiff)
-                    RemoveTiffUnderPages(folder, filePath);
+                var missing = new PageStore().DeleteFor(folder, page.Id, deleteTiff);
+                if (missing is not null)
+                    return missing;
             }
-            catch (Exception error)
+            catch (Exception error) when (error is IOException
+                or UnauthorizedAccessException
+                or System.Data.Common.DbException)
             {
                 return Failed(page, error);
             }
@@ -168,55 +170,6 @@ public static class DeletePage
         var main = window as MainWindow;
         var pageId = main is null ? "" : main.ShownTabPageId();
         return LastPage.ShownPage(main?.Session, folder, pageId);
-    }
-
-    private static void RemoveTiffUnderPages(string jobFolder, string filePath)
-    {
-        if (!TryTiffUnderPages(jobFolder, filePath, out var fullPath))
-            return;
-
-        if (File.Exists(fullPath))
-            File.Delete(fullPath);
-
-        Ingest.RemoveRawPalettes(new[] { fullPath });
-    }
-
-    private static bool TryTiffUnderPages(string jobFolder, string filePath, out string fullPath)
-    {
-        fullPath = "";
-        if (!JobStore.TryCanonical(jobFolder, out var jobCanonical) || string.IsNullOrWhiteSpace(filePath))
-            return false;
-
-        if (filePath.IndexOfAny(Path.GetInvalidPathChars()) >= 0)
-            return false;
-
-        string candidate;
-        if (Path.IsPathRooted(filePath))
-        {
-            if (!JobStore.TryCanonical(filePath, out candidate))
-                return false;
-        }
-        else if (filePath.Contains(':') || !JobStore.TryCanonical(Path.Combine(jobCanonical, filePath), out candidate))
-        {
-            return false;
-        }
-
-        if (!JobStore.TryCanonical(Path.Combine(jobCanonical, "pages"), out var pagesRoot))
-            return false;
-
-        if (!JobStore.IsUnder(candidate, pagesRoot))
-            return false;
-
-        var extension = Path.GetExtension(candidate);
-        if (!extension.Equals(".tif", StringComparison.OrdinalIgnoreCase)
-            && !extension.Equals(".tiff", StringComparison.OrdinalIgnoreCase))
-            return false;
-
-        if (Directory.Exists(candidate))
-            return false;
-
-        fullPath = candidate;
-        return true;
     }
 
     private readonly record struct ChosenPage(string Id, string Name);

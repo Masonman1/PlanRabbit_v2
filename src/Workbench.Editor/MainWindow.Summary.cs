@@ -104,16 +104,22 @@ public partial class MainWindow
         if (folder.Length == 0)
             return;
 
+        string? missing;
         try
         {
             var path = Path.Combine(folder, "project.sqlite");
-            new GeometryStore(path).DeleteInstance(instance.Id);
+            missing = new GeometryStore(path).DeleteInstance(instance.Id);
         }
-        catch (Exception error) when (error is InvalidOperationException
-            or IOException
+        catch (Exception error) when (error is IOException
             or ArgumentException
             or DbException)
         {
+            return;
+        }
+
+        if (missing is not null)
+        {
+            MessageBox.Show(this, missing, "Instance", MessageBoxButton.OK, MessageBoxImage.Warning);
             return;
         }
 
@@ -170,14 +176,22 @@ public partial class MainWindow
 
         var visible = toggle.IsChecked != true;
         toggle.IsChecked = visible;
+        string? missing;
         try
         {
-            SaveInstanceVisible(instance.Id, visible);
+            missing = SaveInstanceVisible(instance.Id, visible);
         }
         catch (Exception error)
         {
             toggle.IsChecked = !visible;
             MessageBox.Show(this, error.Message, "Instance", MessageBoxButton.OK, MessageBoxImage.Warning);
+            return;
+        }
+
+        if (missing is not null)
+        {
+            toggle.IsChecked = !visible;
+            MessageBox.Show(this, missing, "Instance", MessageBoxButton.OK, MessageBoxImage.Warning);
             return;
         }
 

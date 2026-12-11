@@ -22,8 +22,9 @@ public sealed class PageRenameRow
 public partial class PageStore
 {
     // The TIFF under pages/ and its .raw sidecar move only when the sanitized title stem changes.
-    public PageRenameRow RenameFor(string? folder, string? pageId, string? title)
+    public string? RenameFor(string? folder, string? pageId, string? title, out PageRenameRow stored)
     {
+        stored = null!;
         var id = RequiredPage(pageId);
         var storedTitle = RequiredTitle(title);
         var path = JobStore.FolderOf(folder);
@@ -45,7 +46,7 @@ public partial class PageStore
             new { id },
             transaction);
         if (row is null || row.Id.Length == 0)
-            throw new InvalidOperationException("Page is not stored.");
+            return "Page is not stored.";
 
         var filePath = row.FilePath ?? "";
         string? moveFrom = null;
@@ -104,9 +105,10 @@ public partial class PageStore
             throw;
         }
 
-        row.Title = storedTitle;
-        row.FilePath = filePath;
-        return row;
+        stored = row;
+        stored.Title = storedTitle;
+        stored.FilePath = filePath;
+        return null;
     }
 
     private static bool TryRenameTarget(

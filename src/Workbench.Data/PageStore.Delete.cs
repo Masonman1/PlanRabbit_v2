@@ -5,7 +5,7 @@ namespace Workbench.Data;
 
 public partial class PageStore
 {
-    public string DeleteFor(string? folder, string pageId)
+    public string? DeleteFor(string? folder, string pageId, bool deleteTiff)
     {
         var path = JobStore.FolderOf(folder);
         if (string.IsNullOrEmpty(path))
@@ -26,14 +26,14 @@ public partial class PageStore
             new { pageId },
             transaction);
         if (count == 0)
-            throw new InvalidOperationException("Page is not stored.");
+            return "Page is not stored.";
 
         var filePath = connection.ExecuteScalar<string>(
             "SELECT FilePath FROM Page WHERE Id = @pageId",
             new { pageId },
             transaction);
         if (string.IsNullOrEmpty(filePath))
-            throw new InvalidOperationException("Page file is missing.");
+            return "Page file is missing.";
 
         RemoveGeometry(connection, transaction, pageId);
         RemovePageLinks(connection, transaction, pageId);
@@ -44,8 +44,14 @@ public partial class PageStore
         if (removed != 1)
             throw new InvalidOperationException("Page was not removed.");
 
+        if (deleteTiff && TryTiffUnderPages(path, filePath, out var fullPath) && File.Exists(fullPath))
+        {
+            File.Delete(fullPath);
+            Ingest.RemoveRawPalettes(new[] { fullPath });
+        }
+
         transaction.Commit();
-        return filePath;
+        return null;
     }
 
     // Same last-section rule as GeometryStore.DeleteSection: the instance and its bag go only when no section remains.

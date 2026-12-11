@@ -5,35 +5,42 @@ namespace Workbench.Data;
 
 public partial class GeometryStore
 {
-    public void WritePageVisible(string instanceId, string pageId, bool visible)
+    public string? WritePageVisible(string instanceId, string pageId, bool visible)
     {
         if (string.IsNullOrEmpty(instanceId) || string.IsNullOrEmpty(pageId))
-            throw new InvalidOperationException("Instance is not stored.");
+            return "Instance is not stored.";
 
         using var connection = Open();
         if (!JobSqlite.TableExists(connection, "GeometryInstance"))
-            return;
+            return null;
 
         using var transaction = connection.BeginTransaction();
         EnsureInstancePage(connection, transaction);
-        RequireInstance(connection, transaction, instanceId);
+        var missing = RequireInstance(connection, transaction, instanceId);
+        if (missing is not null)
+            return missing;
+
         UpsertPageVisible(connection, transaction, instanceId, pageId, visible);
         transaction.Commit();
+        return null;
     }
 
-    public void WriteInstanceVisible(string instanceId, bool visible)
+    public string? WriteInstanceVisible(string instanceId, bool visible)
     {
         if (string.IsNullOrEmpty(instanceId))
-            throw new InvalidOperationException("Instance is not stored.");
+            return "Instance is not stored.";
 
         using var connection = Open();
         if (!JobSqlite.TableExists(connection, "GeometryInstance")
             || !JobSqlite.TableExists(connection, "GeometrySection"))
-            return;
+            return null;
 
         using var transaction = connection.BeginTransaction();
         EnsureInstancePage(connection, transaction);
-        RequireInstance(connection, transaction, instanceId);
+        var missing = RequireInstance(connection, transaction, instanceId);
+        if (missing is not null)
+            return missing;
+
         var pageIds = connection.Query<string>(
             """
             SELECT DISTINCT PageId
@@ -51,17 +58,18 @@ public partial class GeometryStore
         }
 
         transaction.Commit();
+        return null;
     }
 
-    public void WritePageSectionsVisible(string pageId, bool visible)
+    public string? WritePageSectionsVisible(string pageId, bool visible)
     {
         if (string.IsNullOrEmpty(pageId))
-            throw new InvalidOperationException("Instance is not stored.");
+            return "Instance is not stored.";
 
         using var connection = Open();
         if (!JobSqlite.TableExists(connection, "GeometrySection")
             || !JobSqlite.TableExists(connection, "GeometryInstance"))
-            return;
+            return null;
 
         using var transaction = connection.BeginTransaction();
         EnsureInstancePage(connection, transaction);
@@ -78,11 +86,15 @@ public partial class GeometryStore
             if (string.IsNullOrEmpty(instanceId))
                 continue;
 
-            RequireInstance(connection, transaction, instanceId);
+            var missing = RequireInstance(connection, transaction, instanceId);
+            if (missing is not null)
+                return missing;
+
             UpsertPageVisible(connection, transaction, instanceId, pageId, visible);
         }
 
         transaction.Commit();
+        return null;
     }
 
     public IReadOnlyList<(string InstanceId, string PageId, bool Visible)> ReadPageVisible()
@@ -106,14 +118,16 @@ public partial class GeometryStore
         return list;
     }
 
-    private static void RequireInstance(SqliteConnection connection, SqliteTransaction transaction, string instanceId)
+    private static string? RequireInstance(SqliteConnection connection, SqliteTransaction transaction, string instanceId)
     {
         var stored = connection.ExecuteScalar<long>(
             "SELECT COUNT(*) FROM GeometryInstance WHERE Id = @instanceId",
             new { instanceId },
             transaction);
         if (stored != 1)
-            throw new InvalidOperationException("Instance is not stored.");
+            return "Instance is not stored.";
+
+        return null;
     }
 
     private static void UpsertPageVisible(

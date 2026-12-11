@@ -64,7 +64,7 @@ public partial class PageGroup
     }
 
     // Writes the membership row only. Page.FilePath and the TIFF under pages/ stay.
-    public void MovePageFor(string? folder, string? pageId, string? groupId)
+    public string? MovePageFor(string? folder, string? pageId, string? groupId)
     {
         var page = RequiredId(pageId, "A page is required.");
         var group = RequiredId(groupId, "A group is required.");
@@ -73,7 +73,7 @@ public partial class PageGroup
         RequireGroups(connection, transaction);
         PageStore.RequirePage(connection, transaction);
         if (!PageExists(connection, transaction, page))
-            throw new InvalidOperationException("Page is not stored.");
+            return "Page is not stored.";
 
         if (!GroupExists(connection, transaction, group))
             throw new InvalidOperationException("Group is not stored.");
@@ -87,10 +87,11 @@ public partial class PageGroup
             new { page, group },
             transaction);
         transaction.Commit();
+        return null;
     }
 
     // Removes the membership row only. Page.FilePath and the TIFF under pages/ stay.
-    public void ClearPageFor(string? folder, string? pageId)
+    public string? ClearPageFor(string? folder, string? pageId)
     {
         var page = RequiredId(pageId, "A page is required.");
         using var connection = JobSqlite.OpenJob(folder);
@@ -98,7 +99,7 @@ public partial class PageGroup
         RequireGroups(connection, transaction);
         PageStore.RequirePage(connection, transaction);
         if (!PageExists(connection, transaction, page))
-            throw new InvalidOperationException("Page is not stored.");
+            return "Page is not stored.";
 
         connection.Execute(
             "DELETE FROM PageGroupPage WHERE PageId = @page",
@@ -106,6 +107,7 @@ public partial class PageGroup
             transaction);
 
         transaction.Commit();
+        return null;
     }
 
     // Removes the group row and its membership. Each child ParentId becomes this group's ParentId. The TIFF stays.

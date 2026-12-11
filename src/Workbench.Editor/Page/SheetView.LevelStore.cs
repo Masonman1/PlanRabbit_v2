@@ -16,16 +16,24 @@ public partial class SheetView
         if (!PageStillStored(pageId))
             return;
 
-        double stored;
+        string? missing;
         try
         {
-            stored = new PageStore().LevelFor(_folder, pageId, degrees);
+            missing = new PageStore().LevelFor(_folder, pageId, degrees);
         }
         catch (Exception error) when (error is IOException or System.Data.Common.DbException)
         {
             MessageBox.Show(HostWindow(), error.Message, "Level", MessageBoxButton.OK, MessageBoxImage.Warning);
             return;
         }
+
+        if (missing is not null)
+        {
+            MessageBox.Show(HostWindow(), missing, "Level", MessageBoxButton.OK, MessageBoxImage.Warning);
+            return;
+        }
+
+        var stored = degrees;
 
         var window = HostWindow();
         if (window is null)

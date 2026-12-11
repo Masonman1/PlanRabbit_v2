@@ -23,7 +23,7 @@ public partial class PageStore
     }
 
     // Writes Page.LevelDegrees only. Rotation, the TIFF file, and geometry points stay as stored.
-    public double LevelFor(string? folder, string pageId, double degrees)
+    public string? LevelFor(string? folder, string pageId, double degrees)
     {
         var path = JobStore.FolderOf(folder);
         if (string.IsNullOrEmpty(path))
@@ -50,10 +50,10 @@ public partial class PageStore
             new { degrees, pageId },
             transaction);
         if (updated != 1)
-            throw new InvalidOperationException("Page is not stored.");
+            return "Page is not stored.";
 
         transaction.Commit();
-        return degrees;
+        return null;
     }
 
     internal static void RequirePage(SqliteConnection connection, SqliteTransaction transaction)

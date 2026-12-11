@@ -160,15 +160,25 @@ public static class RenamePages
                 return false;
             }
 
+            PageRenameRow stored;
+            string? missing;
             try
             {
-                _pages[_index] = new PageStore().RenameFor(_folder, _pages[_index].Id, text);
+                missing = new PageStore().RenameFor(_folder, _pages[_index].Id, text, out stored);
             }
             catch (Exception error)
             {
                 _refusal.Text = error.Message;
                 return false;
             }
+
+            if (missing is not null)
+            {
+                _refusal.Text = missing;
+                return false;
+            }
+
+            _pages[_index] = stored;
 
             if (Owner is MainWindow window)
                 window.ShowRenamedTitle(_pages[_index]);

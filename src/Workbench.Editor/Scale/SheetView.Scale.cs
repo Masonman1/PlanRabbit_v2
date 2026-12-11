@@ -9,11 +9,17 @@ public partial class SheetView
 
     public void Scale(string currentPageId, double feetPerPaperInch)
     {
-        new PageStore().ScaleFor(
+        var missing = new PageStore().ScaleFor(
             _folder,
             currentPageId,
             feetPerPaperInch,
             ScaleCaption(currentPageId));
+        if (missing is not null)
+        {
+            MessageBox.Show(HostWindow(), missing, "Scale", MessageBoxButton.OK, MessageBoxImage.Warning);
+            return;
+        }
+
         _feetPerPaperInchByPage[currentPageId] = feetPerPaperInch;
         if (Application.Current?.MainWindow is MainWindow host)
             host.ShowPageVisible(currentPageId);

@@ -10,14 +10,19 @@ public static partial class Ingest
 
     public static Action<RasterPage>? RasterProgress { get; set; }
 
-    private static List<PageRow> WriteStride(
+    private static string? WriteStride(
         string jobPath,
         IReadOnlyList<string> sources,
         List<string> createdTiffs,
         Action<RasterPage>? progress,
-        Action<string>? log)
+        Action<string>? log,
+        out List<PageRow> rows)
     {
-        var paths = CheckedSources(sources);
+        rows = new List<PageRow>();
+        var missing = CheckedSources(sources, out var paths);
+        if (missing is not null)
+            return missing;
+
         var stems = SourceStems(paths);
         var degree = Environment.ProcessorCount - 1;
         if (degree < 1)
@@ -56,7 +61,8 @@ public static partial class Ingest
                 JoinWorker(running);
             }
 
-            return RowsFrom(workers, jobPath, paths, degree);
+            rows = RowsFrom(workers, jobPath, paths, degree);
+            return null;
         }
         finally
         {
@@ -64,12 +70,13 @@ public static partial class Ingest
         }
     }
 
-    private static string[] CheckedSources(IReadOnlyList<string> sources)
+    private static string? CheckedSources(IReadOnlyList<string> sources, out string[] paths)
     {
+        paths = Array.Empty<string>();
         if (sources.Count == 0)
             throw new ArgumentException("Source path is blank.");
 
-        var paths = new string[sources.Count];
+        var found = new string[sources.Count];
         for (var index = 0; index < sources.Count; index++)
         {
             if (string.IsNullOrWhiteSpace(sources[index]))
@@ -80,12 +87,13 @@ public static partial class Ingest
                 throw new ArgumentException("Source path is not valid.");
 
             if (!File.Exists(full))
-                throw new FileNotFoundException("Source PDF was not found.", full);
+                return "Source PDF was not found.";
 
-            paths[index] = full;
+            found[index] = full;
         }
 
-        return paths;
+        paths = found;
+        return null;
     }
 
     private static string[] SourceStems(string[] paths)

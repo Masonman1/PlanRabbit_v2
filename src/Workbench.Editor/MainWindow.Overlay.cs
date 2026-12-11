@@ -48,13 +48,20 @@ public partial class MainWindow
         if (!OverlayPick.TryShow(this, folder, host, out var sourcePageId, out var color))
             return;
 
+        string? missing;
         try
         {
-            new PageOverlay().PlaceFor(folder, host, sourcePageId, color);
+            missing = new PageOverlay().PlaceFor(folder, host, sourcePageId, color);
         }
         catch (Exception error)
         {
             MessageBox.Show(this, error.Message, "Overlay", MessageBoxButton.OK, MessageBoxImage.Warning);
+            return;
+        }
+
+        if (missing is not null)
+        {
+            MessageBox.Show(this, missing, "Overlay", MessageBoxButton.OK, MessageBoxImage.Warning);
             return;
         }
 
