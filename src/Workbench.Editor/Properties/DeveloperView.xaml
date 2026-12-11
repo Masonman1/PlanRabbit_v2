@@ -1,97 +1,11 @@
 <UserControl x:Class="Workbench.Editor.DeveloperView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:data="clr-namespace:Workbench.Data;assembly=Workbench.Data"
              xmlns:local="clr-namespace:Workbench.Editor"
-             xmlns:syncfusion="clr-namespace:Syncfusion.UI.Xaml.Grid;assembly=Syncfusion.SfGrid.WPF"
              Background="White"
              IsVisibleChanged="Shown">
-    <Grid>
-        <Grid.RowDefinitions>
-            <RowDefinition Height="Auto" />
-            <RowDefinition Height="*" />
-        </Grid.RowDefinitions>
-        <StackPanel Orientation="Horizontal">
-            <Button x:Name="NewPropertyButton"
-                    Margin="8,8,0,8"
-                    Content="New Property"
-                    Click="NewPropertyClick" />
-            <Button x:Name="EditPropertyButton"
-                    Margin="8"
-                    Content="Edit Property"
-                    Click="EditPropertyClick" />
-            <Button x:Name="DeletePropertyButton"
-                    Margin="8"
-                    Content="Delete Property"
-                    Click="DeletePropertyClick" />
-            <Button x:Name="PushPropertyButton"
-                    Margin="8"
-                    Content="Push property"
-                    Click="PushPropertyClick" />
-            <Button x:Name="PushGroupButton"
-                    Margin="8"
-                    Content="Push group"
-                    Click="PushGroupClick" />
-            <ToggleButton x:Name="LightbulbToggle"
-                          Width="16"
-                          Height="16"
-                          MinWidth="0"
-                          MinHeight="0"
-                          Margin="8"
-                          Padding="0"
-                          Style="{x:Static local:ListRowFormat.IconToggle}"
-                          Checked="LightbulbToggleChanged"
-                          Unchecked="LightbulbToggleChanged" />
-            <ToggleButton x:Name="ShowHiddenToggle"
-                          Margin="8"
-                          Content="Show hidden"
-                          Checked="ShowHiddenToggleChanged"
-                          Unchecked="ShowHiddenToggleChanged" />
-        </StackPanel>
-        <local:PropertyGrid x:Name="DeveloperGrid"
-                            Grid.Row="1"
-                            AutoGenerateColumns="False"
-                            AllowEditing="True"
-                            AllowGrouping="True"
-                            AutoExpandGroups="True"
-                            ColumnSizer="Star"
-                            GroupCaptionTextFormat="{}{Key}"
-                            SelectionMode="Single"
-                            SelectionUnit="Cell"
-                            ShowGroupDropArea="False"
-                            CurrentCellBeginEdit="CellBegin"
-                            CurrentCellEndEdit="CellEnd">
-            <local:PropertyGrid.GroupColumnDescriptions>
-                <syncfusion:GroupColumnDescription ColumnName="Group" />
-            </local:PropertyGrid.GroupColumnDescriptions>
-            <local:PropertyGrid.Columns>
-                <syncfusion:GridComboBoxColumn HeaderText="Group"
-                                               MappingName="Group"
-                                               IsEditable="False"
-                                               ItemsSource="{x:Static data:AppCatalog.KnownGroups}" />
-                <syncfusion:GridTextColumn HeaderText="Name"
-                                           MappingName="Name" />
-                <syncfusion:GridTextColumn HeaderText="Formula"
-                                           MappingName="Formula" />
-                <syncfusion:GridComboBoxColumn HeaderText="Input Units"
-                                               MappingName="InputUnits"
-                                               IsEditable="False"
-                                               ItemsSource="{x:Static local:PropertyColumns.Units}" />
-                <syncfusion:GridTextColumn HeaderText="Result"
-                                           MappingName="Result"
-                                           AllowEditing="False" />
-                <syncfusion:GridComboBoxColumn HeaderText="Output Units"
-                                               MappingName="OutputUnits"
-                                               IsEditable="False"
-                                               ItemsSource="{x:Static local:PropertyColumns.Units}" />
-                <syncfusion:GridTextColumn HeaderText="Lock"
-                                           MappingName="Lock" />
-                <syncfusion:GridTextColumn HeaderText="Lightbulb"
-                                           MappingName="Lightbulb" />
-                <syncfusion:GridTextColumn HeaderText="AdvancedGroup"
-                                           MappingName="AdvancedGroup"
-                                           IsHidden="True" />
-            </local:PropertyGrid.Columns>
-        </local:PropertyGrid>
-    </Grid>
+    <local:PropertyList x:Name="List"
+                        GridName="DeveloperGrid"
+                        CommitMode="Definition"
+                        Push="True" />
 </UserControl>

@@ -1,18 +1,18 @@
 {
   "summary": {
-    "generated": "2026-12-10T21:56:42Z",
-    "totalFiles": 356,
-    "totalLines": 48428,
+    "generated": "2026-12-11T01:58:40Z",
+    "totalFiles": 358,
+    "totalLines": 48163,
     "concernsOver1": [],
     "largeFiles": [
-      "src/Workbench.Editor/Properties/DeveloperView.xaml.cs (1093)",
-      "src/Workbench.Editor/Properties/AdvancedTree.xaml.cs (1085)",
+      "src/Workbench.Editor/Properties/PropertyList.xaml.cs (1788)",
       "src/Workbench.Data.Tests/PropertyInvariantChecker.cs (1070)",
       "src/Workbench.Data/PropertyStore.cs (829)",
-      "src/Workbench.Editor/Properties/PropertyGrid.cs (820)"
+      "src/Workbench.Editor/Properties/PropertyGrid.cs (820)",
+      "src/Workbench.Editor/Properties/FormFields.Chrome.cs (790)"
     ],
     "partialGroups": {
-      "": 147,
+      "": 149,
       "AppCatalog": 16,
       "GeometryStore": 12,
       "Ingest": 14,
@@ -2322,8 +2322,8 @@
     },
     {
       "path": "src/Workbench.Editor/Properties/AdvancedTree.xaml",
-      "lines": 96,
-      "size": 5315,
+      "lines": 9,
+      "size": 447,
       "owns": "Advanced tree",
       "job": "",
       "concerns": 1,
@@ -2331,8 +2331,8 @@
     },
     {
       "path": "src/Workbench.Editor/Properties/AdvancedTree.xaml.cs",
-      "lines": 1085,
-      "size": 34337,
+      "lines": 218,
+      "size": 6014,
       "owns": "Advanced tree",
       "job": "",
       "concerns": 1,
@@ -2358,8 +2358,8 @@
     },
     {
       "path": "src/Workbench.Editor/Properties/DeveloperView.xaml",
-      "lines": 97,
-      "size": 5286,
+      "lines": 11,
+      "size": 530,
       "owns": "Developer",
       "job": "",
       "concerns": 1,
@@ -2367,8 +2367,8 @@
     },
     {
       "path": "src/Workbench.Editor/Properties/DeveloperView.xaml.cs",
-      "lines": 1093,
-      "size": 36205,
+      "lines": 18,
+      "size": 371,
       "owns": "Developer",
       "job": "Lists the eight property layers",
       "concerns": 1,
@@ -2550,6 +2550,24 @@
       "lines": 820,
       "size": 23563,
       "owns": "Property grid",
+      "job": "",
+      "concerns": 1,
+      "partial": ""
+    },
+    {
+      "path": "src/Workbench.Editor/Properties/PropertyList.xaml",
+      "lines": 62,
+      "size": 2783,
+      "owns": "Property list",
+      "job": "",
+      "concerns": 1,
+      "partial": ""
+    },
+    {
+      "path": "src/Workbench.Editor/Properties/PropertyList.xaml.cs",
+      "lines": 1788,
+      "size": 55852,
+      "owns": "Property list",
       "job": "",
       "concerns": 1,
       "partial": ""
