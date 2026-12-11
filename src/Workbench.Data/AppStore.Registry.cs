@@ -55,13 +55,16 @@ public partial class AppStore
             new { Path = canonical, SortOrder = sortOrder });
     }
 
-    public string ReadLastStore()
+    public string? ReadLastStore()
     {
-        var value = new AppPreference(_catalog).Read(AppPreference.LastStoreKey).Value;
-        if (string.IsNullOrEmpty(value))
+        var row = new AppPreference(_catalog).Read(AppPreference.LastStoreKey);
+        if (row is null)
+            return null;
+
+        if (string.IsNullOrEmpty(row.Value))
             return DefaultPath();
 
-        return value;
+        return row.Value;
     }
 
     public void WriteLastStore(string path)
@@ -85,7 +88,10 @@ public partial class AppStore
 
     internal static bool SamePath(string left, string right)
     {
-        return string.Equals(Canonical(left), Canonical(right), StringComparison.OrdinalIgnoreCase);
+        if (!JobStore.TryCanonical(left, out var leftPath) || !JobStore.TryCanonical(right, out var rightPath))
+            return false;
+
+        return string.Equals(leftPath, rightPath, StringComparison.OrdinalIgnoreCase);
     }
 
     private static string Canonical(string path)

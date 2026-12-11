@@ -12,16 +12,9 @@ public partial class MainWindow
         if (string.IsNullOrEmpty(pageId))
             return false;
 
-        try
-        {
-            return new PageStore().TryScaleFor(_openFolder, pageId, out _, out _);
-        }
-        catch (Exception error) when (error is InvalidOperationException
-            or IOException
-            or ArgumentException
-            or DbException)
-        {
+        if (Session.Phase != JobSession.State.Open || !JobStore.IsComplete(_openFolder))
             return false;
-        }
+
+        return new PageStore().TryScaleFor(_openFolder, pageId, out _, out _);
     }
 }

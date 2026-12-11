@@ -54,18 +54,22 @@ public static partial class Ingest
         if (stored is null)
             return;
 
-        try
+        if (!JobStore.TryCanonical(jobPath, out var canonical))
+            return;
+
+        var database = Path.Combine(canonical, "project.sqlite");
+        if (!File.Exists(database))
+            return;
+
+        using var connection = JobSqlite.Open(canonical, SqliteOpenMode.ReadWriteCreate);
+        if (!JobSqlite.TableExists(connection, "Page"))
+            return;
+
+        for (var index = 0; index < stored.Count; index++)
         {
-            using var connection = JobSqlite.Open(jobPath, SqliteOpenMode.ReadWriteCreate);
-            for (var index = 0; index < stored.Count; index++)
-            {
-                connection.Execute(
-                    "DELETE FROM Page WHERE Id = @Id",
-                    new { Id = stored[index].Id });
-            }
-        }
-        catch (Exception error) when (error is SqliteException or IOException or UnauthorizedAccessException)
-        {
+            connection.Execute(
+                "DELETE FROM Page WHERE Id = @Id",
+                new { Id = stored[index].Id });
         }
     }
 }

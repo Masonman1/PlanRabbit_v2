@@ -70,21 +70,18 @@ public partial class SheetView
 
     private bool DeleteEditedSection(GeometrySection section)
     {
+        if (section.Id <= 0 || section.InstanceId.Length == 0 || !PageStillStored(section.PageId))
+            return false;
+
         var store = JobGeometryStore(_folder);
         if (store is null)
             return false;
 
         try
         {
-            if (section.Id <= 0 || section.InstanceId.Length == 0)
-                return false;
-
             store.DeleteSection(section);
         }
-        catch (Exception error) when (error is InvalidOperationException
-            or IOException
-            or ArgumentException
-            or DbException)
+        catch (Exception error) when (error is IOException or DbException)
         {
             return false;
         }

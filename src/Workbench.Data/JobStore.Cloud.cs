@@ -42,14 +42,10 @@ public partial class JobStore
 
     public static bool PathsEqual(string left, string right)
     {
-        try
-        {
-            return AppStore.SamePath(left, right);
-        }
-        catch (Exception error) when (error is ArgumentException or NotSupportedException or PathTooLongException or IOException)
-        {
+        if (!TryCanonical(left, out var leftPath) || !TryCanonical(right, out var rightPath))
             return false;
-        }
+
+        return string.Equals(leftPath, rightPath, StringComparison.OrdinalIgnoreCase);
     }
 
     private static bool IsUnderOneDriveEnvironment(string canonical)
@@ -84,23 +80,40 @@ public partial class JobStore
         return candidate.StartsWith(prefix, StringComparison.OrdinalIgnoreCase);
     }
 
-    public static bool TryCanonical(string path, out string canonical)
+    public static bool TryCanonical(string? path, out string canonical)
     {
-        try
-        {
-            var full = Path.GetFullPath(path);
-            var root = Path.GetPathRoot(full);
-            if (!string.IsNullOrEmpty(root) && full.Equals(root, StringComparison.OrdinalIgnoreCase))
-                canonical = full;
-            else
-                canonical = full.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
-
-            return true;
-        }
-        catch (Exception error) when (error is ArgumentException or NotSupportedException or PathTooLongException or IOException)
-        {
-            canonical = "";
+        canonical = "";
+        if (string.IsNullOrWhiteSpace(path))
             return false;
-        }
+
+        if (path.IndexOfAny(Path.GetInvalidPathChars()) >= 0)
+            return false;
+
+        if (!DriveColonOnly(path))
+            return false;
+
+        if (path.Length >= 32767)
+            return false;
+
+        var full = Path.GetFullPath(path);
+        var root = Path.GetPathRoot(full);
+        if (!string.IsNullOrEmpty(root) && full.Equals(root, StringComparison.OrdinalIgnoreCase))
+            canonical = full;
+        else
+            canonical = full.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
+
+        return true;
+    }
+
+    private static bool DriveColonOnly(string path)
+    {
+        var colon = path.IndexOf(':');
+        if (colon < 0)
+            return true;
+
+        if (colon != 1 || !char.IsAsciiLetter(path[0]))
+            return false;
+
+        return path.IndexOf(':', colon + 1) < 0;
     }
 }

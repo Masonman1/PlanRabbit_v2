@@ -116,7 +116,7 @@ public partial class MainWindow
     {
         try
         {
-            return (new AppPreference().Read(CustomToolTabKey).Value ?? "").Trim();
+            return (new AppPreference().Read(CustomToolTabKey)?.Value ?? "").Trim();
         }
         catch (Exception error) when (PropertyFault.Is(error))
         {

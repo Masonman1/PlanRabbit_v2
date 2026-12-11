@@ -91,13 +91,10 @@ public partial class IngestProgress : Window
                 error = ex.Message;
             }
 
-            try
+            if (!Dispatcher.HasShutdownStarted && !Dispatcher.HasShutdownFinished)
             {
                 var message = error;
                 Dispatcher.Invoke(() => Finish(message));
-            }
-            catch (InvalidOperationException)
-            {
             }
         }
         finally
@@ -115,13 +112,10 @@ public partial class IngestProgress : Window
     private void ReceiveRaster(Ingest.RasterPage page)
     {
         var time = DateTime.Now.ToString("HH:mm:ss.fff", CultureInfo.InvariantCulture);
-        try
-        {
-            Dispatcher.BeginInvoke(DispatcherPriority.Send, new Action(() => ApplyRaster(page, time)));
-        }
-        catch (InvalidOperationException)
-        {
-        }
+        if (Dispatcher.HasShutdownStarted || Dispatcher.HasShutdownFinished)
+            return;
+
+        Dispatcher.BeginInvoke(DispatcherPriority.Send, new Action(() => ApplyRaster(page, time)));
     }
 
     private void ApplyRaster(Ingest.RasterPage page, string time)

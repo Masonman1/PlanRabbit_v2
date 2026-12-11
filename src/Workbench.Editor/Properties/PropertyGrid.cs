@@ -148,20 +148,14 @@ public class PropertyGrid : SfDataGrid
     {
         try
         {
-            string stored;
-            try
-            {
-                stored = new AppPreference().Read(StorageKey()).Value ?? "";
-            }
-            catch (InvalidOperationException error) when (error.Message == "Preference is missing.")
-            {
+            if (!File.Exists(AppCatalog.DefaultPath()))
                 return;
-            }
-            catch (Exception error) when (PropertyFault.Is(error))
-            {
-                return;
-            }
 
+            var row = new AppPreference().Read(StorageKey());
+            if (row is null)
+                return;
+
+            var stored = row.Value ?? "";
             _applying = true;
             try
             {
@@ -174,6 +168,9 @@ public class PropertyGrid : SfDataGrid
             {
                 _applying = false;
             }
+        }
+        catch (Exception error) when (PropertyFault.Is(error))
+        {
         }
         finally
         {
@@ -226,6 +223,9 @@ public class PropertyGrid : SfDataGrid
 
         var text = string.Join("\n", lines);
         if (string.Equals(text, _saved, StringComparison.Ordinal))
+            return;
+
+        if (!File.Exists(AppCatalog.DefaultPath()))
             return;
 
         try
@@ -551,11 +551,14 @@ public class PropertyGrid : SfDataGrid
         if (!TryReadCell(row, column, out var text))
             return;
 
+        if (string.IsNullOrEmpty(text))
+            return;
+
         try
         {
             Clipboard.SetText(text);
         }
-        catch (Exception error) when (error is ExternalException or ArgumentException)
+        catch (ExternalException)
         {
         }
     }
@@ -611,9 +614,9 @@ public class PropertyGrid : SfDataGrid
                 return false;
 
             text = Clipboard.GetText() ?? "";
-            return true;
+            return text.Length > 0;
         }
-        catch (Exception error) when (error is ExternalException or ArgumentException)
+        catch (ExternalException)
         {
             return false;
         }

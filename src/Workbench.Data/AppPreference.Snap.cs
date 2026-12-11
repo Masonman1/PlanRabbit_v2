@@ -8,7 +8,11 @@ public partial class AppPreference
 
     public bool ReadSnap()
     {
-        return Read(SnapPointsKey).Value != "0";
+        var value = Read(SnapPointsKey)?.Value;
+        if (value is null)
+            return false;
+
+        return value != "0";
     }
 
     public void WriteSnap(bool on)

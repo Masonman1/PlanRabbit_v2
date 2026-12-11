@@ -14,6 +14,9 @@ public partial class SheetView
         string pageId,
         GeometryPoint pointer)
     {
+        if (!PageStillStored(pageId))
+            return false;
+
         ApplyStoredScale(pageId);
         var rate = FeetPerPaperInch(pageId);
         double? scale = rate == 0 ? null : rate;
@@ -29,10 +32,7 @@ public partial class SheetView
             LoadStoredPage(pageId);
             return wrote;
         }
-        catch (Exception error) when (error is InvalidOperationException
-            or IOException
-            or ArgumentException
-            or DbException)
+        catch (Exception error) when (error is IOException or DbException)
         {
             LoadStoredPage(pageId);
             return false;

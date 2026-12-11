@@ -46,15 +46,9 @@ public partial class NewJob : Window
         }
 
         StoreBox.ItemsSource = offered;
-        string last;
-        try
-        {
-            last = new AppStore().ReadLastStore();
-        }
-        catch (Exception)
-        {
+        var last = new AppStore().ReadLastStore();
+        if (string.IsNullOrEmpty(last))
             return;
-        }
 
         foreach (var store in offered)
         {

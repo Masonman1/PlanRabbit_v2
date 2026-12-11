@@ -55,18 +55,15 @@ public partial class MainWindow
         if (string.IsNullOrEmpty(instanceId) || string.IsNullOrEmpty(key) || string.IsNullOrEmpty(folder))
             return "";
 
-        try
-        {
-            var path = System.IO.Path.Combine(folder, "project.sqlite");
-            return new GeometryStore(path).ReadBagValue(instanceId, key);
-        }
-        catch (Exception error) when (error is IOException
-            or ArgumentException
-            or InvalidOperationException
-            or DbException)
-        {
+        if (System.Windows.Application.Current?.MainWindow is not MainWindow host
+            || host.Session.Phase != JobSession.State.Open
+            || !JobStore.TryCanonical(folder, out var canonical)
+            || !JobStore.IsComplete(canonical)
+            || !JobStore.PathsEqual(host.Session.Folder, canonical))
             return "";
-        }
+
+        var path = System.IO.Path.Combine(canonical, "project.sqlite");
+        return new GeometryStore(path).ReadBagValue(instanceId, key);
     }
 
     private void PaintInstanceCluster(InstanceNodeInfo info, GeometryInstance instance)

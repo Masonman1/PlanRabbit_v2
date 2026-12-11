@@ -186,34 +186,27 @@ static class Program
         for (var index = 0; index < runs.Length; index++)
         {
             var run = runs[index];
-            if (run is null)
+            if (run is null || !ProcessOpen(run.Process))
                 continue;
 
-            try
-            {
-                if (!run.Process.HasExited)
-                    run.Process.Kill(entireProcessTree: true);
-            }
-            catch (Exception error) when (error is InvalidOperationException or System.ComponentModel.Win32Exception)
-            {
-            }
+            if (!run.Process.HasExited)
+                run.Process.Kill(entireProcessTree: true);
 
-            try
-            {
+            if (ProcessOpen(run.Process))
                 run.Process.WaitForExit(TimeSpan.FromSeconds(2));
-            }
-            catch (Exception error) when (error is InvalidOperationException or System.ComponentModel.Win32Exception)
-            {
-            }
 
-            try
-            {
+            if (ProcessOpen(run.Process))
                 run.Process.Dispose();
-            }
-            catch (Exception error) when (error is InvalidOperationException or ObjectDisposedException)
-            {
-            }
         }
+    }
+
+    private static bool ProcessOpen(Process? process)
+    {
+        if (process is null)
+            return false;
+
+        var handle = process.SafeHandle;
+        return handle is not null && !handle.IsInvalid && !handle.IsClosed;
     }
 
     private static void AcceptOutput(WorkerRun run, string? line)

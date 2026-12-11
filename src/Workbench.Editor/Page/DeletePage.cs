@@ -36,6 +36,7 @@ public static class DeletePage
             return;
 
         var kept = CurrentPage(window, open);
+        main.ClearSheetHolds();
         var failed = DeleteEach(pages, deleteTiff.Value, open);
         if (failed is not null)
         {
@@ -183,33 +184,39 @@ public static class DeletePage
     private static bool TryTiffUnderPages(string jobFolder, string filePath, out string fullPath)
     {
         fullPath = "";
-        if (string.IsNullOrWhiteSpace(jobFolder) || string.IsNullOrWhiteSpace(filePath))
+        if (!JobStore.TryCanonical(jobFolder, out var jobCanonical) || string.IsNullOrWhiteSpace(filePath))
             return false;
 
-        try
+        if (filePath.IndexOfAny(Path.GetInvalidPathChars()) >= 0)
+            return false;
+
+        string candidate;
+        if (Path.IsPathRooted(filePath))
         {
-            var pagesRoot = Path.GetFullPath(Path.Combine(jobFolder, "pages"));
-            var candidate = Path.IsPathRooted(filePath)
-                ? Path.GetFullPath(filePath)
-                : Path.GetFullPath(Path.Combine(jobFolder, filePath));
-            if (!JobStore.IsUnder(candidate, pagesRoot))
+            if (!JobStore.TryCanonical(filePath, out candidate))
                 return false;
-
-            var extension = Path.GetExtension(candidate);
-            if (!extension.Equals(".tif", StringComparison.OrdinalIgnoreCase)
-                && !extension.Equals(".tiff", StringComparison.OrdinalIgnoreCase))
-                return false;
-
-            if (Directory.Exists(candidate))
-                return false;
-
-            fullPath = candidate;
-            return true;
         }
-        catch (Exception error) when (error is ArgumentException or NotSupportedException or PathTooLongException or IOException)
+        else if (filePath.Contains(':') || !JobStore.TryCanonical(Path.Combine(jobCanonical, filePath), out candidate))
         {
             return false;
         }
+
+        if (!JobStore.TryCanonical(Path.Combine(jobCanonical, "pages"), out var pagesRoot))
+            return false;
+
+        if (!JobStore.IsUnder(candidate, pagesRoot))
+            return false;
+
+        var extension = Path.GetExtension(candidate);
+        if (!extension.Equals(".tif", StringComparison.OrdinalIgnoreCase)
+            && !extension.Equals(".tiff", StringComparison.OrdinalIgnoreCase))
+            return false;
+
+        if (Directory.Exists(candidate))
+            return false;
+
+        fullPath = candidate;
+        return true;
     }
 
     private readonly record struct ChosenPage(string Id, string Name);

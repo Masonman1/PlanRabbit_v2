@@ -9,11 +9,17 @@ public partial class SheetView
 {
     private bool SectionCommit(GeometrySection snapshot, params GeometrySection[] replacements)
     {
-        var store = JobGeometryStore(_folder);
-        if (store is null)
+        if (snapshot.Id <= 0 || snapshot.InstanceId.Length == 0 || !PageStillStored(snapshot.PageId))
             return false;
 
-        if (snapshot.Id <= 0 || snapshot.InstanceId.Length == 0)
+        foreach (var replacement in replacements)
+        {
+            if (!PageStillStored(replacement.PageId))
+                return false;
+        }
+
+        var store = JobGeometryStore(_folder);
+        if (store is null)
             return false;
 
         var rate = FeetPerPaperInch(snapshot.PageId);
@@ -28,10 +34,7 @@ public partial class SheetView
             store.DeleteSection(snapshot);
             return true;
         }
-        catch (Exception error) when (error is InvalidOperationException
-            or IOException
-            or ArgumentException
-            or DbException)
+        catch (Exception error) when (error is IOException or DbException)
         {
             for (var i = replacements.Length - 1; i >= 0; i--)
             {

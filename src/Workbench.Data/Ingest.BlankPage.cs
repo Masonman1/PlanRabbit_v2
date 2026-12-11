@@ -91,21 +91,17 @@ public static partial class Ingest
 
     private static void RemoveBlankPage(string jobPath, string pageId)
     {
-        try
-        {
-            using var connection = JobSqlite.Open(jobPath, SqliteOpenMode.ReadWriteCreate);
-            try
-            {
-                connection.Execute("DELETE FROM PageScale WHERE PageId = @Id", new { Id = pageId });
-            }
-            catch (SqliteException)
-            {
-            }
+        if (!JobStore.TryCanonical(jobPath, out var canonical))
+            return;
 
-            connection.Execute("DELETE FROM Page WHERE Id = @Id", new { Id = pageId });
-        }
-        catch (Exception error) when (error is SqliteException or IOException or UnauthorizedAccessException)
-        {
-        }
+        var database = Path.Combine(canonical, "project.sqlite");
+        if (!File.Exists(database))
+            return;
+
+        using var connection = JobSqlite.Open(canonical, SqliteOpenMode.ReadWriteCreate);
+        if (JobSqlite.TableExists(connection, "PageScale"))
+            connection.Execute("DELETE FROM PageScale WHERE PageId = @Id", new { Id = pageId });
+
+        connection.Execute("DELETE FROM Page WHERE Id = @Id", new { Id = pageId });
     }
 }

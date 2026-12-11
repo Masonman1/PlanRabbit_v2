@@ -11,14 +11,10 @@ public static partial class Ingest
 
     internal static void RemoveRawPalette(string path)
     {
-        try
-        {
-            if (File.Exists(path))
-                File.Delete(path);
-        }
-        catch (Exception error) when (error is IOException or UnauthorizedAccessException)
-        {
-        }
+        if (!JobStore.TryCanonical(path, out var full) || !File.Exists(full))
+            return;
+
+        File.Delete(full);
     }
 
     public static void RemoveRawPalettes(IReadOnlyList<string> tiffPaths)

@@ -34,22 +34,14 @@ public partial class SheetView
     {
         var brushes = new Dictionary<GeometrySection, Brush>();
         var hidden = new HashSet<GeometrySection>();
+        if (!JobOpen())
+            return new SectionColorMap(brushes, hidden);
+
         var store = JobGeometryStore(_folder);
         if (store is null)
             return new SectionColorMap(brushes, hidden);
 
-        IReadOnlyList<(string InstanceId, string PageId, bool Visible)> pages;
-        try
-        {
-            pages = store.ReadPageVisible();
-        }
-        catch (Exception error) when (error is InvalidOperationException
-            or IOException
-            or ArgumentException
-            or DbException)
-        {
-            return new SectionColorMap(brushes, hidden);
-        }
+        var pages = store.ReadPageVisible();
 
         var pageVisible = new Dictionary<string, bool>(StringComparer.Ordinal);
         foreach (var row in pages)

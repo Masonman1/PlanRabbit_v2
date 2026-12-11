@@ -58,6 +58,16 @@ public partial class SheetView
         if (string.IsNullOrEmpty(draft.InstanceId) || draft.Points.Count < 2)
             return false;
 
+        if (draft.PageId.Length > 0)
+        {
+            if (!PageStillStored(draft.PageId))
+                return false;
+        }
+        else if (!JobOpen())
+        {
+            return false;
+        }
+
         var store = JobGeometryStore(_folder);
         if (store is null)
             return false;
@@ -88,10 +98,7 @@ public partial class SheetView
         {
             store.WriteSection(instance, section, pageScale);
         }
-        catch (Exception error) when (error is InvalidOperationException
-            or IOException
-            or ArgumentException
-            or DbException)
+        catch (Exception error) when (error is IOException or DbException)
         {
             return false;
         }

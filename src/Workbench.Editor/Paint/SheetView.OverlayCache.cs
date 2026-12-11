@@ -1,3 +1,4 @@
+using System.IO;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using Workbench.Data;
@@ -20,17 +21,10 @@ public partial class SheetView
         }
 
         bitmap = null;
-        if (!TrySourceOverlay(folder, row, out var source) || source is null)
+        if (!TryOverlayColor(row.Color, out _) || !TrySourceOverlay(folder, row, out var source) || source is null)
             return false;
 
-        try
-        {
-            bitmap = TintOverlay(source, color);
-        }
-        catch (Exception)
-        {
-            return false;
-        }
+        bitmap = TintOverlay(source, color);
 
         if (bitmap is null)
             return false;
@@ -49,11 +43,18 @@ public partial class SheetView
         }
 
         source = null;
+        if (!JobStore.IsComplete(folder) || row.SourcePageId.Length == 0 || string.IsNullOrWhiteSpace(row.SourcePath))
+            return false;
+
+        if (row.SourcePath.IndexOfAny(Path.GetInvalidPathChars()) >= 0)
+            return false;
+
+        var candidate = Path.IsPathRooted(row.SourcePath) ? row.SourcePath : Path.Combine(folder, row.SourcePath);
+        if (!JobStore.TryCanonical(candidate, out var full) || !File.Exists(full))
+            return false;
+
         try
         {
-            if (row.SourcePageId.Length == 0)
-                return false;
-
             source = MainWindow.DecodeSheetFrame(folder, row.SourcePath);
         }
         catch (Exception)

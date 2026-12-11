@@ -105,25 +105,15 @@ public partial class MainWindow
     {
         var roots = new ObservableCollection<PageTreeNode>();
         var folder = _openFolder;
-        if (folder.Length == 0)
+        if (Session.Phase != JobSession.State.Open || !JobStore.IsComplete(folder))
             return roots;
 
-        List<PageRenameRow> pages;
-        IReadOnlyList<PageGroupRow> groups;
-        IReadOnlyList<PageGroupPageRow> membership;
-        try
-        {
-            pages = new PageStore().ListFor(folder)
-                .OrderBy(page => page.SortOrder)
-                .ThenBy(page => page.Id, StringComparer.Ordinal)
-                .ToList();
-            groups = new PageGroup().ListFor(folder);
-            membership = new PageGroup().PagesFor(folder);
-        }
-        catch (Exception)
-        {
-            return roots;
-        }
+        var pages = new PageStore().ListFor(folder)
+            .OrderBy(page => page.SortOrder)
+            .ThenBy(page => page.Id, StringComparer.Ordinal)
+            .ToList();
+        var groups = new PageGroup().ListFor(folder);
+        var membership = new PageGroup().PagesFor(folder);
 
         var groupOf = new Dictionary<string, string>(StringComparer.Ordinal);
         foreach (var row in membership)

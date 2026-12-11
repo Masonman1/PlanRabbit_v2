@@ -239,13 +239,19 @@ public static partial class Ingest
 
     private static void CloseInput(StrideRaster running)
     {
-        try
-        {
-            running.Process.StandardInput.Close();
-        }
-        catch (Exception error) when (error is InvalidOperationException or IOException or ObjectDisposedException)
-        {
-        }
+        if (running.Released || running.Disposed || !ProcessOpen(running.Process) || running.Process.HasExited)
+            return;
+
+        running.Process.StandardInput.Close();
+    }
+
+    private static bool ProcessOpen(Process? process)
+    {
+        if (process is null)
+            return false;
+
+        var handle = process.SafeHandle;
+        return handle is not null && !handle.IsInvalid && !handle.IsClosed;
     }
 
     private static void JoinWorker(StrideRaster running)
@@ -260,11 +266,12 @@ public static partial class Ingest
         for (var index = 0; index < workers.Length; index++)
         {
             var running = workers[index];
-            if (running is null || running.Released)
+            if (running is null || running.Released || running.Disposed)
                 continue;
 
+            var alive = StillAlive(running);
             running.Released = true;
-            if (StillAlive(running))
+            if (alive)
                 KillWorker(running, log);
             else
                 DisposeWorker(running);
@@ -273,14 +280,10 @@ public static partial class Ingest
 
     private static bool StillAlive(StrideRaster running)
     {
-        try
-        {
-            return !running.Process.HasExited;
-        }
-        catch (Exception error) when (error is InvalidOperationException or System.ComponentModel.Win32Exception)
-        {
+        if (running.Released || running.Disposed || !ProcessOpen(running.Process))
             return false;
-        }
+
+        return !running.Process.HasExited;
     }
 
     private static void KillWorker(StrideRaster running, Action<string>? log)
@@ -290,33 +293,18 @@ public static partial class Ingest
         {
             try
             {
-                CloseInput(running);
-                var exited = false;
-                try
-                {
-                    exited = running.Process.WaitForExit(TimeSpan.FromSeconds(3));
-                }
-                catch (Exception error) when (error is InvalidOperationException or System.ComponentModel.Win32Exception)
-                {
-                }
+                if (ProcessOpen(running.Process) && !running.Process.HasExited)
+                    running.Process.StandardInput.Close();
 
+                var exited = !ProcessOpen(running.Process) || running.Process.HasExited;
                 if (!exited)
-                {
-                    try
-                    {
-                        running.Process.Kill(entireProcessTree: true);
-                    }
-                    catch (Exception error) when (error is InvalidOperationException or System.ComponentModel.Win32Exception)
-                    {
-                    }
+                    exited = running.Process.WaitForExit(TimeSpan.FromSeconds(3));
 
-                    try
-                    {
+                if (!exited && ProcessOpen(running.Process) && !running.Process.HasExited)
+                {
+                    running.Process.Kill(entireProcessTree: true);
+                    if (ProcessOpen(running.Process))
                         running.Process.WaitForExit(TimeSpan.FromSeconds(2));
-                    }
-                    catch (Exception error) when (error is InvalidOperationException or System.ComponentModel.Win32Exception)
-                    {
-                    }
                 }
             }
             finally
@@ -336,22 +324,11 @@ public static partial class Ingest
             return;
 
         running.Disposed = true;
-        try
-        {
-            if (running.Reader.IsAlive)
-                running.Reader.Join(TimeSpan.FromSeconds(2));
-        }
-        catch (Exception error) when (error is ObjectDisposedException or ThreadStateException)
-        {
-        }
+        if (running.Reader.IsAlive)
+            running.Reader.Join(TimeSpan.FromSeconds(2));
 
-        try
-        {
+        if (ProcessOpen(running.Process))
             running.Process.Dispose();
-        }
-        catch (Exception error) when (error is InvalidOperationException or ObjectDisposedException)
-        {
-        }
     }
 
     private sealed class FinishedPage
@@ -632,21 +609,10 @@ public static partial class Ingest
 
         private static bool IsPageFile(string pagesDirectory, string path)
         {
-            if (string.IsNullOrWhiteSpace(path))
+            if (!JobStore.TryCanonical(path, out var full) || !JobStore.TryCanonical(pagesDirectory, out var pages))
                 return false;
-
-            string full;
-            try
-            {
-                full = Path.GetFullPath(path);
-            }
-            catch (Exception error) when (error is ArgumentException or NotSupportedException or PathTooLongException)
-            {
-                return false;
-            }
 
             var directory = Path.GetDirectoryName(full);
-            var pages = Path.GetFullPath(pagesDirectory);
             return directory is not null
                 && string.Equals(directory, pages, StringComparison.OrdinalIgnoreCase)
                 && full.EndsWith(".tif", StringComparison.OrdinalIgnoreCase);

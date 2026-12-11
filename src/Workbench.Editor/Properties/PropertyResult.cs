@@ -9,34 +9,23 @@ internal static class PropertyResult
 {
     internal static string ItemName(string? toolId)
     {
-        if (string.IsNullOrEmpty(toolId))
+        if (string.IsNullOrEmpty(toolId) || new AppCatalog().ReadItemKind(toolId).Length == 0)
             return "";
 
-        try
-        {
-            return NameOf(new AppCatalog().ReadToolProperties(toolId), GeometryPrimitive.Target.Item, "");
-        }
-        catch (Exception error) when (PropertyFault.Is(error))
-        {
-            return "";
-        }
+        return NameOf(new AppCatalog().ReadToolProperties(toolId), GeometryPrimitive.Target.Item, "");
     }
 
     internal static string InstanceName(string? folder, GeometryInstance? instance)
     {
-        if (instance is null || string.IsNullOrEmpty(instance.Id) || string.IsNullOrEmpty(folder))
+        if (instance is null
+            || string.IsNullOrEmpty(instance.Id)
+            || !JobStore.TryCanonical(folder, out var canonical)
+            || !JobStore.IsComplete(canonical))
             return "";
 
-        try
-        {
-            var path = Path.Combine(folder, "project.sqlite");
-            var rows = new GeometryStore(path).ReadInstanceProperties(instance.Id);
-            return NameOf(rows, GeometryPrimitive.Target.Instance(instance), folder);
-        }
-        catch (Exception error) when (PropertyFault.Is(error))
-        {
-            return "";
-        }
+        var path = Path.Combine(canonical, "project.sqlite");
+        var rows = new GeometryStore(path).ReadInstanceProperties(instance.Id);
+        return NameOf(rows, GeometryPrimitive.Target.Instance(instance), folder);
     }
 
     private static string NameOf(

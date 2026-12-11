@@ -34,17 +34,22 @@ public partial class MainWindow
             return;
         }
 
-        try
-        {
-            var folder = _openFolder;
-            if (node.IsPending)
-                e.Id = new PageGroup().AddFor(folder, e.Name, node.ParentId);
-            else
-                new PageGroup().SaveFor(folder, node.Id, e.Name, node.ParentId);
-        }
-        catch (Exception)
+        if (Session.Phase != JobSession.State.Open || !JobStore.IsComplete(_openFolder))
         {
             e.Cancel = true;
+            return;
         }
+
+        if (!node.IsPending && node.Id.Length == 0)
+        {
+            e.Cancel = true;
+            return;
+        }
+
+        var folder = _openFolder;
+        if (node.IsPending)
+            e.Id = new PageGroup().AddFor(folder, e.Name, node.ParentId);
+        else
+            new PageGroup().SaveFor(folder, node.Id, e.Name, node.ParentId);
     }
 }

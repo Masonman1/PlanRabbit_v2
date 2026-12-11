@@ -59,15 +59,10 @@ public partial class MainWindow
             return;
         }
 
-        IReadOnlyList<PageOverlayRow> rows;
-        try
-        {
-            rows = new PageOverlay().ListedFor(_openFolder);
-        }
-        catch (Exception)
-        {
+        if (Session.Phase != JobSession.State.Open || !JobStore.IsComplete(_openFolder))
             return;
-        }
+
+        var rows = new PageOverlay().ListedFor(_openFolder);
 
         DetachOverlayNodes();
         var pending = new Dictionary<string, List<PageOverlayRow>>(StringComparer.Ordinal);
@@ -369,22 +364,16 @@ public partial class MainWindow
 
     private void ApplyPageOverlays(string pageId)
     {
-        Dictionary<string, bool> visible;
-        try
-        {
-            visible = new Dictionary<string, bool>(StringComparer.Ordinal);
-            foreach (var row in new PageOverlay().ListedFor(_openFolder))
-            {
-                if (row.Id.Length == 0)
-                    continue;
-
-                visible[row.Id] = row.Visible;
-            }
-        }
-        catch (Exception)
-        {
-            ShowStoredOverlays(pageId);
+        if (Session.Phase != JobSession.State.Open || !JobStore.IsComplete(_openFolder))
             return;
+
+        var visible = new Dictionary<string, bool>(StringComparer.Ordinal);
+        foreach (var row in new PageOverlay().ListedFor(_openFolder))
+        {
+            if (row.Id.Length == 0)
+                continue;
+
+            visible[row.Id] = row.Visible;
         }
 
         foreach (var pair in _overlayNodes)

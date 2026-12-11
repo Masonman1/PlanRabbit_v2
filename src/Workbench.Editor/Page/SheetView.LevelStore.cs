@@ -1,3 +1,4 @@
+using System.IO;
 using System.Windows;
 using Workbench.Data;
 
@@ -12,12 +13,15 @@ public partial class SheetView
         if (pageId.Length == 0)
             return;
 
+        if (!PageStillStored(pageId))
+            return;
+
         double stored;
         try
         {
             stored = new PageStore().LevelFor(_folder, pageId, degrees);
         }
-        catch (Exception error)
+        catch (Exception error) when (error is IOException or System.Data.Common.DbException)
         {
             MessageBox.Show(HostWindow(), error.Message, "Level", MessageBoxButton.OK, MessageBoxImage.Warning);
             return;

@@ -32,11 +32,7 @@ public sealed class JobSession
         string path;
         try
         {
-            path = new AppPreference().Read(AppPreference.LastJobKey).Value ?? "";
-        }
-        catch (InvalidOperationException error) when (error.Message == "Preference is missing.")
-        {
-            return null;
+            path = new AppPreference().Read(AppPreference.LastJobKey)?.Value ?? "";
         }
         catch (Exception error)
         {
@@ -132,6 +128,7 @@ public sealed class JobSession
         _phase = State.Closing;
         try
         {
+            window.ClearSheetHolds();
             new JobStore().Release(_handle);
             _folder = "";
             LastPage.ClearShown(window);
@@ -141,14 +138,6 @@ public sealed class JobSession
         }
         catch (Exception error)
         {
-            try
-            {
-                new JobStore().Release(_handle);
-            }
-            catch (Exception)
-            {
-            }
-
             _folder = "";
             _phase = State.Closed;
             return error.Message;
@@ -412,14 +401,6 @@ public sealed class JobSession
         }
         catch (Exception restoreError)
         {
-            try
-            {
-                new JobStore().Release(_handle);
-            }
-            catch (Exception)
-            {
-            }
-
             _folder = "";
             ClearUi(window);
             _phase = State.Closed;

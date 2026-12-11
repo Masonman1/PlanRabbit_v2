@@ -159,19 +159,20 @@ public partial class PageStore
     private static bool Free(string candidate, string currentFull, HashSet<string> taken)
     {
         if (SameFile(candidate, currentFull))
-            return !taken.Contains(Path.GetFullPath(currentFull));
+        {
+            if (!JobStore.TryCanonical(currentFull, out var currentCanonical))
+                return false;
+
+            return !taken.Contains(currentCanonical);
+        }
 
         if (File.Exists(candidate))
             return false;
 
-        try
-        {
-            return !taken.Contains(Path.GetFullPath(candidate));
-        }
-        catch (Exception error) when (error is ArgumentException or NotSupportedException or PathTooLongException or IOException)
-        {
+        if (!JobStore.TryCanonical(candidate, out var canonical))
             return false;
-        }
+
+        return !taken.Contains(canonical);
     }
 
     private static HashSet<string> OtherPaths(
@@ -266,48 +267,41 @@ public partial class PageStore
         if (!TryFull(jobFolder, filePath, out var candidate))
             return false;
 
-        try
-        {
-            var pagesRoot = Path.GetFullPath(Path.Combine(jobFolder, "pages"));
-            var prefix = pagesRoot.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar)
-                + Path.DirectorySeparatorChar;
-            if (!candidate.StartsWith(prefix, StringComparison.OrdinalIgnoreCase))
-                return false;
-
-            var extension = Path.GetExtension(candidate);
-            if (!extension.Equals(".tif", StringComparison.OrdinalIgnoreCase)
-                && !extension.Equals(".tiff", StringComparison.OrdinalIgnoreCase))
-                return false;
-
-            if (Directory.Exists(candidate))
-                return false;
-
-            fullPath = candidate;
-            return true;
-        }
-        catch (Exception error) when (error is ArgumentException or NotSupportedException or PathTooLongException or IOException)
-        {
+        if (!JobStore.TryCanonical(jobFolder, out var jobCanonical)
+            || !JobStore.TryCanonical(Path.Combine(jobCanonical, "pages"), out var pagesRoot))
             return false;
-        }
+
+        if (!JobStore.IsUnder(candidate, pagesRoot))
+            return false;
+
+        var extension = Path.GetExtension(candidate);
+        if (!extension.Equals(".tif", StringComparison.OrdinalIgnoreCase)
+            && !extension.Equals(".tiff", StringComparison.OrdinalIgnoreCase))
+            return false;
+
+        if (Directory.Exists(candidate))
+            return false;
+
+        fullPath = candidate;
+        return true;
     }
 
     private static bool TryFull(string jobFolder, string filePath, out string fullPath)
     {
         fullPath = "";
-        if (string.IsNullOrWhiteSpace(jobFolder) || string.IsNullOrWhiteSpace(filePath))
+        if (!JobStore.TryCanonical(jobFolder, out var jobCanonical) || string.IsNullOrWhiteSpace(filePath))
             return false;
 
-        try
-        {
-            fullPath = Path.IsPathRooted(filePath)
-                ? Path.GetFullPath(filePath)
-                : Path.GetFullPath(Path.Combine(jobFolder, filePath));
-            return true;
-        }
-        catch (Exception error) when (error is ArgumentException or NotSupportedException or PathTooLongException or IOException)
-        {
+        if (filePath.IndexOfAny(Path.GetInvalidPathChars()) >= 0)
             return false;
-        }
+
+        if (Path.IsPathRooted(filePath))
+            return JobStore.TryCanonical(filePath, out fullPath);
+
+        if (filePath.Contains(':'))
+            return false;
+
+        return JobStore.TryCanonical(Path.Combine(jobCanonical, filePath), out fullPath);
     }
 
     private static string RelativeUnderJob(string jobFolder, string fullPath)
@@ -322,14 +316,10 @@ public partial class PageStore
 
     private static bool SameFile(string left, string right)
     {
-        try
-        {
-            return string.Equals(Path.GetFullPath(left), Path.GetFullPath(right), StringComparison.OrdinalIgnoreCase);
-        }
-        catch (Exception error) when (error is ArgumentException or NotSupportedException or PathTooLongException or IOException)
-        {
+        if (!JobStore.TryCanonical(left, out var leftPath) || !JobStore.TryCanonical(right, out var rightPath))
             return false;
-        }
+
+        return string.Equals(leftPath, rightPath, StringComparison.OrdinalIgnoreCase);
     }
 
     private static bool SameText(string left, string right)

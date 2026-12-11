@@ -113,29 +113,32 @@ public partial class FormView : UserControl
         var store = new PropertyStore();
         foreach (var call in keys)
         {
-            if (call.Key.Length == 0)
+            if (call.Key.Length == 0 || TargetMissing(call.Value) || TargetMissing(call.Layout))
                 continue;
 
-            try
+            var value = store.Read(call.Value, call.Key);
+            if (value is null)
+                continue;
+
+            var layout = value;
+            if (!SameTarget(call.Value, call.Layout))
             {
-                var value = store.Read(call.Value, call.Key);
-                if (value is null)
+                layout = store.Read(call.Layout, call.Key);
+                if (layout is null)
                     continue;
-
-                var layout = value;
-                if (!SameTarget(call.Value, call.Layout))
-                {
-                    layout = store.Read(call.Layout, call.Key);
-                    if (layout is null)
-                        continue;
-                }
-
-                _draft[call.Key] = new Field(call.Key, call.Value, value, layout);
             }
-            catch (Exception error) when (PropertyFault.Is(error))
-            {
-            }
+
+            _draft[call.Key] = new Field(call.Key, call.Value, value, layout);
         }
+    }
+
+    private static bool TargetMissing(PropertyTarget target)
+    {
+        if (string.IsNullOrEmpty(target.Id))
+            return true;
+
+        return target.Level == PropertyLevel.Instance
+            && (!JobStore.TryCanonical(target.JobFolder, out var canonical) || !JobStore.IsComplete(canonical));
     }
 
     private void Arrange()

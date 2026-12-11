@@ -8,7 +8,7 @@ public partial class AppPreference
 
     public bool ReadInvert()
     {
-        return Read(InvertKey).Value == "1";
+        return Read(InvertKey)?.Value == "1";
     }
 
     public void WriteInvert(bool on)

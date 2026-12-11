@@ -11,22 +11,37 @@ public partial class SheetView
 
     private GeometryStore? JobGeometryStore(string folder)
     {
-        if (string.IsNullOrWhiteSpace(folder))
+        if (!JobStore.TryCanonical(folder, out var canonical) || !JobStore.IsComplete(canonical))
             return null;
 
-        try
+        return new GeometryStore(Path.Combine(canonical, "project.sqlite"));
+    }
+
+    private bool JobOpen()
+    {
+        var host = HostWindow();
+        return host is not null
+            && host.Session.Phase == JobSession.State.Open
+            && JobStore.PathsEqual(host.Session.Folder, _folder);
+    }
+
+    private bool PageStillStored(string? pageId)
+    {
+        if (!JobOpen() || string.IsNullOrEmpty(pageId))
+            return false;
+
+        foreach (var row in new PageStore().ListFor(_folder))
         {
-            return new GeometryStore(Path.Combine(folder, "project.sqlite"));
+            if (row.Id == pageId)
+                return true;
         }
-        catch (Exception error) when (error is IOException or ArgumentException)
-        {
-            return null;
-        }
+
+        return false;
     }
 
     private bool LoadStoredPage(string pageId)
     {
-        if (string.IsNullOrEmpty(pageId))
+        if (!PageStillStored(pageId))
             return false;
 
         var store = JobGeometryStore(_folder);
@@ -39,10 +54,7 @@ public partial class SheetView
             GeometrySelectClear(false, false);
             return true;
         }
-        catch (Exception error) when (error is InvalidOperationException
-            or IOException
-            or ArgumentException
-            or DbException)
+        catch (Exception error) when (error is IOException or DbException)
         {
             return false;
         }

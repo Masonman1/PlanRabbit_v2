@@ -10,34 +10,33 @@ public partial class MainWindow
         if (e.Node is not PageTreeNode node)
             return;
 
-        try
+        if (Session.Phase != JobSession.State.Open || !JobStore.IsComplete(_openFolder) || node.Id.Length == 0)
         {
-            var folder = _openFolder;
-            if (node.IsFolder)
-            {
-                if (node.Name.Trim().Length == 0)
-                {
-                    e.Cancel = true;
-                    return;
-                }
+            e.Cancel = true;
+            return;
+        }
 
-                var parentId = e.Parent is PageTreeNode parent ? parent.Id : "";
-                new PageGroup().SaveFor(folder, node.Id, node.Name, parentId);
-            }
-            else if (e.Parent is null)
-            {
-                new PageGroup().ClearPageFor(folder, node.Id);
-            }
-            else if (e.Parent is PageTreeNode parent)
-            {
-                new PageGroup().MovePageFor(folder, node.Id, parent.Id);
-            }
-            else
+        var folder = _openFolder;
+        if (node.IsFolder)
+        {
+            if (node.Name.Trim().Length == 0)
             {
                 e.Cancel = true;
+                return;
             }
+
+            var parentId = e.Parent is PageTreeNode parent ? parent.Id : "";
+            new PageGroup().SaveFor(folder, node.Id, node.Name, parentId);
         }
-        catch (Exception)
+        else if (e.Parent is null)
+        {
+            new PageGroup().ClearPageFor(folder, node.Id);
+        }
+        else if (e.Parent is PageTreeNode pageParent)
+        {
+            new PageGroup().MovePageFor(folder, node.Id, pageParent.Id);
+        }
+        else
         {
             e.Cancel = true;
         }

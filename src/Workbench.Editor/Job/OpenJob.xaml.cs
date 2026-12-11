@@ -39,14 +39,17 @@ public partial class OpenJob : Window
 
     public static bool CanMove()
     {
-        try
-        {
-            return new AppStore().List().Count >= 2;
-        }
-        catch (Exception)
-        {
+        if (!File.Exists(AppCatalog.DefaultPath()))
             return false;
+
+        var count = 0;
+        foreach (var store in new AppStore().List())
+        {
+            if (JobStore.TryCanonical(store.Path, out _))
+                count++;
         }
+
+        return count >= 2;
     }
 
     private void FilterChanged(object sender, SelectionChangedEventArgs e)
@@ -330,7 +333,7 @@ public partial class OpenJob : Window
     private static void ClearLastJob(string folder)
     {
         var preference = new AppPreference();
-        var current = preference.Read(AppPreference.LastJobKey).Value ?? "";
+        var current = preference.Read(AppPreference.LastJobKey)?.Value ?? "";
         if (current.Length == 0 || !JobStore.PathsEqual(current, folder))
             return;
 

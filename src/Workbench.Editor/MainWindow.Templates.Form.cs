@@ -30,19 +30,14 @@ public partial class MainWindow
         if (item.Content is not SlotTreeView tree)
             return;
 
-        ToolTemplate copy;
-        try
-        {
-            var name = new AppCatalog().ReadItemName(tool.Id);
-            copy = new AppCatalog().CopyLinear(new Dictionary<string, string>(StringComparer.Ordinal)
-            {
-                [AppCatalog.ScaffoldName] = name
-            });
-        }
-        catch (Exception error) when (PropertyFault.Is(error))
-        {
+        if (LinearToolList.StoredDefault() is null)
             return;
-        }
+
+        var name = new AppCatalog().ReadItemName(tool.Id);
+        var copy = new AppCatalog().CopyLinear(new Dictionary<string, string>(StringComparer.Ordinal)
+        {
+            [AppCatalog.ScaffoldName] = name
+        });
 
         tree.Items.Add(new SlotItem
         {

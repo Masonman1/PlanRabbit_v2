@@ -187,20 +187,10 @@ public partial class MainWindow
     private IReadOnlyList<GeometryInstance> LoadListedInstances()
     {
         var folder = _openFolder;
-        if (folder.Length == 0)
+        if (Session.Phase != JobSession.State.Open || !JobStore.IsComplete(folder))
             return Array.Empty<GeometryInstance>();
 
-        try
-        {
-            var path = Path.Combine(folder, "project.sqlite");
-            return new GeometryStore(path).LoadJob();
-        }
-        catch (Exception error) when (error is IOException
-            or ArgumentException
-            or InvalidOperationException
-            or DbException)
-        {
-            return Array.Empty<GeometryInstance>();
-        }
+        var path = Path.Combine(folder, "project.sqlite");
+        return new GeometryStore(path).LoadJob();
     }
 }

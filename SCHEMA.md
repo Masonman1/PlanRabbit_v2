@@ -256,18 +256,18 @@ Unused. No caller creates, reads, or writes this table. Open does not require it
 
 ## Preference
 
-No code creates this table. Open checks the columns. Read throws when the key has no row. Write inserts a row when the key is absent and replaces the value when the key is present.
+No code creates this table. Open checks the columns. Read returns no row when the key is absent. It does not insert a row. Write inserts a row when the key is absent and replaces the value when the key is present.
 
 - Key TEXT NOT NULL PRIMARY KEY
 - Value TEXT NOT NULL
 
-Snap key is snap-points. Read throws when the key is missing. Any stored text other than 0 means on.
-Invert key is invert. Read throws when the key is missing. Stored text 1 means on. Any other stored text means off.
-Last store key is last-store. Read throws when the key is missing. An empty stored value means the canonical %LocalAppData%\PlanRabbit\Jobs path. Dialogs use it only to pre-select a combobox. A missing key or a missing folder does not stop the dialog from opening.
+Snap key is snap-points. A missing key returns off and does not insert a row. Any stored text other than 0 means on.
+Invert key is invert. A missing key returns off and does not insert a row. Stored text 1 means on. Any other stored text means off.
+Last store key is last-store. A missing key does not insert a row and does not select a store. An empty stored value means the canonical %LocalAppData%\PlanRabbit\Jobs path. Dialogs use it only to pre-select a combobox. A missing key or a missing folder does not stop the dialog from opening.
 Show defaults tab key is show-defaults-tab. A missing key returns off and does not insert a row. Any stored text other than 1 means off.
 Custom tool tab key is custom-tool-tab. It stores the last selected Templates sub-tab id for the right-panel list. A missing key returns empty and does not insert a row.
 Line width key is line-width. A missing key returns 1 and does not insert a row. A stored value that is not a finite number returns 1. A value below 0.5 is read as 0.5.
-Last job key is last-job. It stores the absolute job folder. Read throws when the key is missing and does not insert a row. A blank value and a folder that is not a complete job are ignored on reopen. Open, New Job, Move, and saving job properties write the folder. Deleting or restoring the open job writes an empty value when the stored folder is that job.
+Last job key is last-job. It stores the absolute job folder. A missing key reads as blank and does not insert a row. A blank value and a folder that is not a complete job are ignored on reopen. Open, New Job, Move, and saving job properties write the folder. Deleting or restoring the open job writes an empty value when the stored folder is that job.
 Form layout key form-layout, form label gap key form-label-gap, form leading gap key form-leading-gap, form grid key form-grid, and form field position key form-field-xy are not read and are not written. The item bag and the template grid size are the form. An instance dialog reads that stored item form and does not write it.
 Property grid column keys start with property-grid-columns. A grid with no name uses property-grid-columns. A named grid uses property-grid-columns- and the grid name. The Developer grid key is property-grid-columns-DeveloperGrid. The Advanced grid key is property-grid-columns-AdvancedGrid. A missing key does not insert a row. Each line is the column mapping name, the width, and 1 when the column is hidden or 0 when it is shown, separated by |. An empty width leaves the width unchanged. A line that does not parse is skipped.
 The Developer tab is always available.

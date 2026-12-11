@@ -10,14 +10,10 @@ public partial class AppStore
         if (string.IsNullOrWhiteSpace(path))
             return true;
 
-        try
-        {
-            return !Directory.Exists(path);
-        }
-        catch (Exception error) when (error is ArgumentException or NotSupportedException or PathTooLongException or IOException or UnauthorizedAccessException)
-        {
-            return true;
-        }
+        if (!JobStore.TryCanonical(path, out var canonical))
+            return false;
+
+        return !Directory.Exists(canonical);
     }
 
     public IReadOnlyList<Store> Missing()
@@ -148,15 +144,9 @@ public partial class AppStore
 
     private bool LastStoreMatches(string path)
     {
-        string value;
-        try
-        {
-            value = ReadLastStore();
-        }
-        catch (InvalidOperationException error) when (error.Message == "Preference is missing.")
-        {
+        var value = ReadLastStore();
+        if (string.IsNullOrEmpty(value))
             return false;
-        }
 
         return JobStore.PathsEqual(value, path);
     }

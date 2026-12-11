@@ -95,21 +95,15 @@ public partial class JobStore
             if (string.Equals(Leaf(jobPath), "_deleted", StringComparison.OrdinalIgnoreCase))
                 continue;
 
-            if (!CanOpen(jobPath))
+            if (!TryCanonical(jobPath, out var canonical) || !CanOpen(canonical))
                 continue;
 
-            try
+            foreach (var row in ReadJobs(canonical))
             {
-                foreach (var row in ReadJobs(jobPath))
-                {
-                    row.FolderPath = Path.GetFullPath(jobPath);
-                    row.StorePath = storePath;
-                    FillCreated(row);
-                    found.Add(row);
-                }
-            }
-            catch (Exception error) when (error is ArgumentException or NotSupportedException or PathTooLongException or IOException)
-            {
+                row.FolderPath = canonical;
+                row.StorePath = storePath;
+                FillCreated(row);
+                found.Add(row);
             }
         }
 

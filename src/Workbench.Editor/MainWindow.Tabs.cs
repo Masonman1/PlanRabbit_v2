@@ -295,6 +295,21 @@ public partial class MainWindow
         SaveOpenTabs();
     }
 
+    internal void ClearSheetHolds()
+    {
+        foreach (var tab in _sheetTabsOpen)
+            ClearSheetHold(tab.View);
+
+        if (_sheetStandby is not null)
+            ClearSheetHold(_sheetStandby);
+    }
+
+    private static void ClearSheetHold(SheetView view)
+    {
+        view.AbandonHeldDraft();
+        view.GeometrySelectClear(false, false);
+    }
+
     private void DisarmSheets()
     {
         foreach (var tab in _sheetTabsOpen)

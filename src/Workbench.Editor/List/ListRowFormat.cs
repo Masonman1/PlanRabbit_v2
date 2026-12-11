@@ -26,24 +26,16 @@ public static class ListRowFormat
         if (string.IsNullOrWhiteSpace(color))
             return Brushes.Orange;
 
-        try
-        {
-            var converted = ColorConverter.ConvertFromString(color.Trim());
-            if (converted is Color parsed)
-            {
-                var brush = new SolidColorBrush(parsed);
-                brush.Freeze();
-                return brush;
-            }
-        }
-        catch (FormatException)
-        {
-        }
-        catch (NotSupportedException)
-        {
-        }
+        var text = color.Trim();
+        if (text.Length != 7 || text[0] != '#'
+            || !byte.TryParse(text.AsSpan(1, 2), NumberStyles.HexNumber, CultureInfo.InvariantCulture, out var red)
+            || !byte.TryParse(text.AsSpan(3, 2), NumberStyles.HexNumber, CultureInfo.InvariantCulture, out var green)
+            || !byte.TryParse(text.AsSpan(5, 2), NumberStyles.HexNumber, CultureInfo.InvariantCulture, out var blue))
+            return Brushes.Orange;
 
-        return Brushes.Orange;
+        var brush = new SolidColorBrush(Color.FromRgb(red, green, blue));
+        brush.Freeze();
+        return brush;
     }
 
     public static Image Icon(string file)

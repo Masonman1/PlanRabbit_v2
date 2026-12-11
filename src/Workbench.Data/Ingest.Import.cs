@@ -35,14 +35,10 @@ public static partial class Ingest
     {
         for (var index = paths.Count - 1; index >= 0; index--)
         {
-            try
-            {
-                if (File.Exists(paths[index]))
-                    File.Delete(paths[index]);
-            }
-            catch (Exception error) when (error is IOException or UnauthorizedAccessException)
-            {
-            }
+            if (!JobStore.TryCanonical(paths[index], out var full) || !File.Exists(full))
+                continue;
+
+            File.Delete(full);
         }
     }
 }

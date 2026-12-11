@@ -84,6 +84,9 @@ public partial class SheetView
         if (CopyIsRecording() || SelectionCount == 0)
             return false;
 
+        if (!JobOpen())
+            return false;
+
         var store = JobGeometryStore(_folder);
         if (store is null)
             return false;
@@ -93,10 +96,7 @@ public partial class SheetView
         {
             instances = store.LoadJob();
         }
-        catch (Exception error) when (error is InvalidOperationException
-            or IOException
-            or ArgumentException
-            or DbException)
+        catch (Exception error) when (error is IOException or DbException)
         {
             return false;
         }

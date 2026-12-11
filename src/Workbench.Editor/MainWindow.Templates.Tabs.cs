@@ -107,32 +107,24 @@ public partial class MainWindow
     private void ShowDefaultsTabClick(object sender, RoutedEventArgs e)
     {
         var on = ShowDefaultsTabItem.IsChecked == true;
-        try
-        {
-            new AppPreference().WriteShowDefaultsTab(on);
-        }
-        catch (Exception error) when (PropertyFault.Is(error))
+        if (!File.Exists(AppCatalog.DefaultPath()))
         {
             ShowDefaultsTabItem.IsChecked = !on;
             return;
         }
+
+        new AppPreference().WriteShowDefaultsTab(on);
 
         ApplyTemplateTabs();
     }
 
     private bool ApplyTemplateTabs()
     {
-        TemplateTabsState state;
-        var showDefaults = false;
-        try
-        {
-            state = new AppCatalog().ReadTemplateTabs();
-            showDefaults = new AppPreference().ReadShowDefaultsTab();
-        }
-        catch (Exception error) when (PropertyFault.Is(error))
-        {
+        if (!File.Exists(AppCatalog.DefaultPath()))
             return false;
-        }
+
+        var state = new AppCatalog().ReadTemplateTabs();
+        var showDefaults = new AppPreference().ReadShowDefaultsTab();
 
         TemplateTabs.Items.Clear();
         foreach (var tab in state.Tabs)

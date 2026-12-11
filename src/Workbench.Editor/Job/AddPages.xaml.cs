@@ -97,15 +97,8 @@ public partial class AddPages : Window
         if (string.IsNullOrWhiteSpace(fileName))
             return;
 
-        string full;
-        try
-        {
-            full = Path.GetFullPath(fileName);
-        }
-        catch (Exception error) when (error is ArgumentException or NotSupportedException or PathTooLongException or IOException)
-        {
+        if (!JobStore.TryCanonical(fileName, out var full))
             return;
-        }
 
         if (!full.EndsWith(".pdf", StringComparison.OrdinalIgnoreCase))
             return;
@@ -210,34 +203,32 @@ public partial class AddPages : Window
 
     private void Report(string message)
     {
-        try
-        {
-            Dispatcher.Invoke(() =>
-            {
-                _running = false;
-                Refusal.Text = message;
-            });
-        }
-        catch (InvalidOperationException)
+        if (Dispatcher.HasShutdownStarted || Dispatcher.HasShutdownFinished)
         {
             _running = false;
+            return;
         }
+
+        Dispatcher.Invoke(() =>
+        {
+            _running = false;
+            Refusal.Text = message;
+        });
     }
 
     private void CloseOk()
     {
-        try
-        {
-            Dispatcher.Invoke(() =>
-            {
-                _running = false;
-                DialogResult = true;
-            });
-        }
-        catch (InvalidOperationException)
+        if (Dispatcher.HasShutdownStarted || Dispatcher.HasShutdownFinished)
         {
             _running = false;
+            return;
         }
+
+        Dispatcher.Invoke(() =>
+        {
+            _running = false;
+            DialogResult = true;
+        });
     }
 
     private static bool CompleteJob(string path)

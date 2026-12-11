@@ -120,14 +120,10 @@ public partial class MainWindow
         if (OnDefaultsTab(node))
             return;
 
-        try
-        {
-            new AppCatalog().DeleteTool(tool.Id);
-        }
-        catch (Exception error) when (PropertyFault.Is(error))
-        {
+        if (new AppCatalog().ReadItemKind(tool.Id).Length == 0)
             return;
-        }
+
+        new AppCatalog().DeleteTool(tool.Id);
 
         RemoveTemplateId(tool.Id, folder: false);
         SaveCustomTemplateTabs();

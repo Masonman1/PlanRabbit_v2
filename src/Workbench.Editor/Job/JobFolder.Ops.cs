@@ -41,23 +41,9 @@ public partial class MainWindow
 
     private static void DeleteNewFolder(string folder)
     {
-        for (var attempt = 0; attempt < 5; attempt++)
-        {
-            try
-            {
-                if (Directory.Exists(folder))
-                    Directory.Delete(folder, recursive: true);
-            }
-            catch (Exception error) when (error is IOException or UnauthorizedAccessException)
-            {
-            }
+        if (!JobStore.TryCanonical(folder, out var canonical) || !Directory.Exists(canonical))
+            return;
 
-            if (!Directory.Exists(folder))
-                return;
-
-            GC.Collect();
-            GC.WaitForPendingFinalizers();
-            Thread.Sleep(100);
-        }
+        Directory.Delete(canonical, recursive: true);
     }
 }

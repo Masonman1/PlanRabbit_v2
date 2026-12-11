@@ -368,59 +368,70 @@ public partial class PropertiesDialog : Window
 
     private void LoadRows()
     {
-        try
+        var catalog = new AppCatalog();
+        IReadOnlyList<PropertyRecord> source;
+        if (_kind == FormBagKind.NewInstance)
         {
-            var catalog = new AppCatalog();
-            IReadOnlyList<PropertyRecord> source;
-            if (_kind == FormBagKind.NewInstance)
+            if (_id.Length == 0 || !JobStore.TryCanonical(_folder, out _) || !JobStore.IsComplete(_folder))
             {
-                if (_id.Length == 0 || _folder.Length == 0)
-                {
-                    SaveButton.IsEnabled = false;
-                    return;
-                }
-
-                _itemType = AppCatalog.CanonicalType(catalog.ReadItemKind(_id));
-                if (_itemType.Length == 0)
-                {
-                    SaveButton.IsEnabled = false;
-                    return;
-                }
-
-                _createdId = Guid.NewGuid().ToString("D");
-                _toolId = _id;
-                source = new GeometryStore(JobPath()).ReadInstanceSeed(DraftInstance(), catalog);
+                SaveButton.IsEnabled = false;
+                return;
             }
-            else if (_kind == FormBagKind.ExistingInstance)
+
+            _itemType = AppCatalog.CanonicalType(catalog.ReadItemKind(_id));
+            if (_itemType.Length == 0)
             {
-                if (_id.Length == 0 || _folder.Length == 0)
-                {
-                    SaveButton.IsEnabled = false;
-                    return;
-                }
+                SaveButton.IsEnabled = false;
+                return;
+            }
 
-                var store = new GeometryStore(JobPath());
-                var instance = store.LoadInstance(_id);
-                if (instance is null || instance.Id.Length == 0)
-                {
-                    SaveButton.IsEnabled = false;
-                    return;
-                }
+            _createdId = Guid.NewGuid().ToString("D");
+            _toolId = _id;
+            source = new GeometryStore(JobPath()).ReadInstanceSeed(DraftInstance(), catalog);
+        }
+        else if (_kind == FormBagKind.ExistingInstance)
+        {
+            if (_id.Length == 0 || !JobStore.TryCanonical(_folder, out _) || !JobStore.IsComplete(_folder))
+            {
+                SaveButton.IsEnabled = false;
+                return;
+            }
 
-                _instance = instance;
-                _toolId = instance.ToolId ?? "";
-                source = store.ReadInstanceProperties(_id);
-            }
-            else if (_kind == FormBagKind.CustomTool)
+            var store = new GeometryStore(JobPath());
+            var instance = store.LoadInstance(_id);
+            if (instance is null || instance.Id.Length == 0)
             {
-                _toolId = _id;
-                source = catalog.ReadToolBag(_id);
+                SaveButton.IsEnabled = false;
+                return;
             }
-            else
+
+            _instance = instance;
+            _toolId = instance.ToolId ?? "";
+            source = store.ReadInstanceProperties(_id);
+        }
+        else if (_kind == FormBagKind.CustomTool)
+        {
+            if (_id.Length == 0 || catalog.ReadItemKind(_id).Length == 0)
             {
-                _toolId = _id;
-                source = catalog.ReadTypeProperties(catalog.ReadItemKind(_id));
+                SaveButton.IsEnabled = false;
+                return;
             }
+
+            _toolId = _id;
+            source = catalog.ReadToolBag(_id);
+        }
+        else
+        {
+            var kind = catalog.ReadItemKind(_id);
+            if (_id.Length == 0 || kind.Length == 0)
+            {
+                SaveButton.IsEnabled = false;
+                return;
+            }
+
+            _toolId = _id;
+            source = catalog.ReadTypeProperties(kind);
+        }
 
             foreach (var record in source)
             {
@@ -439,16 +450,9 @@ public partial class PropertiesDialog : Window
             foreach (var row in Rows)
                 row.PropertyChanged += FormChecked;
 
-            Target = TargetFor();
-            Recompute();
-            _ready = true;
-        }
-        catch (Exception error) when (PropertyFault.Is(error))
-        {
-            Rows.Clear();
-            _ready = false;
-            SaveButton.IsEnabled = false;
-        }
+        Target = TargetFor();
+        Recompute();
+        _ready = true;
     }
 
     private void Write()

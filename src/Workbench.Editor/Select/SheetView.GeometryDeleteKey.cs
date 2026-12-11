@@ -19,6 +19,9 @@ public partial class SheetView
         if (SelectionCount == 0)
             return false;
 
+        if (!JobOpen())
+            return false;
+
         var store = JobGeometryStore(_folder);
         if (store is null)
             return false;
@@ -26,23 +29,18 @@ public partial class SheetView
         var selected = SelectedSections();
         foreach (var section in selected)
         {
-            if (section.Id <= 0 || section.InstanceId.Length == 0)
+            if (section.Id <= 0 || section.InstanceId.Length == 0 || !PageStillStored(section.PageId))
                 return false;
         }
 
-        foreach (var section in selected)
+        try
         {
-            try
-            {
+            foreach (var section in selected)
                 store.DeleteSection(section);
-            }
-            catch (Exception error) when (error is InvalidOperationException
-                or IOException
-                or ArgumentException
-                or DbException)
-            {
-                return false;
-            }
+        }
+        catch (Exception error) when (error is IOException or DbException)
+        {
+            return false;
         }
 
         var next = new List<GeometrySection>();

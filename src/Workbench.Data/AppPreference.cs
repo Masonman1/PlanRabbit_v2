@@ -26,16 +26,12 @@ public partial class AppPreference
     {
     }
 
-    public Preference Read(string key)
+    public Preference? Read(string key)
     {
         using var connection = _catalog.Open();
-        var row = connection.QuerySingleOrDefault<Preference>(
+        return connection.QuerySingleOrDefault<Preference>(
             "SELECT Key, Value FROM Preference WHERE Key = @Key",
             new { Key = key });
-        if (row is null)
-            throw new InvalidOperationException("Preference is missing.");
-
-        return row;
     }
 
     public void Write(Preference preference)
@@ -66,14 +62,7 @@ public partial class AppPreference
 
     public bool ReadShowDefaultsTab()
     {
-        try
-        {
-            return Read(ShowDefaultsTabKey).Value == "1";
-        }
-        catch (InvalidOperationException error) when (error.Message == "Preference is missing.")
-        {
-            return false;
-        }
+        return Read(ShowDefaultsTabKey)?.Value == "1";
     }
 
     public void WriteShowDefaultsTab(bool on)
@@ -87,15 +76,9 @@ public partial class AppPreference
 
     public double ReadLineWidth()
     {
-        string text;
-        try
-        {
-            text = Read(LineWidthKey).Value;
-        }
-        catch (InvalidOperationException error) when (error.Message == "Preference is missing.")
-        {
+        var text = Read(LineWidthKey)?.Value;
+        if (text is null)
             return 1;
-        }
 
         if (!double.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out var width)
             || !double.IsFinite(width))
