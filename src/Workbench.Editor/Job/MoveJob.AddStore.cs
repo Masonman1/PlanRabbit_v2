@@ -15,7 +15,13 @@ public partial class MoveJob
 
         try
         {
-            new AppStore().Add(dialog.FolderName);
+            var message = new AppStore().Add(dialog.FolderName);
+            if (message is not null)
+            {
+                Refusal.Text = message;
+                return;
+            }
+
             LoadStores();
             SelectAddedStore(dialog.FolderName);
             if (DestinationBox.SelectedItem is Store)

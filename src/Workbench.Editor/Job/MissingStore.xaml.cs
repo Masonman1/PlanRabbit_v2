@@ -114,7 +114,13 @@ public partial class MissingStore : Window
         _acting = true;
         try
         {
-            new AppStore().RecreateDefault();
+            var message = new AppStore().RecreateDefault();
+            if (message is not null)
+            {
+                Refusal.Text = message;
+                return;
+            }
+
             _removed = false;
             _resultPath = Stored(selected.Path);
             Refusal.Text = "";
@@ -144,7 +150,13 @@ public partial class MissingStore : Window
             if (dialog.ShowDialog(this) != true || string.IsNullOrWhiteSpace(dialog.FolderName))
                 return;
 
-            new AppStore().Relocate(selected.Path, dialog.FolderName);
+            var message = new AppStore().Relocate(selected.Path, dialog.FolderName);
+            if (message is not null)
+            {
+                Refusal.Text = message;
+                return;
+            }
+
             _removed = false;
             _resultPath = Stored(dialog.FolderName);
             Refusal.Text = "";
@@ -170,7 +182,13 @@ public partial class MissingStore : Window
         _acting = true;
         try
         {
-            new AppStore().Remove(selected.Path);
+            var message = new AppStore().Remove(selected.Path);
+            if (message is not null)
+            {
+                Refusal.Text = message;
+                return;
+            }
+
             _removed = true;
             _resultPath = "";
             Refusal.Text = "";

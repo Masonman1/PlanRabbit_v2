@@ -1,6 +1,5 @@
 using System.Collections.ObjectModel;
 using System.Globalization;
-using System.IO;
 using System.Windows;
 using System.Windows.Controls;
 using Microsoft.Win32;
@@ -177,7 +176,8 @@ public partial class NewJob : Window
         if (string.IsNullOrWhiteSpace(fileName))
             return;
 
-        var full = Path.GetFullPath(fileName);
+        if (!JobStore.TryCanonical(fileName, out var full))
+            return;
 
         if (!full.EndsWith(".pdf", StringComparison.OrdinalIgnoreCase))
             return;
@@ -196,6 +196,40 @@ public partial class NewJob : Window
         store = ResolveStore(store);
         if (store is null)
             return;
+
+        if (string.IsNullOrWhiteSpace(store.Path) || !JobStore.TryCanonical(store.Path, out var storeCanonical))
+        {
+            Refusal.Text = "Path does not exist.";
+            return;
+        }
+
+        if (JobStore.IsHiddenCloud(storeCanonical))
+        {
+            Refusal.Text = "Cloud-sync path is refused.";
+            return;
+        }
+
+        var listed = false;
+        foreach (var row in new AppStore().List())
+        {
+            if (!JobStore.PathsEqual(row.Path, storeCanonical))
+                continue;
+
+            listed = true;
+            break;
+        }
+
+        if (!listed)
+        {
+            Refusal.Text = "Path is not in the store list.";
+            return;
+        }
+
+        if (AppStore.FolderMissing(store.Path) && !new AppStore().IsDefaultStore(store.Path))
+        {
+            Refusal.Text = "Path does not exist.";
+            return;
+        }
 
         if (number == 0)
         {

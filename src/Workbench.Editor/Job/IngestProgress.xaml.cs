@@ -84,7 +84,7 @@ public partial class IngestProgress : Window
         {
             try
             {
-                Ingest.Import(_folder, _pdfs, NoteTiming);
+                error = Ingest.Import(_folder, _pdfs, NoteTiming);
             }
             catch (Exception ex)
             {

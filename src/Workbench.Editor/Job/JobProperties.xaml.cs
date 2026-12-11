@@ -14,13 +14,31 @@ public partial class JobProperties : Window
     {
         _openFolder = openFolder ?? "";
         InitializeComponent();
+        if (session is null || session.Phase != JobSession.State.Open)
+        {
+            Refusal.Text = "A job is not open.";
+            OkButton.IsEnabled = false;
+            return;
+        }
+
+        if (!JobStore.TryCanonical(_openFolder, out var folder))
+        {
+            Refusal.Text = "Path does not exist.";
+            OkButton.IsEnabled = false;
+            return;
+        }
+
+        if (!JobStore.IsComplete(folder))
+        {
+            Refusal.Text = "Incomplete job folder is refused.";
+            OkButton.IsEnabled = false;
+            return;
+        }
+
         try
         {
-            if (session is null || session.Phase != JobSession.State.Open)
-                throw new InvalidOperationException("A job is not open.");
-
-            using var held = JobSqlite.Open(_openFolder, SqliteOpenMode.ReadOnly);
-            var header = new JobStore().ReadHeader(_openFolder, held);
+            using var held = JobSqlite.Open(folder, SqliteOpenMode.ReadOnly);
+            var header = new JobStore().ReadHeader(folder, held);
             NumberBox.Text = header.Number.ToString(CultureInfo.InvariantCulture);
             NameBox.Text = header.Name;
             DescriptionBox.Text = header.Description;

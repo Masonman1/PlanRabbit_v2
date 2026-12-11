@@ -2,6 +2,7 @@ using System.Globalization;
 using System.IO;
 using System.Windows;
 using System.Windows.Controls;
+using Microsoft.Data.Sqlite;
 using Workbench.Data;
 using Workbench.Domain;
 
@@ -157,14 +158,15 @@ public partial class OpenJob : Window
             return;
         }
 
-        string folder;
-        try
+        if (!JobStore.TryCanonical(row.FolderPath, out var folder))
         {
-            folder = Path.GetFullPath(row.FolderPath);
+            Refusal.Text = "Path does not exist.";
+            return;
         }
-        catch (Exception error)
+
+        if (!JobStore.IsComplete(folder))
         {
-            Refusal.Text = error.Message;
+            Refusal.Text = "Incomplete job folder is refused.";
             return;
         }
 
@@ -182,11 +184,45 @@ public partial class OpenJob : Window
                 Key = AppPreference.LastJobKey,
                 Value = folder
             });
-            new AppStore().WriteLastStore(row.StorePath);
         }
-        catch (Exception error)
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException or SqliteException)
         {
-            Refusal.Text = error.Message;
+            MessageBox.Show(
+                this,
+                "The job was opened. The last-job write failed. " + error.Message,
+                "Open Job",
+                MessageBoxButton.OK,
+                MessageBoxImage.Warning);
+            DialogResult = true;
+            return;
+        }
+
+        string? storeMessage;
+        try
+        {
+            storeMessage = new AppStore().WriteLastStore(row.StorePath);
+        }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException or SqliteException)
+        {
+            MessageBox.Show(
+                this,
+                "The job was opened. The last-store write failed. " + error.Message,
+                "Open Job",
+                MessageBoxButton.OK,
+                MessageBoxImage.Warning);
+            DialogResult = true;
+            return;
+        }
+
+        if (storeMessage is not null)
+        {
+            MessageBox.Show(
+                this,
+                "The job was opened. The last-store write failed. " + storeMessage,
+                "Open Job",
+                MessageBoxButton.OK,
+                MessageBoxImage.Warning);
+            DialogResult = true;
             return;
         }
 

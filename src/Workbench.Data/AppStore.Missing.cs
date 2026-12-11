@@ -42,7 +42,7 @@ public partial class AppStore
         return false;
     }
 
-    public void RecreateDefault()
+    public string? RecreateDefault()
     {
         Store? row = null;
         foreach (var store in List())
@@ -55,33 +55,37 @@ public partial class AppStore
         }
 
         if (row is null || string.IsNullOrWhiteSpace(row.Path))
-            throw new InvalidOperationException("Store is missing.");
+            return "Store is missing.";
 
         Directory.CreateDirectory(row.Path);
+        return null;
     }
 
-    public void Relocate(string from, string to)
+    public string? Relocate(string from, string to)
     {
         if (string.IsNullOrWhiteSpace(from))
-            throw new ArgumentException("Path is not in the store list.");
+            return "Path is not in the store list.";
 
         if (IsDefaultStore(from))
-            throw new ArgumentException("That row cannot be relocated.");
+            return "That row cannot be relocated.";
 
         if (string.IsNullOrWhiteSpace(to) || !JobStore.TryCanonical(to, out var canonical))
-            throw new ArgumentException("Path does not exist.");
+            return "Path does not exist.";
 
         if (JobStore.IsHiddenCloud(canonical))
-            throw new ArgumentException("Cloud-sync path is refused.");
+            return "Cloud-sync path is refused.";
 
         var match = Find(from);
+        if (match is null)
+            return "Path is not in the store list.";
+
         if (match.IsDefault == 1 || JobStore.PathsEqual(match.Path, DefaultPath()))
-            throw new ArgumentException("That row cannot be relocated.");
+            return "That row cannot be relocated.";
 
         foreach (var row in List())
         {
             if (JobStore.PathsEqual(row.Path, canonical))
-                throw new ArgumentException("Store is already registered.");
+                return "Store is already registered.";
         }
 
         Directory.CreateDirectory(canonical);
@@ -97,23 +101,28 @@ public partial class AppStore
             throw new InvalidOperationException("Store was not stored.");
 
         if (LastStoreMatches(from))
-            WriteLastStore(canonical);
+            return WriteLastStore(canonical);
+
+        return null;
     }
 
-    public void Remove(string path)
+    public string? Remove(string path)
     {
         if (string.IsNullOrWhiteSpace(path))
-            throw new ArgumentException("Path is not in the store list.");
+            return "Path is not in the store list.";
 
         if (IsDefaultStore(path))
-            throw new ArgumentException("That row cannot be removed.");
+            return "That row cannot be removed.";
 
         var match = Find(path);
+        if (match is null)
+            return "Path is not in the store list.";
+
         if (match.IsDefault == 1 || JobStore.PathsEqual(match.Path, DefaultPath()))
-            throw new ArgumentException("That row cannot be removed.");
+            return "That row cannot be removed.";
 
         if (!FolderMissing(match.Path))
-            throw new ArgumentException("Store folder is on disk.");
+            return "Store folder is on disk.";
 
         using var connection = _catalog.Open();
         var changed = connection.Execute(
@@ -126,10 +135,12 @@ public partial class AppStore
             throw new InvalidOperationException("Store was not removed.");
 
         if (LastStoreMatches(path))
-            WriteLastStore(DefaultPath());
+            return WriteLastStore(DefaultPath());
+
+        return null;
     }
 
-    private Store Find(string path)
+    private Store? Find(string path)
     {
         foreach (var store in List())
         {
@@ -139,7 +150,7 @@ public partial class AppStore
             return store;
         }
 
-        throw new ArgumentException("Path is not in the store list.");
+        return null;
     }
 
     private bool LastStoreMatches(string path)

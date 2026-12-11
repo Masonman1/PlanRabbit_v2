@@ -15,7 +15,13 @@ public partial class NewJob
 
         try
         {
-            new AppStore().Add(dialog.FolderName);
+            var message = new AppStore().Add(dialog.FolderName);
+            if (message is not null)
+            {
+                Refusal.Text = message;
+                return;
+            }
+
             LoadStores();
             SelectAddedStore(dialog.FolderName);
             Refusal.Text = "";

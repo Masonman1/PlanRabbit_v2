@@ -2,6 +2,7 @@ using System.Globalization;
 using System.IO;
 using System.Windows;
 using System.Windows.Controls;
+using Microsoft.Data.Sqlite;
 using Workbench.Data;
 using Workbench.Domain;
 
@@ -80,6 +81,20 @@ public partial class MoveJob : Window
 
         try
         {
+            if (StoreRefusal(source.Path) is string sourceRefusal)
+            {
+                ShowJobs(Array.Empty<JobRecord>());
+                Refusal.Text = sourceRefusal;
+                return;
+            }
+
+            if (destination.Length > 0 && StoreRefusal(destination) is string destinationRefusal)
+            {
+                ShowJobs(Array.Empty<JobRecord>());
+                Refusal.Text = destinationRefusal;
+                return;
+            }
+
             ShowJobs(new JobStore().MoveJobs(source.Path, destination));
         }
         catch (Exception error)
@@ -166,6 +181,26 @@ public partial class MoveJob : Window
             return;
         }
 
+        try
+        {
+            if (StoreRefusal(source.Path) is string sourceRefusal)
+            {
+                Refusal.Text = sourceRefusal;
+                return;
+            }
+
+            if (StoreRefusal(destination.Path) is string destinationRefusal)
+            {
+                Refusal.Text = destinationRefusal;
+                return;
+            }
+        }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException or SqliteException)
+        {
+            Refusal.Text = error.Message;
+            return;
+        }
+
         var chosen = CheckedJobs();
         if (chosen.Count == 0)
             return;
@@ -178,6 +213,7 @@ public partial class MoveJob : Window
 
         var openFolder = _openFolder;
         var moved = 0;
+        string? preferenceFailure = null;
         foreach (var job in chosen)
         {
             var wasOpen = openFolder.Length > 0 && JobStore.PathsEqual(job.FolderPath, openFolder);
@@ -202,15 +238,44 @@ public partial class MoveJob : Window
                     Value = main.Session.Folder
                 });
             }
-            catch (Exception error)
+            catch (Exception error) when (error is IOException or UnauthorizedAccessException or SqliteException)
             {
-                LoadJobs();
-                Refusal.Text = error.Message;
-                return;
+                if (preferenceFailure is null)
+                    preferenceFailure = "The job was moved. The last-job write failed. " + error.Message;
             }
         }
 
+        if (preferenceFailure is not null)
+        {
+            MessageBox.Show(
+                this,
+                preferenceFailure,
+                "Move Job",
+                MessageBoxButton.OK,
+                MessageBoxImage.Warning);
+        }
+
         DialogResult = true;
+    }
+
+    private static string? StoreRefusal(string path)
+    {
+        if (string.IsNullOrWhiteSpace(path))
+            return "A store is required.";
+
+        if (!JobStore.TryCanonical(path, out var canonical) || !Directory.Exists(canonical))
+            return "Path does not exist.";
+
+        if (JobStore.IsHiddenCloud(canonical))
+            return "Cloud-sync path is refused.";
+
+        foreach (var row in new AppStore().List())
+        {
+            if (JobStore.PathsEqual(row.Path, canonical))
+                return null;
+        }
+
+        return "Path is not in the store list.";
     }
 
     private void UpdateMove()

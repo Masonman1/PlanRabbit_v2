@@ -26,6 +26,9 @@ public partial class JobStore
     public IReadOnlyList<JobRecord> MoveJobs(string sourceStore, string destinationStore)
     {
         var source = VisibleStore(sourceStore);
+        if (source is null)
+            return Array.Empty<JobRecord>();
+
         var jobs = ReadStore(source.Path);
         if (string.IsNullOrWhiteSpace(destinationStore))
         {
@@ -34,6 +37,9 @@ public partial class JobStore
         }
 
         var destination = VisibleStore(destinationStore);
+        if (destination is null)
+            return Array.Empty<JobRecord>();
+
         if (PathsEqual(source.Path, destination.Path))
             throw new ArgumentException("The destination cannot be the source.");
 
@@ -53,26 +59,15 @@ public partial class JobStore
 
     public string MoveTo(string openFolder, string jobFolder, string destinationStore)
     {
-        if (string.IsNullOrWhiteSpace(jobFolder))
-            throw new ArgumentException("Job folder leaf is missing.");
-
-        var destination = VisibleStore(destinationStore);
-        if (!Directory.Exists(destination.Path))
-            throw new ArgumentException("Path does not exist.");
-
-        var source = Path.GetFullPath(jobFolder);
-        if (!CanOpen(source))
-            throw new ArgumentException("Incomplete job folder is refused.");
+        if (!TryCanonical(jobFolder, out var source) || !TryCanonical(destinationStore, out var destination))
+            throw new IOException("Job folder was not moved.");
 
         var parent = Path.GetDirectoryName(source) ?? "";
-        if (parent.Length > 0 && PathsEqual(destination.Path, parent))
+        if (parent.Length > 0 && PathsEqual(destination, parent))
             throw new ArgumentException("The destination cannot be the source.");
 
         var leaf = Leaf(source);
-        if (leaf.Length == 0)
-            throw new ArgumentException("Job folder leaf is missing.");
-
-        var target = Path.GetFullPath(Path.Combine(destination.Path, leaf));
+        var target = Path.GetFullPath(Path.Combine(destination, leaf));
         if (Directory.Exists(target) || File.Exists(target))
             throw new ArgumentException("Destination already has that folder.");
 
@@ -93,18 +88,18 @@ public partial class JobStore
         return target;
     }
 
-    private Store VisibleStore(string path)
+    private Store? VisibleStore(string path)
     {
         if (string.IsNullOrWhiteSpace(path))
-            throw new ArgumentException("A store is required.");
+            return null;
 
         var match = Stores().FirstOrDefault(store =>
             !string.IsNullOrWhiteSpace(store.Path) && PathsEqual(store.Path, path));
         if (match is null || string.IsNullOrWhiteSpace(match.Path))
-            throw new ArgumentException("Path is not in the store list.");
+            return null;
 
         if (IsHiddenCloud(match.Path))
-            throw new ArgumentException("Cloud-sync path is refused.");
+            return null;
 
         return match;
     }

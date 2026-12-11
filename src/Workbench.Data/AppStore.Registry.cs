@@ -32,19 +32,19 @@ public partial class AppStore
             "SELECT Path, IsDefault, SortOrder FROM Store ORDER BY SortOrder, Path").ToList();
     }
 
-    public void Add(string path)
+    public string? Add(string path)
     {
         if (string.IsNullOrWhiteSpace(path) || !JobStore.TryCanonical(path, out var canonical) || !Directory.Exists(canonical))
-            throw new ArgumentException("Path does not exist.");
+            return "Path does not exist.";
 
         using var connection = _catalog.Open();
         var rows = connection.Query<Store>(
             "SELECT Path, IsDefault, SortOrder FROM Store").ToList();
         if (rows.Any(row => SamePath(row.Path, canonical)))
-            throw new ArgumentException("Store is already registered.");
+            return "Store is already registered.";
 
         if (JobStore.IsHiddenCloud(canonical))
-            throw new ArgumentException("Cloud-sync path is refused.");
+            return "Cloud-sync path is refused.";
 
         var sortOrder = rows.Count == 0 ? 0 : rows.Max(row => row.SortOrder) + 1;
         connection.Execute(
@@ -53,6 +53,7 @@ public partial class AppStore
             VALUES (@Path, 0, @SortOrder)
             """,
             new { Path = canonical, SortOrder = sortOrder });
+        return null;
     }
 
     public string? ReadLastStore()
@@ -67,23 +68,24 @@ public partial class AppStore
         return row.Value;
     }
 
-    public void WriteLastStore(string path)
+    public string? WriteLastStore(string path)
     {
         if (string.IsNullOrWhiteSpace(path))
-            throw new ArgumentException("Path is not in the store list.");
+            return "Path is not in the store list.";
 
         using var connection = _catalog.Open();
         var rows = connection.Query<Store>(
             "SELECT Path, IsDefault, SortOrder FROM Store").ToList();
         var match = rows.FirstOrDefault(row => SamePath(row.Path, path));
         if (match is null)
-            throw new ArgumentException("Path is not in the store list.");
+            return "Path is not in the store list.";
 
         new AppPreference(_catalog).Write(new Preference
         {
             Key = AppPreference.LastStoreKey,
             Value = match.Path
         });
+        return null;
     }
 
     internal static bool SamePath(string left, string right)

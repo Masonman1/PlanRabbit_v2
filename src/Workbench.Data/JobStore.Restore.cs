@@ -17,32 +17,19 @@ public partial class JobStore
 
     public string Restore(string openFolder, SqliteConnection? held, string jobFolder)
     {
-        if (string.IsNullOrWhiteSpace(jobFolder))
-            throw new ArgumentException("Job folder leaf is missing.");
+        if (!TryCanonical(jobFolder, out var source))
+            throw new IOException("Job folder was not moved.");
 
-        var source = Path.GetFullPath(jobFolder);
-        if (!CanOpen(source))
-            throw new ArgumentException("Incomplete job folder is refused.");
-
-        var bin = Path.GetDirectoryName(source);
-        if (string.IsNullOrEmpty(bin) || !string.Equals(Leaf(bin), "_deleted", StringComparison.OrdinalIgnoreCase))
-            throw new ArgumentException("Job folder is not deleted.");
-
-        var store = Path.GetDirectoryName(bin);
-        if (string.IsNullOrEmpty(store))
-            throw new ArgumentException("Job folder leaf is missing.");
-
+        var bin = Path.GetDirectoryName(source) ?? "";
+        var store = Path.GetDirectoryName(bin) ?? "";
         var registered = VisibleStore(store);
+        if (registered is null)
+            throw new IOException("Job folder was not moved.");
+
         var headers = Headers(held, openFolder, source);
         var current = Leaf(source);
-        if (current.Length == 0)
-            throw new ArgumentException("Job folder leaf is missing.");
-
         var stored = Leaf(headers[0].FolderPath ?? "");
         var leaf = OriginalLeaf(current, stored);
-        if (leaf.Length == 0 || leaf == "." || leaf == "..")
-            throw new ArgumentException("Job folder leaf is missing.");
-
         var target = Path.GetFullPath(Path.Combine(registered.Path, leaf));
         if (Taken(target))
             throw new ArgumentException("Destination already has that folder.");

@@ -4,11 +4,8 @@ namespace Workbench.Data;
 
 public partial class JobStore
 {
-    public string SaveProperties(string folder, SqliteConnection? held, long number, string name, string description)
+    public string SaveProperties(string folder, SqliteConnection held, long number, string name, string description)
     {
-        if (held is null || string.IsNullOrEmpty(folder))
-            throw new InvalidOperationException("A job is not open.");
-
         name = name?.Trim() ?? "";
         description ??= "";
         if (name.Length == 0)
@@ -35,10 +32,7 @@ public partial class JobStore
             return source;
         }
 
-        var parent = Path.GetDirectoryName(source);
-        if (string.IsNullOrEmpty(parent))
-            throw new ArgumentException("Job folder leaf is missing.");
-
+        var parent = Path.GetDirectoryName(source) ?? "";
         var target = Path.GetFullPath(Path.Combine(parent, leaf));
         if (!PathsEqual(target, source) && (Directory.Exists(target) || File.Exists(target)))
             throw new ArgumentException("Destination already has that folder.");

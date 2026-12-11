@@ -1,6 +1,7 @@
 using System.IO;
 using Microsoft.Data.Sqlite;
 using Workbench.Data;
+using Workbench.Domain;
 
 namespace Workbench.Editor;
 
@@ -75,15 +76,16 @@ public sealed class JobSession
         var priorFolder = _folder;
         _phase = State.Opening;
 
-        string full;
-        try
-        {
-            full = Path.GetFullPath(path);
-        }
-        catch (Exception error)
+        if (!JobStore.TryCanonical(path, out var full))
         {
             _phase = priorPhase;
-            return error.Message;
+            return "Path does not exist.";
+        }
+
+        if (!JobStore.IsComplete(full))
+        {
+            _phase = priorPhase;
+            return "Incomplete job folder is refused.";
         }
 
         var store = new JobStore();
@@ -152,15 +154,19 @@ public sealed class JobSession
         if (_phase is State.Opening or State.Closing)
             return "A job is already changing.";
 
-        string source;
-        try
-        {
-            source = Path.GetFullPath(jobFolder);
-        }
-        catch (Exception error)
-        {
-            return error.Message;
-        }
+        if (!JobStore.TryCanonical(jobFolder, out var source))
+            return "Path does not exist.";
+
+        if (string.IsNullOrEmpty(Path.GetFileName(source)))
+            return "Job folder leaf is missing.";
+
+        if (!JobStore.IsComplete(source))
+            return "Incomplete job folder is refused.";
+
+        var parent = Path.GetDirectoryName(source);
+        var parentLeaf = string.IsNullOrEmpty(parent) ? "" : Path.GetFileName(parent);
+        if (parentLeaf.Equals("_deleted", StringComparison.OrdinalIgnoreCase))
+            return "Job folder is already deleted.";
 
         var priorPhase = _phase;
         var priorFolder = _folder;
@@ -198,15 +204,52 @@ public sealed class JobSession
         if (_phase is State.Opening or State.Closing)
             return "A job is already changing.";
 
-        string source;
+        if (!JobStore.TryCanonical(jobFolder, out var source))
+            return "Path does not exist.";
+
+        if (string.IsNullOrEmpty(Path.GetFileName(source)))
+            return "Job folder leaf is missing.";
+
+        if (!JobStore.IsComplete(source))
+            return "Incomplete job folder is refused.";
+
+        var parent = Path.GetDirectoryName(source);
+        var parentLeaf = string.IsNullOrEmpty(parent) ? "" : Path.GetFileName(parent);
+        if (!parentLeaf.Equals("_deleted", StringComparison.OrdinalIgnoreCase))
+            return "Job folder is not deleted.";
+
+        var storePath = string.IsNullOrEmpty(parent) ? "" : Path.GetDirectoryName(parent) ?? "";
+        if (storePath.Length == 0)
+            return "Job folder leaf is missing.";
+
+        if (!JobStore.TryCanonical(storePath, out var storeCanonical) || !Directory.Exists(storeCanonical))
+            return "Path does not exist.";
+
+        if (JobStore.IsHiddenCloud(storeCanonical))
+            return "Cloud-sync path is refused.";
+
+        IReadOnlyList<Store> stores;
         try
         {
-            source = Path.GetFullPath(jobFolder);
+            stores = new AppStore().List();
         }
-        catch (Exception error)
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException or SqliteException)
         {
             return error.Message;
         }
+
+        var listed = false;
+        foreach (var row in stores)
+        {
+            if (!JobStore.PathsEqual(row.Path, storeCanonical))
+                continue;
+
+            listed = true;
+            break;
+        }
+
+        if (!listed)
+            return "Path is not in the store list.";
 
         var priorPhase = _phase;
         var priorFolder = _folder;
@@ -244,15 +287,50 @@ public sealed class JobSession
         if (_phase is State.Opening or State.Closing)
             return "A job is already changing.";
 
-        string source;
+        if (!JobStore.TryCanonical(jobFolder, out var source))
+            return "Path does not exist.";
+
+        if (string.IsNullOrEmpty(Path.GetFileName(source)))
+            return "Job folder leaf is missing.";
+
+        if (!JobStore.IsComplete(source))
+            return "Incomplete job folder is refused.";
+
+        if (string.IsNullOrWhiteSpace(destinationStore))
+            return "A store is required.";
+
+        if (!JobStore.TryCanonical(destinationStore, out var destination) || !Directory.Exists(destination))
+            return "Path does not exist.";
+
+        if (JobStore.IsHiddenCloud(destination))
+            return "Cloud-sync path is refused.";
+
+        IReadOnlyList<Store> stores;
         try
         {
-            source = Path.GetFullPath(jobFolder);
+            stores = new AppStore().List();
         }
-        catch (Exception error)
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException or SqliteException)
         {
             return error.Message;
         }
+
+        var listed = false;
+        foreach (var row in stores)
+        {
+            if (!JobStore.PathsEqual(row.Path, destination))
+                continue;
+
+            listed = true;
+            break;
+        }
+
+        if (!listed)
+            return "Path is not in the store list.";
+
+        var jobParent = Path.GetDirectoryName(source) ?? "";
+        if (jobParent.Length > 0 && JobStore.PathsEqual(destination, jobParent))
+            return "The destination cannot be the source.";
 
         var priorPhase = _phase;
         var priorFolder = _folder;
@@ -266,7 +344,7 @@ public sealed class JobSession
             if (movingOpen)
                 CloseConnection(window);
 
-            target = new JobStore().MoveTo(priorFolder, source, destinationStore);
+            target = new JobStore().MoveTo(priorFolder, source, destination);
         }
         catch (Exception error)
         {
@@ -294,6 +372,12 @@ public sealed class JobSession
 
         if (_phase != State.Open)
             return "A job is not open.";
+
+        if (!JobStore.TryCanonical(_folder, out var canonical))
+            return "Path does not exist.";
+
+        if (string.IsNullOrEmpty(Path.GetFileName(canonical)))
+            return "Job folder leaf is missing.";
 
         var priorPhase = _phase;
         var priorFolder = _folder;

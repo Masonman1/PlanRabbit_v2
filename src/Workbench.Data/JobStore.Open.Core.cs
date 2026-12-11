@@ -44,9 +44,6 @@ public partial class JobStore
         if (handle is null)
             throw new ArgumentNullException(nameof(handle));
 
-        if (!IsComplete(jobPath))
-            throw new ArgumentException("Incomplete job folder is refused.");
-
         var full = Path.GetFullPath(jobPath);
         var connection = JobSqlite.Open(full, SqliteOpenMode.ReadWrite);
         try

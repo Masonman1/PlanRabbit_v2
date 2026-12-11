@@ -2,17 +2,16 @@ namespace Workbench.Data;
 
 public static partial class Ingest
 {
-    public static void Import(string jobPath, IReadOnlyList<string> sources, Action<string>? log = null)
+    public static string? Import(string jobPath, IReadOnlyList<string> sources, Action<string>? log = null)
     {
         if (sources is null)
             throw new ArgumentNullException(nameof(sources));
 
-        if (string.IsNullOrWhiteSpace(jobPath))
-            throw new ArgumentException("Job path is blank.");
+        if (!JobStore.TryCanonical(jobPath, out jobPath))
+            return "Path does not exist.";
 
-        jobPath = Path.GetFullPath(jobPath);
-        if (!JobStore.CanOpen(jobPath))
-            throw new ArgumentException("Incomplete job folder is refused.");
+        if (!JobStore.IsComplete(jobPath))
+            return "Incomplete job folder is refused.";
 
         var createdTiffs = new List<string>();
         try
@@ -24,6 +23,8 @@ public static partial class Ingest
             DeleteCreated(createdTiffs);
             throw;
         }
+
+        return null;
     }
 
     private static string RelativeToJob(string jobPath, string fullPath)

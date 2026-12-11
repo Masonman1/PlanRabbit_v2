@@ -7,21 +7,11 @@ public partial class JobStore
 {
     public string SoftDelete(string openFolder, string jobFolder)
     {
-        if (string.IsNullOrWhiteSpace(jobFolder))
-            throw new ArgumentException("Job folder leaf is missing.");
+        if (!TryCanonical(jobFolder, out var source))
+            throw new IOException("Job folder was not moved.");
 
-        var source = Path.GetFullPath(jobFolder);
-        if (!CanOpen(source))
-            throw new ArgumentException("Incomplete job folder is refused.");
-
-        var store = Path.GetDirectoryName(source);
-        if (string.IsNullOrEmpty(store))
-            throw new ArgumentException("Job folder leaf is missing.");
-
+        var store = Path.GetDirectoryName(source) ?? "";
         var leaf = Leaf(source);
-        if (leaf.Length == 0)
-            throw new ArgumentException("Job folder leaf is missing.");
-
         var bin = Path.Combine(store, "_deleted");
         Directory.CreateDirectory(bin);
         var target = DeletedTarget(bin, leaf);

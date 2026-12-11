@@ -1,5 +1,6 @@
 using System.IO;
 using System.Windows;
+using Microsoft.Data.Sqlite;
 using Workbench.Data;
 using Workbench.Domain;
 
@@ -23,11 +24,42 @@ public partial class MainWindow
                 Key = AppPreference.LastJobKey,
                 Value = folder
             });
-            new AppStore().WriteLastStore(storePath);
         }
-        catch (Exception error)
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException or SqliteException)
         {
-            MessageBox.Show(this, error.Message, "New Job", MessageBoxButton.OK, MessageBoxImage.Warning);
+            MessageBox.Show(
+                this,
+                "The job was created. The last-job write failed. " + error.Message,
+                "New Job",
+                MessageBoxButton.OK,
+                MessageBoxImage.Warning);
+            return;
+        }
+
+        string? storeMessage;
+        try
+        {
+            storeMessage = new AppStore().WriteLastStore(storePath);
+        }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException or SqliteException)
+        {
+            MessageBox.Show(
+                this,
+                "The job was created. The last-store write failed. " + error.Message,
+                "New Job",
+                MessageBoxButton.OK,
+                MessageBoxImage.Warning);
+            return;
+        }
+
+        if (storeMessage is not null)
+        {
+            MessageBox.Show(
+                this,
+                "The job was created. The last-store write failed. " + storeMessage,
+                "New Job",
+                MessageBoxButton.OK,
+                MessageBoxImage.Warning);
         }
     }
 
