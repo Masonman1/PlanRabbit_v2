@@ -1,5 +1,4 @@
-Last completed: Add last-known-good recovery tests.
+Last completed: Remove the Fault line and require tests before commit.
 Next allowed: Wait for the next approved plan
-Files: src/Workbench.Tests/Data/Job/JobLastGoodTests.cs, files.json, .ai/HANDOFF.md, .ai/STATUS.md
+Files: AGENTS.md, CHAT.md, .ai/HANDOFF.md, .ai/STATUS.md
 Deviation: none
-Fault: none

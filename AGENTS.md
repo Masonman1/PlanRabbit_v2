@@ -31,20 +31,19 @@ When a scan is requested, read ARCHITECTURE-SCAN.md and run the scans it lists. 
 ## When finished
 
 - Run .\agent-cli.ps1 files (passing the list of paths this plan created or changed). The script remeasures src/, preserves owns and job on remaining paths, preserves concerns and partial on paths the plan does not name, rebuilds the summary, and writes files.json with UTF-8 no BOM and LF. Do not edit files.json by hand or with ConvertFrom-Json.
-- Overwrite .ai/STATUS.md with exactly five lines:
+- Overwrite .ai/STATUS.md with exactly four lines:
   Last completed: <one line>
   Next allowed: <one line>
   Files: <comma-separated list>
   Deviation: none | <one sentence>
-  Fault: none | <one sentence>
-- Every plan copies the current Fault line forward unless that plan fixes the fault. When the fault is fixed, the plan sets Fault: none.
 - Fully overwrite .ai/HANDOFF.md with this short template (no append, no history):
   Success: <exact Goal line from the plan>
   Files: <comma-separated list>
   Deviation: none | <one sentence>
-  Fault: none | <one sentence>
   Notes for next session:
   - <0-3 short bullets of facts that prevent drift>
+- Run dotnet test src/Workbench.Tests/Workbench.Tests.csproj before commit.
+- If any fact fails, stop. Write the Failed report. Do not stage, commit, or push.
 - Stage every allowed file that was created or modified, including .ai/STATUS.md and .ai/HANDOFF.md.
 - Commit with a message matching the Goal/Success line, and push to origin.
 
