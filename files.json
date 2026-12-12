@@ -1,8 +1,8 @@
 {
   "summary": {
-    "generated": "2026-12-11T20:02:56Z",
-    "totalFiles": 363,
-    "totalLines": 50173,
+    "generated": "2026-12-12T17:59:03Z",
+    "totalFiles": 364,
+    "totalLines": 50327,
     "concernsOver1": [],
     "largeFiles": [
       "src/Workbench.Editor/Properties/PropertyList.xaml.cs (1883)",
@@ -12,7 +12,7 @@
       "src/Workbench.Data/PropertyStore.cs (806)"
     ],
     "partialGroups": {
-      "": 155,
+      "": 156,
       "AppCatalog": 14,
       "GeometryStore": 12,
       "Ingest": 14,
@@ -39,6 +39,15 @@
       "lines": 446,
       "size": 20353,
       "owns": "Property type columns",
+      "job": "",
+      "concerns": 1,
+      "partial": ""
+    },
+    {
+      "path": "src/Workbench.Data.Tests/FileNameSanitizerTests.cs",
+      "lines": 154,
+      "size": 4650,
+      "owns": "File name sanitizer",
       "job": "",
       "concerns": 1,
       "partial": ""
