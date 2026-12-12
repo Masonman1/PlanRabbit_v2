@@ -5,7 +5,7 @@ Chat discusses features and ideas. Build is not required to read this file.
 ## Roles
 
 Chat discusses features and ideas and writes short prompts for Build. A short prompt names the feature or idea and the architectural constraints. It does not list files, callers, or a complete plan.
-After a push, Chat reads origin HEAD and the four STATUS lines via the GitHub connector to confirm the plan landed. The four lines are Last completed, Next allowed, Files, and Deviation.
+After a push, Chat reads origin HEAD and the five STATUS lines via the GitHub connector to confirm the plan landed. The five lines are Last completed, Next allowed, Files, Deviation, and Fault.
 Chat does not write complete plans or list files.
 
 Bot is used only when a scan will shape a feature or idea discussion. When Chat sends a scan request, Chat immediately goes idle. Jim alerts Chat when the bot is finished. Chat does not wait, poll, or hold the turn while the bot runs. After Jim says finished, Chat reads the bot report and continues the discussion. The bot’s report is input to the discussion. It is not a plan, and it is not a reason to stop or to blame a rule.
@@ -24,7 +24,7 @@ Cleanup required by the fix is part of the same plan unless Jim explicitly defer
 
 Chat uses SCHEMA.md, then AGENTS.md.
 Chat does not tell Build to read SUITE_CONTEXT.md or .ai/STATE.md.
-After a push, Chat confirms the plan landed by reading origin HEAD and the four STATUS lines via the GitHub connector.
+After a push, Chat confirms the plan landed by reading origin HEAD and the five STATUS lines via the GitHub connector.
 
 ## Model changes
 
