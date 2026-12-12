@@ -1,7 +1,7 @@
-Success: Refactor the test suite into src/Workbench.Tests with one concern per file.
-Files: .ai/HANDOFF.md, .ai/STATUS.md, files.json, PlanWorkbench.sln, src/Workbench.Editor/Workbench.Editor.csproj, src/Workbench.Tests/Workbench.Tests.csproj, src/Workbench.Tests/Pure/FileNameSanitizerTests.cs, src/Workbench.Tests/Data/Property/CatalogFormColumnsTests.cs, src/Workbench.Tests/Data/Property/CatalogPropertyColumnsTests.cs, src/Workbench.Tests/Data/Property/DecimalPlacesCopyTests.cs, src/Workbench.Tests/Data/Property/FormulaDisplayTests.cs, src/Workbench.Tests/Data/Property/FormFieldMatchTests.cs, src/Workbench.Tests/Data/Property/PropertyRowCommandTests.cs, src/Workbench.Tests/Data/Property/PropertyLayerTests.cs, src/Workbench.Tests/Data/Geometry/GeometryInstanceTests.cs, src/Workbench.Tests/Data/Geometry/AgedBagTests.cs, src/Workbench.Tests/Support/TempWorkspace.cs, src/Workbench.Tests/Support/TempCatalog.cs, src/Workbench.Tests/Support/TempJob.cs, src/Workbench.Tests/Support/BagAssert.cs, src/Workbench.Tests/Support/PropertyLayerSetup.cs
+Success: Add a Tests section to AGENTS.md.
+Files: AGENTS.md, .ai/HANDOFF.md, .ai/STATUS.md
 Deviation: none
 Notes for next session:
-- Workbench.Tests is the only test project. It is a class library. There is no Main and no second process.
-- Pure coverage is FileNameSanitizer only. Property and geometry facts use a real temp catalog or job. Data/Job has no tests.
-- Shared temp catalog, temp job, bag comparison, and the layer write sequence live in Support/.
+- The Tests section sits after Clean code and before Faults.
+- Workbench.Tests is the only test project. It is a class library. There is no Main and no StartupObject.
+- Existing test files were not moved. The unstaged Faults section in AGENTS.md was left unstaged.

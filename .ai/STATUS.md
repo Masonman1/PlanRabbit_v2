@@ -1,4 +1,4 @@
-Last completed: Refactor the test suite into src/Workbench.Tests with one concern per file.
+Last completed: Add a Tests section to AGENTS.md.
 Next allowed: Wait for the next approved plan
-Files: .ai/HANDOFF.md, .ai/STATUS.md, files.json, PlanWorkbench.sln, src/Workbench.Editor/Workbench.Editor.csproj, src/Workbench.Tests/Workbench.Tests.csproj, src/Workbench.Tests/Pure/FileNameSanitizerTests.cs, src/Workbench.Tests/Data/Property/CatalogFormColumnsTests.cs, src/Workbench.Tests/Data/Property/CatalogPropertyColumnsTests.cs, src/Workbench.Tests/Data/Property/DecimalPlacesCopyTests.cs, src/Workbench.Tests/Data/Property/FormulaDisplayTests.cs, src/Workbench.Tests/Data/Property/FormFieldMatchTests.cs, src/Workbench.Tests/Data/Property/PropertyRowCommandTests.cs, src/Workbench.Tests/Data/Property/PropertyLayerTests.cs, src/Workbench.Tests/Data/Geometry/GeometryInstanceTests.cs, src/Workbench.Tests/Data/Geometry/AgedBagTests.cs, src/Workbench.Tests/Support/TempWorkspace.cs, src/Workbench.Tests/Support/TempCatalog.cs, src/Workbench.Tests/Support/TempJob.cs, src/Workbench.Tests/Support/BagAssert.cs, src/Workbench.Tests/Support/PropertyLayerSetup.cs
+Files: AGENTS.md, .ai/HANDOFF.md, .ai/STATUS.md
 Deviation: none

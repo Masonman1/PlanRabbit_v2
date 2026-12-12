@@ -57,6 +57,26 @@ When a scan is requested, read ARCHITECTURE-SCAN.md and run the scans it lists. 
 - No copied helper. If an owner exists, the plan calls it and lists that file. If none exists, the plan creates it and lists every caller.
 - One named apply point. A view effect names the single place that applies it. A second hook is a second path.
 
+## Tests
+
+Workbench.Tests is the only test project. It is a class library. There is no Main and no StartupObject.
+
+Layout:
+- Pure/ holds pure helpers. These files have no SQLite and no WPF types.
+- Data/Property/ holds property and catalog rules.
+- Data/Geometry/ holds geometry store rules.
+- Data/Job/ holds job open and last-good rules.
+- Support/ holds shared temp catalog, temp job, bag assertion, and layer-setup helpers.
+
+Rules:
+- One production concern per test file. A second concern is a new file.
+- A pure test does not open a database or reference WPF.
+- A data test uses a real temp catalog or job. No mocks for SQLite.
+- Shared temp setup and bag comparison live only in Support/. A concern file does not own a helper another concern needs.
+- Test the observable contract (written row, copied bag, restored file). Do not test private paths.
+- The fact name is the rule it protects.
+- Do not add a second test project. Do not restore an Exe or StartupObject.
+
 ## Properties plans
 
 A properties plan changes one surface only. The Goal line names the surface (form, Advanced grid, Developer cascade, or a single bag write path).
