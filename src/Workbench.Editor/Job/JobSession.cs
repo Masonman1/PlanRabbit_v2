@@ -119,8 +119,8 @@ public sealed class JobSession
                     SheetView.ClearOverlayCaches();
 
                 SheetView.PopulateOverlayCaches(full);
-                Show(window, store, full);
                 _phase = State.Open;
+                Show(window, store, full);
                 return null;
             }
             catch (Exception error) when (ExternalFault.Is(error))
@@ -776,8 +776,8 @@ public sealed class JobSession
             _folder = priorFolder;
             SheetView.ClearOverlayCaches();
             SheetView.PopulateOverlayCaches(priorFolder);
-            Show(window, store, priorFolder);
             _phase = State.Open;
+            Show(window, store, priorFolder);
             return message;
         }
         catch (Exception restoreError)
