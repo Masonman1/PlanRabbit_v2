@@ -1,7 +1,7 @@
 using Workbench.Data;
 using Xunit;
 
-namespace Workbench.Data.Tests;
+namespace Workbench.Tests.Pure;
 
 public static class FileNameSanitizerTests
 {

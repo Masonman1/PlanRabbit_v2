@@ -1,7 +1,7 @@
-Success: Add FileNameSanitizer unit tests to the existing Workbench.Data.Tests project.
-Files: .ai/HANDOFF.md, .ai/STATUS.md, files.json, src/Workbench.Data.Tests/FileNameSanitizerTests.cs
+Success: Refactor the test suite into src/Workbench.Tests with one concern per file.
+Files: .ai/HANDOFF.md, .ai/STATUS.md, files.json, PlanWorkbench.sln, src/Workbench.Editor/Workbench.Editor.csproj, src/Workbench.Tests/Workbench.Tests.csproj, src/Workbench.Tests/Pure/FileNameSanitizerTests.cs, src/Workbench.Tests/Data/Property/CatalogFormColumnsTests.cs, src/Workbench.Tests/Data/Property/CatalogPropertyColumnsTests.cs, src/Workbench.Tests/Data/Property/DecimalPlacesCopyTests.cs, src/Workbench.Tests/Data/Property/FormulaDisplayTests.cs, src/Workbench.Tests/Data/Property/FormFieldMatchTests.cs, src/Workbench.Tests/Data/Property/PropertyRowCommandTests.cs, src/Workbench.Tests/Data/Property/PropertyLayerTests.cs, src/Workbench.Tests/Data/Geometry/GeometryInstanceTests.cs, src/Workbench.Tests/Data/Geometry/AgedBagTests.cs, src/Workbench.Tests/Support/TempWorkspace.cs, src/Workbench.Tests/Support/TempCatalog.cs, src/Workbench.Tests/Support/TempJob.cs, src/Workbench.Tests/Support/BagAssert.cs, src/Workbench.Tests/Support/PropertyLayerSetup.cs
 Deviation: none
 Notes for next session:
-- Tests for Sanitize and FolderLeaf are only in src/Workbench.Data.Tests/FileNameSanitizerTests.cs.
-- PropertyInvariantChecker.cs still owns the existing property facts.
-- Empty or whitespace becomes page. Dropped and control runs collapse to one space. Trailing spaces and periods are stripped. CON, PRN, AUX, NUL, COM1-COM9, and LPT1-LPT9 gain a trailing underscore. FolderLeaf prefixes the number and a space.
+- Workbench.Tests is the only test project. It is a class library. There is no Main and no second process.
+- Pure coverage is FileNameSanitizer only. Property and geometry facts use a real temp catalog or job. Data/Job has no tests.
+- Shared temp catalog, temp job, bag comparison, and the layer write sequence live in Support/.

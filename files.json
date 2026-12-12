@@ -1,18 +1,18 @@
 {
   "summary": {
-    "generated": "2026-12-12T17:59:03Z",
-    "totalFiles": 364,
-    "totalLines": 50327,
+    "generated": "2026-12-12T18:31:07Z",
+    "totalFiles": 375,
+    "totalLines": 50508,
     "concernsOver1": [],
     "largeFiles": [
       "src/Workbench.Editor/Properties/PropertyList.xaml.cs (1883)",
-      "src/Workbench.Data.Tests/PropertyInvariantChecker.cs (1070)",
       "src/Workbench.Editor/Job/JobSession.cs (860)",
       "src/Workbench.Editor/Properties/PropertyGrid.cs (853)",
-      "src/Workbench.Data/PropertyStore.cs (806)"
+      "src/Workbench.Data/PropertyStore.cs (806)",
+      "src/Workbench.Editor/Properties/PropertiesDialog.xaml.cs (791)"
     ],
     "partialGroups": {
-      "": 156,
+      "": 167,
       "AppCatalog": 14,
       "GeometryStore": 12,
       "Ingest": 14,
@@ -25,51 +25,6 @@
     }
   },
   "files": [
-    {
-      "path": "src/Workbench.Data.Tests/CatalogFormColumns.cs",
-      "lines": 176,
-      "size": 8944,
-      "owns": "Catalog form columns",
-      "job": "",
-      "concerns": 1,
-      "partial": ""
-    },
-    {
-      "path": "src/Workbench.Data.Tests/CatalogPropertyColumns.cs",
-      "lines": 446,
-      "size": 20353,
-      "owns": "Property type columns",
-      "job": "",
-      "concerns": 1,
-      "partial": ""
-    },
-    {
-      "path": "src/Workbench.Data.Tests/FileNameSanitizerTests.cs",
-      "lines": 154,
-      "size": 4650,
-      "owns": "File name sanitizer",
-      "job": "",
-      "concerns": 1,
-      "partial": ""
-    },
-    {
-      "path": "src/Workbench.Data.Tests/PropertyInvariantChecker.cs",
-      "lines": 1070,
-      "size": 46921,
-      "owns": "Property invariants",
-      "job": "",
-      "concerns": 1,
-      "partial": ""
-    },
-    {
-      "path": "src/Workbench.Data.Tests/Workbench.Data.Tests.csproj",
-      "lines": 27,
-      "size": 1055,
-      "owns": "Property invariants",
-      "job": "",
-      "concerns": 1,
-      "partial": ""
-    },
     {
       "path": "src/Workbench.Data/AppCatalog.AdvancedGroups.cs",
       "lines": 239,
@@ -3259,7 +3214,7 @@
     {
       "path": "src/Workbench.Editor/Workbench.Editor.csproj",
       "lines": 74,
-      "size": 3039,
+      "size": 3034,
       "owns": "Editor app",
       "job": "",
       "concerns": 1,
@@ -3297,6 +3252,150 @@
       "lines": 18,
       "size": 463,
       "owns": "Baseline console exe",
+      "job": "",
+      "concerns": 1,
+      "partial": ""
+    },
+    {
+      "path": "src/Workbench.Tests/Data/Geometry/AgedBagTests.cs",
+      "lines": 38,
+      "size": 1704,
+      "owns": "Aged geometry bag columns",
+      "job": "",
+      "concerns": 1,
+      "partial": ""
+    },
+    {
+      "path": "src/Workbench.Tests/Data/Geometry/GeometryInstanceTests.cs",
+      "lines": 159,
+      "size": 6941,
+      "owns": "Geometry instance shape",
+      "job": "",
+      "concerns": 1,
+      "partial": ""
+    },
+    {
+      "path": "src/Workbench.Tests/Data/Property/CatalogFormColumnsTests.cs",
+      "lines": 92,
+      "size": 5479,
+      "owns": "Catalog form columns",
+      "job": "",
+      "concerns": 1,
+      "partial": ""
+    },
+    {
+      "path": "src/Workbench.Tests/Data/Property/CatalogPropertyColumnsTests.cs",
+      "lines": 342,
+      "size": 15816,
+      "owns": "Property type columns",
+      "job": "",
+      "concerns": 1,
+      "partial": ""
+    },
+    {
+      "path": "src/Workbench.Tests/Data/Property/DecimalPlacesCopyTests.cs",
+      "lines": 108,
+      "size": 4331,
+      "owns": "Decimal places copy",
+      "job": "",
+      "concerns": 1,
+      "partial": ""
+    },
+    {
+      "path": "src/Workbench.Tests/Data/Property/FormFieldMatchTests.cs",
+      "lines": 21,
+      "size": 694,
+      "owns": "Form field type match",
+      "job": "",
+      "concerns": 1,
+      "partial": ""
+    },
+    {
+      "path": "src/Workbench.Tests/Data/Property/FormulaDisplayTests.cs",
+      "lines": 59,
+      "size": 2525,
+      "owns": "Formula display",
+      "job": "",
+      "concerns": 1,
+      "partial": ""
+    },
+    {
+      "path": "src/Workbench.Tests/Data/Property/PropertyLayerTests.cs",
+      "lines": 251,
+      "size": 15344,
+      "owns": "Property layer isolation",
+      "job": "",
+      "concerns": 1,
+      "partial": ""
+    },
+    {
+      "path": "src/Workbench.Tests/Data/Property/PropertyRowCommandTests.cs",
+      "lines": 21,
+      "size": 724,
+      "owns": "Property row edit",
+      "job": "",
+      "concerns": 1,
+      "partial": ""
+    },
+    {
+      "path": "src/Workbench.Tests/Pure/FileNameSanitizerTests.cs",
+      "lines": 154,
+      "size": 4496,
+      "owns": "File name sanitizer",
+      "job": "",
+      "concerns": 1,
+      "partial": ""
+    },
+    {
+      "path": "src/Workbench.Tests/Support/BagAssert.cs",
+      "lines": 312,
+      "size": 11586,
+      "owns": "Bag assertions",
+      "job": "",
+      "concerns": 1,
+      "partial": ""
+    },
+    {
+      "path": "src/Workbench.Tests/Support/PropertyLayerSetup.cs",
+      "lines": 156,
+      "size": 4274,
+      "owns": "Property layer setup",
+      "job": "",
+      "concerns": 1,
+      "partial": ""
+    },
+    {
+      "path": "src/Workbench.Tests/Support/TempCatalog.cs",
+      "lines": 213,
+      "size": 7738,
+      "owns": "Temp catalog",
+      "job": "",
+      "concerns": 1,
+      "partial": ""
+    },
+    {
+      "path": "src/Workbench.Tests/Support/TempJob.cs",
+      "lines": 81,
+      "size": 3160,
+      "owns": "Temp job",
+      "job": "",
+      "concerns": 1,
+      "partial": ""
+    },
+    {
+      "path": "src/Workbench.Tests/Support/TempWorkspace.cs",
+      "lines": 21,
+      "size": 491,
+      "owns": "Temp workspace",
+      "job": "",
+      "concerns": 1,
+      "partial": ""
+    },
+    {
+      "path": "src/Workbench.Tests/Workbench.Tests.csproj",
+      "lines": 26,
+      "size": 951,
+      "owns": "Test project",
       "job": "",
       "concerns": 1,
       "partial": ""

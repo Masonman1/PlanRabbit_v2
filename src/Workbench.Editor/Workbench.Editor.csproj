@@ -9,7 +9,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <InternalsVisibleTo Include="Workbench.Data.Tests" />
+    <InternalsVisibleTo Include="Workbench.Tests" />
   </ItemGroup>
 
   <ItemGroup>
