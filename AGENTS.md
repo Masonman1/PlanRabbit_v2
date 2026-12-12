@@ -1,6 +1,6 @@
 # AGENTS.md
 
-The approved plan is the contract. Touch only files the plan lists.
+The approved plan is the contract.
 Do not invent layout. New sheet UI goes in its own partial.
 Do not grow SheetView.xaml.cs, EditorSession.cs, or MainWindow.xaml.cs.
 Shared store helpers live in their own files. A concern file does not own helpers used by other concerns.
@@ -8,10 +8,12 @@ Leave unstaged edits alone.
 Do not copy any file from C:\PlanRabbit or Masonman1/PlanRabbit. Links to old types are forbidden.
 Do not read C:\PlanRabbit or Masonman1/PlanRabbit for context.
 
-## Plan scope
+## Plan Mode and execution
 
-A plan may be larger than one old packet. It still names every file it will create or change, every owner it will call or create, and every SCHEMA.md update it needs.
-If the plan cannot be completed exactly as written without touching a file outside its list, inventing layout, or violating a lock below, stop and write a report.
+Jim may prompt Build to execute a packet directly, or put Build into Plan Mode.
+In Plan Mode, Build scans the current tree and produces a complete plan that applies the architecture rules in this file (source of truth, one owner, no dual path, one concern per file, clean-code rules, and the Tests section).
+The plan is reviewed and approved before execution.
+During execution, if a true lock would be violated, stop and write a report.
 The report’s first line is exactly:
 Failed: <one-sentence reason the plan could not be completed>
 The rest of the report contains only: the exact instruction it cannot satisfy, the file or type it needs that is not allowed, and the one-sentence reason that file is required.
@@ -44,7 +46,7 @@ When a scan is requested, read ARCHITECTURE-SCAN.md and run the scans it lists. 
   - <0-3 short bullets of facts that prevent drift>
 - Run dotnet test src/Workbench.Tests/Workbench.Tests.csproj before commit.
 - If any fact fails, stop. Write the Failed report. Do not stage, commit, or push.
-- Stage every allowed file that was created or modified, including .ai/STATUS.md and .ai/HANDOFF.md.
+- Stage every file that was created or modified, including .ai/STATUS.md and .ai/HANDOFF.md.
 - Commit with a message matching the Goal/Success line, and push to origin.
 
 ## Clean code
