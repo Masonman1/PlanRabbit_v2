@@ -1,8 +1,8 @@
 {
   "summary": {
-    "generated": "2026-12-12T18:31:07Z",
-    "totalFiles": 375,
-    "totalLines": 50508,
+    "generated": "2026-12-12T19:50:25Z",
+    "totalFiles": 376,
+    "totalLines": 50706,
     "concernsOver1": [],
     "largeFiles": [
       "src/Workbench.Editor/Properties/PropertyList.xaml.cs (1883)",
@@ -12,7 +12,7 @@
       "src/Workbench.Editor/Properties/PropertiesDialog.xaml.cs (791)"
     ],
     "partialGroups": {
-      "": 167,
+      "": 168,
       "AppCatalog": 14,
       "GeometryStore": 12,
       "Ingest": 14,
@@ -3270,6 +3270,15 @@
       "lines": 159,
       "size": 6941,
       "owns": "Geometry instance shape",
+      "job": "",
+      "concerns": 1,
+      "partial": ""
+    },
+    {
+      "path": "src/Workbench.Tests/Data/Job/JobLastGoodTests.cs",
+      "lines": 198,
+      "size": 6230,
+      "owns": "Last-known-good recovery",
       "job": "",
       "concerns": 1,
       "partial": ""
