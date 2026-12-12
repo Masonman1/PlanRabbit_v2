@@ -1,8 +1,8 @@
 {
   "summary": {
-    "generated": "2026-12-12T19:50:25Z",
-    "totalFiles": 376,
-    "totalLines": 50706,
+    "generated": "2026-12-12T20:51:55Z",
+    "totalFiles": 374,
+    "totalLines": 50322,
     "concernsOver1": [],
     "largeFiles": [
       "src/Workbench.Editor/Properties/PropertyList.xaml.cs (1883)",
@@ -12,7 +12,7 @@
       "src/Workbench.Editor/Properties/PropertiesDialog.xaml.cs (791)"
     ],
     "partialGroups": {
-      "": 168,
+      "": 166,
       "AppCatalog": 14,
       "GeometryStore": 12,
       "Ingest": 14,
@@ -3257,15 +3257,6 @@
       "partial": ""
     },
     {
-      "path": "src/Workbench.Tests/Data/Geometry/AgedBagTests.cs",
-      "lines": 38,
-      "size": 1704,
-      "owns": "Aged geometry bag columns",
-      "job": "",
-      "concerns": 1,
-      "partial": ""
-    },
-    {
       "path": "src/Workbench.Tests/Data/Geometry/GeometryInstanceTests.cs",
       "lines": 159,
       "size": 6941,
@@ -3279,24 +3270,6 @@
       "lines": 198,
       "size": 6230,
       "owns": "Last-known-good recovery",
-      "job": "",
-      "concerns": 1,
-      "partial": ""
-    },
-    {
-      "path": "src/Workbench.Tests/Data/Property/CatalogFormColumnsTests.cs",
-      "lines": 92,
-      "size": 5479,
-      "owns": "Catalog form columns",
-      "job": "",
-      "concerns": 1,
-      "partial": ""
-    },
-    {
-      "path": "src/Workbench.Tests/Data/Property/CatalogPropertyColumnsTests.cs",
-      "lines": 342,
-      "size": 15816,
-      "owns": "Property type columns",
       "job": "",
       "concerns": 1,
       "partial": ""
@@ -3347,6 +3320,15 @@
       "partial": ""
     },
     {
+      "path": "src/Workbench.Tests/Data/Property/SaveToolIsolationTests.cs",
+      "lines": 201,
+      "size": 7608,
+      "owns": "Save tool isolation",
+      "job": "",
+      "concerns": 1,
+      "partial": ""
+    },
+    {
       "path": "src/Workbench.Tests/Pure/FileNameSanitizerTests.cs",
       "lines": 154,
       "size": 4496,
@@ -3375,8 +3357,8 @@
     },
     {
       "path": "src/Workbench.Tests/Support/TempCatalog.cs",
-      "lines": 213,
-      "size": 7738,
+      "lines": 131,
+      "size": 4434,
       "owns": "Temp catalog",
       "job": "",
       "concerns": 1,
@@ -3384,8 +3366,8 @@
     },
     {
       "path": "src/Workbench.Tests/Support/TempJob.cs",
-      "lines": 81,
-      "size": 3160,
+      "lines": 50,
+      "size": 1855,
       "owns": "Temp job",
       "job": "",
       "concerns": 1,

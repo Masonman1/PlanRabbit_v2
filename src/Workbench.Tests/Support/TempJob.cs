@@ -1,5 +1,3 @@
-using Microsoft.Data.Sqlite;
-
 namespace Workbench.Tests.Support;
 
 public static class TempJob
@@ -47,35 +45,6 @@ public static class TempJob
                 1, 1, 'RGB', 0, 1, 1, 0);
             """;
         command.Parameters.AddWithValue("$id", pageId);
-        command.ExecuteNonQuery();
-    }
-
-    public static void CreateAgedBag(string jobPath)
-    {
-        using var connection = TempCatalog.OpenFile(jobPath);
-        using var command = connection.CreateCommand();
-        command.CommandText =
-            """
-            CREATE TABLE GeometryBag (
-                InstanceId TEXT NOT NULL,
-                Name TEXT NOT NULL,
-                Formula TEXT NOT NULL,
-                InputUnits TEXT NOT NULL DEFAULT '',
-                Units TEXT NOT NULL,
-                Locked INTEGER NOT NULL,
-                Input INTEGER NOT NULL,
-                AdvancedGroup TEXT NOT NULL DEFAULT '',
-                Result TEXT NOT NULL DEFAULT '',
-                OrderIndex INTEGER NOT NULL DEFAULT 0,
-                PRIMARY KEY (InstanceId, Name)
-            );
-            INSERT INTO GeometryBag (
-                InstanceId, Name, Formula, InputUnits, Units, Locked, Input, AdvancedGroup, Result, OrderIndex)
-            VALUES ('aged', 'Qty', '1.23456', '', '', 0, 0, '', '', 0);
-            INSERT INTO GeometryBag (
-                InstanceId, Name, Formula, InputUnits, Units, Locked, Input, AdvancedGroup, Result, OrderIndex)
-            VALUES ('aged', 'Name', 'Linear', '', '', 0, 0, '', '', 1);
-            """;
         command.ExecuteNonQuery();
     }
 }

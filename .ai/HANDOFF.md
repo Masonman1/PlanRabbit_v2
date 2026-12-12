@@ -1,7 +1,7 @@
-Success: Update AGENTS.md and CHAT.md to the new Plan Mode workflow. Drop the requirement that a plan must name every file in advance. Chat is not the architect. Build scans and applies the architecture rules when in Plan Mode.
-Files: AGENTS.md, CHAT.md, .ai/HANDOFF.md, .ai/STATUS.md
+Success: Remove compatibility/migration tests that protect old catalog or bag shapes. Keep the useful SaveTool isolation contracts in a new file that does not use an old-catalog setup.
+Files: src/Workbench.Tests/Data/Geometry/AgedBagTests.cs, src/Workbench.Tests/Data/Property/CatalogFormColumnsTests.cs, src/Workbench.Tests/Data/Property/CatalogPropertyColumnsTests.cs, src/Workbench.Tests/Data/Property/SaveToolIsolationTests.cs, src/Workbench.Tests/Support/TempCatalog.cs, src/Workbench.Tests/Support/TempJob.cs, files.json, .ai/STATUS.md, .ai/HANDOFF.md
 Deviation: none
 Notes for next session:
-- Chat is not the architect. Chat does not write complete plans and does not list files.
-- In Plan Mode, Build scans the current tree and writes the plan from the rules in AGENTS.md. The plan is reviewed and approved before execution.
-- A plan does not have to name every file in advance. A true lock during execution still stops with a Failed report.
+- Save tool isolation tests seed TempCatalog.CreateCurrent and do not open an old catalog or bag shape.
+- CreateOld and CreateAgedBag are removed. AgedBagTests, CatalogFormColumnsTests, and CatalogPropertyColumnsTests are deleted.
+- Do not add a path that reads an old catalog or bag shape as the current shape.
