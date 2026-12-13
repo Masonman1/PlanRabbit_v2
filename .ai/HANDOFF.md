@@ -1,7 +1,7 @@
-Success: Fix the empty page tree on job open and restore. Set the phase to Open before Show so BuildPageTree can load pages.
-Files: src/Workbench.Editor/Job/JobSession.cs, files.json, .ai/STATUS.md, .ai/HANDOFF.md
+Success: Replace the package reference with SixLabors.ImageSharp 3.2.1. Confirm the six NU1902/NU1903 messages are gone and the designer language server no longer reports them as errors on NewJob.xaml.
+Files: src/Workbench.Domain/Workbench.Domain.csproj, files.json, .ai/STATUS.md, .ai/HANDOFF.md
 Deviation: none
 Notes for next session:
-- JobSession.Open and Restore set Phase to Open before Show. BuildPageTree still requires Phase == Open.
-- A throw from Show still uses the existing catch and Restore paths, which set the phase back.
-- Add Pages and page delete still reload through ShowPage, which already requires Phase == Open.
+- Workbench.Domain directly references SixLabors.ImageSharp 3.2.1. Solution restore reports none of the six NU1902/NU1903 advisories.
+- Debug builds warn that no Six Labors license was found and continue. Release builds of Workbench.Domain require a license.
+- Untracked Directory.Build.props still suppresses those six advisories locally and was left unstaged.

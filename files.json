@@ -1,6 +1,6 @@
 {
   "summary": {
-    "generated": "2026-12-12T22:22:46Z",
+    "generated": "2026-12-13T03:55:13Z",
     "totalFiles": 379,
     "totalLines": 50773,
     "concernsOver1": [],
@@ -883,7 +883,7 @@
     {
       "path": "src/Workbench.Domain/Workbench.Domain.csproj",
       "lines": 13,
-      "size": 326,
+      "size": 325,
       "owns": "Domain library",
       "job": "",
       "concerns": 1,
