@@ -10,14 +10,25 @@ Do not read C:\PlanRabbit or Masonman1/PlanRabbit for context.
 
 ## Plan Mode and execution
 
-Jim may prompt Build to execute a packet directly, or put Build into Plan Mode.
-In Plan Mode, Build scans the current tree and produces a complete plan that applies the architecture rules in this file (source of truth, one owner, no dual path, one concern per file, clean-code rules, and the Tests section).
-The plan is reviewed and approved before execution.
-During execution, if a true lock would be violated, stop and write a report.
-The report’s first line is exactly:
-Failed: <one-sentence reason the plan could not be completed>
-The rest of the report contains only: the exact instruction it cannot satisfy, the file or type it needs that is not allowed, and the one-sentence reason that file is required.
-No suggested fix, no alternative design.
+Chat decides whether a packet runs in Plan mode or direct and tells the Architecture Gate bot.  
+The packet text itself never contains the words “Plan Mode”, “create a plan”, or “produce a plan”.  
+
+In Plan mode the Architecture Gate bot reviews the plan against the rules in this file and ARCHITECTURE-SCAN.md.  
+A clean plan proceeds automatically. A dirty plan receives a correction before any code is written.  
+
+During execution, if a true lock would be violated, stop and write a report.  
+The report’s first line is exactly:  
+Failed: <one-sentence reason the plan could not be completed>  
+The rest of the report contains only: the exact instruction it cannot satisfy, the file or type it needs that is not allowed, and the one-sentence reason that file is required.  
+No suggested fix, no alternative design.  
+
+Any report whose first line is exactly “Failed:” is returned to Chat. The Architecture Gate bot does not invent a workaround.
+
+## Cloud agent and Architecture Gate
+
+An approved packet may be launched as a Grok Build cloud agent by the Architecture Gate bot.  
+After implementation the Gate bot runs the scans in ARCHITECTURE-SCAN.md.  
+Only a clean result authorizes the agent to perform the finish steps below (files.json, STATUS, HANDOFF, test, commit, and push).
 
 ## Source of truth
 

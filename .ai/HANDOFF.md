@@ -1,7 +1,7 @@
-Success: Replace the package reference with SixLabors.ImageSharp 3.2.1. Confirm the six NU1902/NU1903 messages are gone and the designer language server no longer reports them as errors on NewJob.xaml.
-Files: src/Workbench.Domain/Workbench.Domain.csproj, files.json, .ai/STATUS.md, .ai/HANDOFF.md
+Success: Update AGENTS.md and CHAT.md so the written contract matches the Architecture Gate workflow. Do not change any other rules.
+Files: AGENTS.md, CHAT.md, .ai/HANDOFF.md, .ai/STATUS.md
 Deviation: none
 Notes for next session:
-- Workbench.Domain directly references SixLabors.ImageSharp 3.2.1. Solution restore reports none of the six NU1902/NU1903 advisories.
-- Debug builds warn that no Six Labors license was found and continue. Release builds of Workbench.Domain require a license.
-- Untracked Directory.Build.props still suppresses those six advisories locally and was left unstaged.
+- Chat sends the exact packet plus the Plan or direct mode decision to the Architecture Gate bot. A packet never contains the words Plan Mode, create a plan, or produce a plan.
+- The Architecture Gate bot authorizes finish steps only after the ARCHITECTURE-SCAN.md scans are clean. A report whose first line is Failed: goes back to Chat.
+- SCHEMA.md, database source of truth, files.json regeneration, clean-code rules, tests, properties plans, and the ban on old-repo reads are unchanged.

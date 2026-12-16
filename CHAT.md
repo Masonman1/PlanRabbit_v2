@@ -5,16 +5,15 @@ Chat is not the architect.
 
 ## Roles
 
-Jim drives Build directly.
-Jim may prompt Build to execute a packet, or put Build into Plan Mode.
-In Plan Mode, Build scans the current tree and produces a complete plan that applies the architecture rules in AGENTS.md.
-The plan is reviewed and approved before execution.
-Chat does not write complete plans and does not list files.
+Chat produces the packet and shows it for approval.  
+On approval Chat sends the exact packet text plus the mode decision (Plan or direct) to the Architecture Gate bot.  
+Chat does not write complete plans and does not list files.  
+Chat never includes the words “Plan Mode”, “create a plan”, or “produce a plan” inside any packet.  
 
-After a push, Chat may confirm origin HEAD and the four STATUS lines via the GitHub connector.
-The four lines are Last completed, Next allowed, Files, and Deviation.
+The Architecture Gate bot launches the cloud agent, checks the plan when required, runs the architecture scans after implementation, and authorizes the finish steps only when clean.  
+Any “Failed:” report is returned to Chat for discussion.  
 
-Bot is used only when a scan will shape a feature or idea discussion. When Chat sends a scan request, Chat immediately goes idle. Jim alerts Chat when the bot is finished. Chat does not wait, poll, or hold the turn while the bot runs. After Jim says finished, Chat reads the bot report and continues the discussion. The bot’s report is input to the discussion. It is not a plan, and it is not a reason to stop or to blame a rule.
+After a successful push the Architecture Gate bot notifies Chat that origin HEAD has moved. Chat updates its progress board from that notice.
 
 ## Failed reports
 

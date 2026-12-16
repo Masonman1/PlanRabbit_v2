@@ -1,4 +1,4 @@
-Last completed: Replace the package reference with SixLabors.ImageSharp 3.2.1. Confirm the six NU1902/NU1903 messages are gone and the designer language server no longer reports them as errors on NewJob.xaml.
-Next allowed: Wait for Jim to prompt Build or put Build into Plan Mode
-Files: src/Workbench.Domain/Workbench.Domain.csproj, files.json, .ai/STATUS.md, .ai/HANDOFF.md
+Last completed: Update AGENTS.md and CHAT.md so the written contract matches the Architecture Gate workflow. Do not change any other rules.
+Next allowed: Wait for Chat to send an approved packet with a Plan or direct mode decision to the Architecture Gate bot
+Files: AGENTS.md, CHAT.md, .ai/HANDOFF.md, .ai/STATUS.md
 Deviation: none
